@@ -32,11 +32,11 @@ export interface Look {
 }
 
 export const DAY: Look = {
-  s0: 0.55, s1: 0.78, s2: 1.0,
-  t1: 0.35, t2: 0.62, w: 0.03, w2: 0.03,
+  s0: 0.56, s1: 0.80, s2: 1.0,
+  t1: 0.35, t2: 0.62, w: 0.085, w2: 0.085,
   lscale: 1.0, hue: 0.0,
   desat: 0.0, grade: new Color3(1.0, 0.98, 0.94), litgrade: 0.0,
-  stint: new Color3(0.74, 0.8, 1.0),
+  stint: new Color3(0.78, 0.84, 1.0),
   vig: 0.0,
   sun: 2.85, sunColor: new Color3(1, 1, 1), sky: 0.55, skyColor: lin(hex('#9DB6CF')), clear: hex('#9DB6CF'),
   lamp: 0.0,
@@ -62,13 +62,17 @@ export function setLook(l: Look) {
   Object.assign(look, l);
 }
 
-/** Контур: тёмный тёплый, толщина в пикселях кадра высотой 1080. */
+/** Контур (стиль D, как в превью Blender: art/source/lib/look.py OUTLINE['D']): одна мягкая линия ~1,5 px
+ *  тоном самой вещи, только внешний силуэт. Толщина — в пикселях кадра высотой 1080. */
 export const OUTLINE = {
   color: new Color3(0.07, 0.06, 0.05),
-  outerPx: 3.0,
-  innerPx: 1.4,
-  /** 0 — линия единого цвета color; 1 — тёмный тон самой вещи (проба стиля) */
-  tone: 0,
+  outerPx: 1.5,
+  /** внутренние линии: 0 — нет */
+  innerPx: 0,
+  /** 0 — линия единого цвета color; 1 — тёмный тон самой вещи */
+  tone: 1,
+  /** во сколько раз линия темнее цвета вещи у края */
+  toneK: 0.36,
 };
 
 /**

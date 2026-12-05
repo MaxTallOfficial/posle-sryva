@@ -56,6 +56,7 @@ uniform float outerR;
 uniform float innerR;
 uniform vec3 lineColor;
 uniform float tone;
+uniform float toneK;
 uniform float vig;
 
 vec3 decodeN(vec4 g) {
@@ -99,7 +100,7 @@ void main() {
   // пыль, дым и искры (буфер частиц): сквозь них линии не просвечивают
   float veil = clamp(texture2D(fxSampler, vUV).a * 1.6, 0.0, 1.0);
   // tone > 0: линия не единого цвета, а тёмный тон самой вещи (внешняя — цвет вещи по ту сторону края)
-  vec3 outerCol = mix(lineColor, texture2D(textureSampler, hitUV).rgb * 0.38, tone);
+  vec3 outerCol = mix(lineColor, texture2D(textureSampler, hitUV).rgb * toneK, tone);
   vec3 innerCol = mix(lineColor, c.rgb * 0.55, tone);
   vec3 col = mix(c.rgb, innerCol, inner * (1.0 - veil));
   col = mix(col, outerCol, outer * (1.0 - veil));
@@ -159,7 +160,7 @@ export class Outline {
     });
 
     const pp = new PostProcess('toonOutline', 'toonOutline',
-      ['texel', 'outerR', 'innerR', 'lineColor', 'tone', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);
+      ['texel', 'outerR', 'innerR', 'lineColor', 'tone', 'toneK', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);
     pp.onApply = (effect) => {
       const h = pp.height;
       const k = h / 1080;
@@ -167,10 +168,11 @@ export class Outline {
       effect.setTexture('fxSampler', this.fx);
       effect.setFloat2('texel', 1 / pp.width, 1 / h);
       // 0 — линия выключена (проба стиля)
-      effect.setFloat('outerR', OUTLINE.outerPx > 0 ? Math.max(1.5, OUTLINE.outerPx * k) : 0);
+      effect.setFloat('outerR', OUTLINE.outerPx > 0 ? Math.max(1.2, OUTLINE.outerPx * k) : 0);
       effect.setFloat('innerR', OUTLINE.innerPx > 0 ? Math.max(1.0, OUTLINE.innerPx * k) : 0);
       effect.setColor3('lineColor', OUTLINE.color);
       effect.setFloat('tone', OUTLINE.tone);
+      effect.setFloat('toneK', OUTLINE.toneK);
       effect.setFloat('vig', look.vig);
     };
   }
