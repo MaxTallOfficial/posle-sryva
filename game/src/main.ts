@@ -235,7 +235,7 @@ window.addEventListener('keydown', (e) => {
   // R — починить или снова сломать верстак, C — крафт у тисков, B — крышка ящика
   if (e.code === 'KeyR') benchStep(bench?.level === 1 ? 'break' : 'repair');
   if (e.code === 'KeyC') bench?.setCraft(!bench.crafting);
-  if (e.code === 'KeyB') bench?.setToolbox(!(bench as unknown as { lidTarget: number }).lidTarget);
+  if (e.code === 'KeyB') bench?.setToolbox(!bench.boxOpen);
   // 1–5: состояния косилки (покой, заметил, злится, ЭМИ, остов)
   const n = Number(e.key);
   if (n >= 1 && n <= MOWER_STATES.length) setMowerState(MOWER_STATES[n - 1]);
@@ -250,16 +250,21 @@ function setMowerState(s: MowerState) {
   stateBtn.textContent = STATE_LABEL[s];
 }
 const benchBtn = document.getElementById('bench')!;
-function benchStep(action: 'repair' | 'craft' | 'stop' | 'break') {
+// шаг 2 обучения по порядку: открыть ящик хозяина → починить верстак → крафт; «Сломать» — вернуть разруху
+type BenchAction = 'box' | 'repair' | 'craft' | 'stop' | 'break';
+function benchStep(action: BenchAction) {
   if (!bench) return;
+  if (action === 'box') bench.setToolbox(true);
   if (action === 'repair') bench.repair();
   if (action === 'craft') bench.setCraft(true);
   if (action === 'stop') bench.setCraft(false);
   if (action === 'break') bench.breakDown();
-  benchBtn.textContent = { repair: 'Крафт', craft: 'Стоп', stop: 'Сломать', break: 'Починить' }[action];
-  benchBtn.dataset.next = { repair: 'craft', craft: 'stop', stop: 'break', break: 'repair' }[action];
+  const next: Record<BenchAction, BenchAction> = { box: 'repair', repair: 'craft', craft: 'stop', stop: 'break', break: 'box' };
+  const label: Record<BenchAction, string> = { box: 'Открыть ящик', repair: 'Починить', craft: 'Крафт', stop: 'Стоп', break: 'Сломать' };
+  benchBtn.dataset.next = next[action];
+  benchBtn.textContent = label[next[action]];
 }
-benchBtn.addEventListener('click', () => benchStep((benchBtn.dataset.next ?? 'repair') as 'repair'));
+benchBtn.addEventListener('click', () => benchStep((benchBtn.dataset.next ?? 'box') as BenchAction));
 stateBtn.addEventListener('click', () => {
   const i = MOWER_STATES.indexOf(mower?.state ?? 'idle');
   setMowerState(MOWER_STATES[(i + 1) % MOWER_STATES.length]);

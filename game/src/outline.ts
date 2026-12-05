@@ -50,6 +50,7 @@ precision highp float;
 varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D idSampler;
+uniform sampler2D fxSampler;
 uniform vec2 texel;
 uniform float outerR;
 uniform float innerR;
@@ -92,7 +93,9 @@ void main() {
     }
   }
 
-  vec3 col = mix(c.rgb, lineColor, max(outer, inner));
+  // пыль, дым и искры (буфер частиц): сквозь них линии не просвечивают
+  float veil = clamp(texture2D(fxSampler, vUV).a * 1.6, 0.0, 1.0);
+  vec3 col = mix(c.rgb, lineColor, max(outer, inner) * (1.0 - veil));
   vec2 q = vUV - 0.5;
   col *= 1.0 - vig * dot(q, q) * 1.6;
   gl_FragColor = vec4(col, c.a);
@@ -100,6 +103,7 @@ void main() {
 
 export class Outline {
   private rt: RenderTargetTexture;
+  private fx: RenderTargetTexture;
   private mats = new Map<number, ShaderMaterial>();
 
   constructor(private scene: Scene, camera: Camera) {
@@ -112,14 +116,29 @@ export class Outline {
     this.rt.clearColor = new Color4(0, 0, 0, 1e4);
     this.rt.activeCamera = camera;
     this.rt.renderList = [];
+    // частицы в буфер номеров не пишем: иначе каждая искра и клуб пыли обводятся рамкой
+    this.rt.renderParticles = false;
+    this.rt.renderSprites = false;
     scene.customRenderTargets.push(this.rt);
 
+    // буфер только частиц (вполовину): где пыль, контур гаснет
+    this.fx = new RenderTargetTexture('outlineFx', { ratio: 0.5 }, scene, {
+      generateMipMaps: false,
+      generateDepthBuffer: false,
+    });
+    this.fx.clearColor = new Color4(0, 0, 0, 0);
+    this.fx.activeCamera = camera;
+    this.fx.renderList = [];
+    this.fx.renderParticles = true;
+    scene.customRenderTargets.push(this.fx);
+
     const pp = new PostProcess('toonOutline', 'toonOutline',
-      ['texel', 'outerR', 'innerR', 'lineColor', 'vig'], ['idSampler'], 1.0, camera);
+      ['texel', 'outerR', 'innerR', 'lineColor', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);
     pp.onApply = (effect) => {
       const h = pp.height;
       const k = h / 1080;
       effect.setTexture('idSampler', this.rt);
+      effect.setTexture('fxSampler', this.fx);
       effect.setFloat2('texel', 1 / pp.width, 1 / h);
       effect.setFloat('outerR', Math.max(1.5, OUTLINE.outerPx * k));
       effect.setFloat('innerR', Math.max(1.0, OUTLINE.innerPx * k));

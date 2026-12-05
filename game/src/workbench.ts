@@ -14,7 +14,7 @@ import {
   type AbstractMesh,
   type Scene,
 } from '@babylonjs/core';
-import { softDot } from './fx';
+import { curl, softDot } from './fx';
 
 export interface Asset {
   meshes: AbstractMesh[];
@@ -24,6 +24,8 @@ export interface Asset {
 const REPAIR = 2; // с — починка под облаком пыли (каталог 2.2)
 const SWAP_AT = 0.9; // с — когда под пылью подменяется модель
 const JAW_OPEN = 0.035; // м — насколько разведены губки тисков без заготовки
+const SCREW_TURNS = 1.3; // оборота рукояти, чтобы зажать заготовку (за ~1 с)
+const HANDS = 2.5; // с — «работа у стола» руками героя; дальше крафт идёт по таймеру, заготовка просто зажата
 const LID_OPEN = -108 * (Math.PI / 180);
 
 const approach = (v: number, to: number, rate: number, dt: number) => v + (to - v) * (1 - Math.exp(-rate * dt));
@@ -72,6 +74,7 @@ export class Workbench {
   private lidTarget = 0;
   private readonly dust: ParticleSystem;
   private readonly chips: ParticleSystem;
+  private chipNext = 0;
 
   constructor(scene: Scene, broken: Asset, fixed: Asset, toolbox: Asset) {
     this.holder = new TransformNode('workbenchHolder', scene);
@@ -90,33 +93,37 @@ export class Workbench {
     this.dust.color1 = new Color4(0.8, 0.73, 0.62, 1);
     this.dust.color2 = new Color4(0.7, 0.63, 0.53, 1);
     this.dust.colorDead = new Color4(0.74, 0.68, 0.6, 0);
-    this.dust.minSize = 0.8;
-    this.dust.maxSize = 1.7;
+    this.dust.minSize = 1.2;
+    this.dust.maxSize = 2.2;
     this.dust.minLifeTime = 0.8;
     this.dust.maxLifeTime = 1.4;
     this.dust.minEmitPower = 0.3;
     this.dust.maxEmitPower = 0.9;
     this.dust.minAngularSpeed = -1;
     this.dust.maxAngularSpeed = 1;
+    // облако от земли до ~2,9 м и по всей ширине верстака с навесом: к подмене модели силуэт закрыт целиком
     this.dust.createBoxEmitter(new Vector3(-1, 0.4, -1), new Vector3(1, 1.2, 1),
-      new Vector3(-1.4, -0.9, -0.9), new Vector3(1.4, 1.2, 0.9));
+      new Vector3(-1.7, -1.0, -1.4), new Vector3(1.7, 1.7, 1.2));
+    this.dust.renderingGroupId = 1; // поверх модели: навес не торчит над облаком
     this.dust.emitRate = 0;
     this.dust.emitter = Vector3.Zero();
     this.dust.start();
 
-    // стружка из-под рук во время крафта
-    this.chips = new ParticleSystem('benchChips', 80, scene);
-    this.chips.particleTexture = puff;
+    // стружка из-под рук: завитки 8–12 см, темнее столешницы и пара светлых, всплесками в ритм движений
+    this.chips = new ParticleSystem('benchChips', 60, scene);
+    this.chips.particleTexture = curl('benchCurl', scene);
     this.chips.blendMode = ParticleSystem.BLENDMODE_STANDARD;
-    this.chips.color1 = new Color4(0.93, 0.78, 0.52, 1);
-    this.chips.color2 = new Color4(0.85, 0.68, 0.42, 1);
-    this.chips.colorDead = new Color4(0.85, 0.68, 0.42, 0);
-    this.chips.minSize = 0.05;
-    this.chips.maxSize = 0.09;
-    this.chips.minLifeTime = 0.25;
-    this.chips.maxLifeTime = 0.5;
-    this.chips.minEmitPower = 0.6;
-    this.chips.maxEmitPower = 1.4;
+    this.chips.color1 = new Color4(0.66, 0.45, 0.25, 1); // ≈ #A8743F
+    this.chips.color2 = new Color4(0.93, 0.8, 0.58, 1);
+    this.chips.colorDead = new Color4(0.66, 0.45, 0.25, 0.6);
+    this.chips.minSize = 0.08;
+    this.chips.maxSize = 0.12;
+    this.chips.minLifeTime = 0.35;
+    this.chips.maxLifeTime = 0.6;
+    this.chips.minEmitPower = 0.8;
+    this.chips.maxEmitPower = 1.6;
+    this.chips.minAngularSpeed = -8;
+    this.chips.maxAngularSpeed = 8;
     this.chips.direction1 = new Vector3(-1, 1.5, -0.5);
     this.chips.direction2 = new Vector3(1, 2.5, 1);
     this.chips.gravity = new Vector3(0, -9.8, 0);
@@ -143,10 +150,9 @@ export class Workbench {
   repair() {
     if (this.level === 1 || this.repairT >= 0) return;
     this.repairT = 0;
-    this.lidTarget = 1; // ящик хозяина открыт: из него взяли доски и железо
   }
 
-  /** Вернуть в разруху (для проверки). */
+  /** Вернуть в разруху (для проверки): верстак сломан, ящик закрыт. */
   breakDown() {
     this.repairT = -1;
     this.level = 0;
@@ -155,6 +161,12 @@ export class Workbench {
     this.applyLevel();
   }
 
+  /** Ящик прежнего хозяина открывают отдельным действием (ТЗ, шаг 2: удержать 1 с у точки use ящика). */
+  get boxOpen() {
+    return this.lidTarget > 0.5;
+  }
+
+  /** Крафт: первые 2,5 с — «работа у стола» (винт, стружка), дальше по таймеру — заготовка просто зажата. */
   setCraft(on: boolean) {
     if (this.level !== 1) on = false;
     if (on === this.crafting) return;
@@ -187,25 +199,26 @@ export class Workbench {
     // ---- тиски и заготовка ----
     const L = this.lv[this.level];
     if (this.crafting) this.craftT += dt;
-    // заготовку зажимают за 0,6 с: губка подъезжает, винт крутится
-    const clamp = this.crafting ? 0 : JAW_OPEN;
-    const before = this.jaw;
-    this.jaw = approach(this.jaw, clamp, 6, dt);
-    // винт: ход губки → обороты (шаг резьбы ~6 мм)
-    this.screw += ((before - this.jaw) / 0.006) * Math.PI * 2;
-    for (const lvl of this.lv) {
-      const jaw = lvl.node.get('vise_jaw');
-      if (jaw && lvl.jawBase) jaw.position.set(lvl.jawBase.x, lvl.jawBase.y, lvl.jawBase.z + (lvl === this.lv[0] ? 0 : this.jaw));
-      const screw = lvl.node.get('vise_screw');
-      if (screw && lvl.screwBase && lvl === this.lv[1]) {
-        screw.rotationQuaternion = lvl.screwBase.multiply(Quaternion.RotationAxis(new Vector3(0, 0, 1), this.screw));
-      }
+    // заготовку зажимают примерно за 1 с: губка подъезжает, рукоять делает чуть больше оборота
+    this.jaw = approach(this.jaw, this.crafting ? 0 : JAW_OPEN, 3.5, dt);
+    this.screw = (1 - this.jaw / JAW_OPEN) * SCREW_TURNS * Math.PI * 2;
+    const jaw1 = this.lv[1].node.get('vise_jaw');
+    if (jaw1 && this.lv[1].jawBase) jaw1.position.set(this.lv[1].jawBase.x, this.lv[1].jawBase.y, this.lv[1].jawBase.z + this.jaw);
+    const screw = this.lv[1].node.get('vise_screw');
+    if (screw && this.lv[1].screwBase) {
+      screw.rotationQuaternion = this.lv[1].screwBase.multiply(Quaternion.RotationAxis(new Vector3(0, 0, 1), this.screw));
     }
     this.lv[1].node.get('workpiece')?.setEnabled(this.crafting);
     const wp = L.point('fx_work');
     if (wp) (this.chips.emitter as Vector3).copyFrom(wp);
-    // работа у стола: стружка летит рывками, как от рубанка
-    this.chips.emitRate = this.crafting && this.craftT > 0.6 && Math.sin(this.craftT * 7) > 0.2 ? 110 : 0;
+    // руки у стола: стружка всплесками 2–3 раза в секунду; на таймере ничего не летит
+    this.chips.emitRate = 0;
+    const hands = this.crafting && this.craftT > 0.9 && this.craftT < HANDS;
+    if (hands && this.craftT >= this.chipNext) {
+      this.chipNext = this.craftT + 0.35 + Math.random() * 0.15;
+      this.chips.manualEmitCount = 3 + Math.floor(Math.random() * 3);
+    }
+    if (!this.crafting) this.chipNext = 0;
 
     // ---- крышка ящика ----
     this.lid = approach(this.lid, this.lidTarget, 5, dt);

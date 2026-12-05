@@ -28,3 +28,19 @@ export function softDot(name: string, scene: Scene, size: number) {
   tex.update(false);
   return tex;
 }
+
+/** Завиток стружки: дуга с утолщением, белая — цвет задают частицы. */
+export function curl(name: string, scene: Scene, size = 64) {
+  const tex = new DynamicTexture(name, { width: size, height: size }, scene, true);
+  const g = tex.getContext() as CanvasRenderingContext2D;
+  g.clearRect(0, 0, size, size);
+  g.strokeStyle = 'rgba(255,255,255,1)';
+  g.lineCap = 'round';
+  g.lineWidth = size * 0.16;
+  g.beginPath();
+  g.arc(size * 0.5, size * 0.52, size * 0.3, Math.PI * 0.15, Math.PI * 1.55);
+  g.stroke();
+  tex.hasAlpha = true;
+  tex.update(false);
+  return tex;
+}
