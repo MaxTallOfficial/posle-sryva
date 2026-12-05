@@ -67,6 +67,8 @@ export const OUTLINE = {
   color: new Color3(0.07, 0.06, 0.05),
   outerPx: 3.0,
   innerPx: 1.4,
+  /** 0 — линия единого цвета color; 1 — тёмный тон самой вещи (проба стиля) */
+  tone: 0,
 };
 
 /**

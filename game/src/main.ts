@@ -29,7 +29,7 @@ import toolboxUrl from '../../art/export/toolbox_old.glb?url';
 import house0Url from '../../art/export/house_0.glb?url';
 import house1Url from '../../art/export/house_1.glb?url';
 import groundUrl from '../../art/export/ground-test.glb?url';
-import { DAY, NIGHT, fromBlender, hex, look, setLook } from './look';
+import { DAY, NIGHT, OUTLINE, fromBlender, hex, look, setLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
 import { House } from './house';
@@ -325,7 +325,7 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, look, toggleNight, setMowerState, benchStep });
+Object.assign(window, { scene, camera, look, OUTLINE, toggleNight, setMowerState, benchStep });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
 Object.defineProperty(window, 'house', { get: () => house });

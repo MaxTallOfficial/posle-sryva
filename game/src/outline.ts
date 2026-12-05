@@ -55,6 +55,7 @@ uniform vec2 texel;
 uniform float outerR;
 uniform float innerR;
 uniform vec3 lineColor;
+uniform float tone;
 uniform float vig;
 
 vec3 decodeN(vec4 g) {
@@ -68,12 +69,14 @@ void main() {
 
   // внешний контур: рядом есть вещь с другим номером, и она ближе к камере
   float outer = 0.0;
+  vec2 hitUV = vUV;
   for (int i = 0; i < 16; i++) {
     float a = float(i) * 0.39269908;
     vec2 dir = vec2(cos(a), sin(a));
     for (int r = 1; r <= 2; r++) {
-      vec4 g = texture2D(idSampler, vUV + dir * outerR * float(r) * 0.5 * texel);
-      if (g.r > 0.5 && abs(g.r - g0.r) > 0.5 && (!self || g.a < g0.a - 0.05)) outer = 1.0;
+      vec2 uv = vUV + dir * outerR * float(r) * 0.5 * texel;
+      vec4 g = texture2D(idSampler, uv);
+      if (g.r > 0.5 && abs(g.r - g0.r) > 0.5 && (!self || g.a < g0.a - 0.05)) { outer = 1.0; hitUV = uv; }
     }
   }
 
@@ -95,7 +98,11 @@ void main() {
 
   // пыль, дым и искры (буфер частиц): сквозь них линии не просвечивают
   float veil = clamp(texture2D(fxSampler, vUV).a * 1.6, 0.0, 1.0);
-  vec3 col = mix(c.rgb, lineColor, max(outer, inner) * (1.0 - veil));
+  // tone > 0: линия не единого цвета, а тёмный тон самой вещи (внешняя — цвет вещи по ту сторону края)
+  vec3 outerCol = mix(lineColor, texture2D(textureSampler, hitUV).rgb * 0.38, tone);
+  vec3 innerCol = mix(lineColor, c.rgb * 0.55, tone);
+  vec3 col = mix(c.rgb, innerCol, inner * (1.0 - veil));
+  col = mix(col, outerCol, outer * (1.0 - veil));
   vec2 q = vUV - 0.5;
   col *= 1.0 - vig * dot(q, q) * 1.6;
   gl_FragColor = vec4(col, c.a);
@@ -152,16 +159,18 @@ export class Outline {
     });
 
     const pp = new PostProcess('toonOutline', 'toonOutline',
-      ['texel', 'outerR', 'innerR', 'lineColor', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);
+      ['texel', 'outerR', 'innerR', 'lineColor', 'tone', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);
     pp.onApply = (effect) => {
       const h = pp.height;
       const k = h / 1080;
       effect.setTexture('idSampler', this.rt);
       effect.setTexture('fxSampler', this.fx);
       effect.setFloat2('texel', 1 / pp.width, 1 / h);
-      effect.setFloat('outerR', Math.max(1.5, OUTLINE.outerPx * k));
-      effect.setFloat('innerR', Math.max(1.0, OUTLINE.innerPx * k));
+      // 0 — линия выключена (проба стиля)
+      effect.setFloat('outerR', OUTLINE.outerPx > 0 ? Math.max(1.5, OUTLINE.outerPx * k) : 0);
+      effect.setFloat('innerR', OUTLINE.innerPx > 0 ? Math.max(1.0, OUTLINE.innerPx * k) : 0);
       effect.setColor3('lineColor', OUTLINE.color);
+      effect.setFloat('tone', OUTLINE.tone);
       effect.setFloat('vig', look.vig);
     };
   }
