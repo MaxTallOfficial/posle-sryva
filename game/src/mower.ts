@@ -6,13 +6,18 @@
 // Лица — картинки 12 × 6 из art/export/mower-faces/ (белая точка горит), игра рисует их точками сама.
 import {
   Color3,
+  Color4,
+  Constants,
   DynamicTexture,
   Matrix,
+  MeshBuilder,
+  ParticleSystem,
   Quaternion,
   StandardMaterial,
   TransformNode,
   Vector3,
   type AbstractMesh,
+  type Mesh,
   type Scene,
 } from '@babylonjs/core';
 import idleUrl from '../../art/export/mower-faces/idle.png?url';
@@ -26,9 +31,23 @@ export const MOWER_STATES: MowerState[] = ['idle', 'notice', 'angry', 'emp', 'of
 
 // Цвета свечения в линейном пространстве, как в Blender: тун-материал переводит их в цвет экрана сам.
 const CYAN = new Color3(0.55, 0.95, 1.0); // спокойный, днём
-const RED = new Color3(1.0, 0.03, 0.07); // ночью и при тревоге: ≈ #FF2F4C, как красный Надзора в интерфейсе
+// Красный — ровный и без ореола (design/Стиль, звук и музыка.md, 3.2 и 5.2); ≈ #FF2F4C, как красный Надзора в интерфейсе
+const RED = new Color3(1.0, 0.03, 0.07);
 const WHITE = new Color3(0.85, 0.9, 1.0); // сбой при ЭМИ
 const LIGHT_OFF = new Color3(0.26, 0.28, 0.31); // рассеиватель без питания — тёмный, чтобы не читался горящим
+// слабое место (решётка мотора) — светлее и теплее корпуса, светится, как нагретый мотор (Стиль 4.2); при ЭМИ не гаснет
+const VENT = new Color3(1.0, 0.55, 0.25);
+
+// Поведение (design/Вылазки и бой.md: «быстрый разгон, медленный разворот»; Стиль 4.3: подготовка — удар — окно)
+const TURN = 0.9; // рад/с — медленный разворот: герой обходит косилку сбоку быстрее, чем она поворачивается
+const AIM = 0.1; // рад: насколько точно навестись на героя, прежде чем начать подготовку
+const WINDUP = 1.0; // с — подготовка к рывку; направление рывка с её начала не меняется
+const SQUAT = 16; // градусов — присед на задние колёса
+const LANE_LEN = 3.5; // м — полоса пути рывка на земле
+const LANE_W = 1.0;
+const LANE_FROM = 0.6; // м от центра деки вперёд — откуда начинается полоса
+const WHEEL_R = { front: 0.125, rear: 0.165 }; // радиусы колёс по договору модели
+const HALF_TRACK = 0.38;
 
 const COLS = 12;
 const ROWS = 6;
@@ -62,12 +81,41 @@ export async function loadMowerFaces(): Promise<Record<MowerState, Face>> {
 const gamma = (c: Color3) => new Color3(c.r ** (1 / 2.2), c.g ** (1 / 2.2), c.b ** (1 / 2.2));
 const approach = (v: number, to: number, rate: number, dt: number) => v + (to - v) * (1 - Math.exp(-rate * dt));
 const DEG = Math.PI / 180;
+const css = (c: Color3, a = 1) => `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${a})`;
+
+/** Детерминированный случайный ряд: у каждого экземпляра свои «выгоревшие» точки лица. */
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Мягкое круглое пятно: искры и пятно света на земле. */
+function softDot(name: string, scene: Scene, size: number) {
+  const tex = new DynamicTexture(name, { width: size, height: size }, scene, true);
+  const g = tex.getContext() as CanvasRenderingContext2D;
+  const r = size / 2;
+  const grad = g.createRadialGradient(r, r, 0, r, r, r);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  tex.hasAlpha = true;
+  tex.update(false);
+  return tex;
+}
 
 export class Mower {
   /** Ставить и поворачивать косилку — через него. Вперёд — +z. */
   readonly holder: TransformNode;
   state: MowerState = 'idle';
-  /** Куда смотрит голова в состояниях «заметил» и «злится» (мировые координаты). */
+  /** Где герой: на него смотрят и разворачиваются в состояниях «заметил» и «злится» (мировые координаты). */
   target: Vector3 | null = null;
 
   private night = false;
@@ -79,12 +127,25 @@ export class Mower {
   private readonly faceTex: DynamicTexture;
   private readonly faceMat: StandardMaterial | null;
   private readonly lightMat: StandardMaterial | null;
+  private readonly ventMat: StandardMaterial | null;
   private faceKey = '';
+  private readonly dead = new Set<number>(); // выгоревшие точки лица
+
+  // подготовка к рывку
+  private windT = -1; // < 0 — ещё наводится
+  private readonly lane: Mesh;
+  private readonly laneFill: Mesh;
+  private readonly laneMat: StandardMaterial;
+  private readonly laneFillMat: StandardMaterial;
+  private readonly sparks: ParticleSystem;
+  private readonly empSparks: ParticleSystem;
+  private readonly halo: Mesh;
+  private readonly haloMat: StandardMaterial;
 
   // плавные величины
   private blade = 0;
   private bladeSpeed = 0; // оборотов в секунду
-  private squat = 0; // 0..1 → 0..12°
+  private squat = 0; // 0..1 → 0..SQUAT°
   private yaw = 0;
   private pitch = 0;
   private droop = 0;
@@ -93,12 +154,16 @@ export class Mower {
   private empBright = 1;
   private wheelL = 0;
   private wheelR = 0;
+  // сбои «одичавшей» машины: днём родной цвет мигает неровно, ночью рывками перескакивает на красный (Стиль 4.4)
+  private glitchNext = 0;
+  private glitchOn = false;
 
   constructor(
     scene: Scene,
     meshes: AbstractMesh[],
     nodes: TransformNode[],
     private faces: Record<MowerState, Face>,
+    seed = 1,
   ) {
     for (const n of [...meshes, ...nodes]) this.node.set(n.name, n);
     const root = meshes[0]; // __root__ загрузчика glTF: переводит правую систему координат в левую
@@ -124,9 +189,10 @@ export class Mower {
       (meshes.find((m) => m.material?.name.startsWith(name + '_'))?.material as StandardMaterial) ?? null;
     this.faceMat = matOf('MowerFace');
     this.lightMat = matOf('MowerLight');
+    this.ventMat = matOf('MowerVent');
 
-    // лицо: точки рисуем сами поверх запечённого стекла
-    this.faceTex = new DynamicTexture('mowerFace', { width: COLS * CELL, height: ROWS * CELL }, scene, false,
+    // лицо: точки рисуем сами поверх запечённого стекла; мип-уровни — чтобы издалека точки не рябили
+    this.faceTex = new DynamicTexture('mowerFace', { width: COLS * CELL, height: ROWS * CELL }, scene, true,
       DynamicTexture.TRILINEAR_SAMPLINGMODE, undefined, false);
     this.faceTex.hasAlpha = false;
     if (this.faceMat) {
@@ -135,13 +201,104 @@ export class Mower {
       this.faceMat.emissiveColor = Color3.Black();
       this.faceMat.metadata = { glow: Color3.White() };
     }
-    if (this.lightMat) {
-      // полоса светится одним цветом: текстура не нужна, цвет задаём напрямую
-      this.lightMat.emissiveTexture?.dispose();
-      this.lightMat.emissiveTexture = null;
-      this.lightMat.metadata = { glow: Color3.Black() };
+    // полоса и решётка светятся одним цветом: текстура не нужна, цвет задаём напрямую
+    for (const m of [this.lightMat, this.ventMat]) {
+      if (!m) continue;
+      m.emissiveTexture?.dispose();
+      m.emissiveTexture = null;
+      m.metadata = { glow: Color3.Black() };
     }
     this.empFace = faces.emp.slice();
+    const rand = rng(seed);
+    const deadCount = 2 + Math.floor(rand() * 2);
+    while (this.dead.size < deadCount) this.dead.add(Math.floor(rand() * COLS * ROWS));
+
+    // полоса пути рывка: рамка и заливка, которая растёт от косилки к концу рывка (Стиль 4.3)
+    const frame = new DynamicTexture('mowerLaneFrame', { width: 64, height: 256 }, scene, true);
+    {
+      const g = frame.getContext() as CanvasRenderingContext2D;
+      g.clearRect(0, 0, 64, 256);
+      g.strokeStyle = css(gamma(RED), 0.9);
+      g.lineWidth = 5;
+      g.strokeRect(4, 4, 56, 248);
+      frame.hasAlpha = true;
+      frame.update(false);
+    }
+    const flat = (name: string, mat: StandardMaterial, w: number, h: number) => {
+      const m = MeshBuilder.CreateGround(name, { width: w, height: h }, scene);
+      m.parent = this.holder;
+      m.material = mat;
+      m.isPickable = false;
+      m.setEnabled(false);
+      return m;
+    };
+    // без освещения стандартный материал берёт цвет из emissiveColor (× текстура)
+    const decal = (name: string) => {
+      const m = new StandardMaterial(name, scene);
+      m.disableLighting = true;
+      m.emissiveColor = Color3.White();
+      m.specularColor = Color3.Black();
+      m.backFaceCulling = true;
+      m.zOffset = -2; // не мерцать с землёй
+      return m;
+    };
+    this.laneMat = decal('mowerLaneFrame');
+    this.laneMat.diffuseTexture = frame;
+    this.laneMat.useAlphaFromDiffuseTexture = true;
+    this.lane = flat('mowerLane', this.laneMat, LANE_W, LANE_LEN);
+    this.lane.position.set(0, 0.02, LANE_FROM + LANE_LEN / 2);
+    this.laneFillMat = decal('mowerLaneFill');
+    this.laneFillMat.emissiveColor = gamma(RED);
+    this.laneFillMat.alpha = 0.32;
+    this.laneFill = flat('mowerLaneFill', this.laneFillMat, LANE_W - 0.08, LANE_LEN - 0.08);
+
+    // ночью перед мордой на земле — цветное пятно света (Стиль 3.4): картинка, а не настоящий свет
+    this.haloMat = decal('mowerHalo');
+    this.haloMat.diffuseTexture = softDot('mowerHaloTex', scene, 128);
+    this.haloMat.useAlphaFromDiffuseTexture = true;
+    this.haloMat.alphaMode = Constants.ALPHA_ADD;
+    this.halo = flat('mowerHalo', this.haloMat, 2.2, 1.8);
+    this.halo.position.set(0, 0.025, 0.85);
+
+    // искры: веером из-под корпуса при подготовке; голубые по корпусу при ЭМИ
+    const spark = softDot('mowerSpark', scene, 32);
+    this.sparks = new ParticleSystem('mowerSparks', 220, scene);
+    this.sparks.particleTexture = spark;
+    this.sparks.blendMode = ParticleSystem.BLENDMODE_ADD;
+    this.sparks.color1 = new Color4(1, 0.9, 0.55, 1);
+    this.sparks.color2 = new Color4(1, 0.62, 0.25, 1);
+    this.sparks.colorDead = new Color4(1, 0.4, 0.1, 0);
+    this.sparks.minSize = 0.04;
+    this.sparks.maxSize = 0.09;
+    this.sparks.minLifeTime = 0.1;
+    this.sparks.maxLifeTime = 0.24;
+    this.sparks.minEmitPower = 1.4;
+    this.sparks.maxEmitPower = 2.6;
+    this.sparks.minEmitBox = new Vector3(-0.25, 0, -0.05); // по ширине передней кромки
+    this.sparks.maxEmitBox = new Vector3(0.25, 0.02, 0.05);
+    this.sparks.gravity = new Vector3(0, -9.8, 0);
+    this.sparks.emitRate = 0;
+    this.sparks.emitter = Vector3.Zero();
+    this.sparks.start();
+
+    this.empSparks = new ParticleSystem('mowerEmpSparks', 120, scene);
+    this.empSparks.particleTexture = spark;
+    this.empSparks.blendMode = ParticleSystem.BLENDMODE_ADD;
+    this.empSparks.color1 = new Color4(0.75, 0.9, 1, 1);
+    this.empSparks.color2 = new Color4(0.55, 0.75, 1, 1);
+    this.empSparks.colorDead = new Color4(0.4, 0.6, 1, 0);
+    this.empSparks.minSize = 0.02;
+    this.empSparks.maxSize = 0.045;
+    this.empSparks.minLifeTime = 0.08;
+    this.empSparks.maxLifeTime = 0.22;
+    this.empSparks.minEmitPower = 0.4;
+    this.empSparks.maxEmitPower = 1.2;
+    this.empSparks.createBoxEmitter(new Vector3(-1, 1, -1), new Vector3(1, 2, 1),
+      new Vector3(-0.38, 0.1, -0.4), new Vector3(0.38, 0.55, 0.45));
+    this.empSparks.emitRate = 0;
+    this.empSparks.emitter = Vector3.Zero();
+    this.empSparks.start();
+
     this.apply(0);
   }
 
@@ -149,6 +306,7 @@ export class Mower {
     if (s === this.state) return;
     this.state = s;
     this.stateT = 0;
+    this.windT = -1;
     const off = s === 'off';
     // остов: крышка мотора и мешок отвалились
     this.node.get('MotorCover')?.setEnabled(!off);
@@ -156,13 +314,18 @@ export class Mower {
   }
 
   setNight(night: boolean) {
+    if (night === this.night) return;
     this.night = night;
+    this.glitchOn = night; // ночью сразу красный, потом срывы на родной цвет
+    this.glitchNext = this.t + 0.5;
   }
 
   /** Мировая точка из пустышки модели (Sparks, Smoke, ChuteOut, SearchPoint, WeakSpot). */
   point(name: string) {
     const n = this.node.get(name);
-    return n ? n.getAbsolutePosition().clone() : null;
+    if (!n) return null;
+    n.computeWorldMatrix(true);
+    return n.getAbsolutePosition().clone();
   }
 
   update(dt: number) {
@@ -176,42 +339,69 @@ export class Mower {
     const t = this.t;
     const alarm = s === 'angry';
 
+    // ---- разворот к цели на месте: колёса левого и правого борта крутятся навстречу ----
+    // «заметил»: пауза узнавания 0,35 с, потом медленный разворот. «злится»: наводится, затем подготовка,
+    // и направление рывка больше не меняется — от полосы можно уйти шагом в сторону.
+    const turning = this.target && ((s === 'notice' && this.stateT > 0.35) || (alarm && this.windT < 0));
+    if (turning && this.target) {
+      const p = this.holder.position;
+      const want = Math.atan2(this.target.x - p.x, this.target.z - p.z);
+      const d = Math.atan2(Math.sin(want - this.holder.rotation.y), Math.cos(want - this.holder.rotation.y));
+      const step = Math.sign(d) * Math.min(Math.abs(d), TURN * dt);
+      this.holder.rotation.y += step;
+      this.wheelL += (step * HALF_TRACK) / 1; // делим на радиус ниже
+      this.wheelR -= (step * HALF_TRACK) / 1;
+      if (alarm && Math.abs(d) < AIM) this.windT = 0;
+    }
+    if (alarm && this.windT >= 0) this.windT += dt;
+    const windup = alarm && this.windT >= 0;
+    // дуга колеса = угол разворота × полуколея; угол колеса = дуга / радиус своей оси
+    this.rot('Wheel_FL', Vector3.Right(), this.wheelL / WHEEL_R.front);
+    this.rot('Wheel_FR', Vector3.Right(), this.wheelR / WHEEL_R.front);
+    this.rot('Wheel_RL', Vector3.Right(), this.wheelL / WHEEL_R.rear);
+    this.rot('Wheel_RR', Vector3.Right(), this.wheelR / WHEEL_R.rear);
+
     // ---- диск ----
-    const spin = { idle: 0.8, notice: 1.4, angry: 3, emp: 0, off: 0 }[s];
+    const spin = { idle: 0.8, notice: 1.4, angry: windup ? 3 : 1.8, emp: 0, off: 0 }[s];
     this.bladeSpeed = approach(this.bladeSpeed, spin, spin > this.bladeSpeed ? 4 : 1.2, dt);
     this.blade = (this.blade + this.bladeSpeed * dt * Math.PI * 2) % (Math.PI * 2);
     this.rot('Blades', Vector3.Up(), this.blade);
 
-    // ---- присед перед рывком и дрожь мотора ----
-    this.squat = approach(this.squat, alarm ? 1 : 0, alarm ? 14 : 6, dt);
-    const shake = alarm ? 0.004 : s === 'idle' || s === 'notice' ? 0.0012 : 0;
-    this.tilt.rotation.x = -12 * DEG * this.squat + Math.sin(t * 71) * shake * 0.5;
+    // ---- присед на задние колёса и дрожь мотора ----
+    this.squat = approach(this.squat, windup ? 1 : 0, windup ? 14 : 6, dt);
+    const shake = windup ? 0.005 : s === 'idle' || s === 'notice' || alarm ? 0.0012 : 0;
+    this.tilt.rotation.x = -SQUAT * DEG * this.squat + Math.sin(t * 71) * shake * 0.5;
     this.tilt.rotation.z = Math.sin(t * 53) * shake * 0.5;
 
-    // ---- разворот к цели на месте: колёса левого и правого борта крутятся навстречу ----
-    if ((s === 'notice' || s === 'angry') && this.target && this.stateT > (s === 'notice' ? 0.35 : 0)) {
-      const p = this.holder.position;
-      const want = Math.atan2(this.target.x - p.x, this.target.z - p.z);
-      let d = want - this.holder.rotation.y;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      const maxStep = (alarm ? 3.2 : 1.6) * dt;
-      const step = Math.abs(d) < 0.02 ? 0 : Math.max(-maxStep, Math.min(maxStep, d * (1 - Math.exp(-6 * dt)) + Math.sign(d) * 0.2 * dt));
-      this.holder.rotation.y += step;
-      // дуга колеса = угол × полуколея; угол колеса = дуга / радиус (≈ 0,145 м)
-      this.wheelL += (step * 0.38) / 0.145;
-      this.wheelR -= (step * 0.38) / 0.145;
+    // ---- полоса пути рывка и искры ----
+    const fill = windup ? Math.min(1, this.windT / WINDUP) : 0;
+    this.lane.setEnabled(windup);
+    this.laneFill.setEnabled(windup && fill > 0.01);
+    if (windup) {
+      const len = (LANE_LEN - 0.08) * fill;
+      this.laneFill.scaling.z = Math.max(fill, 0.001);
+      this.laneFill.position.set(0, 0.021, LANE_FROM + 0.04 + len / 2);
+      // полная полоса — удар вот-вот: заливка пульсирует
+      this.laneFillMat.alpha = fill < 1 ? 0.32 : 0.3 + 0.18 * (0.5 + 0.5 * Math.sin(this.windT * 18));
     }
-    this.rot('Wheel_FL', Vector3.Right(), this.wheelL);
-    this.rot('Wheel_RL', Vector3.Right(), this.wheelL);
-    this.rot('Wheel_FR', Vector3.Right(), this.wheelR);
-    this.rot('Wheel_RR', Vector3.Right(), this.wheelR);
+    const sp = this.point('Sparks');
+    if (sp) (this.sparks.emitter as Vector3).copyFrom(sp);
+    this.sparks.emitRate = windup ? 260 : 0;
+    if (windup) {
+      const m = this.holder.computeWorldMatrix(true);
+      this.sparks.direction1 = Vector3.TransformNormal(new Vector3(-2.4, 0.7, -0.8), m);
+      this.sparks.direction2 = Vector3.TransformNormal(new Vector3(2.4, 1.6, 0.9), m);
+    }
+    const empOn = s === 'emp';
+    (this.empSparks.emitter as Vector3).copyFrom(this.holder.position);
+    this.empSparks.emitRate = empOn && Math.random() < 0.35 ? 90 : 0;
 
     // ---- голова ----
     let yaw = this.yaw;
     let pitch = 0;
     if (s === 'idle') {
       yaw = Math.sin(t * 0.7) * 0.45 + Math.sin(t * 1.9) * 0.08;
-    } else if ((s === 'notice' || s === 'angry') && this.target) {
+    } else if ((s === 'notice' || alarm) && this.target) {
       yaw = this.yawTo(this.target);
       if (s === 'notice' && this.stateT < 0.35) pitch = -8 * DEG * Math.sin((this.stateT / 0.35) * Math.PI); // вздрогнул
     } else if (s === 'emp') {
@@ -227,24 +417,58 @@ export class Mower {
     // ---- антенна: качается, при ЭМИ и в остове свисает ----
     const down = s === 'emp' || s === 'off';
     this.droop = approach(this.droop, down ? 72 * DEG : 0, down ? 5 : 3, dt);
-    const sway = down ? 0 : Math.sin(t * 3.1) * 0.06 + (alarm ? Math.sin(t * 23) * 0.05 : 0);
+    const sway = down ? 0 : Math.sin(t * 3.1) * 0.06 + (windup ? Math.sin(t * 23) * 0.05 : 0);
     this.rot('Antenna', Vector3.Right(), this.droop + sway);
 
-    // ---- свет ----
-    const col = s === 'emp' ? WHITE : alarm || this.night ? RED : CYAN;
+    // ---- цвет глаз и полосы ----
+    if (t >= this.glitchNext) {
+      const r = Math.random();
+      if (this.night) {
+        this.glitchOn = !this.glitchOn; // true — красный
+        this.glitchNext = t + (this.glitchOn ? 0.6 + r * 2.2 : 0.08 + r * 0.45);
+      } else {
+        this.glitchOn = !this.glitchOn; // true — провал яркости
+        this.glitchNext = t + (this.glitchOn ? 0.04 + r * 0.1 : 1.2 + r * 3.5);
+      }
+    }
+    let col = CYAN;
     let lightOn = 1;
-    if (alarm) lightOn = Math.sin(this.stateT * Math.PI * 2 * 4) > -0.2 ? 1 : 0; // мигает 4 раза в секунду
-    if (s === 'emp') lightOn = Math.random() < 0.06 ? 0.6 : 0; // редкие вспышки сбоя
-    if (s === 'off') lightOn = 0;
+    let bright = 1;
+    let dot = DOT;
+    if (alarm) {
+      col = RED; // ровный
+      if (windup && this.windT < 0.25) { bright = 1.6; dot = 0.92; } // глаз вспыхивает в начале подготовки
+    } else if (s === 'emp') {
+      col = WHITE;
+      lightOn = Math.random() < 0.06 ? 0.6 : 0; // редкие вспышки сбоя
+    } else if (s === 'off') {
+      lightOn = 0;
+    } else {
+      if (this.night) col = this.glitchOn ? RED : CYAN;
+      else if (this.glitchOn) lightOn = bright = 0.35;
+      if (s === 'notice' && this.stateT < 0.2) { bright = 2; dot = 0.92; } // вспышка: заметил
+    }
+    const red = col === RED;
     if (this.lightMat) {
       this.lightMat.emissiveColor = col.scale(lightOn);
       this.lightMat.diffuseColor = lightOn > 0 ? Color3.Black() : LIGHT_OFF;
-      (this.lightMat.metadata.glow as Color3).copyFrom(gamma(col).scale(lightOn));
+      (this.lightMat.metadata.glow as Color3).copyFrom(red ? Color3.Black() : gamma(col).scale(lightOn));
     }
+    if (this.ventMat) {
+      const v = s === 'off' ? 0 : 1;
+      this.ventMat.emissiveColor = VENT.scale(v);
+      this.ventMat.diffuseColor = v > 0 ? Color3.Black() : LIGHT_OFF;
+      (this.ventMat.metadata.glow as Color3).copyFrom(gamma(VENT).scale(0.7 * v));
+    }
+    if (this.faceMat) (this.faceMat.metadata.glow as Color3).copyFrom(red ? Color3.Black() : Color3.White());
+
+    // пятно на земле — только ночью и только когда глаза горят
+    const haloK = this.night && s !== 'off' ? lightOn * (s === 'emp' ? 1 : 0.55) : 0;
+    this.halo.setEnabled(haloK > 0.01);
+    this.haloMat.emissiveColor = gamma(col).scale(haloK);
 
     // ---- лицо ----
     let face = this.faces[s];
-    let bright = 1;
     if (s === 'emp') {
       if (t >= this.empNext) {
         // сбой: точки гаснут и вспыхивают пятнами
@@ -256,10 +480,8 @@ export class Mower {
       }
       face = this.empFace;
       bright = this.empBright;
-    } else if (alarm) {
-      bright = 0.8 + 0.2 * Math.sin(this.stateT * 25);
     }
-    this.drawFace(face, col, bright);
+    this.drawFace(face, col, bright, dot);
   }
 
   /** Поворот узла от исходного положения: ось и угол в собственных координатах узла (glTF). */
@@ -283,8 +505,8 @@ export class Mower {
     return Math.max(-1.3, Math.min(1.3, a)); // шея не крутится за спину
   }
 
-  private drawFace(face: Face, col: Color3, bright: number) {
-    const key = face.join('') + col.toHexString() + bright.toFixed(2);
+  private drawFace(face: Face, col: Color3, bright: number, dot: number) {
+    const key = face.join('') + col.toHexString() + bright.toFixed(2) + dot;
     if (key === this.faceKey) return;
     this.faceKey = key;
     const g = this.faceTex.getContext();
@@ -292,11 +514,12 @@ export class Mower {
     g.fillRect(0, 0, COLS * CELL, ROWS * CELL);
     // текстура свечения приходит в шейдер как линейная — пишем линейные значения
     const c = col.scale(bright);
-    g.fillStyle = `rgb(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)})`;
-    const r = (CELL * DOT) / 2;
+    g.fillStyle = `rgb(${Math.round(Math.min(1, c.r) * 255)}, ${Math.round(Math.min(1, c.g) * 255)}, ${Math.round(Math.min(1, c.b) * 255)})`;
+    const r = (CELL * dot) / 2;
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
-        if (!face[y * COLS + x]) continue;
+        const i = y * COLS + x;
+        if (!face[i] || this.dead.has(i)) continue;
         g.beginPath();
         g.arc((x + 0.5) * CELL, (y + 0.5) * CELL, r, 0, Math.PI * 2);
         g.fill();
