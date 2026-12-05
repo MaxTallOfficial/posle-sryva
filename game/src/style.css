@@ -79,6 +79,8 @@ body:not(.started) #hud { display: none; }
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
 }
 
 #hud button {

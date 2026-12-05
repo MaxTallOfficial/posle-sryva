@@ -1,8 +1,50 @@
-import { defineConfig } from 'vite';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+
+// Снимки из игры в полном размере для ревью моделей (только в режиме разработки и только с этого компьютера):
+// в консоли игры shot('имя') → game/.shots/имя.png. Папка не попадает в git.
+function shots(): Plugin {
+  const dir = resolve(__dirname, '.shots');
+  return {
+    name: 'shots',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__shot/', (req, res) => {
+        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '');
+        const name = decodeURIComponent((req.url ?? '').replace(/^\//, '').split('?')[0]);
+        if (req.method !== 'POST' || !local || !/^[\w-]{1,64}$/.test(name)) {
+          res.statusCode = 403;
+          res.end();
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        req.on('data', (c: Buffer) => {
+          size += c.length;
+          if (size > 30 * 1024 * 1024) req.destroy();
+          else chunks.push(c);
+        });
+        req.on('end', () => {
+          const png = Buffer.concat(chunks);
+          if (png.subarray(1, 4).toString() !== 'PNG') {
+            res.statusCode = 400;
+            res.end();
+            return;
+          }
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(resolve(dir, name + '.png'), png);
+          res.end(resolve(dir, name + '.png'));
+        });
+      });
+    },
+  };
+}
 
 // Модели лежат вне папки игры, в art/export/ — сборка берёт их прямо оттуда.
 export default defineConfig({
   assetsInclude: ['**/*.glb'],
+  plugins: [shots()],
   server: {
     host: true, // открыть игру с телефона в той же сети Wi-Fi
     port: 5173,

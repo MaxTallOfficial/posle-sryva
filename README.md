@@ -25,10 +25,16 @@
 Blender -b --factory-startup --python art/source/style-test/build_style_test.py
 ```
 
-- Косилка и тестовая земля выгружаются в игру (запекание текстур и `.glb` в `art/export/`):
+- Каждая модель — пара скриптов в `art/source/<модель>/`: `build_<модель>.py` строит её и рендерит кадры, `export_<модель>.py` печёт текстуры и выгружает `.glb` в `art/export/`. Общий набор (тун-шейдер, материалы, сцена превью, запекание) — `art/source/lib/`. Косилка:
 
 ```bash
-Blender -b art/source/style-test/style-test.blend --python art/source/style-test/export_mower.py
+Blender -b --factory-startup --python art/source/mower/build_mower.py
+Blender -b art/source/mower/mower.blend --python art/source/mower/export_mower.py
+```
+
+- Тестовая земля:
+
+```bash
 Blender -b art/source/style-test/style-test.blend --python art/source/style-test/export_ground.py
 ```
 
@@ -42,6 +48,6 @@ npm install
 npm run dev
 ```
 
-Игра откроется на http://localhost:5173. С телефона в той же сети Wi-Fi — по адресу компьютера, который покажет Vite. Управление: колесо или щипок — приближение, перетаскивание — поворот камеры, N или кнопка — день и ночь, двойной клик — камера по умолчанию.
+Игра откроется на http://localhost:5173. С телефона в той же сети Wi-Fi — по адресу компьютера, который покажет Vite. Управление: колесо или щипок — приближение, перетаскивание — поворот камеры, N или кнопка — день и ночь, клавиши 1–5 или кнопка — состояния косилки (покой, заметил, злится, ЭМИ, остов), двойной клик — камера по умолчанию.
 
 Сборка для выкладки — `npm run build`, результат в `game/dist/`.

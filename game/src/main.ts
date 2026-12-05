@@ -16,7 +16,6 @@ import {
   Scene,
   ShadowGenerator,
   SpotLight,
-  TransformNode,
   Vector3,
   type AbstractMesh,
   type Material,
@@ -24,6 +23,7 @@ import {
 import mowerUrl from '../../art/export/mower.glb?url';
 import groundUrl from '../../art/export/ground-test.glb?url';
 import { DAY, NIGHT, fromBlender, hex, look, setLook } from './look';
+import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
 import { toonFromGltf, toonMaterial } from './toon';
 
@@ -79,10 +79,12 @@ lamp.range = 9;
 lamp.specular = Color3.Black();
 
 const glow = new GlowLayer('glow', scene, { mainTextureRatio: 0.5, blurKernelSize: 48 });
-// светится только то, что запечено в текстуру свечения (лицо-экран, световое кольцо)
+// светится только то, чему игра задала свечение (material.metadata.glow): лицо-экран, полоса, кольцо.
+// У лица цвет в самой текстуре (glow = белый), у полосы — в glow.
 glow.customEmissiveColorSelector = (_mesh, _sub, material, result) => {
-  const lit = !!(material as { emissiveTexture?: unknown } | null)?.emissiveTexture;
-  result.set(lit ? 1 : 0, lit ? 1 : 0, lit ? 1 : 0, 1);
+  const g = (material?.metadata as { glow?: Color3 } | null)?.glow;
+  if (g) result.set(g.r, g.g, g.b, 1);
+  else result.set(0, 0, 0, 1);
 };
 
 function applyLook() {
@@ -101,6 +103,8 @@ function applyLook() {
 const outline = new Outline(scene, camera);
 
 // ---------- модели ----------
+let mower: Mower | null = null;
+
 function toonify(meshes: AbstractMesh[]) {
   const done = new Map<Material, Material>();
   for (const m of meshes) {
@@ -122,19 +126,23 @@ async function load() {
   for (const m of ground.meshes) m.receiveShadows = true;
   outline.add(ground.meshes, 0);
 
-  const mower = await ImportMeshAsync(mowerUrl, scene, { pluginExtension: '.glb' });
-  toonify(mower.meshes);
-  const holder = new TransformNode('mowerHolder', scene);
-  holder.position = v3(-0.45, -0.75, 0);
-  holder.rotation.y = (-28 * Math.PI) / 180;
-  mower.meshes[0].parent = holder;
-  for (const m of mower.meshes) {
+  const [mowerAsset, faces] = await Promise.all([
+    ImportMeshAsync(mowerUrl, scene, { pluginExtension: '.glb' }),
+    loadMowerFaces(),
+  ]);
+  toonify(mowerAsset.meshes);
+  mower = new Mower(scene, mowerAsset.meshes, mowerAsset.transformNodes, faces);
+  mower.holder.position = v3(-0.45, -0.75, 0);
+  mower.holder.rotation.y = (-28 * Math.PI) / 180;
+  mower.setNight(night);
+  for (const m of mowerAsset.meshes) {
     m.receiveShadows = true;
     shadows.addShadowCaster(m, false);
   }
-  // кусочки травы на земле (узел Loose) — без контура, как всё мелкое
-  outline.add(mower.meshes.filter((m) => m.name !== 'Loose'), 1);
-  outline.add(mower.meshes.filter((m) => m.name === 'Loose'), 0);
+  // мелочи (узел Details) — общий внешний контур без внутренних линий
+  const isDetail = (m: AbstractMesh) => m.name === 'Details' || m.parent?.name === 'Details';
+  outline.add(mowerAsset.meshes.filter((m) => !isDetail(m)), 1);
+  outline.add(mowerAsset.meshes.filter(isDetail), 1, true);
 
   // болванка героя для масштаба: рост 1,75 м (design/Стиль, звук и музыка.md, 2.3)
   const heroMat = toonMaterial('heroDummy', scene, { color: hex('#8E949B') });
@@ -149,19 +157,8 @@ async function load() {
   }
   outline.add([body, headBall], 2);
 
-  // голова косилки оглядывается
-  const head = mower.transformNodes.find((n) => n.name === 'HeadPivot');
-  if (head) {
-    const base = head.rotationQuaternion ? head.rotationQuaternion.toEulerAngles() : head.rotation.clone();
-    head.rotationQuaternion = null;
-    head.rotation.copyFrom(base);
-    let t = 0;
-    scene.onBeforeRenderObservable.add(() => {
-      t += engine.getDeltaTime() / 1000;
-      const turn = Math.sin(t * 0.7) * 0.45 + Math.sin(t * 1.9) * 0.08;
-      head.rotation.y = base.y + turn;
-    });
-  }
+  mower.target = v3(HERO[0], HERO[1], 1.62);
+  scene.onBeforeRenderObservable.add(() => mower?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));
 }
 
 // ---------- режимы и интерфейс ----------
@@ -170,6 +167,7 @@ function toggleNight() {
   night = !night;
   setLook(night ? NIGHT : DAY);
   applyLook();
+  mower?.setNight(night);
   document.getElementById('night')!.textContent = night ? 'День' : 'Ночь';
 }
 applyLook();
@@ -178,6 +176,22 @@ document.getElementById('night')!.addEventListener('click', toggleNight);
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') camera.radius = distForWidth(8);
+  // 1–5: состояния косилки (покой, заметил, злится, ЭМИ, остов)
+  const n = Number(e.key);
+  if (n >= 1 && n <= MOWER_STATES.length) setMowerState(MOWER_STATES[n - 1]);
+});
+
+const STATE_LABEL: Record<MowerState, string> = {
+  idle: 'Покой', notice: 'Заметил', angry: 'Злится', emp: 'ЭМИ', off: 'Остов',
+};
+const stateBtn = document.getElementById('state')!;
+function setMowerState(s: MowerState) {
+  mower?.setState(s);
+  stateBtn.textContent = STATE_LABEL[s];
+}
+stateBtn.addEventListener('click', () => {
+  const i = MOWER_STATES.indexOf(mower?.state ?? 'idle');
+  setMowerState(MOWER_STATES[(i + 1) % MOWER_STATES.length]);
 });
 canvas.addEventListener('dblclick', () => {
   camera.alpha = Math.PI / 2;
@@ -214,4 +228,17 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, look, toggleNight });
+Object.assign(window, { scene, camera, look, toggleNight, setMowerState });
+Object.defineProperty(window, 'mower', { get: () => mower });
+
+// снимок кадра в полном размере → game/.shots/<имя>.png (сервер разработки, см. vite.config.ts)
+if (import.meta.env.DEV) {
+  Object.assign(window, {
+    shot: async (name: string) => {
+      scene.render();
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+      const res = await fetch('/__shot/' + encodeURIComponent(name), { method: 'POST', body: blob });
+      return res.ok ? res.text() : 'ошибка ' + res.status;
+    },
+  });
+}
