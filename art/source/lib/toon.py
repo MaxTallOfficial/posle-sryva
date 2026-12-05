@@ -221,6 +221,8 @@ def worn(base, under, fade, dirt, zlow, zhigh, edge_thr=0.56, nscale=2.2, seed=0
     base — цвет; under — слой под краской (сколы, облезлое); fade — выгоревший верх; dirt — грязь снизу
     (по высоте z в координатах space от zlow к zhigh);
     peel  = dict(thr, scale, col)       — облезлые пятна краски («Заброшенное»);
+            необязательно: soft (ширина края, 0.01), rim (тёмная кайма вокруг пятна, 0.35; 0 — без каймы),
+            mask(nt, p) → 0..1 (где пятна бывают: рёбра и углы), seed (сдвиг узора);
     cracks = dict(scale, width, region, col) — трещины пластика в паре мест;
     moss  = dict(dist, col, col2, amt)   — мох и трава в швах (по затенению щелей);
     extra(nt, p, n, c) → c — свои пятна (сок, наклейки, знаки)."""
@@ -237,11 +239,19 @@ def worn(base, under, fade, dirt, zlow, zhigh, edge_thr=0.56, nscale=2.2, seed=0
                  mixc(nt, 1.0, c, (0.9, 0.9, 0.88, 1), 'MULTIPLY'))
         # облезлая краска крупными пятнами
         if peel:
-            pn = noise(nt, p, peel.get('scale', 3.0), 2.0, (seed + 11.0, 4.0, 1.0))
+            ps = peel.get('seed', 0.0)
+            pn = noise(nt, p, peel.get('scale', 3.0), 2.0, (seed + 11.0 + ps, 4.0 + ps * 1.3, 1.0))
             thr = peel.get('thr', 0.62)
-            pm = maprange(nt, pn, thr, thr + 0.01, 0.0, 1.0)
-            rimm = fm(nt, 'MULTIPLY', maprange(nt, pn, thr - 0.03, thr, 0.0, 1.0), fm(nt, 'SUBTRACT', 1.0, pm))
-            c = mixc(nt, fm(nt, 'MULTIPLY', rimm, 0.35), c, mixc(nt, 1.0, c, (0.78, 0.76, 0.72, 1), 'MULTIPLY'))
+            pm = maprange(nt, pn, thr, thr + peel.get('soft', 0.01), 0.0, 1.0)
+            pmask = peel['mask'](nt, p) if peel.get('mask') else None
+            if pmask is not None:
+                pm = fm(nt, 'MULTIPLY', pm, pmask)
+            rim = peel.get('rim', 0.35)
+            if rim > 0:
+                rimm = fm(nt, 'MULTIPLY', maprange(nt, pn, thr - 0.03, thr, 0.0, 1.0), fm(nt, 'SUBTRACT', 1.0, pm))
+                if pmask is not None:
+                    rimm = fm(nt, 'MULTIPLY', rimm, pmask)
+                c = mixc(nt, fm(nt, 'MULTIPLY', rimm, rim), c, mixc(nt, 1.0, c, (0.78, 0.76, 0.72, 1), 'MULTIPLY'))
             c = mixc(nt, pm, c, peel.get('col', under))
         # сколы по рёбрам
         at = nt.nodes.new('ShaderNodeAttribute')

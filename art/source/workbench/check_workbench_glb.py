@@ -1,0 +1,82 @@
+# Проверка выгрузки: открыть workbench_<N>.blend (сцена превью), спрятать процедурную модель, загрузить
+# art/export/workbench_<N>.glb (и toolbox_old.glb) и отрендерить их тем же тун-шейдером с запечёнными картами —
+# так видно, совпадает ли запечённое с рендером Blender.
+#
+# Запуск (после export_workbench.py):
+#   "$B" -b art/source/workbench/workbench_1.blend --python art/source/workbench/check_workbench_glb.py --python-exit-code 1
+import bpy, sys, os, math
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+from lib import toon, preview as P
+
+ROOT_DIR = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+BLEND = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+OUT = os.path.join(os.environ.get('WB_RENDERS', '/private/tmp/claude-501/s/085864068538/scratchpad/workbench'),
+                   'state' + BLEND[-1])
+sc = bpy.context.scene
+P.ST['cam'] = bpy.data.objects['Cam']
+P.ST['sun'] = bpy.data.lights['Sun']
+P.ST['bg'] = sc.world.node_tree.nodes['Background']
+P.ST['night_lights'] = [(bpy.data.lights['Lantern'], 0.0, 450.0), (bpy.data.lights['Aura'], 0.0, 55.0)]
+
+tb_src = [o for o in bpy.data.objects if o.get('model_root') == 'tb'][0]
+TB_M = tb_src.matrix_world.copy()
+for o in bpy.data.objects:
+    if o.type == 'MESH' and o.get('model') in ('wb', 'tb'):
+        o.hide_render = True
+coll = bpy.data.collections.get('Outlined')
+
+
+def load(path, idx, place=None):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    print('IMPORTED', os.path.basename(path), sorted(o.name for o in new))
+    for o in new:
+        if o.type == 'MESH':
+            o.pass_index = idx
+            if not o.name.startswith('Details'):
+                coll.objects.link(o)
+    for m in list({s.material for o in new if o.type == 'MESH' for s in o.material_slots}):
+        nt = m.node_tree
+        b = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled'][0]
+        out = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeOutputMaterial'][0]
+        g = nt.nodes.new('ShaderNodeGroup')
+        g.node_tree = toon.get_toon()
+        for k in ('Raster', 'Gloss', 'Rim', 'EmitStrength'):
+            g.inputs[k].default_value = 0.0
+        bc = b.inputs['Base Color']
+        if bc.is_linked:
+            nt.links.new(bc.links[0].from_socket, g.inputs['Color'])
+        if b.inputs['Normal'].is_linked:
+            nt.links.new(b.inputs['Normal'].links[0].from_socket, g.inputs['Normal'])
+        nt.links.new(g.outputs['Shader'], out.inputs['Surface'])
+        oi = nt.nodes.new('ShaderNodeObjectInfo')
+        for i in (1, 2, 3):
+            cm = nt.nodes.new('ShaderNodeMath'); cm.operation = 'COMPARE'
+            nt.links.new(oi.outputs['Object Index'], cm.inputs[0]); cm.inputs[1].default_value = i
+            cm.inputs[2].default_value = 0.1
+            ao_ = nt.nodes.new('ShaderNodeOutputAOV'); ao_.aov_name = 'm%d' % i
+            nt.links.new(cm.outputs[0], ao_.inputs['Value'])
+    roots = [o for o in new if o.parent is None]
+    if place is not None:
+        for r in roots:
+            r.matrix_world = place @ r.matrix_world
+    return new
+
+
+load(os.path.join(ROOT_DIR, 'art', 'export', BLEND + '.glb'), 1)
+load(os.path.join(ROOT_DIR, 'art', 'export', 'toolbox_old.glb'), 3, TB_M)
+P.set_mode(False)
+P.frame(3.8, Vector((0.30, -0.25, 0.95)))
+P.render(os.path.join(OUT, 'glb_01_closeup_day.png'))
+P.frame(8.0, Vector((0.45, -0.05, 0.85)))
+P.render(os.path.join(OUT, 'glb_03_8m_day.png'))
+P.set_mode(True)
+P.render(os.path.join(OUT, 'glb_04_8m_night.png'))
+P.set_mode(False)
+P.frame(1.9, TB_M.translation + Vector((0, 0, 0.22)))
+P.render(os.path.join(OUT, 'glb_15_toolbox.png'))
+print('CHECK DONE')

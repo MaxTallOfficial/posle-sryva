@@ -16,15 +16,23 @@ import {
   Scene,
   ShadowGenerator,
   SpotLight,
+  TransformNode,
   Vector3,
   type AbstractMesh,
   type Material,
+  type StandardMaterial,
+  type Texture,
 } from '@babylonjs/core';
 import mowerUrl from '../../art/export/mower.glb?url';
+import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
+import bench0Url from '../../art/export/workbench_0.glb?url';
+import bench1Url from '../../art/export/workbench_1.glb?url';
+import toolboxUrl from '../../art/export/toolbox_old.glb?url';
 import groundUrl from '../../art/export/ground-test.glb?url';
 import { DAY, NIGHT, fromBlender, hex, look, setLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
+import { Workbench } from './workbench';
 import { toonFromGltf, toonMaterial } from './toon';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -64,10 +72,15 @@ sun.specular = Color3.Black();
 const shadows = new ShadowGenerator(2048, sun);
 shadows.usePercentageCloserFiltering = true;
 shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
-shadows.bias = 0.0015;
-shadows.normalBias = 0.01;
+// без смещения по нормали: у гофры и других граней с раздельными нормалями оно раздвигает полоски,
+// и в тени появляются щели света (полосы под навесом верстака)
+shadows.bias = 0.003;
+shadows.normalBias = 0;
 sun.shadowMinZ = 1;
 sun.shadowMaxZ = 60;
+// карта теней — квадрат 18 м вокруг сцены, а не вся тестовая земля: иначе тонкие листы (навес) дают полосы.
+// В игре этот квадрат будет ездить за камерой.
+sun.shadowFrustumSize = 18;
 
 // фонарь героя (ночью): в руке болванки героя, светит на косилку — как в тесте стиля
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
@@ -104,6 +117,7 @@ const outline = new Outline(scene, camera);
 
 // ---------- модели ----------
 let mower: Mower | null = null;
+let bench: Workbench | null = null;
 
 function toonify(meshes: AbstractMesh[]) {
   const done = new Map<Material, Material>();
@@ -157,6 +171,44 @@ async function load() {
   }
   outline.add([body, headBall], 2);
 
+  // убежище: верстак (сломан → ур. 1), ящик прежнего хозяина, остов косилки
+  const glb = (url: string) => ImportMeshAsync(url, scene, { pluginExtension: '.glb' });
+  const [b0, b1, box, wreck] = await Promise.all([glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl)]);
+  for (const a of [b0, b1, box, wreck]) {
+    toonify(a.meshes);
+    for (const m of a.meshes) {
+      m.receiveShadows = true;
+      shadows.addShadowCaster(m, false);
+    }
+  }
+  // навес из профлиста — тонкий лист: рисуем с обеих сторон, иначе половина скатов не даёт тени (полосы)
+  for (const m of [...b0.meshes, ...b1.meshes].filter((x) => x.name === 'roof')) {
+    const src = m.material as StandardMaterial;
+    m.material = toonMaterial(src.name + '_2s', scene, {
+      albedo: src.diffuseTexture as Texture | null, normal: src.bumpTexture as Texture | null,
+      invertNormalX: src.invertNormalMapX, invertNormalY: src.invertNormalMapY,
+      backFaceCulling: false, linearTextures: true,
+    });
+  }
+  bench = new Workbench(scene, b0, b1, box);
+  bench.holder.position = v3(3.0, 2.8, 0);
+  // ящик — по сцене сборщика: (2,0; −0,7) от центра верстака, поворот −4° (Blender)
+  bench.boxHolder.position = new Vector3(...fromBlender(2.0, -0.7, 0));
+  bench.boxHolder.rotation.y = (4 * Math.PI) / 180;
+  const benchMeshes = [...b0.meshes, ...b1.meshes];
+  outline.add(benchMeshes.filter((m) => !isDetail(m)), 3);
+  outline.add(benchMeshes.filter(isDetail), 3, true);
+  outline.add(box.meshes.filter((m) => !isDetail(m)), 4);
+  outline.add(box.meshes.filter(isDetail), 4, true);
+
+  const wreckHolder = new TransformNode('mowerWreckHolder', scene);
+  wreck.meshes[0].parent = wreckHolder;
+  wreckHolder.position = v3(-3.4, 2.4, 0);
+  wreckHolder.rotation.y = (35 * Math.PI) / 180;
+  outline.add(wreck.meshes.filter((m) => !isDetail(m)), 5);
+  outline.add(wreck.meshes.filter(isDetail), 5, true);
+  scene.onBeforeRenderObservable.add(() => bench?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));
+
   mower.target = v3(HERO[0], HERO[1], 1.62);
   scene.onBeforeRenderObservable.add(() => mower?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));
 }
@@ -176,6 +228,10 @@ document.getElementById('night')!.addEventListener('click', toggleNight);
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') camera.radius = distForWidth(8);
+  // R — починить или снова сломать верстак, C — крафт у тисков, B — крышка ящика
+  if (e.code === 'KeyR') benchStep(bench?.level === 1 ? 'break' : 'repair');
+  if (e.code === 'KeyC') bench?.setCraft(!bench.crafting);
+  if (e.code === 'KeyB') bench?.setToolbox(!(bench as unknown as { lidTarget: number }).lidTarget);
   // 1–5: состояния косилки (покой, заметил, злится, ЭМИ, остов)
   const n = Number(e.key);
   if (n >= 1 && n <= MOWER_STATES.length) setMowerState(MOWER_STATES[n - 1]);
@@ -189,6 +245,17 @@ function setMowerState(s: MowerState) {
   mower?.setState(s);
   stateBtn.textContent = STATE_LABEL[s];
 }
+const benchBtn = document.getElementById('bench')!;
+function benchStep(action: 'repair' | 'craft' | 'stop' | 'break') {
+  if (!bench) return;
+  if (action === 'repair') bench.repair();
+  if (action === 'craft') bench.setCraft(true);
+  if (action === 'stop') bench.setCraft(false);
+  if (action === 'break') bench.breakDown();
+  benchBtn.textContent = { repair: 'Крафт', craft: 'Стоп', stop: 'Сломать', break: 'Починить' }[action];
+  benchBtn.dataset.next = { repair: 'craft', craft: 'stop', stop: 'break', break: 'repair' }[action];
+}
+benchBtn.addEventListener('click', () => benchStep((benchBtn.dataset.next ?? 'repair') as 'repair'));
 stateBtn.addEventListener('click', () => {
   const i = MOWER_STATES.indexOf(mower?.state ?? 'idle');
   setMowerState(MOWER_STATES[(i + 1) % MOWER_STATES.length]);
@@ -228,8 +295,9 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, look, toggleNight, setMowerState });
+Object.assign(window, { scene, camera, look, toggleNight, setMowerState, benchStep });
 Object.defineProperty(window, 'mower', { get: () => mower });
+Object.defineProperty(window, 'bench', { get: () => bench });
 
 // снимок кадра в полном размере → game/.shots/<имя>.png (сервер разработки, см. vite.config.ts)
 if (import.meta.env.DEV) {

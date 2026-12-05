@@ -173,6 +173,36 @@ def uv_fill(copies):
     return tot
 
 
+def copy_uv_mirror(src, dst, axis=0):
+    """Общая развёртка зеркальных деталей (левое и правое колесо): dst — зеркальная копия src по локальной оси
+    axis. Каждой грани dst достаются UV совпадающей грани src (по зеркальному центру, затем по вершинам).
+    Возвращает число граней, для которых пары не нашлось (0 — всё совпало)."""
+    from mathutils.kdtree import KDTree
+    ms, md = src.data, dst.data
+    us = ms.uv_layers.active.data
+    ud = (md.uv_layers.active or md.uv_layers.new(name='UVMap')).data
+    flip = [1.0, 1.0, 1.0]
+    flip[axis] = -1.0
+    kd = KDTree(len(ms.polygons))
+    for p in ms.polygons:
+        kd.insert(p.center, p.index)
+    kd.balance()
+    miss = 0
+    for p in md.polygons:
+        co, idx, dist = kd.find(Vector([p.center[i] * flip[i] for i in range(3)]))
+        if dist > 1e-3:
+            miss += 1
+            continue
+        sp = ms.polygons[idx]
+        sl = [(ms.vertices[ms.loops[li].vertex_index].co, li) for li in sp.loop_indices]
+        for li in p.loop_indices:
+            v = md.vertices[md.loops[li].vertex_index].co
+            vm_ = Vector([v[i] * flip[i] for i in range(3)])
+            best = min(sl, key=lambda t: (t[0] - vm_).length)
+            ud[li].uv = us[best[1]].uv
+    return miss
+
+
 def texel_density(c, size):
     """Сколько пикселей атласа приходится на метр поверхности детали (среднее по площади)."""
     me = c.data
@@ -243,7 +273,12 @@ def new_img(name, size, noncolor=False, float_buffer=False):
     return img
 
 
-def bake_atlas(copies, size, name, preview_dir=None, ao_mix=0.5, ao_dist=0.3, color_samples=16, ao_samples=96):
+def bake_atlas(copies, size, name, preview_dir=None, ao_mix=0.5, ao_dist=0.3, color_samples=16, ao_samples=96,
+               normal_size=None):
+    """normal_size — свой размер карты нормалей (например 512 при атласе 1024); по умолчанию = size.
+    Печётся только copies; остальные видимые копии сцены (например, зеркальные колёса с общей развёрткой)
+    участвуют лишь как заслоняющие для затенения."""
+    nsize = normal_size or size
     sc = bpy.context.scene
     vl = bpy.context.view_layer
     sc.render.engine = 'CYCLES'
@@ -264,7 +299,7 @@ def bake_atlas(copies, size, name, preview_dir=None, ao_mix=0.5, ao_dist=0.3, co
     vl.objects.active = copies[0]
     img_col = new_img(name + '_albedo', size)
     img_ao = new_img(name + '_ao', size, noncolor=True, float_buffer=True)
-    img_nrm = new_img(name + '_normal_f', size, noncolor=True, float_buffer=True)
+    img_nrm = new_img(name + '_normal_f', nsize, noncolor=True, float_buffer=True)
     for kind, btype, img, smp in (('color', 'EMIT', img_col, color_samples), ('normal', 'NORMAL', img_nrm, 4),
                                   ('color', 'AO', img_ao, ao_samples)):
         _rewire(mats, kind, img)
@@ -279,8 +314,8 @@ def bake_atlas(copies, size, name, preview_dir=None, ao_mix=0.5, ao_dist=0.3, co
     col[:, :3] *= (1.0 - ao_mix) + ao_mix * ao
     img_col.pixels.foreach_set(col.ravel())
     img_col.update()
-    nrm8 = new_img(name + '_normal', size, noncolor=True)
-    buf = np.empty(size * size * 4, dtype=np.float32); img_nrm.pixels.foreach_get(buf)
+    nrm8 = new_img(name + '_normal', nsize, noncolor=True)
+    buf = np.empty(nsize * nsize * 4, dtype=np.float32); img_nrm.pixels.foreach_get(buf)
     nrm8.pixels.foreach_set(buf)
     nrm8.update()
     if preview_dir:

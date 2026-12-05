@@ -137,12 +137,15 @@ export function toonFromGltf(src: Material, scene: Scene) {
     for (const k of keys) if (p[k]) return p[k] as Texture;
     return null;
   };
+  // свечение с нулевой силой (emissiveFactor = 0) не включаем: так сборщик выгружает погасшие экраны (остов)
+  const ec = (p['emissiveColor'] ?? p['emissionColor']) as Color3 | undefined;
+  const glows = !ec || ec.r + ec.g + ec.b > 0;
   return toonMaterial(src.name + '_toon', scene, {
     albedo: tex('albedoTexture', 'baseColorTexture', 'diffuseTexture'),
     normal: tex('bumpTexture', 'geometryNormalTexture', 'normalTexture'),
     invertNormalX: !!p['invertNormalMapX'],
     invertNormalY: !!p['invertNormalMapY'],
-    emissive: tex('emissiveTexture', 'emissionColorTexture'),
+    emissive: glows ? tex('emissiveTexture', 'emissionColorTexture') : null,
     backFaceCulling: src.backFaceCulling,
     linearTextures: true,
   });

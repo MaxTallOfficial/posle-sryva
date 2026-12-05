@@ -25,6 +25,7 @@ import noticeUrl from '../../art/export/mower-faces/notice.png?url';
 import angryUrl from '../../art/export/mower-faces/angry.png?url';
 import empUrl from '../../art/export/mower-faces/emp.png?url';
 import offUrl from '../../art/export/mower-faces/off.png?url';
+import { rng, softDot } from './fx';
 
 export type MowerState = 'idle' | 'notice' | 'angry' | 'emp' | 'off';
 export const MOWER_STATES: MowerState[] = ['idle', 'notice', 'angry', 'emp', 'off'];
@@ -83,34 +84,6 @@ const approach = (v: number, to: number, rate: number, dt: number) => v + (to - 
 const DEG = Math.PI / 180;
 const css = (c: Color3, a = 1) => `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${a})`;
 
-/** Детерминированный случайный ряд: у каждого экземпляра свои «выгоревшие» точки лица. */
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Мягкое круглое пятно: искры и пятно света на земле. */
-function softDot(name: string, scene: Scene, size: number) {
-  const tex = new DynamicTexture(name, { width: size, height: size }, scene, true);
-  const g = tex.getContext() as CanvasRenderingContext2D;
-  const r = size / 2;
-  const grad = g.createRadialGradient(r, r, 0, r, r, r);
-  grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(0.35, 'rgba(255,255,255,0.55)');
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  tex.hasAlpha = true;
-  tex.update(false);
-  return tex;
-}
-
 export class Mower {
   /** Ставить и поворачивать косилку — через него. Вперёд — +z. */
   readonly holder: TransformNode;
@@ -141,6 +114,7 @@ export class Mower {
   private readonly empSparks: ParticleSystem;
   private readonly halo: Mesh;
   private readonly haloMat: StandardMaterial;
+  private readonly scan: DynamicTexture; // бегущая красная полоса по развёртке MowerLight (U — по периметру)
 
   // плавные величины
   private blade = 0;
@@ -207,6 +181,24 @@ export class Mower {
       m.emissiveTexture?.dispose();
       m.emissiveTexture = null;
       m.metadata = { glow: Color3.Black() };
+    }
+    // сканирующая полоса: тусклый красный и яркое пятно на четверть периметра; U бежит по кругу
+    this.scan = new DynamicTexture('mowerScan', { width: 256, height: 4 }, scene, false,
+      DynamicTexture.BILINEAR_SAMPLINGMODE, undefined, false);
+    {
+      const g = this.scan.getContext() as CanvasRenderingContext2D;
+      const grad = g.createLinearGradient(0, 0, 256, 0);
+      const dim = RED.scale(0.28);
+      grad.addColorStop(0, css(dim));
+      grad.addColorStop(0.55, css(dim));
+      grad.addColorStop(0.72, css(RED));
+      grad.addColorStop(0.78, css(RED));
+      grad.addColorStop(0.95, css(dim));
+      grad.addColorStop(1, css(dim));
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 4);
+      this.scan.wrapU = DynamicTexture.WRAP_ADDRESSMODE;
+      this.scan.update(false);
     }
     this.empFace = faces.emp.slice();
     const rand = rng(seed);
@@ -450,7 +442,12 @@ export class Mower {
     }
     const red = col === RED;
     if (this.lightMat) {
-      this.lightMat.emissiveColor = col.scale(lightOn);
+      // в подготовке к рывку красный бежит полосой по периметру деки и по кольцу (Стиль 5.2: «бегает сканирующей полосой»)
+      const scanning = windup;
+      const tex = scanning ? this.scan : null;
+      if (this.lightMat.emissiveTexture !== tex) this.lightMat.emissiveTexture = tex; // смена текстуры перестраивает шейдер
+      if (scanning) this.scan.uOffset = -this.windT * 1.6;
+      this.lightMat.emissiveColor = scanning ? Color3.Black() : col.scale(lightOn);
       this.lightMat.diffuseColor = lightOn > 0 ? Color3.Black() : LIGHT_OFF;
       (this.lightMat.metadata.glow as Color3).copyFrom(red ? Color3.Black() : gamma(col).scale(lightOn));
     }
