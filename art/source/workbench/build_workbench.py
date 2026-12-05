@@ -801,14 +801,20 @@ if not BROKEN:
 
 # ---------- стружка на столешнице (ур. 1) ----------
 if not BROKEN:
-    # три завитка за точками готовых предметов (не под ними), ближе к тискам
-    for k, (x, y, R, ang) in enumerate(((0.44, 0.02, 0.05, 20), (0.53, 0.08, 0.042, 140), (0.60, 0.01, 0.046, 260))):
-        tb = geo.bm_torus(R, 0.012, seg=11, rseg=4, arc=300 - 20 * k, flat=0.35)
+    # три завитка в заднем левом углу столешницы, у щита: сюда ничего не кладут — out_top_2 (x −1,095…−0,145)
+    # занимает здесь только тонкий конец рукояти у y ≈ −0,10, а завитки лежат за ним (y 0,09…0,18). Лежат почти
+    # плашмя, не выше 4 см над столом — положенный инструмент их не протыкает
+    SHAVINGS = ((-1.06, 0.135, 0.036, 30, 8), (-0.975, 0.165, 0.030, 150, 12), (-0.90, 0.120, 0.033, 260, 6))
+    for k, (x, y, R, ang, tilt) in enumerate(SHAVINGS):
+        tb = geo.bm_torus(R, 0.011, seg=11, rseg=4, arc=300 - 20 * k, flat=0.35)
         for v in tb.verts:
-            v.co.z += (math.atan2(v.co.y, v.co.x)) * 0.009   # спираль
+            v.co.z += (math.atan2(v.co.y, v.co.x)) * 0.003   # спираль: подъём ±1 см
+        geo.xform(tb, Matrix.Rotation(rad(ang), 4, 'Z') @ Matrix.Rotation(rad(tilt), 4, 'X'))
+        zmin = min(v.co.z for v in tb.verts)
+        geo.move(tb, (0, 0, -zmin))
         ob = part('Shaving', tb, M_SHAVING, DET, 'Details', uvw=0.6, smooth=False, wnormal=False)
-        ob.location = (x, y, TOP_Z + 0.017)
-        ob.rotation_euler = (rad(75 + 8 * k), 0, rad(ang))
+        ob.location = (x, y, TOP_Z + 0.001)
+        print('SHAVING', k, 'x %.3f y %.3f' % (x, y), 'height above top %.3f m' % (max(v.co.z for v in ob.data.vertices) + 0.001))
 
 # ---------- пустышки для игры ----------
 yaw_use = math.atan2((VO.x - HERO_LOC.x), -((VO.y - 0.10) - HERO_LOC.y))

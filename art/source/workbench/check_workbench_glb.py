@@ -90,4 +90,44 @@ P.frame(8.0, Vector((0.45, -0.05, 0.85)))
 P.set_mode(True)
 P.render(os.path.join(OUT, 'glb_04b_8m_night_open.png'))
 P.set_mode(False)
+
+# ур. 1: самодельные топор и кирка, положенные по договору на out_top и out_top_2 (центр рамки предмета — на точку,
+# подъём на полтолщины по X предмета); проверка, что ни стружка, ни тиски их не протыкают
+if BLEND.endswith('_1'):
+    tb_lid.rotation_quaternion = Quaternion((1, 0, 0, 0))
+    from mathutils import Matrix
+    for k, (pt, fn) in enumerate((('out_top', 'tool_axe_stone.glb'), ('out_top_2', 'tool_pick_stone.glb'))):
+        path = os.path.join(ROOT_DIR, 'art', 'export', fn)
+        if not os.path.exists(path):
+            print('NO ITEM', fn)
+            continue
+        new = load(path, 2)
+        root = [o for o in new if o.parent is None][0]
+        root.matrix_world = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        inv = root.matrix_world.inverted()
+        vs = [inv @ o.matrix_world @ v.co for o in new if o.type == 'MESH' for v in o.data.vertices]
+        lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
+        hi = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+        c = (lo + hi) / 2
+        off = Vector((-c.x + (hi.x - lo.x) / 2, -c.y, -c.z))
+        emp = [o for o in bpy.data.objects if o.name.split('.')[0] == pt and o.type == 'EMPTY'][0]
+        root.matrix_world = emp.matrix_world @ Matrix.Translation(off)
+        bpy.context.view_layer.update()
+        ws = [o.matrix_world @ v.co for o in new if o.type == 'MESH' for v in o.data.vertices]
+        print('ITEM', fn, 'at', pt, 'size (x,y,z item, Blender) %.3f %.3f %.3f' % tuple(hi - lo),
+              '| world x %.3f…%.3f  y %.3f…%.3f  z %.3f…%.3f' % (min(v.x for v in ws), max(v.x for v in ws),
+                                                          min(v.y for v in ws), max(v.y for v in ws),
+                                                          min(v.z for v in ws), max(v.z for v in ws)))
+    P.set_mode(False)
+    P.frame(2.6, Vector((-0.30, -0.12, 0.92)))
+    P.render(os.path.join(OUT, 'glb_20_items_closeup.png'))
+    P.frame(20.0, (0.6, 0.3, 0))
+    p20 = os.path.join(OUT, 'glb_21_items_20m.png')
+    P.render(p20)
+    pts = [Vector((x, y, z)) for x in (-1.7, 3.0) for y in (-1.3, 1.3) for z in (0.0, 2.7)]
+    px = [P.to_pixels(q) for q in pts]
+    box = (max(0, min(q[0] for q in px) - 20), max(0, min(q[1] for q in px) - 20),
+           min(1920, max(q[0] for q in px) + 20), min(1080, max(q[1] for q in px) + 20))
+    P.crop(p20, os.path.join(OUT, 'glb_21_items_20m_crop_x3.png'), box, 3)
 print('CHECK DONE')
