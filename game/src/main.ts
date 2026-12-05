@@ -34,6 +34,7 @@ import { IsoCamera } from './camera';
 import { GridView } from './grid';
 import { Placer } from './place';
 import { createGround } from './ground';
+import { Hero } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -48,6 +49,10 @@ const v3 = (x: number, y: number, z: number) => new Vector3(...fromBlender(x, y,
 // ---------- камера: орто, наклон 45°, азимут 45°, кадр 8 м (щипком до 20, в стройке до 36) ----------
 const iso = new IsoCamera(scene, canvas, { target: v3(0, 0.4, 0) });
 const camera = iso.cam;
+// пол 64 × 64 м; герой и центр кадра не уходят за его край (граница участка в прототипе)
+const GROUND = 64;
+const EDGE = GROUND / 2 - 2;
+iso.bounds = { x0: -EDGE, z0: -EDGE, x1: EDGE, z1: EDGE };
 // ---------- сетка объектов: клетка 1,5 м; видна только в режиме стройки и при переносе ----------
 const grid = new GridView(scene, () => camera.target, () => iso.width);
 const placer = new Placer(scene, iso, grid, canvas);
@@ -82,8 +87,12 @@ sun.shadowFrustumSize = 24;
 // фонарь героя (ночью): в руке болванки героя, светит на косилку — как в тесте стиля
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
 const HERO = [1.15, 0.3] as const;
-const lamp = new SpotLight('lamp', v3(0.983, 0.19, 1.3), Vector3.Zero(), (120 * Math.PI) / 180, 7, scene);
-lamp.setDirectionToTarget(v3(-2.19, -1.9, 0));
+// Фонарь едет с героем: позиция и направление — в осях героя (рука справа спереди, светит вперёд и вниз)
+const heroRoot = new TransformNode('hero', scene);
+const heroRig = new TransformNode('heroRig', scene);
+heroRig.parent = heroRoot;
+const lamp = new SpotLight('lamp', new Vector3(0.17, 1.3, 0.11), new Vector3(0, -0.34, 1).normalize(), (120 * Math.PI) / 180, 7, scene);
+lamp.parent = heroRoot;
 lamp.diffuse = new Color3(1, 0.78, 0.55);
 lamp.range = 9;
 lamp.specular = Color3.Black();
@@ -136,7 +145,7 @@ async function load() {
   // пол: трава, проплешины, тропа от дороги к верстаку, гравий у дороги (к сетке не привязан).
   // Координаты сцены: восток = −x, юг = +z (камера на юго-востоке)
   const ground = createGround(scene, {
-    size: 64,
+    size: GROUND,
     paths: [
       { pts: [[-30, 8.5], [-8, 8.2], [0, 7.6], [10, 8.4], [30, 8]], width: 2.6, gravel: 0.9 }, // дорога за двором
       { pts: [[0.6, 8], [0.4, 4.5], [-0.6, 1.2], [-2.4, -0.6], [-3, -1.2]], width: 1.5 }, // тропа к верстаку
@@ -168,18 +177,30 @@ async function load() {
 
   // болванка героя для масштаба: рост 1,75 м (design/Стиль, звук и музыка.md, 2.3)
   const heroMat = toonMaterial('heroDummy', scene, { color: hex('#8E949B') });
+  // узел hero стоит на земле и поворачивается по ходу; рюкзак сзади показывает, куда он смотрит
+  heroRoot.position = v3(HERO[0], HERO[1], 0);
+  {
+    const toMower = v3(-0.45, -0.75, 0).subtract(heroRoot.position);
+    heroRoot.rotation.y = Math.atan2(toMower.x, toMower.z); // в начале смотрит на косилку, как в тесте стиля
+  }
   const body = MeshBuilder.CreateCapsule('heroBody', { height: 1.48, radius: 0.2 }, scene);
-  body.position = v3(HERO[0], HERO[1], 0.74);
+  body.position = new Vector3(0, 0.74, 0);
   const headBall = MeshBuilder.CreateSphere('heroHead', { diameter: 0.26, segments: 16 }, scene);
-  headBall.position = v3(HERO[0], HERO[1], 1.62);
+  headBall.position = new Vector3(0, 1.62, 0);
+  const pack = MeshBuilder.CreateBox('heroPack', { width: 0.3, height: 0.4, depth: 0.16 }, scene);
+  pack.position = new Vector3(0, 1.05, -0.24);
+  pack.material = toonMaterial('heroPack', scene, { color: hex('#6E6A5E') });
+  for (const m of [body, headBall, pack]) m.parent = heroRig;
+  pack.receiveShadows = true;
+  shadows.addShadowCaster(pack, false);
   for (const m of [body, headBall]) {
     m.material = heroMat;
     m.receiveShadows = true;
     shadows.addShadowCaster(m, false);
   }
-  outline.add([body, headBall], 2);
-  // камера держит героя (пока болванку); перетащил — камера свободна, пробел или двойной тап — назад к герою
-  iso.setFollow(() => body.position.add(new Vector3(0, -0.74, 0)));
+  outline.add([body, headBall, pack], 2);
+  // камера держит героя (пока болванку); перетащил — камера свободна; герой пошёл, пробел или двойной тап — назад к герою
+  iso.setFollow(() => heroRoot.position);
 
   // убежище: верстак (сломан → ур. 1), ящик прежнего хозяина, остов косилки
   const glb = (url: string) => ImportMeshAsync(url, scene, { pluginExtension: '.glb' });
@@ -220,12 +241,55 @@ async function load() {
     bench.update(dt);
     // облако починки в группе 1 закрывает всё, что за ним; героя на это время — поверх облака (группа 2)
     const g = bench.dusty ? 2 : 0;
-    if (body.renderingGroupId !== g) body.renderingGroupId = headBall.renderingGroupId = g;
+    if (body.renderingGroupId !== g) body.renderingGroupId = headBall.renderingGroupId = pack.renderingGroupId = g;
   });
 
-  mower.target = v3(HERO[0], HERO[1], 1.62);
-  scene.onBeforeRenderObservable.add(() => mower?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));
+  // косилка следит за головой героя, где бы он ни был
+  const headAt = new Vector3();
+  mower.target = headAt;
+  scene.onBeforeRenderObservable.add(() => {
+    headAt.copyFrom(headBall.getAbsolutePosition());
+    mower?.update(Math.min(engine.getDeltaTime() / 1000, 0.1));
+  });
+
+  // ---------- ходьба героя ----------
+  // занятые клетки — по площадке объекта, ужатой на 0,15 м: модель вписана в клетки с отступом (Камера и сетка 4)
+  const INSET = 0.15;
+  hero = new Hero(scene, heroRoot, heroRig, {
+    bounds: { x0: -EDGE, z0: -EDGE, x1: EDGE, z1: EDGE },
+    rects: () => placer.items.map((p) => {
+      const r = placer.rectOf(p);
+      return { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
+    }),
+    circles: () => (mower ? [{ x: mower.holder.position.x, z: mower.holder.position.z, r: 0.55 }] : []),
+  }, () => iso.screenAxes());
+  // герой пошёл — камера плавно возвращается к нему
+  hero.onStartMove = () => iso.resume();
 }
+
+// ---------- тап и клик по сцене ----------
+// По земле — идти туда. По постройке или точке добычи — подойти и встать лицом (хук interact для будущих действий).
+// В стройке тап по земле никуда героя не ведёт: перетаскивание двигает камеру, касание объекта берёт его.
+let hero: Hero | null = null;
+function interact(id: string) {
+  // TODO: окно постройки, добыча — по ТЗ убежища 4.1 и Интерфейсу 9.3
+  console.log('[hero] подошёл к', id);
+}
+iso.onTap = (x, y) => {
+  if (!hero || building || placer.carrying) return;
+  const item = placer.itemAt(x, y);
+  if (item) {
+    hero.approach(placer.rectOf(item), () => interact(item.id));
+    return;
+  }
+  const g = iso.groundAt(x, y);
+  if (g) hero.walkTo(g);
+};
+scene.onBeforeRenderObservable.add(() => {
+  if (hero) hero.enabled = !placer.carrying;
+  // карта теней (квадрат 24 м) едет за кадром, иначе вдали от центра тени пропадают
+  sun.position.copyFrom(camera.target.subtract(sunDir.scale(25)));
+});
 
 // ---------- режимы и интерфейс ----------
 // HUD убежища «Журнал» (данные пока заглушкой в ui/state.ts)
@@ -332,6 +396,7 @@ load()
 Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, benchStep, hud });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
+Object.defineProperty(window, 'hero', { get: () => hero });
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {

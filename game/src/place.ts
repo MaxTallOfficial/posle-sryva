@@ -5,6 +5,7 @@
 import { Vector3, type AbstractMesh, type Scene, type TransformNode, Matrix } from '@babylonjs/core';
 import type { IsoCamera } from './camera';
 import {
+  CELL,
   Occupancy,
   cellsOf,
   originCenter,
@@ -34,7 +35,7 @@ const LIFT = 0.12; // насколько приподнят объект в ру
 
 export class Placer {
   readonly occ = new Occupancy();
-  private items: Placeable[] = [];
+  readonly items: Placeable[] = [];
   private carry: { p: Placeable; grab: Vector3; startOrigin: Cell; startRot: Rot; pointer: number } | null = null;
   private selected: Placeable | null = null;
   private hold: { timer: number; x: number; y: number; pointer: number } | null = null;
@@ -117,10 +118,28 @@ export class Placer {
     p.node.rotation.y = rotY(r) + (p.yaw ?? 0);
   }
 
-  private pick(x: number, y: number): Placeable | null {
-    const hit = this.scene.pick(x, y, (m: AbstractMesh) => m.isEnabled() && m.isVisible && this.items.some((p) => p.movable && m.isDescendantOf(p.node)));
+  private pick(x: number, y: number, movableOnly = true): Placeable | null {
+    const ok = (p: Placeable) => p.movable || !movableOnly;
+    const hit = this.scene.pick(x, y, (m: AbstractMesh) => m.isEnabled() && m.isVisible && this.items.some((p) => ok(p) && m.isDescendantOf(p.node)));
     if (!hit?.hit || !hit.pickedMesh) return null;
-    return this.items.find((p) => p.movable && hit.pickedMesh!.isDescendantOf(p.node)) ?? null;
+    return this.items.find((p) => ok(p) && hit.pickedMesh!.isDescendantOf(p.node)) ?? null;
+  }
+
+  /** Любой объект сетки под точкой экрана (постройка или точка добычи) — для тапа «подойти» */
+  itemAt(x: number, y: number) {
+    return this.pick(x, y, false);
+  }
+
+  /** объект в руке — герой стоит */
+  get carrying() {
+    return !!this.carry;
+  }
+
+  /** Площадка объекта на земле, м */
+  rectOf(p: Placeable) {
+    const cells = this.cells(p);
+    const is = cells.map((c) => c.i), js = cells.map((c) => c.j);
+    return { x0: Math.min(...is) * CELL, z0: Math.min(...js) * CELL, x1: (Math.max(...is) + 1) * CELL, z1: (Math.max(...js) + 1) * CELL };
   }
 
   private local(e: PointerEvent) {

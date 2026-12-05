@@ -29,9 +29,19 @@ export class IsoCamera {
   /** кто-то другой (перенос объекта) забрал жест: камеру не двигать */
   capture: ((e: PointerEvent) => boolean) | null = null;
 
+  /** короткий тап или клик без перетаскивания (CSS-пиксели относительно холста) */
+  onTap: ((x: number, y: number, e: PointerEvent) => void) | null = null;
+  /** куда может уехать центр кадра на земле */
+  bounds = { x0: -1e9, z0: -1e9, x1: 1e9, z1: 1e9 };
+
+  /** наклон и азимут постоянные: поворота камеры нет (Камера и сетка 1.4) */
+  private readonly alpha0: number;
+  private readonly beta0: number;
   private pointers = new Map<number, { x: number; y: number }>();
   private pinchDist = 0;
   private dragged = 0;
+  /** жест одним пальцем, который ещё может оказаться тапом */
+  private tap: { id: number; t: number; x: number; y: number } | null = null;
 
   constructor(private scene: Scene, private canvas: HTMLCanvasElement, opt: IsoCameraOptions) {
     // ArcRotateCamera: alpha — откуда смотрим в плоскости земли, beta — от вертикали.
@@ -39,6 +49,8 @@ export class IsoCamera {
     const alpha = (90 + iso.azimuth_deg) * DEG;
     const beta = (90 - iso.elevation_deg) * DEG;
     // радиус 20 м: только для отсечения и глубины контура (в орто от него размер не зависит)
+    this.alpha0 = alpha;
+    this.beta0 = beta;
     this.cam = new ArcRotateCamera('cam', alpha, beta, 20, opt.target.clone(), scene);
     this.cam.mode = Camera.ORTHOGRAPHIC_CAMERA;
     this.cam.minZ = 0.5;
@@ -69,6 +81,10 @@ export class IsoCamera {
   /** Вернуться к герою в масштабе по умолчанию (пробел, двойной тап) */
   home() {
     this.zoomTo(iso.frame_width_m.default);
+    this.resume();
+  }
+  /** Снова следовать за героем (герой пошёл), масштаб не трогаем */
+  resume() {
     if (this.followSrc) this.follow = this.followSrc;
   }
   private followSrc: (() => Vector3) | null = null;
@@ -107,18 +123,44 @@ export class IsoCamera {
     this.applyOrtho();
     if (this.follow) {
       const p = this.follow();
-      const k = 1 - Math.exp(-dt * 6);
+      // плавный догон: за 0,17 с — 2/3 расстояния (Камера и сетка 1.3)
+      const k = 1 - Math.exp(-dt * 6.5);
       const t = this.cam.target;
-      this.cam.target = new Vector3(t.x + (p.x - t.x) * k, t.y + (p.y - t.y) * k, t.z + (p.z - t.z) * k);
+      this.lookAt(new Vector3(t.x + (p.x - t.x) * k, t.y + (p.y - t.y) * k, t.z + (p.z - t.z) * k));
     }
+    this.clampTarget();
+  }
+
+  /**
+   * Сдвинуть точку взгляда, не поворачивая камеру. Сеттер `cam.target` в Babylon пересчитывает alpha и beta
+   * из старой позиции камеры — камера при этом поворачивалась вокруг героя вместо сдвига (баг «только крутить»).
+   */
+  private lookAt(v: Vector3) {
+    this.cam.setTarget(v, false, false, true);
+    this.cam.alpha = this.alpha0;
+    this.cam.beta = this.beta0;
+  }
+
+  private clampTarget() {
+    const t = this.cam.target;
+    const b = this.bounds;
+    const x = Math.min(b.x1, Math.max(b.x0, t.x));
+    const z = Math.min(b.z1, Math.max(b.z0, t.z));
+    if (x !== t.x || z !== t.z) this.lookAt(new Vector3(x, t.y, z));
   }
 
   // ---------- ввод ----------
   private onDown = (e: PointerEvent) => {
+    // правая кнопка — карточка объекта (потом); камеру и ходьбу не трогает
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
     if (this.capture?.(e)) return;
     this.pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
     this.dragged = 0;
-    if (this.pointers.size === 2) this.pinchDist = this.pinchSpan();
+    this.tap = this.pointers.size === 1 && e.button === 0 ? { id: e.pointerId, t: performance.now(), x: e.offsetX, y: e.offsetY } : null;
+    if (this.pointers.size === 2) {
+      this.pinchDist = this.pinchSpan();
+      this.tap = null; // щипок — не тап
+    }
   };
 
   private onMove = (e: PointerEvent) => {
@@ -129,6 +171,7 @@ export class IsoCamera {
     const y = e.clientY - r.top;
     if (this.pointers.size === 1) {
       this.pan(x - p.x, y - p.y);
+      if (this.tap && this.dragged >= 6) this.tap = null;
     } else if (this.pointers.size === 2) {
       p.x = x;
       p.y = y;
@@ -142,7 +185,12 @@ export class IsoCamera {
   };
 
   private onUp = (e: PointerEvent) => {
-    this.pointers.delete(e.pointerId);
+    const had = this.pointers.delete(e.pointerId);
+    const tap = this.tap;
+    if (had && tap && tap.id === e.pointerId) {
+      this.tap = null;
+      if (this.dragged < 6 && performance.now() - tap.t < 600 && e.type === 'pointerup') this.onTap?.(tap.x, tap.y, e);
+    }
     this.pinchDist = this.pointers.size === 2 ? this.pinchSpan() : 0;
   };
 
@@ -154,6 +202,7 @@ export class IsoCamera {
   /** Перенос объекта забрал этот палец: камера его больше не двигает */
   releasePointer(id: number) {
     this.pointers.delete(id);
+    if (this.tap?.id === id) this.tap = null;
     this.pinchDist = 0;
   }
 
@@ -174,6 +223,13 @@ export class IsoCamera {
     const fwd = new Vector3(-Math.cos(a), 0, -Math.sin(a));
     const s = 1 / Math.sin(iso.elevation_deg * DEG);
     const t = this.cam.target;
-    this.cam.target = t.subtract(right.scale(dx * m)).add(fwd.scale(dy * m * s));
+    this.lookAt(t.subtract(right.scale(dx * m)).add(fwd.scale(dy * m * s)));
+    this.clampTarget();
+  }
+
+  /** Правый и верхний векторы экрана на земле (для WASD) */
+  screenAxes() {
+    const a = this.cam.alpha;
+    return { right: new Vector3(-Math.sin(a), 0, Math.cos(a)), up: new Vector3(-Math.cos(a), 0, -Math.sin(a)) };
   }
 }
