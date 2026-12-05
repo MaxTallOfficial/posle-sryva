@@ -96,11 +96,11 @@ P.set_mode(False)
 if BLEND.endswith('_1'):
     tb_lid.rotation_quaternion = Quaternion((1, 0, 0, 0))
     from mathutils import Matrix
-    for k, (pt, fn) in enumerate((('out_top', 'tool_axe_stone.glb'), ('out_top_2', 'tool_pick_stone.glb'))):
+    def place_item(pt, fn):
         path = os.path.join(ROOT_DIR, 'art', 'export', fn)
         if not os.path.exists(path):
             print('NO ITEM', fn)
-            continue
+            return []
         new = load(path, 2)
         root = [o for o in new if o.parent is None][0]
         root.matrix_world = Matrix.Identity(4)
@@ -119,7 +119,17 @@ if BLEND.endswith('_1'):
               '| world x %.3f…%.3f  y %.3f…%.3f  z %.3f…%.3f' % (min(v.x for v in ws), max(v.x for v in ws),
                                                           min(v.y for v in ws), max(v.y for v in ws),
                                                           min(v.z for v in ws), max(v.z for v in ws)))
+        return new
+
+    # лопата одна в out_top: полотно (рабочий конец, справа) не должно уходить под тиски
+    shovel = place_item('out_top', 'tool_shovel_wood.glb')
     P.set_mode(False)
+    P.frame(2.6, Vector((0.10, -0.12, 0.92)))
+    P.render(os.path.join(OUT, 'glb_22_shovel_closeup.png'))
+    for o in shovel:
+        bpy.data.objects.remove(o, do_unlink=True)
+    for pt, fn in (('out_top', 'tool_axe_stone.glb'), ('out_top_2', 'tool_pick_stone.glb')):
+        place_item(pt, fn)
     P.frame(2.6, Vector((-0.30, -0.12, 0.92)))
     P.render(os.path.join(OUT, 'glb_20_items_closeup.png'))
     P.frame(20.0, (0.6, 0.3, 0))
