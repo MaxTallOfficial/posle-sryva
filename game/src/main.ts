@@ -26,10 +26,13 @@ import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
 import bench0Url from '../../art/export/workbench_0.glb?url';
 import bench1Url from '../../art/export/workbench_1.glb?url';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
+import house0Url from '../../art/export/house_0.glb?url';
+import house1Url from '../../art/export/house_1.glb?url';
 import groundUrl from '../../art/export/ground-test.glb?url';
 import { DAY, NIGHT, fromBlender, hex, look, setLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
+import { House } from './house';
 import { Workbench } from './workbench';
 import { toonFromGltf, toonMaterial } from './toon';
 
@@ -76,9 +79,9 @@ shadows.bias = 0.003;
 shadows.normalBias = 0;
 sun.shadowMinZ = 1;
 sun.shadowMaxZ = 60;
-// карта теней — квадрат 18 м вокруг сцены, а не вся тестовая земля: иначе тонкие листы (навес) дают полосы.
+// карта теней — квадрат 24 м вокруг сцены (с домом), а не вся тестовая земля: иначе тонкие листы (навес) дают полосы.
 // В игре этот квадрат будет ездить за камерой.
-sun.shadowFrustumSize = 18;
+sun.shadowFrustumSize = 24;
 
 // фонарь героя (ночью): в руке болванки героя, светит на косилку — как в тесте стиля
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
@@ -117,6 +120,7 @@ const outline = new Outline(scene, camera);
 // ---------- модели ----------
 let mower: Mower | null = null;
 let bench: Workbench | null = null;
+let house: House | null = null;
 
 function toonify(meshes: AbstractMesh[]) {
   const done = new Map<Material, Material>();
@@ -174,8 +178,10 @@ async function load() {
 
   // убежище: верстак (сломан → ур. 1), ящик прежнего хозяина, остов косилки
   const glb = (url: string) => ImportMeshAsync(url, scene, { pluginExtension: '.glb' });
-  const [b0, b1, box, wreck] = await Promise.all([glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl)]);
-  for (const a of [b0, b1, box, wreck]) {
+  const [b0, b1, box, wreck, h0, h1] = await Promise.all([
+    glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl), glb(house0Url), glb(house1Url),
+  ]);
+  for (const a of [b0, b1, box, wreck, h0, h1]) {
     toonify(a.meshes);
     for (const m of a.meshes) {
       m.receiveShadows = true;
@@ -201,11 +207,22 @@ async function load() {
   outline.add(wreck.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 5);
   outline.add(wreck.meshes.filter(isDetail), 5, true);
   outline.add(wreck.meshes.filter(isLoose), 0);
+
+  // дом хозяина: севернее двора (высокое — севернее, ТЗ 3.3), фасадом к камере. В тестовой сцене — ближе, чем в ТЗ
+  house = new House(scene, h0, h1);
+  house.holder.position = v3(-3.6, 7.6, 0);
+  house.setNight(night);
+  const houseMeshes = [...h0.meshes, ...h1.meshes];
+  outline.add(houseMeshes.filter((m) => !isDetail(m)), 6);
+  outline.add(houseMeshes.filter(isDetail), 6, true);
+
   scene.onBeforeRenderObservable.add(() => {
-    if (!bench) return;
-    bench.update(Math.min(engine.getDeltaTime() / 1000, 0.1));
-    // облако починки в группе 1 закрывает всё, что за ним; героя на эти 2 с — поверх облака (группа 2)
-    const g = bench.dusty ? 2 : 0;
+    if (!bench || !house) return;
+    const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
+    bench.update(dt);
+    house.update(dt);
+    // облако починки в группе 1 закрывает всё, что за ним; героя на это время — поверх облака (группа 2)
+    const g = bench.dusty || house.dusty ? 2 : 0;
     if (body.renderingGroupId !== g) body.renderingGroupId = headBall.renderingGroupId = g;
   });
 
@@ -220,6 +237,7 @@ function toggleNight() {
   setLook(night ? NIGHT : DAY);
   applyLook();
   mower?.setNight(night);
+  house?.setNight(night);
   document.getElementById('night')!.textContent = night ? 'День' : 'Ночь';
 }
 applyLook();
@@ -232,6 +250,13 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') benchStep(bench?.level === 1 ? 'break' : 'repair');
   if (e.code === 'KeyC') bench?.setCraft(!bench.crafting);
   if (e.code === 'KeyB') bench?.setToolbox(!bench.boxOpen);
+  // H — обустроить дом или снова заколотить, O — дверь, L — люк погреба
+  if (e.code === 'KeyH') {
+    if (house?.level === 1) house.abandon();
+    else house?.settle();
+  }
+  if (e.code === 'KeyO') house?.setDoor(!house.doorOpen);
+  if (e.code === 'KeyL') house?.setCellar(!house.cellarOpen);
   // 1–5: состояния косилки (покой, заметил, злится, ЭМИ, остов)
   const n = Number(e.key);
   if (n >= 1 && n <= MOWER_STATES.length) setMowerState(MOWER_STATES[n - 1]);
@@ -303,6 +328,7 @@ load()
 Object.assign(window, { scene, camera, look, toggleNight, setMowerState, benchStep });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
+Object.defineProperty(window, 'house', { get: () => house });
 
 // снимок кадра в полном размере → game/.shots/<имя>.png (сервер разработки, см. vite.config.ts)
 if (import.meta.env.DEV) {

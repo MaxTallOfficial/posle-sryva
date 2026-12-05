@@ -1,5 +1,33 @@
-// Общие мелочи для эффектов: мягкие пятна для частиц и декалей, детерминированный случайный ряд.
-import { DynamicTexture, type Scene } from '@babylonjs/core';
+// Общие мелочи для эффектов: мягкие пятна для частиц и декалей, облако пыли, детерминированный случайный ряд.
+import { Color4, DynamicTexture, ParticleSystem, Vector3, type Scene } from '@babylonjs/core';
+
+/**
+ * Облако пыли при починке и обустройстве: крупные мягкие клубы медленно поднимаются и тают.
+ * Рисуется в группе 1 — поверх всего, что за ним: к подмене модели старый силуэт закрыт целиком.
+ * Коробка выпуска — относительно точки emitter (её ставит владелец); emitRate задаёт владелец, по умолчанию 0.
+ */
+export function dustCloud(name: string, scene: Scene, opts: {
+  capacity: number; min: Vector3; max: Vector3; size: [number, number]; life: [number, number];
+}) {
+  const ps = new ParticleSystem(name, opts.capacity, scene);
+  ps.particleTexture = softDot(name + 'Puff', scene, 64);
+  ps.blendMode = ParticleSystem.BLENDMODE_STANDARD;
+  ps.color1 = new Color4(0.8, 0.73, 0.62, 1);
+  ps.color2 = new Color4(0.7, 0.63, 0.53, 1);
+  ps.colorDead = new Color4(0.74, 0.68, 0.6, 0);
+  [ps.minSize, ps.maxSize] = opts.size;
+  [ps.minLifeTime, ps.maxLifeTime] = opts.life;
+  ps.minEmitPower = 0.3;
+  ps.maxEmitPower = 0.9;
+  ps.minAngularSpeed = -1;
+  ps.maxAngularSpeed = 1;
+  ps.createBoxEmitter(new Vector3(-1, 0.4, -1), new Vector3(1, 1.2, 1), opts.min, opts.max);
+  ps.renderingGroupId = 1;
+  ps.emitRate = 0;
+  ps.emitter = Vector3.Zero();
+  ps.start();
+  return ps;
+}
 
 /** Детерминированный случайный ряд: у каждого экземпляра свои «выгоревшие» точки лица. */
 export function rng(seed: number) {

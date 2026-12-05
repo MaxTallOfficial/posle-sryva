@@ -19,12 +19,8 @@ import {
   type AbstractMesh,
   type Scene,
 } from '@babylonjs/core';
-import { CURL_CELL, CURL_CELLS, curls, softDot } from './fx';
-
-export interface Asset {
-  meshes: AbstractMesh[];
-  transformNodes: TransformNode[];
-}
+import { CURL_CELL, CURL_CELLS, curls, dustCloud } from './fx';
+import { approach, Model, type Asset } from './parts';
 
 const REPAIR = 2; // с — починка под облаком пыли (каталог 2.2)
 const SWAP_AT = 0.9; // с — когда под пылью подменяется модель
@@ -38,30 +34,13 @@ const TICK_MAX = 5;
 const TICK_TURN = Math.PI / 2;
 const LID_OPEN = -108 * (Math.PI / 180);
 
-const approach = (v: number, to: number, rate: number, dt: number) => v + (to - v) * (1 - Math.exp(-rate * dt));
-
-class Level {
-  readonly root: AbstractMesh;
-  readonly node = new Map<string, TransformNode>();
+class Level extends Model {
   readonly jawBase: Vector3 | null;
   readonly screwBase: Quaternion | null;
   constructor(asset: Asset, parent: TransformNode) {
-    this.root = asset.meshes[0];
-    this.root.parent = parent;
-    for (const n of [...asset.meshes, ...asset.transformNodes]) this.node.set(n.name, n);
+    super(asset, parent);
     this.jawBase = this.node.get('vise_jaw')?.position.clone() ?? null;
-    const screw = this.node.get('vise_screw');
-    this.screwBase = screw ? (screw.rotationQuaternion ?? Quaternion.Identity()).clone() : null;
-  }
-  setEnabled(on: boolean) {
-    this.root.setEnabled(on);
-  }
-  /** Мировая точка пустышки. */
-  point(name: string) {
-    const n = this.node.get(name);
-    if (!n) return null;
-    n.computeWorldMatrix(true);
-    return n.getAbsolutePosition().clone();
+    this.screwBase = this.rest('vise_screw');
   }
 }
 
@@ -74,7 +53,7 @@ export class Workbench {
   crafting = false;
 
   private readonly lv: [Level, Level];
-  private readonly box: Level;
+  private readonly box: Model;
   private readonly lidBase: Quaternion | null;
   private repairT = -1;
   private craftT = 0;
@@ -94,35 +73,16 @@ export class Workbench {
     this.lv = [new Level(broken, this.holder), new Level(fixed, this.holder)];
     this.boxHolder = new TransformNode('toolboxHolder', scene);
     this.boxHolder.parent = this.holder;
-    this.box = new Level(toolbox, this.boxHolder);
-    const lid = this.box.node.get('lid');
-    this.lidBase = lid ? (lid.rotationQuaternion ?? Quaternion.Identity()).clone() : null;
+    this.box = new Model(toolbox, this.boxHolder);
+    this.lidBase = this.box.rest('lid');
 
-    const puff = softDot('benchPuff', scene, 64);
-    // пыль при починке: крупные мягкие клубы, медленно поднимаются и тают
-    this.dust = new ParticleSystem('benchDust', 160, scene);
-    this.dust.particleTexture = puff;
-    this.dust.blendMode = ParticleSystem.BLENDMODE_STANDARD;
-    this.dust.color1 = new Color4(0.8, 0.73, 0.62, 1);
-    this.dust.color2 = new Color4(0.7, 0.63, 0.53, 1);
-    this.dust.colorDead = new Color4(0.74, 0.68, 0.6, 0);
-    this.dust.minSize = 1.2;
-    this.dust.maxSize = 2.2;
-    this.dust.minLifeTime = 0.8;
-    this.dust.maxLifeTime = 1.4;
-    this.dust.minEmitPower = 0.3;
-    this.dust.maxEmitPower = 0.9;
-    this.dust.minAngularSpeed = -1;
-    this.dust.maxAngularSpeed = 1;
-    // облако от земли до ~2,9 м и по всей ширине верстака с навесом: к подмене модели силуэт закрыт целиком.
-    // Солнце светит спереди-слева, тень навеса ложится на −x и −z мира (на ~1,9 и 1,3 м): облако заходит
-    // и на неё, иначе тень на земле меняется скачком вне пыли. Держатель верстака не повёрнут.
-    this.dust.createBoxEmitter(new Vector3(-1, 0.4, -1), new Vector3(1, 1.2, 1),
-      new Vector3(-2.7, -1.0, -2.3), new Vector3(1.7, 1.7, 1.2));
-    this.dust.renderingGroupId = 1; // поверх модели: навес не торчит над облаком
-    this.dust.emitRate = 0;
-    this.dust.emitter = Vector3.Zero();
-    this.dust.start();
+    // пыль при починке: облако от земли до ~2,9 м и по всей ширине верстака с навесом — к подмене модели силуэт
+    // закрыт целиком. Солнце светит спереди-слева, тень навеса ложится на −x и −z мира (на ~1,9 и 1,3 м): облако
+    // заходит и на неё, иначе тень на земле меняется скачком вне пыли. Держатель верстака не повёрнут.
+    this.dust = dustCloud('benchDust', scene, {
+      capacity: 160, size: [1.2, 2.2], life: [0.8, 1.4],
+      min: new Vector3(-2.7, -1.0, -2.3), max: new Vector3(1.7, 1.7, 1.2),
+    });
 
     // стружка из-под рук: завитки 8–12 см, темнее столешницы и пара светлых, всплесками в ритм движений;
     // у каждой частицы своя из трёх неровных спиралей
@@ -159,13 +119,11 @@ export class Workbench {
 
   /** Все сетки: для теней. */
   get meshes(): AbstractMesh[] {
-    return [...this.lv[0].node.values(), ...this.lv[1].node.values()].filter(
-      (n): n is AbstractMesh => 'getTotalVertices' in n,
-    );
+    return [...this.lv[0].meshes, ...this.lv[1].meshes];
   }
   /** Сетки ящика. */
   get boxMeshes(): AbstractMesh[] {
-    return [...this.box.node.values()].filter((n): n is AbstractMesh => 'getTotalVertices' in n);
+    return this.box.meshes;
   }
 
   /** Починить: пыль 2 с, под ней сломанный верстак сменяется ур. 1. */
