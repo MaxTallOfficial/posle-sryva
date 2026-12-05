@@ -68,7 +68,8 @@ def load(path, idx, place=None):
 
 
 load(os.path.join(ROOT_DIR, 'art', 'export', BLEND + '.glb'), 1)
-load(os.path.join(ROOT_DIR, 'art', 'export', 'toolbox_old.glb'), 3, TB_M)
+tb_new = load(os.path.join(ROOT_DIR, 'art', 'export', 'toolbox_old.glb'), 3, TB_M)
+tb_lid = [o for o in tb_new if o.name.split('.')[0] == 'lid'][0]
 P.set_mode(False)
 P.frame(3.8, Vector((0.30, -0.25, 0.95)))
 P.render(os.path.join(OUT, 'glb_01_closeup_day.png'))
@@ -79,4 +80,14 @@ P.render(os.path.join(OUT, 'glb_04_8m_night.png'))
 P.set_mode(False)
 P.frame(1.9, TB_M.translation + Vector((0, 0, 0.22)))
 P.render(os.path.join(OUT, 'glb_15_toolbox.png'))
+# крышка по договору: поворот вокруг локальной X на −108° — внутренность из запечённого затенения
+from mathutils import Quaternion
+tb_lid.rotation_mode = 'QUATERNION'
+tb_lid.rotation_quaternion = tb_lid.rotation_quaternion @ Quaternion((1, 0, 0), math.radians(-108))
+bpy.context.view_layer.update()
+P.render(os.path.join(OUT, 'glb_16_toolbox_open.png'))
+P.frame(8.0, Vector((0.45, -0.05, 0.85)))
+P.set_mode(True)
+P.render(os.path.join(OUT, 'glb_04b_8m_night_open.png'))
+P.set_mode(False)
 print('CHECK DONE')

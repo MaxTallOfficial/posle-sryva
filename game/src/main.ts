@@ -20,8 +20,6 @@ import {
   Vector3,
   type AbstractMesh,
   type Material,
-  type StandardMaterial,
-  type Texture,
 } from '@babylonjs/core';
 import mowerUrl from '../../art/export/mower.glb?url';
 import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
@@ -184,19 +182,11 @@ async function load() {
       shadows.addShadowCaster(m, false);
     }
   }
-  // навес из профлиста — тонкий лист: рисуем с обеих сторон, иначе половина скатов не даёт тени (полосы)
-  for (const m of [...b0.meshes, ...b1.meshes].filter((x) => x.name === 'roof')) {
-    const src = m.material as StandardMaterial;
-    m.material = toonMaterial(src.name + '_2s', scene, {
-      albedo: src.diffuseTexture as Texture | null, normal: src.bumpTexture as Texture | null,
-      invertNormalX: src.invertNormalMapX, invertNormalY: src.invertNormalMapY,
-      backFaceCulling: false, linearTextures: true,
-    });
-  }
+  // навес из профлиста — тонкий лист: материал workbench_N_roof приходит двусторонним (doubleSided в .glb)
   bench = new Workbench(scene, b0, b1, box);
   bench.holder.position = v3(3.0, 2.8, 0);
-  // ящик — по сцене сборщика: (2,0; −0,7) от центра верстака, поворот −4° (Blender)
-  bench.boxHolder.position = new Vector3(...fromBlender(2.0, -0.7, 0));
+  // ящик — по договору сборщика: (2,3; −0,6) от центра верстака, поворот −4° (Blender)
+  bench.boxHolder.position = new Vector3(...fromBlender(2.3, -0.6, 0));
   bench.boxHolder.rotation.y = (4 * Math.PI) / 180;
   const benchMeshes = [...b0.meshes, ...b1.meshes];
   outline.add(benchMeshes.filter((m) => !isDetail(m)), 3);
@@ -211,7 +201,13 @@ async function load() {
   outline.add(wreck.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 5);
   outline.add(wreck.meshes.filter(isDetail), 5, true);
   outline.add(wreck.meshes.filter(isLoose), 0);
-  scene.onBeforeRenderObservable.add(() => bench?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));
+  scene.onBeforeRenderObservable.add(() => {
+    if (!bench) return;
+    bench.update(Math.min(engine.getDeltaTime() / 1000, 0.1));
+    // облако починки в группе 1 закрывает всё, что за ним; героя на эти 2 с — поверх облака (группа 2)
+    const g = bench.dusty ? 2 : 0;
+    if (body.renderingGroupId !== g) body.renderingGroupId = headBall.renderingGroupId = g;
+  });
 
   mower.target = v3(HERO[0], HERO[1], 1.62);
   scene.onBeforeRenderObservable.add(() => mower?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));

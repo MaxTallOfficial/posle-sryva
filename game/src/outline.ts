@@ -131,6 +131,25 @@ export class Outline {
     this.fx.renderList = [];
     this.fx.renderParticles = true;
     scene.customRenderTargets.push(this.fx);
+    // проход частиц нужен, только пока частицы живы: потом ещё пару кадров (буфер очищается) — и выключаем
+    let fxOn = true;
+    let idle = 0;
+    scene.onBeforeRenderObservable.add(() => {
+      const alive = scene.particleSystems.some(
+        (p) => p.getActiveCount() > 0 || (p.isStarted() && (p.emitRate > 0 || p.manualEmitCount > 0)),
+      );
+      if (alive) {
+        idle = 0;
+        if (!fxOn) {
+          scene.customRenderTargets.push(this.fx);
+          fxOn = true;
+        }
+      } else if (fxOn && ++idle > 2) {
+        const i = scene.customRenderTargets.indexOf(this.fx);
+        if (i >= 0) scene.customRenderTargets.splice(i, 1);
+        fxOn = false;
+      }
+    });
 
     const pp = new PostProcess('toonOutline', 'toonOutline',
       ['texel', 'outerR', 'innerR', 'lineColor', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);

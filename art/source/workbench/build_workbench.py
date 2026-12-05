@@ -8,8 +8,9 @@
 #   "$B" -b --factory-startup --python art/source/workbench/build_workbench.py --python-exit-code 1 -- state=1 [кадры]
 #   "$B" -b art/source/workbench/workbench_1.blend --python art/source/workbench/export_workbench.py --python-exit-code 1
 #   (то же с state=0 и workbench_0.blend; ящик выгружается из workbench_0.blend)
-# Кадры (по умолчанию все): closeup work day8 night8 day20 night20 closeup_night sil dirs side front rear points
-#                           tb (ящик: закрыт, открыт, силуэт) pair (0 и 1 рядом, если отрендерены оба)
+# Кадры (по умолчанию все): closeup work day8 night8 day20 (+ ч/б-проверка и замер навеса) night20 closeup_night sil
+#                           dirs side front rear points tb (ящик: закрыт, открыт, силуэты закрытого и открытого
+#                           с игровой камеры 55°) pair (0 и 1 рядом, если отрендерены оба)
 # Куда рендерить: переменная WB_RENDERS (по умолчанию временная папка сборщика), подпапки state0 / state1.
 #
 # Образец из нашего мира — деревенский столярный верстак под навесом: толстая столешница из досок на ногах из
@@ -20,6 +21,7 @@
 # Акцент — синяя краска тисков (примета верстака на всех уровнях).
 # Оси: фасад — к камере (−Y, юг), право — +X (восток), верх — +Z. Корень — на земле в центре площадки 3 × 2,5 м.
 import bpy, bmesh, math, os, sys, random
+import numpy as np
 from mathutils import Vector, Matrix, Euler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,7 +73,8 @@ VO = Vector((VX, TY0, TOP_Z))
 VS = 1.15                               # тиски — рабочая часть и акцент: крупнее настоящих
 GAP = 0.10 if BROKEN else 0.022         # губки: у сломанного разведены, у рабочего зажата заготовка
 HERO_LOC = Vector((1.20, -0.88, 0.0))   # точка use: правый передний угол, под 45° к верстаку
-TB_LOC, TB_YAW = Vector((2.0, -0.70, 0.0)), rad(-4)   # ящик прежнего хозяина: по ТЗ (41; 26,3) при верстаке (39; 27)
+TB_LOC, TB_YAW = Vector((2.3, -0.60, 0.0)), rad(-4)   # ящик прежнего хозяина — отдельный объект мира вне площадки,
+                                                      # справа от верстака: между героем у use и ящиком ≥ 0,3 м
 
 
 # ---------- кадр столешницы: у сломанного она осела на левый передний угол ----------
@@ -152,38 +155,58 @@ def rot_pts(pts, c, ang):
     return [(c[0] + ca * (x - c[0]) - sa * (y - c[1]), c[1] + sa * (x - c[0]) + ca * (y - c[1])) for x, y in pts]
 
 
-# инструменты на щите: (u, v) от центра щита, u — вправо, v — вверх; материалы: steel, wood, iron, rubber
+# инструменты на щите: (u, v) от центра щита, u — вправо, v — вверх; материалы: steel, wood, iron, rubber.
+# Слева, на освещённой части щита, — силуэт ржавого топора (tool_axe_rusty, 0,72 м, плотницкий, узкое полотно):
+# он пустует навсегда — топор хозяина ржавеет у ворот. Правая часть щита в тени навеса — там узкие стамески.
+def _shift(parts, du):
+    out = []
+    for sh in parts:
+        if sh[0] == 'circle':
+            out.append(('circle', (sh[1][0] + du, sh[1][1]), sh[2], sh[3], sh[4]))
+        else:
+            out.append(('poly', [(x + du, y) for x, y in sh[1]], sh[2], sh[3]))
+    return out
+
+
+def tool(name, parts, nails, du=0.0, **kw):
+    return dict(name=name, parts=_shift(parts, du), nails=[(u + du, v) for u, v in nails], **kw)
+
+
 SAW_C = (-0.66, 0.10)
 TOOLS = [
-    dict(name='Saw', parts=[('poly', rot_pts([(-0.96, 0.0), (-0.50, 0.0), (-0.50, 0.17), (-0.96, 0.08)], SAW_C, -3), 'steel', 0.008),
-                            ('poly', rot_pts([(-0.515, -0.02), (-0.36, -0.02), (-0.33, 0.09), (-0.37, 0.21), (-0.515, 0.21)], SAW_C, -3), 'wood', 0.026)],
-         nails=[(-0.44, 0.145), (-0.91, 0.105)]),
-    dict(name='Hammer', parts=[('poly', rect(-0.22, -0.06, 0.044, 0.38), 'wood', 0.034),
-                               ('poly', [(-0.32, 0.135), (-0.12, 0.135), (-0.11, 0.165), (-0.12, 0.19), (-0.32, 0.19)], 'iron', 0.046)],
-         nails=[(-0.27, 0.105), (-0.17, 0.105)]),
-    dict(name='Wrench', parts=[('poly', rect(-0.03, 0.0, 0.042, 0.33, 8), 'steel', 0.013),
-                               ('circle', (-0.054, 0.170), 0.044, 'steel', 0.013),
-                               ('circle', (-0.007, -0.165), 0.037, 'steel', 0.013)],
-         nails=[(-0.05, 0.125)]),
-    dict(name='Square', parts=[('poly', rect(0.15, 0.03, 0.06, 0.40), 'wood', 0.03),
-                               ('poly', rect(0.29, -0.145, 0.24, 0.045), 'steel', 0.009)],
-         nails=[(0.19, 0.06), (0.36, -0.11)]),
-    dict(name='Pliers', parts=[('poly', rect(0.468, -0.07, 0.03, 0.24, -6), 'rubber', 0.02),
-                               ('poly', rect(0.512, -0.07, 0.03, 0.24, 6), 'rubber', 0.02),
-                               ('circle', (0.49, 0.075), 0.036, 'steel', 0.022),
-                               ('poly', [(0.47, 0.09), (0.51, 0.09), (0.505, 0.20), (0.475, 0.20)], 'steel', 0.018)],
-         nails=[(0.49, 0.03)]),
-    dict(name='Chisel1', parts=[('poly', rect(0.625, 0.11, 0.044, 0.13), 'wood', 0.036),
-                                ('poly', [(0.61, 0.045), (0.64, 0.045), (0.638, -0.105), (0.612, -0.105)], 'steel', 0.010)],
-         nails=[(0.598, 0.17), (0.652, 0.17)]),
-    dict(name='Chisel2', parts=[('poly', rect(0.71, 0.10, 0.044, 0.12), 'wood', 0.036),
-                                ('poly', [(0.698, 0.04), (0.722, 0.04), (0.721, -0.08), (0.699, -0.08)], 'steel', 0.010)],
-         nails=[(0.683, 0.155), (0.737, 0.155)]),
-    # силуэт топора пустует и у починенного верстака: топор прежнего хозяина ржавеет у ворот
-    dict(name='Axe', empty=True, parts=[('poly', rect(0.87, 0.02, 0.046, 0.44), 'wood', 0.034),
-                                        ('poly', [(0.85, 0.15), (1.00, 0.12), (1.015, 0.30), (0.85, 0.27)], 'iron', 0.03)],
-         nails=[(0.87, 0.10), (0.87, -0.13)]),
+    tool('Axe', [('poly', rect(-0.90, -0.02, 0.038, 0.64), 'wood', 0.034),            # топорище
+                 ('circle', (-0.90, -0.334), 0.026, 'wood', 0.034),                    # утолщение на конце
+                 ('poly', rect(-0.90, 0.305, 0.062, 0.12), 'iron', 0.03),              # проух
+                 # полотно: прямой верх, оттянутая вниз «борода», лезвие 17 см
+                 ('poly', [(-0.87, 0.27), (-0.745, 0.192), (-0.728, 0.28), (-0.735, 0.365), (-0.87, 0.365)], 'iron', 0.03)],
+         [(-0.938, 0.222), (-0.862, 0.222)], empty=True),
+    tool('Saw', [('poly', rot_pts([(-0.96, 0.0), (-0.50, 0.0), (-0.50, 0.17), (-0.96, 0.08)], SAW_C, -3), 'steel', 0.008),
+                 ('poly', rot_pts([(-0.515, -0.02), (-0.36, -0.02), (-0.33, 0.09), (-0.37, 0.21), (-0.515, 0.21)], SAW_C, -3), 'wood', 0.026)],
+         [(-0.44, 0.145), (-0.91, 0.105)], du=0.14),
+    tool('Hammer', [('poly', rect(-0.22, -0.06, 0.044, 0.38), 'wood', 0.034),
+                    ('poly', [(-0.32, 0.135), (-0.12, 0.135), (-0.11, 0.165), (-0.12, 0.19), (-0.32, 0.19)], 'iron', 0.046)],
+         [(-0.27, 0.105), (-0.17, 0.105)], du=0.18),
+    tool('Wrench', [('poly', rect(-0.03, 0.0, 0.042, 0.33, 8), 'steel', 0.013),
+                    ('circle', (-0.054, 0.170), 0.044, 'steel', 0.013),
+                    ('circle', (-0.007, -0.165), 0.037, 'steel', 0.013)],
+         [(-0.05, 0.125)], du=0.22),
+    tool('Square', [('poly', rect(0.15, 0.03, 0.06, 0.40), 'wood', 0.03),
+                    ('poly', rect(0.29, -0.145, 0.24, 0.045), 'steel', 0.009)],
+         [(0.19, 0.06), (0.36, -0.11)], du=0.18),
+    tool('Pliers', [('poly', rect(0.468, -0.07, 0.03, 0.24, -6), 'rubber', 0.02),
+                    ('poly', rect(0.512, -0.07, 0.03, 0.24, 6), 'rubber', 0.02),
+                    ('circle', (0.49, 0.075), 0.036, 'steel', 0.022),
+                    ('poly', [(0.47, 0.09), (0.51, 0.09), (0.505, 0.20), (0.475, 0.20)], 'steel', 0.018)],
+         [(0.49, 0.03)], du=0.18),
+    tool('Chisel1', [('poly', rect(0.625, 0.11, 0.044, 0.13), 'wood', 0.036),
+                     ('poly', [(0.61, 0.045), (0.64, 0.045), (0.638, -0.105), (0.612, -0.105)], 'steel', 0.010)],
+         [(0.598, 0.17), (0.652, 0.17)], du=0.15),
+    tool('Chisel2', [('poly', rect(0.71, 0.10, 0.044, 0.12), 'wood', 0.036),
+                     ('poly', [(0.698, 0.04), (0.722, 0.04), (0.721, -0.08), (0.699, -0.08)], 'steel', 0.010)],
+         [(0.683, 0.155), (0.737, 0.155)], du=0.15),
 ]
+# гвозди на щите — в текстуре (цвет и нормали): шляпка, блик, тень вправо-вниз; у сломанного часть гвоздей загнута
+NAILS = [(u, v, BROKEN and (j + len(t['name'])) % 3 == 0) for t in TOOLS for j, (u, v) in enumerate(t['nails'])]
 
 
 def _ccw(pts):
@@ -208,6 +231,56 @@ def sd_shape(nt, u, v, sh):
     return ds
 
 
+def _dist(nt, u, v, cx, cy):
+    du, dv = fm(nt, 'SUBTRACT', u, cx), fm(nt, 'SUBTRACT', v, cy)
+    return fm(nt, 'SQRT', fm(nt, 'ADD', fm(nt, 'MULTIPLY', du, du), fm(nt, 'MULTIPLY', dv, dv)))
+
+
+def _seg_dist(nt, u, v, a, b):
+    """Расстояние до отрезка a–b (для загнутого гвоздя)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L2 = dx * dx + dy * dy
+    pu, pv = fm(nt, 'SUBTRACT', u, a[0]), fm(nt, 'SUBTRACT', v, a[1])
+    t = fm(nt, 'MINIMUM', fm(nt, 'MAXIMUM', fm(nt, 'DIVIDE', fm(nt, 'ADD', fm(nt, 'MULTIPLY', pu, dx),
+                                                                fm(nt, 'MULTIPLY', pv, dy)), L2), 0.0), 1.0)
+    qu, qv = fm(nt, 'SUBTRACT', pu, fm(nt, 'MULTIPLY', t, dx)), fm(nt, 'SUBTRACT', pv, fm(nt, 'MULTIPLY', t, dy))
+    return fm(nt, 'SQRT', fm(nt, 'ADD', fm(nt, 'MULTIPLY', qu, qu), fm(nt, 'MULTIPLY', qv, qv)))
+
+
+NAIL_R = 0.0085
+
+
+def nail_layers(nt, u, v):
+    """Маски нарисованных гвоздей: (шляпка, тень, блик, высота для рельефа)."""
+    head = sh = hl = hgt = None
+    for nu, nv, bent in NAILS:
+        if bent:     # загнут вбок и вниз: шляпка смещена, стержень лежит на доске
+            tip = (nu + 0.024, nv - 0.02)
+            ds = _seg_dist(nt, u, v, (nu, nv), tip)
+            hd = fm(nt, 'MAXIMUM', maprange(nt, ds, 0.0042, 0.003, 0.0, 1.0),
+                    maprange(nt, _dist(nt, u, v, tip[0], tip[1]), NAIL_R, NAIL_R - 0.002, 0.0, 1.0))
+            s_ = maprange(nt, _seg_dist(nt, u, v, (nu + 0.004, nv - 0.005), (tip[0] + 0.005, tip[1] - 0.006)),
+                          0.008, 0.005, 0.0, 1.0)
+            h_ = maprange(nt, ds, 0.0045, 0.0, 0.0, 1.0)
+            l_ = maprange(nt, _dist(nt, u, v, tip[0] - 0.003, tip[1] + 0.003), 0.004, 0.002, 0.0, 1.0)
+        else:
+            d = _dist(nt, u, v, nu, nv)
+            hd = maprange(nt, d, NAIL_R, NAIL_R - 0.002, 0.0, 1.0)
+            s_ = maprange(nt, _dist(nt, u, v, nu + 0.006, nv - 0.007), NAIL_R + 0.004, NAIL_R, 0.0, 1.0)
+            h_ = maprange(nt, d, NAIL_R + 0.001, 0.0, 0.0, 1.0)
+            l_ = maprange(nt, _dist(nt, u, v, nu - 0.003, nv + 0.003), 0.0042, 0.0022, 0.0, 1.0)
+        head = hd if head is None else fm(nt, 'MAXIMUM', head, hd)
+        sh = s_ if sh is None else fm(nt, 'MAXIMUM', sh, s_)
+        hgt = h_ if hgt is None else fm(nt, 'MAXIMUM', hgt, h_)
+        hl = l_ if hl is None else fm(nt, 'MAXIMUM', hl, l_)
+    return head, sh, hl, hgt
+
+
+def board_bump(nt):
+    u, _, v = sepxyz(nt, texco(nt, BOARD_SPACE).outputs['Object'])
+    return nail_layers(nt, u, v)[3]
+
+
 def board_extra(nt, po, pr, c):
     bp = texco(nt, BOARD_SPACE).outputs['Object']
     u, _, v = sepxyz(nt, bp)
@@ -222,52 +295,119 @@ def board_extra(nt, po, pr, c):
     worn_off = maprange(nt, noise(nt, bp, 9.0, 2.0, (2.0, 7.0, 1.0)), 0.62 if BROKEN else 0.66, 0.68 if BROKEN else 0.70, 0.0, 1.0)
     paint = mixc(nt, 0.0, hx('#34302C'), hx('#34302C'))
     amt = fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', sil, front), fm(nt, 'SUBTRACT', 1.0, fm(nt, 'MULTIPLY', worn_off, 0.7)))
-    return mixc(nt, fm(nt, 'MULTIPLY', amt, 0.85 if BROKEN else 0.92), c, paint)
+    c = mixc(nt, fm(nt, 'MULTIPLY', amt, 0.85 if BROKEN else 0.92), c, paint)
+    head, sh, hl, _ = nail_layers(nt, u, v)
+    c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', sh, front), 0.45), c, mixc(nt, 1.0, c, (0.45, 0.42, 0.40, 1), 'MULTIPLY'))
+    c = mixc(nt, fm(nt, 'MULTIPLY', head, front), c, mixc(nt, 0.55 if BROKEN else 0.25, hx('#3A3D41'), RUST))
+    return mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', hl, front), 0.7), c, hx('#9A9EA2'))
 
 
 M_BOARD = M('Board', build=SH.wood(BOARD_COL[0], BOARD_COL[1], BOARD_COL[2], DIRT, 0.85, 0.95, grain=0.12,
                                    seed=5.0, tone=0.4, edge_col=BOARD_COL[2], knots=0.5, fade_amt=0.4,
                                    cracks=dict(scale=7.0, width=0.025, region=0.5 if BROKEN else 0.65,
                                                col=hx('#5A5046')),
-                                   moss=dict(MOSS, amt=0.6) if BROKEN else None, extra=board_extra))
+                                   moss=dict(MOSS, amt=0.6) if BROKEN else None, extra=board_extra),
+            bump=board_bump, bump_strength=0.8, bump_distance=0.003)
 
 
-# профлист навеса: терракотовая краска (палитра убежища), ржавые подтёки по скату, листья в канавках у заднего края
+# профлист навеса: выгоревший светлый лист (насыщенность ≤ 35 %, верх светлее травы), ржавые подтёки по скату —
+# малоконтрастные; листья в канавках у заднего края. У сломанного тот же лист плюс мох и грязь.
+# Терракотовая крыша — только у дома; акцент верстака — синие тиски.
+ROOF_BASE, ROOF_UNDER, ROOF_FADE = hx('#CDC8BD'), hx('#ABA397'), hx('#D8D4CB')
+ROOF_RUST = hx('#B29C88')
+
+
 def roof_extra(L, broken):
     def ex(nt, p, n, c):
         x, y, z = sepxyz(nt, p)
         valley = maprange(nt, z, 0.012, 0.004, 0.0, 1.0)
         st = noise(nt, p, 2.6, 2.0, (1.0, 2.0, 3.0), stretch=(1.0, 0.14, 1.0))
-        rust = maprange(nt, st, 0.60 if broken else 0.64, 0.63 if broken else 0.67, 0.0, 1.0)
-        c = mixc(nt, fm(nt, 'MULTIPLY', rust, 0.85), c, mixc(nt, 0.5, RUST, RUST2))
+        rust = maprange(nt, st, 0.58 if broken else 0.62, 0.64 if broken else 0.68, 0.0, 1.0)
+        c = mixc(nt, fm(nt, 'MULTIPLY', rust, 0.55 if broken else 0.45), c, ROOF_RUST)
         back = maprange(nt, y, L - 0.55, L - 0.08, 0.0, 1.0)
         leaf = maprange(nt, noise(nt, p, 6.0, 2.0, (4.0, 1.0, 0.0)), 0.45, 0.55, 0.0, 1.0)
-        c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', valley, back), fm(nt, 'MULTIPLY', leaf, 0.85)), c, hx('#6B5B3C'))
+        c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', valley, back), fm(nt, 'MULTIPLY', leaf, 0.6)), c, hx('#9C8C6A'))
         if broken:
-            mo = maprange(nt, noise(nt, p, 3.0, 2.0, (9.0, 3.0, 1.0)), 0.52, 0.56, 0.0, 1.0)
-            mb = maprange(nt, y, L * 0.35, L * 0.8, 0.0, 1.0)
-            c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', valley, fm(nt, 'MULTIPLY', mo, mb)), 0.85), c, hx('#6F7B3E'))
+            # грязь пятнами (натекло с веток) и мох в канавках задней половины
+            dn = maprange(nt, noise(nt, p, 1.8, 2.0, (7.0, 2.0, 5.0)), 0.55, 0.62, 0.0, 1.0)
+            c = mixc(nt, fm(nt, 'MULTIPLY', dn, 0.45), c, hx('#A39A8A'))
+            mo = maprange(nt, noise(nt, p, 3.0, 2.0, (9.0, 3.0, 1.0)), 0.50, 0.55, 0.0, 1.0)
+            mb = maprange(nt, y, L * 0.30, L * 0.8, 0.0, 1.0)
+            c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', valley, fm(nt, 'MULTIPLY', mo, mb)), 0.8), c, hx('#8C9659'))
         return c
     return ex
 
 
 ROOF_L = RB - RF
-M_ROOF = M('Roof', build=worn(hx('#B06C4A') if BROKEN else hx('#B8683F'), hx('#8C5C42') if BROKEN else hx('#8E5236'),
-                              hx('#C29070') if BROKEN else hx('#C88660'), DIRT, -1, -1, edge_thr=0.66 if BROKEN else 0.70,
-                              nscale=3.0, seed=6.0, fade_amt=0.55 if BROKEN else 0.4, dirt_amt=0.0, space=None,
-                              peel=dict(thr=0.60, scale=1.5, col=hx('#8E5E43')) if BROKEN else None,
-                              extra=roof_extra(ROOF_L, BROKEN)), gloss=0.2)
-M_GALV = M('Galv', build=worn(hx('#878B87'), hx('#6C706C'), hx('#939792'), DIRT, -1, -1, edge_thr=0.6, nscale=5.0,
-                              seed=7.0, fade_amt=0.4, dirt_amt=0.0, space=None,
-                              extra=lambda nt, p, n, c: mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, noise(nt, p, 5.0, 2.0, (2, 2, 2), stretch=(1.0, 0.15, 1.0)), 0.63, 0.66, 0.0, 1.0), 0.7), c, RUST)),
+M_ROOF = M('Roof', build=worn(ROOF_BASE, ROOF_UNDER, ROOF_FADE, DIRT, -1, -1, edge_thr=0.70, nscale=3.0, seed=6.0,
+                              fade_amt=0.35, dirt_amt=0.0, space=None, extra=roof_extra(ROOF_L, BROKEN)), gloss=0.15)
+# заплата (ур. 1): кусок оцинкованного листа — холоднее навеса и чуть темнее его, но заметно светлее травы
+# (≥ 160 в дневном кадре, иначе с 20 м читается как дыра): светлые блики на гребнях, узкая ржавая кромка по краю,
+# нижний край отогнут на 1,3 см — внутренний контур обводит её как отдельный лист
+PATCH_W, PATCH_L, PATCH_P = 0.558, 0.52, 0.186
+
+
+def galv_extra(nt, p, n, c):
+    x, y, z = sepxyz(nt, p)                                     # свои координаты листа: x поперёк волн, y по скату
+    fr = fm(nt, 'FRACT', fm(nt, 'MULTIPLY', fm(nt, 'ADD', x, PATCH_W / 2), 1.0 / PATCH_P))
+    crest = maprange(nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fr, 0.65)), 0.12, 0.07, 0.0, 1.0)   # плоский гребень
+    c = mixc(nt, fm(nt, 'MULTIPLY', crest, 0.75), c, hx('#E4E9EA'))
+    spots = maprange(nt, noise(nt, p, 5.0, 2.0, (2, 2, 2), stretch=(1.0, 0.15, 1.0)), 0.63, 0.67, 0.0, 1.0)
+    c = mixc(nt, fm(nt, 'MULTIPLY', spots, 0.45), c, hx('#9C8270'))
+    jag = fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', noise(nt, p, 30.0, 2.0, (4.0, 1.0, 3.0)), 0.5), 0.012)
+    dx = fm(nt, 'SUBTRACT', PATCH_W / 2, fm(nt, 'ABSOLUTE', x))
+    dy = fm(nt, 'MINIMUM', y, fm(nt, 'SUBTRACT', PATCH_L, y))
+    rim = maprange(nt, fm(nt, 'ADD', fm(nt, 'MINIMUM', dx, dy), jag), 0.017, 0.012, 0.0, 1.0)
+    return mixc(nt, fm(nt, 'MULTIPLY', rim, 0.85), c, hx('#8A5E44'))
+
+
+M_GALV = M('Galv', build=worn(hx('#B6C0C3'), hx('#9AA3A6'), hx('#C3CBCD'), DIRT, -1, -1, edge_thr=0.6, nscale=5.0,
+                              seed=7.0, fade_amt=0.3, dirt_amt=0.0, space=None, fine_amt=0.3, extra=galv_extra),
               gloss=0.2)
 
-# тиски: синяя краска — примета верстака; у сломанного облезла до ржавчины
+# тиски: синяя краска — примета верстака; у сломанного облезла до ржавчины.
+# Болты поворотного основания нарисованы (цвет и нормали): шестигранная шляпка на верхней фаске основания.
+VISE_BOLTS = [Vector((VO.x + VS * sx * 0.088, VO.y + VS * 0.10, 0.0)) for sx in (-1, 1)]
+VB_R = 0.0135 * VS
+
+
+def _vise_bolt(nt, p):
+    x, y, z = sepxyz(nt, p)
+    nz = sepxyz(nt, world_normal(nt))[2]
+    zone = fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', maprange(nt, z, TOP_Z + 0.012, TOP_Z + 0.016, 0.0, 1.0),
+                                  maprange(nt, z, TOP_Z + 0.046, TOP_Z + 0.042, 0.0, 1.0)), fm(nt, 'GREATER_THAN', nz, 0.45))
+    head = hgt = None
+    for b in VISE_BOLTS:
+        d = _dist(nt, x, y, b.x, b.y)
+        # шестигранник: расстояние по трём направлениям
+        hexd = None
+        for a in (0, 60, 120):
+            ca, sa = math.cos(rad(a)), math.sin(rad(a))
+            k = fm(nt, 'ABSOLUTE', fm(nt, 'ADD', fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', x, b.x), ca),
+                                      fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', y, b.y), sa)))
+            hexd = k if hexd is None else fm(nt, 'MAXIMUM', hexd, k)
+        hd = maprange(nt, hexd, VB_R * 0.87, VB_R * 0.87 - 0.002, 0.0, 1.0)
+        hg = maprange(nt, d, VB_R, 0.0, 0.0, 1.0)
+        head = hd if head is None else fm(nt, 'MAXIMUM', head, hd)
+        hgt = hg if hgt is None else fm(nt, 'MAXIMUM', hgt, hg)
+    return fm(nt, 'MULTIPLY', head, zone), fm(nt, 'MULTIPLY', hgt, zone)
+
+
+def vise_extra(nt, p, n, c):
+    head, _ = _vise_bolt(nt, p)
+    return mixc(nt, head, c, mixc(nt, 0.6 if BROKEN else 0.2, hx('#45484C'), RUST))
+
+
+def vise_bump(nt):
+    return _vise_bolt(nt, texco(nt, toon._space('default')).outputs['Object'])[1]
+
+
 VISE_BLUE = hx('#2B60B6')
 M_VISE = M('Vise', build=worn(VISE_BLUE, hx('#3B3E42'), hx('#4E7CC4'), GRIME, TOP_Z, TOP_Z + 0.05, edge_thr=0.5,
                               nscale=7.0, seed=8.0, fade_amt=0.5 if BROKEN else 0.3, dirt_amt=0.6,
                               peel=dict(thr=0.52, scale=5.0, col=RUST) if BROKEN else dict(thr=0.68, scale=7.0, col=hx('#45484C')),
-                              moss=dict(MOSS, dist=0.02, amt=0.5) if BROKEN else None), gloss=0.5, rim=1.0)
+                              moss=dict(MOSS, dist=0.02, amt=0.5) if BROKEN else None, extra=vise_extra),
+           gloss=0.5, rim=1.0, bump=vise_bump, bump_strength=0.7, bump_distance=0.004)
 
 
 def jaw_extra(nt, p, n, c):
@@ -289,8 +429,8 @@ M_HANDLE = M('ToolHandle', build=SH.wood(hx('#A2714A'), hx('#83583A'), hx('#B082
                                          seed=11.0, tone=0.3, edge_col=hx('#7A4824'), fade_amt=0.2, dirt_amt=0.0), gloss=0.3)
 M_RUBBER = M('Rubber', build=worn(hx('#2F3236'), hx('#45494C'), hx('#43474A'), GRIME, -1, -1, edge_thr=0.6, nscale=9.0,
                                   dirt_amt=0.0))
-M_SHAVING = M('Shaving', build=lambda nt, g: mixc(nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 40.0, 1.0),
-                                                               0.4, 0.6, 0.0, 1.0), hx('#EED3A0'), hx('#D9B57E')))
+M_SHAVING = M('Shaving', build=lambda nt, g: mixc(nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 30.0, 1.0),
+                                                               0.45, 0.55, 0.0, 1.0), hx('#B57D45'), hx('#E9CA92')))
 M_WIRE = M('Wire', build=worn(hx('#7C8084'), hx('#5A5D60'), hx('#8E9296'), GRIME, -1, -1, edge_thr=0.5, nscale=12.0,
                               dirt_amt=0.0), gloss=0.5)
 TOOL_MAT = dict(steel=M_STEEL, wood=M_HANDLE, iron=M_IRON, rubber=M_RUBBER)
@@ -319,14 +459,14 @@ def bpart(name, p0, p1, w, h, mats, pv, node, r=0.012, seg=1, up=(0, 0, 1), roll
         geo.mark_edges(bm)
     if back:
         SH.mark_back(bm, axis=(Mw.inverted().to_3x3() @ Vector((0, 1, 0))))
-    ob = part(name, bm, mats, pv, node, uvw=uvw, **props)
+    ob = part(name, bm, mats, pv, node, uvw=uvw, beam=1, **props)     # beam: в атласе — одной лентой
     return SH.set_world(ob, Mw)
 
 
 def logpart(name, p0, p1, r0, r1, mats, pv, node, seg=9, rings=3, broken=None, uvw=1.0, seed=0, **props):
     Mw, L = SH.beam_frame(p0, p1)
     bm = SH.bm_log(L, r0, r1, seg=seg, rings=rings, rnd=random.Random(seed or len(name)), broken=broken)
-    ob = part(name, bm, mats, pv, node, uvw=uvw, **props)
+    ob = part(name, bm, mats, pv, node, uvw=uvw, beam=1, **props)
     return SH.set_world(ob, Mw)
 
 
@@ -448,7 +588,7 @@ for i in range(NPL):
     bpart('BoardPlank', tm((x, BY + 0.011, BZ0)), tm((x, BY + 0.011, z1)), pw - 0.009, 0.022, M_BOARD, BODY, 'Body',
           r=0.004, uvw=2.0, back=True, roll=rad(rnd.uniform(-0.6, 0.6)))
 
-# ---------- инструменты на щите и гвозди ----------
+# ---------- инструменты на щите (гвозди — в текстуре щита) ----------
 BSM = BOARD_SPACE.matrix_basis.copy()     # кадр щита: (u, 0, v) → мир
 
 
@@ -470,17 +610,6 @@ for tdef in TOOLS:
             bm = tool_mesh(pts, t, -0.008)
             ob = part('Tool' + tdef['name'], bm, mat, DET, 'Details', uvw=1.5, smooth=False, wnormal=False)
             SH.set_world(ob, BSM)
-    for j, (u, v) in enumerate(tdef['nails']):
-        bent = BROKEN and (j + len(tdef['name'])) % 3 == 0
-        L = 0.065
-        if bent:
-            pts = [(u, -0.0, v), (u, -0.038, v), (u + 0.02, -0.055, v - 0.018)]
-        else:
-            pts = [(u, 0.0, v), (u, -L, v + 0.004)]
-        bm = geo.bm_tube(pts, 0.0075, seg=6)
-        geo.merge_into(bm, geo.move(geo.bm_cyl(0.015, 0.005, 8, 'Y'), (pts[-1][0], pts[-1][1] - 0.002, pts[-1][2])))
-        ob = part('Nail', bm, M_IRON, DET, 'Details', uvw=0.4, smooth=False, wnormal=False)
-        SH.set_world(ob, BSM)
 
 # ---------- столбы, прогон, стропила, подкосы ----------
 POST_TOP = BEAM_Z0
@@ -597,9 +726,16 @@ roofsheet = part('RoofSheet', bm, M_ROOF, PV['roof'], 'roof', uvw=0.55, smooth=F
 SH.set_world(roofsheet, RSM)
 if not BROKEN:
     # заплата из оцинкованного листа над левой половиной — «собрано из того, что было»
-    pb = SH.bm_corrugated(0.558, 0.52, period=0.186, height=0.036, ny=2, lip=0.0)
+    pb = SH.bm_corrugated(PATCH_W, PATCH_L, period=PATCH_P, height=0.036, ny=4, lip=0.0)
+    for v in pb.verts:                    # нижний (по скату) край отогнут вверх на 1,3 см, верхний — на 0,5 см
+        t1 = (v.co.y - (PATCH_L - 0.13)) / 0.13
+        t0 = (0.065 - v.co.y) / 0.065
+        if t1 > 0:
+            v.co.z += 0.013 * t1 * t1
+        if t0 > 0:
+            v.co.z += 0.005 * t0 * t0
     geo.move(pb, (0, 0, 0.0035))
-    patch = part('RoofPatch', pb, M_GALV, PV['roof'], 'roof', uvw=0.5, smooth=False, wnormal=False)
+    patch = part('RoofPatch', pb, M_GALV, PV['roof'], 'roof', uvw=1.0, smooth=False, wnormal=False)
     off = -ROOF_W / 2 + 0.186 * 2
     SH.set_world(patch, SLOPE_M @ Matrix.Translation((off + 0.279, 0.16, 0.0)))
 
@@ -655,11 +791,6 @@ geo.xform(bb, bar_rot)
 geo.move(bb, (0, sy, 0.075))
 ob = part('ViseBar', bb, M_STEEL, PV['vise_screw'], 'vise_screw', uvw=1.5)
 SH.set_world(ob, VMAT)
-for sx in (-1, 1):       # болты основания
-    bm = geo.bm_lathe([(0.0, 0.0), (0.017, 0.0), (0.017, 0.014), (0.012, 0.02), (0.0, 0.02)], seg=6)
-    geo.move(bm, (sx * 0.072, 0.17, 0.036))
-    ob = part('ViseBolt', bm, M_IRON, DET, 'Details', uvw=0.5, smooth=False, wnormal=False)
-    SH.set_world(ob, VMAT)
 if not BROKEN:
     # заготовка (общая железная полоса): игра показывает её, пока идёт крафт
     PV['workpiece'] = pivot('workpiece', VO + VS * Vector((0.02, -0.042 - GAP / 2, 0.205)))
@@ -670,28 +801,31 @@ if not BROKEN:
 
 # ---------- стружка на столешнице (ур. 1) ----------
 if not BROKEN:
-    for k in range(5):
-        ang = rnd.uniform(0, 2 * math.pi)
-        R = rnd.uniform(0.035, 0.05)
-        tb = geo.bm_torus(R, 0.011, seg=9, rseg=4, arc=rnd.uniform(250, 330), flat=0.35)
+    # три завитка за точками готовых предметов (не под ними), ближе к тискам
+    for k, (x, y, R, ang) in enumerate(((0.44, 0.02, 0.05, 20), (0.53, 0.08, 0.042, 140), (0.60, 0.01, 0.046, 260))):
+        tb = geo.bm_torus(R, 0.012, seg=11, rseg=4, arc=300 - 20 * k, flat=0.35)
         for v in tb.verts:
             v.co.z += (math.atan2(v.co.y, v.co.x)) * 0.009   # спираль
-        x = VX - 0.36 + rnd.uniform(-0.16, 0.14)
-        y = TY0 + 0.14 + rnd.uniform(-0.05, 0.14)
-        ob = part('Shaving', tb, M_SHAVING, DET, 'Details', uvw=0.5, smooth=False, wnormal=False)
-        ob.location = (x, y, TOP_Z + 0.016)
-        ob.rotation_euler = (rad(rnd.uniform(65, 95)), 0, ang)
+        ob = part('Shaving', tb, M_SHAVING, DET, 'Details', uvw=0.6, smooth=False, wnormal=False)
+        ob.location = (x, y, TOP_Z + 0.017)
+        ob.rotation_euler = (rad(75 + 8 * k), 0, rad(ang))
 
 # ---------- пустышки для игры ----------
 yaw_use = math.atan2((VO.x - HERO_LOC.x), -((VO.y - 0.10) - HERO_LOC.y))
+OUT_ROT = tuple((TM.to_3x3() @ Matrix.Rotation(rad(-90), 3, 'Y')).to_euler())
 EMPTIES = {
     'use': (HERO_LOC, (0, 0, yaw_use)),                          # здесь стоит герой; его перёд — ось −Y пустышки
     'bubble': (Vector((0.0, -0.20, ZF + 0.42)), (0, 0, 0)),      # пузырь состояния над навесом
     'vise': (VO + VS * Vector((0, -0.042 - GAP / 2, 0.205)), (0, 0, 0)),  # зажим тисков: тут заготовка
     'fx_work': (VO + VS * Vector((0, -0.07, 0.26)), (0, 0, 0)),  # стружка и искры при работе
-    'out_top': (tm((0.05, -0.16, TOP_Z)), (0, 0, 0)),             # готовый предмет лежит на столешнице
+    # готовые предметы лежат на столешнице: поворот +90° вокруг Z glTF (в Blender −90° вокруг Y) — рукоять (+Y
+    # предмета) ложится влево (−X), полотно плашмя, лезвие к камере; игра кладёт предмет центром рамки на точку
+    # out_top — вещи до 1,3 м (лопата), out_top_2 — до 0,95 м; вторая вещь кладётся в out_top_2
+    'out_top': (tm((0.28, -0.10, TOP_Z)), OUT_ROT),
     'fx_dust': (Vector((0.0, 0.0, 1.1)), (0, 0, 0)),              # центр облака пыли при переходе 0 → 1
 }
+if not BROKEN:
+    EMPTIES['out_top_2'] = (tm((-0.62, -0.10, TOP_Z)), OUT_ROT)   # второй готовый предмет (шаг 2: топор и кирка)
 for nm, (loc, rot) in EMPTIES.items():
     geo.empty('pv.' + nm, ROOT, loc, rot, props={'export_empty': nm, 'model': 'wb'})
 
@@ -712,26 +846,43 @@ TB = geo.empty('pv.toolbox_old', size=0.2, props={'model_root': 'tb'})
 TB.location = TB_LOC
 TB.rotation_euler = (0, 0, TB_YAW)
 toon.set_space(TB)
-TBW, TBD, TBH, SKID = 0.90, 0.45, 0.345, 0.03
-LID_T = 0.065
+TBW, TBD, TBH, SKID = 0.90, 0.45, 0.30, 0.03
+# крышка «домиком»: борт 4,5 см и подъём к коньку 7,3 см; ручка-дуга вдоль конька — главная примета ящика
+LID_W, LID_D, LID_E, LID_R = TBW + 0.04, TBD + 0.03, 0.045, 0.073   # крышка шире корпуса на 2 см с боков
+LATCH_X = TBW / 2 - 0.12                     # две защёлки по краям передней стенки
+LAB_X, LAB_Z, LAB_W, LAB_H = -0.12, SKID + 0.15, 0.17, 0.10
 
 
 def tb_paint_extra(nt, p, n, c):
     x, y, z = sepxyz(nt, p)
     nw = sepxyz(nt, world_normal(nt))
-    # бумажная бирка хозяина на передней стенке: строчки текста — только в текстуре
     front = fm(nt, 'LESS_THAN', nw[1], -0.6)
-    inl = fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', x, -0.26)), 0.085, 0.08, 0.0, 1.0),
-             maprange(nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', z, SKID + 0.22)), 0.05, 0.045, 0.0, 1.0))
-    lab = fm(nt, 'MULTIPLY', inl, front)
-    c = mixc(nt, fm(nt, 'MULTIPLY', lab, 0.92), c, hx('#D9CDAE'))
+    # бумажная бирка хозяина: выгорела (на 15 % темнее), по ней подтёк, верхний правый угол оторван
+    ax = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', x, LAB_X))
+    az = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', z, LAB_Z))
+    inl = fm(nt, 'MULTIPLY', maprange(nt, ax, LAB_W / 2, LAB_W / 2 - 0.004, 0.0, 1.0),
+             maprange(nt, az, LAB_H / 2, LAB_H / 2 - 0.004, 0.0, 1.0))
+    jag = fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', noise(nt, p, 90.0, 1.0, (3.0, 1.0, 0.0)), 0.5), 0.02)
+    diag = fm(nt, 'ADD', fm(nt, 'ADD', fm(nt, 'SUBTRACT', x, LAB_X + LAB_W / 2), fm(nt, 'SUBTRACT', z, LAB_Z + LAB_H / 2)), jag)
+    torn = maprange(nt, diag, -0.05, -0.046, 1.0, 0.0)
+    lab = fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', inl, torn), front)
+    c = mixc(nt, fm(nt, 'MULTIPLY', lab, 0.92), c, hx('#B8AE94'))
     lines = None
-    for zc, x1 in ((SKID + 0.24, -0.20), (SKID + 0.22, -0.22), (SKID + 0.20, -0.24)):
-        l = fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', z, zc)), 0.0035, 0.0022, 0.0, 1.0),
-               fm(nt, 'MULTIPLY', fm(nt, 'GREATER_THAN', x, -0.325), fm(nt, 'LESS_THAN', x, x1)))
-        lines = l if lines is None else fm(nt, 'MAXIMUM', lines, l)
-    c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', lines, lab), 0.8), c, hx('#3E4A5E'))
-    # тёмные уголки-накладки по рёбрам
+    for zc, x1 in ((LAB_Z + 0.022, LAB_X + 0.04), (LAB_Z, LAB_X + 0.055), (LAB_Z - 0.022, LAB_X + 0.02)):
+        l_ = fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', z, zc)), 0.0035, 0.0022, 0.0, 1.0),
+                fm(nt, 'MULTIPLY', fm(nt, 'GREATER_THAN', x, LAB_X - 0.065), fm(nt, 'LESS_THAN', x, x1)))
+        lines = l_ if lines is None else fm(nt, 'MAXIMUM', lines, l_)
+    c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', lines, lab), 0.7), c, hx('#4A5262'))
+    # подтёк: ржавая вода сбежала с защёлки по бирке и ниже по краске
+    wob = fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', noise(nt, p, 25.0, 1.0, (8.0, 0.0, 2.0)), 0.5), 0.012)
+    dx = fm(nt, 'ABSOLUTE', fm(nt, 'ADD', fm(nt, 'SUBTRACT', x, LAB_X - 0.03), wob))
+    zt = maprange(nt, z, LAB_Z + LAB_H / 2 - 0.02, LAB_Z - LAB_H / 2 - 0.08, 0.0, 1.0)      # 0 сверху → 1 внизу
+    width = fm(nt, 'SUBTRACT', 0.013, fm(nt, 'MULTIPLY', zt, 0.009))
+    drip = fm(nt, 'MULTIPLY', fm(nt, 'LESS_THAN', dx, width),
+              fm(nt, 'MULTIPLY', fm(nt, 'LESS_THAN', z, LAB_Z + LAB_H / 2 - 0.015), fm(nt, 'GREATER_THAN', zt, 0.0)))
+    drip = fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', drip, front), fm(nt, 'SUBTRACT', 1.0, fm(nt, 'MULTIPLY', zt, 0.6)))
+    c = mixc(nt, fm(nt, 'MULTIPLY', drip, fm(nt, 'ADD', 0.25, fm(nt, 'MULTIPLY', lab, 0.25))), c, hx('#7A6648'))
+    # тёмные уголки-накладки по нижним рёбрам
     corner = fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', x), TBW / 2 - 0.06, TBW / 2 - 0.055, 0.0, 1.0),
                 maprange(nt, z, SKID + 0.09, SKID + 0.085, 0.0, 1.0))
     return mixc(nt, fm(nt, 'MULTIPLY', corner, 0.85), c, hx('#3A3D40'))
@@ -742,8 +893,13 @@ TB_BLUE = hx('#4C78B4')
 
 def tb_extra(nt, p, n, c):
     c = tb_paint_extra(nt, p, n, c)
-    r = maprange(nt, noise(nt, p, 9.0, 2.0, (5.0, 1.0, 2.0)), 0.66, 0.69, 0.0, 1.0)
-    return mixc(nt, fm(nt, 'MULTIPLY', r, 0.75), c, hx('#6E4630'))
+    # сверху (крышка) краска выгорела и облезла до серой грунтовки — на 20 м ящик не спорит с тисками
+    onz = sepxyz(nt, texco(nt, None).outputs['Normal'])[2]
+    top = maprange(nt, onz, 0.35, 0.6, 0.0, 1.0)
+    prim = fm(nt, 'MULTIPLY', maprange(nt, noise(nt, p, 3.0, 2.0, (21.0, 3.0, 1.0)), 0.47, 0.485, 0.0, 1.0), top)
+    c = mixc(nt, prim, c, hx('#9A9E99'))
+    r = maprange(nt, noise(nt, p, 9.0, 2.0, (5.0, 1.0, 2.0)), 0.68, 0.71, 0.0, 1.0)
+    return mixc(nt, fm(nt, 'MULTIPLY', r, 0.7), c, hx('#6E4630'))
 
 
 M_TB = M('TbPaint', build=worn(TB_BLUE, hx('#8C918D'), hx('#7F98BC'), DIRT, SKID, SKID + 0.12, edge_thr=0.5,
@@ -751,9 +907,14 @@ M_TB = M('TbPaint', build=worn(TB_BLUE, hx('#8C918D'), hx('#7F98BC'), DIRT, SKID
                                peel=dict(thr=0.60, scale=3.5, col=hx('#9A9E99')),
                                moss=dict(MOSS, dist=0.02, amt=0.6, zmin=SKID + 0.01), extra=tb_extra),
          gloss=0.4, rim=1.0)
-M_TB_IN = M('TbInside', build=worn(hx('#2F3438'), RUST, hx('#3A4044'), hx('#6E4A30'), SKID + 0.01, SKID + 0.10,
-                                   edge_thr=0.5, nscale=7.0, seed=13.0, fade_amt=0.0, dirt_amt=0.9,
-                                   peel=dict(thr=0.58, scale=6.0, col=RUST)))
+# внутри — обысканный и пустой: ровная серо-синяя грунтовка, 2–3 крупных пятна ржавчины почти той же яркости
+# (разница ≤ 15 %), тёмное только в углах (запечённое затенение)
+M_TB_IN = M('TbInside', build=worn(hx('#56606A'), hx('#4E575F'), hx('#5B656F'), hx('#4C5157'), SKID + 0.01, SKID + 0.07,
+                                   edge_thr=0.8, nscale=3.0, seed=13.0, fade_amt=0.0, dirt_amt=0.35, fine_amt=0.3,
+                                   peel=dict(thr=0.62, scale=2.0, col=hx('#66574B'), soft=0.04, rim=0.0)))
+M_TB_TRAY = M('TbTray', build=worn(hx('#647079'), hx('#58626B'), hx('#6C7780'), hx('#50565C'), -1, -1, edge_thr=0.62,
+                                   nscale=3.0, seed=16.0, fade_amt=0.2, dirt_amt=0.0, fine_amt=0.3,
+                                   peel=dict(thr=0.64, scale=2.4, col=hx('#6F6156'), soft=0.04, rim=0.0)))
 M_TB_IRON = M('TbIron', build=worn(hx('#3E4145'), RUST, hx('#4A4D51'), GRIME, -1, -1, edge_thr=0.45, nscale=12.0,
                                    seed=14.0, dirt_amt=0.0, peel=dict(thr=0.5, scale=12.0, col=RUST)), gloss=0.4)
 M_TB_SKID = M('TbSkid', build=SH.wood(hx('#6F665B'), hx('#544C43'), hx('#8C857B'), DIRT, 0.0, 0.04, grain=0.14,
@@ -771,26 +932,55 @@ def tbpart(name, bm, mats, pv, node, uvw=1.0, loc=(0, 0, 0), rot=(0, 0, 0), smoo
     return geo.mk_obj(name, bm, mats, pv, loc, rot, smooth=smooth, wnormal=wnormal, props=pr)
 
 
-TPV = {'Body': tb_pivot('Body'), 'Details': tb_pivot('Details'),
-       'lid': tb_pivot('lid', (0, TBD / 2 - 0.005, SKID + TBH))}
-# корпус: коробка со скруглёнными рёбрами, сверху — полость (видна, когда крышка открыта)
-bm = geo.bm_roundbox((TBW, TBD, TBH), 0.022, seg=1)
-top = [f for f in bm.faces if all(v.co.z > TBH / 2 - 1e-5 for v in f.verts)]
-bmesh.ops.inset_region(bm, faces=top, thickness=0.014, depth=0.0)
-ext = bmesh.ops.extrude_face_region(bm, geom=top)
-nv = [e for e in ext['geom'] if isinstance(e, bmesh.types.BMVert)]
-bmesh.ops.translate(bm, verts=nv, vec=(0, 0, -(TBH - 0.03)))
-bmesh.ops.delete(bm, geom=[f for f in top if f.is_valid], context='FACES_ONLY')   # исходная крышка полости
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-for f in bm.faces:
-    c = f.calc_center_median()
-    if abs(c.x) < TBW / 2 - 0.016 and abs(c.y) < TBD / 2 - 0.016 and -TBH / 2 + 0.02 < c.z < TBH / 2 - 0.005:
-        f.material_index = 1
-geo.mark_edges(bm)
+def cbox(size, r=0.0):
+    """Брусок с фаской в один сегмент (44 треугольника; без фаски — 12): для мелких деталей ящика."""
+    bm = bmesh.new()
+    geo.layers(bm)
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    if r > 0:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=r, segments=1, profile=0.5, affect='EDGES')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    geo.mark_edges(bm)
+    return bm
+
+
+def open_box(size, r, wall, depth, cavity_mat=1):
+    """Коробка со скруглёнными рёбрами и полостью сверху (стенки толщиной wall)."""
+    bm = geo.bm_roundbox(size, r, seg=1)
+    hz = size[2] / 2
+    top = [f for f in bm.faces if all(v.co.z > hz - 1e-5 for v in f.verts)]
+    bmesh.ops.inset_region(bm, faces=top, thickness=wall, depth=0.0)
+    ext = bmesh.ops.extrude_face_region(bm, geom=top)
+    nv = [e for e in ext['geom'] if isinstance(e, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, verts=nv, vec=(0, 0, -depth))
+    bmesh.ops.delete(bm, geom=[f for f in top if f.is_valid], context='FACES_ONLY')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if abs(c.x) < size[0] / 2 - wall - 0.002 and abs(c.y) < size[1] / 2 - wall - 0.002 and \
+                -hz + 0.004 < c.z < hz - 0.003:
+            f.material_index = cavity_mat
+    geo.mark_edges(bm)
+    return bm
+
+
+TR_W, TR_D, TR_H = TBW - 0.048, TBD - 0.048, 0.075         # съёмный лоток в верхней трети
+TR_Z = SKID + TBH - 0.018 - TR_H                           # низ лотка (верх бортика на 1,8 см ниже края ящика)
+TPV = {'Body': tb_pivot('Body'), 'lid': tb_pivot('lid', (0, TBD / 2 - 0.005, SKID + TBH)),
+       'tray': tb_pivot('tray', (0, 0, TR_Z))}
+# корпус: коробка со скруглёнными рёбрами, сверху полость (видна при открытой крышке)
+bm = open_box((TBW, TBD, TBH), 0.022, 0.014, TBH - 0.03)
 tbpart('TbBody', geo.move(bm, (0, 0, SKID + TBH / 2)), [M_TB, M_TB_IN], TPV['Body'], 'Body', uvw=1.2)
+# уступы вдоль длинных стенок: на них стоит лоток
+for sy in (-1, 1):
+    lg = cbox((TR_W, 0.014, 0.012))
+    tbpart('TbLedge', geo.move(lg, (0, sy * (TBD / 2 - 0.014 - 0.007), TR_Z - 0.006)), M_TB_IN, TPV['Body'], 'Body',
+           uvw=0.4)
 # полозья снизу
 for y in (-TBD / 2 + 0.07, TBD / 2 - 0.07):
-    b2 = geo.bm_roundbox((TBW - 0.04, 0.05, SKID), 0.006, seg=1)
+    b2 = cbox((TBW - 0.04, 0.05, SKID), 0.005)
     tbpart('TbSkid', geo.move(b2, (0, y, SKID / 2)), M_TB_SKID, TPV['Body'], 'Body', uvw=0.5)
 # боковые ручки-скобы
 for sx in (-1, 1):
@@ -798,37 +988,89 @@ for sx in (-1, 1):
                       (sx * (TBW / 2 + 0.045), 0.06, SKID + TBH - 0.085), (sx * (TBW / 2), 0.075, SKID + TBH - 0.07)],
                      0.011, seg=8)
     tbpart('TbHandle', hb, M_TB_IRON, TPV['Body'], 'Body', uvw=0.6)
-    pl = geo.bm_roundbox((0.008, 0.20, 0.05), 0.003, seg=1)
+    pl = cbox((0.008, 0.20, 0.05), 0.002)
     tbpart('TbHandlePlate', geo.move(pl, (sx * (TBW / 2 + 0.003), 0, SKID + TBH - 0.075)), M_TB_IRON, TPV['Body'],
            'Body', uvw=0.5)
-# скоба замка на корпусе (мелочь)
-st = geo.bm_tube([(-0.022, -TBD / 2 + 0.002, SKID + TBH - 0.07), (-0.022, -TBD / 2 - 0.02, SKID + TBH - 0.07),
-                  (0.022, -TBD / 2 - 0.02, SKID + TBH - 0.07), (0.022, -TBD / 2 + 0.002, SKID + TBH - 0.07)], 0.007, seg=6)
-tbpart('TbStaple', st, M_TB_IRON, TPV['Details'], 'Details', uvw=0.4, smooth=False, wnormal=False)
-# внутри пусто: пара ржавых болтов на дне (всё ценное — 6 досок и 8 железа — герой забирает при открытии)
-for k, (x, y) in enumerate(((-0.25, 0.05), (0.18, -0.08), (0.30, 0.10))):
-    bt = geo.bm_tube([(x, y, SKID + 0.042), (x + 0.05 * math.cos(k * 2.1), y + 0.05 * math.sin(k * 2.1), SKID + 0.042)],
-                     0.008, seg=6)
-    tbpart('TbLooseBolt', bt, M_TB_IRON, TPV['Details'], 'Details', uvw=0.3, smooth=False, wnormal=False)
-# крышка на петле (узел lid): шарнир — задний верхний край корпуса
+# две защёлки по краям передней стенки (≈ 0,10 м): планка на корпусе, ось и рычаг, заходящий на борт крышки
+fy = -TBD / 2
+for sx in (-1, 1):
+    lt = geo.move(cbox((0.056, 0.008, 0.07)), (sx * LATCH_X, fy - 0.004, SKID + TBH - 0.04))
+    geo.merge_into(lt, geo.move(cbox((0.046, 0.046, 0.018), 0.004), (sx * LATCH_X, fy - 0.023, SKID + TBH - 0.068)))
+    geo.merge_into(lt, geo.move(cbox((0.04, 0.010, 0.10), 0.003), (sx * LATCH_X, fy - 0.040, SKID + TBH - 0.02)))
+    tbpart('TbLatch', lt, M_TB_IRON, TPV['Body'], 'Body', uvw=0.7)
+# лоток (узел tray): открытая коробочка с перегородками, посередине — ручка-перемычка; пустой
+tr = open_box((TR_W, TR_D, TR_H), 0.008, 0.007, TR_H - 0.008, cavity_mat=0)
+geo.move(tr, (0, 0, TR_H / 2))
+DIV_Y = 0.03
+divs = [((TR_W - 0.016, 0.007, TR_H - 0.014), (0, DIV_Y, (TR_H - 0.014) / 2 + 0.007))]
+for x in (-0.22, 0.10):                           # передние отсеки
+    divs.append(((0.007, TR_D / 2 + DIV_Y - 0.012, TR_H - 0.03), (x, (-TR_D / 2 + DIV_Y) / 2 + 0.002, (TR_H - 0.03) / 2 + 0.007)))
+for x in (-0.06, 0.25):                           # задние отсеки
+    divs.append(((0.007, TR_D / 2 - DIV_Y - 0.012, TR_H - 0.03), (x, (TR_D / 2 + DIV_Y) / 2 - 0.002, (TR_H - 0.03) / 2 + 0.007)))
+divs.append(((0.20, 0.009, 0.026), (0, DIV_Y, TR_H + 0.002)))       # ручка лотка над перемычкой (ниже края ящика)
+for k, (sz, c) in enumerate(divs):
+    geo.merge_into(tr, geo.move(cbox(sz, 0.003 if k == len(divs) - 1 else 0.0), c))
+geo.mark_edges(tr)
+tbpart('TbTray', tr, M_TB_TRAY, TPV['tray'], 'tray', uvw=0.9)
+# крышка «домиком» на петле (узел lid): шарнир — задний верхний край корпуса
 LP = TPV['lid']
-lb = geo.bm_roundbox((TBW + 0.02, TBD + 0.02, LID_T), 0.02, seg=1, cuts=(2, 1, 0))
-for v in lb.verts:                                   # середина крышки приподнята, края скошены
-    if v.co.z > 0:
-        v.co.z += 0.022 * (1 - abs(v.co.y) / ((TBD + 0.02) / 2)) ** 0.7
-geo.move(lb, (0, -(TBD + 0.02) / 2 + 0.005, LID_T / 2 - 0.004))
-tbpart('TbLid', lb, M_TB, LP, 'lid', uvw=1.3, keep_bottom=1)
-hd = geo.bm_tube([(-0.13, -0.235, LID_T + 0.01), (-0.12, -0.235, LID_T + 0.07), (-0.07, -0.235, LID_T + 0.10),
-                  (0.07, -0.235, LID_T + 0.10), (0.12, -0.235, LID_T + 0.07), (0.13, -0.235, LID_T + 0.01)], 0.014, seg=8)
-for sx in (-1, 1):                                   # проушины ручки
-    geo.merge_into(hd, geo.move(geo.bm_roundbox((0.04, 0.05, 0.03), 0.006, seg=1), (sx * 0.13, -0.235, LID_T + 0.01)))
-tbpart('TbLidHandle', hd, M_TB_IRON, LP, 'lid', uvw=0.5)
-hp = geo.bm_roundbox((0.06, 0.012, 0.10), 0.004, seg=1)
-tbpart('TbHasp', geo.move(hp, (0, -(TBD + 0.02) - 0.002, -0.025)), M_TB_IRON, LP, 'lid', uvw=0.5)
+lpts = [(-LID_D / 2, 0.0), (LID_D / 2, 0.0), (LID_D / 2, LID_E), (0.035, LID_E + LID_R), (-0.035, LID_E + LID_R),
+        (-LID_D / 2, LID_E)]
+lb = SH.bm_prism(lpts, LID_W, LID_W / 2)
+geo.xform(lb, Matrix.Rotation(math.pi / 2, 4, 'Z'))
+bmesh.ops.bevel(lb, geom=lb.edges[:], offset=0.007, segments=1, profile=0.5, affect='EDGES')
+bmesh.ops.recalc_face_normals(lb, faces=lb.faces[:])
+lb.normal_update()
+for f in lb.faces:
+    if f.normal.z < -0.5:
+        f.material_index = 1              # изнутри крышка — та же грунтовка, что и внутри ящика
+geo.mark_edges(lb)
+LCY = -LID_D / 2 + 0.005                  # середина крышки по глубине (от шарнира)
+geo.move(lb, (0, LCY, -0.004))
+
+
+# Краска крышки — в координатах самой крышки (узор не плывёт, когда она открыта). Скаты — цельный выгоревший синий
+# на тон темнее корпуса; серый грунт только там, где краска стирается по-настоящему: по свесам и торцам-углам;
+# конёк — светлая стёртая полоса металла, по ней «домик» читается сверху. Грунта и металла вместе ≤ 25 % крышки.
+def lid_extra(nt, p, n, c):
+    x, y, z = sepxyz(nt, p)
+    ay = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', y, LCY))          # от конька поперёк
+    ax = fm(nt, 'ABSOLUTE', x)
+    big = fm(nt, 'SUBTRACT', noise(nt, p, 7.0, 2.0, (17.0, 4.0, 1.0)), 0.5)
+    fine = fm(nt, 'SUBTRACT', noise(nt, p, 24.0, 2.0, (3.0, 9.0, 2.0)), 0.5)
+    ridge = maprange(nt, fm(nt, 'ADD', ay, fm(nt, 'MULTIPLY', fine, 0.02)), 0.026, 0.020, 0.0, 1.0)
+    ridge = fm(nt, 'MULTIPLY', ridge, maprange(nt, z, 0.095, 0.105, 0.0, 1.0))
+    eave = maprange(nt, fm(nt, 'ADD', ay, fm(nt, 'MULTIPLY', big, 0.045)), 0.214, 0.220, 0.0, 1.0)
+    eave = fm(nt, 'MULTIPLY', eave, maprange(nt, z, 0.022, 0.030, 0.0, 1.0))      # низ борта остаётся синим
+    gable = maprange(nt, fm(nt, 'ADD', ax, fm(nt, 'MULTIPLY', big, 0.06)), 0.432, 0.440, 0.0, 1.0)
+    c = mixc(nt, fm(nt, 'MAXIMUM', eave, gable), c, hx('#9A9E99'))
+    c = mixc(nt, ridge, c, hx('#B9BCB6'))
+    r = maprange(nt, noise(nt, p, 9.0, 2.0, (5.0, 1.0, 2.0)), 0.70, 0.73, 0.0, 1.0)
+    return mixc(nt, fm(nt, 'MULTIPLY', r, 0.7), c, hx('#6E4630'))
+
+
+# выгорание уже в цвете (fade_amt 0): крышка печётся открытой, и выгорание по нормали в мире дало бы другой тон
+# сколы по рёбрам у worn выключены (edge_thr 2): у низкополигональной крышки все вершины на рёбрах, и «сколы»
+# заливали целые скаты пятнами — это и был камуфляж; стёртые места рисует lid_extra
+M_TB_LID = M('TbLidPaint', build=worn(hx('#5073A4'), hx('#8C918D'), hx('#5D7EAB'), DIRT, -1, -1, edge_thr=2.0,
+                                      nscale=5.0, seed=18.0, fade_amt=0.0, dirt_amt=0.0, fine_amt=0.35, space=LP,
+                                      extra=lid_extra), gloss=0.4, rim=1.0)
+tbpart('TbLid', lb, [M_TB_LID, M_TB_IN], LP, 'lid', uvw=1.3, keep_bottom=1)
+RZ = LID_E + LID_R - 0.004                # верх конька
+hd = geo.bm_tube([(-0.14, LCY, RZ + 0.004), (-0.13, LCY, RZ + 0.055), (-0.08, LCY, RZ + 0.08),
+                  (0.08, LCY, RZ + 0.08), (0.13, LCY, RZ + 0.055), (0.14, LCY, RZ + 0.004)], 0.013, seg=8)
+for sx in (-1, 1):                        # проушины ручки на коньке
+    geo.merge_into(hd, geo.move(cbox((0.045, 0.05, 0.024), 0.005), (sx * 0.14, LCY, RZ + 0.006)))
+tbpart('TbLidHandle', hd, M_TB_IRON, LP, 'lid', uvw=0.6)
+for sx in (-1, 1):                        # ответные скобы защёлок на борту крышки
+    kp = cbox((0.044, 0.008, 0.022))
+    tbpart('TbKeeper', geo.move(kp, (sx * LATCH_X, -LID_D + 0.005 - 0.004, 0.018)), M_TB_IRON, LP, 'lid', uvw=0.4)
 for sx in (-1, 1):
     hg = geo.bm_cyl(0.012, 0.11, 8, 'X')
     tbpart('TbHinge', geo.move(hg, (sx * 0.28, 0.012, 0.0)), M_TB_IRON, LP, 'lid', uvw=0.3)
-TB_EMPTIES = {'use': (Vector((0, -0.70, 0)), (0, 0, math.pi)),          # герой приседает лицом к ящику (перёд — −Y пустышки)
+# герой подходит с левого переднего угла (со стороны верстака) под 45° и приседает лицом к центру ящика: камера
+# видит руки на крышке, а не спину; перёд — −Y пустышки (в glTF +Z), поворот +135° вокруг вертикали
+TB_EMPTIES = {'use': (Vector((-0.55, -0.55, 0)), (0, 0, rad(135))),
               'loot': (Vector((0, 0, SKID + TBH + 0.12)), (0, 0, 0))}   # откуда вылетают доски и железо
 for nm, (loc, rot) in TB_EMPTIES.items():
     geo.empty('pv.tb.' + nm, TB, loc, rot, props={'export_empty': nm, 'model': 'tb'})
@@ -927,12 +1169,55 @@ if want('night8'):
     pose_reset(night=True)
     P.frame(8.0, OVER_T)
     render('04_8m_night')
+def _box_blur(a, r):
+    k = 2 * r + 1
+    for ax in (0, 1):
+        pad = [(0, 0)] * a.ndim
+        pad[ax] = (r + 1, r)
+        c = np.cumsum(np.pad(a, pad, mode='edge'), axis=ax)
+        a = (np.take(c, range(k, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - k), axis=ax)) / k
+    return a
+
+
+def bw_check(src, dst, box):
+    """Ч/б-проверка 20 м: яркость (Rec. 709 по sRGB) — резкий и размытый кадр рядом; замер навеса и травы."""
+    a = P._load(src)[:, :, :3]
+    Y = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    S = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0.0)
+
+    def samp(pts, arr):
+        out = []
+        for p_ in pts:
+            x, y = P.to_pixels(p_)
+            if 2 <= x < arr.shape[1] - 2 and 2 <= y < arr.shape[0] - 2:
+                out.append(float(np.median(arr[y - 2:y + 3, x - 2:x + 3])))
+        return out
+    rp = [sheet_pt(x, yy, 0.03) for x in np.linspace(-1.25, 1.25, 11) for yy in np.linspace(0.2, ROOF_L - 0.12, 6)]
+    gp = [Vector((x, y, 0.0)) for x in (-3.6, -3.1, -2.6) for y in (-0.4, 0.5, 1.4)]
+    r_y, g_y, r_s = samp(rp, Y), samp(gp, Y), samp(rp, S)
+    print('BW_CHECK %s roof luma median %.0f p25 %.0f | grass luma %.0f | roof saturation median %.0f%% p90 %.0f%%' % (
+        NAME, np.median(r_y) * 255, np.percentile(r_y, 25) * 255, np.median(g_y) * 255, np.median(r_s) * 100,
+        np.percentile(r_s, 90) * 100))
+    x0, y0, x1, y1 = box
+    g = Y[y0:y1, x0:x1]
+    gb = _box_blur(g, 5)
+    pad = np.ones((g.shape[0], 12))
+    row = np.concatenate([g, pad, gb], axis=1)
+    row = np.repeat(np.repeat(row, 2, axis=0), 2, axis=1)
+    rgba = np.ones(row.shape + (4,), dtype=np.float32)
+    rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = row
+    P._save(rgba, dst)
+
+
 for key, night, nm in (('day20', False, '05_20m_day'), ('night20', True, '06_20m_night')):
     if want(key):
         pose_reset(night=night)
         P.frame(20.0, (0.6, 0.3, 0))
         render(nm)
-        crop_around(path(nm), path(nm + '_crop_x3'), bbox_pts(TB_PTS + HERO_PTS), pad=24, scale=3)
+        box = crop_around(path(nm), path(nm + '_crop_x3'), bbox_pts(TB_PTS + HERO_PTS), pad=24, scale=3)
+        if not night:
+            bw_check(path(nm), path(nm + '_bw'), box)
 if want('closeup_night'):
     pose_reset(night=True)
     P.frame(3.8, CLOSE_T)
@@ -951,7 +1236,7 @@ if want('dirs'):
     for o in (hero, TB):
         o.parent = ROOT
         o.matrix_parent_inverse = Matrix.Identity(4)
-    region = [Vector((x, y, z)) for x in (-2.6, 2.6) for y in (-2.6, 2.6) for z in (0.0, 2.7)]
+    region = [Vector((x, y, z)) for x in (-3.0, 3.0) for y in (-3.0, 3.0) for z in (0.0, 2.7)]   # ящик стоит до x ≈ 2.8
     for i, hd in enumerate((0, 45, 90, 135, 180, 225, 270, 315)):
         pose_reset()
         ROOT.rotation_euler = (0, 0, rad(hd))
@@ -1029,6 +1314,42 @@ if want('points'):
     ar = geo.bm_tube([loc + Vector((0, 0, 0.02)), loc + fwd * 0.45 + Vector((0, 0, 0.02))], 0.015, seg=6)
     a_ = geo.mk_obj('Marker_use_dir', ar, em, None, smooth=False, wnormal=False)
     mk.append(a_)
+    # use ящика: метка и стрелка в мировых осях (ящик стоит в TB_LOC с поворотом TB_YAW)
+    tl, tr_ = TB_EMPTIES['use']
+    tw = TB.matrix_world @ tl
+    tf = Matrix.Rotation(TB_YAW + tr_[2], 3, 'Z') @ Vector((0, -1, 0))
+    mk.append(geo.mk_obj('Marker_tb_use', geo.bm_ico(0.035, 2), em, None, tw, wnormal=False))
+    mk.append(geo.mk_obj('Marker_tb_use_dir', geo.bm_tube([tw + Vector((0, 0, 0.02)), tw + tf * 0.4 + Vector((0, 0, 0.02))],
+                                                         0.015, seg=6), em, None, smooth=False, wnormal=False))
+    cu = bpy.data.curves.new('Label_tb_use', 'FONT')
+    cu.body = 'toolbox use'
+    cu.size = 0.09
+    lab = bpy.data.objects.new('Label_tb_use', cu)
+    sc.collection.objects.link(lab)
+    lab.data.materials.append(tm_)
+    cu.align_x = 'RIGHT'
+    lab.location = tw + Vector((-0.08, -0.05, 0.05))
+    lab.rotation_euler = (math.pi / 2 - P.PITCH, 0, 0)
+    mk.append(lab)
+    # габариты готовых вещей: предмет лежит центром рамки на точке, рукоятью (+Y предмета) влево. Топор 0,8 м —
+    # в out_top, кирка 0,9 м — в out_top_2 (шаг 2); пунктир — лопата 1,3 м, она бывает только в out_top
+    pm = bpy.data.materials.new('ProxyMat')
+    nt = pm.node_tree
+    nt.nodes.clear()
+    e = nt.nodes.new('ShaderNodeEmission'); e.inputs['Color'].default_value = (0.95, 0.35, 0.1, 1); e.inputs['Strength'].default_value = 2
+    o_ = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o_.inputs['Surface'])
+    proxies = [('out_top', 0.80, 0.07, 0.024), ('out_top', 1.30, 0.012, 0.03)]
+    if 'out_top_2' in EMPTIES:
+        proxies.append(('out_top_2', 0.90, 0.07, 0.024))
+    for k, (nm, ln, wd, th) in enumerate(proxies):
+        loc, rot = EMPTIES[nm]
+        mw = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4()
+        # в осях пустышки (Blender): длина предмета (+Y glTF предмета) — локальная Z, «вверх» над столом — локальная X
+        bx = geo.bm_roundbox((th, wd, ln), 0.002, seg=1)
+        geo.move(bx, (th / 2 + (0.03 if ln > 1.0 else 0.0), 0, 0))
+        o = geo.mk_obj('Proxy_%d' % k, bx, pm, None, wnormal=False)
+        o.matrix_world = mw
+        mk.append(o)
     for o in desc(P.ST['hero']):
         o.hide_render = True
     P.frame(5.6, Vector((0.35, -0.35, 1.2)))
@@ -1043,11 +1364,12 @@ if want('tb'):
         pose_reset(lid_open=op)
         P.frame(1.9, TBT)
         render(nm)
-    pose_reset(lid_open=False)
-    P.frame(1.9, TBT)
-    P.silhouette(True, keep=TB_MESHES)
-    render('17_toolbox_sil')
-    P.silhouette(False)
+    for nm, op in (('17_toolbox_sil', False), ('17b_toolbox_sil_open', True)):   # игровая камера 55°
+        pose_reset(lid_open=op)
+        P.frame(2.4, TBT + Vector((0.0, 0.12, 0.1)))
+        P.silhouette(True, keep=TB_MESHES)
+        render(nm)
+        P.silhouette(False)
     pose_reset(lid_open=True)
     P.look_at(TB_LOC + Vector((-0.9, -1.9, 0.75)), TBT, fov_deg=30)
     render('18_toolbox_open_low')
@@ -1056,7 +1378,7 @@ if want('tb'):
 if want('pair'):
     o0 = os.path.join(OUT_ROOT, 'state0')
     o1 = os.path.join(OUT_ROOT, 'state1')
-    for nm in ('03_8m_day', '01_closeup_day', '05_20m_day_crop_x3', '08_silhouette'):
+    for nm in ('03_8m_day', '01_closeup_day', '05_20m_day_crop_x3', '05_20m_day_bw', '08_silhouette'):
         a, b = os.path.join(o0, nm + '.png'), os.path.join(o1, nm + '.png')
         if os.path.exists(a) and os.path.exists(b):
             P.montage([a, b], 2, os.path.join(OUT_ROOT, 'pair_' + nm + '.png'))
