@@ -198,7 +198,7 @@ def deck_extra(nt, p, n, c):
         jm = fm(nt, 'MAXIMUM', jm, fm(nt, 'MULTIPLY', dot, zone))
     jm = fm(nt, 'MULTIPLY', jm, fm(nt, 'LESS_THAN', ax, 0.30))
     jcol = mixc(nt, maprange(nt, noise(nt, p, 20.0, 1.0, (2, 2, 2)), 0.4, 0.62, 0.0, 1.0),
-                rv(hx('#62802C'), hx('#5C5A34')), rv(hx('#475F24'), hx('#4A4630')))   # у остова сок давно засох
+                rv(hx('#62802C'), hx('#6A5634')), rv(hx('#475F24'), hx('#4F4129')))   # у остова сок засох: буро-оливковый, теплее мха
     return mixc(nt, fm(nt, 'MULTIPLY', jm, 0.92), c, jcol)
 
 
@@ -1055,9 +1055,10 @@ def _bvh_world(objs):
 
 
 def place_fallen_wheel(sink=0.006, gap=0.004):
-    """Отвалившееся колесо: стоит на ободе ступицей вверх-наружу (белая ступица видна сверху и спереди),
-    верхним краем прислонено к деке у переднего левого угла. Перебираем наклон и поворот, для каждого колесо
-    придвигаем к деке до касания (BVH) и берём самый «лежачий» вариант, который не вылезает за пятно 1 × 1,6 м."""
+    """Отвалившееся колесо: почти лежит (плоскость наклонена от вертикали на 60–70°), ступицей вверх-наружу —
+    белая ступица видна игровой камере сверху; приподнятым краем опирается о деку у переднего левого угла,
+    в скруглении угла. Перебираем наклон и место, колесо придвигаем к деке до касания (BVH) и берём самый
+    «лежачий» вариант, который не выходит за пятно 1 × 1,6 м (x ≤ 0,5, не дальше зубьев ножа спереди)."""
     W = PV['Wheel_FL']
     wm = [o for o in desc(W) if o.type == 'MESH']
     obst = [o for o in desc(ROOT) if o.type == 'MESH' and o not in wm and o.get('node') in ('Body', 'Details', 'Head', 'Face', 'MotorCover')
@@ -1070,14 +1071,14 @@ def place_fallen_wheel(sink=0.006, gap=0.004):
         return _bvh_world(wm)
 
     best = None
-    for phi in (44, 40, 36, 32, 28, 24, 20):
-        for cy, az in ((-0.35, -24), (-0.33, -16), (-0.31, -10), (-0.29, -5), (-0.27, 0)):
+    for phi in (70, 68, 66, 64, 62, 60):       # ось над горизонтом = наклон плоскости колеса от вертикали
+        for cy, az in ((-0.46, -10), (-0.46, 0), (-0.44, -10), (-0.48, -10)):
             W.rotation_euler = (0, -math.radians(phi), math.radians(az))
             W.location = (0.45, cy, 0.0)
             bpy.context.view_layer.update()
             zmin = min((o.matrix_world @ v.co).z for o in wm for v in o.data.vertices)
             W.location.z = -zmin - sink
-            lo, hi = 0.30, 0.75
+            lo, hi = 0.0, 0.9
             if at(lo).overlap(ob) == []:
                 hi = lo
             for _ in range(22):
@@ -1091,7 +1092,7 @@ def place_fallen_wheel(sink=0.006, gap=0.004):
             xmax, ymin = max(q.x for q in pts), min(q.y for q in pts)
             cand = (phi, az, cy, hi + gap, W.location.z, xmax, ymin)
             print('WHEEL TRY phi %d az %d cy %.2f cx %.3f xmax %.3f ymin %.3f' % (phi, az, cy, hi + gap, xmax, ymin))
-            if xmax <= 0.50 and ymin >= -0.56:
+            if xmax <= 0.50 and ymin >= -0.585:     # не дальше переднего края самой машины (зубья ножа)
                 best = cand
                 break
         if best:
