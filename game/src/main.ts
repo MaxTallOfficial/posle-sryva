@@ -72,7 +72,7 @@ sun.shadowMaxZ = 60;
 // фонарь героя (ночью): в руке болванки героя, светит на косилку — как в тесте стиля
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
 const HERO = [1.15, 0.3] as const;
-const lamp = new SpotLight('lamp', v3(0.983, 0.19, 1.15), Vector3.Zero(), (120 * Math.PI) / 180, 7, scene);
+const lamp = new SpotLight('lamp', v3(0.983, 0.19, 1.3), Vector3.Zero(), (120 * Math.PI) / 180, 7, scene);
 lamp.setDirectionToTarget(v3(-2.19, -1.9, 0));
 lamp.diffuse = new Color3(1, 0.78, 0.55);
 lamp.range = 9;
@@ -136,12 +136,12 @@ async function load() {
   outline.add(mower.meshes.filter((m) => m.name !== 'Loose'), 1);
   outline.add(mower.meshes.filter((m) => m.name === 'Loose'), 0);
 
-  // болванка героя для масштаба (рост как в тесте стиля)
+  // болванка героя для масштаба: рост 1,75 м (design/Стиль, звук и музыка.md, 2.3)
   const heroMat = toonMaterial('heroDummy', scene, { color: hex('#8E949B') });
-  const body = MeshBuilder.CreateCapsule('heroBody', { height: 1.12, radius: 0.18 }, scene);
-  body.position = v3(HERO[0], HERO[1], 0.56);
-  const headBall = MeshBuilder.CreateSphere('heroHead', { diameter: 0.24, segments: 16 }, scene);
-  headBall.position = v3(HERO[0], HERO[1], 1.26);
+  const body = MeshBuilder.CreateCapsule('heroBody', { height: 1.48, radius: 0.2 }, scene);
+  body.position = v3(HERO[0], HERO[1], 0.74);
+  const headBall = MeshBuilder.CreateSphere('heroHead', { diameter: 0.26, segments: 16 }, scene);
+  headBall.position = v3(HERO[0], HERO[1], 1.62);
   for (const m of [body, headBall]) {
     m.material = heroMat;
     m.receiveShadows = true;

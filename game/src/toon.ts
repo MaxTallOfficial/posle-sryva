@@ -79,11 +79,11 @@ uniform vec4 toonMisc;
   vec3 hueC = mx > 1e-4 ? lightSum / mx : vec3(1.0);
   vec3 lightC = band * tint * mix(vec3(1.0), hueC, toonMisc.y);
 #ifdef TOON_LINEAR
-  vec3 toonCol = pow(max(baseColor.rgb * lightC, 0.0), vec3(1.0 / 2.2));
+  vec3 toonCol = pow(max(baseColor.rgb * pow(diffuseColor, vec3(2.2)) * lightC, 0.0), vec3(1.0 / 2.2));
   vec3 toonEm = pow(max(emissiveColor, 0.0), vec3(1.0 / 2.2));
 #else
   // текстура в гамма-пространстве: переводим в него только множитель света
-  vec3 toonCol = baseColor.rgb * pow(lightC, vec3(1.0 / 2.2));
+  vec3 toonCol = baseColor.rgb * diffuseColor * pow(lightC, vec3(1.0 / 2.2));
   vec3 toonEm = emissiveColor;
 #endif
   // ночь: обесцвечивание и синева; тёплый свет фонаря их снимает
