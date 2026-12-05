@@ -35,6 +35,7 @@ import { Outline } from './outline';
 import { House } from './house';
 import { Workbench } from './workbench';
 import { toonFromGltf, toonMaterial } from './toon';
+import { createHud } from './ui/hud';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -231,6 +232,8 @@ async function load() {
 }
 
 // ---------- режимы и интерфейс ----------
+// HUD убежища «Журнал» (данные пока заглушкой в ui/state.ts)
+const hud = createHud(canvas);
 let night = false;
 function toggleNight() {
   night = !night;
@@ -239,11 +242,17 @@ function toggleNight() {
   mower?.setNight(night);
   house?.setNight(night);
   document.getElementById('night')!.textContent = night ? 'День' : 'Ночь';
+  hud.set({ night, timeLeft: night ? '31 мин' : '47 мин' }); // заглушка часов, тексты черновые
 }
 applyLook();
 
 document.getElementById('night')!.addEventListener('click', toggleNight);
 window.addEventListener('keydown', (e) => {
+  // ` — отладочная панель (ночь, состояние косилки, верстак)
+  if (e.code === 'Backquote') {
+    const dbg = document.getElementById('hud')!;
+    dbg.hidden = !dbg.hidden;
+  }
   if (e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') camera.radius = distForWidth(8);
   // R — починить или снова сломать верстак, C — крафт у тисков, B — крышка ящика
@@ -325,10 +334,17 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, look, OUTLINE, toggleNight, setMowerState, benchStep });
+Object.assign(window, { scene, camera, look, OUTLINE, toggleNight, setMowerState, benchStep, hud });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
 Object.defineProperty(window, 'house', { get: () => house });
+
+// снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {
+  start.classList.add('hidden');
+  document.body.classList.add('started');
+  if (new URLSearchParams(location.search).has('open')) hud.open(true);
+}
 
 // снимок кадра в полном размере → game/.shots/<имя>.png (сервер разработки, см. vite.config.ts)
 if (import.meta.env.DEV) {
