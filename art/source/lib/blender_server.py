@@ -54,11 +54,14 @@ def main():
         conn, _ = srv.accept()
         with conn:
             data = b''
-            while not data.endswith(b'\n'):
-                chunk = conn.recv(65536)
-                if not chunk:
-                    break
-                data += chunk
+            try:
+                while not data.endswith(b'\n'):
+                    chunk = conn.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            except OSError:
+                continue   # клиент оборвал соединение — ждём следующего
             if not data.strip():   # проверка «жив ли сервер» — пустое соединение
                 continue
             try:
