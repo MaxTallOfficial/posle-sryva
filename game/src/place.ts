@@ -1,0 +1,255 @@
+// Перенос объектов по сетке, как в «Зомби Ферме»: взял — под объектом видно клетки (зелёные — свободно,
+// красные со штриховкой — занято), отпустил — встал в клетки; поворот по 90° (R или кнопка ↻).
+// В режиме стройки объект берётся сразу, в обычном — долгим нажатием 0,35 с.
+// Документ: design/Камера и сетка.md, раздел 3.
+import { Vector3, type AbstractMesh, type Scene, type TransformNode, Matrix } from '@babylonjs/core';
+import type { IsoCamera } from './camera';
+import {
+  Occupancy,
+  cellsOf,
+  originCenter,
+  rotY,
+  snapOrigin,
+  type Cell,
+  type GridView,
+  type Rot,
+} from './grid';
+
+export interface Placeable {
+  id: string;
+  node: TransformNode;
+  /** размер в клетках при повороте 0: ширина по x, глубина по z */
+  w: number;
+  d: number;
+  rot: Rot;
+  origin: Cell;
+  /** можно ли брать и двигать (точки добычи стоят на месте, но клетки занимают) */
+  movable: boolean;
+  /** поворот модели сверх шага 90° (точки добычи могут стоять под любым углом внутри клеток) */
+  yaw?: number;
+}
+
+const HOLD_MS = 350;
+const LIFT = 0.12; // насколько приподнят объект в руке, м
+
+export class Placer {
+  readonly occ = new Occupancy();
+  private items: Placeable[] = [];
+  private carry: { p: Placeable; grab: Vector3; startOrigin: Cell; startRot: Rot; pointer: number } | null = null;
+  private selected: Placeable | null = null;
+  private hold: { timer: number; x: number; y: number; pointer: number } | null = null;
+  private rotBtn: HTMLButtonElement;
+  build = false;
+  onChange: ((p: Placeable) => void) | null = null;
+
+  constructor(private scene: Scene, private camera: IsoCamera, private grid: GridView, private canvas: HTMLCanvasElement) {
+    camera.capture = (e) => this.down(e);
+    window.addEventListener('pointermove', (e) => this.move(e));
+    window.addEventListener('pointerup', (e) => this.up(e));
+    window.addEventListener('pointercancel', (e) => this.up(e));
+
+    this.rotBtn = document.createElement('button');
+    this.rotBtn.type = 'button';
+    this.rotBtn.className = 'grid-rotate';
+    this.rotBtn.title = 'Повернуть (R)';
+    this.rotBtn.textContent = '↻';
+    this.rotBtn.hidden = true;
+    this.rotBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.rotBtn.addEventListener('click', () => this.rotate());
+    document.body.appendChild(this.rotBtn);
+
+    scene.onBeforeRenderObservable.add(() => this.frame());
+  }
+
+  /** Поставить объект на сетку (позиция и поворот округляются до клеток) */
+  add(p: Omit<Placeable, 'origin'> & { at: Vector3 }) {
+    const item: Placeable = { ...p, origin: snapOrigin(p.at.x, p.at.z, p.w, p.d, p.rot) };
+    this.items.push(item);
+    this.apply(item, item.origin, item.rot, 0);
+    this.occ.occupy(item.id, this.cells(item));
+    return item;
+  }
+
+  /** что-то в руке или выбрано — R поворачивает его */
+  get busy() {
+    return !!this.carry || !!this.selected;
+  }
+
+  setBuild(on: boolean) {
+    this.build = on;
+    this.grid.build = on || !!this.carry;
+    if (!on && !this.carry) this.select(null);
+  }
+
+  rotate() {
+    const p = this.carry?.p ?? this.selected;
+    if (!p) return;
+    const r = ((p.rot + 1) % 4) as Rot;
+    const c = originCenter(p.origin, p.w, p.d, p.rot);
+    const o = snapOrigin(c.x, c.z, p.w, p.d, r);
+    if (this.carry) {
+      p.rot = r;
+      p.origin = o;
+      this.apply(p, o, r, LIFT);
+      return;
+    }
+    // стоит на месте: поворачиваем, только если повёрнутый влезает
+    if (!this.occ.free(cellsOf(o, p.w, p.d, r), p.id)) {
+      this.flash = { p, o, r, t: 0.6 };
+      return;
+    }
+    this.occ.release(p.id);
+    p.rot = r;
+    p.origin = o;
+    this.apply(p, o, r, 0);
+    this.occ.occupy(p.id, this.cells(p));
+    this.onChange?.(p);
+  }
+  private flash: { p: Placeable; o: Cell; r: Rot; t: number } | null = null;
+
+  private cells(p: Placeable) {
+    return cellsOf(p.origin, p.w, p.d, p.rot);
+  }
+
+  private apply(p: Placeable, o: Cell, r: Rot, lift: number) {
+    const c = originCenter(o, p.w, p.d, r);
+    p.node.position.set(c.x, lift, c.z);
+    p.node.rotation.y = rotY(r) + (p.yaw ?? 0);
+  }
+
+  private pick(x: number, y: number): Placeable | null {
+    const hit = this.scene.pick(x, y, (m: AbstractMesh) => m.isEnabled() && m.isVisible && this.items.some((p) => p.movable && m.isDescendantOf(p.node)));
+    if (!hit?.hit || !hit.pickedMesh) return null;
+    return this.items.find((p) => p.movable && hit.pickedMesh!.isDescendantOf(p.node)) ?? null;
+  }
+
+  private local(e: PointerEvent) {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  /** pointerdown на холсте; true — жест наш, камера его не получает */
+  private down(e: PointerEvent): boolean {
+    if (this.carry) return true;
+    const { x, y } = this.local(e);
+    const p = this.pick(x, y);
+    if (!p) {
+      if (this.build) this.select(null);
+      return false;
+    }
+    if (this.build) {
+      this.start(p, x, y, e.pointerId);
+      return true;
+    }
+    // обычный режим: камера двигается как обычно, а долгое нажатие на месте берёт объект
+    this.hold = {
+      x, y, pointer: e.pointerId,
+      timer: window.setTimeout(() => {
+        if (!this.hold) return;
+        this.start(p, this.hold.x, this.hold.y, this.hold.pointer);
+        this.camera.releasePointer(this.hold.pointer);
+        this.hold = null;
+      }, HOLD_MS),
+    };
+    return false;
+  }
+
+  private start(p: Placeable, x: number, y: number, pointer: number) {
+    const g = this.camera.groundAt(x, y) ?? p.node.position.clone();
+    const c = originCenter(p.origin, p.w, p.d, p.rot);
+    this.carry = { p, grab: g.subtract(c), startOrigin: p.origin, startRot: p.rot, pointer };
+    this.select(p);
+    this.grid.build = true;
+    this.apply(p, p.origin, p.rot, LIFT);
+    navigator.vibrate?.(12);
+  }
+
+  private move(e: PointerEvent) {
+    if (this.hold && e.pointerId === this.hold.pointer) {
+      const { x, y } = this.local(e);
+      if (Math.hypot(x - this.hold.x, y - this.hold.y) > 8) this.cancelHold();
+    }
+    if (!this.carry || e.pointerId !== this.carry.pointer) return;
+    const { x, y } = this.local(e);
+    const g = this.camera.groundAt(x, y);
+    if (!g) return;
+    const p = this.carry.p;
+    const c = g.subtract(this.carry.grab);
+    const o = snapOrigin(c.x, c.z, p.w, p.d, p.rot);
+    if (o.i !== p.origin.i || o.j !== p.origin.j) {
+      p.origin = o;
+      this.apply(p, o, p.rot, LIFT);
+    }
+  }
+
+  private up(e: PointerEvent) {
+    if (this.hold && e.pointerId === this.hold.pointer) this.cancelHold();
+    if (!this.carry || e.pointerId !== this.carry.pointer) return;
+    const p = this.carry.p;
+    if (this.occ.free(this.cells(p), p.id)) {
+      this.occ.release(p.id);
+      this.occ.occupy(p.id, this.cells(p));
+      this.onChange?.(p);
+    } else {
+      // занято — объект возвращается на старое место
+      p.origin = this.carry.startOrigin;
+      p.rot = this.carry.startRot;
+    }
+    this.apply(p, p.origin, p.rot, 0);
+    this.carry = null;
+    this.grid.build = this.build;
+    if (!this.build) this.select(null);
+  }
+
+  private cancelHold() {
+    if (this.hold) window.clearTimeout(this.hold.timer);
+    this.hold = null;
+  }
+
+  private select(p: Placeable | null) {
+    this.selected = p;
+    this.rotBtn.hidden = !p;
+  }
+
+  private frame() {
+    const dt = Math.min(this.scene.getEngine().getDeltaTime() / 1000, 0.1);
+    this.grid.begin();
+    const showAll = this.build || !!this.carry;
+    if (showAll) {
+      const mine = new Set((this.carry ? this.cells(this.carry.p) : []).map((c) => c.i + ',' + c.j));
+      const others = this.occ.all().filter((c) => {
+        const w = this.occ.who(c);
+        return w !== this.carry?.p.id && !mine.has(c.i + ',' + c.j);
+      });
+      this.grid.mark(others, 2);
+    }
+    if (this.carry) {
+      const p = this.carry.p;
+      const cells = this.cells(p);
+      const free = cells.filter((c) => { const w = this.occ.who(c); return !w || w === p.id; });
+      const busy = cells.filter((c) => { const w = this.occ.who(c); return w && w !== p.id; });
+      this.grid.mark(free, 0);
+      this.grid.mark(busy, 1);
+    } else if (this.selected && this.build) {
+      this.grid.mark(this.cells(this.selected), 0);
+    }
+    if (this.flash) {
+      this.grid.mark(cellsOf(this.flash.o, this.flash.p.w, this.flash.p.d, this.flash.r).filter((c) => {
+        const w = this.occ.who(c); return w && w !== this.flash!.p.id;
+      }), 1);
+      this.flash.t -= dt;
+      if (this.flash.t <= 0) this.flash = null;
+    }
+    this.grid.end();
+
+    // кнопка поворота — над выбранным объектом
+    if (this.selected) {
+      const eng = this.scene.getEngine();
+      const top = this.selected.node.position.add(new Vector3(0, 2.4, 0));
+      const s = Vector3.Project(top, Matrix.Identity(), this.scene.getTransformMatrix(),
+        this.camera.cam.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight()));
+      const k = this.canvas.clientWidth / eng.getRenderWidth();
+      this.rotBtn.style.transform = `translate(${s.x * k}px, ${s.y * k}px) translate(-50%, -100%)`;
+    }
+  }
+}

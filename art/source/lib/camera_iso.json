@@ -1,0 +1,11 @@
+{
+  "doc": "design/Камера и сетка.md",
+  "projection": "orthographic",
+  "elevation_deg": 45,
+  "azimuth_deg": 45,
+  "azimuth_note": "камера стоит на юго-востоке и смотрит на северо-запад; 0 = камера на юге, плюс — к востоку. Blender: фасад модели смотрит в -Y (юг), камера в направлении (+X, -Y), поворот камеры (45, 0, 45) градусов",
+  "frame_width_m": { "default": 8, "pinch_max": 20, "build_max": 36, "close_min": 3.8, "sortie": 20 },
+  "frame_note": "ширина кадра на земле по горизонтали экрана, м; в Blender ortho_scale = frame_width_m при горизонтальном кадре",
+  "cell_m": 1.5,
+  "sun_dir_blender": [0.55, 0.38, -0.75]
+}

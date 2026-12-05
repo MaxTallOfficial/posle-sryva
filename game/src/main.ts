@@ -1,10 +1,8 @@
 // Каркас «После Срыва»: сцена в стиле «Пластик и свет» с косилкой из art/export/.
-// Камера и свет — как в тесте стиля (design/Стиль, звук и музыка.md, разделы 2.3–2.4).
+// Камера — ортографическая изометрия и сетка объектов (design/Камера и сетка.md), свет — как в тесте стиля (Стиль 2.3).
 import './style.css';
 import '@babylonjs/loaders/glTF';
 import {
-  ArcRotateCamera,
-  Camera,
   Color3,
   Color4,
   DirectionalLight,
@@ -26,16 +24,16 @@ import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
 import bench0Url from '../../art/export/workbench_0.glb?url';
 import bench1Url from '../../art/export/workbench_1.glb?url';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
-import house0Url from '../../art/export/house_0.glb?url';
-import house1Url from '../../art/export/house_1.glb?url';
-import groundUrl from '../../art/export/ground-test.glb?url';
 import { DAY, NIGHT, OUTLINE, fromBlender, hex, look, setLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
-import { House } from './house';
 import { Workbench } from './workbench';
 import { toonFromGltf, toonMaterial } from './toon';
 import { createHud } from './ui/hud';
+import { IsoCamera } from './camera';
+import { GridView } from './grid';
+import { Placer } from './place';
+import { createGround } from './ground';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -47,21 +45,18 @@ scene.skipPointerMovePicking = true;
 
 const v3 = (x: number, y: number, z: number) => new Vector3(...fromBlender(x, y, z));
 
-// ---------- камера: наклон 55°, угол обзора 25° по ширине ----------
-const FOV = (25 * Math.PI) / 180;
-const distForWidth = (w: number) => w / (2 * Math.tan(FOV / 2));
-const camera = new ArcRotateCamera('cam', Math.PI / 2, (35 * Math.PI) / 180, distForWidth(8), v3(0, 0.4, 0), scene);
-camera.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
-camera.fov = FOV;
-camera.lowerBetaLimit = camera.upperBetaLimit = camera.beta;
-camera.lowerRadiusLimit = distForWidth(3.8); // крупный план
-camera.upperRadiusLimit = distForWidth(20);  // игровой масштаб
-camera.wheelDeltaPercentage = 0.01;
-camera.pinchDeltaPercentage = 0.004;
-camera.panningSensibility = 0;
-camera.minZ = 0.5;
-camera.maxZ = 200;
-camera.attachControl(canvas, true);
+// ---------- камера: орто, наклон 45°, азимут 45°, кадр 8 м (щипком до 20, в стройке до 36) ----------
+const iso = new IsoCamera(scene, canvas, { target: v3(0, 0.4, 0) });
+const camera = iso.cam;
+// ---------- сетка объектов: клетка 1,5 м; видна только в режиме стройки и при переносе ----------
+const grid = new GridView(scene, () => camera.target, () => iso.width);
+const placer = new Placer(scene, iso, grid, canvas);
+let building = false;
+function setBuild(on: boolean) {
+  building = on;
+  placer.setBuild(on);
+  iso.setBuildMode(on);
+}
 
 // ---------- свет: солнце спереди-слева и небо ----------
 const sunDir = v3(0.55, 0.38, -0.75).normalize();
@@ -80,7 +75,7 @@ shadows.bias = 0.003;
 shadows.normalBias = 0;
 sun.shadowMinZ = 1;
 sun.shadowMaxZ = 60;
-// карта теней — квадрат 24 м вокруг сцены (с домом), а не вся тестовая земля: иначе тонкие листы (навес) дают полосы.
+// карта теней — квадрат 24 м вокруг сцены, а не вся тестовая земля: иначе тонкие листы (навес) дают полосы.
 // В игре этот квадрат будет ездить за камерой.
 sun.shadowFrustumSize = 24;
 
@@ -121,7 +116,6 @@ const outline = new Outline(scene, camera);
 // ---------- модели ----------
 let mower: Mower | null = null;
 let bench: Workbench | null = null;
-let house: House | null = null;
 
 function toonify(meshes: AbstractMesh[]) {
   const done = new Map<Material, Material>();
@@ -139,10 +133,18 @@ function toonify(meshes: AbstractMesh[]) {
 }
 
 async function load() {
-  const ground = await ImportMeshAsync(groundUrl, scene, { pluginExtension: '.glb' });
-  toonify(ground.meshes);
-  for (const m of ground.meshes) m.receiveShadows = true;
-  outline.add(ground.meshes, 0);
+  // пол: трава, проплешины, тропа от дороги к верстаку, гравий у дороги (к сетке не привязан).
+  // Координаты сцены: восток = −x, юг = +z (камера на юго-востоке)
+  const ground = createGround(scene, {
+    size: 64,
+    paths: [
+      { pts: [[-30, 8.5], [-8, 8.2], [0, 7.6], [10, 8.4], [30, 8]], width: 2.6, gravel: 0.9 }, // дорога за двором
+      { pts: [[0.6, 8], [0.4, 4.5], [-0.6, 1.2], [-2.4, -0.6], [-3, -1.2]], width: 1.5 }, // тропа к верстаку
+      { pts: [[-0.6, 1.2], [1.6, -0.6], [3.2, -1.2]], width: 1.0 }, // тропка к остову
+    ],
+    patches: [{ x: -3.2, z: -0.9, r: 1.5 }, { x: 3.8, z: -3, r: 1.7 }, { x: 6, z: 3, r: 1.2 }],
+  });
+  outline.add([ground], 0);
 
   const [mowerAsset, faces] = await Promise.all([
     ImportMeshAsync(mowerUrl, scene, { pluginExtension: '.glb' }),
@@ -176,13 +178,15 @@ async function load() {
     shadows.addShadowCaster(m, false);
   }
   outline.add([body, headBall], 2);
+  // камера держит героя (пока болванку); перетащил — камера свободна, пробел или двойной тап — назад к герою
+  iso.setFollow(() => body.position.add(new Vector3(0, -0.74, 0)));
 
   // убежище: верстак (сломан → ур. 1), ящик прежнего хозяина, остов косилки
   const glb = (url: string) => ImportMeshAsync(url, scene, { pluginExtension: '.glb' });
-  const [b0, b1, box, wreck, h0, h1] = await Promise.all([
-    glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl), glb(house0Url), glb(house1Url),
+  const [b0, b1, box, wreck] = await Promise.all([
+    glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl),
   ]);
-  for (const a of [b0, b1, box, wreck, h0, h1]) {
+  for (const a of [b0, b1, box, wreck]) {
     toonify(a.meshes);
     for (const m of a.meshes) {
       m.receiveShadows = true;
@@ -191,10 +195,11 @@ async function load() {
   }
   // навес из профлиста — тонкий лист: материал workbench_N_roof приходит двусторонним (doubleSided в .glb)
   bench = new Workbench(scene, b0, b1, box);
-  bench.holder.position = v3(3.0, 2.8, 0);
-  // ящик — по договору сборщика: (2,3; −0,6) от центра верстака, поворот −4° (Blender)
-  bench.boxHolder.position = new Vector3(...fromBlender(2.3, -0.6, 0));
-  bench.boxHolder.rotation.y = (4 * Math.PI) / 180;
+  // по сетке (design/Камера и сетка.md, 3.3): верстак 2 × 2 клетки (3 × 3 м), ящик 1 × 1 — отдельный объект,
+  // справа от верстака у правого переднего угла, как в договоре сборщика (2,3; −0,6), но по клеткам и без перекоса
+  bench.boxHolder.parent = null;
+  placer.add({ id: 'workbench', node: bench.holder, w: 2, d: 2, rot: 0, movable: true, at: v3(3.0, 2.8, 0) });
+  placer.add({ id: 'toolbox', node: bench.boxHolder, w: 1, d: 1, rot: 0, movable: true, at: v3(3.0 + 2.3, 2.8 - 0.6, 0) });
   const benchMeshes = [...b0.meshes, ...b1.meshes];
   outline.add(benchMeshes.filter((m) => !isDetail(m)), 3);
   outline.add(benchMeshes.filter(isDetail), 3, true);
@@ -203,27 +208,18 @@ async function load() {
 
   const wreckHolder = new TransformNode('mowerWreckHolder', scene);
   wreck.meshes[0].parent = wreckHolder;
-  wreckHolder.position = v3(-3.4, 2.4, 0);
-  wreckHolder.rotation.y = (35 * Math.PI) / 180;
+  // точка добычи: стоит на месте и занимает 1 × 2 клетки, модель внутри клеток — под своим углом
+  placer.add({ id: 'mowerWreck', node: wreckHolder, w: 1, d: 2, rot: 0, movable: false, yaw: (35 * Math.PI) / 180, at: v3(-3.4, 2.4, 0) });
   outline.add(wreck.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 5);
   outline.add(wreck.meshes.filter(isDetail), 5, true);
   outline.add(wreck.meshes.filter(isLoose), 0);
 
-  // дом хозяина: севернее двора (высокое — севернее, ТЗ 3.3), фасадом к камере. В тестовой сцене — ближе, чем в ТЗ
-  house = new House(scene, h0, h1);
-  house.holder.position = v3(-3.6, 7.6, 0);
-  house.setNight(night);
-  const houseMeshes = [...h0.meshes, ...h1.meshes];
-  outline.add(houseMeshes.filter((m) => !isDetail(m)), 6);
-  outline.add(houseMeshes.filter(isDetail), 6, true);
-
   scene.onBeforeRenderObservable.add(() => {
-    if (!bench || !house) return;
+    if (!bench) return;
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
     bench.update(dt);
-    house.update(dt);
     // облако починки в группе 1 закрывает всё, что за ним; героя на это время — поверх облака (группа 2)
-    const g = bench.dusty || house.dusty ? 2 : 0;
+    const g = bench.dusty ? 2 : 0;
     if (body.renderingGroupId !== g) body.renderingGroupId = headBall.renderingGroupId = g;
   });
 
@@ -233,14 +229,16 @@ async function load() {
 
 // ---------- режимы и интерфейс ----------
 // HUD убежища «Журнал» (данные пока заглушкой в ui/state.ts)
-const hud = createHud(canvas);
+const hud = createHud(canvas, {
+  // закладка «Строить» — режим стройки: сетка, подсветка занятых клеток, масштаб до 36 м
+  tab: (name) => (name === 'Строить' ? setBuild(!building) : console.log('[hud] закладка:', name)),
+});
 let night = false;
 function toggleNight() {
   night = !night;
   setLook(night ? NIGHT : DAY);
   applyLook();
   mower?.setNight(night);
-  house?.setNight(night);
   document.getElementById('night')!.textContent = night ? 'День' : 'Ночь';
   hud.set({ night, timeLeft: night ? '31 мин' : '47 мин' }); // заглушка часов, тексты черновые
 }
@@ -254,18 +252,18 @@ window.addEventListener('keydown', (e) => {
     dbg.hidden = !dbg.hidden;
   }
   if (e.code === 'KeyN') toggleNight();
-  if (e.code === 'Space') camera.radius = distForWidth(8);
-  // R — починить или снова сломать верстак, C — крафт у тисков, B — крышка ящика
-  if (e.code === 'KeyR') benchStep(bench?.level === 1 ? 'break' : 'repair');
+  if (e.code === 'Space') iso.home();
+  // G — режим стройки (сетка); Esc — выйти из него
+  if (e.code === 'KeyG') setBuild(!building);
+  if (e.code === 'Escape' && building) setBuild(false);
+  // R — в стройке и при переносе повернуть объект на 90°; иначе починить или снова сломать верстак.
+  // C — крафт у тисков, B — крышка ящика
+  if (e.code === 'KeyR') {
+    if (building || placer.busy) placer.rotate();
+    else benchStep(bench?.level === 1 ? 'break' : 'repair');
+  }
   if (e.code === 'KeyC') bench?.setCraft(!bench.crafting);
   if (e.code === 'KeyB') bench?.setToolbox(!bench.boxOpen);
-  // H — обустроить дом или снова заколотить, O — дверь, L — люк погреба
-  if (e.code === 'KeyH') {
-    if (house?.level === 1) house.abandon();
-    else house?.settle();
-  }
-  if (e.code === 'KeyO') house?.setDoor(!house.doorOpen);
-  if (e.code === 'KeyL') house?.setCellar(!house.cellarOpen);
   // 1–5: состояния косилки (покой, заметил, злится, ЭМИ, остов)
   const n = Number(e.key);
   if (n >= 1 && n <= MOWER_STATES.length) setMowerState(MOWER_STATES[n - 1]);
@@ -299,10 +297,7 @@ stateBtn.addEventListener('click', () => {
   const i = MOWER_STATES.indexOf(mower?.state ?? 'idle');
   setMowerState(MOWER_STATES[(i + 1) % MOWER_STATES.length]);
 });
-canvas.addEventListener('dblclick', () => {
-  camera.alpha = Math.PI / 2;
-  camera.radius = distForWidth(8);
-});
+canvas.addEventListener('dblclick', () => iso.home());
 
 const start = document.getElementById('start')!;
 document.getElementById('play')!.addEventListener('click', async () => {
@@ -334,16 +329,19 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, look, OUTLINE, toggleNight, setMowerState, benchStep, hud });
+Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, benchStep, hud });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
-Object.defineProperty(window, 'house', { get: () => house });
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {
   start.classList.add('hidden');
   document.body.classList.add('started');
   if (new URLSearchParams(location.search).has('open')) hud.open(true);
+  // /?shot&grid — сразу в режиме стройки; &w=20 — ширина кадра в метрах
+  if (new URLSearchParams(location.search).has('grid')) setBuild(true);
+  const w = Number(new URLSearchParams(location.search).get('w'));
+  if (w > 0) iso.zoomTo(w, true);
 }
 
 // снимок кадра в полном размере → game/.shots/<имя>.png (сервер разработки, см. vite.config.ts)
