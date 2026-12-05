@@ -36,14 +36,15 @@ const CYAN = new Color3(0.55, 0.95, 1.0); // спокойный, днём
 const RED = new Color3(1.0, 0.03, 0.07);
 const WHITE = new Color3(0.85, 0.9, 1.0); // сбой при ЭМИ
 const LIGHT_OFF = new Color3(0.26, 0.28, 0.31); // рассеиватель без питания — тёмный, чтобы не читался горящим
-// слабое место (решётка мотора) — светлее и теплее корпуса, светится, как нагретый мотор (Стиль 4.2); при ЭМИ не гаснет
-const VENT = new Color3(1.0, 0.55, 0.25);
+// слабое место (решётка мотора) — светлее и теплее корпуса, светится, как нагретый мотор (Стиль 4.2); при ЭМИ не гаснет.
+// Горячий оранжевый ≈ #FF8A3D, без ореола и с дрожанием: на 30° и дальше и от янтаря Опекуна, и от красного Надзора.
+const VENT = new Color3(1.0, 0.25, 0.05);
 
 // Поведение (design/Вылазки и бой.md: «быстрый разгон, медленный разворот»; Стиль 4.3: подготовка — удар — окно)
 const TURN = 0.9; // рад/с — медленный разворот: герой обходит косилку сбоку быстрее, чем она поворачивается
 const AIM = 0.1; // рад: насколько точно навестись на героя, прежде чем начать подготовку
 const WINDUP = 1.0; // с — подготовка к рывку; направление рывка с её начала не меняется
-const SQUAT = 16; // градусов — присед на задние колёса
+const SQUAT = 14; // градусов — присед на задние колёса (при 16° днище в 1,3 см от земли)
 const LANE_LEN = 3.5; // м — полоса пути рывка на земле
 const LANE_W = 1.0;
 const LANE_FROM = 0.6; // м от центра деки вперёд — откуда начинается полоса
@@ -115,6 +116,12 @@ export class Mower {
   private readonly halo: Mesh;
   private readonly haloMat: StandardMaterial;
   private readonly scan: DynamicTexture; // бегущая красная полоса по развёртке MowerLight (U — по периметру)
+  // ровный свет полосы — тоже текстурой: если менять «текстура есть / нет», шейдер перестраивается,
+  // и в начале подготовки обод на кадр чернеет. Две текстуры меняются местами без перестройки.
+  private readonly solid: DynamicTexture;
+  private solidKey = '';
+  private empBurst = 0;
+  private static count = 0;
 
   // плавные величины
   private blade = 0;
@@ -137,7 +144,7 @@ export class Mower {
     meshes: AbstractMesh[],
     nodes: TransformNode[],
     private faces: Record<MowerState, Face>,
-    seed = 1,
+    seed = ++Mower.count * 7919, // у каждого экземпляра свои выгоревшие точки
   ) {
     for (const n of [...meshes, ...nodes]) this.node.set(n.name, n);
     const root = meshes[0]; // __root__ загрузчика glTF: переводит правую систему координат в левую
@@ -175,20 +182,24 @@ export class Mower {
       this.faceMat.emissiveColor = Color3.Black();
       this.faceMat.metadata = { glow: Color3.White() };
     }
-    // полоса и решётка светятся одним цветом: текстура не нужна, цвет задаём напрямую
+    // решётка светится одним цветом: текстура не нужна; полоса — всегда через текстуру (см. solid)
     for (const m of [this.lightMat, this.ventMat]) {
       if (!m) continue;
       m.emissiveTexture?.dispose();
       m.emissiveTexture = null;
+      m.emissiveColor = Color3.Black();
       m.metadata = { glow: Color3.Black() };
     }
+    this.solid = new DynamicTexture('mowerLightSolid', { width: 4, height: 4 }, scene, false,
+      DynamicTexture.NEAREST_SAMPLINGMODE, undefined, false);
+    if (this.lightMat) this.lightMat.emissiveTexture = this.solid;
     // сканирующая полоса: тусклый красный и яркое пятно на четверть периметра; U бежит по кругу
     this.scan = new DynamicTexture('mowerScan', { width: 256, height: 4 }, scene, false,
       DynamicTexture.BILINEAR_SAMPLINGMODE, undefined, false);
     {
       const g = this.scan.getContext() as CanvasRenderingContext2D;
       const grad = g.createLinearGradient(0, 0, 256, 0);
-      const dim = RED.scale(0.28);
+      const dim = RED.scale(0.5); // тусклая часть не ниже половины: кольцо — главный сигнал на 20 м
       grad.addColorStop(0, css(dim));
       grad.addColorStop(0.55, css(dim));
       grad.addColorStop(0.72, css(RED));
@@ -251,6 +262,10 @@ export class Mower {
     this.haloMat.alphaMode = Constants.ALPHA_ADD;
     this.halo = flat('mowerHalo', this.haloMat, 2.2, 1.8);
     this.halo.position.set(0, 0.025, 0.85);
+    // шейдеры полосы и пятна собрать заранее: иначе в первой подготовке полоса появится с опозданием на кадр
+    this.laneMat.forceCompilation(this.lane);
+    this.laneFillMat.forceCompilation(this.laneFill);
+    this.haloMat.forceCompilation(this.halo);
 
     // искры: веером из-под корпуса при подготовке; голубые по корпусу при ЭМИ
     const spark = softDot('mowerSpark', scene, 32);
@@ -279,10 +294,10 @@ export class Mower {
     this.empSparks.color1 = new Color4(0.75, 0.9, 1, 1);
     this.empSparks.color2 = new Color4(0.55, 0.75, 1, 1);
     this.empSparks.colorDead = new Color4(0.4, 0.6, 1, 0);
-    this.empSparks.minSize = 0.02;
-    this.empSparks.maxSize = 0.045;
+    this.empSparks.minSize = 0.06;
+    this.empSparks.maxSize = 0.12;
     this.empSparks.minLifeTime = 0.08;
-    this.empSparks.maxLifeTime = 0.22;
+    this.empSparks.maxLifeTime = 0.2;
     this.empSparks.minEmitPower = 0.4;
     this.empSparks.maxEmitPower = 1.2;
     this.empSparks.createBoxEmitter(new Vector3(-1, 1, -1), new Vector3(1, 2, 1),
@@ -386,7 +401,12 @@ export class Mower {
     }
     const empOn = s === 'emp';
     (this.empSparks.emitter as Vector3).copyFrom(this.holder.position);
-    this.empSparks.emitRate = empOn && Math.random() < 0.35 ? 90 : 0;
+    // ровный треск: 4–6 вспышек в секунду по 6–10 искр
+    this.empSparks.emitRate = 0;
+    if (empOn && t >= this.empBurst) {
+      this.empBurst = t + 0.16 + Math.random() * 0.09;
+      this.empSparks.manualEmitCount = 6 + Math.floor(Math.random() * 5);
+    }
 
     // ---- голова ----
     let yaw = this.yaw;
@@ -429,7 +449,7 @@ export class Mower {
     let dot = DOT;
     if (alarm) {
       col = RED; // ровный
-      if (windup && this.windT < 0.25) { bright = 1.6; dot = 0.92; } // глаз вспыхивает в начале подготовки
+      if (windup && this.windT < 0.25) dot = 0.95; // глаз вспыхивает в начале подготовки: точки крупнее
     } else if (s === 'emp') {
       col = WHITE;
       lightOn = Math.random() < 0.06 ? 0.6 : 0; // редкие вспышки сбоя
@@ -442,20 +462,22 @@ export class Mower {
     }
     const red = col === RED;
     if (this.lightMat) {
-      // в подготовке к рывку красный бежит полосой по периметру деки и по кольцу (Стиль 5.2: «бегает сканирующей полосой»)
-      const scanning = windup;
-      const tex = scanning ? this.scan : null;
-      if (this.lightMat.emissiveTexture !== tex) this.lightMat.emissiveTexture = tex; // смена текстуры перестраивает шейдер
-      if (scanning) this.scan.uOffset = -this.windT * 1.6;
-      this.lightMat.emissiveColor = scanning ? Color3.Black() : col.scale(lightOn);
+      // в подготовке к рывку: 0,15 с весь обод и кольцо горят полным красным (вспышка), потом красный бежит полосой
+      // по периметру деки и по кольцу (Стиль 5.2: «бегает сканирующей полосой»)
+      const scanning = windup && this.windT > 0.15;
+      const tex = scanning ? this.scan : this.solid;
+      if (this.lightMat.emissiveTexture !== tex) this.lightMat.emissiveTexture = tex;
+      if (scanning) this.scan.uOffset = -(this.windT - 0.15) * 1.6;
+      else this.fillSolid(col.scale(lightOn));
       this.lightMat.diffuseColor = lightOn > 0 ? Color3.Black() : LIGHT_OFF;
-      (this.lightMat.metadata.glow as Color3).copyFrom(red ? Color3.Black() : gamma(col).scale(lightOn));
+      // ореол: у красного нет; у остальных цвет уже в текстуре
+      (this.lightMat.metadata.glow as Color3).copyFrom(red || lightOn <= 0 ? Color3.Black() : Color3.White());
     }
     if (this.ventMat) {
-      const v = s === 'off' ? 0 : 1;
+      // нагретый металл слегка дрожит; ореола нет — он примета янтаря Опекуна
+      const v = s === 'off' ? 0 : 0.88 + 0.12 * Math.sin(t * 13.7) * Math.sin(t * 5.3);
       this.ventMat.emissiveColor = VENT.scale(v);
       this.ventMat.diffuseColor = v > 0 ? Color3.Black() : LIGHT_OFF;
-      (this.ventMat.metadata.glow as Color3).copyFrom(gamma(VENT).scale(0.7 * v));
     }
     if (this.faceMat) (this.faceMat.metadata.glow as Color3).copyFrom(red ? Color3.Black() : Color3.White());
 
@@ -479,6 +501,17 @@ export class Mower {
       bright = this.empBright;
     }
     this.drawFace(face, col, bright, dot);
+  }
+
+  /** Ровный цвет полосы (линейный — как всё свечение в тун-материале). Перерисовывается только при смене. */
+  private fillSolid(c: Color3) {
+    const key = c.toHexString();
+    if (key === this.solidKey) return;
+    this.solidKey = key;
+    const g = this.solid.getContext() as CanvasRenderingContext2D;
+    g.fillStyle = css(new Color3(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b)));
+    g.fillRect(0, 0, 4, 4);
+    this.solid.update(false);
   }
 
   /** Поворот узла от исходного положения: ось и угол в собственных координатах узла (glTF). */

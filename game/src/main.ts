@@ -106,8 +106,9 @@ function applyLook() {
   sky.intensity = look.sky;
   sky.diffuse = look.skyColor;
   sky.groundColor = look.skyColor.scale(0.35);
+  // фонарь всегда включён (днём сила 0): иначе при смене дня и ночи меняется число источников,
+  // все шейдеры перестраиваются и картинка на кадр «моргает»
   lamp.intensity = look.lamp;
-  lamp.setEnabled(look.lamp > 0);
   glow.intensity = look.glow;
   scene.clearColor = Color4.FromColor3(look.clear, 1);
 }
@@ -155,6 +156,8 @@ async function load() {
   }
   // мелочи (узел Details) — общий внешний контур без внутренних линий
   const isDetail = (m: AbstractMesh) => m.name === 'Details' || m.parent?.name === 'Details';
+  // Loose — то, что лежит вокруг вещи на земле (трава у остова): в контур не входит (каталог 1.6)
+  const isLoose = (m: AbstractMesh) => m.name === 'Loose' || m.parent?.name === 'Loose';
   outline.add(mowerAsset.meshes.filter((m) => !isDetail(m)), 1);
   outline.add(mowerAsset.meshes.filter(isDetail), 1, true);
 
@@ -205,8 +208,9 @@ async function load() {
   wreck.meshes[0].parent = wreckHolder;
   wreckHolder.position = v3(-3.4, 2.4, 0);
   wreckHolder.rotation.y = (35 * Math.PI) / 180;
-  outline.add(wreck.meshes.filter((m) => !isDetail(m)), 5);
+  outline.add(wreck.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 5);
   outline.add(wreck.meshes.filter(isDetail), 5, true);
+  outline.add(wreck.meshes.filter(isLoose), 0);
   scene.onBeforeRenderObservable.add(() => bench?.update(Math.min(engine.getDeltaTime() / 1000, 0.1)));
 
   mower.target = v3(HERO[0], HERO[1], 1.62);
