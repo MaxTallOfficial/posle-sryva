@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>После Срыва — UI-лаборатория</title>
+  <link rel="stylesheet" href="./lab.css" />
+</head>
+<body>
+<!--
+  Прототип визуального языка интерфейса «Приборка выживших».
+  Документ: design/Интерфейс — визуальный язык.md
+  ВСЕ ТЕКСТЫ ЧЕРНОВЫЕ: финальные пишет копирайтер по design/Голос игры.md.
+-->
+
+<!-- общие определения: градиент жетона, фильтры зрения, свечения карты -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="bub-face" cx=".36" cy=".3" r=".8">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset=".55" stop-color="#ECEDE7" />
+      <stop offset="1" stop-color="#CFCBBF" />
+    </radialGradient>
+    <filter id="cb-prot"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0" /></filter>
+    <filter id="cb-deut"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0" /></filter>
+    <filter id="cb-trit"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0" /></filter>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div class="stage" id="stage" data-device="phone" data-time="day">
+  <div class="notch"></div>
+  <div class="homebar"></div>
+
+  <!-- ============ 1. ГЛАВНЫЙ ЭКРАН УБЕЖИЩА ============ -->
+  <section class="screen s-home" data-screen="home">
+    <div class="world bg-home top">
+      <button class="bubble" data-kind="ready" style="--x:66.5%;--y:18.5%" data-tip="Верстак: готово · забрать"><i data-i="crate"></i><span class="bmark"><i data-i="check"></i></span></button>
+      <button class="bubble" data-kind="stop" style="--x:42.5%;--y:31%" data-tip="Дровосек на нуле · зарядить"><i data-i="battery-x"></i></button>
+      <button class="bubble" data-kind="harvest" style="--x:58%;--y:66%" data-tip="Картофель созрел · провести пальцем"><i data-i="potato"></i></button>
+      <button class="bubble" data-kind="build" style="--x:26.5%;--y:47%" data-tip="Стройка: 60%"><i data-i="build"></i></button>
+    </div>
+    <div class="ui home-ui">
+      <button class="avatar tip-below" data-tip="Герой · H">
+        <span class="portrait"><i data-i="hero"></i></span>
+        <svg class="xp" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" style="stroke:rgba(30,26,23,.7)" /><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="64 100" style="stroke:var(--amber)" /></svg>
+        <span class="lvl">12</span>
+        <kbd>H</kbd>
+      </button>
+
+      <div class="tracker plate">
+        <div class="t1">Цель <span class="sp"></span><i data-i="chevron-down" class="s16"></i></div>
+        <div class="t2">Собрать дровосека</div>
+        <div class="t3"><i data-i="core" class="s20"></i> Простое ядро <b>0/1</b></div>
+      </div>
+
+      <div class="top-mid">
+        <button class="glass credits tip-below" data-tip="Кредиты · торговый терминал"><i data-i="credits"></i>1 240</button>
+        <button class="clock plate-hud" data-tip="До ночи 12 мин">
+          <svg viewBox="0 0 64 40"><line class="hz" x1="1" y1="36" x2="63" y2="36" /><path class="trk" d="M6 34A26 26 0 0 1 48.6 14" /><path class="ngt" d="M48.6 14A26 26 0 0 1 58 34" /><circle class="sun" cx="40" cy="9.3" r="5.2" /><circle class="moonm" cx="55.2" cy="22.2" r="5" /></svg>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <button class="key sq" data-tip="Склад · I"><i data-i="crate"></i><kbd>I</kbd></button>
+        <button class="key sq" data-tip="Сводка · N"><i data-i="bell"></i><span class="badge">3</span><kbd>N</kbd></button>
+        <button class="key sq" data-tip="Меню · Esc"><i data-i="menu"></i><kbd>Esc</kbd></button>
+      </div>
+
+      <nav class="dock plate">
+        <button class="key nav" data-goto="bench"><i data-i="workers"></i><span class="lbl">Работники</span><kbd>P</kbd></button>
+        <button class="key nav"><i data-i="build"></i><span class="lbl">Строить</span><kbd>B</kbd></button>
+        <button class="key nav"><i data-i="tasks"></i><span class="lbl">Задания</span><span class="badge">2</span><kbd>J</kbd></button>
+        <button class="key nav"><i data-i="friends"></i><span class="lbl">Друзья</span><kbd>O</kbd></button>
+      </nav>
+
+      <div class="dial-wrap">
+        <button class="key amber round dial" data-goto="map"><i data-i="polygon-key" class="nosil"></i><span class="dial-tag">Полигон</span><kbd>M</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. HUD ВЫЛАЗКИ ============ -->
+  <section class="screen s-sortie" data-screen="sortie">
+    <div class="world bg-sortie">
+      <div class="ctx-outline" style="--x:58.7%;--y:40.6%;--w:7%;--h:12.5%"></div>
+      <div class="ehint only-pc" style="--x:58.7%;--y:33%"><kbd>E</kbd>Обыскать</div>
+    </div>
+    <div class="dmg-arc"></div>
+    <div class="ui">
+      <div class="vitals plate-hud">
+        <div class="vrow"><i data-i="hp"></i><div class="bar"><i style="--v:72%"></i></div></div>
+        <div class="vrow"><i data-i="food"></i><div class="bar food"><i style="--v:55%"></i></div></div>
+      </div>
+      <div class="statuses">
+        <span class="status" data-tip="Кровотечение · 0:08"><span class="ring" style="--p:40;--rc:var(--red)"><span><i data-i="blood"></i></span></span><span class="t">0:08</span></span>
+      </div>
+
+      <div class="alarm-wrap">
+        <div class="alarm plate-hud" data-tip="Тревога: 1 из 3">
+          <span class="seg on flash"><i data-i="eye" class="mono"></i></span>
+          <span class="seg"><i data-i="siren" class="mono"></i></span>
+          <span class="seg"><i data-i="cleaner" class="mono"></i></span>
+          <span class="moonmark" title="Ночью тревога растёт быстрее"><i data-i="moon"></i></span>
+        </div>
+        <button class="clock plate-hud warn" data-tip="До ночи 4 мин">
+          <svg viewBox="0 0 64 40"><line class="hz" x1="1" y1="36" x2="63" y2="36" /><path class="trk" d="M6 34A26 26 0 0 1 48.6 14" /><path class="ngt" d="M48.6 14A26 26 0 0 1 58 34" /><circle class="sun" cx="46" cy="12.6" r="5.2" /><circle class="moonm" cx="55.2" cy="22.2" r="5" /></svg>
+        </button>
+      </div>
+
+      <div class="minimap plate-hud">
+        <svg viewBox="0 0 100 100">
+          <rect width="100" height="100" fill="#15171A" />
+          <path d="M-5 58 C20 52 40 62 60 55 S90 48 105 52" stroke="#3B3F44" stroke-width="9" fill="none" />
+          <circle cx="22" cy="24" r="10" fill="#26302A" /><circle cx="76" cy="80" r="12" fill="#26302A" /><circle cx="84" cy="22" r="7" fill="#26302A" />
+          <circle cx="50" cy="52" r="30" fill="none" stroke="rgba(242,234,220,.12)" stroke-width="1.5" />
+          <path d="M84 8 L91 20 H77 Z" fill="#FF2E4D" stroke="#1E1A17" stroke-width="2" stroke-linejoin="round" />
+          <rect x="4" y="73" width="11" height="15" rx="2" fill="#FFB547" stroke="#1E1A17" stroke-width="2" />
+          <path d="M8 78 l4 2.5 -4 2.5" fill="none" stroke="#1E1A17" stroke-width="1.8" />
+          <path d="M50 44 L57 59 L50 55 L43 59 Z" fill="#F2EADC" stroke="#1E1A17" stroke-width="2" stroke-linejoin="round" />
+          <circle cx="62" cy="40" r="3.5" fill="#FFE2B0" stroke="#1E1A17" stroke-width="1.5" />
+        </svg>
+        <kbd>M</kbd>
+      </div>
+      <button class="key sq pausek only-phone" data-tip="Меню вылазки"><i data-i="pause"></i></button>
+
+      <div class="sound-cue" data-tip="Шаги машины: впереди справа"><i data-i="steps"></i></div>
+      <div class="opekun-slot" id="opekun-slot"></div>
+
+      <!-- телефон: стик слева, действия под правым пальцем -->
+      <div class="stick only-phone"></div>
+      <button class="key sq bagk only-phone" data-tip="Рюкзак"><i data-i="backpack"></i><span class="cnt">7/15</span></button>
+      <button class="key round ghost act attack only-phone"><i data-i="machete"></i></button>
+      <button class="key round ghost act reload only-phone"><i data-i="reload"></i></button>
+      <button class="key round ghost act crouch only-phone"><i data-i="crouch"></i></button>
+      <button class="key round ghost act med only-phone"><i data-i="medkit"></i><span class="cnt">2</span></button>
+      <button class="key round ghost act gren only-phone"><i data-i="grenade"></i><span class="cnt">1</span></button>
+      <button class="key round ghost act swap only-phone"><i data-i="pistol"></i><span class="glass ammo">6/30</span></button>
+      <button class="key amber round act ctx only-phone"><i data-i="loot" class="s40"></i>
+        <svg class="hold-ring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="46" /><circle class="fgc" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="0 100" /></svg>
+        <span class="tag ctx-lbl">Обыскать</span>
+      </button>
+
+      <!-- ПК: панель снизу по центру -->
+      <div class="hotbar plate-hud only-pc">
+        <div class="slot sel"><kbd>1</kbd><i data-i="pistol"></i><span class="glass">6/30</span></div>
+        <div class="slot"><kbd>2</kbd><i data-i="machete"></i></div>
+        <div class="slot"><kbd>3</kbd><i data-i="medkit"></i><span class="cnt">2</span></div>
+        <div class="slot"><kbd>4</kbd><i data-i="grenade"></i><span class="cnt">1</span></div>
+        <div class="slot wide"><kbd>Tab</kbd><i data-i="backpack"></i><span class="cap">7/15</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. СКЛАД ============ -->
+  <section class="screen s-win s-storage" data-screen="storage">
+    <div class="world bg-home dim"></div>
+    <div class="ui">
+      <div class="win plate">
+        <span class="tape tl"></span>
+        <div class="win-head">
+          <i data-i="crate" class="s28"></i>
+          <h2>Склад</h2>
+          <span class="sub">87 видов</span>
+          <span class="sp"></span>
+          <div class="field" style="width:calc(190px * var(--k))"><i data-i="search" class="s20"></i>Найти</div>
+          <button class="key sq close" data-goto="home" data-tip="Закрыть · Esc"><i data-i="close" class="s24"></i><kbd>Esc</kbd></button>
+          <span class="strip"></span>
+        </div>
+        <div class="win-body">
+          <div class="inv">
+            <div class="chips">
+              <button class="chip on">Всё</button>
+              <button class="chip"><i data-i="log" class="s24"></i>Ресурсы</button>
+              <button class="chip"><i data-i="board" class="s24"></i>Детали</button>
+              <button class="chip"><i data-i="potato" class="s24"></i>Еда</button>
+              <button class="chip"><i data-i="machete" class="s24"></i>Снаряжение</button>
+              <button class="chip"><i data-i="star" class="s24"></i>Коллекции</button>
+            </div>
+            <div class="grid" id="inv-grid"></div>
+          </div>
+          <div class="sep"></div>
+          <div class="detail" id="inv-detail"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. СТАНОК ============ -->
+  <section class="screen s-win s-bench" data-screen="bench">
+    <div class="world bg-home dim"></div>
+    <div class="ui">
+      <div class="win plate">
+        <span class="tape tl"></span>
+        <div class="win-head">
+          <i data-i="workers" class="s28"></i>
+          <h2>Станок</h2>
+          <span class="tag">ур. 2</span>
+          <span class="sp"></span>
+          <button class="key sq close" data-goto="home" data-tip="Закрыть · Esc"><i data-i="close" class="s24"></i><kbd>Esc</kbd></button>
+          <span class="strip"></span>
+        </div>
+        <div class="win-body">
+          <div class="bench-slots">
+            <div class="lbl-sec">Слоты 1/2</div>
+            <div class="bslot"><span class="ring" style="--p:62"><span><i data-i="cart"></i></span></span><div><b>Носильщик</b><small>ещё 1 ч 12 мин</small></div></div>
+            <div class="bslot free"><span class="plusc"><i data-i="plus" class="s20"></i></span><div><b>Свободно</b><small>выбери роль</small></div></div>
+            <div class="bslot locked"><span class="plusc" style="border-style:solid;border-color:#3A332D"><i data-i="lock" class="s24"></i></span><div><b>Слот 3</b><small>станок ур. 4</small></div></div>
+          </div>
+          <div class="sep"></div>
+          <div>
+            <div class="lbl-sec">Роль</div>
+            <div class="roles">
+              <button class="role sel"><i data-i="saw"></i>Дровосек</button>
+              <button class="role"><i data-i="drill"></i>Каменщик</button>
+              <button class="role"><i data-i="watering"></i>Огородник</button>
+              <button class="role"><i data-i="cart"></i>Носильщик</button>
+              <button class="role lock" data-tip="Нужен станок ур. 3"><i data-i="magnet"></i>Разборщик<span class="lv"><i data-i="lock" class="s16"></i>3</span></button>
+              <button class="role lock" data-tip="Нужен чертёж роли · где взять?"><i data-i="rod"></i>Рыбак<i data-i="blueprint" class="mk"></i></button>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="recipe">
+            <div class="rh"><h3>Дровосек</h3><span>ур. 1 · рубит деревья</span></div>
+            <div class="ing"><i data-i="frame"></i><span class="nm">Каркас</span><span class="hv"><b>1</b> / 1</span><i data-i="check" class="ok"></i></div>
+            <div class="ing"><i data-i="drive"></i><span class="nm">Привод</span><span class="hv"><b>2</b> / 1</span><i data-i="check" class="ok"></i></div>
+            <div class="ing"><i data-i="board"></i><span class="nm">Плата управления</span><span class="hv"><b>1</b> / 1</span><i data-i="check" class="ok"></i></div>
+            <div class="ing"><i data-i="planks"></i><span class="nm">Доски</span><span class="hv"><b>34</b> / 20</span><i data-i="check" class="ok"></i></div>
+            <div class="ing miss" id="ing-core"><i data-i="core" title="лаб: щёлкни, чтобы «найти» ядро"></i><span class="nm">Простое ядро</span><span class="hv"><b>0</b> / 1</span><i data-i="cross" class="ok"></i></div>
+            <div class="foot">
+              <span class="time"><i data-i="sun" class="s20"></i>2 ч</span>
+              <span class="why only-pc" id="bench-why">Не хватает:<br />простое ядро</span>
+              <button class="key amber" id="where-core"><i data-i="magnifier" class="s24"></i>Где взять?</button>
+              <button class="key" id="bench-go" disabled><i data-i="lock" class="s20"></i>Собрать<kbd>Enter</kbd></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pop plate" id="where-pop" hidden>
+        <span class="strip"></span>
+        <h4><i data-i="core" class="s28"></i>Простое ядро <span class="tag" style="margin-left:auto">0 / 1</span></h4>
+        <div class="src"><i data-i="mower" class="s28"></i><div>Машины окраины<small>Подстанция, Посёлок</small></div><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="src"><i data-i="door" class="s28"></i><div>Бункер гражданской обороны<small>ключ-карт: 1</small></div><span class="dots"><i></i><i></i><i class="o"></i></span></div>
+        <div class="src" style="opacity:.6"><i data-i="diamond" class="s28"></i><div>Упавший дрон<small>сейчас не идёт</small></div><span class="dots"><i></i><i></i><i class="o"></i></span></div>
+        <div style="display:flex;gap:10px;margin-top:8px"><button class="key" style="flex:1" data-goto="map"><i data-i="polygon" class="s24"></i>На карту</button><button class="key" id="where-close"><i data-i="close" class="s20"></i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. КАРТА ПОЛИГОНА ============ -->
+  <section class="screen s-map" data-screen="map">
+    <svg class="mapsvg" id="mapsvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id="glow-a" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b" /><feFlood flood-color="#FFB547" /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        <filter id="glow-r" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b" /><feFlood flood-color="#FF2E4D" /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        <filter id="glow-s" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6" result="b" /><feFlood flood-color="#7CC6F2" /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        <pattern id="fog-pat" width="90" height="70" patternUnits="userSpaceOnUse">
+          <rect width="90" height="70" style="fill:var(--fog)" opacity=".55" />
+          <circle cx="20" cy="18" r="22" style="fill:var(--fog)" opacity=".8" />
+          <circle cx="66" cy="44" r="26" style="fill:var(--fog)" opacity=".7" />
+          <circle cx="80" cy="6" r="12" style="fill:var(--fog)" opacity=".6" />
+          <path d="M0 35h18M30 35h10M50 62h24" style="stroke:var(--print)" stroke-width="1" stroke-dasharray="2 3" opacity=".5" />
+        </pattern>
+        <symbol id="sk" viewBox="0 0 32 32" overflow="visible"><path d="M16 4c-6.5 0-11 4.5-11 10.5 0 3.5 1.5 6 4 7.5V27.5h14V22c2.5-1.5 4-4 4-7.5C27 8.5 22.5 4 16 4z" fill="#F2EADC" stroke="#1E1A17" stroke-width="3" stroke-linejoin="round" /><circle cx="11.5" cy="15" r="3" fill="#1E1A17" /><circle cx="20.5" cy="15" r="3" fill="#1E1A17" /></symbol>
+        <symbol id="mastS" viewBox="-12 -26 24 30" overflow="visible"><path d="M-1.6 -18 h3.2 L9 4 h-18 z" fill="#4A433D" stroke="#1E1A17" stroke-width="2.5" stroke-linejoin="round" /><path d="M-4.5 -4 l8 -6 M-6.5 0.5 l12 -4 M-3 -11 h6" stroke="#B4A894" stroke-width="1.4" /><circle class="redlight" cx="0" cy="-20" r="4.6" fill="#FF2E4D" stroke="#1E1A17" stroke-width="2" /></symbol>
+        <symbol id="arcS" viewBox="-14 -14 28 18" overflow="visible"><path d="M-10 2 A10 10 0 0 1 10 2" fill="none" stroke="#1E1A17" stroke-width="7" stroke-linecap="round" /><path d="M-10 2 A10 10 0 0 1 10 2" fill="none" stroke="#FFB547" stroke-width="3.6" stroke-linecap="round" filter="url(#glow-a)" /></symbol>
+        <symbol id="walkerS" viewBox="-8 -6 16 12" overflow="visible"><rect x="-7" y="-4.5" width="14" height="8" rx="2.5" fill="#3A3633" stroke="#1E1A17" stroke-width="1.5" /><circle class="eyes" cx="-2.5" cy="-1" r="1.5" /><circle class="eyes" cx="2.5" cy="-1" r="1.5" /></symbol>
+        <symbol id="bagS" viewBox="-10 -11 20 22" overflow="visible"><rect x="-8" y="-7" width="16" height="17" rx="4" fill="#F2EADC" stroke="#1E1A17" stroke-width="2.4" /><path d="M-8 -1 h16" stroke="#1E1A17" stroke-width="2" /><path d="M-4 -7 v-2.5 a4 3 0 0 1 8 0 v2.5" fill="none" stroke="#1E1A17" stroke-width="2.2" /></symbol>
+        <symbol id="lockS" viewBox="-12 -12 24 24" overflow="visible"><circle r="12" fill="#2B2724" stroke="#1E1A17" stroke-width="2.5" /><path d="M-3.6 -1 v-3 a3.6 3.6 0 0 1 7.2 0 v3" fill="none" stroke="#CFD6DB" stroke-width="2.2" /><rect x="-5.5" y="-1.5" width="11" height="8" rx="1.8" fill="#B4A894" /></symbol>
+      </defs>
+
+      <!-- печать корпорации: пояса кольцами (центр Полигона справа за краем) -->
+      <rect class="paper" x="-200" y="-200" width="1400" height="960" />
+      <circle class="b1" cx="1180" cy="280" r="1080" />
+      <circle class="b2" cx="1180" cy="280" r="560" />
+      <circle class="b3" cx="1180" cy="280" r="330" />
+      <circle class="b4" cx="1180" cy="280" r="140" />
+      <g id="map-ticks"></g>
+      <circle class="ringl" cx="1180" cy="280" r="1080" /><circle class="ringl2" cx="1180" cy="280" r="1068" />
+      <circle class="ringl" cx="1180" cy="280" r="560" />
+      <circle class="ringl" cx="1180" cy="280" r="330" /><circle class="ringl2" cx="1180" cy="280" r="320" />
+      <!-- старый логотип корпорации: кольцо с дугой-крышей -->
+      <g transform="translate(66 505)"><circle class="logo" r="40" /><path class="logo" d="M-22 9 A22 22 0 0 1 22 9" /></g>
+      <!-- дороги корпорации -->
+      <path class="hwy" d="M-10 282 H1040" /><path class="hwy2" d="M-10 282 H1040" />
+      <path class="hwy" d="M360 -10 A870 870 0 0 0 360 570" /><path class="hwy2" d="M360 -10 A870 870 0 0 0 360 570" />
+
+      <!-- туман за периметром -->
+      <circle class="fogz" cx="1180" cy="280" r="556" />
+      <!-- периметр: стена между поясами -->
+      <path class="wall2" d="M697 -4 A560 560 0 0 0 697 564" /><path class="wall" d="M697 -4 A560 560 0 0 0 697 564" />
+
+      <!-- закрытые далёкие локации: только контур в помехах -->
+      <g transform="translate(712 150)"><circle class="static" r="28" /><circle class="static" r="20" style="animation-delay:-.4s" /></g>
+      <g transform="translate(735 425)"><circle class="static" r="28" /><circle class="static" r="19" style="animation-delay:-.7s" /></g>
+      <g transform="translate(905 190)" opacity=".7"><circle class="static" r="24" /></g>
+      <!-- глубже — Надзор -->
+      <circle class="corelight" cx="1000" cy="282" r="8" />
+      <g transform="translate(968 282)"><circle r="15" fill="none" stroke="#FF2E4D" stroke-width="3.5" /><rect x="-2" y="-9" width="4" height="18" rx="2" fill="#FF2E4D" /></g>
+
+      <!-- пометки выживших маркером -->
+      <path class="trail" d="M170 262 C200 222 235 182 258 166" />
+      <path class="trail" d="M182 284 C215 286 245 288 266 290" />
+      <path class="trail" d="M334 290 C372 292 406 290 436 290" />
+      <path class="trail" d="M165 310 C190 365 230 420 262 436" />
+      <path class="trail" d="M322 448 C350 451 395 451 421 450" />
+      <path class="trail" d="M316 146 C360 128 396 126 421 134" />
+      <path class="trail" d="M504 290 C540 288 575 285 604 283" />
+      <path class="doodle" d="M366 118 l6 14 M376 116 l6 14" />
+      <g class="doodle" transform="translate(212 212) rotate(-8)"><rect x="-17" y="-11" width="34" height="22" rx="6" /><circle cx="-6" cy="-3" r="1.8" /><circle cx="6" cy="-3" r="1.8" /><path d="M-8 4 q8 7 16 0" /><path d="M-17 11 l-5 6 M17 11 l5 6" /></g>
+      <path class="doodle" d="M560 372 q-18 10 -6 30 M552 398 l2 7 7-2" />
+      <path class="doodle" d="M545 205 l14 14 M559 205 l-14 14" />
+
+      <!-- ===== Окраина ===== -->
+      <!-- своё убежище -->
+      <g transform="translate(150 282)" data-loc="home">
+        <circle class="tok-o" r="32" /><circle class="tok warm" r="29.5" />
+        <path class="pg" d="M-13 3 L0 -10 L13 3 V14 H-13 Z M-4 14 V6 H4 V14" />
+        <rect class="winglow" x="6" y="5" width="4" height="4" />
+        <path d="M14 -24 V-4" stroke="#1E1A17" stroke-width="2.5" /><path d="M14 -24 h12 l-3 4 3 4 h-12 z" fill="#FFB547" stroke="#1E1A17" stroke-width="2" stroke-linejoin="round" />
+        <circle class="halo" r="34" />
+        <circle class="hit" r="38" />
+      </g>
+      <!-- убежища друзей -->
+      <g transform="translate(168 108)" data-loc="anya">
+        <circle class="tok-o" r="23" /><circle class="tok" r="20.5" />
+        <path class="pg" d="M-9 2 L0 -7 L9 2 V10 H-9 Z" />
+        <g transform="translate(15 -15)"><circle r="11" fill="#6FC3FF" stroke="#1E1A17" stroke-width="2.5" /><circle r="7.5" fill="#5A5047" /><circle cx="8" cy="8" r="4" fill="#4FC3A1" stroke="#1E1A17" stroke-width="2" /></g>
+        <g transform="translate(-21 12) rotate(40)"><rect x="-1.5" y="-12" width="3" height="11" fill="#B47A48" stroke="#1E1A17" stroke-width="1.5" /><path d="M-5 -1 h10 v3 c0 4 -2 6 -5 6.5 c-3 -.5 -5 -2.5 -5 -6.5z" fill="#CFD6DB" stroke="#1E1A17" stroke-width="1.8" /></g>
+        <circle class="hit" r="30" />
+      </g>
+      <g transform="translate(166 455)" data-loc="vanya">
+        <circle class="tok-o" r="23" /><circle class="tok" r="20.5" />
+        <path class="pg" d="M-9 2 L0 -7 L9 2 V10 H-9 Z" />
+        <g transform="translate(15 -15)"><circle r="11" fill="#A8E063" stroke="#1E1A17" stroke-width="2.5" /><circle r="7.5" fill="#5A5047" /><circle cx="8" cy="8" r="4" fill="#8E857B" stroke="#1E1A17" stroke-width="2" /></g>
+        <circle class="hit" r="30" />
+      </g>
+
+      <!-- Лесополоса: зачищена, работники, событие -->
+      <g transform="translate(286 150)" data-loc="les">
+        <circle class="smoke" cx="-6" cy="-44" r="5" /><circle class="smoke s2" cx="2" cy="-46" r="4" />
+        <use href="#arcS" x="-14" y="-62" width="28" height="18" />
+        <circle class="tok-o" r="32" /><circle class="tok warm" r="29.5" />
+        <circle cx="-6" cy="-3" r="8" fill="#9CCB6B" stroke="#1E1A17" stroke-width="2.2" /><path class="pg" d="M-6 5 V14" />
+        <circle cx="8" cy="0" r="6.5" fill="#7FA650" stroke="#1E1A17" stroke-width="2.2" /><path class="pg" d="M8 6.5 V14" />
+        <rect class="winglow" x="-17" y="6" width="4" height="4" />
+        <circle class="halo" r="34" />
+        <!-- работники: полный заряд, полный, кончится за сутки -->
+        <g transform="translate(-22 46)"><circle class="wk-ring" r="10" style="stroke:#1E1A17;stroke-width:6" /><circle class="wk-ring" r="10" style="stroke:var(--amber)" /><circle class="wk-head" r="6" /></g>
+        <g transform="translate(0 46)"><circle class="wk-ring" r="10" style="stroke:#1E1A17;stroke-width:6" /><circle class="wk-ring" r="10" style="stroke:var(--amber)" /><circle class="wk-head" r="6" /></g>
+        <g transform="translate(22 46)"><circle class="wk-ring" r="10" style="stroke:#1E1A17;stroke-width:6" pathLength="100" stroke-dasharray="46 100" transform="rotate(-90)" /><circle class="wk-ring" r="10" style="stroke:var(--amber)" pathLength="100" stroke-dasharray="40 100" transform="rotate(-90)" /><circle class="wk-head" r="6" /></g>
+        <!-- событие справа: ромб, волны, кольцо до конца -->
+        <g transform="translate(58 0)">
+          <circle class="evwave" r="14" /><circle class="evwave w2" r="14" />
+          <circle r="19" fill="none" stroke="#1E1A17" stroke-width="5" /><circle r="19" fill="none" stroke="var(--event)" stroke-width="2.5" pathLength="100" stroke-dasharray="70 100" transform="rotate(-90)" />
+          <path d="M0 -13 L13 0 L0 13 L-13 0 Z" fill="var(--event)" stroke="#1E1A17" stroke-width="2.5" stroke-linejoin="round" /><path d="M0 -6 L6 0 L0 6 L-6 0 Z" fill="#F2EADC" />
+        </g>
+        <circle class="hit" r="38" />
+      </g>
+
+      <!-- Бункер гражданской обороны: полон, ключ-карта есть -->
+      <g transform="translate(300 290)" data-loc="bunker">
+        <rect class="lamp" x="-7" y="-46" width="14" height="7" rx="3.5" />
+        <circle class="tok-o" r="32" /><circle class="tok" r="29.5" />
+        <rect x="-13" y="-14" width="26" height="28" rx="4" fill="#B4A894" stroke="#1E1A17" stroke-width="2.4" />
+        <circle r="7" fill="#4A433D" stroke="#1E1A17" stroke-width="2" /><path d="M0 -6 V6 M-6 0 H6" stroke="#B4A894" stroke-width="1.6" />
+        <g transform="translate(26 22) rotate(-12)"><rect x="-9" y="-6" width="18" height="12" rx="2.4" fill="#B9703F" stroke="#1E1A17" stroke-width="2.2" /><rect x="-9" y="-3" width="18" height="2.6" fill="#4A433D" /></g>
+        <use href="#sk" x="-24" y="34" width="16" height="16" /><use href="#sk" x="-8" y="34" width="16" height="16" /><use href="#sk" x="8" y="34" width="16" height="16" />
+        <circle class="hit" r="38" />
+      </g>
+
+      <!-- Свалка техники: зачищена, один работник встал -->
+      <g transform="translate(290 448)" data-loc="dump">
+        <circle class="smoke" cx="4" cy="-44" r="5" />
+        <use href="#arcS" x="-14" y="-62" width="28" height="18" />
+        <circle class="tok-o" r="32" /><circle class="tok warm" r="29.5" />
+        <path class="pg" d="M-15 6 L-11 -4 H8 L14 2 H17 V8 H-15 Z" /><circle class="pgf" cx="-8" cy="9" r="3.5" /><circle class="pgf" cx="9" cy="9" r="3.5" /><path class="pg" d="M-7 -4 l3 -6 h7 l3 6" />
+        <rect class="winglow" x="12" y="-14" width="4" height="4" />
+        <circle class="halo" r="34" />
+        <g transform="translate(-12 46)"><circle class="wk-ring" r="10" style="stroke:#1E1A17;stroke-width:6" /><circle class="wk-ring" r="10" style="stroke:var(--amber)" /><circle class="wk-head" r="6" /></g>
+        <g transform="translate(12 46)" class="pulse"><circle r="9" fill="#8E857B" stroke="#1E1A17" stroke-width="2.4" /><path d="M-7 7 L7 -7" stroke="#1E1A17" stroke-width="5" stroke-linecap="round" /><path d="M-7 7 L7 -7" stroke="#F2EADC" stroke-width="2.4" stroke-linecap="round" /></g>
+        <circle class="hit" r="38" />
+      </g>
+
+      <!-- Старая подстанция: открыта, ретранслятор Надзора, рюкзак павшего героя -->
+      <g transform="translate(456 138)" data-loc="sub">
+        <g class="walker" style="transform-origin:0 0"><use href="#walkerS" x="36" y="-14" width="16" height="12" /></g>
+        <g class="walker" style="transform-origin:0 0;animation-duration:13s;animation-delay:-5s"><use href="#walkerS" x="-50" y="8" width="16" height="12" /></g>
+        <use href="#mastS" x="-12" y="-74" width="24" height="30" />
+        <circle class="tok-o" r="32" /><circle class="tok cold" r="29.5" />
+        <path class="pg" d="M0 -15 L-9 14 M0 -15 L9 14 M-13 -6 H13 M-10 3 H10 M-6 -6 L6 3 M6 -6 L-6 3" />
+        <use href="#bagS" x="-58" y="-11" width="20" height="22" />
+        <use href="#sk" x="-16" y="36" width="16" height="16" /><use href="#sk" x="0" y="36" width="16" height="16" />
+        <circle class="sel-ring" r="40" />
+        <circle class="hit" r="38" />
+      </g>
+
+      <!-- Заброшенный посёлок: открыт, сюжет ведёт сюда -->
+      <g transform="translate(470 290)" data-loc="vil">
+        <g class="walker" style="transform-origin:0 0;animation-duration:11s"><use href="#walkerS" x="34" y="10" width="16" height="12" /></g>
+        <use href="#mastS" x="-12" y="-74" width="24" height="30" />
+        <circle class="tok-o" r="32" /><circle class="tok cold" r="29.5" />
+        <path class="pg" d="M-16 4 L-8 -4 L0 4 V13 H-16 Z M2 0 L9 -8 L16 0 V13 H2 Z" />
+        <g transform="translate(-50 0)"><circle r="4" fill="#7CC6F2" stroke="#1E1A17" stroke-width="2" /><path d="M-6 -8 a10 10 0 0 0 0 16 M-11 -12 a16 16 0 0 0 0 24" fill="none" stroke="#7CC6F2" stroke-width="2.6" stroke-linecap="round" /></g>
+        <use href="#sk" x="-16" y="36" width="16" height="16" /><use href="#sk" x="0" y="36" width="16" height="16" />
+        <circle class="hit" r="38" />
+      </g>
+
+      <!-- Угольный разрез: закрыт, путь виден, на дороге завал -->
+      <g transform="translate(456 450)" data-loc="coal">
+        <circle class="tok-o" r="32" opacity=".5" /><circle class="tok cold" r="29.5" opacity=".55" />
+        <path class="pg" d="M-14 -2 H14 L10 10 H-10 Z M-8 13 v1 M8 13 v1" opacity=".5" />
+        <circle r="36" fill="url(#fog-pat)" opacity=".85" />
+        <circle class="static" r="33" />
+        <circle class="hit" r="38" />
+      </g>
+      <g transform="translate(372 450)" class="obst" data-loc="coal">
+        <rect x="-15" y="-6" width="30" height="8" rx="4" fill="#B47A48" stroke="#1E1A17" stroke-width="2.2" transform="rotate(-12)" />
+        <rect x="-14" y="-1" width="28" height="8" rx="4" fill="#E0BB82" stroke="#1E1A17" stroke-width="2.2" transform="rotate(10)" />
+        <g transform="translate(10 -16) rotate(-35)"><rect x="-1.6" y="0" width="3.2" height="12" fill="#B47A48" stroke="#1E1A17" stroke-width="1.6" /><rect x="-6" y="-4" width="12" height="5" rx="1.5" fill="#F2EADC" stroke="#1E1A17" stroke-width="1.8" /></g>
+        <circle class="hit" r="24" />
+      </g>
+
+      <!-- ворота периметра: замок; ключ доступа и багги — контуром, их ещё нет -->
+      <use href="#lockS" x="608" y="270" width="24" height="24" />
+      <g transform="translate(664 252)"><rect x="-12" y="-9" width="24" height="18" rx="4" fill="none" stroke="var(--marker)" stroke-width="2.2" stroke-dasharray="3 2.5" /><path d="M-6 0 h8 m0 0 v4 m-3 -4 v3" stroke="var(--marker)" stroke-width="2" fill="none" /><circle cx="-6" cy="0" r="3" fill="none" stroke="var(--marker)" stroke-width="2" /></g>
+      <g transform="translate(664 314)"><path d="M-12 3 h24 l-3 -7 h-12 z" fill="none" stroke="var(--marker)" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linejoin="round" /><circle cx="-7" cy="5" r="3.4" fill="none" stroke="var(--marker)" stroke-width="2" /><circle cx="7" cy="5" r="3.4" fill="none" stroke="var(--marker)" stroke-width="2" /></g>
+    </svg>
+
+    <div class="ui">
+      <div class="map-top-l">
+        <button class="key sq close tip-below" data-goto="home" data-tip="Закрыть карту · Esc"><i data-i="close" class="s24"></i><kbd>Esc</kbd></button>
+      </div>
+      <div class="map-top-r">
+        <div class="layers plate-hud">
+          <button class="chip on" data-tip="Слой: работники"><i data-i="workers"></i><span class="only-pc">Работники</span></button>
+          <button class="chip on" data-tip="Слой: события"><i data-i="diamond"></i><span class="only-pc">События</span></button>
+          <button class="chip" data-tip="Слой: ресурсы"><i data-i="copper"></i><span class="only-pc">Ресурсы</span></button>
+        </div>
+        <button class="clock plate-hud" data-tip="До ночи 12 мин">
+          <svg viewBox="0 0 64 40"><line class="hz" x1="1" y1="36" x2="63" y2="36" /><path class="trk" d="M6 34A26 26 0 0 1 48.6 14" /><path class="ngt" d="M48.6 14A26 26 0 0 1 58 34" /><circle class="sun" cx="40" cy="9.3" r="5.2" /><circle class="moonm" cx="55.2" cy="22.2" r="5" /></svg>
+        </button>
+        <button class="key sq" id="legend-btn" data-tip="Легенда значков"><span style="font-size:22px;font-weight:800">?</span></button>
+      </div>
+      <div class="sheet plate-sheet" id="loc-sheet"><span class="grab"></span><div class="loc" id="loc-card"></div></div>
+      <div class="pop plate" id="legend" hidden style="left:calc(var(--safe-l) + 70px);top:60px;width:auto">
+        <span class="strip"></span>
+        <h4>Легенда <span class="tag" style="margin-left:8px">черновик</span></h4>
+        <div id="legend-body" style="display:grid;grid-template-columns:repeat(2,auto);gap:4px 18px;font-size:var(--fs-s)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. УВЕДОМЛЕНИЯ ============ -->
+  <section class="screen s-home s-notify" data-screen="notify">
+    <div class="world bg-home top">
+      <button class="bubble" data-kind="ready" style="--x:66.5%;--y:18.5%"><i data-i="crate"></i><span class="bmark"><i data-i="check"></i></span></button>
+      <button class="bubble" data-kind="stop" style="--x:42.5%;--y:31%"><i data-i="battery-x"></i></button>
+      <div class="tip side lp-tip only-pc" style="left:calc(42.5% + 34px * var(--k));top:calc(31% - 34px * var(--k))">Дровосек на нуле</div>
+    </div>
+    <div class="ui home-ui" id="notify-ui"></div>
+    <div class="ui">
+      <div class="toast-slot" id="toast-slot"></div>
+
+      <div class="banner plate" id="invite">
+        <span class="strip"></span>
+        <div class="row">
+          <div class="who">
+            <span class="portrait" style="--pc:var(--p1);--ps:50px"><i data-i="hero"></i></span>
+            <span class="pnum" style="--pc:var(--p1);right:-6px;bottom:-4px">1</span>
+            <svg class="timer-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" style="stroke:rgba(30,26,23,.8);stroke-width:6" /><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="78 100" style="stroke:var(--amber)" /></svg>
+          </div>
+          <div class="txt">
+            <b>Аня зовёт в бункер к Смотрителю</b>
+            <span><i data-i="door" class="s16"></i>Тир 1 · в группе 2 из 4 · до 21:44</span>
+          </div>
+        </div>
+        <div class="acts">
+          <button class="key amber"><i data-i="check" class="s20 nosil mono" style="color:var(--ink)"></i>Иду<kbd>Enter</kbd></button>
+          <button class="key">Не сейчас</button>
+          <button class="key more" data-tip="Не звать сегодня">⋯</button>
+        </div>
+      </div>
+
+      <div class="radio-msg plate">
+        <div class="radio-frame"><span class="portrait"><i data-i="hero"></i></span><span class="grill"></span><span class="scale"></span></div>
+        <div><div class="who">Мира · радио</div><p>На связи! Над Подстанцией опять мигает вышка. Приём.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. НАБОР КОМПОНЕНТОВ ============ -->
+  <section class="screen s-kit" data-screen="kit">
+    <div class="world bg-home dim"></div>
+    <div class="ui">
+      <div class="win plate">
+        <span class="tape tl"></span>
+        <div class="win-head"><h2>Набор</h2><span class="sub">токены, компоненты, значки — черновик</span><span class="sp"></span><button class="key sq close" data-goto="home"><i data-i="close" class="s24"></i></button><span class="strip"></span></div>
+        <div class="kit-body" id="kit-body">
+
+          <div class="kit-sec"><h3>Цвета <small>контраст текста считается вживую на пластине #2B2724; норма — 4,5:1</small></h3><div class="kit-row" id="kit-colors"></div></div>
+
+          <div class="kit-sec"><h3>Клавиши <small>три тона: лицо, ступень, контур · нажатие «щёлкает» за 70 мс</small></h3>
+            <div class="kit-row">
+              <div class="kit-item"><button class="key amber">Забрать</button>обычная</div>
+              <div class="kit-item"><button class="key amber is-hover">Забрать</button>наведение</div>
+              <div class="kit-item"><button class="key amber is-down">Забрать</button>нажата</div>
+              <div class="kit-item"><button class="key amber is-focus">Забрать</button>фокус</div>
+              <div class="kit-item"><button class="key" disabled><i data-i="lock" class="s20"></i>Собрать</button>недоступна</div>
+            </div>
+            <div class="kit-row" style="margin-top:14px">
+              <div class="kit-item"><button class="key">Не сейчас</button>второстепенная</div>
+              <div class="kit-item"><button class="key danger" style="position:relative">Разобрать<svg class="hold-ring" viewBox="0 0 100 100" preserveAspectRatio="none" style="display:none"></svg></button>необратимое — красный текст</div>
+              <div class="kit-item"><button class="key round" style="--d:56px"><i data-i="reload"></i></button>круглая</div>
+              <div class="kit-item"><button class="key amber round" style="--d:64px"><i data-i="loot" class="s40"></i><svg class="hold-ring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="46" /><circle class="fgc" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="62 100" /></svg></button>удержание</div>
+              <div class="kit-item"><button class="key sq"><i data-i="bell"></i><span class="badge">3</span><kbd>N</kbd></button>бейдж и клавиша</div>
+              <div class="kit-item"><button class="key nav"><i data-i="friends"></i><span class="lbl">Друзья</span></button>панель</div>
+            </div>
+          </div>
+
+          <div class="kit-sec"><h3>Пластины и стекло <small>скос справа сверху — рука выжившего; скругления — заводской пластик</small></h3>
+            <div class="kit-row">
+              <div class="kit-item"><div class="plate" style="width:170px;height:84px"><span class="strip"></span></div>пластина · полоса Опекуна</div>
+              <div class="kit-item"><div class="plate" style="width:170px;height:84px"><span class="strip red"></span></div>полоса Надзора</div>
+              <div class="kit-item"><div class="plate-hud" style="width:170px;height:84px"></div>пластина боя</div>
+              <div class="kit-item"><div class="plate" style="width:170px;height:84px"><span class="tape tl"></span><span class="tape br"></span></div>изолента — только край</div>
+              <div class="kit-item"><span class="glass credits" style="display:inline-flex"><i data-i="credits"></i>1 240</span>стекло: цифры</div>
+              <div class="kit-item"><span class="cell" style="--cs:64px"><i data-i="planks" class="s40"></i><span class="n">34</span></span>ячейка</div>
+              <div class="kit-item"><span class="cell sel" style="--cs:64px"><i data-i="planks" class="s40"></i><span class="n">34</span></span>выбрана</div>
+            </div>
+          </div>
+
+          <div class="kit-sec"><h3>Шкалы и кольца</h3>
+            <div class="kit-row">
+              <div class="kit-item" style="width:180px"><div class="vrow" style="display:flex;gap:8px;width:100%;align-items:center"><i data-i="hp" class="s20"></i><div class="bar"><i style="--v:72%"></i></div></div>здоровье</div>
+              <div class="kit-item" style="width:180px"><div class="vrow" style="display:flex;gap:8px;width:100%;align-items:center"><i data-i="hp" class="s20"></i><div class="bar low"><i style="--v:22%"></i></div></div>мало здоровья — красный</div>
+              <div class="kit-item" style="width:180px"><div class="vrow" style="display:flex;gap:8px;width:100%;align-items:center"><i data-i="food" class="s20"></i><div class="bar food"><i style="--v:55%"></i></div></div>сытость</div>
+              <div class="kit-item"><div class="alarm plate-hud"><span class="seg on"><i data-i="eye" class="mono"></i></span><span class="seg on"><i data-i="siren" class="mono"></i></span><span class="seg"><i data-i="cleaner" class="mono"></i></span></div>тревога 2 из 3: форма сегмента своя</div>
+              <div class="kit-item"><span class="ring" style="--p:62;--rs:46px"><span><i data-i="cart" class="s28"></i></span></span>таймер</div>
+              <div class="kit-item"><span class="status"><span class="ring" style="--p:40;--rc:var(--red);--rs:38px"><span><i data-i="blood" class="s20"></i></span></span></span>состояние</div>
+            </div>
+          </div>
+
+          <div class="kit-sec"><h3>Тир вещи <small>форма + цвет + цифра: I квадрат, II восьмиугольник, III ромб, IV круг со свечением</small></h3>
+            <div class="kit-row">
+              <div class="kit-item"><span class="cell"><span class="tier t1" data-t="I"></span><i data-i="machete" class="s40"></i></span>I · железо</div>
+              <div class="kit-item"><span class="cell"><span class="tier t2" data-t="II"></span><i data-i="pistol" class="s40"></i></span>II · сталь</div>
+              <div class="kit-item"><span class="cell"><span class="tier t3" data-t="III"></span><i data-i="backpack" class="s40"></i></span>III · титан</div>
+              <div class="kit-item"><span class="cell"><span class="tier t4" data-t="IV"></span><i data-i="core" class="s40"></i></span>IV · сплав ядра</div>
+              <div class="kit-item"><span class="cell"><i data-i="seed" class="s40"></i><span class="mark"><i data-i="heart" class="s16"></i></span></span>есть в хотелке друга</div>
+              <div class="kit-item"><span class="cell"><i data-i="pistol" class="s40"></i><span class="mark"><i data-i="ribbon" class="s16"></i></span></span>взято напрокат</div>
+              <div class="kit-item"><span class="cell"><i data-i="radio" class="s40"></i><span class="mark"><i data-i="star" class="s16"></i></span></span>сюжетное</div>
+            </div>
+          </div>
+
+          <div class="kit-sec"><h3>Пузыри над объектами <small>светлый жетон из корпусного пластика: единственное светлое пятно интерфейса в мире</small></h3>
+            <div class="kit-row" id="kit-bubbles"></div>
+          </div>
+
+          <div class="kit-sec"><h3>Кто говорит <small>видно до первого слова</small></h3>
+            <div class="speakers">
+              <div class="speaker plate"><div class="radio-frame"><span class="portrait"><i data-i="hero"></i></span><span class="grill"></span><span class="scale"></span></div><div><div class="who">Мира</div><p>На связи! Опять этот голос в эфире. Приём.</p></div></div>
+              <div class="speaker plate"><div class="iron-frame"><span class="rv" style="left:3px;top:3px"></span><span class="rv" style="right:3px;top:3px"></span><span class="rv" style="left:3px;bottom:3px"></span><span class="rv" style="right:3px;bottom:3px"></span><span class="portrait" style="--pc:#6D747B"><i data-i="hero"></i></span></div><div><div class="who">Дед Ефим</div><p>Ну-ка, дай гляну. Кто ж так ядро вставляет…</p></div></div>
+              <div class="opekun kit-static"><span class="sig"><i data-i="arc" class="nosil"></i><svg class="dots" viewBox="0 0 62 26" data-dots></svg></span><span>…до заката… меньше часа… уходи к убежищу…</span></div>
+              <div class="nadzor kit-static"><div class="hd"><i data-i="nadzor" class="nosil"></i>ПРОТОКОЛ</div>Объект: <b>человек</b>. Статус: нарушитель периметра.</div>
+              <div class="toast plate kit-static"><span class="strip v" style="background:var(--p2);box-shadow:none;animation:none"></span><span class="portrait" style="--ps:30px;--pc:var(--p2)"><i data-i="hero"></i></span>Ваня снова в группе</div>
+            </div>
+          </div>
+
+          <div class="kit-sec"><h3>Значки <small>сетка 32, внешний контур 2,5 · внутренние линии 1,5 · три тона</small></h3>
+            <div class="kit-row" style="margin-bottom:14px">
+              <div class="onbg dark"><i data-i="log" class="s24"></i><i data-i="log"></i><i data-i="log" class="s48"></i><i data-i="battery-x" class="s48"></i><i data-i="core" class="s48"></i></div>
+              <div class="onbg world"><i data-i="log" class="s24"></i><i data-i="log"></i><i data-i="log" class="s48"></i><i data-i="battery-x" class="s48"></i><i data-i="core" class="s48"></i></div>
+              <div class="onbg nightw"><i data-i="log" class="s24"></i><i data-i="log"></i><i data-i="log" class="s48"></i><i data-i="battery-x" class="s48"></i><i data-i="core" class="s48"></i></div>
+              <div class="onbg plastic"><i data-i="log" class="s24"></i><i data-i="log"></i><i data-i="log" class="s48"></i><i data-i="battery-x" class="s48"></i><i data-i="core" class="s48"></i></div>
+            </div>
+            <div class="icongrid" id="kit-icons"></div>
+          </div>
+
+          <div class="kit-sec type-s"><h3>Шрифт <small>в макете системный; предложение — Rubik (OFL, кириллица)</small></h3>
+            <p style="font-size:var(--fs-xl);font-weight:800">1 240 · 0/1 · 6/30 · 21:44</p>
+            <p style="font-size:var(--fs-l);font-weight:800;text-transform:uppercase;letter-spacing:.07em">Склад · Станок · Полигон</p>
+            <p style="font-size:var(--fs-m)">Основной текст 15 px: «Ёлка из проводов растёт». Ещё — щётка, йод, „лапки“, тире — и многоточие…</p>
+            <p style="font-size:var(--fs-s);color:var(--text-2)">Второстепенный 13 px: подписи, время, «есть / нужно».</p>
+            <p style="font-size:var(--fs-xs);color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;font-weight:800">Метка раздела 12 px</p>
+            <p style="font:600 var(--fs-s)/1.4 var(--font-mono);color:#FFE3E7">Протокол Надзора: PT Mono — «Статус: нарушитель»</p>
+            <p style="font:700 22px/1 var(--font-marker);color:var(--amber-soft)">Пометка маркером — только украшение карты</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<button id="lab-tab" type="button">UI-лаб</button>
+<aside id="lab" aria-label="Переключатели лаборатории">
+  <button class="close-lab" type="button" id="lab-close">×</button>
+  <h1>UI-лаборатория</h1>
+  <p class="note">Визуальный язык «Приборка выживших». Все тексты черновые — финальные пишет копирайтер.</p>
+  <h4>Экран</h4>
+  <div class="opts screens" id="opt-screen"></div>
+  <h4>Устройство</h4>
+  <div class="opts" id="opt-device"><button data-v="phone">Телефон 812×375</button><button data-v="pc">ПК 1280×800</button></div>
+  <h4>Время</h4>
+  <div class="opts" id="opt-time"><button data-v="day">День</button><button data-v="night">Ночь</button></div>
+  <h4>Масштаб</h4>
+  <div class="opts" id="opt-fit"><button data-v="fit">Вписать в окно</button><button data-v="1">1 : 1</button></div>
+  <h4>Проверка зрения</h4>
+  <div class="opts" id="opt-vision"><button data-v="none">Обычное</button><button data-v="prot">Протанопия</button><button data-v="deut">Дейтеранопия</button><button data-v="trit">Тританопия</button><button data-v="gray">Ч/б</button></div>
+  <h4>Клавиши</h4>
+  <p class="note">1–7 — экраны · T — телефон/ПК · D — день/ночь · V — зрение · M, I, Esc — как в игре · L — эта панель</p>
+</aside>
+
+<script type="module" src="./lab.js"></script>
+</body>
+</html>
