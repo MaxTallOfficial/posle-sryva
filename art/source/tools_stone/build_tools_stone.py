@@ -39,6 +39,9 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import toon, geo, preview as P, shelter as SH
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal, combxyz, vm, put, S, band
 from lib.toon import toon_mat
+from lib import look
+import mathutils
+DETAIL = look.ON      # стиль «фактуры»: детальнее геометрия (витки проволоки, ступени изоленты, сколы камня)
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ONLY = None
@@ -530,7 +533,146 @@ def lash_loop(center, nrm, e1, a, b, rc=0.012, npts=16, rr=0.0035, ra=0.008):
         for k in range(per):
             ang = math.radians(a0 + 90 * k / max(per - 1, 1))
             pts.append(Vector(center) + e1 * (cx + rc * math.cos(ang)) + e2 * (cy + rc * math.sin(ang)))
-    return bm_tube_frames(pts, rr, ra, seg=4, normals=[nrm] * len(pts), uv=True)
+    return bm_tube_frames(pts, rr, ra, seg=5 if DETAIL else 4, normals=[nrm] * len(pts), uv=True)
+
+
+# ---------- детальная геометрия (стиль «фактуры») ----------
+def _uv_turns(bm, rings, s_, girth_of, ppt, seg):
+    """развёртка по виткам: каждый виток — свой остров (u — длина вдоль витка, v — по обхвату/ширине)"""
+    uvl = bm.loops.layers.uv.get('UVMap') or bm.loops.layers.uv.new('UVMap')
+    idx = {v: (i, k) for i, rg in enumerate(rings) for k, v in enumerate(rg)}
+    for f in bm.faces:
+        ik = [idx.get(l.vert) for l in f.loops]
+        if any(x is None for x in ik):
+            continue
+        i0 = min(i for i, _ in ik)
+        turn = i0 // ppt
+        base = s_[turn * ppt]
+        wrap_k = any(k == 0 for _, k in ik) and any(k == seg - 1 for _, k in ik)
+        for l, (i, k) in zip(f.loops, ik):
+            kk = seg if (wrap_k and k == 0) else k
+            l[uvl].uv = (s_[i] - base + turn * 0.0, girth_of(kk))
+
+
+def bm_coil(h, z0, z1, wr=0.0027, seg=5, ppt=12, sink=0.0008):
+    """обмотка витками настоящей проволоки (трубка по винтовой линии вокруг палки h)"""
+    bm = bmesh.new()
+    geo.layers(bm)
+    pitch = 2 * wr * 1.06
+    turns = max(1, int((z1 - z0 - 2 * wr) / pitch))
+    n = turns * ppt + 1
+    pts, cs = [], []
+    for i in range(n):
+        th = 2 * math.pi * i / ppt
+        z = z0 + wr + pitch * i / ppt
+        c, u, v, t = h.frame(z)
+        rx, ry = h.r(z)
+        pts.append(c + u * ((rx + wr - sink) * math.cos(th)) + v * ((ry + wr - sink) * math.sin(th)))
+        cs.append(c)
+    rings = []
+    for i, p in enumerate(pts):
+        tang = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+        rad_ = p - cs[i]
+        rad_ = (rad_ - tang * rad_.dot(tang)).normalized()
+        b = tang.cross(rad_)
+        rings.append([bm.verts.new(p + rad_ * (wr * math.cos(2 * math.pi * k / seg)) + b * (wr * math.sin(2 * math.pi * k / seg)))
+                      for k in range(seg)])
+    for a, b in zip(rings, rings[1:]):
+        bridge(bm, a, b)
+    for rg, rev in ((rings[0], True), (rings[-1], False)):
+        f = bm.faces.new(list(reversed(rg)) if rev else rg)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    s_ = [0.0]
+    for i in range(1, n):
+        s_.append(s_[-1] + (pts[i] - pts[i - 1]).length)
+    girth = 2 * math.pi * wr
+    _uv_turns(bm, rings, s_, lambda kk: girth * kk / seg, ppt, seg)
+    return bm
+
+
+def bm_tape_spiral(h, z0, z1, w=0.019, pitch=0.0105, t=0.0007, ppt=16, lift=0.0022):
+    """изолента витками внахлёст: у нижней кромки каждого витка ступенька толщиной ленты; конец ленты отклеился"""
+    bm = bmesh.new()
+    geo.layers(bm)
+    prof = [(-w / 2, 1.0 * t), (-w / 2 + 0.0009, 2.0 * t), (w / 2 - 0.0025, 1.6 * t), (w / 2, 1.0 * t)]
+    turns = (z1 - z0 - w) / pitch
+    n = int(turns * ppt) + 1
+    tail = ppt // 4
+    rings, s_ = [], [0.0]
+    prev = None
+    for i in range(n):
+        th = 2 * math.pi * i / ppt
+        zc = z0 + w / 2 + pitch * i / ppt
+        up = max(0.0, (i - (n - 1 - tail)) / tail) ** 2 * lift
+        rg = []
+        for dz, dr in prof:
+            z = zc + dz
+            c, u, v, tt = h.frame(z)
+            rx, ry = h.r(z)
+            rg.append(bm.verts.new(c + u * ((rx + dr + up) * math.cos(th)) + v * ((ry + dr + up) * math.sin(th))))
+        if prev is not None:
+            s_.append(s_[-1] + (rg[2].co - prev[2].co).length)
+        prev = rg
+        rings.append(rg)
+    for a, b in zip(rings, rings[1:]):
+        for k in range(len(prof) - 1):
+            bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces:                                   # наружу
+        c_ = f.calc_center_median()
+        if f.normal.dot(Vector((c_.x, c_.y, 0.0))) < 0:
+            f.normal_flip()
+    acc = [0.0]
+    for (z_a, r_a), (z_b, r_b) in zip(prof, prof[1:]):
+        acc.append(acc[-1] + math.hypot(z_b - z_a, r_b - r_a))
+    uvl = bm.loops.layers.uv.new('UVMap')
+    idx = {v: (i, k) for i, rg in enumerate(rings) for k, v in enumerate(rg)}
+    for f in bm.faces:
+        ik = [idx[l.vert] for l in f.loops]
+        turn = min(i for i, _ in ik) // ppt
+        base = s_[turn * ppt]
+        for l, (i, k) in zip(f.loops, ik):
+            l[uvl].uv = (s_[i] - base, acc[k])
+    return bm
+
+
+def knap(bm, cell=0.020, depth=0.0024, cuts=3, seed=0.0, bevel=0.0015):
+    """камень, сколотый отжимом: фаски по острым рёбрам, неглубокие чашки сколов с гребнями между ними"""
+    bm.normal_update()
+    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(38)]
+    if bevel > 0 and sharp:
+        bmesh.ops.bevel(bm, geom=sharp, offset=bevel, segments=1, profile=0.5, affect='EDGES', clamp_overlap=True)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.normal_update()
+    off = Vector((seed * 3.1, seed * 1.7, seed * 0.9))
+    moves = []
+    for v in bm.verts:
+        d, _ = mathutils.noise.voronoi(v.co / cell + off, distance_metric='DISTANCE')
+        x = min(1.0, (d[1] - d[0]) / 0.45)
+        hgt = x * x * (3 - 2 * x)
+        moves.append((v, v.normal * (-depth * hgt)))
+    for v, m in moves:
+        v.co += m
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.normal_update()
+    vol = sum(f.calc_center_median().dot(f.normal) * f.calc_area() for f in bm.faces)
+    if vol < 0:                                          # наружу (после фасок recalc иногда выворачивает)
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    return bm
+
+
+def lash_strands(center, nrm, e1, a, b, rc=0.013, npts=20, rr=0.0026, offs=(-0.0052, 0.0, 0.0052)):
+    """петля крест-накрест из трёх круглых проволок (вместо плоской ленты)"""
+    out = None
+    n_ = Vector(nrm).normalized()
+    for o in offs:
+        bm_ = lash_loop(Vector(center) + n_ * o, nrm, e1, a, b, rc=rc, npts=npts, rr=rr, ra=rr)
+        if out is None:
+            out = bm_
+        else:
+            geo.merge_into(out, bm_)
+    return out
 
 
 # ======================================================================================================
@@ -672,13 +814,24 @@ def build_axe():
     bm = bm_hull(pts, 3, chip)
     # тёмный сланец, кромка свежего скола — светлая полоса (видна с 8 м, как заточка у железного топора)
     m_stone = stone_mat('AxeStone', hx('#6E7376'), hx('#D3D2CA'), hx('#5B6063'), seed=2.0, chip_amt=0.95, patch=0.3)
-    part(t, 'stone', bm, m_stone, 'head', uvw=1.5, smooth=False)
+    if DETAIL:
+        knap(bm, cell=0.024, depth=0.0026, cuts=3, seed=3.0)
+        ob = part(t, 'stone', bm, m_stone, 'head', uvw=1.5, smooth=True)
+        ob.data.set_sharp_from_angle(angle=math.radians(34))
+    else:
+        part(t, 'stone', bm, m_stone, 'head', uvw=1.5, smooth=False)
 
     # обмотка: снизу камня — ржавая проволока, поверх неё посередине — жёлтая бечёвка (акцент); над камнем — проволока
-    part(t, 'wrap_low', bm_band(h, 0.150, 0.247, 0.0065, mid=1), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
+    if DETAIL:
+        part(t, 'wrap_low', bm_coil(h, 0.150, 0.247), M_WIRE, 'haft_a', uvw=1.0, uv_pre=1)
+    else:
+        part(t, 'wrap_low', bm_band(h, 0.150, 0.247, 0.0065, mid=1), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
     m_tw = twine_mat('AxeTwine', TWINE_Y, hx('#8F6B22'), seed=1.0)
     part(t, 'twine', bm_band(h, 0.172, 0.222, 0.0125, mid=1), m_tw, 'haft_a', uvw=1.0, strip='Z')
-    part(t, 'wrap_top', bm_band(h, 0.372, 0.412, 0.0065, mid=0), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
+    if DETAIL:
+        part(t, 'wrap_top', bm_coil(h, 0.372, 0.412), M_WIRE, 'haft_a', uvw=1.0, uv_pre=1)
+    else:
+        part(t, 'wrap_top', bm_band(h, 0.372, 0.412, 0.0065, mid=0), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
 
     empty_pt(t, 'grip_r', (0, 0, 0))
     empty_pt(t, 'grip_l', tuple(h.c(-0.235)))
@@ -706,6 +859,8 @@ def build_pick():
     pivot(t, 'head', (0, -0.09, ZC - 0.005))
     pivot(t, 'head_b', (0, 0.092, ZC + 0.002))
     zs = [-0.36, -0.351, -0.24, -0.10, 0.05, 0.17, 0.24, 0.275, 0.31, 0.36, 0.40, 0.43, 0.445]
+    if DETAIL:
+        zs = sorted(set(zs + [(a + b_) / 2 for a, b_ in zip(zs[2:-1], zs[3:]) if b_ - a > 0.06]))
 
     def split_line(nt, po, c):
         x, y, z = sepxyz(nt, po)
@@ -717,11 +872,15 @@ def build_pick():
 
     m_stick = stick_mat('PickStick', seed=3.0, polish=((-0.06, 0.05),), bark=0.11, extra=split_line,
                         crack=(0.10, 0.25), **STICK_P)
-    part(t, 'stick', bm_haft(h, zs, seg=10, end_round=(0.2, 0.0)), [m_stick, M_END], 'haft_b', strip='Z')
+    part(t, 'stick', bm_haft(h, zs, seg=18 if DETAIL else 10, end_round=(0.2, 0.0)), [m_stick, M_END], 'haft_b',
+         strip='Z')
     # синяя изолента на хвате левой руки (у конца рукояти); край затёрт
     m_tape = tape_mat('PickTape', TAPE_B, hx('#173A73'), hx('#7FA6E3'), seed=2.0)
-    part(t, 'tape', bm_band(h, -0.352, -0.205, 0.0028, mid=2, sink=0.001), m_tape, 'haft_b', uvw=1.0,
-         strip='Z')
+    if DETAIL:
+        part(t, 'tape', bm_tape_spiral(h, -0.352, -0.205), m_tape, 'haft_b', uvw=1.0, uv_pre=1)
+    else:
+        part(t, 'tape', bm_band(h, -0.352, -0.205, 0.0028, mid=2, sink=0.001), m_tape, 'haft_b', uvw=1.0,
+             strip='Z')
 
     # длинный острый камень поперёк расщепа: остриё вперёд (−Y) и чуть вниз, комель сзади упирается в противовес
     spine = [(0.050, 0.000, 0.022, 0.034), (0.020, 0.000, 0.024, 0.038), (-0.030, -0.001, 0.024, 0.039),
@@ -758,7 +917,12 @@ def build_pick():
     for f in bm.faces:
         f[fl] = rnd.random()
     m_stone = stone_mat('PickStone', hx(PICK_STONE), hx('#F0E9DB'), hx('#B4AA99'), seed=5.0)
-    part(t, 'stone', bm, m_stone, 'head', uvw=1.5, smooth=False)
+    if DETAIL:
+        knap(bm, cell=0.022, depth=0.0024, cuts=3, seed=1.0)
+        ob = part(t, 'stone', bm, m_stone, 'head', uvw=1.5, smooth=True)
+        ob.data.set_sharp_from_angle(angle=math.radians(34))
+    else:
+        part(t, 'stone', bm, m_stone, 'head', uvw=1.5, smooth=False)
     # противовес: вытянутый тупой камень-клин сзади, по оси острия — голова читается «Т» (плечи ≈ 1,8 : 1);
     # узкий по X (плашмя, как остриё), торец стёсан тупо и сколот светлым
     wsp = [(0.026, 0.002, 0.016, 0.024), (0.052, 0.002, 0.0175, 0.027), (0.085, 0.003, 0.0165, 0.025),
@@ -795,14 +959,26 @@ def build_pick():
     for f in bm.faces:
         f[fl] = rnd.random()
     m_w = stone_mat('PickWedge', hx(PICK_WEDGE), hx('#EAE2D3'), hx('#ABA190'), seed=8.0, chip_amt=0.7, patch=0.3)
-    part(t, 'wedge', bm, m_w, 'head_b', uvw=1.5, smooth=False)
+    if DETAIL:
+        knap(bm, cell=0.020, depth=0.0022, cuts=3, seed=2.0)
+        ob = part(t, 'wedge', bm, m_w, 'head_b', uvw=1.5, smooth=True)
+        ob.data.set_sharp_from_angle(angle=math.radians(34))
+    else:
+        part(t, 'wedge', bm, m_w, 'head_b', uvw=1.5, smooth=False)
 
     # проволока: обмотка под головой и на концах расщепа + две петли крест-накрест через узел
-    part(t, 'wrap_low', bm_band(h, 0.256, 0.305, 0.0065, mid=1), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
-    part(t, 'wrap_top', bm_band(h, 0.402, 0.438, 0.0065, mid=0), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
-    for s in (1, -1):
-        bm = lash_loop((0, 0.0, ZC), (0, 1, s), (1, 0, 0), 0.0490, 0.052, rc=0.013, npts=12)
-        part(t, 'lash_%s' % ('a' if s > 0 else 'b'), bm, M_WIRE_LOOP, 'haft_a', uvw=0.7, uv_pre=1)
+    if DETAIL:
+        part(t, 'wrap_low', bm_coil(h, 0.256, 0.305), M_WIRE, 'haft_a', uvw=1.0, uv_pre=1)
+        part(t, 'wrap_top', bm_coil(h, 0.402, 0.438), M_WIRE, 'haft_a', uvw=1.0, uv_pre=1)
+        for s in (1, -1):
+            bm = lash_strands((0, 0.0, ZC), (0, 1, s), (1, 0, 0), 0.0490, 0.052)
+            part(t, 'lash_%s' % ('a' if s > 0 else 'b'), bm, M_WIRE_LOOP, 'haft_a', uvw=0.9, uv_pre=1)
+    else:
+        part(t, 'wrap_low', bm_band(h, 0.256, 0.305, 0.0065, mid=1), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
+        part(t, 'wrap_top', bm_band(h, 0.402, 0.438, 0.0065, mid=0), M_WIRE, 'haft_a', uvw=1.0, strip='Z')
+        for s in (1, -1):
+            bm = lash_loop((0, 0.0, ZC), (0, 1, s), (1, 0, 0), 0.0490, 0.052, rc=0.013, npts=12)
+            part(t, 'lash_%s' % ('a' if s > 0 else 'b'), bm, M_WIRE_LOOP, 'haft_a', uvw=0.7, uv_pre=1)
 
     empty_pt(t, 'grip_r', (0, 0, 0))
     empty_pt(t, 'grip_l', tuple(h.c(-0.28)))
@@ -1045,8 +1221,12 @@ def build_shovel():
     part(t, 'grip_t', bm, [m_t, M_END], 'haft_b', uvw=1.0, strip='Y')
     for s in (1, -1):
         # петли прижаты к Т-ручке: снаружи не выходят за её палку (силуэт Т чистый)
-        bm = lash_loop((0, 0, 0.004), (0, 1, s), (1, 0, 0), 0.0262, 0.030, rc=0.010, npts=12, rr=0.0028, ra=0.0065)
-        part(t, 'tlash_%s' % ('a' if s > 0 else 'b'), bm, M_WIRE_LOOP, 'haft_b', uvw=0.7, uv_pre=1)
+        if DETAIL:
+            bm = lash_strands((0, 0, 0.004), (0, 1, s), (1, 0, 0), 0.0262, 0.030, rc=0.010, npts=16, rr=0.0022,
+                              offs=(-0.0045, 0.0, 0.0045))
+        else:
+            bm = lash_loop((0, 0, 0.004), (0, 1, s), (1, 0, 0), 0.0262, 0.030, rc=0.010, npts=12, rr=0.0028, ra=0.0065)
+        part(t, 'tlash_%s' % ('a' if s > 0 else 'b'), bm, M_WIRE_LOOP, 'haft_b', uvw=0.9 if DETAIL else 0.7, uv_pre=1)
 
     # полотно: доска поддона в расщепе; узкая полоса справа (+Y) — по ней доска треснет вдоль (узел head_b)
     m_board = board_mat('Board', seed=3.0)

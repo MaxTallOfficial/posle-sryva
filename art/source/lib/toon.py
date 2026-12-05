@@ -162,8 +162,12 @@ def toon_mat(name, color=None, build=None, raster=0.0, gloss=0.0, rim=0.0, bump=
     g.node_tree = get_toon()
     g.name = 'TOON'
     nt.links.new(g.outputs['Shader'], out.inputs['Surface'])
+    from . import look
     if build:
-        put(nt, g.inputs['Color'], build(nt, g))
+        col = build(nt, g)
+        if look.active(name):
+            col = look.post(nt, col, name)
+        put(nt, g.inputs['Color'], col)
     else:
         g.inputs['Color'].default_value = color
     g.inputs['Raster'].default_value = raster
@@ -173,7 +177,18 @@ def toon_mat(name, color=None, build=None, raster=0.0, gloss=0.0, rim=0.0, bump=
         g.inputs['Emit'].default_value = (0, 0, 0, 1)
     if not g.inputs['EmitStrength'].is_linked:
         g.inputs['EmitStrength'].default_value = 0.0
-    if bump:
+    lb = look.bump(nt, name) if look.active(name) else None
+    if lb is not None:
+        # стиль «фактуры»: рельеф из фактуры вместо нашего (наш — крупные полосы коры — остаётся слабее)
+        h, bump_strength, bump_distance = lb
+        if bump:
+            h = fm(nt, 'ADD', h, fm(nt, 'MULTIPLY', bump(nt), 0.4))
+        bn = nt.nodes.new('ShaderNodeBump')
+        bn.inputs['Strength'].default_value = bump_strength
+        bn.inputs['Distance'].default_value = bump_distance
+        nt.links.new(h, bn.inputs['Height'])
+        nt.links.new(bn.outputs['Normal'], g.inputs['Normal'])
+    elif bump:
         bn = nt.nodes.new('ShaderNodeBump')
         bn.inputs['Strength'].default_value = bump_strength
         bn.inputs['Distance'].default_value = bump_distance
@@ -301,8 +316,13 @@ NIGHT = dict(P_lscale=0.3, P_s0=0.30, P_s1=0.55, P_s2=0.88, P_t1=0.35, P_t2=1.25
 
 
 def set_toon_mode(night):
+    from . import look
     P = get_toon().nodes
-    for k, v in (NIGHT if night else DAY).items():
+    d = dict(NIGHT if night else DAY)
+    if not night:
+        d.update(look.TOON_DAY.get(look.LOOK, {}))
+    for k, v in d.items():
         P[k].outputs[0].default_value = v
     P['P_grade'].outputs[0].default_value = (0.42, 0.52, 0.86, 1) if night else (1.0, 0.98, 0.94, 1)
-    P['P_stint'].outputs[0].default_value = (0.70, 0.78, 1.0, 1) if night else (0.74, 0.80, 1.0, 1)
+    P['P_stint'].outputs[0].default_value = (0.70, 0.78, 1.0, 1) if night else \
+        look.STINT.get(look.LOOK, (0.74, 0.80, 1.0, 1))

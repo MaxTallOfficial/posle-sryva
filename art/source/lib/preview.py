@@ -171,6 +171,9 @@ def add_night_light(light_data, night_energy, day_energy=0.0):
 
 # ---------- свечение и контур ----------
 def setup_compositor():
+    from . import look
+    if look.OUTLINE.get(look.LOOK) is not None:
+        return setup_compositor_look(*look.OUTLINE[look.LOOK])
     sc = bpy.context.scene
     ct = bpy.data.node_groups.new('Comp', 'CompositorNodeTree')
     sc.compositing_node_group = ct
@@ -210,6 +213,84 @@ def setup_compositor():
     ct.links.new(S(mix, 'Result_Color', True), go.inputs[0])
 
 
+def setup_compositor_look(draw, blur_px, gain, dark):
+    """Стиль «фактуры» (look.py): контур мягкий (без лесенок), ~1,5 px, цвет — тёмный тон самой вещи (средний цвет
+    вещи у края × dark), только по внешнему силуэту. draw=False — без контура."""
+    sc = bpy.context.scene
+    ct = bpy.data.node_groups.new('Comp', 'CompositorNodeTree')
+    sc.compositing_node_group = ct
+    ct.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl = ct.nodes.new('CompositorNodeRLayers')
+    gl = ct.nodes.new('CompositorNodeGlare')
+    gl.inputs['Type'].default_value = 'Bloom'
+    S(gl, 'Highlights Threshold').default_value = 1.0
+    S(gl, 'Strength').default_value = 0.7
+    S(gl, 'Size').default_value = 0.5
+    go = ct.nodes.new('NodeGroupOutput')
+    ct.links.new(rl.outputs['Image'], gl.inputs['Image'])
+    img = gl.outputs[0]
+    if not draw:
+        ct.links.new(img, go.inputs[0])
+        return
+
+    def blur(sock, px):
+        b = ct.nodes.new('CompositorNodeBlur')
+        S(b, 'Size').default_value = (px, px)
+        ct.links.new(sock, b.inputs['Image'])
+        return b.outputs[0]
+
+    def math(op, a, b, clamp=False):
+        n = ct.nodes.new('ShaderNodeMath')
+        n.operation = op
+        n.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                ct.links.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    def mixrgb(fac, a, b, blend='MIX'):
+        n = ct.nodes.new('ShaderNodeMix')
+        n.data_type = 'RGBA'
+        n.blend_type = blend
+        for sock, v in ((n.inputs[0], fac), (S(n, 'A_Color'), a), (S(n, 'B_Color'), b)):
+            if isinstance(v, (int, float)):
+                sock.default_value = v
+            elif isinstance(v, tuple):
+                sock.default_value = v
+            else:
+                ct.links.new(v, sock)
+        return S(n, 'Result_Color', True)
+
+    def bw(sock):
+        n = ct.nodes.new('CompositorNodeSeparateColor')
+        ct.links.new(sock, n.inputs[0])
+        return n.outputs['Red']
+
+    out = img
+    # одна линия на стыке двух вещей: кольцо предмета (m1) рисуется и поверх героя/верстака, а кольцо героя (m2)
+    # и верстака (m3) поверх предмета — нет (иначе на стыке две линии разного тона и разрыв у кисти)
+    above = []
+    for i in (1, 3, 2):
+        m = rl.outputs.get('m%d' % i)
+        if m is None:
+            continue
+        bm_ = bw(blur(m, blur_px))
+        ring = math('MULTIPLY', math('SUBTRACT', bm_, m, True), gain, True)
+        for mj in above:
+            ring = math('MULTIPLY', ring, math('SUBTRACT', 1.0, mj, True))
+        above.append(m)
+        # средний цвет вещи у края: размытое (цвет × маска) / размытая маска
+        cm = mixrgb(1.0, rl.outputs['Image'], m, 'MULTIPLY')
+        bc = blur(cm, 5.0)
+        bmask = math('MAXIMUM', bw(blur(m, 5.0)), 0.02)
+        avg = mixrgb(1.0, bc, bmask, 'DIVIDE')
+        col = mixrgb(1.0, avg, (dark, dark, dark, 1.0), 'MULTIPLY')
+        out = mixrgb(ring, out, col)
+    ct.links.new(out, go.inputs[0])
+
+
 def setup_outline(groups):
     """groups = [(объекты, номер вещи, внутренние_линии: bool)].
     Внешний контур — по маске номера (pass_index); внутренние линии 1,4 px — Freestyle, только для крупных деталей
@@ -225,6 +306,12 @@ def setup_outline(groups):
             o.pass_index = idx
             if inner and o.name not in coll.objects:
                 coll.objects.link(o)
+    from . import look
+    inner = look.INNER.get(look.LOOK)
+    if inner is not None and inner <= 0:
+        sc.render.use_freestyle = False
+        bpy.context.view_layer.use_freestyle = False
+        return
     sc.render.use_freestyle = True
     sc.render.line_thickness_mode = 'ABSOLUTE'
     sc.render.line_thickness = 1.0
@@ -245,6 +332,14 @@ def setup_outline(groups):
     ls.collection = coll
     ls.linestyle.color = (0.10, 0.085, 0.075)
     ls.linestyle.thickness = 1.4
+    if inner is not None:
+        # только внутренние изломы и края, без силуэта (иначе по краю двойной контур), тоньше и прозрачнее
+        ls.select_silhouette = False
+        ls.select_contour = False
+        ls.select_border = False
+        ls.linestyle.thickness = inner
+        ls.linestyle.alpha = 0.55
+        ls.linestyle.color = (0.16, 0.12, 0.09)
 
 
 # ---------- режимы ----------

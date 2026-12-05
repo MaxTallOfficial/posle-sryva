@@ -1,6 +1,6 @@
 # Выгрузка самодельных инструментов тира 0 в игру — один контейнер инструментов героя art/export/tools_hero.glb
 # (три корневых узла: tool_axe_stone, tool_pick_stone, tool_shovel_wood), один материал tools_hero с общим
-# атласом 512² (цвет × затенение) и нормалями 512², маска износа прочности art/export/tools_hero_wear.png (256²,
+# атласом 2048² (цвет × затенение) и нормалями 1024², маска износа прочности art/export/tools_hero_wear.png (512²,
 # та же развёртка UV0). Каталог 1.5, ТЗ 9.1.
 #
 # Запуск (после build_tools_stone.py, который сохраняет tools_stone.blend):
@@ -66,8 +66,8 @@
 #     пустышки: grip_r, grip_l, blade, step, stow
 # Материал у всех сеток — один, tools_hero: картинки tools_hero_albedo (цвет × затенение) и tools_hero_normal.
 #   Свечения нет. Узла Details нет: мелочи (скрутки проволоки, гвозди, штамп) — в текстуре.
-# Атлас 512²: тир 0 занимает левый нижний квадрат 0,67 × 0,67 (UV Blender u 0–0,67, v 0–0,67; в PNG — левые
-#   343 столбца × нижние 343 строки) = 44,9 % атласа. Свободно 55 %: правая полоса u 0,67–1 во всю высоту
+# Атлас 2048² (стиль «фактуры», 2026-12-06; числа в пикселях ниже — для прежних 512², умножай на 4): тир 0 занимает
+#   левый нижний квадрат 0,67 × 0,67 (UV Blender u 0–0,67, v 0–0,67; в PNG — левые 343 столбца × нижние 343 строки) = 44,9 % атласа. Свободно 55 %: правая полоса u 0,67–1 во всю высоту
 #   (169 × 512 px в PNG справа) и верхняя полоса v 0,67–1 над тиром 0 (343 × 169 px в PNG сверху слева) — резерв
 #   под ржавый топор и тир 1; там ровный средний цвет, плоская нормаль и нулевой износ.
 # Маска износа tools_hero_wear.png (256², та же раскладка): значение пикселя — порог прочности, ниже которого
@@ -90,7 +90,7 @@ vl = bpy.context.view_layer
 I4 = Matrix.Identity(4)
 TOOLS = ('axe', 'pick', 'shovel')
 NAMES = {'axe': 'tool_axe_stone', 'pick': 'tool_pick_stone', 'shovel': 'tool_shovel_wood'}
-SIZE, NSIZE, WSIZE = 512, 512, 256
+SIZE, NSIZE, WSIZE = 2048, 1024, 512        # стиль «фактуры»: ≈ 900 px/м у тира 0
 ATLAS = 'tools_hero'
 REGION = 0.67                                   # тир 0 — левый нижний квадрат REGION² атласа (44,9 %)
 TREES = {
@@ -209,7 +209,7 @@ def uv_set(d):
 # потом сжимаем всё в квадрат REGION² у начала UV (отступ 0,0045 → 1,5 px атласа 512 после сжатия)
 raw = uv_get()
 best = None
-MG = 1.5 / (SIZE * REGION)
+MG = 4.0 / (SIZE * REGION)
 for rot, mm, mg, shp in (('ANY', 'ADD', MG, 'CONCAVE'), ('ANY', 'SCALED', MG, 'CONCAVE'),
                          ('CARDINAL', 'ADD', MG, 'CONCAVE'), ('AXIS_ALIGNED', 'ADD', MG, 'CONCAVE'),
                          ('ANY', 'FRACTION', MG, 'CONCAVE'), ('ANY', 'SCALED', MG, 'CONVEX'),
@@ -237,7 +237,7 @@ for c in copies:
         for k in (0, 1):
             lo[k] = min(lo[k], l.uv[k])
             hi[k] = max(hi[k], l.uv[k])
-pad = 1.5 / (SIZE * REGION)
+pad = 4.0 / (SIZE * REGION)
 sx = min((1 - 2 * pad) / (hi[0] - lo[0]), 1.08 * (1 - 2 * pad) / max(hi[0] - lo[0], hi[1] - lo[1]))
 sy = min((1 - 2 * pad) / (hi[1] - lo[1]), 1.08 * (1 - 2 * pad) / max(hi[0] - lo[0], hi[1] - lo[1]))
 print('UV BBOX', [round(v, 3) for v in lo + hi], 'stretch', round(sx, 3), round(sy, 3))
@@ -292,7 +292,8 @@ for (m, n), lst in dens.items():
 print('TEXEL px/m', json.dumps(texel, ensure_ascii=False))
 
 # ---------- запекание: цвет × затенение и нормали (поле по общей маске — острова не затирают друг друга) ----------
-img_col, img_nrm = BC.bake_atlas_clean(copies, SIZE, ATLAS, preview_dir=PREVIEW, normal_size=NSIZE)
+img_col, img_nrm = BC.bake_atlas_clean(copies, SIZE, ATLAS, preview_dir=PREVIEW, normal_size=NSIZE, color_samples=24,
+                                       ao_samples=48)
 
 
 # ---------- свободная часть атласа (резерв под ржавый топор и тир 1): ровный цвет, плоская нормаль ----------
