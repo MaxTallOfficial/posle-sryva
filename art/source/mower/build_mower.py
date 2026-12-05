@@ -24,12 +24,13 @@
 # Оси: перёд косилки — −Y, левый борт — +X, верх — +Z. Корень — на земле под центром деки.
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix, Euler
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import toon, geo, preview as P
-from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal, combxyz, vm, put, S
+from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal, combxyz, vm, put, S, band
 from lib.toon import toon_mat, worn
 import faces as F
 import check_mower as CHK
@@ -49,9 +50,9 @@ def rv(normal, ruin):
 sc = P.setup_scene((1920, 1080), 32)
 sc['variant'] = 'wreck' if WRECK else 'mower'
 ROOT = geo.empty('pv.Mower', size=0.3)
-toon.set_space(ROOT)          # узоры износа — в координатах косилки, не детали
 # остов стоит перекошенным (нет переднего левого колеса) — наклон даёт промежуточный узел, корень остаётся на земле
 BASE = geo.empty('pv.Tilt', ROOT, size=0.2) if WRECK else ROOT
+toon.set_space(BASE)          # узоры износа — в координатах корпуса (у остова — вместе с перекосом), не детали
 
 # ---------- размеры ----------
 DW, DL = 0.70, 0.78            # дека: ширина, длина
@@ -155,13 +156,46 @@ def deck_extra(nt, p, n, c):
     niche = fm(nt, 'MULTIPLY', niche, maprange(nt, z, 0.20, 0.15, 0.0, 1.0))
     brk2 = maprange(nt, noise(nt, p, 6.0, 2.0, (1.0, 7.0, 3.0)), 0.44, 0.52, 0.0, 1.0)
     c = mixc(nt, fm(nt, 'MULTIPLY', niche, brk2), c, mcol)
-    # сок по передней кромке: подтёки вниз по стенке и брызги на верхней кромке — видно сверху
-    front = maprange(nt, y, -0.31, -0.375, 0.0, 1.0)
-    streak = noise(nt, p, 15.0, 2.0, (3.0, 1.0, 0.0), stretch=(1.0, 1.0, 0.06))      # узкие подтёки, не пятно
-    drip = fm(nt, 'MULTIPLY', front, maprange(nt, streak, 0.57, 0.58, 0.0, 1.0))
-    topf = fm(nt, 'MULTIPLY', maprange(nt, y, -0.31, -0.345, 0.0, 1.0), fm(nt, 'GREATER_THAN', nz, 0.2))
-    splat = maprange(nt, noise(nt, p, 14.0, 2.0, (8.0, 2.0, 1.0)), 0.57, 0.61, 0.0, 1.0)
-    jm = fm(nt, 'MAXIMUM', drip, fm(nt, 'MULTIPLY', topf, splat))
+    # сок по передней стенке: потёк с верхней кромки (под полосой) — 3 подтёка разной длины, сужаются книзу,
+    # на конце капля; вокруг брызги — на стенке, на плече и на верхней кромке деки
+    front = maprange(nt, y, -0.355, -0.375, 0.0, 1.0)
+    ZT = 0.214                                                   # верх стенки (дальше скругление плеча)
+    jm = 0.0
+    for i, (xi, L, w0) in enumerate(((-0.13, 0.072, 0.015), (0.035, 0.118, 0.019), (0.165, 0.048, 0.013))):
+        d = fm(nt, 'SUBTRACT', ZT, z)                            # глубина от верха стенки
+        t = fm(nt, 'DIVIDE', d, L)
+        hw = fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', 1.0, fm(nt, 'MULTIPLY', t, 0.78)), w0)
+        wob = fm(nt, 'MULTIPLY', fm(nt, 'SINE', fm(nt, 'ADD', fm(nt, 'MULTIPLY', z, 95.0), i * 2.1)), 0.0025)
+        dx = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fm(nt, 'SUBTRACT', x, xi), wob))
+        core = fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'SUBTRACT', dx, hw), 0.0008, -0.0008, 0.0, 1.0),
+                  fm(nt, 'MULTIPLY', fm(nt, 'GREATER_THAN', d, -0.010), fm(nt, 'LESS_THAN', t, 1.0)))
+        tip = vm(nt, 'LENGTH', combxyz(nt, dx, fm(nt, 'SUBTRACT', z, ZT - L), 0.0))
+        rt = w0 * 0.42
+        core = fm(nt, 'MAXIMUM', core, maprange(nt, tip, rt + 0.0008, rt - 0.0008, 0.0, 1.0))
+        # у истока подтёк расширяется плавной «шапкой» (как натёк с кромки)
+        cw = w0 * 2.4
+        q = fm(nt, 'DIVIDE', dx, cw)
+        capz = fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', 1.0, fm(nt, 'MULTIPLY', q, q)), 0.016)
+        cap = fm(nt, 'MULTIPLY', fm(nt, 'LESS_THAN', d, capz), fm(nt, 'GREATER_THAN', d, -0.010))
+        cap = fm(nt, 'MULTIPLY', cap, fm(nt, 'LESS_THAN', q, 1.0))
+        core = fm(nt, 'MAXIMUM', core, cap)
+        jm = core if i == 0 else fm(nt, 'MAXIMUM', jm, core)
+    jm = fm(nt, 'MULTIPLY', jm, front)
+    # брызги: капли двух размеров по ячейкам Вороного, редкие, только в передней зоне сверху
+    zone = fm(nt, 'MULTIPLY', maprange(nt, y, -0.27, -0.33, 0.0, 1.0), maprange(nt, z, 0.15, 0.19, 0.0, 1.0))
+    zone = fm(nt, 'MULTIPLY', zone, maprange(nt, ax, 0.27, 0.22, 0.0, 1.0))
+    for sc_, keep, r0, r1, off in ((62.0, 0.70, 0.10, 0.30, (0.3, 0.1, 0.7)), (30.0, 0.86, 0.12, 0.26, (1.7, 2.3, 0.2))):
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        mp = nt.nodes.new('ShaderNodeMapping')
+        put(nt, mp.inputs['Vector'], p)
+        mp.inputs['Location'].default_value = off
+        put(nt, vo.inputs['Vector'], mp.outputs[0])
+        vo.inputs['Scale'].default_value = sc_
+        rnd_ = sepxyz(nt, vo.outputs['Color'])
+        rad = fm(nt, 'ADD', r0, fm(nt, 'MULTIPLY', rnd_[0], r1 - r0))
+        dot = fm(nt, 'LESS_THAN', vo.outputs['Distance'], rad)
+        dot = fm(nt, 'MULTIPLY', dot, fm(nt, 'GREATER_THAN', rnd_[1], keep))
+        jm = fm(nt, 'MAXIMUM', jm, fm(nt, 'MULTIPLY', dot, zone))
     jm = fm(nt, 'MULTIPLY', jm, fm(nt, 'LESS_THAN', ax, 0.30))
     jcol = mixc(nt, maprange(nt, noise(nt, p, 20.0, 1.0, (2, 2, 2)), 0.4, 0.62, 0.0, 1.0),
                 rv(hx('#62802C'), hx('#5C5A34')), rv(hx('#475F24'), hx('#4A4630')))   # у остова сок давно засох
@@ -1011,25 +1045,84 @@ def helix(a, b, r, turns, n=36, phase=0.0):
                                 v * math.sin(phase + 2 * math.pi * turns * i / n)) * r for i in range(n + 1)]
 
 
+def _bvh_world(objs):
+    verts, polys = [], []
+    for o in objs:
+        mw, off = o.matrix_world, len(verts)
+        verts += [mw @ v.co for v in o.data.vertices]
+        polys += [[off + i for i in p_.vertices] for p_ in o.data.polygons]
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def place_fallen_wheel(sink=0.006, gap=0.004):
+    """Отвалившееся колесо: стоит на ободе ступицей вверх-наружу (белая ступица видна сверху и спереди),
+    верхним краем прислонено к деке у переднего левого угла. Перебираем наклон и поворот, для каждого колесо
+    придвигаем к деке до касания (BVH) и берём самый «лежачий» вариант, который не вылезает за пятно 1 × 1,6 м."""
+    W = PV['Wheel_FL']
+    wm = [o for o in desc(W) if o.type == 'MESH']
+    obst = [o for o in desc(ROOT) if o.type == 'MESH' and o not in wm and o.get('node') in ('Body', 'Details', 'Head', 'Face', 'MotorCover')
+            and not o.name.startswith(('Vine', 'Leaves', 'Flowers', 'Tuft', 'Wheel_'))]
+    ob = _bvh_world(obst)
+
+    def at(cx):
+        W.location.x = cx
+        bpy.context.view_layer.update()
+        return _bvh_world(wm)
+
+    best = None
+    for phi in (44, 40, 36, 32, 28, 24, 20):
+        for cy, az in ((-0.35, -24), (-0.33, -16), (-0.31, -10), (-0.29, -5), (-0.27, 0)):
+            W.rotation_euler = (0, -math.radians(phi), math.radians(az))
+            W.location = (0.45, cy, 0.0)
+            bpy.context.view_layer.update()
+            zmin = min((o.matrix_world @ v.co).z for o in wm for v in o.data.vertices)
+            W.location.z = -zmin - sink
+            lo, hi = 0.30, 0.75
+            if at(lo).overlap(ob) == []:
+                hi = lo
+            for _ in range(22):
+                mid = (lo + hi) / 2
+                if at(mid).overlap(ob):
+                    lo = mid
+                else:
+                    hi = mid
+            at(hi + gap)
+            pts = [o.matrix_world @ v.co for o in wm for v in o.data.vertices]
+            xmax, ymin = max(q.x for q in pts), min(q.y for q in pts)
+            cand = (phi, az, cy, hi + gap, W.location.z, xmax, ymin)
+            print('WHEEL TRY phi %d az %d cy %.2f cx %.3f xmax %.3f ymin %.3f' % (phi, az, cy, hi + gap, xmax, ymin))
+            if xmax <= 0.50 and ymin >= -0.56:
+                best = cand
+                break
+        if best:
+            break
+    if best is None:
+        best = cand
+    phi, az, cy, cx, cz, xmax, ymin = best
+    W.rotation_euler = (0, -math.radians(phi), math.radians(az))
+    W.location = (cx, cy, cz)
+    bpy.context.view_layer.update()
+    print('WHEEL FALLEN phi', phi, 'az', az, 'loc', tuple(round(v, 3) for v in W.location), 'xmax %.3f ymin %.3f' % (xmax, ymin))
+
+
 if WRECK:
-    # потеряны мешок, выброс; переднее левое колесо отвалилось и лежит в траве
+    # потеряны мешок, выброс; переднее левое колесо отвалилось и прислонено к деке
     for o in [o for o in desc(ROOT) if o.type == 'MESH' and o.get('node') == 'Bag']:
         bpy.data.objects.remove(o, do_unlink=True)
-    fl = [o for o in desc(PV['Wheel_FL']) if o.type == 'MESH']
-    PV['Wheel_FL'].parent = ROOT
-    PV['Wheel_FL'].location = (0.66, -0.56, 0.0375)
-    PV['Wheel_FL'].rotation_euler = (0, math.radians(90), math.radians(28))
+    PV['Wheel_FL'].parent = ROOT          # поставим после перекоса: прислонено к переднему левому углу деки
     for nm in ('Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR', 'Blades'):
         for o in desc(PV[nm]):
             if o.type == 'MESH':
                 o['node'] = 'Body'
-    # трава насквозь: высокие пучки из земли вокруг деки и колёс, кустики в швах
+    # трава насквозь: высокие пучки из земли вокруг деки и колёс — отдельный узел Loose (на земле, без перекоса;
+    # игра не обводит его контуром), кустики в швах деки и вьюнок — в Details
+    PV['Loose'] = pivot('Loose', parent=ROOT)
     og = []
-    grow = [((0.45, -0.32), 8, 0.34), ((0.47, 0.06), 7, 0.30), ((0.46, 0.40), 8, 0.34), ((-0.47, -0.18), 7, 0.32),
+    grow = [((0.47, -0.06), 8, 0.34), ((0.47, 0.12), 7, 0.30), ((0.46, 0.40), 8, 0.34), ((-0.47, -0.18), 7, 0.32),
             ((-0.47, 0.24), 8, 0.36), ((-0.16, -0.47), 6, 0.26), ((0.0, 0.50), 8, 0.34), ((-0.28, 0.64), 6, 0.28),
-            ((0.74, -0.50), 7, 0.26), ((-0.40, 0.96), 6, 0.26)]
+            ((0.36, 0.78), 7, 0.26), ((-0.40, 0.96), 6, 0.26)]
     for (x, y), n, L in grow:
-        og.append(part('TallGrass', tuft(n, L, 0.011, rnd, lean=(0.08, 0.38)), M_TALL, DET, 'Details', uvw=0.3,
+        og.append(part('TallGrass', tuft(n, L, 0.011, rnd, lean=(0.08, 0.38)), M_TALL, PV['Loose'], 'Loose', uvw=0.3,
                        loc=(x, y, -0.01), smooth=False, wnormal=False, keep_bottom=1))
     for (x, y), n in (((0.10, -0.10), 7), ((-0.22, 0.08), 6), ((0.20, 0.30), 6)):
         z, nrm = geo.surface_z(deck, x, y)
@@ -1065,6 +1158,7 @@ if WRECK:
     BASE.matrix_basis = (Matrix.Translation((0, 0, -0.03)) @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(-5.0), 4, axis)
                          @ Matrix.Translation(-a))
     bpy.context.view_layer.update()
+    place_fallen_wheel()
 
 # ---------- пустышки для игры ----------
 if WRECK:
@@ -1093,6 +1187,7 @@ for nm, (loc, rot, par) in EMPTIES.items():
 # ---------- состав модели ----------
 MOWER_MESHES = [o for o in desc(ROOT) if o.type == 'MESH']
 DETAILS = [o for o in MOWER_MESHES if o.get('node') == 'Details']
+LOOSE = [o for o in MOWER_MESHES if o.get('node') == 'Loose']      # трава на земле у остова: без контура, как в игре
 print('MOWER PARTS', len(MOWER_MESHES), 'TRIS', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in MOWER_MESHES))
 
 # ночной свет экрана на земле перед мордой (только превью)
@@ -1111,7 +1206,7 @@ if not WRECK:
 P.make_ground()
 HERO_LOC = Vector((1.45, 0.95, 0))
 P.make_hero(HERO_LOC, (0, 0, 0))
-P.setup_outline([([o for o in MOWER_MESHES if o not in DETAILS and o not in LIGHTS], 1, True),
+P.setup_outline([([o for o in MOWER_MESHES if o not in DETAILS and o not in LIGHTS and o not in LOOSE], 1, True),
                  (DETAILS + LIGHTS, 1, False), (list(desc(P.ST['hero'])), 2, True)])
 
 REST = {o.name: o.matrix_basis.copy() for o in [ROOT] + list(desc(ROOT))}

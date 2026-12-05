@@ -18,7 +18,8 @@
 #                          UV кольца: U 0→1 по кругу, V поперёк),
 #              MowerVent (горячая решётка — слабое место: основа тёмная, свечение белое — цвет задаёт игра)
 # mower_wreck.glb:
-#   MowerWreck → Body, Details, MotorCover (снимается на 50%), HeadPivot → Head, Face;
+#   MowerWreck → Body, Details, MotorCover (снимается на 50%), HeadPivot → Head, Face,
+#     Loose (высокая трава на земле вокруг остова; без перекоса, игра не обводит её контуром);
 #     пустышки Hit, Sparks, SearchPoint, SearchStand_L, SearchStand_R
 #   материалы: Mower (атлас остова), MowerFace (тёмное стекло в трещинах; свечение — сбойная рожица, сила 0:
 #              игра коротко зажигает его на последнем ударе)
@@ -195,7 +196,7 @@ frames['HeadPivot'] = BK.frame_of(pivots['HeadPivot'])
 objs['HeadPivot'] = e_head
 if WRECK:
     TREE = [('Body', 'Mower', 'Body'), ('Details', 'Mower', 'Details'), ('MotorCover', 'Mower', 'MotorCover'),
-            ('Head', 'HeadPivot', 'HeadPivot'), ('Face', 'HeadPivot', 'HeadPivot')]
+            ('Head', 'HeadPivot', 'HeadPivot'), ('Face', 'HeadPivot', 'HeadPivot'), ('Loose', 'Mower', 'Loose')]
 else:
     TREE = [('Body', 'Mower', 'Body'), ('Details', 'Mower', 'Details'),
             ('Wheel_FL', 'Mower', 'Wheel_FL'), ('Wheel_FR', 'Mower', 'Wheel_FR'),
