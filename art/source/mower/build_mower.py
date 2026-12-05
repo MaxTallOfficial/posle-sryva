@@ -26,6 +26,8 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix, Euler
 from mathutils.bvhtree import BVHTree
 
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'faces', 'check_mower')]:  # постоянный Blender: свежие модули
+    del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
@@ -83,6 +85,34 @@ AXLE = Vector((0, RW['y'], RW['R']))
 
 def M(name, **kw):
     return toon_mat(name, **kw)
+
+
+# стиль «фактуры» (направление D, 2026-12-06): пластик корпуса — plastic_ivory, графит — plastic_graphite, шины и
+# резина — rubber_black, нож и болты — steel_dull; фактура перекрашена в наш цвет детали, а наш износ (выгорание,
+# облезлая краска, трещины, грязь, сок, мох, ржавчина) переносится отношением к базе; сок, мох и акцент — как есть
+from lib import look, look_s2
+look_s2.install()
+
+
+def _pl(base, tile='plastic_ivory', sat=0.3, width=0.8, k=1.0, **kw):
+    d = dict(kind='gen', tile=tile, width=width, sat=sat, base=base, k=k, keep=(0.06, 0.06), cav=0.45, edge=0.2,
+             bump=0.5, cav_d=0.015, edge_r=0.004)
+    d.update(kw)
+    return d
+
+
+look.set_model({
+    'Deck': _pl('#ECEDE7'), 'Head': _pl('#ECEDE7', seed=0.3), 'Hub': _pl('#E6E7E1', width=0.3),
+    'BagLid': _pl('#CBCEC7', seed=0.6),
+    'Accent': _pl('#2F6FD0' if not WRECK else '#5A83BF', sat=0.0, width=0.5, keep=None),
+    'Graphite': _pl('#3A3D41', 'plastic_graphite', sat=0.5), 'Skirt': _pl('#34373A', 'plastic_graphite', sat=0.5),
+    'Handle': _pl('#2F3236', 'plastic_graphite', sat=0.5, width=0.5), 'Knob': _pl('#2F3236', 'plastic_graphite'),
+    'Chute': _pl('#33363A', 'plastic_graphite', sat=0.5),
+    'BagFabric': _pl('#3A3E42', 'rubber_black', sat=0.3, width=0.5),
+    'Tire': _pl('#303336', 'rubber_black', sat=0.3, width=0.35), 'Rubber': _pl('#2F3236', 'rubber_black', sat=0.3),
+    'BladeSteel': _pl('#5E666B' if not WRECK else '#5A5550', 'steel_dull', sat=0.4, width=0.4, edge=0.4),
+    'Bolt': _pl('#2E3034', 'steel_dull', sat=0.4, width=0.2),
+})
 
 
 # ---------- материалы ----------

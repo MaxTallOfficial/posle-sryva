@@ -24,11 +24,25 @@ import bpy, bmesh, math, os, sys, random
 import numpy as np
 from mathutils import Vector, Matrix
 
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'faces', 'check_mower')]:  # постоянный Blender: свежие модули
+    del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import toon, geo, preview as P, shelter as SH
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz, vm
 from lib.toon import toon_mat
+from lib import look, look_s2
+# стиль «фактуры» (направление D, 2026-12-06): доски и шашки — wood_bleached вдоль волокон (обесцвечена до серой);
+# синие торцы, клеймо, гвозди, грязь — наши (оттенок и тёмное переносятся как есть)
+look_s2.install()
+_PB = dict(kind='gen', tile='wood_bleached', width=0.45, along='X', sat=0.3, base='#E0DCD1', k=1.0, lo=0.08,
+           keep=(0.05, 0.05), cav=0.55, edge=0.25, bump=0.8)
+_PU = dict(_PB, base='#C2BAAC')
+_PK = dict(_PB, base='#BDB5A6')
+look.set_model({'PalletBoard': _PB, 'PalletBoardTop': _PB, 'PalletUnder': _PU, 'PalletUnderTop': _PU,
+                'PalletBlock': _PK, 'PalletBlockTop': _PK, 'FreshBreak': dict(kind='own'),
+                'FreshBreakTop': dict(kind='own')})
+GRAIN = 0.3 if look.ON else 1.0
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 FRAMES = [a for a in args if '=' not in a]
@@ -216,7 +230,7 @@ def stamp_extra(nt, po, pr, c):
 
 
 def wood(cols, extra, seed, tone_col, space):
-    return SH.wood(cols[0], cols[1], cols[2], DIRT, 0.0, 0.12, grain=0.14, gscale=3.2, seed=seed, tone=0.6,
+    return SH.wood(cols[0], cols[1], cols[2], DIRT, 0.0, 0.12, grain=0.14 * GRAIN, gscale=3.2, seed=seed, tone=0.6,
                    tone_col=tone_col, edge_col=hx('#E8E4DC'), edge_thr=0.5, knots=0.45, fade_amt=0.45,
                    dirt_amt=0.75, cracks=dict(scale=5.0, width=0.02, region=0.58, col=hx('#6E675C'), amt=0.55),
                    moss=MOSS, stains=dict(scale=2.6, thr=0.66, col=hx('#ABA395'), amt=0.45), extra=extra,

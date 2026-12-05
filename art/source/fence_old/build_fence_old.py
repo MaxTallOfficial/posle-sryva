@@ -26,11 +26,26 @@ import bpy, bmesh, math, os, sys, random
 import numpy as np
 from mathutils import Vector, Matrix, Euler
 
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'faces', 'check_mower')]:  # постоянный Blender: свежие модули
+    del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import toon, geo, preview as P, shelter as SH
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal, combxyz, vm
 from lib.toon import toon_mat, worn
+from lib import look, look_s2
+# стиль «фактуры» (направление D, 2026-12-06): доски — wood_bleached вдоль волокон, старые столбы и прожилины —
+# wood_dark_oily, проволока — rust_iron (вид 'wire' из look.py); голубая краска и наши пятна остаются нашими
+look_s2.install()
+look.set_model({
+    'Board': dict(kind='gen', tile='wood_bleached', width=0.5, along='X', sat=0.3, base='#DEDBD3', target='#D6D2C9',
+                  k=1.0, lo=0.2, keep=(0.05, 0.05), cav=0.55, edge=0.25, bump=0.8),
+    'OldTimber': dict(kind='gen', tile='wood_dark_oily', width=0.55, along='X', sat=0.6, base='#6E655B', k=1.0,
+                      cav=0.55, edge=0.3, bump=0.8),
+    'PostEnd': dict(kind='own'),
+    'Wire': dict(kind='wire'),
+})
+GRAIN = 0.3 if look.ON else 1.0
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 FRAMES = [a for a in args if '=' not in a]
@@ -82,12 +97,12 @@ def paint_extra(nt, po, pr, c):
     return mixc(nt, rot, c, ROT_COL)
 
 
-M_BOARD = M('Board', build=SH.wood(hx('#DEDBD3'), hx('#ACA79C'), hx('#EAE8E2'), DIRT, 0.04, 0.26, grain=0.13,
+M_BOARD = M('Board', build=SH.wood(hx('#DEDBD3'), hx('#ACA79C'), hx('#EAE8E2'), DIRT, 0.04, 0.26, grain=0.13 * GRAIN,
                                    gscale=2.6, seed=1.0, tone=0.35, tone_col=hx('#CBC6BC'), edge_col=hx('#E4E2DB'),
                                    edge_thr=0.5, knots=0.7, fade_amt=0.5, dirt_amt=0.8,
                                    cracks=dict(scale=4.0, width=0.022, region=0.58, col=hx('#6E675C'), amt=0.55),
                                    moss=dict(MOSS, amt=0.6), extra=paint_extra))
-M_TIMBER = M('OldTimber', build=SH.wood(hx('#6E655B'), hx('#524A42'), hx('#8A8278'), DIRT, 0.0, 0.25, grain=0.14,
+M_TIMBER = M('OldTimber', build=SH.wood(hx('#6E655B'), hx('#524A42'), hx('#8A8278'), DIRT, 0.0, 0.25, grain=0.14 * GRAIN,
                                         gscale=3.0, seed=2.0, tone=0.35, edge_col=hx('#8F887E'), knots=0.5,
                                         cracks=dict(scale=7.0, width=0.03, region=0.5, col=hx('#3E3832')),
                                         moss=MOSS))

@@ -17,6 +17,12 @@ HOST, PORT = '127.0.0.1', int(os.environ.get('BLENDER_SERVER_PORT', '47117'))
 def run(req):
     script, args, cwd, env = req['script'], req.get('args', []), req.get('cwd'), req.get('env', {})
     bpy.ops.wm.read_factory_settings(use_empty=False)
+    # модули проекта (lib, скрипты моделей) грузим заново: иначе берутся старые версии и ссылки на объекты прошлой сцены
+    proj = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for name, mod in list(sys.modules.items()):
+        f = getattr(mod, '__file__', None) or ''
+        if f.startswith(proj) and name != __name__:
+            del sys.modules[name]
     old_cwd, old_env = os.getcwd(), {k: os.environ.get(k) for k in env}
     os.environ.update(env)
     if cwd:

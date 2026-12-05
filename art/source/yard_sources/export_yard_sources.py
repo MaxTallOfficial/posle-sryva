@@ -46,6 +46,8 @@ import bpy, bmesh, os, sys, json, math, struct
 import numpy as np
 from mathutils import Matrix, Vector
 
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'faces', 'check_mower')]:  # постоянный Blender: свежие модули
+    del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..')
 sys.path.insert(0, SRC)

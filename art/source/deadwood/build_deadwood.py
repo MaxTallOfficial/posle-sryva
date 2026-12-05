@@ -21,11 +21,26 @@ import bpy, bmesh, math, os, sys, random
 import numpy as np
 from mathutils import Vector, Matrix
 
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'faces', 'check_mower')]:  # постоянный Blender: свежие модули
+    del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import toon, geo, preview as P, shelter as SH
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal, combxyz, vm, put, S
 from lib.toon import toon_mat
+from lib import look, look_s2
+# стиль «фактуры» (направление D, 2026-12-06): серебристая древесина — фактура wood_bleached вдоль оси ветки
+# (обесцвечена), кора-лохмотья — bark_deadwood; наши пятна коры, трещины, грязь и мох переносятся отношением к базе
+look_s2.install()
+_WD = dict(kind='gen', tile='wood_bleached', map='cyl', axis='X', length=0.42, turns=1.0, sat=0.25,
+           base='#CDC9BF', target='#C8C4BA', k=1.0, cav=0.5, edge=0.25, bump=0.8)
+look.set_model({
+    'DryWood': _WD, 'PoleWood': dict(_WD, length=0.7, turns=1.5),
+    'BarkOut': dict(kind='gen', tile='bark_deadwood', width=0.25, sat=0.6, base='#7E746A', k=0.6, cav=0.4),
+    'FreshBreak': dict(kind='own'), 'RotEnd': dict(kind='own'), 'RotEndThin': dict(kind='own'),
+    'Fungus': dict(kind='own'), 'BarkIn': dict(kind='own'),
+})
+GRAIN = 0.3 if look.ON else 1.0      # своё мелкое волокно тише: рисунок даёт фактура
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 FRAMES = [a for a in args if '=' not in a]
@@ -68,7 +83,7 @@ def bark_patches(seed=0.0, scale=9.0):
 
 
 def dry_wood(seed, gscale, bscale, crack=(6.0, 0.04, 0.42)):
-    return SH.wood(WOOD[0], WOOD[1], WOOD[2], DIRT, 0.0, 0.07, grain=0.16, gscale=gscale, seed=seed, tone=0.45,
+    return SH.wood(WOOD[0], WOOD[1], WOOD[2], DIRT, 0.0, 0.07, grain=0.16 * GRAIN, gscale=gscale, seed=seed, tone=0.45,
                    tone_col=hx('#AFA99E'), fade_amt=0.5, dirt_amt=0.75,
                    cracks=dict(scale=crack[0], width=crack[1], region=crack[2], col=hx('#58514A'), amt=0.85),
                    moss=MOSS, extra=bark_patches(seed, bscale))
@@ -96,7 +111,7 @@ def pole_bark(nt, po, pr, c):
 
 
 # жердь: крупнее волокна и трещины; кора — только пятном снизу у комля
-M_POLE = M('PoleWood', build=SH.wood(WOOD[0], WOOD[1], WOOD[2], DIRT, 0.0, 0.07, grain=0.16, gscale=4.0, seed=3.0,
+M_POLE = M('PoleWood', build=SH.wood(WOOD[0], WOOD[1], WOOD[2], DIRT, 0.0, 0.07, grain=0.16 * GRAIN, gscale=4.0, seed=3.0,
                                      tone=0.45, tone_col=hx('#AFA99E'), fade_amt=0.5, dirt_amt=0.75,
                                      cracks=dict(scale=4.0, width=0.07, region=0.30, col=hx('#58514A'), amt=0.85),
                                      moss=MOSS, extra=pole_bark))
