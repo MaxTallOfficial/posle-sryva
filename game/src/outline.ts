@@ -1,0 +1,152 @@
+// Контур по дизайн-системе: внешний — вокруг всей вещи целиком, одинаковой толщины на любом расстоянии;
+// внутренние линии — тонкие, только на изломах и там, где одна деталь заслоняет другую.
+// Мелочи и окружение (земля, трава, камни) контура не получают: у них номер 0.
+//
+// Как устроено: отдельный проход рисует сцену в буфер «номер вещи, нормаль, глубина»,
+// пост-эффект ищет края по этому буферу и рисует линии поверх готовой картинки.
+import {
+  Color4,
+  Constants,
+  Effect,
+  PostProcess,
+  RenderTargetTexture,
+  ShaderMaterial,
+  type AbstractMesh,
+  type Camera,
+  type Scene,
+} from '@babylonjs/core';
+import { look, OUTLINE } from './look';
+
+Effect.ShadersStore['outlineIdVertexShader'] = `
+precision highp float;
+attribute vec3 position;
+attribute vec3 normal;
+uniform mat4 world;
+uniform mat4 view;
+uniform mat4 projection;
+varying vec3 vN;
+varying float vD;
+void main() {
+  vec4 vp = view * world * vec4(position, 1.0);
+  gl_Position = projection * vp;
+  vN = normalize(mat3(view) * normalize(mat3(world) * normal));
+  vD = vp.z;
+}`;
+
+Effect.ShadersStore['outlineIdFragmentShader'] = `
+precision highp float;
+uniform float objId;
+varying vec3 vN;
+varying float vD;
+void main() {
+  vec3 n = normalize(vN);
+  gl_FragColor = vec4(objId, n.x, n.y, vD);
+}`;
+
+Effect.ShadersStore['toonOutlineFragmentShader'] = `
+precision highp float;
+varying vec2 vUV;
+uniform sampler2D textureSampler;
+uniform sampler2D idSampler;
+uniform vec2 texel;
+uniform float outerR;
+uniform float innerR;
+uniform vec3 lineColor;
+uniform float vig;
+
+vec3 decodeN(vec4 g) {
+  return vec3(g.g, g.b, -sqrt(max(0.0, 1.0 - g.g * g.g - g.b * g.b)));
+}
+
+void main() {
+  vec4 c = texture2D(textureSampler, vUV);
+  vec4 g0 = texture2D(idSampler, vUV);
+  bool self = g0.r > 0.5;
+
+  // внешний контур: рядом есть вещь с другим номером, и она ближе к камере
+  float outer = 0.0;
+  for (int i = 0; i < 16; i++) {
+    float a = float(i) * 0.39269908;
+    vec2 dir = vec2(cos(a), sin(a));
+    for (int r = 1; r <= 2; r++) {
+      vec4 g = texture2D(idSampler, vUV + dir * outerR * float(r) * 0.5 * texel);
+      if (g.r > 0.5 && abs(g.r - g0.r) > 0.5 && (!self || g.a < g0.a - 0.05)) outer = 1.0;
+    }
+  }
+
+  // внутренние линии: резкий излом поверхности или деталь заметно ближе к камере
+  float inner = 0.0;
+  if (self) {
+    vec3 n0 = decodeN(g0);
+    vec2 offs[4];
+    offs[0] = vec2(innerR, 0.0); offs[1] = vec2(-innerR, 0.0);
+    offs[2] = vec2(0.0, innerR); offs[3] = vec2(0.0, -innerR);
+    for (int i = 0; i < 4; i++) {
+      vec4 g = texture2D(idSampler, vUV + offs[i] * texel);
+      if (abs(g.r - g0.r) > 0.5) continue;
+      float closer = g0.a - g.a;
+      if (closer > max(0.06, 0.006 * g0.a)) inner = 1.0;
+      if (dot(n0, decodeN(g)) < 0.55 && closer > -0.02) inner = max(inner, 0.85);
+    }
+  }
+
+  vec3 col = mix(c.rgb, lineColor, max(outer, inner));
+  vec2 q = vUV - 0.5;
+  col *= 1.0 - vig * dot(q, q) * 1.6;
+  gl_FragColor = vec4(col, c.a);
+}`;
+
+export class Outline {
+  private rt: RenderTargetTexture;
+  private mats = new Map<number, ShaderMaterial>();
+
+  constructor(private scene: Scene, camera: Camera) {
+    this.rt = new RenderTargetTexture('outlineIds', { ratio: 1 }, scene, {
+      type: Constants.TEXTURETYPE_HALF_FLOAT,
+      samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE,
+      generateMipMaps: false,
+      generateDepthBuffer: true,
+    });
+    this.rt.clearColor = new Color4(0, 0, 0, 1e4);
+    this.rt.activeCamera = camera;
+    this.rt.renderList = [];
+    scene.customRenderTargets.push(this.rt);
+
+    const pp = new PostProcess('toonOutline', 'toonOutline',
+      ['texel', 'outerR', 'innerR', 'lineColor', 'vig'], ['idSampler'], 1.0, camera);
+    pp.onApply = (effect) => {
+      const h = pp.height;
+      const k = h / 1080;
+      effect.setTexture('idSampler', this.rt);
+      effect.setFloat2('texel', 1 / pp.width, 1 / h);
+      effect.setFloat('outerR', Math.max(1.5, OUTLINE.outerPx * k));
+      effect.setFloat('innerR', Math.max(1.0, OUTLINE.innerPx * k));
+      effect.setColor3('lineColor', OUTLINE.color);
+      effect.setFloat('vig', look.vig);
+    };
+  }
+
+  private material(id: number) {
+    let m = this.mats.get(id);
+    if (!m) {
+      m = new ShaderMaterial('outlineId' + id, this.scene, 'outlineId', {
+        attributes: ['position', 'normal'],
+        uniforms: ['world', 'view', 'projection', 'objId'],
+      });
+      m.setFloat('objId', id);
+      m.backFaceCulling = false;
+      this.mats.set(id, m);
+    }
+    return m;
+  }
+
+  /** Добавить сетки в проход контура. id 0 — без контура (окружение), 1, 2, … — отдельные вещи. */
+  add(meshes: AbstractMesh[], id: number) {
+    const m = this.material(id);
+    for (const mesh of meshes) {
+      if (!mesh.getTotalVertices()) continue;
+      this.rt.renderList!.push(mesh);
+      this.rt.setMaterialForRendering(mesh, m);
+    }
+  }
+}

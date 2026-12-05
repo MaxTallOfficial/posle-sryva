@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>После Срыва</title>
+    <meta name="theme-color" content="#1E1A17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="После Срыва" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- Тексты черновые: финальные пишет копирайтер по design/Голос игры.md -->
+    <div id="start" class="overlay">
+      <h1>После Срыва</h1>
+      <p id="status">Загрузка…</p>
+      <button id="play" type="button">Играть</button>
+    </div>
+
+    <div id="hud">
+      <button id="night" type="button">Ночь</button>
+    </div>
+
+    <div id="rotate" class="overlay">
+      <div class="phone"></div>
+      <p>Поверните телефон</p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

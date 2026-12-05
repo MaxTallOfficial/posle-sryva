@@ -11,7 +11,7 @@
 - `research_notes/` — исходные заметки по референсам.
 - `art/source/` — файлы Blender и скрипты, которые собирают модели. Всё делаем с нуля, без скачанных ассетов.
 - `art/export/` — готовое для игры: модели `.glb` и запечённые текстуры.
-- `game/` — сама игра: TypeScript, Babylon.js, Vite (появится, когда начнём прототип).
+- `game/` — сама игра: TypeScript, Babylon.js, Vite, веб-приложение с иконкой. Пока каркас: косилка на тестовой траве в нашем стиле, день и ночь.
 - `server/` — сервер бункеров и аккаунтов (позже).
 
 ## Как работаем
@@ -24,3 +24,24 @@
 ```bash
 Blender -b --factory-startup --python art/source/style-test/build_style_test.py
 ```
+
+- Косилка и тестовая земля выгружаются в игру (запекание текстур и `.glb` в `art/export/`):
+
+```bash
+Blender -b art/source/style-test/style-test.blend --python art/source/style-test/export_mower.py
+Blender -b art/source/style-test/style-test.blend --python art/source/style-test/export_ground.py
+```
+
+## Игра
+
+Нужен Node.js 20 или новее.
+
+```bash
+cd game
+npm install
+npm run dev
+```
+
+Игра откроется на http://localhost:5173. С телефона в той же сети Wi-Fi — по адресу компьютера, который покажет Vite. Управление: колесо или щипок — приближение, перетаскивание — поворот камеры, N или кнопка — день и ночь, двойной клик — камера по умолчанию.
+
+Сборка для выкладки — `npm run build`, результат в `game/dist/`.
