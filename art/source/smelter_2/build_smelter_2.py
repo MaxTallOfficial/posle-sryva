@@ -1,0 +1,186 @@
+# Плавильня ур. 2 — smelter_2 (Каталог 2.3, таблица уровней): вагранка, эпоха «крепко» + «трофейное» (гермолюк).
+# Толстый цилиндр печи, сложенный из светлых блоков и стянутый железными обручами, сверху — конус и труба до 4,5 м
+# с искрогасителем; справа (восток) — загрузочная площадка на стальных стойках с лестницей; загрузочная дверца
+# на уровне площадки — гермолюк со штурвалом и жёлто-чёрной разметкой ГО (рецепт виден: 4 гермомеханизма);
+# по кругу — медное кольцо поддува с фурмами; внизу спереди — летка и жёлоб, по нему течёт рыжий металл;
+# слева спереди — куча угля, справа спереди — стальная полка слитков.
+# Площадка 3 × 3 м → 2 × 2 клетки (3 × 3 м), как у ур. 1. Фасад — юг (−Y).
+# Тона: светлые блоки / тёмные обручи, площадка / жёлто-чёрный обод гермолюка и медь.
+# Подвижное: hermo_wheel (штурвал, ось X), hatch (люк на петлях, ось Z), mouth_glow (металл в летке и жёлобе —
+# материал Smelter2Glow, рыжий), out_shelf → out_shelf_1…3; пустышки smoke (над трубой), fx_sparks (у летки),
+# load (куда герой высыпает лом — у люка).
+#
+# Запуск (из корня репозитория):
+#   python3 art/source/lib/blender_run.py art/source/smelter_2/build_smelter_2.py        (→ smelter_2.blend)
+#   python3 art/source/lib/blender_run.py art/source/smelter_2/export_smelter_2.py       (→ art/export/smelter_2.glb)
+#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/smelter_2.glb cells=2x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p2
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/smelter_2.glb kind=building
+import bpy, math, os, sys, random
+from mathutils import Vector, Matrix
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
+    del sys.modules[_k]
+sys.path.insert(0, os.path.join(HERE, '..'))
+from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
+
+K.reset()
+K2.install()
+B = K.Building('smelter_2', cells=(2, 2))
+m = K2.mats('block_l', 'steel_d', 'steel_l', 'iron_c', 'copper', 'hz_y', 'hz_k', 'alloy', 'coal', 'soot', 'plank',
+           'rubber', 'stone', 'concrete')
+m['glow'] = K.mat('soot', name='Smelter2Glow', emit=('#FF7A1E', 3.0))
+rnd = random.Random(42)
+B.node('Details')
+
+# ---------- цилиндр печи из блоков, обручи ----------
+CX, CY = -0.2, 0.3
+R = 0.66
+NZ, BH = 12, 0.2
+B.add('base_ring', K.merge(K.disc((CX, CY, 0.06), R + 0.12, 0.12, 'Z', 20)), m['concrete'])
+blocks = []
+for i in range(NZ):
+    n = 14
+    off = (math.pi / n) if i % 2 else 0.0
+    for k in range(n):
+        a = 2 * math.pi * k / n + off
+        if i in (0, 1) and abs(math.degrees(a) - 270) < 14:          # проём летки спереди
+            continue
+        bl = K.box((2 * math.pi * R / n - 0.02, 0.24, BH - 0.015), (0, 0, 0), r=0.0)
+        M = Matrix.Translation((CX + R * math.cos(a), CY + R * math.sin(a), 0.12 + BH / 2 + i * BH)) @ \
+            Matrix.Rotation(a + math.pi / 2, 4, 'Z')
+        blocks.append(IT.xf(bl, M))
+B.add('furnace_blocks', K.merge(*blocks), m['block_l'])
+ZT = 0.12 + NZ * BH                                  # верх кладки 2,52
+B.add('furnace_core', K.cyl((CX, CY, 0.12), (CX, CY, ZT - 0.02), R - 0.1, 16), m['soot'])
+hoops = []
+for z in (0.55, 1.35, 2.15):
+    t = geo.bm_torus(R + 0.13, 0.035, seg=24, rseg=4, flat=1.6)
+    geo.move(t, Vector((CX, CY, z)))
+    hoops.append(t)
+B.add('hoops', K.merge(*hoops), m['steel_d'])
+# стяжные болты обручей
+B.add('hoop_bolts', K.merge(*[K.box((0.06, 0.1, 0.08), (CX - R - 0.15, CY, z)) for z in (0.55, 1.35, 2.15)]),
+      m['iron_c'], 'Details')
+# верх: стальной конус и труба
+top = geo.bm_lathe([(R + 0.14, ZT), (R + 0.14, ZT + 0.1), (0.24, ZT + 0.55), (0.0, ZT + 0.55)], seg=20)
+geo.move(top, Vector((CX, CY, 0)))
+B.add('furnace_hood', top, m['steel_d'])
+B.add('stack', K.merge(K.cyl((CX, CY, ZT + 0.5), (CX, CY, 4.3), 0.2, 14),
+                       K.cyl((CX, CY, 3.5), (CX, CY, 3.58), 0.24, 14)), m['steel_d'])
+cap = geo.bm_lathe([(0.0, 0.22), (0.34, 0.0), (0.32, -0.02), (0.0, 0.18)], seg=14)
+geo.move(cap, Vector((CX, CY, 4.3)))
+B.add('stack_cap', K.merge(cap, *[K.cyl((CX + 0.15 * math.cos(a), CY + 0.15 * math.sin(a), 4.22),
+                                        (CX + 0.15 * math.cos(a), CY + 0.15 * math.sin(a), 4.36), 0.015, 4)
+                                  for a in (0.6, 2.7, 4.8)]), m['steel_d'])
+
+# ---------- медное кольцо поддува и фурмы, воздуховод от вентилятора ----------
+ring = geo.bm_torus(R + 0.32, 0.07, seg=24, rseg=8)
+geo.move(ring, Vector((CX, CY, 0.95)))
+tuy = []
+for k in range(6):
+    a = 2 * math.pi * k / 6 + 0.3
+    p0 = (CX + (R + 0.32) * math.cos(a), CY + (R + 0.32) * math.sin(a), 0.95)
+    p1 = (CX + (R + 0.1) * math.cos(a), CY + (R + 0.1) * math.sin(a), 0.55)
+    tuy.append(K.tube([p0, ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0.85), p1], 0.04, 6))
+B.add('tuyere_ring', K.merge(ring, *tuy), m['copper'])
+B.add('blower', K.merge(K.cyl((-1.18, 0.95, 0.12), (-1.18, 0.95, 0.62), 0.24, 14),
+                        K.box((0.4, 0.4, 0.12), (-1.18, 0.95, 0.06))), m['steel_d'])
+B.add('blower_duct', K.tube([(-1.18, 0.95, 0.5), (-1.0, 0.85, 0.95), (CX - R - 0.25, CY + 0.35, 0.95)], 0.08, 8),
+      m['copper'])
+
+# ---------- летка, жёлоб и рыжий металл (mouth_glow) ----------
+my = CY - R
+B.add('tap_frame', K.merge(K.box((0.34, 0.16, 0.08), (CX, my - 0.06, 0.6)),
+                           K.box((0.08, 0.16, 0.44), (CX - 0.15, my - 0.06, 0.36)),
+                           K.box((0.08, 0.16, 0.44), (CX + 0.15, my - 0.06, 0.36))), m['iron_c'])
+trough = [K.box((0.22, 0.75, 0.05), (CX, my - 0.45, 0.42), rot=(-8, 0, 0)),
+          K.box((0.04, 0.75, 0.12), (CX - 0.11, my - 0.45, 0.46), rot=(-8, 0, 0)),
+          K.box((0.04, 0.75, 0.12), (CX + 0.11, my - 0.45, 0.46), rot=(-8, 0, 0)),
+          K.box((0.06, 0.06, 0.38), (CX, my - 0.72, 0.19))]
+B.add('trough', K.merge(*trough), m['steel_d'])
+B.add('ladle', K2.lathe_at([(0.0, 0.0), (0.2, 0.0), (0.24, 0.3), (0.21, 0.3), (0.17, 0.04), (0.0, 0.04)], (CX, my - 0.98, 0.0)),
+      m['iron_c'])
+B.node('mouth_glow', (CX, my - 0.05, 0.42))
+B.add('mouth_glow', K.merge(K.box((0.18, 0.06, 0.24), (CX, my + 0.01, 0.34)),
+                            K.box((0.14, 0.72, 0.03), (CX, my - 0.45, 0.455), rot=(-8, 0, 0)),
+                            K.disc((CX, my - 0.98, 0.25), 0.17, 0.03, 'Z', 12)), m['glow'], 'mouth_glow')
+
+# ---------- загрузочная площадка с лестницей (восток), гермолюк ----------
+PZ = 1.85
+PX0, PX1, PY0, PY1 = CX + R + 0.08, 1.38, -0.15, 0.9
+B.add('platform_deck', K.merge(*[K.box((PX1 - PX0, 0.2, 0.05), ((PX0 + PX1) / 2, PY0 + 0.11 + i * 0.21, PZ)) for i in range(5)]),
+      m['plank'])
+legs = [K.box((0.08, 0.08, PZ), (x, y, PZ / 2)) for x in (PX0 + 0.1, PX1 - 0.05) for y in (PY0 + 0.05, PY1 - 0.05)]
+legs += [K.beam((PX1 - 0.05, PY0 + 0.05, 0.2), (PX1 - 0.05, PY1 - 0.05, PZ - 0.1), 0.05, 0.05),
+         K.box((PX1 - PX0, 0.08, 0.1), ((PX0 + PX1) / 2, PY0 + 0.05, PZ - 0.08)),
+         K.box((PX1 - PX0, 0.08, 0.1), ((PX0 + PX1) / 2, PY1 - 0.05, PZ - 0.08))]
+B.add('platform_frame', K.merge(*legs), m['steel_d'])
+rail = [K.box((0.04, 0.04, 0.95), (PX1 - 0.03, y, PZ + 0.48)) for y in (PY0 + 0.05, (PY0 + PY1) / 2, PY1 - 0.05)]
+rail += [K.box((0.04, PY1 - PY0, 0.04), (PX1 - 0.03, (PY0 + PY1) / 2, PZ + z)) for z in (0.5, 0.95)]
+rail += [K.box((PX1 - PX0, 0.04, 0.04), ((PX0 + PX1) / 2, PY1 - 0.03, PZ + z)) for z in (0.5, 0.95)]
+B.add('platform_rail', K.merge(*rail), m['hz_y'])
+# лестница с фасада вниз
+LX = PX1 - 0.3
+lad = [K.beam((LX + s * 0.22, PY0 - 0.85, 0.0), (LX + s * 0.22, PY0 + 0.02, PZ + 0.05), 0.06, 0.04) for s in (-1, 1)]
+for i in range(6):
+    t = (i + 0.5) / 6
+    lad.append(K.box((0.44, 0.16, 0.035), (LX, PY0 - 0.85 + 0.87 * t, PZ * t)))
+B.add('ladder', K.merge(*lad), m['steel_d'])
+# гермолюк на восточной стороне печи на уровне площадки
+HZ = PZ + 0.62
+hx_ = CX + R + 0.14
+B.add('hatch_collar', K.merge(K.disc((hx_ - 0.04, CY + 0.12, HZ), 0.4, 0.14, 'X', 20)), m['alloy'])
+B.node('hatch', (hx_ + 0.04, CY + 0.12 - 0.33, HZ), (0, 0, 0))
+hy_, hk_ = K2.hazard_ring((hx_ + 0.05, CY + 0.12, HZ), 0.31, 0.06, 0.08, 12, axis='X')
+B.add('hatch_door', K.merge(K.disc((hx_ + 0.06, CY + 0.12, HZ), 0.28, 0.08, 'X', 20)), m['alloy'], 'hatch')
+B.add('hatch_ring_y', hy_, m['hz_y'], 'hatch')
+B.add('hatch_ring_k', hk_, m['hz_k'], 'hatch')
+B.add('hatch_hinges', K.merge(*[K.box((0.08, 0.12, 0.1), (hx_ + 0.06, CY + 0.12 - 0.33, HZ + dz)) for dz in (-0.15, 0.15)]),
+      m['steel_d'], 'hatch')
+B.node('hermo_wheel', (hx_ + 0.14, CY + 0.12, HZ), parent='hatch')
+B.add('hermo_wheel', K2.handwheel((hx_ + 0.16, CY + 0.12, HZ), 0.2, axis='X', spokes=3), m['steel_l'], 'hermo_wheel')
+# лом на площадке у люка
+B.add('scrap_pile', K.merge(*[K.box((rnd.uniform(0.12, 0.3), rnd.uniform(0.06, 0.2), 0.05),
+                                    (PX0 + 0.3 + rnd.uniform(-0.12, 0.12), CY + 0.5 + rnd.uniform(-0.1, 0.1), PZ + 0.05 + k * 0.04),
+                                    rot=(rnd.uniform(-8, 8), rnd.uniform(-8, 8), rnd.uniform(0, 180))) for k in range(6)]),
+      m['steel_d'], 'Details')
+
+# ---------- куча угля слева спереди ----------
+co = []
+for k in range(10):
+    r = rnd.uniform(0.1, 0.17)
+    b_ = geo.bm_ico(r, 1, squash=0.7)
+    a = rnd.uniform(0, 6.28)
+    rr = rnd.uniform(0, 0.3)
+    geo.move(b_, Vector((-1.0 + rr * math.cos(a), -0.8 + rr * math.sin(a) * 0.8, r * 0.5 + (0.12 if rr < 0.15 else 0))))
+    co.append(b_)
+B.add('coal_pile', K.merge(*co), m['coal'])
+B.add('coal_shovel', K.merge(K.cyl((-0.72, -0.62, 0.05), (-0.55, -0.1, 0.95), 0.02, 6),
+                             K.box((0.2, 0.04, 0.24), (-0.74, -0.68, 0.12), rot=(-20, 0, 15))), m['steel_d'], 'Details')
+
+# ---------- стальная полка слитков справа спереди (out_shelf) ----------
+SX, SY = 0.95, -0.95
+B.add('shelf', K.merge(K.box((0.9, 0.36, 0.04), (SX, SY, 0.42)),
+                       *[K.box((0.04, 0.04, 0.42), (SX + dx, SY + dy, 0.21)) for dx in (-0.42, 0.42) for dy in (-0.15, 0.15)]),
+      m['steel_d'])
+B.node('out_shelf', (SX, SY, 0.44))
+for s in range(3):
+    nd = 'out_shelf_%d' % (s + 1)
+    x = SX - 0.28 + s * 0.28
+    B.node(nd, (x, SY, 0.44), parent='out_shelf')
+    ing = [K.box((0.22, 0.1, 0.055), (x + dx, SY + dy, 0.44 + 0.0275 + dz), r=0.012, rot=(0, 0, rz + rnd.uniform(-5, 5)))
+           for dx, dy, dz, rz in ((0, -0.07, 0, 0), (0, 0.07, 0, 0), (0, 0, 0.055, 90))]
+    B.add(nd, K.merge(*ing), m['steel_l'], nd)
+B.add('cable', K.tube([(-1.18, 0.95, 0.3), (-1.3, 1.1, 0.2), (-1.3, 1.25, 0.02)], 0.016, 5), m['rubber'], 'Details')
+
+# ---------- пустышки ----------
+B.empty('use', (0.55, -1.3, 0), K.FACE_N)
+B.empty('bubble', (-0.9, 0.3, 3.3))
+B.empty('ready', (1.0, -1.0, 1.4))
+B.empty('smoke', (CX, CY, 4.75))
+B.empty('fx_sparks', (CX, my - 0.98, 0.35))
+B.empty('load', (hx_ + 0.2, CY + 0.12, HZ))
+
+KP.tris_by_node(B)
+B.save(os.path.join(HERE, 'smelter_2.blend'))

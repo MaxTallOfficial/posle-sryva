@@ -232,6 +232,62 @@ POSES.update({
 })
 
 
+# ---------- P2 (пакеты items_p2a…f, lib/items_p2.py) ----------
+def pose_melee1(it, RW, yaw):
+    """короткое холодное одной правой: перед собой, остриём вперёд-вверх (готов к маху)"""
+    R3 = RW.to_3x3()
+    fwd, right, up = R3 @ Vector((0, -1, 0)), R3 @ Vector((-1, 0, 0)), Vector((0, 0, 1))
+    hr = H(RW, -0.22, -0.30, 1.05)
+    dz = (up * 0.75 - fwd * 0.45 + right * 0.25).normalized()     # к рабочему концу (−Z предмета)
+    M = IT.pose_item(ITEMS[it], hr, (0, 0, -1), dz, (0, -1, 0), fwd)
+    return M, hr, None, dict(lean=4, twist=-10)
+
+
+def pose_thrust(it, RW, yaw):
+    """пешня: двумя руками, остриём вперёд (выпад)"""
+    R3 = RW.to_3x3()
+    fwd, up = R3 @ Vector((0, -1, 0)), Vector((0, 0, 1))
+    hr = H(RW, -0.10, -0.12, 1.00)
+    d = (fwd + up * 0.10).normalized()
+    M = IT.pose_item(ITEMS[it], hr, (0, 0, -1), d, (0, -1, 0), up)
+    gl = local(it, 'grip_l')
+    return M, hr, (M @ gl if gl is not None else None), dict(lean=8)
+
+
+def pose_pistol2(it, RW, yaw):
+    """пистолет одной правой, рука вытянута"""
+    return pose_gun(it, RW, yaw)
+
+
+def pose_lay_hand(it, RW, yaw):
+    """мелочь в правой руке перед грудью"""
+    return pose_hand1(it, RW, yaw, tilt=(30, 0, 0))
+
+
+POSES.update({
+    'tool_axe_2': (pose_tool_swing, 90), 'tool_axe_2p': (pose_tool_swing, 90), 'tool_axe_3': (pose_tool_swing, 90),
+    'tool_pick_2': (pose_pick_swing, 90), 'tool_pick_2p': (pose_pick_swing, 90), 'tool_pick_3': (pose_pick_swing, 90),
+    'tool_shovel_2': (pose_shovel, 0), 'tool_shovel_2p': (pose_shovel, 0), 'tool_rod_2': (pose_rod, 90),
+    'tool_cutter_2p': (pose_cutter, 90),
+    'wpn_steel_blade': (pose_pipe, 60), 'wpn_stun_baton': (pose_pipe, 60), 'wpn_ti_hammer': (pose_pick_swing, 90),
+    'wpn_w_breaker': (pose_thrust, 90),
+    'gun_steel_pistol': (pose_gun, 90), 'gun_pump_shotgun': (pose_rifle, 90), 'gun_smg_homemade': (pose_rifle, 90),
+    'gun_army_rifle': (pose_rifle, 90), 'gun_discharger': (pose_rifle, 90), 'gun_assault_rifle': (pose_rifle, 90),
+    'gun_ti_sniper': (pose_rifle, 90), 'gun_railgun': (pose_rifle, 90),
+    'thr_noise_lure': (lambda it, RW, y: pose_hand1(it, RW, y, up=0.45, fwd=-0.10), 60),
+    'thr_smoke': (lambda it, RW, y: pose_hand1(it, RW, y, up=0.45, fwd=-0.10), 60),
+    'thr_emp': (lambda it, RW, y: pose_hand1(it, RW, y, up=0.45, fwd=-0.10), 60),
+    'thr_thermite': (lambda it, RW, y: pose_hand1(it, RW, y, up=0.45, fwd=-0.10), 60),
+    'bat_lithium': (pose_box2, 25), 'pack_dural': (pose_back, 25), 'pack_ti': (pose_back, 25),
+})
+LIE_P2 = {k: (0, -90, 0) for k in ('tool_axe_2', 'tool_axe_2p', 'tool_axe_3', 'tool_pick_2', 'tool_pick_2p',
+                                   'tool_pick_3', 'tool_rod_2', 'tool_rod_2_folded', 'tool_cutter_2p',
+                                   'wpn_steel_blade', 'wpn_stun_baton', 'wpn_ti_hammer', 'wpn_w_breaker')}
+LIE_P2.update({k: (0, 90, 0) for k in ('tool_shovel_2', 'tool_shovel_2p', 'gun_steel_pistol', 'gun_pump_shotgun',
+                                       'gun_smg_homemade', 'gun_army_rifle', 'gun_discharger', 'gun_assault_rifle',
+                                       'gun_ti_sniper', 'gun_railgun')})
+
+
 def pose_default(it, RW, yaw):
     return pose_hand1(it, RW, yaw, tilt=(30, 0, 0))
 
@@ -243,6 +299,7 @@ LIE = {'tool_axe_rusty': (0, -90, 0), 'tool_axe_1': (0, -90, 0), 'tool_pick_1': 
        'wpn_machete': (0, -90, 0), 'wpn_fireaxe': (0, -90, 0), 'gun_sawnoff': (0, 90, 0),
        'gun_hunting_rifle': (0, 90, 0), 'tool_rod_1': (0, -90, 0), 'tool_cutter_1': (0, -90, 0),
        'card_1': (0, 0, 0)}
+LIE.update(LIE_P2)
 
 
 def lay(it, at, yaw=0.0):

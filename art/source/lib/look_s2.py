@@ -14,7 +14,8 @@
 #   keep    — (порог, ширина): там, где наш цвет сильно отличается от base по оттенку (бирка, рисунок, наклейка),
 #             берётся наш цвет как есть, без фактуры;
 #   cav, cav_col — затенение щелей; edge — светлые кромки (доля); edge_col — цвет кромки (по умолчанию c × 1,3);
-#   bump    — сила рельефа из яркости фактуры (0 — без рельефа).
+#   bump    — сила рельефа из яркости фактуры (0 — без рельефа);
+#   contrast — усиление рисунка фактуры вокруг среднего цвета (1 — как есть; предметы P2 — 1,6–2,2).
 # Подключение в сборке:  from lib import look, look_s2;  look_s2.install();  look.set_model({...})
 import math
 from . import look
@@ -58,6 +59,10 @@ def gen_post(nt, c, s_):
     sat = s_.get('sat', 1.0)
     t = _gray_mix(nt, _sample(nt, s_), sat)
     t = look._mul(nt, t, _fit_sat(s_['tile'], s_.get('target', s_['base']), sat))
+    if s_.get('contrast', 1.0) != 1.0:          # рисунок фактуры ярче: base + (t − base) × contrast
+        b0 = hx(s_.get('target', s_['base']))[:3]
+        kc = s_['contrast']
+        t = vm(nt, 'ADD', vm(nt, 'MULTIPLY', vm(nt, 'SUBTRACT', t, b0), (kc, kc, kc)), b0)
     if s_.get('tint'):
         t = look._mul(nt, t, tuple(s_['tint']) + (1.0,))
     k = s_.get('k', 1.0)
