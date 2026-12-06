@@ -6,6 +6,8 @@
 # Справа спереди — стол с коробками вольфрамовых патронов (out_boxes, 3 ступени).
 # Рецепт: 20 титанового сплава (шкаф, чаша), 10 легированной стали (рама, стол).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1–3. Фасад — юг (−Y).
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: тёмный титан с сине-фиолетовым отливом / графит / холодная белая индикация (материал AP4Ind).
 # Подвижное: bowl (чаша дрожит), chute (жёлоб; патроны по нему — сдвиг текстуры), out_boxes → out_boxes_1…3.
 #
@@ -24,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('ammo_press_4', cells=(3, 2))
 m = K2.mats('ti', 'alloy', 'graphite', 'steel_d', 'steel_l', 'rubber', 'olive', 'white_p', 'brass', 'concrete', 'hz_y',
            'hz_k')
@@ -77,7 +80,7 @@ B.add('bowl', bowl, m['ti'], 'bowl')
 B.add('bowl_cone', K2.lathe_at([(0.0, 0.0), (0.3, 0.0), (0.0, 0.22)], (BX, BY, BZ + 0.45), 16), m['alloy'], 'bowl')
 spiral = IT.bm_helix(BZ + 0.48, BZ + 0.8, 0.72, 0.11, 0.035, seg=4, ppt=24, cx=BX, cy=BY)
 B.add('bowl_track', spiral, m['steel_l'], 'bowl')
-B.add('bowl_load', K.merge(*[K.cyl((BX + r * math.cos(a), BY + r * math.sin(a), BZ + 0.46), (BX + r * math.cos(a), BY + r * math.sin(a), BZ + 0.53), 0.03, 6)
+B.add('bowl_load', K.merge(*[K.HQ['raw_tube']([(BX + r * math.cos(a), BY + r * math.sin(a), BZ + 0.46), (BX + r * math.cos(a), BY + r * math.sin(a), BZ + 0.53)], 0.03, 16)
                              for r in (0.38, 0.5, 0.62) for a in [k * 0.5 + r for k in range(12)]]), m['brass'], 'Details')
 # жёлоб: от края чаши по фасаду вниз к лотку
 B.node('chute', (BX + 0.8, BY - 0.2, BZ + 0.75))

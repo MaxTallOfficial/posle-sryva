@@ -5,6 +5,8 @@
 # бочке с водой (рецепт: медь), из крана бочки капает в бутыль; вытяжная труба до 5 м — из неё фиолетовый пар
 # (запоминающаяся деталь); бурые подтёки под кубом; спереди справа — стеллаж с готовыми бутылями (out_rack).
 # Площадка (Предложение Каталога) 5 × 4 м → 3 × 3 клетки (4,5 × 4,5 м). Фасад — юг (−Y). Высота будки 3,5 м.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлые блоки / тёмная крыша и бочка / медь куба и змеевика.
 # Подвижное: flasks (колбы — материал ChemGlow, светятся фиолетовым), fire (огонь в топке — ChemFire),
 # out_rack → out_rack_1…3; пустышки steam (над трубой), drip (капли из крана бочки), worker_spot (химик у куба).
@@ -24,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('chemlab', cells=(3, 3))
 m = K2.mats('block_l', 'black', 'graphite', 'steel_d', 'steel_l', 'copper', 'glass_c', 'rubber', 'plank', 'plank_y',
             'concrete', 'iron_c', 'soot', 'tin', 'enamel', 'rust', 'stone')
@@ -55,6 +58,8 @@ B.add('showcase_frame', K.merge(*mul), m['steel_d'])
 B.add('sill', K.box((X1 - X0 - 0.1, 0.24, 0.04), ((X0 + X1) / 2, Y0 + 0.02, WZ0 - 0.0)), m['steel_l'])
 B.add('roof', K.merge(K.box((X1 - X0 + 0.2, Y1 - Y0 + 0.2, 0.12), ((X0 + X1) / 2, (Y0 + Y1) / 2, ZT + 0.16)),
                       K.box((X1 - X0 + 0.24, 0.06, 0.24), ((X0 + X1) / 2, Y0 - 0.1, ZT + 0.12))), K.mat('rubber'))
+# рубероид полосами внахлёст (рисунок кровли геометрией, видно с игровой камеры)
+B.add('roof_felt', K2.felt_roof(X0 - 0.08, X1 + 0.08, Y0 - 0.08, Y1 + 0.08, ZT + 0.22, ZT + 0.22, n=6, t=0.02), K.mat('rubber'))
 B.add('door', K.merge(K.box((0.04, 0.8, 2.0), (X1 + 0.0, 1.2, 1.1), r=0.01)), m['steel_d'])
 B.add('door_handle', K.box((0.04, 0.04, 0.14), (X1 + 0.04, 0.88, 1.1)), m['steel_l'], 'Details')
 # вытяжная труба на крыше до 5 м, колпак
@@ -103,13 +108,13 @@ B.add('still_dome', dome, m['copper'])
 BX, BY = 1.6, -0.35
 neck = K.tube([(SX, SY, 1.8), (SX + 0.05, SY - 0.2, 1.9), (BX - 0.15, BY + 0.3, 1.45), (BX - 0.05, BY + 0.05, 1.0)], 0.045, 8)
 B.add('still_neck', neck, m['copper'])
-_t = geo.bm_torus(0.485, 0.025, seg=20, rseg=4)
+_t = K2.band_arc(0.485, 0.06, 0.03, 0.0, 360.0, 64)
 geo.move(_t, Vector((SX, SY, 0.98)))
 B.add('still_bands', _t, m['iron_c'])
 # бочка с водой и змеевик
 B.add('barrel', K.merge(K2.lathe_at([(0.0, 0.0), (0.34, 0.0), (0.38, 0.45), (0.34, 0.9), (0.3, 0.9), (0.33, 0.45), (0.3, 0.06), (0.0, 0.06)],
                                     (BX, BY, 0.0), 18)), m['graphite'])
-_h = [geo.bm_torus(0.36, 0.02, seg=18, rseg=4), geo.bm_torus(0.36, 0.02, seg=18, rseg=4)]
+_h = [K2.band_arc(0.36, 0.05, 0.025, 0.0, 360.0, 64) for _ in range(2)]
 geo.move(_h[0], Vector((BX, BY, 0.2)))
 geo.move(_h[1], Vector((BX, BY, 0.7)))
 B.add('barrel_hoops', K.merge(*_h), m['iron_c'])

@@ -5,6 +5,8 @@
 # коробками стальных патронов (out_boxes, 3 ступени). Пол — настил из блоков, позади — низкая стенка из блоков
 # со стальной полкой (рецепт: 40 блоков, 20 стали, 10 меди).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1. Фасад — юг (−Y).
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлая сталь / тёмная станина / медь обмотки.
 # Подвижное: turret (головка поворачивается на четверть за цикл, ось Z), ram (шток вниз по Z), pulley (шкив
 # на колонне, ось X), out_boxes → out_boxes_1…3.
@@ -24,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('ammo_press_2', cells=(3, 2))
 m = K2.mats('steel_l', 'steel_d', 'graphite', 'block_l', 'copper', 'brass', 'rubber', 'cardboard', 'enamel', 'iron_c',
            'tin', 'yellow')
@@ -81,13 +84,14 @@ B.add('belt', K.merge(K.beam((QX + 0.02, PY + 0.28 + 0.23, 2.0), (MX - 0.25, MY 
 B.add('motor_frame', K.merge(K.box((0.7, 0.55, 0.08), (MX, MY, 0.1), r=0.01),
                              *[K2.lathe_at([(0.0, 0.0), (0.3, 0.0), (0.3, 0.06), (0.0, 0.06)], (MX + s * 0.27, MY, 0.42), 18)
                                for s in (-1, 1)]), m['steel_d'])
-coils = []
-for k in range(5):
-    t = geo.bm_torus(0.25, 0.05, seg=18, rseg=6)
-    t.transform(__import__('mathutils').Matrix.Rotation(math.radians(90), 4, 'Y'))
-    geo.move(t, Vector((MX - 0.18 + k * 0.09, MY, 0.42)))
-    coils.append(t)
-B.add('motor_coils', K.merge(*coils), m['copper'])
+# обмотка: одно тело вращения 64 сегмента с волнистым профилем — 5 витков (4 точки на виток), вместо 5 торов
+prof = []
+for i in range(21):
+    t_ = i / 4.0
+    prof.append((0.25 + 0.05 * math.cos(2 * math.pi * t_), -0.225 + 0.09 * t_))
+coil = geo.bm_lathe(prof, seg=64, axis='X', cap0=False, cap1=False)
+geo.move(coil, Vector((MX, MY, 0.42)))
+B.add('motor_coils', coil, m['copper'], smooth=True)
 B.add('motor_end', K.merge(*[K.disc((MX + s * 0.3, MY, 0.42), 0.3, 0.06, 'X', 18) for s in (-1, 1)],
                            K.cyl((MX - 0.33, MY, 0.42), (MX - 0.42, MY, 0.42), 0.06, 10)), m['steel_d'])
 B.add('motor_feet', K.merge(*[K.box((0.1, 0.5, 0.26), (MX + s * 0.3, MY, 0.24)) for s in (-1, 1)]), m['steel_d'])
@@ -103,8 +107,10 @@ B.add('trays', K.merge(K.box((0.34, 0.26, 0.05), (FX - 0.2, FY - 0.08, FZ + 0.02
       m['tin'])
 cases = []
 for t, (ox, mat) in enumerate(((FX - 0.2, 'brass'), (FX + 0.2, 'iron_c'))):
-    pts = [K.cyl((ox - 0.12 + i * 0.08, FY - 0.17 + j * 0.06, FZ + 0.05), (ox - 0.12 + i * 0.08, FY - 0.17 + j * 0.06, FZ + 0.1), 0.022, 6)
-           for i in range(4) for j in range(4)]
+    pts = [K.HQ['raw_lathe']([(0.0, FZ + 0.05), (0.022, FZ + 0.05), (0.022, FZ + 0.1), (0.014, FZ + 0.115), (0.0, FZ + 0.118)], seg=16)
+           for i in range(4) for j in range(4)]                     # гильзы Ø 4,4 см — мелочь, их 32: 16 граней
+    for b_, (i, j) in zip(pts, [(i, j) for i in range(4) for j in range(4)]):
+        geo.move(b_, Vector((ox - 0.12 + i * 0.08, FY - 0.17 + j * 0.06, 0)))
     B.add('cases_%d' % t, K.merge(*pts), m[mat], 'Details')
 B.add('chute', K.merge(K.beam((FX + 0.4, FY + 0.15, FZ + 0.05), (PX - 0.3, PY - 0.12, 1.12), 0.12, 0.03)), m['steel_l'])
 

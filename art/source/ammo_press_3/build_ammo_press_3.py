@@ -5,6 +5,8 @@
 # выдачи с лентой на стол с коробками бронебойных патронов (out_boxes, 3 ступени); сзади — вытяжная труба.
 # Рецепт: 40 блоков (бокс), 20 легированной стали (рама воронки, дверь), 10 дюраля (обшивка).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1–2. Фасад — юг (−Y).
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлый дюраль / тёмный бокс (блоки под копотью, дверь) / жёлто-чёрная разметка ГО на двери.
 # Подвижное: hopper (воронка трясётся), hatch (гермодверь на петлях, ось Z) → hermo_wheel (штурвал, ось Y),
 # belt (лента выдачи — сдвиг текстуры), out_boxes → out_boxes_1…3.
@@ -24,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('ammo_press_3', cells=(3, 2))
 m = K2.mats('block', 'dural', 'alloy', 'steel_d', 'steel_l', 'hz_y', 'hz_k', 'rubber', 'graphite', 'brass', 'concrete',
            'white_p')
@@ -46,6 +49,9 @@ B.add('box_walls', K.merge(*walls), m['block'])
 # дюраль: крыша с выносом и восточный бок
 B.add('roof', K.merge(K.box((X1 - X0 + 0.16, Y1 - Y0 + 0.16, 0.06), ((X0 + X1) / 2, (Y0 + Y1) / 2, ZT + 0.13)),
                       K.box((X1 - X0 + 0.16, 0.04, 0.16), ((X0 + X1) / 2, Y0 - 0.06, ZT + 0.08))), m['dural'])
+_sh, _fo = K2.seam_roof(X0 - 0.07, X1 + 0.07, Y0 - 0.07, Y1 + 0.07, ZT + 0.172, ZT + 0.172, n=4, t=0.02)   # листы с фальцами
+B.add('roof_sheets', _sh, m['dural'])
+B.add('roof_folds', _fo, m['dural'])
 pan = [K.box((0.04, (Y1 - Y0) / 3 - 0.01, ZT - 0.05), (X1 + 0.02, Y0 + (Y1 - Y0) * (k + 0.5) / 3, 0.1 + (ZT - 0.05) / 2))
        for k in range(3)]
 B.add('east_cladding', K.merge(*pan), m['dural'])
@@ -94,8 +100,9 @@ for v in hop.verts:
 geo.move(hop, Vector((HX, HY, 0)))
 B.add('hopper', hop, m['dural'], 'hopper')
 B.add('hopper_neck', K.cyl((HX, HY, HZ + 0.18), (HX, HY, HZ - 0.02), 0.09, 10), m['steel_d'], 'hopper')
-B.add('hopper_load', K.merge(*[K.cyl((HX - 0.25 + i * 0.1, HY - 0.2 + j * 0.1, HZ + 0.84), (HX - 0.25 + i * 0.1, HY - 0.2 + j * 0.1, HZ + 0.88), 0.03, 6)
-                               for i in range(6) for j in range(5)]), m['brass'], 'Details')
+B.add('hopper_load', K.merge(*[K.HQ['raw_tube']([(HX - 0.25 + i * 0.1, HY - 0.2 + j * 0.1, HZ + 0.84),
+                                                  (HX - 0.25 + i * 0.1, HY - 0.2 + j * 0.1, HZ + 0.88)], 0.03, 16)
+                               for i in range(6) for j in range(5)]), m['brass'], 'Details')      # гильзы россыпью: 16 граней
 B.add('vibrator', K.box((0.16, 0.14, 0.14), (HX + 0.4, HY, HZ + 0.62), r=0.02), m['graphite'], 'hopper')
 B.add('vent', K.merge(K.cyl((0.2, 0.65, HZ), (0.2, 0.65, 2.95), 0.09, 12), K.cyl((0.2, 0.65, 2.95), (0.2, 0.65, 3.0), 0.14, 12)),
       m['steel_d'])

@@ -5,6 +5,8 @@
 # процессорами цвета оливы с рёбрами радиаторов (рецепт: 4 военных процессора, 20 титанового сплава); сверху —
 # общий коллектор-труба. Внутри каждого автоклава — друза руды (crystal_k, видна при открытой дверце).
 # Площадка 5 × 4 м → 3 × 3 клетки (4,5 × 4,5 м), как у ур. 1–2. Фасад — юг (−Y). Высота 3,5 м.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: тёмный титан с отливом / олива шкафов / холодный белый свет в окошках дверец.
 # Подвижное: door_1…6 (дверца на петле слева, ось Y→ шарнир по Z), crystal_1…6 (рост в 3 ступени),
 # lights (индикаторы шкафов, Inc3Led — мигают); пустышки cell_1…6, use, bubble, ready.
@@ -24,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('ore_incubator_3', cells=(3, 3))
 m = K2.mats('ti', 'alloy', 'steel_d', 'steel_l', 'olive', 'graphite', 'rubber', 'concrete', 'iron_c', 'hz_y', 'white_p')
 m['glow'] = K2.mat('white_p', name='Inc3Glow', emit=('#E6F4FF', 3.0))
@@ -55,7 +58,7 @@ for (yc, zc) in ROWS:
                                           for yy in (y0 + 0.35, y1 - 0.3)]), m['steel_d'])
         bands = []
         for yy in (y0 + 0.55, y1 - 0.45):
-            t = geo.bm_torus(R + 0.02, 0.03, seg=20, rseg=4)
+            t = K2.band_arc(R + 0.02, 0.07, 0.035, 0.0, 360.0, 64)
             t.transform(__import__('mathutils').Matrix.Rotation(math.radians(90), 4, 'X'))
             geo.move(t, Vector((x, yy, zc)))
             bands.append(t)

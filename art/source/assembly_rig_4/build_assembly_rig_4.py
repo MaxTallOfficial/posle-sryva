@@ -4,6 +4,8 @@
 # электроталью и крюком, своё гнездо ядра на тумбе и янтарный огонёк над пролётом; стены (запад, север) — тёмная
 # легированная сталь, крыша из дюраля на заклёпках над задней половиной (крюки с игровой камеры видны).
 # Площадка 6 × 5 м → 4 × 3 клетки (6 × 4,5 м), как у ур. 1–3. Фасад — юг (−Y). Высота 4,2 м.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлый дюраль / тёмные стенки / жёлто-чёрная разметка гермодвери, два янтарных огонька.
 # Подвижное: trolley/hoist/chain/hook и trolley_2/hoist_2/chain_2/hook_2 (пролёты независимы),
 # hatch (гермодверь, ось Z) → hermo_wheel (штурвал, ось X), core_socket / core_socket_2 (CoreGlow),
@@ -24,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('assembly_rig_4', cells=(4, 3))
 m = K2.mats('dural', 'alloy', 'steel_d', 'steel_l', 'graphite', 'hz_y', 'hz_k', 'rubber', 'concrete', 'block_l', 'cloth',
             'blue', 'steel', 'yellow')
@@ -87,7 +90,9 @@ B.node('hermo_wheel', WC, parent='hatch')
 B.add('hermo_wheel', K2.handwheel(WC, 0.26, axis='X', spokes=4), m['hz_y'], 'hermo_wheel')
 
 # ---------- крыша из дюраля над задней половиной ----------
-B.add('roof', K2.roof_slope(X0 - 0.06, X1 + 0.06, 0.5, Y1 + 0.12, 4.15, 3.85, 0.04), m['dural'])
+_sh, _fo = K2.seam_roof(X0 - 0.06, X1 + 0.06, 0.5, Y1 + 0.12, 4.15, 3.85, n=6, t=0.04)      # листы с фальцами
+B.add('roof', _sh, m['dural'])
+B.add('roof_folds', _fo, m['dural'])
 B.add('roof_beams', K.merge(*[K.beam((x, Y1 - 0.1, 3.72), (x, 0.55, 4.08), 0.1, 0.14) for x in (-2.7, 0.0, 2.7)]), m['steel_d'])
 B.add('roof_posts', K.merge(*[K.box((0.12, 0.12, 4.0 - DZ), (x, 0.55, DZ + (4.0 - DZ) / 2)) for x in (X1 - 0.08,)]), m['steel_d'])
 B.add('roof_rivets', K2.rivets((X0, 0.62, 4.16), (X1, 0.62, 4.16), 18, 0.02, 'Z'), m['dural'], 'Details')

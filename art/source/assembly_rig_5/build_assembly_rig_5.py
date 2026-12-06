@@ -5,6 +5,8 @@
 # 4 силовых модуля); на крыше — две солнечные панели; в каждом пролёте — кран-балка с электроталью, тумба с
 # гнездом ядра (как у ур. 4), янтарный огонёк пролёта.
 # Площадка 6 × 5 м → 4 × 3 клетки (6 × 4,5 м), как у ур. 1–4. Фасад — юг (−Y).
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: белый пластик и солнечные панели / тёмная сталь / янтарное ядро под колпаком.
 # Подвижное: boss_core (ядро «дышит» — материал BossCore, янтарь; узел вращается медленно вокруг Z),
 # trolley/hoist/chain/hook и *_2, core_socket / core_socket_2 (CoreGlow), bay_lamp_1 / bay_lamp_2 и полоса
@@ -25,7 +27,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('assembly_rig_5', cells=(4, 3))
 m = K2.mats('white_p', 'alloy', 'steel_d', 'steel_l', 'graphite', 'hz_y', 'rubber', 'concrete', 'cloth', 'steel',
             'solar', 'glass_c', 'dural')
@@ -83,7 +86,9 @@ B.add('core_cage', K.merge(*[K.cyl((CXc + 0.22 * math.cos(a), CYc + 0.22 * math.
                              for a in [k * 2 * math.pi / 3 for k in range(3)]]), m['steel_d'], 'boss_core')
 
 # ---------- крыша и солнечные панели ----------
-B.add('roof', K.merge(K.box((X1 - X0 + 0.1, Y1 + 0.1 - 0.05, 0.06), (0, (Y1 + 0.05) / 2 + 0.05, RZ + 0.05))), m['white_p'])
+_sh, _fo = K2.seam_roof(X0 - 0.05, X1 + 0.05, 0.05, Y1 + 0.1, RZ + 0.05, RZ + 0.05, n=6, t=0.06)    # панели со швами
+B.add('roof', _sh, m['white_p'])
+B.add('roof_folds', _fo, m['steel_d'])
 B.add('roof_edge', K.merge(K.box((X1 - X0 + 0.12, 0.08, 0.16), (0, 0.06, RZ)), K.box((0.1, 0.1, RZ - DZ), (X1 - 0.08, 0.1, DZ + (RZ - DZ) / 2))),
       m['steel_d'])
 _s = math.sin(math.radians(25))
