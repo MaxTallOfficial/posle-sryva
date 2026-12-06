@@ -5,14 +5,17 @@
 # Рецепт виден: 30 досок (столешница, полки), 20 блоков (стенка), 10 железа (сверлилка, уголки полок).
 # Площадка 3 × 2,5 м → 2 × 2 клетки (3 × 3 м), как у ур. 1. Фасад — юг (−Y).
 # Тона: светлые блоки и столешница / тёмная колонна станка, старые столбы / синие тиски; ночью тёплая лампа.
+# Круг качества 2026-12-06: K.hq (круглое 64: колонна, шпиндель, патрон, мотор, винт тисков, лампа), профлист
+# навеса — рёбрами геометрии с шайбами на прогонах, моток проволоки, фактуры жести и картона с рисунком.
 # Подвижное («идёт работа»): drill_spindle крутится, drill_lever (штурвальчик) поворачивается, винт тисков vise;
 # lamp горит (материал WB2Lamp), пока идёт крафт; workpiece — заготовка в тисках (видна во время крафта).
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/workbench_2/build_workbench_2.py        (→ workbench_2.blend)
-#   python3 art/source/lib/blender_run.py art/source/workbench_2/export_workbench_2.py       (→ art/export/workbench_2.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/workbench_2.glb cells=2x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/workbench_2.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/workbench_2/build_workbench_2.py                         (→ workbench_2.blend)
+#   $T/brun.sh -f art/source/workbench_2/workbench_2.blend art/source/workbench_2/export_workbench_2.py   (→ art/export/workbench_2.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/workbench_2.glb cells=2x2 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/workbench_2.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -23,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('workbench_2', cells=(2, 2))
 m = K.mats('plank', 'plank_v', 'old', 'old_h', 'dark', 'steel', 'steel_l', 'blue', 'rubber', 'graphite', 'corr',
            'block_l', 'iron_c', 'enamel', 'tin', 'cardboard', 'brass', 'rust')
@@ -91,7 +95,7 @@ B.add('shelf_boxes', K.merge(K.box((0.24, 0.16, 0.12), (-0.38, WY - 0.2, SH_Z + 
 # на верхней доске стенки: банки с краской и рулон проволоки
 B.add('cap_items', K.merge(KP.jar((-1.18, WY - 0.06, 1.44), 0.09, 0.18, 12), KP.jar((-0.98, WY - 0.04, 1.44), 0.07, 0.13, 10)),
       m['blue'], 'Details')
-coil = geo.bm_torus(0.1, 0.03, seg=12, rseg=5)
+coil = K.HQ['raw_torus'](0.1, 0.03, seg=64, rseg=8)
 geo.move(coil, Vector((0.42, WY - 0.06, 1.47)))
 B.add('wire_coil', coil, m['brass'], 'Details', smooth=True)
 
@@ -117,13 +121,18 @@ B.add('purlins', K.merge(K.beam((RX0 + 0.02, PF, roof_z(PF) - 0.07), (RX1 - 0.02
                                 (-0.32, PB + 0.05, roof_z(PB + 0.05) - 0.06), 0.08, 0.08)), m['old_h'])
 B.add('braces', K.merge(*[K.beam((x, PF, roof_z(PF) - 0.7), (x + s * 0.45, PF, roof_z(PF) - 0.14), 0.06, 0.06)
                           for x, s in ((-1.36, 1), (0.72, -1))]), m['old'])
-# лист: плоский (рёбра — фактурой профлиста), два листа внахлёст
-ang = math.degrees(math.atan2(ZF - ZB, RB - RF))
+# профлист: два листа внахлёст, рёбра — геометрия (волна 0,15 м, высота 3 см)
+a_ = math.atan2(ZB - ZF, RB - RF)
 L = math.hypot(RB - RF, ZF - ZB)
-yc, zc = (RF + RB) / 2, (ZF + ZB) / 2
-sheets = [K.box((1.22, L, 0.025), (RX0 + 0.6, yc, zc), rot=(-ang, 0, 0)),
-          K.box((1.22, L + 0.02, 0.025), (RX1 - 0.6, yc, zc + 0.02), rot=(-ang, 0, 0))]
+sheets = [K.corrugated(1.25, L, Matrix.Translation((RX0 + 0.6, RF, ZF + 0.01)) @ Matrix.Rotation(a_, 4, 'X'),
+                       period=0.15, height=0.03),
+          K.corrugated(1.25, L + 0.02, Matrix.Translation((RX1 - 0.6, RF - 0.01, ZF + 0.035)) @ Matrix.Rotation(a_, 4, 'X'),
+                       period=0.15, height=0.03)]
 B.add('roof', K.merge(*sheets), m['corr'])
+# прижимные шайбы-«пятаки» на гребнях вдоль прогонов (мелочь — в Details)
+B.add('roof_washers', K.merge(*[K.HQ['raw_disc']((x, y, roof_z(y) + 0.06), 0.02, 0.01, 'Z', 16)   # шайбы Ø 4 см: 16
+                                for x in (-1.3, -0.9, -0.5, -0.1, 0.3, 0.7) for y in (PF, PB)]), m['steel'], 'Details',
+      smooth=True)
 
 # ---------- лампочка на проводе (lamp: качается, светится при крафте) ----------
 LX, LY = -0.45, -0.18

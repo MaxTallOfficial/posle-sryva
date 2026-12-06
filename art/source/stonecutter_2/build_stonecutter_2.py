@@ -4,14 +4,17 @@
 # левой стойки, шланг идёт к диску. Слева куча камня (stone_in), справа поддон блоков (out_pallet, 3 ступени).
 # Рецепт виден: 40 досок (поддон, площадка бочки, настил-трап), 20 блоков (пол), 10 железа (портал, стол).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1. Фасад — юг (−Y). Высота 3,2 м (верх бочки).
+# Круг качества 2026-12-06: K.hq (круглое 64: диск, кожух, моторы, бочка), блоки — фактура concrete_cinder,
+# 32 сегмента напайки на диске, подвесной пульт с моста, лом у кучи, ведро со шламом.
 # Тона: белая каменная пыль, светлые блоки пола / тёмный портал / синяя бочка.
 # Подвижное («идёт работа»): bridge_head ездит по мосту вдоль X (±0,8 м), disc крутится (ось Y).
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/stonecutter_2/build_stonecutter_2.py     (→ stonecutter_2.blend)
-#   python3 art/source/lib/blender_run.py art/source/stonecutter_2/export_stonecutter_2.py    (→ art/export/stonecutter_2.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/stonecutter_2.glb cells=3x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/stonecutter_2.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/stonecutter_2/build_stonecutter_2.py                         (→ stonecutter_2.blend)
+#   $T/brun.sh -f art/source/stonecutter_2/stonecutter_2.blend art/source/stonecutter_2/export_stonecutter_2.py   (→ art/export/stonecutter_2.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/stonecutter_2.glb cells=3x2 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/stonecutter_2.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -22,10 +25,16 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
+K.PAL['block_l'] = ('concrete_cinder', '#C2BEB2', 0.3, 0.8, dict(under='#A8A294', fade='#D0CCC2'), {})
+# бочка — полиэтилен (зерно полимера, без сколов краски: сколы на пластике давали рябь),
+# диск пилы — ровная светлая сталь (пятна steel_dull при контрасте 1,8 делали его «каменным»)
+K.PAL['barrel_pe'] = ('polymer_stippled', '#2F6DB5', 0.5, 0.2, dict(under='#2A5A92', fade='#4A86C8'), dict(contrast=0.8))
+K.PAL['blade'] = ('steel_dull', '#B0B4B6', 0.15, 0.45, dict(under='#9A9C9C', fade='#C0C3C4'), dict(contrast=0.9))
 B = K.Building('stonecutter_2', cells=(3, 2))
 m = K.mats('steel', 'steel_l', 'graphite', 'blue', 'rubber', 'stone', 'block', 'block_l', 'old_h', 'plank',
-           'lime', 'iron_c', 'enamel', 'dark')
+           'lime', 'iron_c', 'enamel', 'dark', 'barrel_pe', 'blade')
 rnd = random.Random(31)
 B.node('Details')
 
@@ -106,12 +115,18 @@ geo.move(hood, Vector((HX, DY - 0.03, DZ)))
 B.add('disc_guard', hood, m['steel_l'], 'bridge_head')
 B.node('disc', (HX, DY - 0.1, DZ), parent='bridge_head')
 teeth = []
-for k in range(16):
-    a = 2 * math.pi * k / 16
+for k in range(32):
+    a = 2 * math.pi * k / 32
     teeth.append(K.box((0.06, 0.016, 0.03), (HX + (DR + 0.005) * math.cos(a), DY - 0.1, DZ + (DR + 0.005) * math.sin(a)),
                        rot=(0, -math.degrees(a), 0)))
 B.add('disc', K.merge(K.disc((HX, DY - 0.1, DZ), DR, 0.012, 'Y', 24), K.disc((HX, DY - 0.1, DZ), 0.09, 0.05, 'Y', 12),
-                      *teeth), m['steel_l'], 'disc')
+                      *teeth), m['blade'], 'disc', smooth=True)
+# пульт управления на кабеле с моста (жёлтый корпус, две кнопки) — у оператора
+B.add('pendant_cable', K.cyl((HX + 0.35, PY - 0.14, ZB0), (HX + 0.35, PY - 0.42, 1.3), 0.008), m['rubber'], 'bridge_head',
+      smooth=True)
+B.add('pendant', K.box((0.09, 0.07, 0.22), (HX + 0.35, PY - 0.43, 1.2), r=0.015), m['graphite'], 'bridge_head')
+B.add('pendant_btns', K.merge(*[K.disc((HX + 0.35, PY - 0.47, 1.2 + dz), 0.018, 0.015, 'Y') for dz in (-0.05, 0.04)]),
+      m['blue'], 'bridge_head', smooth=True)
 
 # ---------- синяя бочка с водой на площадке левой стойки ----------
 BX, BY, BZ = -PX - 0.42, PY + 0.15, 2.18
@@ -124,7 +139,7 @@ B.add('barrel_deck', K.merge(K.box((0.7, 0.7, 0.05), (BX + 0.12, BY, BZ - 0.03))
 brl = geo.bm_lathe([(0.0, 0.0), (0.26, 0.0), (0.29, 0.1), (0.3, 0.45), (0.29, 0.8), (0.26, 0.9), (0.2, 0.92),
                     (0.0, 0.92)], seg=18)
 geo.move(brl, Vector((BX + 0.05, BY, BZ)))
-B.add('barrel', brl, m['blue'])
+B.add('barrel', brl, m['barrel_pe'], smooth=True)
 B.add('barrel_bands', K.merge(K.cyl((BX + 0.05, BY, BZ + 0.3), (BX + 0.05, BY, BZ + 0.34), 0.305, 18),
                               K.cyl((BX + 0.05, BY, BZ + 0.6), (BX + 0.05, BY, BZ + 0.64), 0.305, 18)), m['blue'], 'Details')
 # шланг: из бочки — вдоль моста — вниз по колонне головки к кожуху
@@ -137,12 +152,19 @@ SX0 = -1.72
 st = []
 for k in range(9):
     r = rnd.uniform(0.13, 0.2)
-    b_ = geo.bm_ico(r, 1, squash=0.75)
+    b_ = geo.bm_ico(r, 2, squash=0.75)
     ang = rnd.uniform(0, 6.28)
     rr = rnd.uniform(0.0, 0.32)
     geo.move(b_, Vector((SX0 + rr * math.cos(ang), -0.95 + rr * math.sin(ang) * 0.9, r * 0.6 + (0.18 if rr < 0.15 else 0))))
     st.append(b_)
 B.add('stone_pile', K.merge(*st), m['stone'])
+# лом-монтировка у кучи и ведро со шламом у стола
+B.add('crowbar', K.tube([(SX0 + 0.45, -1.25, 0.02), (SX0 + 0.5, -1.15, 0.9), (SX0 + 0.44, -1.1, 0.97)], 0.016),
+      m['steel'], smooth=True)
+bk = geo.bm_lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.27), (0.16, 0.28), (0.14, 0.28), (0.0, 0.22)], seg=64,
+                  mats=[0, 0, 0, 0, 1])
+geo.move(bk, Vector((TX + 0.2, TY0 - 0.3, 0.07)))
+B.add('bucket', bk, [m['enamel'], m['lime']], smooth=True)
 
 # ---------- поддон блоков справа (out_pallet, 3 ступени) ----------
 QX, QY = 1.82, -0.6

@@ -46,6 +46,47 @@ def install():
         K.PAL.setdefault(k, v)
 
 
+# правила качества 2026-12-06: у каждого материала рисунок читается на значке 256 px (ткань — переплетение, жесть —
+# прокат и рыжие точки, картон — гофра, эмаль — сколы). Новые записи вместо ровных заливок; install() не меняется —
+# install_hq() вызывается после install() только в пересобранных постройках P1.
+PAL_P1_HQ = {
+    'canvas':   ('linen_weave',   '#D2C8AA', 0.2, 1.2, dict(under='#BCB294', fade='#E0D8C0'), dict(bump=0.4, contrast=1.1)),
+    'sack':     ('linen_weave',   '#E4E0D2', 0.15, 0.5, dict(under='#C8C2B2', fade='#EEEAE0'), dict(bump=0.4, contrast=1.15)),
+    'burlap':   ('linen_weave',   '#B49A6E', 0.3, 0.4, dict(under='#9A825C', fade='#C4AC82'), dict(bump=0.5, contrast=1.2)),
+    'cardboard': ('cardboard',    '#B8925E', 0.6, 0.6, dict(under='#9A784A', fade='#C8A470'), dict(contrast=1.3)),
+    'tin':      ('tin_plate',     '#B8BCBE', 0.4, 0.6, dict(under='#8A7A66', fade='#C8CCCE'), dict(contrast=1.4)),
+    'white':    ('enamel_chipped', '#ECEAE2', 0.5, 0.9, dict(under='#B0AAA0', fade='#F4F2EC'), dict(contrast=1.0)),
+    'glass_c':  ('glass_frosted', '#B8C8C4', 0.3, 0.5, dict(under='#A0B0AC', fade='#C8D6D2'), dict(contrast=1.3)),
+    'iron_c':   ('metal_cast_grey', '#2E3134', 0.25, 0.5, dict(under='#5A3E2C', fade='#3C4044'), {}),
+    'black':    ('polymer_stippled', '#26282B', 0.3, 0.4, dict(under='#3A3C3E', fade='#34373A'), {}),
+    'coal':     ('coal_facets',   '#26241F', 0.4, 0.4, dict(under='#1E1C18', fade='#302E28'), {}),
+    'rope':     ('rope_hemp',     '#BFA676', 0.5, 0.25, dict(under='#9A8458', fade='#CCB688'), {}),
+    'leather':  ('leather_brown', '#7A5236', 0.6, 0.6, dict(under='#5E3E28', fade='#8C6244'), {}),
+    'walnut':   ('wood_walnut',   '#7A4A2C', 0.7, 0.8, dict(under='#5E3820', fade='#8C5A3A'), dict(along='X')),
+}
+
+
+def install_hq():
+    """install() + записи PAL_P1_HQ поверх (рисунок фактур читается); вызывать после K.reset() и K.hq()"""
+    install()
+    K.PAL.update(PAL_P1_HQ)
+
+
+def panel_mats(base='canvas', n=3, seeds=(0.0, 0.43, 0.77), widths=(1.0, 1.15, 0.85)):
+    """Полотнища одной ткани с разным сдвигом и масштабом рисунка: пятна плитки linen_weave не встают
+    ровной сеткой на большом брезенте. Регистрирует base0..base{n-1} в K.PAL, возвращает список имён.
+    Раздавать грани/куски по полотнищам — в скрипте модели (шов между полотнищами — K.tube)."""
+    spec = K.PAL[base]
+    names = []
+    for k in range(n):
+        tile, col, sat, w = spec[0], spec[1], spec[2], spec[3]
+        extra = dict(spec[5]) if len(spec) > 5 else {}
+        extra['seed'] = seeds[k % len(seeds)]
+        K.PAL['%s%d' % (base, k)] = (tile, col, sat, w * widths[k % len(widths)], spec[4], extra)
+        names.append('%s%d' % (base, k))
+    return names
+
+
 # ---------- формы ----------
 def block_wall(x0, x1, y, z0, rows, bl=0.4, bh=0.2, t=0.2, seed=0, gap=0.012, along='X', top_jag=0, r=0.012):
     """кладка из блоков с перевязкой: вдоль X (или Y) от x0 до x1, на линии y, rows рядов от z0.
@@ -53,6 +94,9 @@ def block_wall(x0, x1, y, z0, rows, bl=0.4, bh=0.2, t=0.2, seed=0, gap=0.012, al
     rnd = random.Random(seed)
     out = []
     L = x1 - x0
+    bs = K.HQ.get('bevel_seg')
+    if bs:
+        K.HQ['bevel_seg'] = 1          # режим качества: блоков десятки — фаска в 1 сегмент (у шлакоблока ребро острое)
     for i in range(rows):
         off = 0.0 if i % 2 == 0 else bl / 2
         x = x0 - off
@@ -71,6 +115,8 @@ def block_wall(x0, x1, y, z0, rows, bl=0.4, bh=0.2, t=0.2, seed=0, gap=0.012, al
                 out.append(K.box((w, t, bh - gap), (cx, y + dy, cz), r=r))
             else:
                 out.append(K.box((t, w, bh - gap), (y + dy, cx, cz), r=r))
+    if bs:
+        K.HQ['bevel_seg'] = bs
     return IT.merge(*out)
 
 
@@ -78,11 +124,13 @@ def spoked_wheel(c, R, tube_r, n_spokes, axis='Z', hub_r=None, seg=20, spoke_r=N
     """колесо-штурвал: обод-тор, ступица, спицы; ось колеса — axis"""
     hub_r = hub_r or R * 0.18
     spoke_r = spoke_r or tube_r * 0.7
-    rim = geo.bm_torus(R, tube_r, seg=seg, rseg=6, flat=rim_flat)
+    hq = K.HQ.get('on')                    # build_kit.hq(): обод 64 × 12, спицы без торцов (они в ободе и ступице)
+    rim = (K.HQ['raw_torus'](R, tube_r, seg=64, rseg=12, flat=rim_flat) if hq else
+           geo.bm_torus(R, tube_r, seg=seg, rseg=6, flat=rim_flat))
     parts = [rim, geo.bm_cyl(hub_r, tube_r * 3.0, 10, 'Z')]
     for k in range(n_spokes):
         a = 2 * math.pi * k / n_spokes
-        parts.append(K.cyl((0, 0, 0), (R * math.cos(a), R * math.sin(a), 0), spoke_r, 5, cap=True))
+        parts.append(K.cyl((0, 0, 0), (R * math.cos(a), R * math.sin(a), 0), spoke_r, 5, cap=not hq))
     bm = IT.merge(*parts)
     if axis == 'X':
         bm.transform(Matrix.Rotation(math.radians(90), 4, 'Y'))

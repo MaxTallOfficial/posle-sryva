@@ -4,16 +4,20 @@
 # балке крутит ворот через цепь; из жёлоба медная трубка сливает масло в бутыль; справа полка с бутылями
 # золотистого масла (out_bottles, 3 ступени), слева мешки рапса (герой «загружает» — высыпает мешок в короб).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м). Фасад — юг (−Y). Высота 2,6 м (колесо-ворот).
+# Круг качества 2026-12-06: K.hq (круглое 64: винт, нажимной диск, ворот, поддон, бутыли, моторчик, трубка),
+# клеть — орех wood_walnut, мешки — переплетение (два и открытый), обручи — плоские полосы 64, бидон у пресса;
+# на полке по две бутыли на ступень (пробка — верхние полосы тела бутыли).
 # Тона: светлая рама и мешки / тёмный железный винт и колесо / золотистое масло в бутылях.
 # Износ «рабочее»: лежни и низ стоек тёмные, промасленные.
 # Подвижное («идёт работа»): screw — винт с диском опускается и крутится (ось Z), wheel — колесо-ворот (дочерний
 # узел винта, крутится вместе с ним); drip — капля из трубки (эффект игры).
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/oil_press/build_oil_press.py        (→ oil_press.blend)
-#   python3 art/source/lib/blender_run.py art/source/oil_press/export_oil_press.py       (→ art/export/oil_press.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/oil_press.glb cells=3x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/oil_press.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/oil_press/build_oil_press.py                         (→ oil_press.blend)
+#   $T/brun.sh -f art/source/oil_press/oil_press.blend art/source/oil_press/export_oil_press.py   (→ art/export/oil_press.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/oil_press.glb cells=3x2 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/oil_press.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -24,10 +28,11 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('oil_press', cells=(3, 2))
 m = K.mats('plank', 'plank_v', 'old', 'old_h', 'dark', 'iron_c', 'steel', 'steel_l', 'copper', 'enamel', 'graphite',
-           'burlap', 'oil', 'glass_c', 'rubber', 'coal')
+           'burlap', 'oil', 'glass_c', 'rubber', 'coal', 'walnut', 'rope', 'tin')
 rnd = random.Random(61)
 B.node('Details')
 
@@ -66,10 +71,11 @@ for k in range(14):
     a = 2 * math.pi * k / 14
     slats.append(K.box((0.1, 0.035, CZ1 - CZ0), (PX + CR * math.cos(a), PY + CR * math.sin(a), (CZ0 + CZ1) / 2),
                        rot=(0, 0, math.degrees(a) + 90)))
-B.add('cage', K.merge(*slats), m['plank'])
+B.add('cage', K.merge(*slats), m['walnut'])
 hoops = []
 for z in (CZ0 + 0.12, CZ1 - 0.12):
-    t = geo.bm_torus(CR + 0.025, 0.022, seg=20, rseg=4, flat=1.6)
+    ri, ro, hh = CR + 0.005, CR + 0.03, 0.035                   # плоская полоса-обруч, сечение — прямоугольник
+    t = K.HQ['raw_lathe']([(ri, -hh), (ro, -hh), (ro, hh), (ri, hh), (ri, -hh)], seg=64, cap0=False, cap1=False)
     geo.move(t, Vector((PX, PY, z)))
     hoops.append(t)
 B.add('hoops', K.merge(*hoops), m['iron_c'])
@@ -124,23 +130,30 @@ B.node('out_bottles', (SX, SY, 0.32))
 for s, z in enumerate((0.32, 0.77, 1.22)):
     nd = 'out_bottles_%d' % (s + 1)
     B.node(nd, (SX, SY, z), parent='out_bottles')
-    bts = [KP.bottle((SX - 0.3 + k * 0.2, SY + (0.03 if k % 2 else -0.03), z), 0.07, 0.3, 10) for k in range(4)]
-    B.add(nd, K.merge(*bts), m['oil'], nd)
-    B.add(nd + '_corks', K.merge(*[K.cyl((SX - 0.3 + k * 0.2, SY + (0.03 if k % 2 else -0.03), z + 0.29),
-                                         (SX - 0.3 + k * 0.2, SY + (0.03 if k % 2 else -0.03), z + 0.33), 0.026, 6)
-                                   for k in range(4)]), m['dark'], nd)
+    # две бутыли на ступень (64 сегмента, пробка — две верхние полосы того же тела, материал 1)
+    bts = []
+    for k in range(2):
+        r_, h_ = 0.075, 0.3
+        b_ = geo.bm_lathe([(0.0, 0.0), (r_, 0.0), (r_, h_ * 0.62), (r_ * 0.36, h_ * 0.8), (r_ * 0.34, h_ * 0.96),
+                           (r_ * 0.4, h_ * 1.08), (0.0, h_ * 1.09)], seg=64, mats=[0, 0, 0, 0, 1, 1])
+        geo.move(b_, Vector((SX - 0.2 + k * 0.38 + (s % 2) * 0.06, SY + (0.03 if k % 2 else -0.03), z)))
+        bts.append(b_)
+    B.add(nd, K.merge(*bts), [m['oil'], m['dark']], nd, smooth=True)
 
 # ---------- мешки рапса слева ----------
 KX, KY = -1.78, -0.25
 B.add('sacks', K.merge(KP.sack((KX, KY - 0.35, 0.0), 0.42, 0.32, 0.55, yaw=10, seed=1),
-                       KP.sack((KX + 0.05, KY + 0.15, 0.0), 0.44, 0.34, 0.6, yaw=-8, seed=2),
-                       KP.sack((KX - 0.05, KY + 0.62, 0.0), 0.4, 0.32, 0.5, yaw=25, seed=3)), m['burlap'], smooth=True)
+                       KP.sack((KX + 0.05, KY + 0.15, 0.0), 0.44, 0.34, 0.6, yaw=-8, seed=2)), m['burlap'], smooth=True)
 op = KP.sack((KX + 0.42, KY - 0.85, 0.0), 0.46, 0.36, 0.45, yaw=0, tie=False, seed=4)
 B.add('sack_open', op, m['burlap'], smooth=True)
 seeds = geo.bm_ico(0.18, 1, squash=0.45)
 geo.move(seeds, Vector((KX + 0.42, KY - 0.85, 0.44)))
 B.add('seeds', seeds, m['coal'], 'Details')
 
+# ---------- бидон у пресса, моток верёвки на стойке ----------
+can = geo.bm_lathe([(0.0, 0.0), (0.14, 0.0), (0.14, 0.32), (0.1, 0.38), (0.06, 0.4), (0.06, 0.44), (0.0, 0.44)], seg=64)
+geo.move(can, Vector((PX - UX - 0.35, PY - 0.55, 0.0)))
+B.add('milk_can', can, m['tin'], smooth=True)
 # ---------- пустышки ----------
 B.empty('use', (-1.05, -1.2, 0), K.FACE_N)
 B.empty('bubble', (PX, PY, 3.15))

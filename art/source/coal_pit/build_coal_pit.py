@@ -3,15 +3,18 @@
 # в центре; на краю — дощатые щиты; слева спереди поленница между кольями (сюда герой «загружает»), справа
 # спереди — белые полипропиленовые мешки угля (out_sacks, 3 ступени); лопата воткнута в курган.
 # Площадка по Каталогу 3 × 3 м → 2 × 2 клетки (3 × 3 м). Фасад — юг (−Y). Высота 1,2 м (курган; труба 1,3 м).
+# Круг качества 2026-12-06: K.hq (круглое 64: курган, отдушины, труба, заслонка, брёвна поленницы, лопата),
+# фаски 2 сегмента (камни борта — 1, их много), мешки — фактура linen, ведро с водой и ковшом у борта.
 # Тона: белые мешки и светлая поленница / тёмный курган, сажа / белые струйки дыма (эффект игры из smoke_1…3).
 # Подвижное («идёт работа»): chimney_flap — заслонка трубы подпрыгивает (шарнир по X), vent_glow — жар в
 # отдушинах (материал CoalGlow, пульсирует, ночью ярче); дым — эффект в smoke_1…3.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/coal_pit/build_coal_pit.py        (→ coal_pit.blend)
-#   python3 art/source/lib/blender_run.py art/source/coal_pit/export_coal_pit.py       (→ art/export/coal_pit.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/coal_pit.glb cells=2x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/coal_pit.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/coal_pit/build_coal_pit.py                         (→ coal_pit.blend)
+#   $T/brun.sh -f art/source/coal_pit/coal_pit.blend art/source/coal_pit/export_coal_pit.py   (→ art/export/coal_pit.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/coal_pit.glb cells=2x2 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/coal_pit.glb kind=building
 import bpy, bmesh, math, os, sys, random
 import mathutils
 from mathutils import Vector, Matrix
@@ -23,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('coal_pit', cells=(2, 2))
 m = K.mats('stone', 'earth', 'turf', 'soot', 'tin', 'plank_v', 'old', 'old_h', 'dark', 'bark', 'endgrain', 'sack',
            'coal', 'steel', 'rust')
@@ -44,8 +48,10 @@ for row, (z, h, n) in enumerate(((0.0, 0.24, 14), (0.22, 0.2, 13))):
         r_ = R + rnd.uniform(-0.03, 0.03) - row * 0.04
         w = 2 * math.pi * R / n * rnd.uniform(0.85, 0.98)
         p = (C.x + r_ * math.cos(math.radians(a)), C.y + r_ * math.sin(math.radians(a)), z + h / 2)
-        stones.append(K.box((w, 0.26 + rnd.uniform(-0.04, 0.03), h * rnd.uniform(0.9, 1.05)), p, r=0.05,
-                            rot=(rnd.uniform(-5, 5), rnd.uniform(-5, 5), a + 90)))
+        from mathutils import Euler
+        st_ = K.cbox((w, 0.26 + rnd.uniform(-0.04, 0.03), h * rnd.uniform(0.9, 1.05)), 0.05, 1)   # камней много: фаска в 1
+        stones.append(IT.xf(st_, Matrix.Translation(p) @ Euler([math.radians(v) for v in
+                                                                 (rnd.uniform(-5, 5), rnd.uniform(-5, 5), a + 90)]).to_matrix().to_4x4()))
 B.add('rim_stones', K.merge(*stones), m['stone'])
 
 # ---------- курган: земляной купол с неровностями ----------
@@ -171,7 +177,7 @@ for s in range(3):
     for dx, dy, z, yaw in POS[s]:
         if s < 2:
             sk.append(KP.sack((SX + dx, SY + dy, z), 0.38, 0.3, 0.46, yaw=yaw, tie=False, seed=s))
-            b_ = geo.bm_ico(0.14, 1, squash=0.5)
+            b_ = geo.bm_ico(0.14, 2, squash=0.5)
             geo.move(b_, Vector((SX + dx, SY + dy, z + 0.45)))
             cl.append(b_)
         else:   # лежачий мешок сверху
@@ -183,6 +189,14 @@ for s in range(3):
     B.add(nd, K.merge(*sk), m['sack'], nd, smooth=True)
     if cl:
         B.add(nd + '_coal', K.merge(*cl), m['coal'], nd)
+
+# ---------- ведро с водой и ковшом у борта — заливать прогар ----------
+bk = geo.bm_lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.27), (0.16, 0.28), (0.14, 0.28), (0.0, 0.23)], seg=64,
+                  mats=[0, 0, 0, 0, 1])
+geo.move(bk, Vector((C.x - 1.25, C.y + 0.45, 0)))
+B.add('water_bucket', bk, [m['tin'], m['soot']], smooth=True)
+B.add('dipper', K.merge(K.cyl((C.x - 1.25, C.y + 0.45, 0.24), (C.x - 1.12, C.y + 0.62, 0.55), 0.012)), m['old'], 'Details',
+      smooth=True)
 
 # ---------- пустышки ----------
 B.empty('use', (-0.45, -1.25, 0), K.FACE_N)

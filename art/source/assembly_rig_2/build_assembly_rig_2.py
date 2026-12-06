@@ -5,15 +5,18 @@
 # дощатый настил на блоках; стол с синими тисками и ящиком ядра у правого переднего угла (как у ур. 1).
 # Рецепт виден: 120 досок (стенки, настил), 80 блоков (яма, опоры настила), 40 железа (кран-балка, стойки).
 # Площадка 6 × 5 м → 4 × 3 клетки (6 × 4,5 м), как у ур. 1. Фасад — юг (−Y). Высота 3,8 м (передний край навеса).
+# Круг качества 2026-12-06: K.hq (круглое 64: колёса тележки, барабан тали, бочонок, колесо), профлист навеса —
+# рёбрами геометрии, звенья грузовой цепи кольцами, крюк 64, бочка с маслом и воронкой, лежак механика у ямы.
 # Тона: светлые блоки ямы и доски / тёмная балка и стойки / жёлтая таль, янтарь ядра при сборке.
 # Подвижное («идёт работа»): trolley ездит по балке вдоль X (−1,6 … +1,6 м), hoist — корпус тали, chain → hook
 # опускаются; core_socket светится (материал CoreGlow, силу задаёт игра); fx_weld — искры.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/assembly_rig_2/build_assembly_rig_2.py    (→ assembly_rig_2.blend)
-#   python3 art/source/lib/blender_run.py art/source/assembly_rig_2/export_assembly_rig_2.py   (→ art/export/assembly_rig_2.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/assembly_rig_2.glb cells=4x3 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/assembly_rig_2.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/assembly_rig_2/build_assembly_rig_2.py                         (→ assembly_rig_2.blend)
+#   $T/brun.sh -f art/source/assembly_rig_2/assembly_rig_2.blend art/source/assembly_rig_2/export_assembly_rig_2.py   (→ art/export/assembly_rig_2.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/assembly_rig_2.glb cells=4x3 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/assembly_rig_2.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -24,7 +27,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('assembly_rig_2', cells=(4, 3))
 m = K.mats('plank', 'plank_v', 'old', 'old_h', 'dark', 'steel', 'steel_l', 'yellow', 'rubber', 'graphite', 'corr',
            'block_l', 'iron_c', 'cloth', 'rust', 'blue', 'soot')
@@ -112,14 +116,15 @@ B.add('roof_posts', K.merge(*rposts), m['old'])
 B.add('roof_purlins', K.merge(K.beam((DX0 - 0.1, RF + 0.08, rz(RF + 0.08) - 0.06), (DX1 + 0.1, RF + 0.08, rz(RF + 0.08) - 0.06), 0.11),
                               K.beam((DX0 - 0.1, WY - 0.12, rz(WY - 0.12) - 0.06), (DX1 + 0.1, WY - 0.12, rz(WY - 0.12) - 0.06), 0.11)),
       m['old_h'])
-ang = math.degrees(math.atan2(ZF - ZB, RB - RF))
+a_ = math.atan2(ZB - ZF, RB - RF)
 L = math.hypot(RB - RF, ZF - ZB)
 sheets = []
 nsh = 4
 SW = (DX1 - DX0 + 0.3) / nsh
-for k in range(nsh):
+for k in range(nsh):                                   # профлист внахлёст, рёбра — геометрия
     x = DX0 - 0.15 + SW / 2 + k * SW
-    sheets.append(K.box((SW + 0.04, L, 0.025), (x, (RF + RB) / 2, (ZF + ZB) / 2 + 0.01 + (k % 2) * 0.015), rot=(-ang, 0, 0)))
+    sheets.append(K.corrugated(SW + 0.06, L, Matrix.Translation((x, RF, ZF + 0.01 + (k % 2) * 0.03)) @
+                               Matrix.Rotation(a_, 4, 'X'), period=0.15, height=0.03))
 B.add('roof', K.merge(*sheets), m['corr'])
 
 # ---------- кран-балка: двутавр на двух стойках ----------
@@ -158,16 +163,20 @@ B.node('chain', (TXc, CY, HZ - 0.42), parent='hoist')
 links = []
 z = HZ - 0.44
 k = 0
-while z > CHZ + 0.1:
-    links.append(K.box((0.012, 0.05, 0.08), (TXc, CY, z)) if k % 2 else K.box((0.05, 0.012, 0.08), (TXc, CY, z)))
-    z -= 0.07
+while z > CHZ + 0.1:                     # звенья — овальные кольца, через одно повёрнуты
+    t = K.HQ['raw_torus'](0.03, 0.009, seg=12, rseg=6)
+    IT.xf(t, Matrix.Rotation(math.radians(90 * (k % 2)), 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X') @
+          Matrix.Diagonal((0.62, 1.0, 1.0, 1.0)) @ Matrix.Rotation(math.radians(90), 4, 'Z'))
+    geo.move(t, Vector((TXc, CY, z)))
+    links.append(t)
+    z -= 0.065
     k += 1
 B.add('chain', K.merge(*links), m['steel'], 'chain')
 B.node('hook', (TXc, CY, CHZ), parent='chain')
 hook = IT.bm_sweep([Vector(p) for p in ((TXc, CY, CHZ + 0.06), (TXc, CY, CHZ - 0.1), (TXc + 0.06, CY, CHZ - 0.16),
-                                         (TXc + 0.11, CY, CHZ - 0.1), (TXc + 0.1, CY, CHZ - 0.05))], 0.02, seg=6,
+                                         (TXc + 0.11, CY, CHZ - 0.1), (TXc + 0.1, CY, CHZ - 0.05))], 0.02, seg=64,
                    up=(0, 1, 0))
-B.add('hook', K.merge(hook, K.box((0.08, 0.08, 0.1), (TXc, CY, CHZ + 0.08))), m['steel'], 'hook')
+B.add('hook', K.merge(hook, K.box((0.08, 0.08, 0.1), (TXc, CY, CHZ + 0.08), r=0.012)), m['steel'], 'hook', smooth=True)
 
 # ---------- стол с тисками и ящик ядра (правый передний угол, как у ур. 1) ----------
 TX, TY, TZ = 2.12, -1.05, 0.9
@@ -203,7 +212,21 @@ B.add('rack_parts', K.merge(K.box((0.26, 0.3, 0.2), (WX + 0.2, 0.8, DZ + 0.75), 
                             K.cyl((WX + 0.2, 1.3, DZ + 0.65), (WX + 0.2, 1.3, DZ + 0.95), 0.12, 10),
                             K.box((0.24, 0.4, 0.14), (WX + 0.2, 1.1, DZ + 1.32), r=0.02)), m['steel_l'], 'Details')
 B.add('spare_wheel', K.merge(K.disc((0.55, 1.45, DZ + 0.06), 0.26, 0.12, 'Z', 16)), m['rubber'])
-B.add('spare_drum', K.merge(K.cyl((-0.1, 1.5, DZ), (-0.1, 1.5, DZ + 0.55), 0.24, 14)), m['steel_l'])
+B.add('spare_drum', K.merge(K.cyl((-0.1, 1.5, DZ), (-0.1, 1.5, DZ + 0.55), 0.24, 14)), m['steel_l'], smooth=True)
+# бочка с маслом и воронкой у северной стены, лежак-«каталка» механика у ямы
+od = geo.bm_lathe([(0.0, 0.0), (0.28, 0.0), (0.29, 0.02), (0.29, 0.28), (0.3, 0.3), (0.29, 0.32), (0.29, 0.6),
+                   (0.3, 0.62), (0.29, 0.64), (0.29, 0.88), (0.0, 0.88)], seg=64)
+geo.move(od, Vector((0.75, 1.55, DZ)))
+B.add('oil_drum', od, m['rust'], smooth=True)
+fn = geo.bm_lathe([(0.02, 0.0), (0.03, 0.0), (0.12, 0.14), (0.11, 0.14), (0.02, 0.01)], seg=64)
+geo.move(fn, Vector((0.68, 1.5, DZ + 0.88)))
+B.add('oil_funnel', fn, m['steel_l'], smooth=True)
+CRX, CRY = 0.75, -0.95
+B.add('creeper', K.merge(K.box((0.42, 1.0, 0.04), (CRX, CRY, DZ + 0.09), r=0.012),
+                         K.box((0.3, 0.2, 0.05), (CRX, CRY + 0.38, DZ + 0.13), r=0.02)), m['red'] if 'red' in m else
+      m['graphite'])
+B.add('creeper_wheels', K.merge(*[K.disc((CRX + sx * 0.17, CRY + sy * 0.42, DZ + 0.035), 0.035, 0.03, 'X')
+                                  for sx in (-1, 1) for sy in (-1, 1)]), m['rubber'], smooth=True)
 
 # ---------- пустышки ----------
 B.empty('slot_1', (-0.6, -1.15, DZ), (0, 0, 0))              # здесь встаёт готовый работник, лицом на юг

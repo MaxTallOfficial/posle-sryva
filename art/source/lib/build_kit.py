@@ -276,9 +276,17 @@ def hq(contrast=1.8, bevel_seg=2):
     g = globals()
     if HQ.get('on'):
         return
-    HQ.update(on=True, contrast=contrast, raw_torus=geo.bm_torus, raw_lathe=geo.bm_lathe)   # raw_* — для мелочи
     _cyl, _tube, _disc = g['cyl'], g['tube'], g['disc']
+    # raw_* — без подъёма сегментов, для мелочи (шайбы, гильзы, звенья); bevel_seg — можно временно понизить
+    # для массы мелких коробок (блоки кладки), см. kit_p1.block_wall
     _lathe, _gcyl, _torus = geo.bm_lathe, geo.bm_cyl, geo.bm_torus
+
+    def raw_disc(c, r, t, axis='Y', seg=16):
+        bm = _lathe([(r, -t / 2), (r, t / 2)], seg, axis)     # geo.bm_cyl зовёт подменённый bm_lathe — мимо него
+        geo.move(bm, Vector(c))
+        return bm
+    HQ.update(on=True, contrast=contrast, raw_torus=_torus, raw_lathe=_lathe, raw_disc=raw_disc,
+              raw_tube=_tube, bevel_seg=bevel_seg)
 
     def tube_(pts, r, seg=8, cap=True, up=(0, 0, 1), mats=None):
         return _tube(pts, r, round_seg(r), cap, up, mats)    # трубы, стержни — всегда круглые
@@ -290,7 +298,7 @@ def hq(contrast=1.8, bevel_seg=2):
         return _disc(c, r, t, axis, round_seg(r))
 
     def box_(size, center=(0, 0, 0), r=0.0, rot=None):
-        bm = cbox(size, r, bevel_seg) if r > 0 else IT.bm_box(size)
+        bm = cbox(size, r, HQ.get('bevel_seg', bevel_seg)) if r > 0 else IT.bm_box(size)
         M = Matrix.Translation(center)
         if rot:
             M = M @ Euler([rad(a) for a in rot]).to_matrix().to_4x4()

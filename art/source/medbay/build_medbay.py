@@ -5,15 +5,19 @@
 # с бинтами и аптечками (out_shelf, 3 ступени); пучки ромашки сушатся на верёвке (herbs); растяжки к колышкам.
 # Рецепт виден: 40 досок (помост), 20 блоков (фундамент, ступень), 10 железа (каркас, шкаф), 10 ткани (палатка).
 # Площадка (Предложение Каталога) 4 × 3 м → 3 × 2 клетки (4,5 × 3 м). Фасад — юг (−Y). Высота 3,0 м (конёк).
+# Круг качества 2026-12-06: K.hq (круглое 64: стойки, конёк, скатка, бинты), блоки — concrete_cinder,
+# брезент — три полотнища с разным сдвигом рисунка + швы на скатах, печная труба буржуйки через задний скат,
+# умывальник у входа (тренога, эмалированный таз, жестяной кувшин).
 # Тона: светлый брезент и белый шкаф / тёмный каркас и помост / зелёный знак с белым крестом.
 # Подвижное (у мастерской «идёт работа» показывает медик; модель): curtain — полог колышется (шарнир сверху),
 # herbs — пучки качаются (шарнир на верёвке). worker_spot — медик у входа, use — герой «осматривает» у полки.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/medbay/build_medbay.py          (→ medbay.blend)
-#   python3 art/source/lib/blender_run.py art/source/medbay/export_medbay.py         (→ art/export/medbay.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/medbay.glb cells=3x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/medbay.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/medbay/build_medbay.py                         (→ medbay.blend)
+#   $T/brun.sh -f art/source/medbay/medbay.blend art/source/medbay/export_medbay.py   (→ art/export/medbay.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/medbay.glb cells=3x2 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/medbay.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -24,10 +28,17 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo, shelter as SH
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('medbay', cells=(3, 2))
+K.PAL['block_l'] = ('concrete_cinder', '#C2BEB2', 0.3, 0.8, dict(under='#A8A294', fade='#D0CCC2'), {})
+CV = KP.panel_mats('canvas')          # брезент из трёх полотнищ: пятна плитки не встают сеткой
+# медшкаф и крест: эмаль со сколами мягче (контраст 1 давал чёрные пятна «как у коровы»), сколы реже (плитка 1,6 м)
+K.PAL['white'] = ('enamel_chipped', '#ECEAE2', 0.5, 1.6, dict(under='#B0AAA0', fade='#F4F2EC'), dict(contrast=0.45, seed=0.3))
+# доски помоста идут вдоль Y — волокна и стыки плитки тоже вдоль Y (иначе стыки плитки поперёк досок давали «кафель»)
+K.PAL['plank_y'] = K.PAL['plank'][:5] + (dict(along='Y'),)
 m = K.mats('block_l', 'plank', 'old', 'old_h', 'dark', 'iron_c', 'steel', 'canvas', 'white', 'green', 'cloth',
-           'chamomile', 'yellow', 'rubber', 'tin', 'graphite')
+           'chamomile', 'yellow', 'rubber', 'tin', 'graphite', 'soot', 'plank_y', *CV)
 rnd = random.Random(81)
 B.node('Details')
 
@@ -52,7 +63,7 @@ bw = (PX1 - PX0) / n
 for i in range(n):
     x = PX0 + bw / 2 + i * bw
     deck.append(K.box((bw - 0.012, PY1 - PY0 + rnd.uniform(-0.04, 0.0), 0.045), (x, (PY0 + PY1) / 2, PZ - 0.0225)))
-B.add('deck', K.merge(*deck), m['plank'])
+B.add('deck', K.merge(*deck), m['plank_y'])
 
 # ---------- палатка: стены, скаты, фронтоны (брезент) ----------
 T = 0.03
@@ -61,19 +72,32 @@ walls = [K.box((TX1 - TX0, T, WZ - PZ), ((TX0 + TX1) / 2, TY1, (PZ + WZ) / 2)), 
          K.box((DX0 - TX0, T, WZ - PZ), ((TX0 + DX0) / 2, TY0, (PZ + WZ) / 2)),                 # перёд слева
          K.box((TX1 - DX1, T, WZ - PZ), ((DX1 + TX1) / 2, TY0, (PZ + WZ) / 2)),                 # перёд справа
          K.box((DX1 - DX0, T, 0.28), ((DX0 + DX1) / 2, TY0, WZ - 0.14))]                        # над входом
+gables = []
 for x in (TX0, TX1):
-    walls.append(K.box((T, TY1 - TY0, WZ - PZ), (x, RY, (PZ + WZ) / 2)))
+    gables.append(K.box((T, TY1 - TY0, WZ - PZ), (x, RY, (PZ + WZ) / 2)))
     g = SH.bm_prism([(TY0, WZ), (TY1, WZ), (RY, RZ)], T, y0=-x)
     g.transform(Matrix.Rotation(math.radians(90), 4, 'Z'))
-    walls.append(g)
+    gables.append(g)
 # скаты с выносом
 half = (TY1 - TY0) / 2 + 0.18
 sl = math.atan2(RZ - WZ, (TY1 - TY0) / 2)
 Ls = half / math.cos(sl)
+slopes = {}
 for s in (-1, 1):
-    walls.append(K.box((TX1 - TX0 + 0.3, Ls, 0.035), ((TX0 + TX1) / 2, RY + s * Ls * math.cos(sl) / 2,
-                                                       RZ - Ls * math.sin(sl) / 2 + 0.02), rot=(-s * math.degrees(sl), 0, 0)))
-B.add('tent', K.merge(*walls), m['canvas'])
+    slopes[s] = K.box((TX1 - TX0 + 0.3, Ls, 0.035), ((TX0 + TX1) / 2, RY + s * Ls * math.cos(sl) / 2,
+                                                     RZ - Ls * math.sin(sl) / 2 + 0.02), rot=(-s * math.degrees(sl), 0, 0))
+B.add('tent', K.merge(*walls), m['canvas0'])
+B.add('tent_gables', K.merge(*gables), m['canvas1'])
+B.add('tent_roof_f', slopes[-1], m['canvas2'])
+B.add('tent_roof_b', slopes[1], m['canvas1'])
+# швы полотнищ на скатах (поперёк, шаг ~0,9 м) и обвязка по карнизу
+seams = []
+for s in (-1, 1):
+    for x in (TX0 + 0.75, (TX0 + TX1) / 2 + 0.1, TX1 - 0.7):
+        y_e = RY + s * Ls * math.cos(sl)
+        z_e = RZ - Ls * math.sin(sl) + 0.02
+        seams.append(K.tube([(x, RY, RZ + 0.04), (x, y_e, z_e + 0.02)], 0.01, cap=False))
+B.add('tent_seams', K.merge(*seams), m['canvas0'])
 # скатка полога над входом и окно-сетка
 B.add('flap_roll', K.cyl((DX0 - 0.05, TY0 - 0.06, WZ - 0.32), (DX1 + 0.05, TY0 - 0.06, WZ - 0.32), 0.07, 10), m['cloth'])
 B.add('ties', K.merge(*[K.box((0.03, 0.02, 0.22), (x, TY0 - 0.13, WZ - 0.3)) for x in (DX0 + 0.08, DX1 - 0.08)]),
@@ -155,8 +179,37 @@ for k in range(4):
     b_ = geo.bm_ico(0.07, 1, squash=0.8)
     geo.move(b_, p - Vector((0, 0, 0.27)))
     heads.append(b_)
-B.add('herb_stems', K.merge(*bunches), m['old_h'], 'herbs')
+B.add('herb_stems', K.merge(*bunches), m['old_h'], 'herbs', smooth=True)
 B.add('herb_heads', K.merge(*heads), m['chamomile'], 'herbs')
+
+# ---------- печная труба буржуйки через задний скат (примета армейской палатки) ----------
+PPX, PPY = -1.35, RY + 0.42
+pz0 = RZ - 0.42 * math.tan(sl)
+B.add('stovepipe', K.merge(K.cyl((PPX, PPY, pz0 - 0.1), (PPX, PPY, RZ + 0.55), 0.065),
+                           K.cyl((PPX, PPY, pz0 - 0.02), (PPX, PPY, pz0 + 0.02), 0.16)), m['soot'], smooth=True)
+cap = geo.bm_lathe([(0.0, 0.0), (0.15, 0.0), (0.0, 0.1)], seg=64)
+geo.move(cap, Vector((PPX, PPY, RZ + 0.66)))
+B.add('stovepipe_cap', K.merge(cap, *[K.HQ['raw_tube']([(PPX + 0.06 * math.cos(a), PPY + 0.06 * math.sin(a), RZ + 0.55),
+                                                         (PPX + 0.06 * math.cos(a), PPY + 0.06 * math.sin(a), RZ + 0.66)], 0.006, 16,
+                                                        cap=False)
+                                      for a in (0.5, 2.6, 4.7)]), m['soot'], 'Details', smooth=True)    # ножки зонта Ø 1,2 см: 16
+
+# ---------- умывальник у входа: тренога, эмалированный таз, кувшин ----------
+WX, WY = -1.45, -0.72
+legs = [K.tube([(WX + 0.2 * math.cos(a), WY + 0.2 * math.sin(a), PZ), (WX + 0.17 * math.cos(a), WY + 0.17 * math.sin(a), PZ + 0.78)], 0.012,
+               cap=False) for a in (0.3, 2.4, 4.5)]
+ring = K.HQ['raw_torus'](0.17, 0.01, seg=64, rseg=6)
+geo.move(ring, Vector((WX, WY, PZ + 0.78)))
+B.add('wash_stand', K.merge(*legs, ring), m['iron_c'], smooth=True)
+basin = geo.bm_lathe([(0.0, PZ + 0.72), (0.09, PZ + 0.72), (0.17, PZ + 0.8), (0.2, PZ + 0.86), (0.19, PZ + 0.865),
+                      (0.16, PZ + 0.8), (0.0, PZ + 0.76)], seg=64)
+geo.move(basin, Vector((WX, WY, 0)))
+B.add('wash_basin', basin, m['white'], smooth=True)
+jug = geo.bm_lathe([(0.0, PZ), (0.07, PZ), (0.085, PZ + 0.12), (0.06, PZ + 0.24), (0.055, PZ + 0.3),
+                    (0.065, PZ + 0.33), (0.05, PZ + 0.33), (0.0, PZ + 0.32)], seg=64)
+geo.move(jug, Vector((WX + 0.3, WY - 0.05, 0)))
+B.add('wash_jug', K.merge(jug, K.tube([(WX + 0.36, WY - 0.05, PZ + 0.28), (WX + 0.43, WY - 0.05, PZ + 0.22),
+                                        (WX + 0.4, WY - 0.05, PZ + 0.1)], 0.01)), m['tin'], smooth=True)
 
 # ---------- табличка на столбике у ступени ----------
 B.add('sign_post', K.beam((-0.9, PY0 - 0.28, 0), (-0.9, PY0 - 0.28, 1.25), 0.06), m['old'])

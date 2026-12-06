@@ -6,14 +6,17 @@
 # Площадка по ТЗ 5 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1. Фасад — юг (−Y). Высота 3,0 м.
 # Тона: светлые блоки и доски навеса / тёмные рельсы и портал / жёлтые кожухи шкивов.
 # Навес — над задней полосой (y 0,5…1,4), портал и ход по рельсам с игровой камеры открыты.
+# Круг качества 2026-12-06: K.hq (круглое 64: шкивы, колёса тележки, мотор, бревно), фаски 2 сегмента, рисунок
+# фактур ярче; канистра у рельсов и багор-кантовка у штабеля.
 # Подвижное («идёт работа»): carriage ходит по рельсам вдоль X (от −0,6 до +1,5 м от исходного места), band —
 # лента (сдвиг текстуры по U), log_feed — бревно (уменьшается/сменяется игрой).
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/sawmill_2/build_sawmill_2.py        (→ sawmill_2.blend)
-#   python3 art/source/lib/blender_run.py art/source/sawmill_2/export_sawmill_2.py       (→ art/export/sawmill_2.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/sawmill_2.glb cells=3x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/sawmill_2.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/sawmill_2/build_sawmill_2.py                         (→ sawmill_2.blend)
+#   $T/brun.sh -f art/source/sawmill_2/sawmill_2.blend art/source/sawmill_2/export_sawmill_2.py   (→ art/export/sawmill_2.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/sawmill_2.glb cells=3x2 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/sawmill_2.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -24,7 +27,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('sawmill_2', cells=(3, 2))
 m = K.mats('plank_y', 'plank_v', 'old', 'old_h', 'dark', 'steel', 'steel_l', 'yellow', 'rubber', 'graphite',
            'block_l', 'iron_c', 'enamel', 'bark', 'endgrain')
@@ -179,6 +183,14 @@ for s in range(3):
     B.node(nd, (SX, SY, z), parent='out_stack')
     B.add(nd, K.board_stack(2, 3, 1.3, 0.16, 0.045, (SX, SY, z), along='X', seed=s + 3), m['plank_v'], nd)
 
+# канистра с бензином у правого конца рельсов и багор-кантовка у штабеля (инструмент пильщика)
+B.add('jerrycan', K.merge(K.box((0.18, 0.36, 0.46), (RX1 + 0.25, YC + 0.75, 0.23), r=0.02),
+                          K.box((0.1, 0.03, 0.06), (RX1 + 0.25, YC + 0.62, 0.49), r=0.01),
+                          K.cyl((RX1 + 0.25, YC + 0.85, 0.46), (RX1 + 0.25, YC + 0.9, 0.53), 0.025)),
+      m['graphite'], smooth=True)
+B.add('peavey', K.merge(K.cyl((LX + 0.32, -1.05, 0.02), (LX + 0.42, -0.6, 1.25), 0.02),
+                        K.tube([(LX + 0.39, -0.72, 0.95), (LX + 0.52, -0.78, 0.9), (LX + 0.56, -0.85, 0.78)], 0.012)),
+      m['steel'], smooth=True)
 # опилки под порталом и у шпал
 B.add('sawdust', K.merge(K.box((1.1, 0.5, 0.03), (0.3, YC - G - 0.2, 0.015), r=0.012),
                          K.box((0.6, 0.35, 0.05), (-0.1, YC - G - 0.25, 0.025), r=0.02)), m['endgrain'], 'Details')

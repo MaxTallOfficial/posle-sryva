@@ -3,14 +3,17 @@
 # Опекун); проволочная скрутка и жестяная бирка с меткой убежища; у подножия — дощатый поддончик, на который
 # работник складывает добычу (out_pile; саму кучку — модели ресурсов — ставит игра).
 # Размер по Каталогу 0,15 × 0,15 × 1,2 м; площадка — 1 × 1 клетка (1,5 × 1,5 м), колышек — в центре.
+# Круг качества 2026-12-06: K.hq (колышек, кольца, скрутка — 64), камни гладкие ico 2; дощечка-счётчик
+# с зарубками на северной стороне, тряпичная метка под крюком (видна с 20 м).
 # Тона: светлый ошкуренный колышек и поддончик / тёмная жесть фонаря, камни / янтарный свет.
 # Подвижное: lamp — фонарик качается на крюке (шарнир в крюке), стёкла — материал PostLamp (силу задаёт игра).
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/worker_post/build_worker_post.py     (→ worker_post.blend)
-#   python3 art/source/lib/blender_run.py art/source/worker_post/export_worker_post.py    (→ art/export/worker_post.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/worker_post.glb cells=1x1 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/worker_post.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/worker_post/build_worker_post.py                         (→ worker_post.blend)
+#   $T/brun.sh -f art/source/worker_post/worker_post.blend art/source/worker_post/export_worker_post.py   (→ art/export/worker_post.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/worker_post.glb cells=1x1 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/worker_post.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -21,10 +24,11 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('worker_post', cells=(1, 1))
 K.PAL['peeled'] = ('wood_bleached', '#DCC49A', 0.5, 0.4, dict(under='#C4A87C', fade='#E6D4B0'), dict(along='Z'))
-m = K.mats('peeled', 'iron_c', 'tin', 'stone', 'plank', 'steel', 'endgrain', 'graphite', 'bark')
+m = K.mats('peeled', 'iron_c', 'tin', 'stone', 'plank', 'steel', 'endgrain', 'graphite', 'bark', 'canvas', 'rope', 'dark')
 m['lamp'] = K.mat('tin', name='PostLamp', emit=('#FFB547', 3.0))
 rnd = random.Random(101)
 B.node('Details')
@@ -32,23 +36,23 @@ B.node('Details')
 H = 1.2
 # ---------- колышек (затёсан снизу, с кусками коры) ----------
 stake = K.log((0, 0, -0.05), (0, 0, H), 0.07, seed=3, seg=8, wobble=0.04)
-B.add('stake', stake, [m['peeled'], m['endgrain']])
+B.add('stake', stake, [m['peeled'], m['endgrain']], smooth=True)
 B.add('bark_bits', K.merge(K.box((0.03, 0.08, 0.22), (0.068, 0.0, 0.42), rot=(0, 0, 0)),
                            K.box((0.08, 0.03, 0.16), (0.0, 0.068, 0.78))), m['bark'], 'Details')
 st = []
 for k in range(5):
     a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
     r = rnd.uniform(0.09, 0.12)
-    b_ = geo.bm_ico(r, 1, squash=0.7)
+    b_ = geo.bm_ico(r, 2, squash=0.7)
     geo.move(b_, Vector((0.17 * math.cos(a), 0.17 * math.sin(a), r * 0.5)))
     st.append(b_)
-B.add('stones', K.merge(*st), m['stone'])
+B.add('stones', K.merge(*st), m['stone'], smooth=True)
 
 # ---------- крюк-кронштейн на вершине (вылет на юго-восток, к камере, чтобы фонарь не закрывал колышек) ----------
 AX = Vector((0.24, -0.1, H - 0.02))
 B.add('bracket', K.merge(K.tube([(0.0, 0.0, H - 0.18), (0.0, 0.0, H - 0.02), tuple(AX), tuple(AX - Vector((0, 0, 0.06)))],
                                 0.016, 6),
-                         K.cyl((0, 0, H - 0.2), (0, 0, H - 0.14), 0.078, 10)), m['iron_c'])
+                         K.cyl((0, 0, H - 0.2), (0, 0, H - 0.14), 0.078, 10)), m['iron_c'], smooth=True)
 
 # ---------- фонарик (lamp) ----------
 LP = AX - Vector((0, 0, 0.07))
@@ -77,6 +81,25 @@ B.add('lamp_guard', K.merge(*[K.box((0.008, 2 * W2 + 0.012, 0.008), (c.x, c.y, z
 # ---------- бирка с меткой убежища и скрутка проволоки ----------
 B.add('tag', K.box((0.12, 0.012, 0.09), (0.0, -0.078, 0.9), rot=(4, 0, 6)), m['tin'], 'Details')
 B.add('wire_wrap', K.merge(*[K.cyl((0, 0, z), (0, 0, z + 0.012), 0.076, 10) for z in (0.95, 0.975)]), m['steel'], 'Details')
+
+# ---------- дощечка-счётчик с зарубками (работник считает ходки) и тряпичная метка под крюком ----------
+TB = (0.0, 0.072, 0.62)                                                          # на северной стороне
+B.add('tally_board', K.box((0.09, 0.022, 0.34), TB, r=0.006), m['plank'])
+B.add('tally_nails', K.merge(*[K.cyl((0.0, TB[1] + 0.011, TB[2] + dz), (0.0, TB[1] + 0.02, TB[2] + dz), 0.007)
+                               for dz in (-0.13, 0.13)]), m['steel'], 'Details', smooth=True)
+B.add('tally_notches', K.merge(*[K.box((0.05, 0.008, 0.008), (-0.015 + (k % 5 == 4) * 0.015, TB[1] + 0.012,
+                                                                TB[2] - 0.1 + k * 0.03), rot=(0, 25 if k % 5 == 4 else 0, 0))
+                                 for k in range(8)]), m['dark'], 'Details')
+rag = []
+RZ_ = H - 0.36                                                                   # ниже скрутки проволоки
+for k, (a, L) in enumerate(((math.pi - 0.45, 0.3), (math.pi + 0.4, 0.24))):      # на западной стороне, к камере
+    p0 = Vector((0.07 * math.cos(a), 0.07 * math.sin(a), RZ_))
+    rag.append(K.tube([tuple(p0), tuple(p0 + Vector((0.03 * math.cos(a), 0.03 * math.sin(a), -L * 0.5))),
+                       tuple(p0 + Vector((0.05 * math.cos(a), 0.06 * math.sin(a), -L)))], 0.018))
+B.add('rag', K.merge(*rag), m['canvas'], smooth=True)
+knot = K.HQ['raw_torus'](0.075, 0.014, seg=64, rseg=8)
+geo.move(knot, Vector((0, 0, RZ_)))
+B.add('rag_knot', knot, m['canvas'], 'Details', smooth=True)
 
 # ---------- поддончик для добычи (out_pile) ----------
 PX, PY = -0.3, -0.38

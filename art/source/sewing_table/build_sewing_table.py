@@ -4,15 +4,18 @@
 # отрезами ткани; на столе банки с красителем и свёрток готового (out_bundle).
 # Площадка по Каталогу 2,5 × 2 м → 2 × 1 клетки (3 × 1,5 м): 2,5 → 3 (вверх), 2 → 1,5 (вниз на 0,5 м — модель
 # вписывается с отступом 0,1–0,2 м). Фасад — юг (−Y). Высота 1,8 м (вешалка).
+# Круг качества 2026-12-06: K.hq (круглое 64: маховики, колёсики, табурет, манекен, свёрток, банки), ткань и
+# манекен — фактура linen_weave, отрез камуфляжа, рулон кожи, подушечка с булавками и катушки ниток.
 # Тона: светлая ткань на рейке и бежевый манекен / чёрная машинка и чугун станины / золотые полосы машинки.
 # Подвижное («идёт работа»): wheel — маховик машинки (ось X), flywheel — маховое колесо станины (ось X),
 # pedal — педаль качается (ось X), needle — игла ходит вверх-вниз. Герой садится на seat и качает педаль.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/sewing_table/build_sewing_table.py     (→ sewing_table.blend)
-#   python3 art/source/lib/blender_run.py art/source/sewing_table/export_sewing_table.py    (→ art/export/sewing_table.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/sewing_table.glb cells=2x1 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/sewing_table.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/sewing_table/build_sewing_table.py                         (→ sewing_table.blend)
+#   $T/brun.sh -f art/source/sewing_table/sewing_table.blend art/source/sewing_table/export_sewing_table.py   (→ art/export/sewing_table.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/sewing_table.glb cells=2x1 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/sewing_table.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -23,11 +26,16 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo
 
 K.reset()
-KP.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+KP.install_hq()             # ткань, жесть, картон, эмаль, стекло — с читаемым рисунком (kit_p1.PAL_P1_HQ)
 B = K.Building('sewing_table', cells=(2, 1))
-m = K.mats('plank', 'dark', 'old', 'iron_c', 'black', 'gold', 'steel_l', 'steel', 'rubber', 'cloth', 'canvas',
+K.PAL['cloth'] = ('linen_weave', '#D8CDB4', 0.25, 0.5, dict(under='#B8AC94', fade='#E4DCC8'), dict(bump=0.4, contrast=1.15))
+# корпус машинки и педаль — чугун под чёрной эмалью со сколами (стиппл полимера читался как вязаная ткань)
+K.PAL['black'] = ('enamel_chipped', '#232427', 0.15, 0.45, dict(under='#4A4C50', fade='#303236'), dict(contrast=1.1))
+K.PAL['camo'] = ('fabric_camo', '#7E7A5E', 0.7, 0.6, dict(under='#5E5A44', fade='#8E8A6E'), dict(bump=0.3, contrast=1.0))
+m = K.mats('plank', 'dark', 'old', 'iron_c', 'black', 'gold', 'leather', 'camo', 'walnut', 'steel_l', 'steel', 'rubber', 'cloth', 'canvas',
            'tin', 'blue', 'yellow', 'teal', 'plank_v', 'old_h')
-K.PAL['beige'] = ('plastic_ivory', '#D2B48C', 0.0, 0.5, dict(under='#B89A72', fade='#DCC4A0'), {})
+K.PAL['beige'] = ('linen_weave', '#D2B48C', 0.3, 0.3, dict(under='#B89A72', fade='#DCC4A0'), dict(bump=0.3, contrast=1.1))
 m['beige'] = K.mat('beige')
 rnd = random.Random(41)
 B.node('Details')
@@ -123,7 +131,7 @@ B.add('presser', K.merge(K.cyl((MX0 + 0.08, MY - 0.03, TZ + 0.15), (MX0 + 0.08, 
 B.add('work_cloth', K.box((0.42, 0.3, 0.008), (MX0 + 0.02, MY - 0.06, TZ + 0.064), rot=(0, 0, 8)), m['canvas'])
 
 # ---------- банки с красителем и ножницы на столе ----------
-jars = [KP.jar((TX1 - 0.12 - k * 0.11, TY1 - 0.1, TZ), 0.045, 0.12, 10) for k in range(3)]
+jars = [KP.jar((TX1 - 0.12 - k * 0.12, TY1 - 0.1, TZ), 0.045, 0.12, 10) for k in range(2)]
 B.add('dye_glass', K.merge(*jars), m['tin'], 'Details')
 B.add('dye_lids', K.merge(K.cyl((TX1 - 0.12, TY1 - 0.1, TZ + 0.12), (TX1 - 0.12, TY1 - 0.1, TZ + 0.14), 0.04, 10)),
       m['blue'], 'Details')
@@ -185,6 +193,15 @@ for k, (dx, h, c) in enumerate(((-0.13, 0.85, 'canvas'), (0.0, 1.05, 'cloth'), (
         cloths.append((K.box((0.1, 0.012, h), (x, RY + s * 0.045, 1.72 - h / 2), rot=(s * 3, 0, 0)), c))
 B.add('cloth_a', K.merge(*[b for b, c in cloths if c == 'canvas']), m['canvas'])
 B.add('cloth_b', K.merge(*[b for b, c in cloths if c == 'cloth']), m['cloth'])
+# на вешалке ещё отрез армейской ткани (камуфляж); у ножки — рулон кожи на полу
+B.add('cloth_camo', K.merge(*[K.box((0.12, 0.012, 0.95), (RX + 0.22 - 0.03, RY + s * 0.045, 1.72 - 0.475), rot=(s * 3, 0, 0))
+                              for s in (-1, 1)]), m['camo'])
+B.add('leather_roll', K.cyl((RX - 0.45, -0.35, 0.09), (RX + 0.05, -0.42, 0.09), 0.09), m['leather'], smooth=True)
+# подушечка с булавками и катушки ниток на столе
+B.add('pincushion', K.merge(K.disc((TX1 - 0.18, TY0 + 0.12, TZ + 0.025), 0.05, 0.05, 'Z')), m['red'] if 'red' in m else
+      m['blue'], smooth=True)
+B.add('thread_spools', K.merge(*[K.cyl((TX1 - 0.32 + k * 0.06, TY0 + 0.1, TZ), (TX1 - 0.32 + k * 0.06, TY0 + 0.1, TZ + 0.06),
+                                       0.018) for k in range(3)]), m['teal'], 'Details', smooth=True)
 
 # ---------- пустышки ----------
 B.empty('seat', (STX, STY, 0.47), K.FACE_N)

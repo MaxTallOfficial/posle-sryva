@@ -8,7 +8,8 @@
 # Круг качества 2026-12-06: круглое 64 сегмента (K.hq), фаски в 2 сегмента, рисунок фактур ярче; лён — фактура
 # flax_fibers, тент и ткань — linen_weave; подножки (педали) на оси, скамья ткача, нитей основы вдвое больше,
 # клинья-нагели на стыках рамы, у моторчика решётка вентилятора и маховик с ремнём, шпули с жёлтой и синей пряжей
-# на колышках, колышки и растяжки тента; бюджет 4–9 тыс.
+# на колышках, колышки и растяжки тента; тент — три сшитых полотнища с разным сдвигом фактуры (без сетки пятен);
+# бюджет 4–9 тыс.
 #
 # Запуск (из корня репозитория):
 #   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
@@ -32,9 +33,13 @@ K.PAL['thread_y'] = ('plastic_ivory', '#E8B42A', 0.0, 0.3, dict(under='#C8961E',
 K.PAL['thread_b'] = ('plastic_ivory', '#2F6DC0', 0.0, 0.3, dict(under='#285CA0', fade='#4A88D4'), {})
 K.PAL['flax'] = ('flax_fibers', '#CDB98A', 0.4, 0.35, dict(under='#B09E72', fade='#DCCCA2'), dict(along='Z'))
 K.PAL['canvas'] = ('linen_weave', '#DCD3BE', 0.2, 1.4, dict(under='#C4BBA6', fade='#E8E1D0'), dict(bump=0.4, contrast=1.1))
+for k, (sd, w) in enumerate(((0.0, 1.15), (0.43, 1.3), (0.77, 1.0))):
+    K.PAL['canvas%d' % k] = ('linen_weave', '#DCD3BE', 0.2, w, dict(under='#C4BBA6', fade='#E8E1D0'),
+                             dict(bump=0.4, contrast=1.1, seed=sd))
 K.PAL['cloth'] = ('linen_weave', '#D8CDB4', 0.2, 0.7, dict(under='#B8AC94', fade='#E4DCC8'), dict(bump=0.4, contrast=1.1))
 K.PAL['basket'] = ('wood_pallet_grey', '#A58A62', 0.5, 0.25, dict(under='#7E6848', fade='#B89E78'), dict(along='Z'))
-m = K.mats('plank_v', 'plank', 'dark', 'old', 'thread_y', 'thread_b', 'cloth', 'flax', 'canvas', 'enamel',
+m = K.mats('plank_v', 'plank', 'dark', 'old', 'thread_y', 'thread_b', 'cloth', 'flax', 'canvas0', 'canvas1',
+           'canvas2', 'enamel',
            'steel', 'rubber', 'graphite', 'basket', 'endgrain')
 rnd = random.Random(41)
 
@@ -148,24 +153,44 @@ B.add('cord', K.tube([(MX + 0.16, MY, MZ), (MX + 0.3, MY + 0.2, 0.3), (MX + 0.35
 PX, PY0, PY1, PZ0, PZ1 = 1.3, 0.0, 1.35, 2.25, 2.4
 B.add('tent_poles', K.merge(*[K.cyl((x, y, 0), (x, y, z), 0.045)
                               for x in (-PX, PX) for y, z in ((PY0, PZ0), (PY1, PZ1))]), m['dark'], smooth=True)
+# тент сшит из трёх полотнищ: у каждого свой сдвиг и масштаб фактуры (seed / width), поэтому пятна фактуры
+# не складываются в ровную сетку — читается ткань с несколькими крупными пятнами; по швам — двойная строчка-рубец
+nx, ny = 6, 6
+
+
+def tent_z(u, t):
+    return PZ0 + (PZ1 - PZ0) * t - 0.12 * math.sin(math.pi * u) * math.sin(math.pi * t) + 0.02
+
+
+def tent_xy(u, t):
+    return -PX - 0.1 + (2 * PX + 0.2) * u, PY0 - 0.15 + (PY1 - PY0 + 0.3) * t
+
+
 bm = bmesh.new(); geo.layers(bm)
-nx, ny = 6, 3
 grid = []
 for j in range(ny + 1):
     t = j / ny
     row = []
     for i in range(nx + 1):
         u = i / nx
-        x = -PX - 0.1 + (2 * PX + 0.2) * u
-        y = PY0 - 0.15 + (PY1 - PY0 + 0.3) * t
-        z = PZ0 + (PZ1 - PZ0) * t - 0.12 * math.sin(math.pi * u) * math.sin(math.pi * t) + 0.02
-        row.append(bm.verts.new((x, y, z)))
+        x, y = tent_xy(u, t)
+        row.append(bm.verts.new((x, y, tent_z(u, t))))
     grid.append(row)
 for j in range(ny):
     for i in range(nx):
-        bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+        f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+        f.material_index = i // 2                   # полотнище 0, 1, 2
 bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.012)
-B.add('tent', bm, m['canvas'], smooth=True)
+B.add('tent', bm, [m['canvas0'], m['canvas1'], m['canvas2']], smooth=True)
+seams = []
+for u in (1 / 3, 2 / 3):
+    pts = []
+    for j in range(ny + 1):
+        t = j / ny
+        x, y = tent_xy(u, t)
+        pts.append((x, y, tent_z(u, t) + 0.012))
+    seams.append(K.tube(pts, 0.009))
+B.add('tent_seams', K.merge(*seams), m['canvas1'], smooth=True)
 B.add('guy_ropes', K.merge(*[K.beam((x, y, z), (x * 1.08, y + 0.12, 0.05), 0.012, 0.012)
                              for x in (-PX, PX) for y, z in ((PY1, PZ1),)]), m['cloth'])
 B.add('tent_pegs', K.merge(*[K.box((0.03, 0.03, 0.14), (x * 1.08, PY1 + 0.12, 0.05), rot=(-15, 0, 0))
