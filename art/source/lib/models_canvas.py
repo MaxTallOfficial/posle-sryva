@@ -1,6 +1,6 @@
 import os, json, shutil, datetime, math
 SRC='/Users/maxtall/Farm/art/export/icons'
-ROOT='/private/tmp/claude-501/s/085864068538/scratchpad/canvas'
+ROOT=os.environ.get('CANVAS_ROOT', '/private/tmp/claude-501/s/218699006980/scratchpad/canvas')
 P=ROOT+'/project'
 os.makedirs(P+'/icons',exist_ok=True)
 names=sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.png') and not f.endswith('_128.png'))
