@@ -13,8 +13,9 @@ def cat(n):
     if n.startswith(('wpn_','gun_','ammo_','thr_')): return 'weapons'
     if n.startswith(('med_','food_')): return 'medfood'
     if n.startswith('res_'): return 'res'
+    if n.startswith('veh_'): return 'veh'
     return 'finds'
-CATS=[('build','Постройки и станки'),('tools','Инструменты'),('weapons','Оружие, патроны, гранаты'),('medfood','Лекарства и еда'),('res','Ресурсы'),('finds','Находки и расходники'),('world','Точки добычи и косилка')]
+CATS=[('build','Постройки и станки'),('tools','Инструменты'),('weapons','Оружие, патроны, гранаты'),('medfood','Лекарства и еда'),('res','Ресурсы'),('finds','Находки и расходники'),('veh','Транспорт'),('world','Точки добычи и косилка')]
 groups={k:[n for n in names if cat(n)==k] for k,_ in CATS}
 COLS=8; TILE=150; GAP=12; PAD=32; HEAD=72
 W=PAD*2+COLS*TILE+(COLS-1)*GAP
