@@ -39,4 +39,4 @@ os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
 G = ('RegenGel', 'NightBrew')
 IT.export_group('items_p2e', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p2e.glb'), PREVIEW, size=2048,
-                nsize=1024, margin_px=3, fast_pack=False, glow={g: g for g in G}, emit_strength=Q.GLOW_STRENGTH)
+                nsize=1024, margin_px=3, fast_pack=False, samples=(8, 32), glow={g: g for g in G}, emit_strength=Q.GLOW_STRENGTH)

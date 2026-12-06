@@ -26,7 +26,10 @@
 #   python3 art/source/lib/blender_run.py art/source/items_p2a/build_items_p2a.py              (→ items_p2a.blend)
 #   Blender -b art/source/items_p2a/items_p2a.blend --python art/source/items_p2a/export_items_p2a.py
 #   python3 art/source/lib/blender_run.py art/source/lib/item_shots.py -- art/export/items_p2a.glb   (кадры)
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2a.glb kind=item
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2a.glb kind=item \
+#       roots=tool_axe_2,tool_axe_2p,tool_axe_3,tool_pick_2,tool_pick_2p,tool_pick_3,tool_shovel_2,tool_shovel_2p,\
+#             tool_rod_2_folded,bobber_2,tool_cutter_2p
+#   … -- art/export/items_p2a.glb kind=item roots=tool_rod_2 hide=decal,2.rod_2   (удочка — комель с катушкой)
 #
 # Оси — lib/items_s2.py: начало — grip_r; рабочий конец −Z, конец рукояти +Z, кромка бьёт в −Y, ±X — плоские
 # стороны (у лопат лицо полотна — −X, как у tools_t1).
@@ -37,11 +40,14 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоя�
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q
+from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco
 
 rad = math.radians
 Q.setup()
+R.reset()
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
+R.patch_q_materials()  # металл и дерево тиров — с читаемым рисунком (риски, царапины, волокна)
 STOW_R, BLADE_R = Q.STOW_R, Q.BLADE_R
 
 
@@ -97,9 +103,12 @@ def build_axe_2(off):
     for z in (A2Z - 0.020, A2Z + 0.024):
         Q.bolt_pair(it, (0, -0.054, z), 'X', 0.021, r=0.0068, h=0.005)
     # топорище — ровная доска, к концу шире; бирюзовая обмотка хвата
-    it.part('HaftA', Q.board(-0.385, -0.16, 0.040, 0.041, 0.026), m_hf, 'haft_a', uvw=1.0)
-    it.part('HaftB', Q.board(-0.16, 0.42, 0.041, 0.048, 0.026, 0.028), m_hf, 'haft_b', uvw=1.0)
-    board_wrap(it, 'haft_b', 0.22, 0.40, 0.047, 0.028, Q.cloth_wrap())
+    # круг 2: топорище — овальное фабричное с «пяткой» на конце (раньше — плоская доска, читалась как палка)
+    it.part('HaftA', Q.oval_haft(-0.385, -0.16, 0.0135, 0.0205, 0.0135, 0.0205, n=3, cap1=False), m_hf, 'haft_a',
+            uvw=1.0)
+    it.part('HaftB', Q.oval_haft(-0.16, 0.42, 0.0135, 0.0205, 0.0140, 0.0235, n=6, cap0=False, bulge=0.18), m_hf,
+            'haft_b', uvw=1.0)
+    Q.wrap(it, 'haft_b', 0.20, 0.36, 0.0145, Q.cloth_wrap(), rx=0.0225 - 0.0145 + 0.0145)
     it.empty('grip_r', (0, 0, 0))
     it.empty('grip_l', (0, 0, 0.36))
     it.empty('blade', (0, -0.186, A2Z), BLADE_R)
@@ -340,7 +349,7 @@ def build_shovel_2(off):
                                   [0.025, 0.025, 0.010], [0.025, 0.025, 0.034], seg=10, up=(0, 1, 0), cap0=False),
             m_sk, 'head', uvw=1.1)
     for z in (S2T + 0.10, S2T + 0.05):
-        it.part('Rivet', Q.cyl(0.0058, -0.030, 0.030, axis='X', seg=6, at=(0, 0, z)), Q.dark_steel('BoltSteel',
+        it.part('Rivet', Q.cyl(0.0058, -0.030, 0.030, axis='X', seg=16, at=(0, 0, z)), Q.dark_steel('BoltSteel',
                                                                                                     '#5C6064'),
                 'Details', uvw=0.4)
     it.part('Blade', spade_blade(S2T, 0.112, 0.37, 0.1), m_bl, 'head', uvw=1.5, smooth=False)
@@ -377,7 +386,7 @@ def build_shovel_2p(off):
                                   [0.025, 0.025, 0.010], [0.025, 0.025, 0.034], seg=10, up=(0, 1, 0), cap0=False),
             m_st, 'head', uvw=1.1)
     for z in (S2PT + 0.10, S2PT + 0.05):
-        it.part('Rivet', Q.cyl(0.0058, -0.030, 0.030, axis='X', seg=6, at=(0, 0, z)),
+        it.part('Rivet', Q.cyl(0.0058, -0.030, 0.030, axis='X', seg=16, at=(0, 0, z)),
                 Q.dark_steel('BoltSteel', '#5C6064'), 'Details', uvw=0.4)
     it.part('Blade', spade_blade(S2PT, 0.118, L, 0.1, pointed=True), m_bl, 'head', uvw=1.5, smooth=False)
     # широкая подножка: загнутая назад (+X) полка по верхнему краю полотна, с обеих сторон тулейки

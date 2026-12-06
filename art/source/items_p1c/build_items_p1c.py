@@ -20,21 +20,19 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K
+from lib import geo, items_s2 as IT, items_p1 as K, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz
 
 rad = math.radians
 K.setup()
+R.reset()
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
 M, gen, worn = K.M, K.gen, K.worn
 
 
-def tin(name, base='#C2C3BD', seed=0.0, extra=None, rust=0.4):
-    def ex(nt, p, n, c):
-        if extra:
-            c = extra(nt, p, n, c)
-        return K.rust_spots(nt, p, c, rust, 9.0, seed, '#8A5A36', thr=0.66)
-    return M(name, gen(base, 'plastic_ivory', sat=0.0, width=0.45, keep=(0.07, 0.05), edge=0.45, bump=0.2),
-             build=worn(base, nscale=12.0, seed=seed, fade_amt=0.2, extra=ex), gloss=0.45)
+def tin(name, base='#C2C3BD', seed=0.0, extra=None, rust=0.4, axis='Z', hl=True):
+    # круг 2: жесть — литая фактура + риски + царапины + блик (раньше — облачные пятна plastic_ivory)
+    return R.steel(name, base, axis=axis, seed=seed, extra=extra, rust_amt=rust * 1.5, hl=hl, width=0.06)
 
 
 def glass_mat(name, body, liquid=None, level=None, axis_z=0.0, hl='#FFFFFF', extra=None):
@@ -48,7 +46,8 @@ def glass_mat(name, body, liquid=None, level=None, axis_z=0.0, hl='#FFFFFF', ext
         if extra:
             c = extra(nt, p, c)
         ang = K.angle(nt, p, 'Z')
-        c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, ang, -0.75, -0.45, 0.06), 0.55), c, hx(hl))
+        c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, ang, -0.80, -0.48, 0.05), 0.62), c, hx(hl))
+        c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, ang, 0.95, 1.08, 0.03), 0.35), c, hx(hl))
         return c
     return M(name, dict(kind='own'), build=build, gloss=0.9)
 
@@ -76,7 +75,7 @@ IMG_DAISY = daisy_img()
 M_SVBODY = tin('SalveTin', '#C4C5BF', 1.0)
 M_SVLID = tin('SalveLid', '#C4C5BF', 2.0, extra=lambda nt, p, n, c: IT.decal(
     nt, c, IMG_DAISY, p, (-0.042, -0.042, 0.0), (1, 0, 0), (0, 1, 0), 0.084, 0.084, normal_axis=(2, 1)))
-M_SVRIM = M('SalveRim', gen('#3C4247', 'plastic_graphite', sat=0.3, width=0.06), build=worn('#3C4247', nscale=20.0))
+M_SVRIM = R.steel('SalveRim', '#3E5A6E', axis='Z', seed=3.0, width=0.04, hl=True)
 
 
 def build_salve(off):
@@ -91,6 +90,9 @@ def build_salve(off):
     it.part('LidTop', K.lathe([(SV_R, SV_H), (0.0, SV_H + 0.0015)], seg=20, cap0=False, cap1=False), M_SVLID,
             'lid', uvw=1.8)
     it.parts[-1].data.transform(Matrix.Identity(4))
+    # закатанный край крышки и выпуклый поясок банки — как у настоящей жестянки с мазью
+    it.part('LidBead', K.ring(SV_R + 0.0005, 0.0022, 64, 8, (0, 0, SV_H - 0.0012)), M_SVRIM, 'lid', uvw=0.3)
+    it.part('JarBead', K.ring(SV_R + 0.0004, 0.0018, 64, 8, (0, 0, 0.0025)), M_SVBODY, 'Body', uvw=0.3)
     # чтобы decal крышки шёл от центра: координаты z сдвинуты не нужны (проекция по XY)
     it.empty('grip_r', (0, 0, SV_H / 2))
     K.shift(it, (0, 0, -SV_H / 2))
@@ -116,10 +118,9 @@ def antidote_label():
 IMG_ADL = antidote_label()
 M_AMBER = glass_mat('AmberGlass', '#6A3612')
 M_ADLABEL = K.image_mat('AntidoteLabel', IMG_ADL, K.uv_wrap(0.018, 0.046, 2.8), under='#5A2E10')
-M_BULB = M('PipetteBulb', gen('#ECEAE2', 'rubber_black', sat=0.1, width=0.04, edge=0.2),
-           build=worn('#ECEAE2', nscale=20.0, seed=11.0, extra=lambda nt, p, n, c: K.spots(nt, p, c, '#C8C2B2', 0.5,
-                                                                                         30.0, 11.0)), gloss=0.4)
-M_COLLAR = M('PipetteCollar', gen('#33373B', 'plastic_graphite', sat=0.3, width=0.04), build=worn('#33373B'))
+M_BULB = R.plastic('PipetteBulb', '#ECEAE2', 11.0, extra=R.chain(R.spots('#C8C2B2', 0.5, 30.0, 11.0),
+                                                                    R.hl_band('Z', amt=0.5)))
+M_COLLAR = R.plastic('PipetteCollar', '#33373B', 12.0, tile='plastic_graphite', grain_amt=0.35)
 
 
 def build_antidote(off):
@@ -155,9 +156,8 @@ def as_bottle_extra(nt, p, c):
 
 
 M_ASBOT = glass_mat('SprayBottle', '#DDE6E8', liquid='#3E9ED6', level=0.115, extra=as_bottle_extra, hl='#F8FBFC')
-M_ASHEAD = M('SprayHead', gen('#E6E4DC', 'plastic_ivory', sat=0.2, width=0.08, edge=0.2),
-             build=worn('#E6E4DC', nscale=14.0, seed=21.0, fade_amt=0.3), gloss=0.4)
-M_ASTRIG = M('SprayTrigger', gen('#2E3236', 'plastic_graphite', sat=0.3, width=0.06), build=worn('#2E3236'))
+M_ASHEAD = R.plastic('SprayHead', '#E6E4DC', 21.0)
+M_ASTRIG = R.plastic('SprayTrigger', '#2E3236', 22.0, tile='plastic_graphite', grain_amt=0.35)
 
 
 def build_antistatic(off):
@@ -207,20 +207,21 @@ def tonic_label():
 
 
 IMG_TNL = tonic_label()
-M_FLASK = tin('FlaskSteel', '#C9CBC6', 31.0, rust=0.2)
+M_FLASK = tin('FlaskSteel', '#C9CBC6', 31.0, rust=0.2, axis='X', hl=False)
 M_TNLABEL = K.image_mat('TonicLabel', IMG_TNL, K.uv_planar((-0.042, 0, 0.032), (1, 0, 0), (0, 0, 1), 0.084, 0.063),
                         under='#C9CBC6')
 M_CORK = M('FlaskCork', dict(kind='own'), build=lambda nt, g: mixc(
     nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 150.0, 2.0), 0.3, 0.7, 0.0, 1.0), hx('#8A6440'),
     hx('#6E4C30')))
-M_STRING = M('FlaskString', gen('#4A3A2C', 'rubber_black', sat=0.3, width=0.03), build=worn('#4A3A2C'))
+M_STRING = R.cloth('FlaskString', '#6A5236', pitch=0.0015, seed=32.0, width=0.02,
+                   extra=R.turns('Z', 0.003, 0.5, '#2A2016'))
 
 
 def build_tonic(off):
     it = IT.Item('med_tonic', off)
     it.node('Body')
     it.node('Details')
-    bm = geo.bm_roundbox((TN_W, TN_D, TN_H), 0.018, 2)
+    bm = geo.bm_roundbox((TN_W, TN_D, TN_H), 0.018, 5)
     for v in bm.verts:                                    # фляжка выгнута по телу
         v.co.y += -0.010 * (1 - (v.co.x / (TN_W / 2)) ** 2)
         if v.co.z > TN_H * 0.3:                            # плечики
@@ -265,12 +266,12 @@ def kit_lid_img():
 
 
 IMG_KIT = kit_lid_img()
-M_KBOX = tin('KitTin', '#C9CAC3', 41.0, rust=0.3)
-M_KLID = tin('KitLid', '#C9CAC3', 42.0, rust=0.3)
+# круг 2: аптечка — жесть, крашенная светлой эмалью, сколы до тёмного металла по углам и рёбрам
+M_KBOX = R.enamel('KitTin', '#D6D4CA', '#4A4C4E', 41.0, gloss=0.45)
+M_KLID = R.enamel('KitLid', '#D6D4CA', '#4A4C4E', 42.0, gloss=0.45)
 M_KSIGN = K.image_mat('KitSign', IMG_KIT, K.uv_planar((-KW / 2, -KD / 2, 0), (1, 0, 0), (0, 1, 0), KW, KD),
                       under='#B8B9B2')
-M_KDARK = M('KitLatch', gen('#34383C', 'steel_dull', sat=0.2, width=0.05, edge=0.4), build=worn('#34383C'),
-            gloss=0.4)
+M_KDARK = R.dark_metal('KitLatch', '#34383C', seed=43.0)
 
 
 def build_kit(off):

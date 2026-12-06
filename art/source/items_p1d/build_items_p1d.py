@@ -24,36 +24,25 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K
+from lib import geo, items_s2 as IT, items_p1 as K, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz
 
 rad = math.radians
 K.setup()
+R.reset()
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
 M, gen, worn = K.M, K.gen, K.worn
 
 
-def metal(name, base, seed=0.0, rust=0.3, gloss=0.45, extra=None):
-    def ex(nt, p, n, c):
-        if extra:
-            c = extra(nt, p, n, c)
-        return K.rust_spots(nt, p, c, rust, 9.0, seed, '#8A5A36', thr=0.66)
-    return M(name, gen(base, 'plastic_ivory', sat=0.0, width=0.45, keep=(0.07, 0.05), edge=0.45, bump=0.2),
-             build=worn(base, nscale=10.0, seed=seed, fade_amt=0.2, extra=ex), gloss=gloss)
+def metal(name, base, seed=0.0, rust=0.3, gloss=0.45, extra=None, axis='Z', hl=True):
+    # круг 2: жесть и алюминий — литая фактура + риски + царапины + блик (раньше — облачные пятна plastic_ivory)
+    return R.steel(name, base, axis=axis, seed=seed, gloss=gloss, extra=extra, rust_amt=rust * 1.6, hl=hl,
+                   width=0.06)
 
 
 def glass(name, body, fill=None, level=None, fill_fn=None):
-    """стекло: над уровнем — бледное стекло, ниже — содержимое (fill_fn(nt, p) → цвет), блик слева спереди"""
-    def build(nt, g):
-        p = texco(nt, None).outputs['Object']
-        x, y, z = sepxyz(nt, p)
-        c = hx(body)
-        if fill is not None or fill_fn is not None:
-            fc = fill_fn(nt, p) if fill_fn else hx(fill)
-            c = mixc(nt, maprange(nt, z, level + 0.002, level - 0.002, 0.0, 1.0), c, fc)
-        ang = K.angle(nt, p, 'Z')
-        c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, ang, -0.8, -0.5, 0.06), 0.6), c, hx('#FFFFFF'))
-        return c
-    return M(name, dict(kind='own'), build=build, gloss=0.9)
+    return R.glass(name, body, fill_fn=fill_fn or (lambda nt, p: hx(fill)) if (fill or fill_fn) else None,
+                   level=level)
 
 
 # ======================================================================================================
@@ -73,18 +62,25 @@ def carrot_fill(nt, p):
 
 M_CJAR = glass('CarrotJar', '#D8E4DE', level=CJ_H - 0.020, fill_fn=carrot_fill)
 M_CLID = metal('JarLidGold', '#C9A04A', 1.0, rust=0.35, gloss=0.6)
+M_TWINE = R.cloth('JarTwine', '#B89A6A', pitch=0.002, seed=3.0, width=0.03)
 
 
 def build_carrot(off):
     it = IT.Item('food_carrot_salad', off)
     it.node('Body')
     it.node('lid', (0, 0, CJ_H))
+    it.node('Details')
     prof = [(0.0, 0.0), (CJ_R - 0.006, 0.0), (CJ_R, 0.008), (CJ_R, CJ_H - 0.022), (CJ_R - 0.010, CJ_H - 0.008),
             (CJ_R - 0.010, CJ_H)]
     it.part('Jar', K.lathe(prof, seg=16, cap0=False, cap1=False), M_CJAR, 'Body', uvw=1.6)
-    prof = [(CJ_R - 0.007, CJ_H - 0.008), (CJ_R - 0.006, CJ_H + 0.012), (CJ_R - 0.009, CJ_H + 0.015),
-            (0.0, CJ_H + 0.016)]
+    prof = [(CJ_R - 0.007, CJ_H - 0.008), (CJ_R - 0.0055, CJ_H - 0.006), (CJ_R - 0.0055, CJ_H - 0.001),
+            (CJ_R - 0.0045, CJ_H + 0.001), (CJ_R - 0.0045, CJ_H + 0.006), (CJ_R - 0.0055, CJ_H + 0.008),
+            (CJ_R - 0.0055, CJ_H + 0.012), (CJ_R - 0.008, CJ_H + 0.015), (CJ_R - 0.016, CJ_H + 0.0155),
+            (CJ_R - 0.018, CJ_H + 0.0140), (0.0, CJ_H + 0.0140)]
     it.part('Lid', K.lathe(prof, seg=16, cap0=False, cap1=False), M_CLID, 'lid', uvw=1.0)
+    # витки резьбы на горле банки под крышкой и бечёвка с бумажной биркой — примета домашней заготовки
+    it.part('Thread', K.ring(CJ_R - 0.0085, 0.0016, 64, 8, (0, 0, CJ_H - 0.012)), M_CJAR, 'Body', uvw=0.3)
+    it.part('Twine', K.ring(CJ_R - 0.005, 0.0018, 64, 8, (0, 0, CJ_H - 0.004)), M_TWINE, 'Details', uvw=0.3)
     it.empty('grip_r', (0, 0, CJ_H / 2))
     K.shift(it, (0, 0, -CJ_H / 2))
     it.empties['grip_r'].location = (0, 0, 0)
@@ -105,9 +101,8 @@ def berry_fill(nt, p):
 
 
 M_BOTTLE = glass('MorsBottle', '#C6D8CC', level=BB_H - 0.085, fill_fn=berry_fill)
-M_RAG = M('BottleRag', gen('#D6CCB4', 'plastic_ivory', sat=0.3, width=0.05, edge=0.15, bump=0.6),
-          build=worn('#D6CCB4', nscale=20.0, seed=11.0, extra=lambda nt, p, n, c: K.spots(
-              nt, p, c, '#7A4A62', 0.55, 30.0, 11.0, thr=0.62)))                       # пятна сока
+M_RAG = R.cloth('BottleRag', '#D6CCB4', pitch=0.0035, seed=11.0, width=0.05,
+                extra=R.spots('#7A4A62', 0.55, 30.0, 11.0, thr=0.62))                  # пятна сока
 M_THREAD = K.flat('MorsThread', '#4A3A2C')
 
 
@@ -162,7 +157,7 @@ def bean(t, w, d):
     return x, y
 
 
-def bean_shell(zs, scale, seg=24, cap0=True):
+def bean_shell(zs, scale, seg=64, cap0=True):
     bm = bmesh.new()
     geo.layers(bm)
     rings = []
@@ -181,14 +176,20 @@ def bean_shell(zs, scale, seg=24, cap0=True):
 def porridge_build(nt, g):
     p = texco(nt, None).outputs['Object']
     c = mixc(nt, maprange(nt, noise(nt, p, 60.0, 2.0), 0.35, 0.65, 0.0, 1.0), hx('#F2C440'), hx('#E0A82A'))
-    return mixc(nt, maprange(nt, noise(nt, p, 140.0, 1.0, (3, 3, 3)), 0.66, 0.70, 0.0, 1.0), c, hx('#FFE07A'))
+    c = mixc(nt, maprange(nt, noise(nt, p, 140.0, 1.0, (3, 3, 3)), 0.66, 0.70, 0.0, 1.0), c, hx('#FFE07A'))
+    # зёрна крупы: ячейки Вороного — светлая середина, тёмная щель между зёрнами
+    v = nt.nodes.new('ShaderNodeTexVoronoi')
+    v.feature = 'DISTANCE_TO_EDGE'
+    v.inputs['Scale'].default_value = 160.0
+    nt.links.new(p, v.inputs['Vector'])
+    c = mixc(nt, maprange(nt, v.outputs['Distance'], 0.10, 0.0, 0.0, 0.75), c, hx('#A8701A'))
+    return mixc(nt, maprange(nt, v.outputs['Distance'], 0.30, 0.45, 0.0, 0.5), c, hx('#FFF0A8'))
 
 
 M_ALU = metal('PotAlu', '#B9BCB8', 21.0, rust=0.0, gloss=0.5,
               extra=lambda nt, p, n, c: K.spots(nt, p, c, '#6E6E68', 0.3, 5.0, 22.0, thr=0.64))   # копоть
 M_PORR = M('Porridge', dict(kind='own'), build=porridge_build)
-M_BAIL = M('BailWire', gen('#3E4044', 'steel_dull', sat=0.2, width=0.04, edge=0.4), build=worn('#3E4044'),
-           gloss=0.3)
+M_BAIL = R.dark_metal('BailWire', '#3E4044', seed=23.0)
 
 
 def build_porridge(off):
@@ -202,7 +203,7 @@ def build_porridge(off):
     # каша вровень с краем
     top = bmesh.new()
     geo.layers(top)
-    seg = 24
+    seg = 64
     ring = [top.verts.new((*[c * 0.97 for c in bean(i / seg, KT_W, KT_D)], KT_H - 0.012)) for i in range(seg)]
     f = top.faces.new(ring)
     bmesh.ops.triangulate(top, faces=[f])
@@ -215,12 +216,12 @@ def build_porridge(off):
     lid = bean_shell([KT_H - 0.030, KT_H + 0.006, KT_H + 0.010], [1.03, 1.03, 0.98], cap0=False)
     lt = [v for v in lid.verts if v.co.z > KT_H + 0.008]
     c0 = lid.verts.new((0, 0, KT_H + 0.010))
-    seg = 24
+    seg = 64
     lt.sort(key=lambda v: math.atan2(v.co.y, v.co.x))
     for i in range(len(lt)):
         lid.faces.new((c0, lt[i], lt[(i + 1) % len(lt)]))
     bmesh.ops.recalc_face_normals(lid, faces=lid.faces[:])
-    IT.xf(lid, K.T(0, 0.040, KT_H) @ Matrix.Rotation(rad(-16), 4, 'X') @ K.T(0, -0.040, -KT_H) @ K.T(0, 0.020, 0.014))
+    IT.xf(lid, K.T(0, 0.040, KT_H) @ Matrix.Rotation(rad(-38), 4, 'X') @ K.T(0, -0.040, -KT_H) @ K.T(0, 0.020, 0.014))
     it.part('Lid', lid, M_ALU, 'lid', uvw=1.0)
     # дужка: проволочная скоба на ушках по бокам
     for sx in (-1, 1):
@@ -235,6 +236,7 @@ def build_porridge(off):
     it.empty('grip_r', (0, -0.012, KT_H + 0.065))
     K.shift(it, (0, 0.012, -(KT_H + 0.065)))
     it.empties['grip_r'].location = (0, 0, 0)
+    K.icon_view(it)                 # значок спереди: видна каша под приподнятой крышкой
     return it
 
 
@@ -265,12 +267,12 @@ def enamel_extra(nt, p, n, c):
     return c
 
 
-M_ENAMEL = M('ThermosEnamel', gen('#2C7FA8', 'plastic_ivory', sat=0.2, width=0.4, keep=(0.05, 0.05), edge=0.35,
-                                  bump=0.2),
+M_ENAMEL = M('ThermosEnamel', gen('#2C7FA8', 'paint_blue_chipped', sat=0.0, width=0.10, keep=(0.05, 0.05),
+                                  edge=0.45, bump=0.3, contrast=1.6),
              build=worn('#2C7FA8', '#1E5A78', '#3A92BA', edge_thr=0.5, nscale=8.0, seed=31.0, fade_amt=0.3,
                         extra=enamel_extra), gloss=0.6)
-M_CUP = metal('ThermosCup', '#DAD4C2', 32.0, rust=0.0, gloss=0.4)
-M_THDARK = M('ThermosBand', gen('#34383C', 'plastic_graphite', sat=0.3, width=0.06), build=worn('#34383C'))
+M_CUP = R.plastic('ThermosCup', '#E2D8C0', 32.0, extra=R.chain(R.ribs(28, 0.35), R.hl_band('Z', amt=0.35)))     # крышка-кружка — полимер
+M_THDARK = R.plastic('ThermosBand', '#34383C', 33.0, tile='plastic_graphite')
 
 
 def build_thermos(off):
@@ -312,23 +314,33 @@ def pumpkin_extra(nt, p, n, c):
     return mixc(nt, maprange(nt, z, 0.020, 0.0, 0.0, 0.6), c, hx('#8A6A3A'))          # подсохший низ
 
 
-M_PUMP = M('PumpkinSkin', gen('#E88A2A', 'plastic_ivory', sat=0.2, width=0.4, keep=(0.05, 0.05), edge=0.25, bump=0.3),
+def pumpkin_ribs(nt, p, n, c):
+    # продольные полосы по рёбрам тыквы (светлые гребни, тёмные ложбинки) и крапины
+    ang = K.angle(nt, p, 'Z')
+    r = fm(nt, 'COSINE', fm(nt, 'MULTIPLY', ang, 8.0))
+    c = mixc(nt, maprange(nt, r, -0.4, -0.95, 0.0, 0.55), c, hx('#B0501A'))
+    c = mixc(nt, maprange(nt, r, 0.6, 0.95, 0.0, 0.35), c, hx('#F8B460'))
+    return R.stipple(220.0, 0.25, '#A04A14')(nt, p, n, c)
+
+
+M_PUMP = M('PumpkinSkin', gen('#E88A2A', 'plaster_limewash', sat=0.0, width=0.12, keep=(0.05, 0.05), edge=0.25,
+                              bump=0.4, contrast=1.6),
            build=worn('#E88A2A', '#B86020', '#F2A048', edge_thr=0.6, nscale=6.0, seed=41.0, fade_amt=0.3,
-                      extra=pumpkin_extra), gloss=0.35)
+                      extra=R.chain(pumpkin_extra, pumpkin_ribs)), gloss=0.35)
 M_PFLESH = M('PumpkinFlesh', dict(kind='own'), build=lambda nt, g: mixc(
     nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 40.0, 2.0), 0.4, 0.6, 0.0, 1.0), hx('#F6C060'),
     hx('#EEA848')))
 M_STEW = M('Stew', dict(kind='own'), build=lambda nt, g: mixc(
     nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 90.0, 2.0), 0.55, 0.62, 0.0, 1.0), hx('#9A4E1E'),
     hx('#E6C24A')))
-M_STEM = M('PumpkinStem', gen('#6A6A38', 'bark_deadwood', sat=0.4, width=0.05, edge=0.2), build=worn('#6A6A38'))
+M_STEM = R.wood('PumpkinStem', '#7A7440', axis='Z', length=0.08, seed=42.0, tile='bark_deadwood', grain_scale=90.0)
 
 
 def build_pumpkin(off):
     it = IT.Item('food_pumpkin_stew', off)
     it.node('Body')
     it.node('lid', (0.040, 0, PU_CUT))
-    seg, nz = 24, 9
+    seg, nz = 64, 9
 
     def shell(z0, z1, n, close_bottom, close_top):
         bm = bmesh.new()
@@ -420,18 +432,16 @@ def can_extra(nt, p, n, c):
     return mixc(nt, fm(nt, 'MULTIPLY', t.outputs['Alpha'], side), c, t.outputs['Color'])
 
 
-M_CAN = M('HamCan', gen('#BFC0BA', 'plastic_ivory', sat=0.0, width=0.45, keep=(0.05, 0.05), edge=0.45, bump=0.2),
-          build=worn('#BFC0BA', nscale=10.0, seed=51.0, extra=lambda nt, p, n, c: K.rust_spots(
-              nt, p, c, 0.35, 9.0, 51.0, '#8A5A36', thr=0.66)), gloss=0.5)
+M_CAN = metal('HamCan', '#BFC0BA', 51.0, rust=0.35, gloss=0.5, axis='X', hl=False)
 M_CANLAB = K.image_mat('CanLabel', IMG_CAN, K.uv_wrap(0.012, CH - 0.034, 2 * math.pi), under='#B4B5AF')
-M_KEY = M('CanKey', gen('#8E9092', 'steel_dull', sat=0.1, width=0.04, edge=0.5), build=worn('#8E9092'), gloss=0.5)
+M_KEY = R.steel('CanKey', '#9A9C9E', axis='Y', seed=52.0, width=0.04)
 
 
 def build_canned(off):
     it = IT.Item('food_canned', off)
     it.node('Body')
     it.node('Details')
-    bm = geo.bm_roundbox((CW, CD, CH), 0.018, 2)
+    bm = geo.bm_roundbox((CW, CD, CH), 0.018, 5)
     IT.xf(bm, K.T(0, 0, CH / 2))
     it.part('Can', bm, M_CAN, 'Body', uvw=1.5)
     # закатанные швы сверху и снизу, отрывная лента по боку
@@ -441,8 +451,8 @@ def build_canned(off):
     rr = 0.018
     hx_, hy_ = CW / 2 - rr, CD / 2 - rr
     for cx_, cy_, a0 in ((hx_, -hy_, -90), (hx_, hy_, 0), (-hx_, hy_, 90), (-hx_, -hy_, 180)):
-        for k in range(4):
-            a = rad(a0 + 90 * k / 3)
+        for k in range(16):
+            a = rad(a0 + 90 * k / 15)
             pts.append((cx_ + math.cos(a) * (rr + 0.0015), cy_ + math.sin(a) * (rr + 0.0015)))
     lb = bmesh.new()
     geo.layers(lb)

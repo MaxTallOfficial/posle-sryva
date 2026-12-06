@@ -391,6 +391,7 @@ def fan_cap(bm, rng, center, reverse, mat=1):
 def bm_haft(h, zs, seg=8, cap0=True, cap1=True, cap0_cull=False, cap1_cull=False, end_round=(0.0, 0.0)):
     """Сетка палки по кольцам zs; торцы веером (материал 1). end_round — насколько торец скруглён (доля радиуса,
     на которую сужается крайнее кольцо)."""
+    seg = max(seg, 64)                         # правило 2026-12-06: круглое — не меньше 64 граней
     bm = bmesh.new()
     elay, clay = geo.layers(bm)
     bm.verts.layers.float.new('capr')          # слои — до вершин: новый слой обнуляет ссылки на элементы
@@ -428,6 +429,7 @@ def bm_haft(h, zs, seg=8, cap0=True, cap1=True, cap0_cull=False, cap1_cull=False
 
 def bm_band(h, z0, z1, off, seg=10, mid=0, sink=0.003, flare=0.0):
     """Обмотка поверх палки h от z0 до z1: открытая трубка с отступом off; края уходят в палку (sink)."""
+    seg = max(seg, 64)
     bm = bmesh.new()
     geo.layers(bm)
     sl = bm.verts.layers.float.new('seam')

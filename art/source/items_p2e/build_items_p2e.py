@@ -26,11 +26,14 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоя�
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q
+from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco
 
 rad = math.radians
 Q.setup()
+R.reset()
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
+R.patch_q_materials()  # металл и дерево — с читаемым рисунком (риски, царапины, волокна)
 
 
 def cross_img(bg='#2F8A4A', fg='#F2F0E8'):
@@ -141,6 +144,27 @@ def build_spicy_stew(off):
     return it
 
 
+def pie_crust(nt, g):
+    """круг 2: решётка из полосок теста (два направления), в щелях — тёмная ягодная начинка, корка румяная
+    к краям полосок, блестящие капли сиропа"""
+    p = texco(nt, None).outputs['Object']
+    x, y, z = sepxyz(nt, p)
+    per = 0.030
+    s1 = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fm(nt, 'FRACT', fm(nt, 'DIVIDE', fm(nt, 'ADD', x, y), per)), 0.5))
+    s2 = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fm(nt, 'FRACT', fm(nt, 'DIVIDE', fm(nt, 'SUBTRACT', x, y), per)), 0.5))
+    strip = fm(nt, 'MAXIMUM', maprange(nt, s1, 0.30, 0.22, 0.0, 1.0), maprange(nt, s2, 0.30, 0.22, 0.0, 1.0))
+    edge = fm(nt, 'MINIMUM', s1, s2)
+    dough = mixc(nt, maprange(nt, noise(nt, p, 60.0, 2.0), 0.35, 0.65, 0.0, 1.0), hx('#E2A85A'), hx('#C8843A'))
+    dough = mixc(nt, maprange(nt, fm(nt, 'MAXIMUM', s1, s2), 0.10, 0.0, 0.0, 0.6), dough, hx('#F0C27A'))
+    dough = mixc(nt, maprange(nt, noise(nt, p, 140.0, 1.0, (4, 4, 4)), 0.66, 0.70, 0.0, 0.6), dough, hx('#9A5A22'))
+    fill = mixc(nt, maprange(nt, noise(nt, p, 90.0, 1.0, (7, 1, 3)), 0.5, 0.7, 0.0, 1.0), hx('#3A2A5A'),
+                hx('#6A4A8E'))
+    r = K.radial(nt, p, 'Z')
+    rim = maprange(nt, r, 0.080, 0.086, 0.0, 1.0)                 # бортик — сплошное тесто
+    c = mixc(nt, fm(nt, 'MAXIMUM', strip, rim), fill, dough)
+    return c
+
+
 def build_pie(off):
     it = IT.Item('food_pie', off)
     it.node('Body')
@@ -150,9 +174,7 @@ def build_pie(off):
                                    0.5),
                maprange(nt, fm(nt, 'FRACT', fm(nt, 'DIVIDE', sepxyz(nt, p)[1], 0.036)), 0.48, 0.52, 0.0, 0.5)),
         hx('#ECE8DC'), hx('#2456B8')))(texco(nt, None).outputs['Object'])))
-    m_crust = Q.metal('Crust', '#D69A4A', tile='bark_deadwood', sat=0.2, gloss=0.25, seed=41.0, width=0.10,
-                      edge=0.2, extra=Q.chain(Q.spots('#A86A2A', 0.6, 9.0, 41.0, 0.55),
-                                              Q.spots('#EEC07A', 0.5, 14.0, 42.0, 0.62)))
+    m_crust = Q._cache('Crust', lambda: K.own('Crust', pie_crust, gloss=0.35))
     # полотенце: широкий низкий «мешок» с загнутыми краями, сверху открыт пирог
     prof = [(0.0, 0.0), (0.110, 0.0), (0.130, 0.020), (0.136, 0.050), (0.122, 0.070), (0.104, 0.072)]
     bm = Q.lathe_at(prof, seg=16, cap1=False)
@@ -201,42 +223,85 @@ def build_reservoir_soup(off):
     return it
 
 
+def salad_leaves(nt, g):
+    """круг 2: горка листьев — ячейки Вороного разного оттенка (кислотно-зелёный, бирюзовый, фиолетовые прожилки),
+    тёмные щели между листьями и светлые жилки по середине (раньше — бесформенные пятна)"""
+    p = texco(nt, None).outputs['Object']
+    v = nt.nodes.new('ShaderNodeTexVoronoi')
+    v.inputs['Scale'].default_value = 45.0
+    nt.links.new(p, v.inputs['Vector'])
+    r = sepxyz(nt, v.outputs['Color'])[0]
+    c = mixc(nt, maprange(nt, r, 0.3, 0.7, 0.0, 1.0), hx('#5BEA3C'), hx('#2BC8A8'))
+    c = mixc(nt, maprange(nt, r, 0.82, 0.86, 0.0, 1.0), c, hx('#9A5AD8'))
+    e = nt.nodes.new('ShaderNodeTexVoronoi')
+    e.feature = 'DISTANCE_TO_EDGE'
+    e.inputs['Scale'].default_value = 45.0
+    nt.links.new(p, e.inputs['Vector'])
+    c = mixc(nt, maprange(nt, e.outputs['Distance'], 0.08, 0.0, 0.0, 0.8), c, hx('#14402A'))
+    vein = noise(nt, p, 120.0, 1.0, (2, 2, 2), stretch=(1.0, 0.15, 1.0))
+    return mixc(nt, maprange(nt, vein, 0.50, 0.53, 0.0, 0.45), c, hx('#D8FFB0'))
+
+
 def build_mutant_salad(off):
     it = IT.Item('food_mutant_salad', off)
     it.node('Body')
     it.node('Details')
     m_bowl = Q.wood('BowlWood', '#B48A5A', 0.3, tile='wood_dark_oily')
-    m_grn = Q._cache('MutantGreens', lambda: K.own('MutantGreens', lambda nt, g: (lambda p: K.spots(nt, p, mixc(
-        nt, maprange(nt, noise(nt, p, 22.0, 2.0), 0.35, 0.65, 0.0, 1.0), hx('#5BEA3C'), hx('#2BC8A8')), '#B86AE8', 0.8,
-        16.0, 5.0, thr=0.66))(texco(nt, None).outputs['Object']), gloss=0.5))
+    m_grn = Q._cache('MutantGreens', lambda: K.own('MutantGreens', salad_leaves, gloss=0.5))
     prof = [(0.0, 0.0), (0.050, 0.0), (0.058, 0.008), (0.090, 0.050), (0.100, 0.072), (0.094, 0.074),
             (0.084, 0.056), (0.048, 0.018), (0.0, 0.016)]
     it.part('Bowl', Q.lathe_at(prof, seg=18, cap1=False), m_bowl, 'Body', uvw=1.3)
     # горка зелени: бугристая полусфера и торчащие листья
-    bm = geo.bm_ico(0.082, 2, 0.55)
+    bm = geo.bm_ico(0.082, 3, 0.55)
     import random
     rnd = random.Random(5)
     for v in bm.verts:
         v.co *= 1.0 + rnd.uniform(-0.10, 0.12)
         v.co.z = max(v.co.z, -0.01)
     IT.xf(bm, K.T(0, 0, 0.060))
-    it.part('Greens', bm, m_grn, 'Body', uvw=1.0, smooth=False)
-    for k in range(5):
-        a = rad(72 * k + 10)
-        leaf = K.prism([(0, 0), (0.016, 0.010), (0.034, 0.002), (0.016, -0.008)], 0.0018, axis='Z')
-        IT.xf(leaf, K.T(0.045 * math.cos(a), 0.045 * math.sin(a), 0.098) @ K.rot('Z', math.degrees(a)) @ K.rot('Y', -35))
+    it.part('Greens', bm, m_grn, 'Body', uvw=1.0, smooth=True)
+    for k in range(10):                        # торчащие листья по кругу, в два яруса
+        a = rad(36 * k + 10)
+        rr, zz, tilt = (0.045, 0.098, -35) if k % 2 else (0.062, 0.084, -55)
+        lp = [(0, 0), (0.008, 0.008), (0.018, 0.011), (0.030, 0.008), (0.038, 0.002), (0.030, -0.006),
+              (0.018, -0.009), (0.008, -0.007)]
+        leaf = K.prism(lp, 0.0016, axis='Z')
+        IT.xf(leaf, K.T(rr * math.cos(a), rr * math.sin(a), zz) @ K.rot('Z', math.degrees(a)) @ K.rot('Y', tilt))
         it.part('Leaf', leaf, m_grn, 'Details', uvw=0.3, smooth=False)
     it.empty('grip_r', (0, 0, 0.040))
     return it
+
+
+def fish_skin(nt, g):
+    """круг 2: копчёная рыба — золотистая спина темнее, чешуя ячейками, жаберная дуга и глаз"""
+    p = texco(nt, None).outputs['Object']
+    x, y, z = sepxyz(nt, p)
+    c = mixc(nt, maprange(nt, z, 0.028, 0.060, 0.0, 1.0), hx('#E8AE52'), hx('#7A4618'))
+    c = K.spots(nt, p, c, '#F2C878', 0.5, 12.0, 3.0, thr=0.62)
+    v = nt.nodes.new('ShaderNodeTexVoronoi')
+    v.feature = 'DISTANCE_TO_EDGE'
+    v.inputs['Scale'].default_value = 170.0
+    mp = nt.nodes.new('ShaderNodeMapping')
+    nt.links.new(p, mp.inputs['Vector'])
+    mp.inputs['Scale'].default_value = (1.0, 0.7, 1.0)
+    nt.links.new(mp.outputs[0], v.inputs['Vector'])
+    body = maprange(nt, y, -0.110, -0.100, 0.0, 1.0)
+    c = mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, v.outputs['Distance'], 0.10, 0.0, 0.0, 0.45), body), c,
+             hx('#5A3410'))
+    gill = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fm(nt, 'ADD', y, fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', z, 0.040),
+                                                                       fm(nt, 'SUBTRACT', z, 0.040))), -0.112))
+    c = mixc(nt, maprange(nt, gill, 0.003, 0.0015, 0.0, 0.9), c, hx('#4A2A0E'))
+    eye = fm(nt, 'ADD', fm(nt, 'MULTIPLY', fm(nt, 'ADD', y, 0.142), fm(nt, 'ADD', y, 0.142)),
+             fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', z, 0.050), fm(nt, 'SUBTRACT', z, 0.050)))
+    c = mixc(nt, maprange(nt, eye, 0.000070, 0.000050, 0.0, 1.0), c, hx('#F0E2B8'))
+    return mixc(nt, maprange(nt, eye, 0.000025, 0.000015, 0.0, 1.0), c, hx('#1A1208'))
 
 
 def build_rare_fish(off):
     it = IT.Item('food_rare_fish', off)
     it.node('Body')
     it.node('Details')
-    m_fish = Q._cache('SmokedFish', lambda: K.own('SmokedFish', lambda nt, g: (lambda p: K.spots(nt, p, mixc(
-        nt, maprange(nt, sepxyz(nt, p)[2], 0.028, 0.050, 0.0, 1.0), hx('#E0A048'), hx('#8A5420')), '#F2C878', 0.5,
-        12.0, 3.0, thr=0.62))(texco(nt, None).outputs['Object']), gloss=0.55))
+    m_fish = Q._cache('SmokedFish', lambda: K.own('SmokedFish', fish_skin, gloss=0.55))
     m_tw = Q.cloth('Twine', '#C8B48A', seed=33.0)
     # тело вдоль Y: голова −Y, хвост +Y, сплющено по X
     prof = [(0.0, -0.170), (0.020, -0.160), (0.036, -0.120), (0.042, -0.060), (0.040, 0.010), (0.028, 0.080),

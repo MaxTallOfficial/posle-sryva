@@ -40,5 +40,5 @@ PREVIEW = os.path.join(os.environ.get('ITEMS_RENDERS', '/private/tmp/claude-501/
 os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
 IT.export_group('items_p2a', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p2a.glb'), PREVIEW, size=2048,
-                nsize=1024, margin_px=3, fast_pack=False, glow={'CutterArc': 'CutterArc', 'ChargeStrip': 'ChargeStrip'},
+                nsize=1024, margin_px=3, fast_pack=False, samples=(8, 32), glow={'CutterArc': 'CutterArc', 'ChargeStrip': 'ChargeStrip'},
                 emit_strength=Q.GLOW_STRENGTH)

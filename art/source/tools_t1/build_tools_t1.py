@@ -30,7 +30,7 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоя�
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import toon, geo, look, look_s2, items_s2 as IT
+from lib import toon, geo, look, look_s2, items_s2 as IT, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz, vm, put, S
 from lib.toon import toon_mat, worn
 
@@ -40,13 +40,14 @@ for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 toon.get_toon()
 toon.set_space(None)
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
 MUD = hx('#5E5843')
 SPEC = {}
 
 
 def gen(base, tile, sat=0.3, width=0.3, k=1.0, **kw):
     d = dict(kind='gen', tile=tile, width=width, sat=sat, base=base, k=k, keep=(0.06, 0.06), cav=0.45, edge=0.25,
-             bump=0.6, cav_d=0.006, edge_r=0.0015)
+             bump=0.6, cav_d=0.006, edge_r=0.0015, contrast=1.8)      # круг 2: рисунок фактуры ярче
     d.update(kw)
     return d
 
@@ -59,8 +60,8 @@ def M(name, spec=None, **kw):
 
 
 def wood_spec(base, length=0.45, sat=0.5, tile='wood_bleached', **kw):
-    return gen(base, tile, sat=sat, map='cyl', axis='Z', length=length, turns=1.0, k=1.0, cav=0.5, edge=0.2,
-               bump=0.8, **kw)
+    return gen(base, tile, sat=sat, map='cyl', axis='Z', length=min(length, 0.3), turns=1.0, k=1.0, cav=0.5,
+               edge=0.2, bump=0.8, **kw)
 
 
 STOW_R = Matrix(((0, 1, 0), (1, 0, 0), (0, 0, -1))).to_euler()     # оси stow (шапка export_tools_stone.py)
@@ -111,7 +112,7 @@ M_AXR_HEAD = M('AxrHead', gen('#6E4A34', 'rust_iron', sat=0.7, width=0.18, keep=
                           seed=1.0, fade_amt=0.3, dirt_amt=0.0, extra=axr_head_extra), gloss=0.15)
 M_AXR_HAFT = M('AxrHaft', wood_spec('#6B5848', tile='wood_dark_oily', sat=0.6, length=0.5),
                build=worn(hx('#6B5848'), hx('#4E4034'), hx('#7D6A58'), MUD, -1, -1, edge_thr=0.6, nscale=6.0,
-                          seed=2.0, fade_amt=0.3, dirt_amt=0.0, extra=axr_haft_extra))
+                          seed=2.0, fade_amt=0.3, dirt_amt=0.0, extra=R.chain(R.grain('Z', 28.0, 0.5, '#3A2C22'), axr_haft_extra)))
 M_AXR_END = M('AxrEnd', dict(kind='own'), color=hx('#4E4034'))
 M_TAPE_BLUE = M('AxrTape', dict(kind='tape', base='#3367C9'), build=lambda nt, g: hx('#3367C9'), gloss=0.2)
 
@@ -207,16 +208,17 @@ def board_haft_extra(nt, p, n, c):
 M_AX1_HEAD = M('Ax1Head', gen('#46484B', 'steel_dull', sat=0.3, width=0.2, keep=(0.10, 0.06), edge=0.35),
                build=worn(hx('#46484B'), hx('#5E6063'), hx('#4E5053'), MUD, -1, -1, edge_thr=0.5, nscale=12.0,
                           seed=3.0, fade_amt=0.3, dirt_amt=0.0, extra=lambda nt, p, n, c: rust_spots(
-                              nt, p, ax1_head_extra(nt, p, n, c), 0.6, 10.0, 3.0)), gloss=0.2)
+                              nt, p, R.chain(R.brushed('Y', 0.25), R.scratches(seed=3.0, col='#A6AAAE'))(
+                                  nt, p, n, ax1_head_extra(nt, p, n, c)), 0.6, 10.0, 3.0)), gloss=0.2)
 M_AX1_POLL = M('Ax1Poll', gen('#3E3F41', 'rust_iron', sat=0.25, width=0.12, edge=0.35),
                build=worn(hx('#3E3F41'), hx('#5A5B5D'), hx('#47484A'), MUD, -1, -1, edge_thr=0.5, nscale=14.0,
                           seed=4.0, dirt_amt=0.0, extra=lambda nt, p, n, c: rust_spots(nt, p, c, 0.7, 12.0, 4.0)),
                gloss=0.2)
 M_WELD = M('Weld', dict(kind='own'), build=ax1_weld_build)
-M_AX1_HAFT = M('Ax1Haft', gen('#D2BA94', 'wood_bleached', sat=0.55, width=0.5, along='Z', k=1.0, cav=0.5, edge=0.25,
+M_AX1_HAFT = M('Ax1Haft', gen('#D2BA94', 'wood_bleached', sat=0.7, width=0.25, along='Z', k=1.0, cav=0.5, edge=0.25,
                               bump=0.8),
                build=worn(hx('#D2BA94'), hx('#B59B78'), hx('#DCC8A6'), MUD, -1, -1, edge_thr=0.55, nscale=6.0,
-                          seed=5.0, fade_amt=0.3, dirt_amt=0.0, extra=board_haft_extra))
+                          seed=5.0, fade_amt=0.3, dirt_amt=0.0, extra=R.chain(R.grain('Z', 28.0, 0.5), board_haft_extra)))
 M_COPPER = M('CopperWire', gen('#C4733A', 'steel_dull', sat=0.0, width=0.06, edge=0.5, k=1.0),
              build=worn(hx('#C4733A'), hx('#E09A60'), hx('#B8774A'), MUD, -1, -1, nscale=60.0, seed=6.0,
                         dirt_amt=0.0, peel=dict(thr=0.66, scale=40.0, col=hx('#6E8C70'), rim=0.0)), gloss=0.5)
@@ -302,13 +304,13 @@ def clamp_extra(nt, p, n, c):
 M_PK_HEAD = M('PickHead', gen('#3F4143', 'rust_iron', sat=0.2, width=0.2, keep=(0.10, 0.06), edge=0.35),
               build=worn(hx('#3F4143'), hx('#5C5E60'), hx('#484A4C'), MUD, -1, -1, edge_thr=0.5, nscale=10.0, seed=7.0,
                          dirt_amt=0.0, extra=pick_head_extra), gloss=0.2)
-M_PK_HAFT = M('PickHaft', gen('#C9AE86', 'wood_bleached', sat=0.55, width=0.55, along='Z', cav=0.5, edge=0.25,
+M_PK_HAFT = M('PickHaft', gen('#C9AE86', 'wood_bleached', sat=0.7, width=0.25, along='Z', cav=0.5, edge=0.25,
                               bump=0.8),
               build=worn(hx('#C9AE86'), hx('#A88E6C'), hx('#D6BE98'), MUD, -1, -1, edge_thr=0.55, nscale=5.0, seed=8.0,
                          fade_amt=0.3, dirt_amt=0.0,
                          extra=lambda nt, p, n, c: mixc(nt, fm(nt, 'MULTIPLY', maprange(
                              nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', sepxyz(nt, p)[2], 0.40)), 0.06, 0.02, 0.0, 1.0),
-                             0.3), c, hx('#A68C6A'))))
+                             0.3), R.grain('Z', 28.0, 0.5)(nt, p, n, c), hx('#A68C6A'))))
 M_PK_CLAMP = M('PickClamp', gen('#E3B22C', 'paint_khaki_chipped', sat=0.0, width=0.25, keep=None, edge=0.3),
                build=worn(hx('#E3B22C'), hx('#5A5652'), hx('#EAC45A'), MUD, -1, -1, edge_thr=0.42, nscale=40.0,
                           seed=9.0, fade_amt=0.4, dirt_amt=0.0,
@@ -418,8 +420,8 @@ M_POLE = M('PoleShaft', wood_spec('#D8C6A6', length=0.6, sat=0.5),
            build=worn(hx('#D8C6A6'), hx('#B8A484'), hx('#E2D2B6'), MUD, -1, -1, edge_thr=0.6, nscale=5.0, seed=12.0,
                       fade_amt=0.3, dirt_amt=0.0,
                       extra=lambda nt, p, n, c: mixc(nt, maprange(nt, noise(
-                          nt, p, 8.0, 2.0, (1, 1, 1), stretch=(1.0, 1.0, 0.2)), 0.60, 0.64, 0.0, 0.85), c,
-                          hx('#6E5E4C'))))
+                          nt, p, 8.0, 2.0, (1, 1, 1), stretch=(1.0, 1.0, 0.2)), 0.60, 0.64, 0.0, 0.85),
+                          R.grain('Z', 28.0, 0.45)(nt, p, n, c), hx('#6E5E4C'))))
 M_POLE_END = M('PoleEnd', dict(kind='own'), color=hx('#E4D3AE'))
 M_WIRE = M('ToolWire', dict(kind='wire'), build=worn(hx('#8F4D2A'), hx('#6A3820'), hx('#A8613A'), MUD, -1, -1,
                                                      nscale=30.0, seed=13.0, dirt_amt=0.0), gloss=0.1)
@@ -455,7 +457,7 @@ def build_shovel_1(off):
                      [0.027, 0.027, 0.030], seg=10, up=(0, 1, 0), cap0=False)
     it.part('Tube', bm, M_SH_TUBE, 'head', uvw=1.2)
     for z in (zt + 0.04, zt - 0.005):
-        bm = geo.bm_cyl(0.0055, 0.060, 6, axis='X')
+        bm = geo.bm_cyl(0.0055, 0.060, 16, axis='X')
         IT.xf(bm, Matrix.Translation((0, 0, z)))
         it.part('Rivet', bm, M_BOLT, 'head', uvw=0.6)
     # полотно: штык из листа знака, края загнуты назад (жёсткость), середина чуть выгнута
@@ -492,12 +494,13 @@ def pipe_extra(nt, p, n, c):
 def rag_build(nt, g):
     p = texco(nt, None).outputs['Object']
     c = mixc(nt, maprange(nt, noise(nt, p, 30.0, 2.0), 0.35, 0.65, 0.0, 1.0), hx('#B7AE98'), hx('#8E8670'))
-    return mixc(nt, maprange(nt, noise(nt, p, 9.0, 2.0, (2, 2, 2)), 0.55, 0.62, 0.0, 0.6), c, hx('#6B5E4A'))
+    c = mixc(nt, maprange(nt, noise(nt, p, 9.0, 2.0, (2, 2, 2)), 0.55, 0.62, 0.0, 0.6), c, hx('#6B5E4A'))
+    return R.weave(0.005, 0.45)(nt, p, None, c)                                     # переплетение ткани
 
 
 M_PIPE = M('PipeSteel', gen('#8A8C88', 'steel_dull', sat=0.3, width=0.3, keep=(0.10, 0.06), edge=0.3),
            build=worn(hx('#8A8C88'), hx('#A4A6A2'), hx('#959792'), MUD, -1, -1, edge_thr=0.5, nscale=6.0, seed=14.0,
-                      dirt_amt=0.0, extra=pipe_extra), gloss=0.2)
+                      dirt_amt=0.0, extra=R.chain(R.brushed('Z', 0.25), R.scratches(seed=14.0), pipe_extra)), gloss=0.2)
 M_ELBOW = M('PipeElbow', gen('#4A4746', 'rust_iron', sat=0.25, width=0.15, keep=(0.10, 0.06), edge=0.35),
             build=worn(hx('#4A4746'), hx('#6A6664'), hx('#54504E'), MUD, -1, -1, edge_thr=0.5, nscale=12.0,
                        seed=15.0, dirt_amt=0.0,

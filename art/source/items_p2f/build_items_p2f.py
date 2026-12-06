@@ -42,11 +42,14 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоя�
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q
+from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco
 
 rad = math.radians
 Q.setup()
+R.reset()
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
+R.patch_q_materials()  # металл и дерево — с читаемым рисунком (риски, царапины, волокна)
 
 
 def stripes45(col_a, col_b, pitch=0.030, axis=('X', 'Z')):
@@ -326,12 +329,24 @@ def build_card_4(off):
     it.node('Details')
     W, H, T = 0.130, 0.085, 0.010
     m_gl = glass_lines('Card4Lines', 81.0, 7.0)
-    slit = [(0.034 * math.cos(2 * math.pi * i / 16), 0.016 * math.sin(2 * math.pi * i / 16) *
-             (0.25 + 0.75 * abs(math.cos(2 * math.pi * i / 16)))) for i in range(16)]     # прорезь-зрачок
-    outer = [(-W / 2 + 0.008, -H / 2), (W / 2 - 0.008, -H / 2), (W / 2, -H / 2 + 0.008), (W / 2, H / 2 - 0.008),
-             (W / 2 - 0.008, H / 2), (-W / 2 + 0.008, H / 2), (-W / 2, H / 2 - 0.008), (-W / 2, -H / 2 + 0.008)]
+    slit = [(0.034 * math.cos(2 * math.pi * i / 48), 0.016 * math.sin(2 * math.pi * i / 48) *
+             (0.25 + 0.75 * abs(math.cos(2 * math.pi * i / 48)))) for i in range(48)]     # прорезь-зрачок
+    rr = 0.008
+    outer = []
+    for cx_, cy_, a0 in ((W / 2 - rr, -H / 2 + rr, -90), (W / 2 - rr, H / 2 - rr, 0), (-W / 2 + rr, H / 2 - rr, 90),
+                         (-W / 2 + rr, -H / 2 + rr, 180)):
+        for k in range(12):
+            a = rad(a0 + 90 * k / 11)
+            outer.append((cx_ + math.cos(a) * rr, cy_ + math.sin(a) * rr))
     it.part('Plate', Q.prism_holes(outer, [[(x, y + 0.008) for x, y in slit]], T / 2, axis='Z', off=T / 2), m_gl,
             'Body', uvw=1.4, smooth=False)
+    # круг 2: тонкая графитовая окантовка по краю и по прорези — пластина читается как карта, а не как плитка
+    loop = [(x * 1.0, y * 1.0, T / 2) for x, y in outer] + [(outer[0][0], outer[0][1], T / 2)]
+    it.part('Frame', K.tube(loop, 0.0019, 0.0045, seg=8, up=(0, 0, 1), cap0=False, cap1=False),
+            Q.graphite('Card4Frame', '#2A2D33'), 'Body', uvw=0.6)
+    sl = [(x, y + 0.008, T + 0.0004) for x, y in slit] + [(slit[0][0], slit[0][1] + 0.008, T + 0.0004)]
+    it.part('SlitRim', K.tube(sl, 0.0016, seg=8, up=(0, 0, 1), cap0=False, cap1=False),
+            Q.graphite('Card4Frame', '#2A2D33'), 'Details', uvw=0.4)
     it.empty('grip_r', (0, 0, T / 2))
     it.empty('card_tip', (-W / 2, 0, T / 2), (0, rad(-90), 0))
     return it
@@ -343,14 +358,19 @@ def build_key_core(off):
     it.node('Details')
     m_gl = glass_lines('KeyLines', 91.0, 6.0)
     R0, R1, T = 0.052, 0.085, 0.016
-    n = 40
+    n = 64
     outer = [(R1 * math.cos(math.pi * i / n), R1 * math.sin(math.pi * i / n)) for i in range(n + 1)]
     inner = [(R0 * math.cos(math.pi * i / n), R0 * math.sin(math.pi * i / n)) for i in range(n, -1, -1)]
     # скол: рваный край на концах
     poly = outer + [(-R1 + 0.006, -0.008), (-(R0 + R1) / 2, 0.006), (-R0 - 0.004, -0.006)] + inner + \
         [(R0 + 0.004, -0.010), ((R0 + R1) / 2, 0.004), (R1 - 0.004, -0.008)]
     it.part('Half', Q.prism_holes(poly, [], T / 2, axis='Z', off=T / 2), m_gl, 'Body', uvw=1.4, smooth=False)
-    it.empty('grip_r', (0, (R0 + R1) / 2, T / 2))
+    # круг 2: графитовые ободки по внешней и внутренней дуге (половина кольца-ключа, скол на концах)
+    for rr_, nm in ((R1, 'RimOut'), (R0, 'RimIn')):
+        arc = [(rr_ * math.cos(math.pi * (0.02 + 0.96 * i / n)), rr_ * math.sin(math.pi * (0.02 + 0.96 * i / n)),
+                T + 0.0002) for i in range(n + 1)]
+        it.part(nm, K.tube(arc, 0.0019, 0.0019, seg=8, up=(0, 0, 1)), Q.graphite('KeyRim', '#2A2D33'), 'Body',
+                uvw=0.5)
     it.empty('join', (0, 0, T / 2))
     return it
 
@@ -559,7 +579,7 @@ def build_rent_tag(off):
                        axis='Y')
         IT.xf(tail, K.T(sx * 0.006, 0.0, -0.008) @ K.rot('Y', ang))
         it.part('Tail', tail, m_tag, 'Body', uvw=0.5, smooth=False)
-    it.part('Knot', geo.bm_ico(0.0065, 1), m_tag, 'Body', uvw=0.2)
+    it.part('Knot', geo.bm_ico(0.0065, 3), m_tag, 'Body', uvw=0.2)
     it.parts[-1].data.transform(K.T(0, 0, -0.008))
     it.empty('grip_r', (0, 0, 0))
     it.empty('tag', (0, 0, 0.010))

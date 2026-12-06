@@ -292,8 +292,8 @@ for (m, n), lst in dens.items():
 print('TEXEL px/m', json.dumps(texel, ensure_ascii=False))
 
 # ---------- запекание: цвет × затенение и нормали (поле по общей маске — острова не затирают друг друга) ----------
-img_col, img_nrm = BC.bake_atlas_clean(copies, SIZE, ATLAS, preview_dir=PREVIEW, normal_size=NSIZE, color_samples=24,
-                                       ao_samples=48)
+img_col, img_nrm = BC.bake_atlas_clean(copies, SIZE, ATLAS, preview_dir=PREVIEW, normal_size=NSIZE, color_samples=8,
+                                       ao_samples=32)
 
 
 # ---------- свободная часть атласа (резерв под ржавый топор и тир 1): ровный цвет, плоская нормаль ----------

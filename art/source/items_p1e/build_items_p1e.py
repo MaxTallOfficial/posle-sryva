@@ -26,17 +26,20 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K
+from lib import geo, items_s2 as IT, items_p1 as K, items_q as R
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz
 
 rad = math.radians
 K.setup()
+R.reset()
+R.patch_round()        # круглое — 64 грани, мелочь < 1 см — 16, фаски в 2 сегмента (правило 2026-12-06)
 M, gen, worn = K.M, K.gen, K.worn
 
 
 def plastic(name, base, seed=0.0, tile='plastic_ivory', gloss=0.4, extra=None, sat=0.0):
-    return M(name, gen(base, tile, sat=sat, width=0.45, keep=(0.06, 0.05), edge=0.4, bump=0.2),
-             build=worn(base, nscale=10.0, seed=seed, fade_amt=0.25, extra=extra), gloss=gloss)
+    # круг 2: полимер с зерном и светлыми кромками (раньше — облачные пятна фактуры шириной 0,45 м)
+    return R.plastic(name, base, seed, gloss=gloss, extra=extra, tile=tile if tile != 'steel_dull' else
+                     'plastic_graphite')
 
 
 def glow_build(col_base, col_hi, ring_r, axis='Y', c0=(0.0, 0.0)):
@@ -44,8 +47,16 @@ def glow_build(col_base, col_hi, ring_r, axis='Y', c0=(0.0, 0.0)):
     def build(nt, g):
         p = texco(nt, None).outputs['Object']
         r = K.radial(nt, p, axis, c0)
-        c = mixc(nt, maprange(nt, r, ring_r * 0.2, ring_r, 0.0, 1.0), hx(col_hi), hx(col_base))
-        em = mixc(nt, maprange(nt, r, ring_r * 0.15, ring_r * 0.95, 0.0, 1.0), (1, 1, 1, 1), (0.25, 0.25, 0.25, 1))
+        # круг 2: выключенное окошко (в атлас) — тёмное стекло с голубым ядром и косым бликом, не белое пятно
+        c = mixc(nt, maprange(nt, r, ring_r * 0.15, ring_r * 0.75, 0.0, 1.0), hx(col_hi), hx(col_base))
+        x, y, z = sepxyz(nt, p)
+        a, b = {'Y': (x, z), 'Z': (x, y), 'X': (y, z)}[axis]
+        d = fm(nt, 'SUBTRACT', fm(nt, 'SUBTRACT', b, c0[1]), fm(nt, 'SUBTRACT', a, c0[0]))     # к левому верху
+        c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, d, ring_r * 0.45, ring_r * 0.80, ring_r * 0.05), 0.75), c,
+                 hx('#EAF6FA'))
+        # свечение (карта): голубое × 0,5, ярче в середине — силу по состоянию задаёт игра
+        em = mixc(nt, maprange(nt, r, ring_r * 0.15, ring_r * 0.95, 0.0, 1.0), (0.22, 0.40, 0.48, 1),
+                  (0.05, 0.11, 0.15, 1))
         nt.links.new(em, g.inputs['Emit'])
         g.inputs['EmitStrength'].default_value = 0.0
         return c
@@ -84,10 +95,8 @@ M_CARD = K.image_mat('CardFace', IMG_CARD, K.uv_planar((-CD_W / 2, -CD_H / 2, 0)
 M_CARDBACK = M('CardBack', dict(kind='own'), build=lambda nt, g: mixc(
     nt, K.band(nt, sepxyz(nt, texco(nt, None).outputs['Object'])[1], 0.010, 0.026, 0.0008), hx('#DCD9D0'),
     hx('#2A2C30')), gloss=0.4)
-M_LANYARD = M('Lanyard', gen('#2E5FB0', 'rubber_black', sat=0.3, width=0.04, keep=(0.05, 0.05), edge=0.2),
-              build=worn('#2E5FB0', nscale=20.0, seed=22.0))
-M_CLIPM = M('LanyardClip', gen('#9A9C9C', 'steel_dull', sat=0.1, width=0.03, edge=0.5), build=worn('#9A9C9C'),
-            gloss=0.6)
+M_LANYARD = R.cloth('Lanyard', '#2E5FB0', pitch=0.0018, seed=22.0, width=0.03)
+M_CLIPM = R.steel('LanyardClip', '#A8AAAA', seed=23.0, width=0.03)
 
 
 def build_card(off):
@@ -99,8 +108,8 @@ def build_card(off):
     r = 0.008
     for cx_, cy_, a0 in ((CD_W / 2 - r, -CD_H / 2 + r, -90), (CD_W / 2 - r, CD_H / 2 - r, 0),
                          (-CD_W / 2 + r, CD_H / 2 - r, 90), (-CD_W / 2 + r, -CD_H / 2 + r, 180)):
-        for k in range(4):
-            a = rad(a0 + 90 * k / 3)
+        for k in range(12):
+            a = rad(a0 + 90 * k / 11)
             poly.append((cx_ + math.cos(a) * r, cy_ + math.sin(a) * r))
     bm = K.prism(poly, CD_T / 2, axis='Z', mat_side=1)
     for f in bm.faces:
@@ -141,10 +150,8 @@ def cb_body_extra(nt, p, n, c):
 
 
 M_CBODY = plastic('BunkerCase', '#3A3E44', 31.0, tile='steel_dull', sat=0.2, gloss=0.35, extra=cb_body_extra)
-M_CBRING = M('BunkerRing', gen('#C2C4C2', 'steel_dull', sat=0.1, width=0.08, edge=0.5),
-             build=worn('#C2C4C2', nscale=20.0, seed=32.0, extra=lambda nt, p, n, c: K.spots(
-                 nt, p, c, '#8A8C8C', 0.4, 20.0, 32.0)), gloss=0.6)
-M_CBGLOW = M('BunkerCoreGlow', dict(kind='own'), build=glow_build('#1E2A34', '#BFE6F6', CB_WR, 'Y', (0.0, CB_WZ)),
+M_CBRING = R.steel('BunkerRing', '#C2C4C2', axis='Y', seed=32.0, width=0.05, hl=True)
+M_CBGLOW = M('BunkerCoreGlow', dict(kind='own'), build=glow_build('#1A2630', '#3E9CC8', CB_WR, 'Y', (0.0, CB_WZ)),
              gloss=0.9)
 
 
@@ -206,14 +213,16 @@ def _boss_glow(nt, g):
     p = texco(nt, None).outputs['Object']
     x, y, z = sepxyz(nt, p)
     d = fm(nt, 'ABSOLUTE', x)
-    c = mixc(nt, maprange(nt, d, 0.002, 0.008, 0.0, 1.0), hx('#E8F6FF'), hx('#3A6A86'))
-    em = mixc(nt, maprange(nt, d, 0.002, 0.008, 0.0, 1.0), (1, 1, 1, 1), (0.35, 0.35, 0.35, 1))
+    c = mixc(nt, maprange(nt, d, 0.001, 0.007, 0.0, 1.0), hx('#5EB8E0'), hx('#1E3442'))     # выключенная щель
+    c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, z, 0.13, 0.15, 0.004), 0.6), c, hx('#DDF2FA'))  # блик
+    em = mixc(nt, maprange(nt, d, 0.002, 0.008, 0.0, 1.0), (0.22, 0.40, 0.48, 1), (0.06, 0.12, 0.16, 1))
     nt.links.new(em, g.inputs['Emit'])
     g.inputs['EmitStrength'].default_value = 0.0
     return c
 
 
 M_BSGLOW = M('BossCoreGlow', dict(kind='own'), build=_boss_glow, gloss=0.9)
+M_PIN = R.steel('BossPin', '#C9A04A', seed=43.0, width=0.03)
 
 
 def build_core_boss(off):
@@ -241,6 +250,22 @@ def build_core_boss(off):
         it.part('Bolt', bm, M_BSBACK, 'Details', uvw=0.2)
     # контакты снизу у острия — разъём
     it.part('Plug', K.box((0.030, 0.020, 0.014), 0.003, (0, 0.006, 0.004)), M_BSBACK, 'Body', uvw=0.3)
+    # круг 2: графитовая рамка по контуру щита, ободок щели и пара контактов разъёма — щит читается как деталь
+    # машины, а не как плоская пластина
+    loop = []
+    n = len(sh)
+    for i in range(n):
+        a_, b_ = Vector(sh[i]), Vector(sh[(i + 1) % n])
+        for k in range(4):
+            q = a_.lerp(b_, k / 4)
+            loop.append((q.x * 0.985, -0.006, 0.003 + q.y * 0.985))
+    loop.append(loop[0])
+    it.part('Frame', K.tube(loop, 0.0048, 0.0048, seg=16, up=(0, 1, 0), cap0=False, cap1=False), M_BSBACK, 'Body',
+            uvw=0.8)
+    it.part('SlitRim', K.box((0.024, 0.010, 0.112), 0.004, (0, -BS_T + 0.001, 0.110)), M_BSBACK, 'Body', uvw=0.5)
+    for sx in (-1, 1):
+        it.part('Pin', K.tube([(sx * 0.009, 0.006, 0.002), (sx * 0.009, 0.006, -0.010)], 0.0030, seg=16,
+                              up=(1, 0, 0)), M_PIN, 'Details', uvw=0.2)
     it.empty('grip_r', (0, 0, 0.10))
     it.empty('socket', (0, 0.006, 0.0))
     K.shift(it, (0, 0, -0.10))
@@ -264,11 +289,8 @@ def rack_extra(nt, p, n, c):
     return mixc(nt, ends, c, yb)
 
 
-M_HWHEEL = M('HermoWheel', gen('#B9BCBA', 'steel_dull', sat=0.1, width=0.15, edge=0.5, keep=(0.07, 0.05)),
-             build=worn('#B9BCBA', nscale=10.0, seed=51.0, extra=lambda nt, p, n, c: K.rust_spots(
-                 nt, p, c, 0.35, 9.0, 51.0, '#8A5A36', thr=0.64)), gloss=0.5)
-M_HRACK = M('HermoRack', gen('#3A3E42', 'steel_dull', sat=0.2, width=0.15, edge=0.45, keep=(0.07, 0.05)),
-            build=worn('#3A3E42', nscale=10.0, seed=52.0, extra=rack_extra), gloss=0.35)
+M_HWHEEL = R.steel('HermoWheel', '#B9BCBA', axis='Y', seed=51.0, rust_amt=0.5, width=0.08)
+M_HRACK = R.dark_metal('HermoRack', '#3A3E42', axis='X', seed=52.0, extra=rack_extra)
 
 
 def build_hermo(off):
@@ -361,10 +383,19 @@ def parcel_extra(nt, p, n, c):
     return K.spots(nt, p, c, '#8E7350', 0.45, 8.0, 62.0)
 
 
-M_PCARTON = M('ParcelCarton', gen('#CBAE80', 'plastic_ivory', sat=0.25, width=0.4, keep=(0.07, 0.05), edge=0.5,
-                                  edge_col='#7E6444', bump=0.3),
+def kraft(nt, p, n, c):
+    # картон: короткие волокна крафт-бумаги, светлые затёртые кромки, тёмные полосы гофры на торцах
+    x, y, z = sepxyz(nt, p)
+    f1 = noise(nt, p, 220.0, 1.0, (2, 7, 1), stretch=(1.0, 0.2, 1.0))
+    c = mixc(nt, maprange(nt, f1, 0.60, 0.70, 0.0, 0.30), c, hx('#8E7048'))
+    c = mixc(nt, maprange(nt, f1, 0.38, 0.30, 0.0, 0.25), c, hx('#E2CCA2'))
+    return R.scratches(18.0, 0.7, '#E6D3AE', 63.0)(nt, p, n, c)
+
+
+M_PCARTON = M('ParcelCarton', gen('#CBAE80', 'metal_cast_grey', sat=0.0, width=0.40, keep=(0.07, 0.05), edge=0.6,
+                                  edge_col='#E8D6B0', bump=0.2, contrast=0.35),
               build=worn('#CBAE80', '#A68B62', '#D8C098', edge_thr=0.5, nscale=8.0, seed=61.0, fade_amt=0.3,
-                         extra=parcel_extra))
+                         extra=R.chain(kraft, parcel_extra)))
 M_WB = K.image_mat('Waybill', IMG_WB, K.uv_planar((-0.150, 0, 0.040), (1, 0, 0), (0, 0, 1), 0.110, 0.082),
                    under='#F2F0EA')
 
@@ -373,12 +404,20 @@ def build_parcel(off):
     it = IT.Item('parcel', off)
     it.node('Body')
     it.node('Details')
-    bm = K.box((PW, PD, PH), 0.008, (0, 0, PH / 2))
-    for v in bm.verts:                      # помятый угол спереди справа сверху
-        if v.co.x > PW / 2 - 0.02 and v.co.y < -PD / 2 + 0.02 and v.co.z > PH - 0.02:
-            v.co += Vector((-0.010, 0.010, -0.012))
-        if v.co.z > PH - 0.001 and abs(v.co.x) < PW * 0.4:
-            v.co.z -= 0.004
+    bm = geo.bm_roundbox((PW, PD, PH), 0.008, 2, cuts=(10, 8, 6))
+    IT.xf(bm, K.T(0, 0, PH / 2))
+    for v in bm.verts:                      # помятый угол спереди справа сверху, просевшая крышка, вздутые бока
+        dc = (Vector((PW / 2, -PD / 2, PH)) - v.co).length
+        if dc < 0.09:
+            v.co += Vector((-0.6, 0.6, -0.8)) * 0.020 * (1 - dc / 0.09) ** 2
+        if v.co.z > PH - 0.002:
+            v.co.z -= 0.010 * math.cos(v.co.x / PW * math.pi) * math.cos(v.co.y / PD * math.pi)
+        elif 0.01 < v.co.z < PH - 0.01:
+            k = 0.006 * math.sin(v.co.z / PH * math.pi)
+            if abs(v.co.x) > PW / 2 - 0.002:
+                v.co.x += math.copysign(k, v.co.x) * math.cos(v.co.y / PD * math.pi)
+            if abs(v.co.y) > PD / 2 - 0.002:
+                v.co.y += math.copysign(k, v.co.y) * math.cos(v.co.x / PW * math.pi)
     it.part('Box', bm, M_PCARTON, 'Body', uvw=1.0)
     it.part('Waybill', K.plate(0.110, 0.082, 0.0015, (-0.095, -PD / 2 - 0.001, 0.081)), M_WB, 'Details', uvw=1.4)
     it.empty('grip_r', (0, 0, PH / 2))

@@ -37,4 +37,4 @@ PREVIEW = os.path.join(os.environ.get('ITEMS_RENDERS', '/private/tmp/claude-501/
 os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
 IT.export_group('tools_t1', items, os.path.join(ROOT_DIR, 'art', 'export', 'tools_t1.glb'), PREVIEW, size=2048,
-                nsize=1024, margin_px=4)
+                nsize=1024, margin_px=4, samples=(8, 32))

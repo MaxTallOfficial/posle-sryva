@@ -49,4 +49,4 @@ items = bpy.context.scene['items'].split(',')
 G = ('BatCharge', 'HackScreen', 'Card3Led', 'Card4Lines', 'KeyLines', 'ZoneGlow', 'BossGlow2', 'BossGlow3',
      'BossGlow4', 'PowerLed', 'MilprocLed', 'RentTag')
 IT.export_group('items_p2f', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p2f.glb'), PREVIEW, size=2048,
-                nsize=1024, margin_px=3, fast_pack=False, glow={g: g for g in G}, emit_strength=Q.GLOW_STRENGTH)
+                nsize=1024, margin_px=3, fast_pack=False, samples=(8, 32), glow={g: g for g in G}, emit_strength=Q.GLOW_STRENGTH)

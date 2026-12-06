@@ -33,5 +33,5 @@ PREVIEW = os.path.join(os.environ.get('ITEMS_RENDERS', '/private/tmp/claude-501/
                        'items_p1e', 'maps')
 os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
-IT.export_group('items_p1e', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p1e.glb'), PREVIEW, size=1024,
-                nsize=512, margin_px=3, fast_pack=False, glow={'BunkerCoreGlow': 'BunkerCoreGlow', 'BossCoreGlow': 'BossCoreGlow'}, emit_strength=3.0)
+IT.export_group('items_p1e', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p1e.glb'), PREVIEW, size=2048,
+                nsize=1024, margin_px=3, fast_pack=False, samples=(8, 32), glow={'BunkerCoreGlow': 'BunkerCoreGlow', 'BossCoreGlow': 'BossCoreGlow'}, emit_strength=2.0)
