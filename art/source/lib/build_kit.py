@@ -214,6 +214,9 @@ def round_seg(r, seg=None):
     квадрат) не трогаем"""
     if seg is not None and seg <= 6:
         return seg
+    for rmax, n in HQ.get('small_tiers', ()):      # мелочь, которой много (заклёпки, гильзы, болты): см. kit_p2.install_hq
+        if abs(r) < rmax:
+            return n
     return ROUND_MIN if abs(r) >= ROUND_TINY_R else 16
 
 
@@ -313,7 +316,11 @@ def hq(contrast=1.8, bevel_seg=2):
     def torus_(R, r, seg=24, rseg=8, arc=360.0, flat=1.0, a0=0.0):
         seg = max(8, int(round(round_seg(R, seg) * arc / 360.0))) if seg > 6 else seg
         # сечение тонких дужек и ручек: 32 от 6 см, 16 от 4 см, тоньше — 8 (лесенки в кадре нет)
-        rseg = (32 if r >= 0.03 else 16 if r >= 0.02 else 8) if rseg > 4 else rseg
+        rt = HQ.get('torus_rseg')                      # своя шкала сечения (kit_p2.install_hq)
+        if rt and rseg > 4:
+            rseg = next((n for rmax, n in rt if r < rmax), rt[-1][1])
+        else:
+            rseg = (32 if r >= 0.03 else 16 if r >= 0.02 else 8) if rseg > 4 else rseg
         return _torus(R, r, seg, rseg, arc, flat, a0)
 
     g['tube'], g['cyl'], g['disc'], g['log'], g['box'] = tube_, cyl_, disc_, _log_hq, box_

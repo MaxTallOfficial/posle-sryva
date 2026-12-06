@@ -5,6 +5,10 @@
 # Стол — из тёмной легированной стали с пятнами побежалости; синие тиски — примета верстака.
 # Рецепт виден: 30 досок (настил пола под столом, полка), 20 легированной стали (рама, стол, стойки), 10 дюраля
 # (обшивка, крыша, зонт). Площадка 3 × 2,5 м → 2 × 2 клетки (3 × 3 м). Фасад — юг (−Y).
+# Круг правок 2026-12-06 (ревью P2, пакет 1): труба с воротниками и винт тисков — прокат (steel_r) вместо литья,
+# дюраль — вмятин меньше (kit_p2.PAL_P2_R).
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлый блестящий дюраль / тёмная легированная сталь / синие тиски.
 # Подвижное: vise (винт тисков), loupe (лупа поворачивается на шарнире), fan (крыльчатка на трубе), lamp (WB4Lamp).
 # Пустышка smoke — над трубой (лёгкий дым, пока идёт крафт).
@@ -24,7 +28,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('workbench_4', cells=(2, 2))
 m = K2.mats('plank', 'plank_y', 'alloy', 'dural', 'steel_l', 'blue', 'rubber', 'graphite', 'glass_c', 'tin', 'cardboard',
            'rust', 'enamel', 'brass', 'block_l')
@@ -55,21 +60,25 @@ B.add('posts', K.merge(*posts, *flanges), m['alloy'])
 B.add('purlins', K.merge(K.box((XR - XL, 0.1, 0.14), ((XL + XR) / 2, PF, roof_z(PF) - 0.08)),
                          K.box((XR - XL, 0.1, 0.14), ((XL + XR) / 2, PB, roof_z(PB) - 0.08)),
                          K.beam((0.0, PF, roof_z(PF) - 0.06), (0.0, PB, roof_z(PB) - 0.06), 0.08, 0.1)), m['alloy'])
-# крыша: два листа дюраля с отогнутым передним краем, заклёпки рядами
-B.add('roof', K.merge(K2.roof_slope(XL - 0.05, 0.02, YF, YB, ZF, ZB, 0.03),
-                      K2.roof_slope(-0.02, XR + 0.05, YF, YB, ZF + 0.015, ZB + 0.015, 0.03),
-                      K.box((XR - XL + 0.1, 0.03, 0.12), ((XL + XR) / 2, YF, ZF - 0.05))), m['dural'])
+# крыша: три листа дюраля внахлёст с фальцами (стоячие швы вдоль ската — геометрия), отогнутый передний край,
+# заклёпки рядами по прогонам (шляпки 16 граней — мелочь)
+NS = 3
+WS = (XR - XL + 0.1) / NS
+sheets, folds = [], []
+for k in range(NS):
+    x0 = XL - 0.05 + WS * k
+    sheets.append(K2.roof_slope(x0 - 0.01, x0 + WS + 0.01, YF, YB, ZF + 0.006 * (k % 2), ZB + 0.006 * (k % 2), 0.025))
+for k in range(1, NS):
+    x = XL - 0.05 + WS * k
+    folds.append(K2.roof_slope(x - 0.018, x + 0.018, YF, YB, ZF + 0.035, ZB + 0.035, 0.05))
+sheets.append(K.box((XR - XL + 0.1, 0.03, 0.12), ((XL + XR) / 2, YF, ZF - 0.05)))
+B.add('roof', K.merge(*sheets), m['dural'])
+B.add('roof_folds', K.merge(*folds), m['dural'])
 rv = []
-for x in (XL + 0.02, 0.0, XR - 0.02):
-    for y0, y1 in ((YF + 0.1, YB - 0.1),):
-        n = 9
-        for i in range(n):
-            y = y0 + (y1 - y0) * (i + 0.5) / n
-            rv.append(K.disc((x, y, roof_z(y) + 0.035), 0.022, 0.02, 'Z', 6))
 for y in (PF, PB):
-    for i in range(12):
-        x = XL + (XR - XL) * (i + 0.5) / 12
-        rv.append(K.disc((x, y, roof_z(y) + 0.035), 0.022, 0.02, 'Z', 6))
+    for i in range(10):
+        x = XL + (XR - XL) * (i + 0.5) / 10
+        rv.append(K.HQ['raw_disc']((x, y, roof_z(y) + 0.03), 0.02, 0.016, 'Z', 16))
 B.add('roof_rivets', K.merge(*rv), m['dural'], 'Details')
 # обшивка панелями дюраля (зад, запад, восток — задняя половина), на швах накладки
 pan, seams = [], []
@@ -123,7 +132,7 @@ B.node('vise', (VX, VY - 0.22, TZ + 0.14))
 B.add('vise_screw', K.merge(K.cyl((VX, VY - 0.2, TZ + 0.14), (VX, VY - 0.33, TZ + 0.14), 0.028, 8),
                             K.cyl((VX - 0.2, VY - 0.33, TZ + 0.14), (VX + 0.2, VY - 0.33, TZ + 0.14), 0.017, 6),
                             K.disc((VX - 0.21, VY - 0.33, TZ + 0.14), 0.032, 0.035, 'X', 8),
-                            K.disc((VX + 0.21, VY - 0.33, TZ + 0.14), 0.032, 0.035, 'X', 8)), m['steel_l'], 'vise')
+                            K.disc((VX + 0.21, VY - 0.33, TZ + 0.14), 0.032, 0.035, 'X', 8)), K2.roll_mat('x'), 'vise')
 B.node('workpiece', (VX, VY - 0.06, TZ + 0.26))
 B.add('workpiece', K.box((0.5, 0.04, 0.07), (VX, VY - 0.06, TZ + 0.3)), m['rust'], 'workpiece')
 
@@ -141,7 +150,7 @@ B.add('hood_rim', K.merge(*[K.box((0.88 if a == 0 else 0.03, 0.03 if a == 0 else
 PZ1 = 3.75
 B.add('duct', K.merge(K.cyl((HX, HY, 2.3), (HX, HY, PZ1), 0.13, 14),
                       K.cyl((HX, HY, 2.6), (HX, HY, 2.68), 0.16, 14),
-                      K.cyl((HX, HY, roof_z(HY) + 0.02), (HX, HY, roof_z(HY) + 0.1), 0.2, 14)), m['steel_l'])
+                      K.cyl((HX, HY, roof_z(HY) + 0.02), (HX, HY, roof_z(HY) + 0.1), 0.2, 14)), K2.roll_mat('z'))   # прокат
 cap = geo.bm_lathe([(0.0, 0.18), (0.26, 0.0), (0.24, -0.02), (0.0, 0.14)], seg=14)
 geo.move(cap, Vector((HX, HY, PZ1 + 0.12)))
 B.add('duct_cap', K.merge(cap, *[K.cyl((HX + 0.11 * math.cos(a), HY + 0.11 * math.sin(a), PZ1 - 0.02),

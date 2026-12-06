@@ -5,6 +5,10 @@
 # по кругу — медное кольцо поддува с фурмами; внизу спереди — летка и жёлоб, по нему течёт рыжий металл;
 # слева спереди — куча угля, справа спереди — стальная полка слитков.
 # Площадка 3 × 3 м → 2 × 2 клетки (3 × 3 м), как у ур. 1. Фасад — юг (−Y).
+# Круг правок 2026-12-06 (ревью P2, пакет 1): блоки — шлакоблок с копотью сверху и у летки/люка, уголь —
+# конус из 35 угловатых кусков, бюджет — кольцо фурм 64 × 10, штурвал 64 × 6, ножки колпака — 8 граней.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлые блоки / тёмные обручи, площадка / жёлто-чёрный обод гермолюка и медь.
 # Подвижное: hermo_wheel (штурвал, ось X), hatch (люк на петлях, ось Z), mouth_glow (металл в летке и жёлобе —
 # материал Smelter2Glow, рыжий), out_shelf → out_shelf_1…3; пустышки smoke (над трубой), fx_sparks (у летки),
@@ -25,11 +29,17 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('smelter_2', cells=(2, 2))
 m = K2.mats('block_l', 'steel_d', 'steel_l', 'iron_c', 'copper', 'hz_y', 'hz_k', 'alloy', 'coal', 'soot', 'plank',
            'rubber', 'stone', 'concrete')
 m['glow'] = K.mat('soot', name='Smelter2Glow', emit=('#FF7A1E', 3.0))
+# круг правок: блоки — шлакоблок (kit_p2.PAL_P2_R), копоть — один мягкий градиент сверху и ореолы у летки и люка,
+# сколы серые и редкие (порог выше, мелкий шум — не чаще одного на 6–8 блоков)
+_CX, _CY, _R = -0.2, 0.3, 0.66
+# уголь: почти чёрный, без грязи снизу (куча ниже 0,45 м — грязь делала её бурой), блики на гранях
+m['coal'] = K2.mat_x('coal_k', name='B_coal_k', dirt=0.0, fade=0.1, extra=K2.sheen('#9AA0AA', 0.55, 0.6, 0.95), spec=dict(hi=6.0))
 rnd = random.Random(42)
 B.node('Details')
 
@@ -38,7 +48,21 @@ CX, CY = -0.2, 0.3
 R = 0.66
 NZ, BH = 12, 0.2
 B.add('base_ring', K.merge(K.disc((CX, CY, 0.06), R + 0.12, 0.12, 'Z', 20)), m['concrete'])
-blocks = []
+# копоть: блоки раздаются по пяти ступеням тона (основа плитки перекрашена — копоть читается и в атласе):
+# мягкий градиент на верхних пяти рядах и ореолы у летки (спереди внизу) и у люка (восток, у площадки)
+SOOT_L = (0.0, 0.18, 0.36, 0.54, 0.72)
+_b0, _sc = K.PAL['block_l'], '#3A3631'
+
+
+def _lerp_hex(h0, h1, t):
+    a_, b_ = [int(h0[i:i + 2], 16) for i in (1, 3, 5)], [int(h1[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02X%02X%02X' % tuple(int(round(x + (y - x) * t)) for x, y in zip(a_, b_))
+
+
+for lv, t in enumerate(SOOT_L):
+    K.PAL['block_s%d' % lv] = (_b0[0], _lerp_hex(_b0[1], _sc, t), _b0[2], _b0[3],
+                               dict(under=_lerp_hex(_b0[4]['under'], _sc, t), fade=_lerp_hex(_b0[4]['fade'], _sc, t)), _b0[5])
+blocks = {lv: [] for lv in range(len(SOOT_L))}
 for i in range(NZ):
     n = 14
     off = (math.pi / n) if i % 2 else 0.0
@@ -49,13 +73,24 @@ for i in range(NZ):
         bl = K.box((2 * math.pi * R / n - 0.02, 0.24, BH - 0.015), (0, 0, 0), r=0.0)
         M = Matrix.Translation((CX + R * math.cos(a), CY + R * math.sin(a), 0.12 + BH / 2 + i * BH)) @ \
             Matrix.Rotation(a + math.pi / 2, 4, 'Z')
-        blocks.append(IT.xf(bl, M))
-B.add('furnace_blocks', K.merge(*blocks), m['block_l'])
+        sv = max(0.0, (i - 6.5) / 5.0) ** 1.2 * 0.8                    # градиент сверху
+        da = abs((math.degrees(a) - 270 + 180) % 360 - 180)             # от летки (юг)
+        sv = max(sv, (1.0 - i / 3.5) * max(0.0, 1.0 - da / 50.0) * 0.75)
+        dh = abs((math.degrees(a) - 10 + 180) % 360 - 180)              # от люка (восток)
+        sv = max(sv, max(0.0, 1.0 - abs(i - 11.3) / 3.0) * max(0.0, 1.0 - dh / 45.0) * 0.8)
+        lv = min(range(len(SOOT_L)), key=lambda j: abs(SOOT_L[j] - sv))
+        blocks[lv].append(IT.xf(bl, M))
+for lv, bls in blocks.items():
+    if bls:
+        B.add('furnace_blocks_%d' % lv, K.merge(*bls),
+              K2.mat_x('block_s%d' % lv, name='B_block_s%d' % lv, edge_thr=0.7, nscale=4.0, spec=dict(lo=0.08),
+                       extra=K2.soot(2.52, 1.0, halos=(((_CX, _CY - _R, 0.38), 0.5), ((_CX + _R + 0.14, _CY + 0.12, 2.47), 0.55)),
+                                     amt=0.35)))
 ZT = 0.12 + NZ * BH                                  # верх кладки 2,52
-B.add('furnace_core', K.cyl((CX, CY, 0.12), (CX, CY, ZT - 0.02), R - 0.1, 16), m['soot'])
+B.add('furnace_core', K.HQ['raw_tube']([(CX, CY, 0.12), (CX, CY, ZT - 0.02)], R - 0.1, 16, cap=False), m['soot'])   # видна только в щелях кладки
 hoops = []
 for z in (0.55, 1.35, 2.15):
-    t = geo.bm_torus(R + 0.13, 0.035, seg=24, rseg=4, flat=1.6)
+    t = K2.band_arc(R + 0.13, 0.11, 0.045, 0.0, 360.0, 64)      # плоская полоса-обруч, сечение прямоугольник
     geo.move(t, Vector((CX, CY, z)))
     hoops.append(t)
 B.add('hoops', K.merge(*hoops), m['steel_d'])
@@ -70,19 +105,19 @@ B.add('stack', K.merge(K.cyl((CX, CY, ZT + 0.5), (CX, CY, 4.3), 0.2, 14),
                        K.cyl((CX, CY, 3.5), (CX, CY, 3.58), 0.24, 14)), m['steel_d'])
 cap = geo.bm_lathe([(0.0, 0.22), (0.34, 0.0), (0.32, -0.02), (0.0, 0.18)], seg=14)
 geo.move(cap, Vector((CX, CY, 4.3)))
-B.add('stack_cap', K.merge(cap, *[K.cyl((CX + 0.15 * math.cos(a), CY + 0.15 * math.sin(a), 4.22),
-                                        (CX + 0.15 * math.cos(a), CY + 0.15 * math.sin(a), 4.36), 0.015, 4)
+B.add('stack_cap', K.merge(cap, *[K.HQ['raw_tube']([(CX + 0.15 * math.cos(a), CY + 0.15 * math.sin(a), 4.22),
+                                        (CX + 0.15 * math.cos(a), CY + 0.15 * math.sin(a), 4.36)], 0.015, 8, cap=False)
                                   for a in (0.6, 2.7, 4.8)]), m['steel_d'])
 
 # ---------- медное кольцо поддува и фурмы, воздуховод от вентилятора ----------
-ring = geo.bm_torus(R + 0.32, 0.07, seg=24, rseg=8)
+ring = K.HQ['raw_torus'](R + 0.32, 0.07, seg=64, rseg=10)          # бюджет: 64 × 10
 geo.move(ring, Vector((CX, CY, 0.95)))
 tuy = []
 for k in range(6):
     a = 2 * math.pi * k / 6 + 0.3
     p0 = (CX + (R + 0.32) * math.cos(a), CY + (R + 0.32) * math.sin(a), 0.95)
     p1 = (CX + (R + 0.1) * math.cos(a), CY + (R + 0.1) * math.sin(a), 0.55)
-    tuy.append(K.tube([p0, ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0.85), p1], 0.04, 6))
+    tuy.append(K.HQ['raw_tube']([p0, ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0.85), p1], 0.04, 12, cap=False))   # концы — в кольце и в кладке
 B.add('tuyere_ring', K.merge(ring, *tuy), m['copper'])
 B.add('blower', K.merge(K.cyl((-1.18, 0.95, 0.12), (-1.18, 0.95, 0.62), 0.24, 14),
                         K.box((0.4, 0.4, 0.12), (-1.18, 0.95, 0.06))), m['steel_d'])
@@ -139,23 +174,34 @@ B.add('hatch_ring_k', hk_, m['hz_k'], 'hatch')
 B.add('hatch_hinges', K.merge(*[K.box((0.08, 0.12, 0.1), (hx_ + 0.06, CY + 0.12 - 0.33, HZ + dz)) for dz in (-0.15, 0.15)]),
       m['steel_d'], 'hatch')
 B.node('hermo_wheel', (hx_ + 0.14, CY + 0.12, HZ), parent='hatch')
-B.add('hermo_wheel', K2.handwheel((hx_ + 0.16, CY + 0.12, HZ), 0.2, axis='X', spokes=3), m['steel_l'], 'hermo_wheel')
+B.add('hermo_wheel', K2.handwheel_lo((hx_ + 0.16, CY + 0.12, HZ), 0.2, axis='X', spokes=3, rseg=6), m['steel_l'], 'hermo_wheel')   # литой штурвал: обод 64 × 6, спицы 6
 # лом на площадке у люка
 B.add('scrap_pile', K.merge(*[K.box((rnd.uniform(0.12, 0.3), rnd.uniform(0.06, 0.2), 0.05),
                                     (PX0 + 0.3 + rnd.uniform(-0.12, 0.12), CY + 0.5 + rnd.uniform(-0.1, 0.1), PZ + 0.05 + k * 0.04),
                                     rot=(rnd.uniform(-8, 8), rnd.uniform(-8, 8), rnd.uniform(0, 180))) for k in range(6)]),
       m['steel_d'], 'Details')
 
-# ---------- куча угля слева спереди ----------
-co = []
-for k in range(10):
-    r = rnd.uniform(0.1, 0.17)
-    b_ = geo.bm_ico(r, 1, squash=0.7)
+# ---------- куча угля слева спереди: конус из 35 угловатых кусков 3–12 см на низком холмике ----------
+KX, KY, KR, KH = -1.0, -0.8, 0.4, 0.3
+mound = K.HQ['raw_lathe']([(0.0, KH), (0.1, KH * 0.85), (0.24, KH * 0.45), (KR, 0.0)], 16, cap1=False)
+for v in mound.verts:
+    if v.co.z > 0.01:
+        v.co.x *= 1.0 + rnd.uniform(-0.12, 0.12)
+        v.co.y *= 1.0 + rnd.uniform(-0.12, 0.12)
+        v.co.z *= 1.0 + rnd.uniform(-0.1, 0.1)
+for v in mound.verts:
+    v.co.y *= 0.85
+geo.move(mound, Vector((KX, KY, 0)))
+co = [mound]
+for k in range(35):
+    rr = KR * math.sqrt(rnd.uniform(0.0, 1.0)) * 0.95
+    r = rnd.uniform(0.015, 0.03) + 0.03 * (rr / KR) * rnd.uniform(0.3, 1.0)       # крупные скатились вниз
     a = rnd.uniform(0, 6.28)
-    rr = rnd.uniform(0, 0.3)
-    geo.move(b_, Vector((-1.0 + rr * math.cos(a), -0.8 + rr * math.sin(a) * 0.8, r * 0.5 + (0.12 if rr < 0.15 else 0))))
+    h = KH * max(0.0, 1.0 - rr / KR) ** 1.1
+    b_ = K2.chunk(r, rnd, squash=0.75)
+    geo.move(b_, Vector((KX + rr * math.cos(a), KY + rr * math.sin(a) * 0.85, h + r * 0.35)))
     co.append(b_)
-B.add('coal_pile', K.merge(*co), m['coal'])
+B.add('coal_pile', K.merge(*co), m['coal'], smooth=False)
 B.add('coal_shovel', K.merge(K.cyl((-0.72, -0.62, 0.05), (-0.55, -0.1, 0.95), 0.02, 6),
                              K.box((0.2, 0.04, 0.24), (-0.74, -0.68, 0.12), rot=(-20, 0, 15))), m['steel_d'], 'Details')
 

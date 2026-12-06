@@ -5,6 +5,10 @@
 # труба аспирации. Штабель брёвен слева (log_in), доски спереди справа (out_stack, 3 ступени).
 # Рецепт виден: 60 досок (кровля-обрешётка, настил), 40 блоков (фундамент станка и опоры циклона), 10 стали
 # (фермы, станок, циклон). Площадка 5 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1–2. Фасад — юг (−Y).
+# Круг правок 2026-12-06 (ревью P2, пакет 1): фермы, циклон, труба и аспирация — прокат (steel_r*) вместо литья,
+# блоки опор — шлакоблок (kit_p2.PAL_P2_R).
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлая сталь ферм и циклона / тёмный станок / жёлтый рольганг.
 # Подвижное: rollers → roller_1…6 (каждый крутится вокруг своей оси Y), saws (вал с пилами, ось Y),
 # log_feed (бревно на рольганге, ползёт к пилам), out_stack → out_stack_1…3; пустышки cyclone_puff (выброс
@@ -25,7 +29,8 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('sawmill_3', cells=(3, 2))
 m = K2.mats('plank_v', 'plank', 'steel_l', 'steel_d', 'graphite', 'yellow', 'rubber', 'corr', 'block_l', 'bark',
            'endgrain', 'dark', 'enamel', 'iron_c')
@@ -57,9 +62,9 @@ for x in TR:
             webs.append(K.beam((x, ya, ZL), (x, yb, rz(yb)), 0.05, 0.05))
         else:
             webs.append(K.beam((x, ya, rz(ya)), (x, yb, ZL), 0.05, 0.05))
-B.add('columns', K.merge(*cols), m['steel_l'])
-B.add('truss_chords', K.merge(*chords), m['steel_l'])
-B.add('truss_webs', K.merge(*webs), m['steel_l'])
+K2.rolled(B, 'columns', cols)               # фермы — прокат: рисунок вдоль колонны, пояса и раскоса
+K2.rolled(B, 'truss_chords', chords)
+K2.rolled(B, 'truss_webs', webs)
 B.add('col_pads', K.merge(*[K.box((0.3, 0.3, 0.12), (x, y, 0.06), r=0.012) for x in TR for y in (PF, PB)]), m['block_l'])
 B.add('purlins', K.merge(*[K.box((X1 - X0, 0.08, 0.08), ((X0 + X1) / 2, y, rz(y) + 0.15)) for y in (-1.05, -0.35, 0.35, 1.05)]),
       m['steel_d'])
@@ -129,8 +134,8 @@ B.add('out_boards', K.merge(*[K.box((0.75, 0.13, 0.04), ((OX0 + OX1) / 2 + 0.05,
 CR = 0.5
 cyc = geo.bm_lathe([(0.07, 1.25), (0.1, 1.25), (CR, 2.35), (CR, 3.2), (0.22, 3.36), (0.0, 3.36)], seg=20)
 geo.move(cyc, Vector((CYX, CYY, 0)))
-B.add('cyclone', cyc, m['steel_l'])
-bands = [geo.bm_torus(CR + 0.015, 0.025, seg=18, rseg=4), geo.bm_torus(CR + 0.015, 0.025, seg=18, rseg=4)]
+B.add('cyclone', cyc, K2.roll_mat('z'))           # циклон — гнутый лист проката
+bands = [K2.band_arc(CR + 0.015, 0.06, 0.03, 0.0, 360.0, 64) for _ in range(2)]      # плоские бандажи
 geo.move(bands[0], Vector((CYX, CYY, 2.37)))
 geo.move(bands[1], Vector((CYX, CYY, 3.15)))
 B.add('cyclone_bands', K.merge(*bands), m['steel_d'])
@@ -141,7 +146,7 @@ B.add('cyclone_legs', K.merge(*[K.beam((CYX + 0.62 * math.cos(a), CYY + 0.62 * m
 B.add('cyclone_pads', K.merge(*[K.box((0.24, 0.24, 0.12), (CYX + 0.62 * math.cos(a), CYY + 0.62 * math.sin(a), 0.06), r=0.01)
                                 for a in (math.radians(45 + 90 * k) for k in range(4))]), m['block_l'])
 B.add('cyclone_pipe', K.merge(K.cyl((CYX, CYY, 3.3), (CYX, CYY, 4.45), 0.14, 14),
-                              K.cyl((CYX, CYY, 3.9), (CYX, CYY, 3.98), 0.17, 14)), m['steel_l'])
+                              K.cyl((CYX, CYY, 3.9), (CYX, CYY, 3.98), 0.17, 14)), K2.roll_mat('z'))
 cap = geo.bm_lathe([(0.0, 0.16), (0.24, 0.0), (0.22, -0.02), (0.0, 0.12)], seg=14)
 geo.move(cap, Vector((CYX, CYY, 4.58)))
 B.add('pipe_cap', K.merge(cap, *[K.cyl((CYX + 0.1 * math.cos(a), CYY + 0.1 * math.sin(a), 4.43),
@@ -150,7 +155,7 @@ B.add('pipe_cap', K.merge(cap, *[K.cyl((CYX + 0.1 * math.cos(a), CYY + 0.1 * mat
 # мешок под конусом и труба аспирации от кожуха пил к циклону (вход сбоку по касательной)
 B.add('dust_bag', KP.sack((CYX, CYY, 0.12), 0.42, 0.42, 0.95, tie=False, seed=3), K.mat('sack'))
 B.add('aspiration', K.tube([((MX0 + MX1) / 2, YC + 0.1, 1.43), ((MX0 + MX1) / 2, YC + 0.1, 2.3),
-                            (CYX - 0.7, CYY - 0.45, 2.3), (CYX - 0.1, CYY - CR + 0.02, 2.9)], 0.1, 10), m['steel_l'])
+                            (CYX - 0.7, CYY - 0.45, 2.3), (CYX - 0.1, CYY - CR + 0.02, 2.9)], 0.1, 10), K2.roll_mat('x'))
 
 # ---------- штабель брёвен слева (log_in) ----------
 LX = -1.82

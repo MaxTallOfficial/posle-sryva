@@ -4,6 +4,10 @@
 # толстые кабели петлёй от стрелы к шкафу трансформатора; рядом — стойка силовых модулей в белых корпусах
 # (рецепт виден: 4 силовых модуля, 20 проводов); над шкафом и стойкой — дюралевый навес. Под носком — ковш.
 # Площадка 3 × 3 м → 2 × 2 клетки (3 × 3 м), как у ур. 1–2. Фасад — юг (−Y).
+# Круг правок 2026-12-06 (ревью P2, пакет 1): светящиеся щели-кольца вокруг электродов и смотровая щель (arc_glow),
+# шкаф трансформатора — белый пластик мягче с грязью по низу, кабели и изоляторы — по правилу мелкого, кольца мачты — в фактуре.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлый дюраль и белые корпуса модулей / тёмный котёл, электроды / холодные бело-голубые вспышки дуги.
 # Подвижное: tap (котёл с носком наклоняется вокруг оси X), lid (крышка поднимается с электродами),
 # electrodes (опускаются по Z и подрагивают), arc_glow (щель под крышкой — материал Smelter3Arc, холодный
@@ -25,13 +29,18 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('smelter_3', cells=(2, 2))
 m = K2.mats('dural', 'alloy', 'steel_d', 'steel_l', 'iron_c', 'graphite', 'white_p', 'rubber', 'copper', 'concrete',
            'soot', 'hz_y', 'hz_k')
 m['arc'] = K2.mat('white_p', name='Smelter3Arc', emit=('#A8E0FF', 3.0))
 m['glow'] = K.mat('soot', name='Smelter3Glow', emit=('#FF7A1E', 3.0))
 m['mod'] = K2.mat('white_p', name='Smelter3Mod', emit=('#FFB030', 3.0))
+# круг правок: шкаф трансформатора — белый пластик мягче (kit_p2.PAL_P2_R), грязь по низу шкафа на 20 см, выгорание сверху;
+# мачта — жёлтые кольца в фактуре (не геометрией)
+m['white_tr'] = K2.mat_x('white_p', name='B_white_tr', z=(0.12, 0.32), dirt=0.5, fade=0.55, spec=dict(lo=0.2))
+m['mast'] = K2.mat_x('dural', name='B_dural_mast', extra=K2.z_band([0.4, 0.7, 1.0], [0.55, 0.85, 1.15], '#E8B41E'))
 rnd = random.Random(43)
 B.node('Details')
 
@@ -54,7 +63,7 @@ geo.move(shell, Vector((CX, CY, 0)))
 B.add('vessel', shell, m['steel_d'], 'tap')
 bands = []
 for z in (ZB0 + 0.35, ZB0 + 0.7):
-    t = geo.bm_torus(R + 0.02, 0.03, seg=24, rseg=4, flat=1.5)
+    t = K2.band_arc(R + 0.02, 0.09, 0.04, 0.0, 360.0, 64)           # плоский бандаж, сечение прямоугольник
     geo.move(t, Vector((CX, CY, z)))
     bands.append(t)
 B.add('vessel_bands', K.merge(*bands), m['iron_c'], 'tap')
@@ -73,7 +82,7 @@ B.node('lid', (CX, CY, ZB1 + 0.06))
 lid = geo.bm_lathe([(R + 0.1, ZB1 + 0.1), (R + 0.1, ZB1 + 0.2), (0.45, ZB1 + 0.48), (0.3, ZB1 + 0.55), (0.0, ZB1 + 0.55)], seg=24)
 geo.move(lid, Vector((CX, CY, 0)))
 B.add('lid', lid, m['steel_d'], 'lid')
-_lr = geo.bm_torus(R + 0.1, 0.04, seg=24, rseg=4)
+_lr = K2.band_arc(R + 0.1, 0.08, 0.06, 0.0, 360.0, 64)
 geo.move(_lr, Vector((CX, CY, ZB1 + 0.15)))
 B.add('lid_ring', _lr, m['alloy'], 'lid')
 B.add('lid_lugs', K.merge(*[K.box((0.12, 0.12, 0.14), (CX + (R + 0.12) * math.cos(a), CY + (R + 0.12) * math.sin(a), ZB1 + 0.18))
@@ -81,15 +90,24 @@ B.add('lid_lugs', K.merge(*[K.box((0.12, 0.12, 0.14), (CX + (R + 0.12) * math.co
 B.node('arc_glow', (CX, CY, ZB1 + 0.08))
 _arc = K.merge(*[geo.bm_torus(R + 0.03, 0.025, seg=24, rseg=4, arc=50, a0=a) for a in (-80, 20, 140, 230)])
 geo.move(_arc, Vector((CX, CY, ZB1 + 0.09)))
-B.add('arc_slit', _arc, m['arc'], 'arc_glow')
+_glow = [_arc]
+for k in range(3):                       # щели-кольца 5 см вокруг трёх электродов на крышке: видно с игровой камеры
+    a = math.radians(90 + 120 * k)
+    _rf = K2.ring_flat((CX + 0.24 * math.cos(a), CY + 0.24 * math.sin(a), ZB1 + 0.553), 0.092, 0.142, 64)
+    for v in _rf.verts:                  # по поверхности крышки: плоский верх до r 0,3, дальше скат к r 0,45
+        rr = math.hypot(v.co.x - CX, v.co.y - CY)
+        v.co.z = ZB1 + 0.554 - (0.0 if rr <= 0.3 else (rr - 0.3) / 0.15 * 0.07)
+    _glow.append(_rf)
+_sv = K2.band_arc(R + 0.008, 0.05, 0.012, 245.0, 295.0, 10)    # смотровая щель спереди на котле под крышкой
+geo.move(_sv, Vector((CX, CY, ZB1 - 0.06)))
+_glow.append(_sv)
+B.add('arc_slit', K.merge(*_glow), m['arc'], 'arc_glow')
 
 # ---------- стрела на колонне и электроды ----------
 MX, MY = -1.12, 0.92
 B.add('mast', K.merge(K.cyl((MX, MY, 0.12), (MX, MY, 4.75), 0.14, 16),
                       K.box((0.5, 0.5, 0.2), (MX, MY, 0.22), r=0.02),
-                      K.cyl((MX, MY, 4.75), (MX, MY, 4.95), 0.18, 16)), m['dural'])
-B.add('mast_stripes', K.merge(*[K.cyl((MX, MY, 0.4 + k * 0.3), (MX, MY, 0.55 + k * 0.3), 0.145, 16) for k in range(3)]),
-      m['hz_y'], 'Details')
+                      K.cyl((MX, MY, 4.75), (MX, MY, 4.95), 0.18, 16)), m['mast'])     # жёлтые кольца — в фактуре мачты
 AZ = 3.5
 EC = Vector((CX, CY, 0))
 B.add('boom', K.merge(K.beam((MX, MY, AZ), (CX + 0.1, CY - 0.05, AZ), 0.24, 0.3),
@@ -108,16 +126,17 @@ B.add('electrode_clamps', K.merge(*clamps), m['copper'], 'electrodes')
 TX, TY = 0.82, 0.88
 cab = []
 for k, dz in enumerate((0.0, 0.1, 0.2)):
-    cab.append(K.tube([(CX + 0.32, CY + 0.05 * k, AZ - 0.05 + dz * 0.3), (0.2, 0.55 + 0.05 * k, 2.7 - dz),
-                       (TX - 0.3, TY - 0.15 + 0.05 * k, 2.1), (TX - 0.3, TY - 0.15 + 0.05 * k, 1.75)], 0.05, 8))
+    cab.append(K.HQ['raw_tube'](K2.spline([(CX + 0.32, CY + 0.05 * k, AZ - 0.05 + dz * 0.3), (0.2, 0.55 + 0.05 * k, 2.7 - dz),
+                                           (TX - 0.3, TY - 0.15 + 0.05 * k, 2.1), (TX - 0.3, TY - 0.15 + 0.05 * k, 1.85)], 3),
+                                0.05, 8))           # кабель — сечение 8 (правило мелкого), провис сглажен
 B.add('power_cables', K.merge(*cab), m['rubber'])
 
 # ---------- шкаф трансформатора, стойка силовых модулей, дюралевый навес ----------
 B.add('transformer', K.merge(K.box((0.95, 0.6, 1.7), (TX, TY, 0.97), r=0.02),
-                             *[K.box((0.06, 0.62, 1.2), (TX - 0.35 + k * 0.14, TY, 0.95)) for k in range(6)]), m['white_p'])
+                             *[K.box((0.06, 0.62, 1.2), (TX - 0.35 + k * 0.14, TY, 0.95)) for k in range(6)]), m['white_tr'])
 B.add('transformer_sign', K.box((0.3, 0.02, 0.22), (TX + 0.2, TY - 0.31, 1.45)), m['hz_y'], 'Details')
-B.add('insulators', K.merge(*[K2.lathe_at([(0.0, 0.0), (0.07, 0.0), (0.05, 0.05), (0.07, 0.1), (0.05, 0.15), (0.07, 0.2),
-                                           (0.0, 0.22)], (TX - 0.3 + k * 0.15, TY - 0.15, 1.82), 10) for k in range(3)]),
+B.add('insulators', K.merge(*[K2.lathe_raw([(0.0, 0.0), (0.07, 0.0), (0.05, 0.05), (0.07, 0.1), (0.05, 0.15), (0.07, 0.2),
+                                           (0.0, 0.22)], (TX - 0.3 + k * 0.15, TY - 0.15, 1.82), 32) for k in range(3)]),
       m['white_p'], 'Details')
 RX, RY = 0.92, -0.05
 B.add('module_rack', K.merge(*[K.box((0.04, 0.5, 1.4), (RX + s * 0.36, RY, 0.82)) for s in (-1, 1)],
@@ -130,8 +149,8 @@ for z in (0.32, 0.82):
         lights.append(K.box((0.14, 0.02, 0.04), (x, RY - 0.21, z + 0.34)))
 B.add('modules', K.merge(*mods), m['white_p'])
 B.add('module_lights', K.merge(*lights), m['mod'], 'Details')
-B.add('module_cables', K.merge(*[K.tube([(RX - 0.17 + k * 0.34, RY + 0.2, 0.6 + 0.5 * (k % 2)), (RX, RY + 0.4, 0.9),
-                                         (TX, TY - 0.3, 0.7)], 0.025, 6) for k in range(2)]), m['rubber'], 'Details')
+B.add('module_cables', K.merge(*[K.HQ['raw_tube']([(RX - 0.17 + k * 0.34, RY + 0.2, 0.6 + 0.5 * (k % 2)), (RX, RY + 0.4, 0.9),
+                                                   (TX, TY - 0.3, 0.7)], 0.025, 8) for k in range(2)]), m['rubber'], 'Details')
 NX0, NX1, NY0, NY1 = 0.38, 1.38, -0.42, 1.3
 NZ = 2.3
 B.add('canopy_posts', K.merge(*[K.box((0.08, 0.08, NZ), (x, y, NZ / 2)) for x in (NX0 + 0.05, NX1 - 0.05)
@@ -157,7 +176,7 @@ for s in range(3):
     ing = [K.box((0.22, 0.1, 0.055), (x + dx, SY + dy, 0.44 + 0.0275 + dz), r=0.012, rot=(0, 0, rz + rnd.uniform(-5, 5)))
            for dx, dy, dz, rz in ((0, -0.07, 0, 0), (0, 0.07, 0, 0), (0, 0, 0.055, 90))]
     B.add(nd, K.merge(*ing), m['steel_l'], nd)
-B.add('ground_cable', K.tube([(TX + 0.3, TY + 0.3, 0.4), (TX + 0.4, TY + 0.42, 0.02)], 0.03, 6), m['rubber'], 'Details')
+B.add('ground_cable', K.HQ['raw_tube']([(TX + 0.3, TY + 0.3, 0.4), (TX + 0.4, TY + 0.42, 0.02)], 0.03, 8), m['rubber'], 'Details')
 
 # ---------- пустышки ----------
 B.empty('use', (0.45, -1.32, 0), K.FACE_N)

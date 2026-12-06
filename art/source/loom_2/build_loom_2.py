@@ -5,6 +5,10 @@
 # Слева спереди — корзина льна (fiber_in), справа спереди — стеллаж чёрных рулонов (out_rolls, 3 ступени).
 # Рецепт виден: 40 досок (настил, корзина, стеллаж), 10 стали (станина, рама, валы), 5 масла (ванна, канистра).
 # Площадка 3 × 2,5 м → 2 × 2 клетки (3 × 3 м), как у ур. 1. Фасад — юг (−Y). Высота 2,4 м.
+# Круг правок 2026-12-06 (ревью P2, пакет 1): рама и боковины — прокат, сушильная рама — лента из ванны вверх,
+# поверху вправо и двумя петлями разной глубины обратно к рулону (графит с блеском), сливной кран вместо торца вала.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлая сталь / чёрные рулоны и ванна / золотистое масло.
 # Подвижное: rollers → roller_1…3 (валы пропитки, ось Y), batan (качается вокруг оси X), heddles (ход по Z),
 # flywheel (маховик мотора, ось X), take_up (рулон на сушилке, ось X), out_rolls → out_rolls_1…3;
@@ -25,11 +29,15 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('loom_2', cells=(2, 2))
 m = K2.mats('steel_l', 'steel_d', 'graphite', 'rubber', 'black', 'oil', 'canvas', 'plank', 'plank_y', 'yellow', 'blue',
            'enamel', 'burlap', 'tin', 'old_h')
 rnd = random.Random(52)
+# круг правок: пропитанная ткань — графит с резиновым блеском, светлее рулонов (kit_p2.PAL_P2_R 'fabric_g')
+m['fab'] = K2.mat_x('fabric_g', name='B_fabric_g', dirt=0.15, edge_thr=0.9, extra=K2.sheen('#8C929C', 0.45, 0.6, 0.95),
+                    spec=dict(hi=4.0))
 B.node('Details')
 
 # ---------- настил ----------
@@ -56,17 +64,31 @@ for x in (LX - W / 2, LX + W / 2):
     fr += [K.box((0.08, D, 0.08), (x, LY, z)) for z in (0.3, H)]
 fr += [K.box((W, 0.08, 0.08), (LX, LY + s * D / 2, z)) for s in (-1, 1) for z in (0.3,)]
 fr += [K.box((W, 0.08, 0.08), (LX, LY + D / 2, H))]
-RA('loom_frame', K.merge(*fr), m['steel_l'])
-RA('frame_sides', K.merge(*[K.box((0.03, D - 0.1, 0.9), (x, LY, 0.8)) for x in (LX - W / 2, LX + W / 2)]), m['steel_l'])
+K2.rolled(B, 'loom_frame', fr, M=MR)              # прокат: рисунок вдоль стойки и балки
+K2.rolled(B, 'frame_sides', [K.box((0.03, D - 0.1, 0.9), (x, LY, 0.8)) for x in (LX - W / 2, LX + W / 2)], M=MR)
 # навой (сзади) и товарный вал (спереди)
 RA('warp_beam', K.merge(K.cyl((LX - W / 2 + 0.05, LY + 0.36, 0.95), (LX + W / 2 - 0.05, LY + 0.36, 0.95), 0.13, 16)), m['blue'])
 RA('cloth_beam', K.merge(K.cyl((LX - W / 2 + 0.05, LY - 0.4, 0.72), (LX + W / 2 - 0.05, LY - 0.4, 0.72), 0.1, 16)), m['canvas'])
 # нити основы: полотно от навоя к батану
 RA('warp', K.merge(K.box((W - 0.2, 0.62, 0.012), (LX, LY + 0.02, 1.0), rot=(-3, 0, 0))), m['yellow'])
-RA('warp_b', K.merge(*[K.box((0.04, 0.62, 0.014), (LX - 0.45 + k * 0.15, LY + 0.02, 1.003), rot=(-3, 0, 0)) for k in range(7)]),
-      m['blue'], 'Details')
+# нити основы поверх полотна: 42 нити, крашеные группами (синие и некрашеный лён), Ø 1 см — 6 граней
+_thr = {0: [], 1: []}
+for k in range(42):
+    x = LX - (W - 0.24) / 2 + (W - 0.24) * k / 41
+    _thr[(k // 6) % 2].append(K.HQ['raw_tube']([(x, LY + 0.33, 1.022), (x, LY - 0.29, 0.99)], 0.005, 6, cap=False))
+RA('warp_b', K.merge(*_thr[0]), m['blue'], 'Details')
+RA('warp_c', K.merge(*_thr[1]), m['canvas'], 'Details')
 RN('heddles', (LX, LY + 0.1, 1.15))
-RA('heddles', K.merge(*[K.box((W - 0.16, 0.04, 0.42), (LX, LY + 0.1 + dy, 1.12)) for dy in (-0.05, 0.05)]), m['steel_d'], 'heddles')
+# ремизки: две рамы (верх, низ, бока) с вертикальными галевами-проволоками
+_hd, _hw = [], []
+for dy in (-0.05, 0.05):
+    _hd += [K.box((W - 0.16, 0.03, 0.04), (LX, LY + 0.1 + dy, z)) for z in (0.93, 1.31)]
+    _hd += [K.box((0.03, 0.03, 0.42), (LX + s * (W - 0.19) / 2, LY + 0.1 + dy, 1.12)) for s in (-1, 1)]
+    for k in range(28):
+        x = LX - (W - 0.26) / 2 + (W - 0.26) * k / 27
+        _hw.append(K.HQ['raw_tube']([(x, LY + 0.1 + dy, 0.95), (x, LY + 0.1 + dy, 1.29)], 0.003, 4, cap=False))
+RA('heddles', K.merge(*_hd), m['steel_d'], 'heddles')
+RA('heddle_wires', K.merge(*_hw), K2.roll_mat('z'), 'heddles')
 RN('batan', (LX, LY - 0.18, 0.35))
 RA('batan', K.merge(K.box((W - 0.14, 0.1, 0.1), (LX, LY - 0.18, 1.0)),
                        *[K.box((0.05, 0.05, 0.65), (LX + s * (W / 2 - 0.1), LY - 0.18, 0.68)) for s in (-1, 1)]), m['steel_d'], 'batan')
@@ -89,13 +111,14 @@ B.add('bath_legs', K.merge(*[K.box((0.06, 0.06, 0.4), (BX + sx * (BW / 2 - 0.05)
                              for sx in (-1, 1) for sy in (-1, 1)]), m['steel_d'])
 B.add('oil_surface', K.box((BW - 0.1, BD - 0.1, 0.02), (BX, BY, 0.74)), m['oil'])
 B.add('bath_rim', K.merge(K.box((BW + 0.06, 0.06, 0.04), (BX, BY - BD / 2, 0.84)), K.box((BW + 0.06, 0.06, 0.04), (BX, BY + BD / 2, 0.84))),
-      m['steel_l'])
+      K2.roll_mat('x'))
 B.node('rollers', (BX, BY, 0.8))
 RZS = ((BX - 0.32, 1.02), (BX, 0.66), (BX + 0.32, 1.02))
 for k, (x, z) in enumerate(RZS):
     nd = 'roller_%d' % (k + 1)
     B.node(nd, (x, BY, z), parent='rollers')
-    B.add(nd, K.merge(K.cyl((x, BY - BD / 2 - 0.06, z), (x, BY + BD / 2 + 0.06, z), 0.07, 14)), m['steel_l'], nd)
+    e = 0.06 if k != 1 else -0.03             # нижний вал — в масле, внутри ванны (прежде торец торчал белым окошком)
+    B.add(nd, K.merge(K.cyl((x, BY - BD / 2 - e, z), (x, BY + BD / 2 + e, z), 0.07, 14)), K2.roll_mat('y'), nd)
 B.add('roller_cheeks', K.merge(*[K.box((0.9, 0.04, 0.12), (BX, BY + s * (BD / 2 + 0.08), 1.02)) for s in (-1, 1)],
                                *[K.box((0.04, 0.04, 0.5), (BX + dx, BY + s * (BD / 2 + 0.08), 0.8)) for dx in (-0.32, 0.32) for s in (-1, 1)]),
       m['steel_d'])
@@ -103,26 +126,47 @@ B.add('roller_cheeks', K.merge(*[K.box((0.9, 0.04, 0.12), (BX, BY + s * (BD / 2 
 FW = 0.6
 B.add('fabric_in', K.merge(K.beam((LX + 0.42, BY, 0.82), (BX - 0.32, BY, 1.09), FW, 0.012, up=(0, 0, 1))), m['canvas'])
 B.add('fabric_dip', K.merge(K.beam((BX - 0.32, BY, 0.95), (BX - 0.03, BY, 0.59), 0.012, FW, up=(0, 1, 0))), m['canvas'])
-B.add('fabric_out', K.merge(K.beam((BX + 0.03, BY, 0.59), (BX + 0.32, BY, 0.95), 0.012, FW, up=(0, 1, 0)),
-                            K.beam((BX + 0.36, BY, 1.08), (1.0, BY, 2.28), 0.012, FW, up=(0, 1, 0))), m['black'])
+# сливной кран спереди у дна ванны (вместо торца вала)
+VX_ = BX + 0.28
+B.add('bath_drain', K.merge(K.HQ['raw_tube']([(VX_, BY - BD / 2 + 0.01, 0.5), (VX_, BY - BD / 2 - 0.08, 0.5)], 0.018, 32),
+                            K.HQ['raw_tube']([(VX_, BY - BD / 2 - 0.08, 0.5), (VX_, BY - BD / 2 - 0.14, 0.5)], 0.026, 32),
+                            K.HQ['raw_tube']([(VX_, BY - BD / 2 - 0.14, 0.5), (VX_, BY - BD / 2 - 0.165, 0.49),
+                                              (VX_, BY - BD / 2 - 0.17, 0.43)], 0.014, 16)), m['steel_d'], 'Details')
+B.add('bath_drain_lever', K.box((0.13, 0.022, 0.02), (VX_ + 0.06, BY - BD / 2 - 0.11, 0.535), r=0.006), m['yellow'], 'Details')
 
-# ---------- сушильная рама справа ----------
-DX0, DX1 = 0.95, 1.35
+# ---------- сушильная рама справа: лента из ванны вверх, поверху вправо и петлями обратно влево ----------
+# (с игровой камеры с юго-востока ближняя ветвь — петля, а не сплошное полотно до земли: петли, просветы
+# и мягкие изгибы читаются; последняя ветвь — у дальнего, левого края рамы, к товарному рулону)
+DX0, DX1 = 0.77, 1.39
 DY0, DY1 = BY - 0.42, BY + 0.42
-B.add('dryer_frame', K.merge(*[K.box((0.06, 0.06, 2.35), (x, y, 1.175)) for x in (DX0, DX1) for y in (DY0, DY1)],
-                             *[K.box((0.06, DY1 - DY0, 0.06), (x, (DY0 + DY1) / 2, 2.35)) for x in (DX0, DX1)],
-                             *[K.box((DX1 - DX0, 0.06, 0.06), ((DX0 + DX1) / 2, y, z)) for y in (DY0, DY1) for z in (2.35, 0.5)]),
-      m['steel_l'])
-B.add('dryer_rolls', K.merge(*[K.cyl((x, DY0, 2.28), (x, DY1, 2.28), 0.05, 12) for x in (DX0 + 0.05, DX1 - 0.05)]), m['steel_d'])
-B.add('fabric_festoon', K.merge(K.beam((DX0 + 0.05, BY, 2.33), (DX1 - 0.05, BY, 2.33), 0.012, FW, up=(0, 1, 0)),
-                                K.beam((DX1 - 0.02, BY, 2.28), (DX1 - 0.02, BY, 0.9), FW, 0.012, up=(1, 0, 0)),
-                                K.beam((DX0 + 0.12, BY, 2.2), (DX0 + 0.12, BY, 1.15), FW, 0.012, up=(1, 0, 0))), m['black'])
-B.node('take_up', ((DX0 + DX1) / 2, BY, 0.75))
-B.add('take_up', K.merge(K.cyl(((DX0 + DX1) / 2 - 0.0, BY - 0.33, 0.75), ((DX0 + DX1) / 2, BY + 0.33, 0.75), 0.17, 16)),
+DZ = 2.68
+TKX = 0.97                                  # товарный рулон — под последней ветвью
+K2.rolled(B, 'dryer_frame', [K.box((0.06, 0.06, DZ), (x, y, DZ / 2)) for x in (DX0, DX1) for y in (DY0, DY1)] +
+          [K.box((0.06, DY1 - DY0, 0.06), (x, (DY0 + DY1) / 2, DZ)) for x in (DX0, DX1)] +
+          [K.box((DX1 - DX0, 0.06, 0.06), ((DX0 + DX1) / 2, y, z)) for y in (DY0, DY1) for z in (DZ, 0.5)])
+RR = 0.05
+RG, RC = (0.83, 2.55), (1.31, 2.55)         # верхние валы: входной и дальний
+RB, RA = (1.09, 2.3), (0.87, 2.3)           # валы петель
+B.add('dryer_rolls', K.merge(*[K.cyl((x, DY0, z), (x, DY1, z), RR, 12) for x, z in (RG, RC, RB, RA)]), m['steel_d'])
+rt = RR + 0.006
+L1, L2 = 1.56, 1.28                         # петли разной глубины: дальняя глубже и видна под ближней
+path = [(BX + 0.03, 0.59), (BX + 0.22, 0.86)]
+path += K2.arc_pts(BX + 0.32, 1.02, 0.076, 175, 60, 4)
+path += K2.arc_pts(RG[0], RG[1], rt, 180, 90, 4)
+path += K2.arc_pts(RC[0], RC[1], rt, 90, 0, 4)
+path += K2.arc_pts((RC[0] + rt + RB[0] + rt) / 2, L1, (RC[0] - RB[0]) / 2, 0, -180, 10)
+path += K2.arc_pts(RB[0], RB[1], rt, 0, 180, 6)
+path += K2.arc_pts((RB[0] - rt + RA[0] + rt) / 2, L2, (RB[0] - RA[0] - 2 * rt) / 2, 0, -180, 6)
+path += K2.arc_pts(RA[0], RA[1], rt, 0, 180, 6)
+path += [(RA[0] - rt, 1.5), (TKX - 0.18, 0.86)]
+path += K2.arc_pts(TKX, 0.75, 0.176, 170, 225, 3)
+B.add('fabric_festoon', K2.ribbon(path, BY - FW / 2, BY + FW / 2, 0.012), m['fab'])
+B.node('take_up', (TKX, BY, 0.75))
+B.add('take_up', K.merge(K.cyl((TKX, BY - 0.33, 0.75), (TKX, BY + 0.33, 0.75), 0.17, 16)),
       m['black'], 'take_up')
-B.add('take_up_axle', K.cyl(((DX0 + DX1) / 2, DY0 - 0.04, 0.75), ((DX0 + DX1) / 2, DY1 + 0.04, 0.75), 0.03, 8), m['steel_d'])
-B.add('drip_tray', K.box((0.5, 0.9, 0.05), ((DX0 + DX1) / 2, BY, 0.065)), m['tin'])
-B.add('drips', K.merge(K.box((0.36, 0.7, 0.012), ((DX0 + DX1) / 2, BY, 0.095))), m['oil'], 'Details')
+B.add('take_up_axle', K.cyl((TKX, DY0 - 0.04, 0.75), (TKX, DY1 + 0.04, 0.75), 0.03, 8), m['steel_d'])
+B.add('drip_tray', K.box((0.56, 0.9, 0.05), ((DX0 + DX1) / 2 + 0.04, BY, 0.065)), m['tin'])
+B.add('drips', K.merge(K.box((0.4, 0.7, 0.012), ((DX0 + DX1) / 2 + 0.06, BY, 0.095))), m['oil'], 'Details')
 # канистра масла у ванны
 B.add('oil_can', K.merge(K.box((0.28, 0.16, 0.36), (BX - 0.15, BY + 0.62, 0.22), r=0.02),
                          K.cyl((BX - 0.08, BY + 0.62, 0.4), (BX - 0.08, BY + 0.62, 0.46), 0.03, 8)), m['yellow'])
@@ -154,7 +198,7 @@ B.empty('use', (-0.45, -1.35, 0), K.FACE_N)
 B.empty('fiber_in', (FX, FY, 0.55))
 B.empty('bubble', (-0.75, 0.2, 2.6))
 B.empty('ready', (0.6, -1.35, 1.7))
-B.empty('fx_drip', ((DX0 + DX1) / 2, BY, 0.6))
+B.empty('fx_drip', (1.15, BY, 0.6))           # капли с петель (место — как раньше)
 
 KP.tris_by_node(B)
 B.save(os.path.join(HERE, 'loom_2.blend'))

@@ -5,9 +5,12 @@
 # с бинтами и аптечками (out_shelf, 3 ступени); пучки ромашки сушатся на верёвке (herbs); растяжки к колышкам.
 # Рецепт виден: 40 досок (помост), 20 блоков (фундамент, ступень), 10 железа (каркас, шкаф), 10 ткани (палатка).
 # Площадка (Предложение Каталога) 4 × 3 м → 3 × 2 клетки (4,5 × 3 м). Фасад — юг (−Y). Высота 3,0 м (конёк).
+# Круг правок 2026-12-06 (ревью P2, пакет 1): пучки трав в бюджете 1 100 (стебли 4 грани, головки 8 сегментов,
+# жёлтая серединка ромашки); кресты — без перекрытия планок (серый квадрат в центре при запекании).
 # Круг качества 2026-12-06: K.hq (круглое 64: стойки, конёк, скатка, бинты), блоки — concrete_cinder,
 # брезент — три полотнища с разным сдвигом рисунка + швы на скатах, печная труба буржуйки через задний скат,
-# умывальник у входа (тренога, эмалированный таз, жестяной кувшин).
+# умывальник у входа (тренога, эмалированный таз, жестяной кувшин); пучки ромашки — веер зелёно-бурых стеблей
+# с листьями и мелкими головками (2026-12-06, вдогонку P1).
 # Тона: светлый брезент и белый шкаф / тёмный каркас и помост / зелёный знак с белым крестом.
 # Подвижное (у мастерской «идёт работа» показывает медик; модель): curtain — полог колышется (шарнир сверху),
 # herbs — пучки качаются (шарнир на верёвке). worker_spot — медик у входа, use — герой «осматривает» у полки.
@@ -25,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo, shelter as SH
+from lib import build_kit as K, kit_p1 as KP, items_s2 as IT, geo, shelter as SH, kit_p2 as K2
 
 K.reset()
 K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
@@ -126,7 +129,7 @@ yy = TY0 + 0.45
 zz = WZ + (yy - TY0) * math.tan(sl)
 M = Matrix.Translation((sx, yy, zz + 0.06)) @ Matrix.Rotation(sl, 4, 'X')
 B.add('roof_sign', IT.xf(K.box((1.0, 0.9, 0.025), (0, 0, 0)), M), m['green'])
-B.add('roof_cross', IT.xf(KP.cross((0, 0, 0.018), 0.66, 0.012, normal='Z'), M), m['white'], 'Details')
+B.add('roof_cross', IT.xf(K2.cross_flat((0, 0, 0.018), 0.66, 0.012, normal='Z'), M), m['white'], 'Details')
 
 # ---------- внутри: кушетка и ширма ----------
 B.add('cot', K.merge(K.box((1.25, 0.6, 0.06), (-1.15, 0.85, PZ + 0.45), r=0.02),
@@ -145,7 +148,7 @@ CX, CY = 1.5, 0.95
 B.add('cabinet', K.merge(K.box((0.7, 0.42, 1.55), (CX, CY, PZ + 0.775), r=0.02)), m['white'])
 B.add('cabinet_glass', K.merge(K.box((0.28, 0.01, 0.8), (CX - 0.16, CY - 0.215, PZ + 1.1)),
                                K.box((0.28, 0.01, 0.8), (CX + 0.16, CY - 0.215, PZ + 1.1))), m['graphite'])
-B.add('cabinet_cross', KP.cross((CX, CY - 0.222, PZ + 0.45), 0.24, 0.008), m['green'], 'Details')
+B.add('cabinet_cross', K2.cross_flat((CX, CY - 0.222, PZ + 0.45), 0.24, 0.008), m['green'], 'Details')
 B.add('cabinet_handle', K.box((0.02, 0.02, 0.14), (CX, CY - 0.23, PZ + 0.95)), m['steel'], 'Details')
 SX, SY = 1.48, 0.05
 shelf = [K.box((0.82, 0.34, 0.03), (SX, SY, PZ + z)) for z in (0.3, 0.72, 1.14)]
@@ -159,7 +162,7 @@ for s, z in enumerate((0.32, 0.74, 1.16)):
     rolls = [K.cyl((SX - 0.3 + k * 0.13, SY - 0.06, PZ + z), (SX - 0.3 + k * 0.13, SY - 0.06, PZ + z + 0.12), 0.05, 10) for k in range(3)]
     B.add(nd + '_bandage', K.merge(*rolls), m['cloth'], nd)
     B.add(nd + '_kit', K.box((0.26, 0.2, 0.16), (SX + 0.22, SY - 0.02, PZ + z + 0.08), r=0.02), m['white'], nd)
-    B.add(nd + '_kitx', KP.cross((SX + 0.22, SY - 0.125, PZ + z + 0.08), 0.1, 0.006), m['green'], nd)
+    B.add(nd + '_kitx', K2.cross_flat((SX + 0.22, SY - 0.125, PZ + z + 0.08), 0.1, 0.006), m['green'], nd)
 
 # ---------- полог (curtain): висит сбоку проёма ----------
 B.node('curtain', (DX0 + 0.12, TY0 - 0.05, WZ - 0.28))
@@ -171,16 +174,42 @@ H0 = Vector((TX1 + 0.03, TY0 - 0.03, WZ - 0.05))
 H1 = Vector((1.9, -0.85, WZ - 0.05))
 B.add('herb_post', K.beam((1.9, -0.85, PZ), (1.9, -0.85, WZ + 0.05), 0.06), m['old'])
 B.node('herbs', tuple((H0 + H1) / 2))
-bunches = [K.cyl(tuple(H0), tuple(H1), 0.008, 4)]
-heads = []
+# пучки сушёной ромашки: связка зелёно-бурых стеблей веером вниз, листья, мелкие белые головки на концах
+# (прежние цилиндр + шар читались белыми цилиндриками)
+K.PAL['herb'] = ('flax_fibers', '#6F7046', 0.6, 0.25, dict(under='#5A5A36', fade='#8A8458'), dict(contrast=1.3, along='Z'))
+K.PAL['herb_leaf'] = ('flax_fibers', '#5E6A3A', 0.6, 0.2, dict(under='#4C5530', fade='#7A7E50'), dict(contrast=1.2))
+hm = K.mats('herb', 'herb_leaf', 'rope')
+rnd_h = random.Random(7)
+# бюджет пучков до 1 100 треугольников (ревью P2, пакет 1): верёвка — 6 граней, стебли — 4 грани одним пролётом,
+# головки — диски на 8 сегментов (белые лепестки и жёлтая серединка — вторым материалом), листья — плоские ромбы
+line = [K.HQ['raw_tube']([tuple(H0), tuple((H0 + H1) / 2 - Vector((0, 0, 0.04))), tuple(H1)], 0.006, 6)]
+stems, leaves, heads, ties = [], [], [], []
 for k in range(4):
-    p = H0.lerp(H1, (k + 0.6) / 4.6) - Vector((0, 0, 0.05))
-    bunches.append(K.cyl(tuple(p + Vector((0, 0, 0.05))), tuple(p - Vector((0, 0, 0.22))), 0.03, 6))
-    b_ = geo.bm_ico(0.07, 1, squash=0.8)
-    geo.move(b_, p - Vector((0, 0, 0.27)))
-    heads.append(b_)
-B.add('herb_stems', K.merge(*bunches), m['old_h'], 'herbs', smooth=True)
-B.add('herb_heads', K.merge(*heads), m['chamomile'], 'herbs')
+    p = H0.lerp(H1, (k + 0.6) / 4.6) - Vector((0, 0, 0.05 + 0.02 * (k % 2)))
+    ties.append(K.HQ['raw_tube']([tuple(p + Vector((0, 0, 0.016))), tuple(p - Vector((0, 0, 0.016)))], 0.014, 6))
+    ties.append(K.HQ['raw_tube']([tuple(p + Vector((0, 0, 0.05))), tuple(p + Vector((0, 0, 0.016)))], 0.004, 4, cap=False))
+    for j in range(6):
+        a_ = 2 * math.pi * j / 6 + rnd_h.uniform(-0.3, 0.3)
+        L = rnd_h.uniform(0.2, 0.3)
+        spread = rnd_h.uniform(0.05, 0.09)
+        tip = p + Vector((spread * math.cos(a_), spread * math.sin(a_), -L))
+        stems.append(K.HQ['raw_tube']([tuple(p), tuple(tip)], 0.005, 4, cap=False))
+        if j != 5:
+            hd = K.HQ['raw_lathe']([(0.026, 0.0), (0.009, 0.006), (0.0, 0.008)], 8, mats=[0, 1], cap0=False)
+            geo.move(hd, tip - Vector((0, 0, 0.004)))
+            heads.append(hd)
+        if j % 3 == 0:                                  # листья — плоские ромбы на середине стебля
+            lf = K.HQ['raw_lathe']([(0.0, -0.035), (0.016, -0.004), (0.0, 0.03)], 4)
+            for v in lf.verts:
+                v.co.y *= 0.3
+            lf.transform(Matrix.Rotation(math.radians(25), 4, 'X'))
+            lf.transform(Matrix.Rotation(a_, 4, 'Z'))
+            geo.move(lf, p.lerp(tip, 0.55) + Vector((0.015 * math.cos(a_), 0.015 * math.sin(a_), 0)))
+            leaves.append(lf)
+B.add('herb_line', K.merge(*line, *ties), hm['rope'], 'herbs', smooth=True)
+B.add('herb_stems', K.merge(*stems), hm['herb'], 'herbs', smooth=True)
+B.add('herb_leaves', K.merge(*leaves), hm['herb_leaf'], 'herbs', smooth=True)
+B.add('herb_heads', K.merge(*heads), [m['chamomile'], m['yellow']], 'herbs', smooth=True)
 
 # ---------- печная труба буржуйки через задний скат (примета армейской палатки) ----------
 PPX, PPY = -1.35, RY + 0.42
@@ -214,7 +243,7 @@ B.add('wash_jug', K.merge(jug, K.tube([(WX + 0.36, WY - 0.05, PZ + 0.28), (WX + 
 # ---------- табличка на столбике у ступени ----------
 B.add('sign_post', K.beam((-0.9, PY0 - 0.28, 0), (-0.9, PY0 - 0.28, 1.25), 0.06), m['old'])
 B.add('sign_board', K.box((0.48, 0.03, 0.36), (-0.9, PY0 - 0.31, 1.1)), m['green'])
-B.add('sign_cross', KP.cross((-0.9, PY0 - 0.327, 1.1), 0.24, 0.008), m['white'], 'Details')
+B.add('sign_cross', K2.cross_flat((-0.9, PY0 - 0.327, 1.1), 0.24, 0.008), m['white'], 'Details')
 
 # ---------- пустышки ----------
 B.empty('worker_spot', ((DX0 + DX1) / 2, TY0 - 0.35, PZ), (0, 0, 0))     # медик у входа, лицом на юг

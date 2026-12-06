@@ -6,6 +6,10 @@
 # (out_pallet, 3 ступени). Пол — бетонная плита на блоках.
 # Рецепт виден: 60 досок (поддон, настил у маслостанции), 40 блоков (основание), 10 стали (рама, стол, цилиндр).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1–2. Фасад — юг (−Y).
+# Круг правок 2026-12-06 (ревью P2, пакет 1): П-рама — прокат без раковин, блоки — шлакоблок, два синих шланга
+# с провисом по правой стойке на хомутах и по плите к маслостанции, муфты на концах.
+# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
+# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
 # Тона: светлая сталь рамы / тёмный цилиндр, станина / синие шланги.
 # Подвижное: ram (шток с ножом, ход вниз по Z на 0,45 м), rollers → roller_1…8 (ось Y); пустышки fx_dust (у ножа),
 # fx_water (форсунка пылеподавления на раме).
@@ -25,11 +29,16 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
 
 K.reset()
-K2.install()
+K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
+K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
 B = K.Building('stonecutter_3', cells=(3, 2))
 m = K2.mats('steel_l', 'steel_d', 'graphite', 'blue', 'rubber', 'stone', 'block_l', 'old_h', 'plank', 'enamel',
            'concrete', 'lime', 'yellow')
 rnd = random.Random(33)
+# круг правок: шланги — ровная синяя резина с бликом, без сколов; мокрая пыль на плите — без «дыр» побелки
+m['hose'] = K2.mat_x('hose_b', name='B_hose_b', dirt=0.2, edge_thr=0.97, extra=K2.sheen('#86ACDF', 0.4, 0.65, 0.95),
+                     spec=dict(hi=2.5))
+m['lime'] = K2.mat_x('slurry', name='B_slurry', dirt=0.0)
 B.node('Details')
 
 # ---------- основание: бетонная плита на блоках ----------
@@ -42,13 +51,12 @@ B.add('slurry', K.merge(K.box((0.9, 0.5, 0.025), (0.05, -0.5, 0.13), r=0.012)), 
 FX = 0.56
 FZ = 3.0
 YC = -0.1
-B.add('frame_cols', K.merge(*[K.box((0.22, 0.34, FZ - 0.12), (s * FX, YC, 0.12 + (FZ - 0.12) / 2), r=0.012) for s in (-1, 1)],
-                            *[K.box((0.46, 0.6, 0.06), (s * FX, YC, 0.15)) for s in (-1, 1)]), m['steel_l'])
-B.add('frame_beam', K.box((2 * FX + 0.34, 0.4, 0.4), (0.0, YC, FZ + 0.08), r=0.015), m['steel_l'])
-B.add('frame_ribs', K.merge(*[K.beam((s * (FX - 0.1), YC - 0.16, FZ - 0.5), (s * (FX - 0.45), YC - 0.16, FZ - 0.12), 0.06, 0.04)
-                              for s in (-1, 1)],
-                            *[K.beam((s * (FX - 0.1), YC + 0.16, FZ - 0.5), (s * (FX - 0.45), YC + 0.16, FZ - 0.12), 0.06, 0.04)
-                              for s in (-1, 1)]), m['steel_l'])
+# П-рама — прокат (kit_p2.rolled: рисунок вдоль стойки и балки, потёртости по рёбрам, ржавчина у пяток)
+K2.rolled(B, 'frame_cols', [K.box((0.22, 0.34, FZ - 0.12), (s * FX, YC, 0.12 + (FZ - 0.12) / 2), r=0.012) for s in (-1, 1)] +
+          [K.box((0.46, 0.6, 0.06), (s * FX, YC, 0.15)) for s in (-1, 1)])
+K2.rolled(B, 'frame_beam', [K.box((2 * FX + 0.34, 0.4, 0.4), (0.0, YC, FZ + 0.08), r=0.015)])
+K2.rolled(B, 'frame_ribs', [K.beam((s * (FX - 0.1), YC + d * 0.16, FZ - 0.5), (s * (FX - 0.45), YC + d * 0.16, FZ - 0.12), 0.06, 0.04)
+                            for s in (-1, 1) for d in (-1, 1)])
 B.add('frame_bolts', K.merge(*[K2.rivets((s * FX - 0.08, YC - 0.21, z), (s * FX + 0.08, YC - 0.21, z), 2, 0.025, 'Y')
                                for s in (-1, 1) for z in (0.18, FZ + 0.08)]), m['steel_d'], 'Details')
 # гидроцилиндр сверху: гильза над балкой и под ней
@@ -59,15 +67,15 @@ B.add('cylinder', K.merge(K.cyl((0, YC, FZ + 0.28), (0, YC, 3.82), 0.2, 24),
                           K.cyl((0, YC, 2.3), (0, YC, 2.36), 0.21, 24)), m['graphite'])
 # шток и нож (ram — ход вниз)
 B.node('ram', (0, YC, 2.3))
-B.add('ram_rod', K.cyl((0, YC, 2.3), (0, YC, 1.52), 0.07, 12), m['steel_l'], 'ram')
+K2.rolled(B, 'ram_rod', [K.cyl((0, YC, 2.3), (0, YC, 1.52), 0.07, 12)], 'ram')
 B.add('ram_head', K.merge(K.box((0.62, 0.34, 0.16), (0, YC, 1.46), r=0.015),
                           K.box((0.66, 0.08, 0.06), (0, YC - 0.2, 1.5))), m['steel_d'], 'ram')
 B.add('ram_guides', K.merge(*[K.box((0.08, 0.2, 0.3), (s * 0.4, YC, 1.48)) for s in (-1, 1)]), m['steel_d'], 'ram')
 blade = K.merge(*[K.box((0.08, 0.3, 0.16), (x, YC, 1.32), rot=(0, 0, 0)) for x in (-0.18, 0.0, 0.18)])
-B.add('ram_knives', blade, m['steel_l'], 'ram')
+B.add('ram_knives', blade, K2.roll_mat('x'), 'ram')
 # нижний нож и станина между стойками
 B.add('bed', K.merge(K.box((2 * FX - 0.22, 0.5, 0.5), (0, YC, 0.4), r=0.02)), m['steel_d'])
-B.add('bed_knives', K.merge(*[K.box((0.08, 0.3, 0.1), (x, YC, 0.7)) for x in (-0.18, 0.0, 0.18)]), m['steel_l'])
+B.add('bed_knives', K.merge(*[K.box((0.08, 0.3, 0.1), (x, YC, 0.7)) for x in (-0.18, 0.0, 0.18)]), K2.roll_mat('x'))
 # камень на станине и уже отколотые блоки
 B.add('stone_block', K.merge(K.box((0.55, 0.36, 0.3), (-0.02, YC, 0.9), r=0.03, rot=(0, 0, 3))), m['stone'])
 
@@ -83,7 +91,7 @@ xs = [-1.45, -1.2, -0.95, -0.72, 0.72, 0.95, 1.18, 1.38]
 for k, x in enumerate(xs):
     nd = 'roller_%d' % (k + 1)
     B.node(nd, (x, YC, RZ), parent='rollers')
-    B.add(nd, K.cyl((x, YC - 0.28, RZ), (x, YC + 0.28, RZ), 0.05, 16), m['steel_l'], nd)
+    B.add(nd, K.cyl((x, YC - 0.28, RZ), (x, YC + 0.28, RZ), 0.05, 16), K2.roll_mat('y'), nd)
 B.add('feed_stone', K.box((0.5, 0.34, 0.26), (-1.1, YC, RZ + 0.18), r=0.03, rot=(0, 0, -4)), m['stone'])
 B.add('split_blocks', K.merge(K.box((0.3, 0.2, 0.2), (1.0, YC - 0.08, RZ + 0.15), r=0.01, rot=(0, 0, 5)),
                               K.box((0.3, 0.2, 0.2), (1.05, YC + 0.14, RZ + 0.15), r=0.01, rot=(0, 0, -3))), m['block_l'])
@@ -99,15 +107,39 @@ B.add('unit_pump', K.merge(K.cyl((UX + 0.15, UY, 0.82), (UX + 0.32, UY, 0.82), 0
 B.add('unit_gauge', K.merge(K.disc((UX + 0.36, UY - 0.2, 0.98), 0.07, 0.03, 'Y', 12)), m['yellow'], 'Details')
 B.add('unit_lever', K.merge(K.cyl((UX - 0.3, UY - 0.28, 0.5), (UX - 0.36, UY - 0.38, 0.85), 0.018, 6),
                             K2.sphere((UX - 0.36, UY - 0.38, 0.87), 0.04, 1)), m['steel_d'], 'Details')
-hoses = [K.tube([(UX + 0.36, UY - 0.12, 0.95), (UX + 0.2, UY - 0.2, 1.6), (0.75, YC + 0.12, 2.9),
-                 (0.24, YC + 0.08, 3.6)], 0.035, 10),
-         K.tube([(UX + 0.3, UY - 0.12, 0.95), (UX + 0.05, UY - 0.25, 1.4), (0.72, YC + 0.3, 2.6),
-                 (0.22, YC + 0.12, 2.2)], 0.035, 10)]
-B.add('hoses', K.merge(*hoses), m['blue'])
+# два шланга Ø 4,4 см с провисом: от верхнего и нижнего штуцеров цилиндра петлёй к правой стойке, вниз по её
+# наружной грани на трёх хомутах, за роликовым столом на плиту и по плите к баку; на концах — обжимные муфты
+HR = 0.022
+XO = FX + 0.11 + HR + 0.004
+ya, yb = YC - 0.075, YC + 0.075
+hose_a = K2.spline([(0.25, yb, 3.62), (0.45, yb, 3.56), (0.70, yb, 3.42), (0.80, yb, 3.2), (0.77, yb, 2.8), (XO, yb, 2.4),
+                    (XO, yb, 2.15), (XO, yb, 1.55), (XO, yb, 1.0), (0.70, 0.13, 0.84), (0.715, 0.28, 0.66), (0.73, 0.31, 0.25),
+                    (0.80, 0.36, 0.145), (0.95, 0.44, 0.15), (1.04, 0.47, 0.24), (1.04, 0.505, 0.33)],
+                   [2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 1, 2, 2, 1, 1])
+hose_b = K2.spline([(0.148, YC - 0.148, 2.47), (0.28, YC - 0.225, 2.4), (0.5, YC - 0.24, 2.34), (0.66, YC - 0.215, 2.27),
+                    (XO, ya, 2.15), (XO, ya, 1.55), (XO, ya, 1.0), (0.74, -0.02, 0.86), (0.77, 0.265, 0.7), (0.79, 0.3, 0.26),
+                    (0.86, 0.34, 0.145), (1.02, 0.42, 0.15), (1.14, 0.47, 0.24), (1.14, 0.505, 0.33)],
+                   [2, 2, 2, 1, 1, 1, 2, 2, 1, 2, 2, 1, 1])
+B.add('hoses', K.merge(K.HQ['raw_tube'](hose_a, HR, 32, cap=False), K.HQ['raw_tube'](hose_b, HR, 32, cap=False)), m['hose'])
+# обжимные муфты на концах шлангов (гильза и шестигранная гайка) — по направлению конца
+fit = []
+for hp in (hose_a, hose_b):
+    for a_, b_ in ((hp[1], hp[0]), (hp[-2], hp[-1])):
+        a_, b_ = Vector(a_), Vector(b_)
+        d = (b_ - a_).normalized()
+        fit.append(K.HQ['raw_tube']([tuple(b_ - d * 0.06), tuple(b_)], HR + 0.006, 32))          # гильза на шланге
+        fit.append(K.HQ['raw_tube']([tuple(b_), tuple(b_ + d * 0.04)], HR + 0.011, 6))            # гайка до штуцера
+B.add('hose_fittings', K.merge(*fit), m['steel_d'], 'Details')
+# хомуты на наружной грани правой стойки: полоса поверх обоих шлангов и лапки к стойке
+cl = []
+for z in (2.15, 1.55, 1.0):
+    cl += [K.box((0.012, 0.25, 0.035), (XO + HR + 0.006, YC, z)),
+           *[K.box((XO + HR - FX - 0.11 + 0.012, 0.022, 0.035), ((FX + 0.11 + XO + HR + 0.012) / 2, YC + d * 0.125, z)) for d in (-1, 1)]]
+B.add('hose_clamps', K.merge(*cl), m['steel_d'], 'Details')
 B.add('cable', K.tube([(UX - 0.4, UY, 0.82), (UX - 0.6, UY + 0.2, 0.4), (UX - 0.7, UY + 0.25, 0.02)], 0.016, 5),
       m['rubber'], 'Details')
 # форсунка пылеподавления на левой стойке
-B.add('nozzle', K.merge(K.cyl((-FX + 0.11, YC - 0.15, 1.7), (-0.3, YC - 0.2, 1.6), 0.02, 6)), m['blue'], 'Details')
+B.add('nozzle', K.merge(K.cyl((-FX + 0.11, YC - 0.15, 1.7), (-0.3, YC - 0.2, 1.6), 0.02, 6)), m['hose'], 'Details')
 
 # ---------- куча камня слева (stone_in) ----------
 SX0 = -1.72
@@ -127,6 +159,7 @@ pal = [K.box((0.66, 0.1, 0.03), (QX, QY - 0.3 + i * 0.15, 0.125)) for i in range
 pal += [K.box((0.1, 0.72, 0.09), (QX + dx, QY, 0.065)) for dx in (-0.27, 0.0, 0.27)]
 B.add('pallet', K.merge(*pal), m['old_h'])
 B.node('out_pallet', (QX, QY, 0.14))
+K.HQ['bevel_seg'] = 1              # блоки на поддоне: фаска в 1 сегмент (их 18, бюджет)
 for s in range(3):
     nd = 'out_pallet_%d' % (s + 1)
     z = 0.14 + s * 0.2
@@ -134,6 +167,7 @@ for s in range(3):
     bl = [K.box((0.3, 0.19, 0.19), (QX + dx, QY + dy, z + 0.095), r=0.01, rot=(0, 0, rnd.uniform(-2, 2)))
           for dx in (-0.16, 0.16) for dy in (-0.2, 0.0, 0.2)]
     B.add(nd, K.merge(*bl), m['block_l'], nd)
+K.HQ['bevel_seg'] = 2
 
 # ---------- пустышки ----------
 B.empty('use', (-1.0, -1.25, 0), K.FACE_N)
