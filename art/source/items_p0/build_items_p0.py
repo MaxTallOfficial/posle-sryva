@@ -1,7 +1,9 @@
 # Мелочи героя P0 (поток 2) — один контейнер art/export/items_p0.glb с общим атласом мелочей 1024² (Каталог 1.5):
 #   bat_lead          — обычная батарея: свинцовый аккумулятор от мотоцикла, ручка-ремешок, две медные клеммы;
 #   core_simple       — простое ядро: шайба «мозга» бытовой машины корпорации, чёрное стекло с остатками рожицы;
-#   gun_zip_revolver  — самопал: самодельный револьвер на 6, ствол обмотан медной проволокой;
+#   gun_zip_revolver  — самопал: самодельный револьвер на 6 — рамка из полосы с окном на заклёпках, барабан с долами
+#                       и гнёздами, ствол-труба в медной обмотке на двух хомутах, сварной шов, рукоять «птичья голова»
+#                       из двух плашек, курок со спицей, спуск со скобой (переделка 2026-12-06, items_p2c/wpn_kit.py);
 #   ammo_scrap        — самодельные патроны: жестяная банка с разнокалиберными гильзами;
 #   med_bandage       — бинт: рулон небелёного льна, перевязанный ниткой, зелёная метка с белым крестом;
 #   food_baked_potato — печёный картофель: две картофелины в лопухе, перевязанные травинкой;
@@ -17,20 +19,25 @@
 # Оси — lib/items_s2.py: начало — grip_r; мелочи «лицом» (крышка, надпись) к −Y, дном на −Z; у самопала ствол
 # смотрит в −Y, верх — +Z. «Мелочь в руке» — в 1,5 раза крупнее настоящей (Каталог 1.5).
 # Стиль — фактуры (направление D): материал = бесшовная фактура lib/tiles × наши крупные пятна (lib/look_s2.py).
+# Правила качества 2026-12-06: круглое ≥ 64 сегментов (гильзы и пули — 24: диаметр 1,5–2 см), бумага — сетка 16 × 12,
+# у самопала, ammo_scrap и med_bandage — пустышка icon_view (ракурс значка).
 import bpy, bmesh, math, os, sys, random
 import numpy as np
 from mathutils import Vector, Matrix
 
-for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоянный Blender: свежие модули
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'wpn_kit')]:  # постоянный Blender: свежие модули
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import toon, geo, look, look_s2, items_s2 as IT
+sys.path.insert(0, os.path.join(HERE, '..', 'items_p2c'))
+from lib import toon, geo, look, look_s2, items_s2 as IT, items_p1 as K, items_p2 as Q
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz, vm, put, S
 from lib.toon import toon_mat, worn
+import wpn_kit as W        # набор оружия (items_p2c/wpn_kit.py): 64 сегмента на круглом, материалы, части
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 rad = math.radians
+W.setup()                  # переделка 2026-12-06: сегменты круглого ≥ 64 (мелочь < 1 см — 16), фаски в 2 сегмента
 look_s2.install()
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -323,8 +330,8 @@ def build_core(off):
             (CR - 0.006, z1), (0.047, z1), (0.044, z1 - 0.005)]
     bm = geo.bm_lathe(prof, seg=28, cap0=False, cap1=False)
     it.part('Shell', bm, [M_CSHELL], 'Body', uvw=1.6)
-    it.part('Glass', disc(0.044, z1 - 0.005, 28, up=True, dome=0.001), [M_CGLASS], 'Body', uvw=2.6, wnormal=False)
-    it.part('Contacts', disc(0.040, z0 + 0.004, 28, up=False, dome=0.0005), [M_CBOTTOM], 'Body', uvw=1.2,
+    it.part('Glass', disc(0.044, z1 - 0.005, 64, up=True, dome=0.001), [M_CGLASS], 'Body', uvw=2.6, wnormal=False)
+    it.part('Contacts', disc(0.040, z0 + 0.004, 64, up=False, dome=0.0005), [M_CBOTTOM], 'Body', uvw=1.2,
             wnormal=False)
     # ключ-выступ сбоку (сзади, +Y), чтобы ядро входило в гнездо одной стороной
     bm = IT.bm_cbox((0.022, 0.012, 0.022), 0.003)
@@ -403,10 +410,13 @@ M_RIVET = M('Rivet', gen('#8A8C8C', 'steel_dull', sat=0.2, width=0.05, edge=0.5)
             build=worn(hx('#8A8C8C'), hx('#A6A8A8'), hx('#929494'), MUD, -1, -1, nscale=80.0, dirt_amt=0.0), gloss=0.4)
 
 
-def rot_box(size, center, ang_x):
-    bm = IT.bm_cbox(size, min(size) * 0.18)
-    IT.xf(bm, Matrix.Translation(center) @ Matrix.Rotation(ang_x, 4, 'X'))
-    return bm
+def cyl_iron_extra(nt, p, n, c):
+    """барабан: шесть тёмных долов вдоль оси (между гнёздами) и ржавчина"""
+    x, y, z = sepxyz(nt, p)
+    a = fm(nt, 'ARCTAN2', fm(nt, 'SUBTRACT', z, GZ_C), x)
+    fl = fm(nt, 'ABSOLUTE', fm(nt, 'SINE', fm(nt, 'MULTIPLY', a, 3.0)))
+    m = fm(nt, 'MULTIPLY', maprange(nt, fl, 0.20, 0.08, 0.0, 0.85), K.band(nt, y, -0.032, 0.008, 0.002))
+    return mixc(nt, m, c, hx('#1C1D1F'))
 
 
 def build_gun(off):
@@ -415,59 +425,54 @@ def build_gun(off):
     it.node('cylinder', (0, -0.012, GZ_C))
     it.node('hammer', (0, 0.030, 0.118))
     it.node('Details')
-    tilt = rad(-17)                                          # рукоять наклонена назад
-    # рукоять: металлическая полоса и две плашки
-    it.part('GripStrip', rot_box((0.010, 0.030, 0.118), (0, 0.020, -0.006), tilt), M_GIRON, 'Body', uvw=0.8)
+    m_ir = W.rusty('GunIron', '#62625E', 21.0)
+    m_cy = W.rusty('GunCyl', '#6A6A66', 22.0, extra=cyl_iron_extra)
+    m_wd = W.wood('GunWood', '#B98250', 23.0, along='Z')
+    m_cu = Q.metal('GunWrap', '#C8743A', sat=0.0, gloss=0.6, seed=24.0, width=0.06, axis='Y',
+                   extra=Q.chain(Q.turns('Y', 0.0045, '#4A220C', 0.6), Q.spots('#6E9078', 0.5, 9.0, 24.0, 0.66)))
+    m_riv = W.bright('Rivet', '#B0B4B6', 25.0)
+    # рамка из стальной полосы: окно под барабан, «хвост» к рукояти
+    fr = [(-0.054, 0.040), (0.030, 0.040), (0.040, 0.050), (0.044, 0.120), (0.034, 0.140), (-0.048, 0.142),
+          (-0.056, 0.130)]
+    win = [(-0.042, 0.056), (0.022, 0.056), (0.022, 0.124), (-0.042, 0.124)]
+    it.part('Frame', Q.side(fr, 0.0120, 0.004, 4, holes=[win]), m_ir, 'Body', uvw=1.2)
+    for y, z in ((-0.048, 0.132), (-0.048, 0.048), (0.032, 0.130), (0.032, 0.048)):
+        it.part('FrameRivet', Q.cyl(0.0035, -0.0135, 0.0135, axis='X', at=(0, y, z)), m_riv, 'Details', uvw=0.1)
+    it.part('Axle', Q.cyl(0.0045, -0.046, 0.026, axis='Y', at=(0, 0, GZ_C)), m_riv, 'Body', uvw=0.1)
+    # барабан на 6: тело с долами, торец с гнёздами
+    it.part('Cylinder', Q.lathe_at([(0.024, -0.040), (0.0295, -0.037), (0.0295, 0.013), (0.026, 0.016),
+                                    (0.0, 0.016)], axis='Y', at=(0, 0, GZ_C), cap0=False), m_cy, 'cylinder', uvw=1.3)
+    it.part('CylFront', K.disc(0.0242, -0.0402, 64, up=False, axis='Y', cx=GZ_C, cy=0.0), M_GCYLF, 'cylinder',
+            uvw=1.5, smooth=False, wnormal=False)
+    # ствол — толстостенная труба в медной обмотке на двух хомутах; сварной шов у рамки
+    it.part('Barrel', W.barrel(0.0150, -0.040, -0.232, GZ_B, cap0=False), m_ir, 'Body', uvw=1.1)
+    W.crown(it, -0.232, GZ_B, 0.0150, 0.0062, m_ir)
+    W.wrap_simple(it, 'Body', -0.074, -0.172, 0.0150, m_cu, axis='Y', at=(0, 0, GZ_B), step=0.0028, ripple=0.033)
+    for y in (-0.068, -0.178):
+        W.hose_clamp(it, y, GZ_B, 0.0150)
+    W.weld(it, -0.050, GZ_B, 0.0152)
+    W.front_sight(it, -0.222, GZ_B + 0.014, 0.012, m_ir)
+    it.part('RearNotch', K.box((0.012, 0.010, 0.006), 0.0015, (0, 0.022, 0.145)), m_ir, 'Details', uvw=0.1)
+    # рукоять «птичья голова»: стальная полоса и две деревянные плашки на заклёпках
+    gp = [(-0.004, 0.044), (0.040, 0.044), (0.046, 0.020), (0.056, -0.020), (0.060, -0.052), (0.048, -0.064),
+          (0.024, -0.062), (0.014, -0.030), (0.004, 0.006)]
+    it.part('GripStrip', Q.side(gp, 0.0060, 0.003, 3), m_ir, 'Body', uvw=0.8)
+    gpp = [(0.000, 0.038), (0.036, 0.038), (0.042, 0.016), (0.052, -0.020), (0.054, -0.048), (0.046, -0.058),
+           (0.028, -0.056), (0.018, -0.028), (0.006, 0.006)]
     for sx in (-1, 1):
-        it.part('GripPlate', rot_box((0.011, 0.040, 0.105), (sx * 0.0105, 0.021, -0.008), tilt), M_GWOOD, 'Body',
-                uvw=1.4)
-        for zz in (-0.035, 0.022):
-            bm = geo.bm_cyl(0.0042, 0.003, 8, axis='X')
-            IT.xf(bm, Matrix.Rotation(tilt, 4, 'X') @ Matrix.Translation((sx * 0.0165, 0.0, zz)))
-            IT.xf(bm, Matrix.Translation((0, 0.021, -0.008)))
-            it.part('GripRivet', bm, M_RIVET, 'Details', uvw=0.6)
-    # рамка: верхняя и нижняя планки, передняя и задняя стойки (окно под барабан)
-    for size, cen in (((0.024, 0.090, 0.012), (0, -0.007, 0.131)), ((0.024, 0.078, 0.012), (0, -0.010, 0.046)),
-                      ((0.024, 0.012, 0.097), (0, -0.046, 0.088)), ((0.024, 0.016, 0.097), (0, 0.027, 0.088))):
-        it.part('Frame', IT.bm_cbox(size, 0.0025, cen), M_GIRON, 'Body', uvw=1.0)
-    for y, z in ((-0.046, 0.128), (-0.046, 0.050), (0.027, 0.128), (0.027, 0.050)):
-        bm = geo.bm_cyl(0.0035, 0.027, 6, axis='X')
-        IT.xf(bm, Matrix.Translation((0, y, z)))
-        it.part('FrameRivet', bm, M_RIVET, 'Details', uvw=0.5)
-    # барабан
-    prof = [(0.026, -0.040), (0.031, -0.036), (0.031, 0.012), (0.027, 0.016)]
-    bm = geo.bm_lathe([(r, h) for r, h in prof], seg=12, axis='Y', cap0=False, cap1=True)
-    IT.xf(bm, Matrix.Translation((0, 0, GZ_C)))
-    it.part('Cylinder', bm, M_GIRON, 'cylinder', uvw=1.3, smooth=False)
-    fbm = bmesh.new()
-    geo.layers(fbm)
-    ring = [fbm.verts.new((0.026 * math.cos(2 * math.pi * k / 12), -0.0402, GZ_C + 0.026 * math.sin(2 * math.pi * k / 12)))
-            for k in range(12)]
-    f = fbm.faces.new(ring)
-    if f.normal.y > 0:
-        f.normal_flip()
-    it.part('CylFront', fbm, M_GCYLF, 'cylinder', uvw=2.0, smooth=False, wnormal=False)
-    # ствол: толстостенная трубка, дульный срез — тёмный канал
-    bm = IT.bm_sweep([(0, -0.040, GZ_B), (0, -0.235, GZ_B)], 0.0155, seg=10, up=(0, 0, 1), cap0=False, cap1=True,
-                     cap_mat=1)
-    it.part('Barrel', bm, [M_GIRON, M_GBORE], 'Body', uvw=1.1)
-    bm = IT.bm_sweep([(0, -0.075, GZ_B), (0, -0.168, GZ_B)], 0.0182, seg=10, up=(0, 0, 1), cap0=True, cap1=True)
-    it.part('Wrap', bm, M_GWRAP, 'Body', uvw=1.4)
-    it.part('Sight', IT.bm_cbox((0.004, 0.014, 0.010), 0.0012, (0, -0.226, GZ_B + 0.018)), M_GIRON, 'Details', uvw=0.5)
-    # курок
-    bm = IT.bm_cbox((0.008, 0.014, 0.034), 0.002, (0, 0.0, 0.016))
-    IT.xf(bm, Matrix.Translation((0, 0.034, 0.112)) @ Matrix.Rotation(rad(-28), 4, 'X'))
-    it.part('Hammer', bm, M_GIRON, 'hammer', uvw=0.8)
-    bm = IT.bm_cbox((0.013, 0.016, 0.006), 0.0015, (0, 0.051, 0.142))
-    it.part('HammerSpur', bm, M_GIRON, 'hammer', uvw=0.6)
-    # спуск и скоба
-    it.part('Trigger', IT.bm_sweep([(0, -0.012, 0.040), (0, -0.014, 0.026), (0, -0.008, 0.014)], 0.004, 0.0028, seg=4,
-                                   up=(1, 0, 0)), M_GIRON, 'Details', uvw=0.5)
-    pts = [(0, -0.038, 0.041), (0, -0.036, 0.016), (0, -0.022, 0.004), (0, 0.000, 0.004), (0, 0.010, 0.020),
-           (0, 0.012, 0.040)]
-    it.part('Guard', IT.bm_sweep(pts, 0.0058, 0.0022, seg=4, up=(1, 0, 0)), M_GIRON, 'Details', uvw=0.6)
+        g = Q.side(gpp, 0.0050, 0.006, 4)
+        IT.xf(g, K.T(sx * 0.0110, 0, 0))
+        it.part('GripPlate', g, m_wd, 'Body', uvw=1.2)
+        for y, z in ((0.020, 0.018), (0.036, -0.036)):
+            it.part('GripRivet', Q.cyl(0.0040, sx * 0.0158, sx * 0.0172, axis='X', at=(0, y, z)), m_riv, 'Details',
+                    uvw=0.05)
+    # курок со спицей
+    it.part('Hammer', Q.side([(0.024, 0.100), (0.040, 0.104), (0.050, 0.134), (0.060, 0.146), (0.052, 0.152),
+                              (0.040, 0.142), (0.026, 0.124)], 0.0050, 0.002, 3), m_ir, 'hammer', uvw=0.5)
+    W.guard_trigger(it, -0.040, 0.012, 0.040, 0.034, m=m_ir)
+    W.icon_view(it, 30.0, -15.0)
     it.empty('grip_r', (0, 0, 0))
-    it.empty('muzzle', (0, -0.236, GZ_B))
+    it.empty('muzzle', (0, -0.234, GZ_B))
     it.empty('stow', (0, 0, 0))
     return it
 
@@ -517,8 +522,7 @@ def build_ammo(off):
     it.node('Body')
     # банка: рёбра жёсткости, закатанный верхний край
     prof = [(AR - 0.002, 0.0), (AR, 0.004), (AR, 0.040), (AR - 0.0025, 0.044), (AR, 0.048), (AR, 0.088),
-            (AR - 0.0025, 0.092), (AR, 0.096), (AR, AH - 0.004), (AR + 0.002, AH - 0.002), (AR + 0.002, AH),
-            (AR - 0.002, AH + 0.001), (AR - 0.003, AH - 0.004)]
+            (AR - 0.0025, 0.092), (AR, 0.096), (AR + 0.002, AH - 0.001), (AR - 0.003, AH - 0.004)]
     bm = geo.bm_lathe(prof, seg=16, cap0=True, cap1=False)
     it.part('Can', bm, M_TIN, 'Body', uvw=1.2)
     # внутри: стенка и «дно» под гильзами (тёмное)
@@ -548,25 +552,26 @@ def build_ammo(off):
           Matrix.Translation((0, -(AR - 0.004), 0)))
     it.part('Lid', lid, M_TIN, 'Body', uvw=1.0, smooth=False)
     # гильзы с пулями: разной толщины и высоты, чуть вразнобой
-    spots = [(0.0, 0.0), (0.024, 0.008), (-0.022, 0.014), (0.010, -0.026), (-0.016, -0.022), (0.030, -0.018),
-             (-0.034, -0.006), (0.004, 0.034)]
+    spots = [(0.0, 0.0), (0.026, 0.010), (-0.024, 0.014), (0.012, -0.026), (-0.018, -0.022), (0.004, 0.032),
+             ]
     for k, (x, y) in enumerate(spots):
         r = rnd.choice((0.0075, 0.0085, 0.010, 0.011))
         top = AH - 0.012 + rnd.uniform(-0.008, 0.012)
         tilt = Matrix.Rotation(rnd.uniform(-0.18, 0.18), 4, 'X') @ Matrix.Rotation(rnd.uniform(-0.18, 0.18), 4, 'Y')
         T = Matrix.Translation((x, y, AH - 0.035)) @ tilt
         h = top - (AH - 0.035)
-        bm = geo.bm_lathe([(r, 0.0), (r, h), (r * 0.9, h + 0.002)], seg=6, cap0=False, cap1=False)
+        bm = W._ORIG['lathe']([(r, 0.0), (r, h), (r * 0.9, h + 0.002)], 24, 'Z', None, None, False, False)
         IT.xf(bm, T)
         it.part('Case', bm, M_BRASS, 'Body', uvw=0.7, smooth=True)
         bl = r * 0.82
-        bm = geo.bm_lathe([(bl, 0.0), (bl * 0.95, 0.010), (bl * 0.5, 0.017), (0.0, 0.019 + rnd.uniform(-0.002, 0.003))],
-                          seg=6, cap0=True, cap1=False)
+        bm = W._ORIG['lathe']([(bl, 0.0), (bl * 0.95, 0.010), (bl * 0.5, 0.017),
+                               (0.0, 0.019 + rnd.uniform(-0.002, 0.003))], 24, 'Z', None, None, True, False)
         for v in bm.verts:                                   # кривые пули: перекос
             v.co.x += v.co.z * rnd.uniform(-0.25, 0.25)
         IT.xf(bm, T @ Matrix.Translation((0, 0, h + 0.001)))
         it.part('Bullet', bm, M_LEAD, 'Body', uvw=0.7)
     it.empty('grip_r', (0, -AR, 0.06))
+    K.icon_view(it, (-0.45, -0.85, 1.25))              # значок: сверху-спереди — видно гильзы и отогнутую крышку
     return it
 
 
@@ -625,15 +630,9 @@ def build_bandage(off):
             (BR_ - 0.003, BWD / 2)]
     bm = geo.bm_lathe(prof, seg=16, axis='X', mats=[0, 0, 0, 0], cap0=False, cap1=False)
     it.part('Roll', bm, M_LINEN, 'Body', uvw=1.2)
-    for sx in (-1, 1):                                       # торцы — спираль слоёв
-        fb = bmesh.new()
-        geo.layers(fb)
-        ring = [fb.verts.new((sx * BWD / 2, (BR_ - 0.003) * math.cos(2 * math.pi * k / 16),
-                              (BR_ - 0.003) * math.sin(2 * math.pi * k / 16))) for k in range(16)]
-        f = fb.faces.new(ring)
-        if f.normal.x * sx < 0:
-            f.normal_flip()
-        it.part('RollEnd', fb, M_LINEN_END, 'Body', uvw=1.2, smooth=False, wnormal=False)
+    for sx in (-1, 1):                                       # торцы — спираль слоёв (веер треугольников, 64)
+        it.part('RollEnd', K.disc(BR_ - 0.003, sx * BWD / 2, 64, up=sx > 0, axis='X'), M_LINEN_END, 'Body', uvw=1.2,
+                smooth=False, wnormal=False)
     # обёртка-пояс
     bm = geo.bm_lathe([(BR_ + 0.0018, -0.026), (BR_ + 0.0022, 0.0), (BR_ + 0.0018, 0.026)], seg=16, axis='X',
                       cap0=False, cap1=False)
@@ -652,6 +651,7 @@ def build_bandage(off):
         it.part('Thread', bm, M_THREAD, 'Details', uvw=0.5)
     it.part('Knot', IT.bm_cbox((0.010, 0.008, 0.007), 0.002, (0.036, 0.0, BR_ + 0.004)), M_THREAD, 'Details',
             uvw=0.4)
+    K.icon_view(it, (-1.0, -0.75, 0.80))              # значок: видно торец рулона со спиралью слоёв
     it.empty('grip_r', (0, 0, 0))
     return it
 
@@ -912,7 +912,7 @@ def build_bp(k, off):
         return x, y
 
     curl = lambda x, y: 0.010 * ((x / qw * 2) ** 2) * (0.6 + 0.4 * sy * y / qh) + 0.004 * (y / qh * 2) ** 2 + 0.001
-    bm, back = bm_paper(tear, 8, 6, qw, qh, curl, k)
+    bm, back = bm_paper(tear, 16, 12, qw, qh, curl, k)
     it.part('Sheet', bm, [M_BP[k], M_BP_BACK], 'Body', uvw=1.8, smooth=True, wnormal=False)
     it.part('SheetBack', back, [M_BP[k], M_BP_BACK], 'Body', uvw=0.45, smooth=True, wnormal=False)
     it.empty('grip_r', (0, 0, 0))
@@ -988,7 +988,7 @@ def build_note(off):
     def fold(x, y):
         # нижняя половина лежит, верхняя поднята по сгибу на 18°
         return 0.0012 + (max(0.0, y) * math.tan(rad(18)) if y > 0 else 0.0)
-    bm, back = bm_paper(tear, 6, 8, NW, NH, fold, 72)
+    bm, back = bm_paper(tear, 12, 16, NW, NH, fold, 72)
     it.part('Sheet', bm, [M_NOTE, M_NOTE_BACK], 'Body', uvw=1.8, smooth=False, wnormal=False)
     it.part('SheetBack', back, [M_NOTE, M_NOTE_BACK], 'Body', uvw=0.5, smooth=False, wnormal=False)
     it.empty('grip_r', (0, 0, 0))

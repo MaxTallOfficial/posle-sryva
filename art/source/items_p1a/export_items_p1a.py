@@ -1,5 +1,6 @@
-# Выгрузка пакета 2а (оружие и боеприпасы P1) — контейнер art/export/items_p1a.glb: общий атлас 1024² (цвет ×
-# затенение), нормали 512² (черновое запекание, Mac перегружен; окончательное — 2048/1024, как tools_t1).
+# Выгрузка пакета 2а (оружие и боеприпасы P1) — контейнер art/export/items_p1a.glb: общий атлас 2048² (цвет ×
+# затенение), нормали 1024². Переделка 2026-12-06: обрез и винтовка — по набору оружия (items_p2c/wpn_kit.py), у
+# стволов пустышка icon_view (ракурс значка, игра её не использует).
 #
 # Запуск (после build_items_p1a.py, который сохраняет items_p1a.blend; отдельным процессом — файл открывается):
 #   B="/Users/maxtall/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
@@ -40,5 +41,5 @@ PREVIEW = os.path.join(os.environ.get('ITEMS_RENDERS', '/private/tmp/claude-501/
                        'items_p1a', 'maps')
 os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
-IT.export_group('items_p1a', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p1a.glb'), PREVIEW, size=1024,
-                nsize=512, margin_px=3, fast_pack=False)
+IT.export_group('items_p1a', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p1a.glb'), PREVIEW, size=2048,
+                nsize=1024, margin_px=3, fast_pack=False)

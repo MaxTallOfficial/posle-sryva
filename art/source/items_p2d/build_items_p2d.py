@@ -18,19 +18,25 @@
 #   Blender -b art/source/items_p2d/items_p2d.blend --python art/source/items_p2d/export_items_p2d.py
 #   python3 art/source/lib/item_shots.py / icon_render.py — см. export_items_p2d.py
 #
+# Переделка 2026-12-06: круглое — 64 сегмента (набор items_p2c/wpn_kit.py), металл шашки и фляги — светлая сталь с
+# рисками (без «мрамора»), лента заряда — тканая, пластик детектора — без тёмных разводов.
 # Оси — lib/items_s2.py: мелочи лежат дном на −Z, «лицом» (светодиод, надпись) к −Y; начало — grip_r.
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix
 
-for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоянный Blender: свежие модули
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'wpn_kit')]:  # постоянный Blender: свежие модули
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(HERE, '..', 'items_p2c'))
 from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco
+import wpn_kit as W
+WK = W                     # (в build_charge имя W занято шириной)
+# набор оружия (items_p2c/wpn_kit.py): 64 сегмента на круглом, материалы, части
 
 rad = math.radians
-Q.setup()
+W.setup()                  # переделка 2026-12-06: круглое ≥ 64 сегментов (мелочь < 1 см — 16), фаски в 2 сегмента
 
 
 def tape_tex(base_seed=0.0):
@@ -66,13 +72,13 @@ def build_noise_lure(off):
     it.node('Body')
     it.node('Details')
     R, H = 0.090, 0.050
-    m_wh = Q.plastic('DetectorWhite', '#ECEBE5', seed=11.0, extra=Q.chain(
+    m_wh = W.plastic('DetectorWhite', '#ECEBE5', seed=11.0, extra=Q.chain(
         lambda nt, p, n, c: mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fm(
             nt, 'FRACT', fm(nt, 'DIVIDE', K.radial(nt, p, 'Z'), 0.010)), 0.5)), 0.32, 0.42, 0.0, 0.5),
             maprange(nt, sepxyz(nt, p)[2], H - 0.004, H - 0.001, 0.0, 1.0)), c, hx('#B8B6AE')),
         lambda nt, p, n, c: mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', fm(
             nt, 'SUBTRACT', K.radial(nt, p, 'Z', (0.030, 0.020)), 0.010)), 0.0025, 0.0015, 0.0, 1.0),
-            maprange(nt, sepxyz(nt, p)[2], H - 0.006, H - 0.001, 0.0, 1.0)), c, hx('#9A9890'))))
+            maprange(nt, sepxyz(nt, p)[2], H - 0.006, H - 0.001, 0.0, 1.0)), c, hx('#9A9890'))), contrast=0.6)
     m_bat = Q.dark_steel('LureBattery', '#2A2C30')
     m_tape = Q.metal('BlueTape', '#2F67C8', tile='plastic_graphite', sat=0.2, gloss=0.4, width=0.05)
     m_led = Q.glow('LureLed', off='#2C4A66', on='#7FC8F5', k=0.6)
@@ -97,7 +103,7 @@ def build_smoke(off):
     it.node('pin', (0.024, 0.0, 0.232))
     it.node('Details')
     R, H = 0.040, 0.205
-    m_tin = Q.metal('SmokeTin', '#BDBFBA', sat=0.15, gloss=0.4, seed=21.0, bump=0.12, width=0.4, extra=Q.chain(
+    m_tin = W.bright('SmokeTin', '#A9ADAE', 21.0, axis='Z', extra=Q.chain(
         lambda nt, p, n, c: mixc(nt, K.band(nt, sepxyz(nt, p)[2], 0.105, 0.150, 0.002), c, hx('#C88A2E')),
         Q.rust(0.4, 9.0, 21.0, '#8A5A36')))
     m_lid = Q.dark_steel('SmokeLid', '#33363A')
@@ -108,7 +114,7 @@ def build_smoke(off):
                                (0.030, H + 0.014), (0.010, H + 0.016), (0.0, H + 0.016)], seg=16, cap0=False), m_lid,
             'Body', uvw=0.8)
     # запальный шнур и колпачок-кольцо на цепочке
-    it.part('Cord', K.tube([(0.0, 0.0, H + 0.014), (0.002, 0.0, H + 0.030), (0.012, 0.0, H + 0.040)], 0.0055, seg=6),
+    it.part('Cord', K.tube([(0.0, 0.0, H + 0.014), (0.002, 0.0, H + 0.030), (0.012, 0.0, H + 0.040)], 0.0055, seg=16),
             m_cord, 'Body', uvw=0.3)
     it.part('Cap', Q.cyl(0.0090, H + 0.022, H + 0.044, seg=8, at=(0.016, 0.0, 0)), m_lid, 'pin', uvw=0.3)
     it.part('Ring', K.ring(0.014, 0.0028, 12, 4, (0.040, 0.0, H + 0.034), Matrix.Rotation(rad(90), 4, 'X')),
@@ -165,7 +171,7 @@ def build_emp_trap(off):
     for a in (90, 210, 330):
         ax = rad(a)
         c, s = math.cos(ax), math.sin(ax)
-        it.part('Leg', K.tube([(0.140 * c, 0.140 * s, 0.016), (0.090 * c, 0.090 * s, Z - 0.020)], 0.0065, seg=6),
+        it.part('Leg', K.tube([(0.140 * c, 0.140 * s, 0.016), (0.090 * c, 0.090 * s, Z - 0.020)], 0.0065, seg=16),
                 m_fr, 'Body', uvw=0.4)
     # плата с усиком-антенной сбоку (спереди, −Y)
     it.part('Pcb', K.box((0.070, 0.006, 0.050), 0.002, (0.0, -0.106, 0.050)), m_pcb, 'Body', uvw=0.6)
@@ -186,7 +192,7 @@ def build_thermite(off):
     it.node('Body')
     it.node('cap', (0, 0, 0.170))
     it.node('Details')
-    m_al = Q.metal('FlaskAl', '#C4C8C8', sat=0.1, gloss=0.55, seed=41.0, bump=0.12, width=0.4, extra=Q.chain(
+    m_al = W.bright('FlaskAl', '#BCC0C2', 41.0, axis='Z', extra=Q.chain(
         lambda nt, p, n, c: mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', K.band(nt, sepxyz(nt, p)[2], 0.050, 0.110,
                                                                                    0.002),
                                                      maprange(nt, sepxyz(nt, p)[1], -0.020, -0.030, 0.0, 1.0)),
@@ -219,7 +225,9 @@ def build_charge(off):
     it.node('Details')
     W, D, H = 0.220, 0.120, 0.090
     m_brick = Q.plastic('ChargeBrick', '#4A4640', seed=51.0, tile='plaster_limewash', gloss=0.2)
-    m_tape = Q.cloth('ChargeTape', '#DDD6C2', seed=52.0, extra=tape_tex(52.0))
+    m_tape = WK._M('ChargeTape', '#DDD6C2', 'linen_weave', Q.chain(Q.turns('X', 0.030, '#8E8A7E', 0.5, slant=0.0),
+                                                                    Q.spots('#B8B2A2', 0.35, 5.0, 52.0, 0.62)),
+                  gloss=0.3, seed=52.0, sat=0.0, width=0.05, edge=0.3, contrast=1.4)
     m_y = Q.paint('ToggleYellow', '#EDB82A', seed=53.0)
     m_box = Q.plastic('DetBox', '#2E3034', seed=54.0)
     m_led = Q.glow('ChargeLed', off='#3A4248', on='#DDEEFA', k=0.55)
@@ -230,7 +238,7 @@ def build_charge(off):
     it.part('Det', K.box((0.080, 0.050, 0.026), 0.005, (0.030, -0.010, H + 0.013)), m_box, 'Body', uvw=0.6)
     it.part('ToggleBase', Q.cyl(0.010, H + 0.026, H + 0.034, seg=8, at=(0.050, -0.020, 0)), Q.steel('RingSteel'),
             'switch', uvw=0.2)
-    lever = K.tube([(0.050, -0.020, H + 0.032), (0.050, -0.010, H + 0.060)], 0.0050, seg=6)
+    lever = K.tube([(0.050, -0.020, H + 0.032), (0.050, -0.010, H + 0.060)], 0.0050, seg=16)
     it.part('Toggle', lever, m_y, 'switch', uvw=0.3)
     for k, (m, y) in enumerate(((Q.paint('WireBlue2', '#2F6FD0', seed=55.0), -0.026), (m_y, 0.004))):
         it.part('Wire', K.tube([(-0.010, y, H + 0.018), (-0.040, y, H + 0.030), (-0.070, y, H + 0.012),

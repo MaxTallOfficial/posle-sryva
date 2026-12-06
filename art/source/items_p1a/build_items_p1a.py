@@ -1,6 +1,6 @@
 # Предметы P1, пакет 2а (поток 2) — оружие и боеприпасы, контейнер art/export/items_p1a.glb (общий атлас):
-#   wpn_machete       — мачете из полотна ножовки: зубья пилы на обухе, крюк на носке, голубая краска пилы на пятке,
-#                       рукоять — две плашки на гвоздях. 0,70 м, одной правой.
+#   wpn_machete       — мачете: широкое изогнутое лезвие с брюшком и острым носом, светлая заточка, голубая заводская
+#                       краска на пятке, рукоять — две плашки на гвоздях, синий темляк. 0,70 м, одной правой.
 #   wpn_fireaxe       — пожарный топор: клин и пика, длинное прямое топорище в охре с белыми полосами ленты, голова
 #                       без краски (красного нет — Каталог 5.1 №11). 1,05 м, двумя руками.
 #   gun_sawnoff       — обрез двустволки: горизонтальные стволы отпилены коротко (свежий срез блестит), приклад
@@ -24,15 +24,17 @@
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
-for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:  # постоянный Blender: свежие модули
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'wpn_kit')]:  # постоянный Blender: свежие модули
     del sys.modules[_k]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import geo, items_s2 as IT, items_p1 as K
+sys.path.insert(0, os.path.join(HERE, '..', 'items_p2c'))
+from lib import geo, items_s2 as IT, items_p1 as K, items_p2 as Q
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, combxyz
+import wpn_kit as W        # набор оружия: 64 сегмента на круглом, материалы, части (items_p2c/wpn_kit.py)
 
 rad = math.radians
-K.setup()
+W.setup()
 M, gen, worn = K.M, K.gen, K.worn
 STOW_R = Matrix(((0, 1, 0), (1, 0, 0), (0, 0, -1))).to_euler()     # оси stow — как у tools_t1 / tools_hero
 BLADE_R = (0.0, math.pi, 0.0)                                         # оси blade / head: +Z glTF — куда бьёт
@@ -49,7 +51,8 @@ MH_Z0 = -0.086          # где клинок выходит из рукояти
 def machete_blade_extra(nt, p, n, c):
     x, y, z = sepxyz(nt, p)
     # светлая заточенная полоса вдоль кромки (−Y) с зазубринами — тёмные щербинки
-    edge = maprange(nt, y, -0.022, -0.028, 0.0, 1.0)
+    edge = maprange(nt, fm(nt, 'SUBTRACT', y, fm(nt, 'MULTIPLY', fm(nt, 'ADD', z, 0.086), 0.06)), -0.024, -0.032,
+                    0.0, 1.0)
     nick = maprange(nt, noise(nt, p, 60.0, 1.0, (2, 0, 0), stretch=(1, 1, 0.3)), 0.66, 0.70, 0.0, 1.0)
     c = mixc(nt, edge, c, hx('#C9CBC5'))
     c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', nick, edge), 0.8), c, hx('#4A4C4E'))
@@ -82,19 +85,15 @@ def build_machete(off):
     it.node('haft_b', (0, 0, 0))
     it.node('head', (0, 0, MH_Z0))
     it.node('Details')
-    # клинок: обух +Y, кромка −Y; к носку сужается, носок загнут крюком к кромке
-    teeth = []
-    zz, pitch = -0.108, 0.024
-    while zz - pitch > -0.50:
-        teeth += [(0.021, zz), (0.034, zz - pitch * 0.35)]
-        zz -= pitch
-    teeth += [(0.0205, zz)]
-    poly = [(0.021, MH_Z0 + 0.004)] + teeth + [(0.017, -0.52), (0.014, -0.56), (0.008, -0.598),
-            (-0.006, -0.624), (-0.026, -0.636), (-0.046, -0.630), (-0.058, -0.613), (-0.054, -0.603),
-            (-0.045, -0.602), (-0.037, -0.588), (-0.034, -0.55), (-0.033, -0.40), (-0.031, -0.20),
-            (-0.029, MH_Z0 + 0.004)]
-    t_out = [0.0032 if a > 0.0 else 0.0011 for a, b in poly]
-    bm = K.slab(poly, t_out, 0.0016, lambda a, b: 0.0036 if a > -0.012 else 0.0024)
+    # клинок: обух +Y, кромка −Y; широкое изогнутое лезвие, к носку расширяется брюшком, обух загибается к острию
+    spine = [(0.019, MH_Z0 + 0.004), (0.021, -0.20), (0.019, -0.33), (0.012, -0.45), (0.000, -0.53), (-0.018, -0.585)]
+    edge = [(-0.052, -0.617), (-0.064, -0.590), (-0.068, -0.53), (-0.062, -0.44), (-0.050, -0.32), (-0.040, -0.20),
+            (-0.031, MH_Z0 + 0.004)]
+    tip = [(-0.036, -0.612)]
+    poly = Q.rounded(spine + tip + edge, 0.010, 4)
+    poly = [p_ for p_ in poly]
+    t_out = [0.0032 if a > -0.010 else 0.0010 for a, b in poly]
+    bm = K.slab(poly, t_out, 0.0020, lambda a, b: 0.0036 if a > -0.020 else 0.0024)
     it.part('Blade', bm, M_MBLADE, 'head', uvw=1.3)
     # хвостовик в рукояти (виден в щели между плашками)
     it.part('Tang', K.box((0.007, 0.034, 0.168), 0.002, (0, -0.004, 0.0)), M_MTANG, 'haft_b', uvw=0.7)
@@ -102,14 +101,21 @@ def build_machete(off):
     gp = [(-0.019, -0.084), (0.017, -0.084), (0.019, -0.02), (0.020, 0.05), (0.023, 0.078), (0.016, 0.092),
           (-0.010, 0.094), (-0.025, 0.084), (-0.022, 0.04), (-0.020, -0.02)]
     for sx in (-1, 1):
-        bm = K.slab(gp, 0.0035, 0.005, 0.0062, off=sx * 0.0095)
+        bm = K.slab(Q.rounded(gp, 0.006, 4), 0.0035, 0.005, 0.0062, off=sx * 0.0095)
         it.part('GripPlate', bm, M_MGRIP, 'haft_b', uvw=1.2)
         for zr in (-0.055, 0.0, 0.060):
-            bm = geo.bm_cyl(0.0046, 0.004, 8, axis='X')
+            bm = geo.bm_cyl(0.0046, 0.004, 16, axis='X')
             IT.xf(bm, K.T(sx * 0.0175, -0.002, zr))
             it.part('Nail', bm, M_NAIL, 'Details', uvw=0.5)
+    # темляк: шнур через отверстие у торца рукояти
+    it.part('LanyardHole', Q.cyl(0.0042, -0.0160, 0.0160, axis='X', at=(0, 0.004, 0.080)), W.bore_mat(), 'haft_b',
+            uvw=0.05)
+    pts = [(0.0, 0.004, 0.080)] + [(0.004 * math.sin(a), 0.004 + 0.022 * math.sin(a), 0.080 + 0.050 * (1 - math.cos(a)) * 0.5
+                                    + 0.004 * math.sin(2 * a)) for a in [math.pi * 2 * k / 16 for k in range(1, 16)]]
+    it.part('Lanyard', K.tube(pts + [pts[0]], 0.0028, seg=8, up=(1, 0, 0), cap0=False, cap1=False),
+            Q.paracord('MachCord', '#2F6FB8', 'Z', 0.006, 5.0), 'Details', uvw=0.3)
     it.empty('grip_r', (0, 0, 0))
-    it.empty('blade', (0, -0.034, -0.40), BLADE_R)
+    it.empty('blade', (0, -0.058, -0.40), BLADE_R)
     it.empty('stow', (-0.02, 0.0, -0.20), STOW_R)
     return it
 
@@ -175,7 +181,7 @@ def build_fireaxe(off):
           (-0.175, 0.000), (-0.171, 0.040), (-0.158, 0.072), (-0.118, 0.052), (-0.070, 0.041), (-0.024, 0.040),
           (0.026, 0.040), (0.070, 0.031), (0.130, 0.031), (0.185, 0.042), (0.212, 0.056), (0.188, 0.025),
           (0.130, 0.008), (0.070, -0.012), (0.026, -0.040)]
-    hp = [(y * 1.06, dz * 1.25) for y, dz in hp]
+    hp = [(y * 1.06, dz * 1.25) for y, dz in Q.rounded(hp, 0.006, 3)]
     poly = [(y, FX_HZ + dz) for y, dz in hp]
     t_out = [0.0016 if y < -0.160 else (0.0035 if y > 0.19 else 0.0085) for y, dz in hp]
 
@@ -189,6 +195,16 @@ def build_fireaxe(off):
     it.part('Head', bm, M_FHEAD, 'head', uvw=1.4)
     # клин в торце топорища (сверху головы, со стороны рабочего конца)
     it.part('Wedge', K.box((0.006, 0.030, 0.006), 0.0015, (0, 0, FX_TOP - 0.005)), M_FWEDGE, 'Details', uvw=0.4)
+    # стальная обойма под головой и резиновый наконечник-пятка
+    col = Q.lathe_at([(0.0, -0.500), (0.0165, -0.500), (0.0175, -0.504), (0.0175, -0.530), (0.0160, -0.534)],
+                     cap0=False, cap1=False)
+    for v in col.verts:
+        v.co.y *= 1.42
+    it.part('Collar', col, M_FWEDGE, 'haft_a', uvw=0.3)
+    cap = Q.lathe_at([(0.0185, 0.392), (0.0205, 0.400), (0.0205, 0.424), (0.0150, 0.432), (0.0, 0.434)], cap0=False)
+    for v in cap.verts:
+        v.co.y *= 1.42
+    it.part('ButtCap', cap, W.rubber_pad('AxeRubber'), 'haft_b', uvw=0.3)
     it.empty('grip_r', (0, 0, 0))
     it.empty('grip_l', (0, 0, 0.36))
     it.empty('blade', (0, -0.186, FX_HZ), BLADE_R)
@@ -198,55 +214,16 @@ def build_fireaxe(off):
 
 # ======================================================================================================
 # ---------- gun_sawnoff ----------
-# Образец — горизонтальная двустволка-«вертикалка» наоборот (стволы рядом), отпиленная: стволы коротко (свежий
-# срез — светлое кольцо), приклад — до пистолетной рукояти (срез светлый), рукоять обмотана тёмной тряпичной лентой,
-# на ней резинка с двумя запасными патронами (латунные донца — акцент). Переломка: узел break с шарниром внизу у
-# передка колодки; в казённике — латунные донца патронов. Тона: светлое дерево и срезы / тёмные стволы / латунь.
-SB_Z = 0.083            # ось стволов
-SB_X = 0.0172           # стволы — ±X (правый — −X)
-SB_R = 0.0165
-SB_Y0, SB_Y1 = -0.168, -0.535      # казённый срез и дульный срез
-SB_HINGE = (0.0, -0.166, 0.052)
-
-
-def saw_cut_extra(nt, p, n, c):
-    return K.spots(nt, p, c, '#8E9092', 0.4, 50.0, 3.0)
-
-
-def sawn_wood_extra(nt, p, n, c):
-    c = K.spots(nt, p, c, '#7E5C3A', 0.5, 18.0, 6.0)
-    # обмотка рукояти тёмной тряпичной лентой: витки поперёк шейки (только на рукояти, y > −0,02)
-    x, y, z = sepxyz(nt, p)
-    s_ = fm(nt, 'ADD', fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', y, -0.004), 0.67),
-            fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', z, 0.048), -0.74))         # вдоль шейки от колодки
-    reg = K.band(nt, s_, 0.004, 0.085, 0.002)
-    turn = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', fm(nt, 'FRACT', fm(nt, 'DIVIDE', fm(nt, 'ADD', s_, fm(nt, 'MULTIPLY', x, 0.25)),
-                                                                     0.016)), 0.5))
-    wc = mixc(nt, maprange(nt, turn, 0.36, 0.46, 0.0, 1.0), hx('#3E4452'), hx('#262A33'))
-    wc = K.spots(nt, p, wc, '#5A5E66', 0.5, 30.0, 8.0)
-    return mixc(nt, reg, c, wc)
-
-
-M_SBARREL = M('SawBarrel', gen('#3E4246', 'steel_dull', sat=0.25, width=0.18, keep=(0.10, 0.06), edge=0.4),
-              build=worn('#3E4246', '#2C2F32', '#4A4E52', edge_thr=0.5, nscale=10.0, seed=21.0, fade_amt=0.2,
-                         extra=lambda nt, p, n, c: K.rust_spots(nt, p, c, 0.45, 12.0, 21.0, '#6E4630', thr=0.60)),
-              gloss=0.4)
-M_SCUT = M('SawCut', gen('#D2D4CF', 'steel_dull', sat=0.1, width=0.05, edge=0.2), build=worn('#D2D4CF', nscale=40.0,
-                                                                                               extra=saw_cut_extra),
-           gloss=0.7)
-M_BORE = K.flat('GunBore', '#141414')
-M_SWOOD = M('SawWood', K.wood('#C49A66', length=0.25),
-            build=worn('#C49A66', '#9C7648', '#D0A876', edge_thr=0.55, nscale=10.0, seed=22.0, fade_amt=0.2,
-                       extra=sawn_wood_extra))
-M_SWOODCUT = K.own('SawWoodCut', lambda nt, g: mixc(nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 40.0,
-                                                                         2.0), 0.4, 0.6, 0.0, 1.0),
-                                                   hx('#E2C08E'), hx('#D2AC78')))
-M_SWRAP = M('SawWrap', gen('#3C4250', 'rubber_black', sat=0.4, width=0.08, edge=0.2, bump=0.4),
-            build=worn('#3C4250', nscale=20.0, seed=23.0, fade_amt=0.3))
-M_BRASS = M('Brass', gen('#C9923E', 'steel_dull', sat=0.0, width=0.05, edge=0.5),
-            build=worn('#C9923E', '#A07030', '#E0AC5A', nscale=40.0, seed=24.0), gloss=0.6)
-M_HULL = M('ShellHull', gen('#5C6B3E', 'plastic_graphite', sat=0.3, width=0.06), build=worn('#5C6B3E', nscale=30.0))
-M_SBAND = K.flat('SawBand', '#2A2A2C')
+# Образец — горизонтальная двустволка (ИЖ-58 / «бокфлинт»), отпиленная: воронёные стволы коротко (свежий спил —
+# светлое кольцо на дульном срезе), светлая колодка с ключом и предохранителем, два спуска в скобе, деревянное
+# цевьё с насечкой; приклад отпилен до пистолетной рукояти — рукоять обмотана чёрной изолентой, на торце свежий
+# спил, на левом боку резинка с двумя запасными патронами (латунь и красная гильза — акцент). Переломка: узел
+# break с шарниром внизу у передка колодки. 0,62 м.
+SB_Z = 0.072            # ось стволов
+SB_X = 0.0168           # стволы — ±X (правый — −X)
+SB_R = 0.0160
+SB_Y0, SB_Y1 = -0.132, -0.500      # казённый срез и дульный срез
+SB_HINGE = (0.0, -0.132, 0.042)
 
 
 def build_sawnoff(off):
@@ -254,127 +231,122 @@ def build_sawnoff(off):
     it.node('Body')
     it.node('break', SB_HINGE)
     it.node('Details')
-    # стволы: стальная труба, у среза — светлое кольцо (свежий спил), торец — светлое кольцо и тёмный канал
+    m_br = W.blued('SawBarrel', '#434C58', 21.0)
+    m_cut = W.bright('SawCut', '#D6D9DC', 22.0)
+    m_act = W.parker('SawAction', '#4C5054', 23.0)
+    m_wd = W.wood('SawWood', '#B87A44', 24.0)
+    m_fe = W.wood('SawFore', '#A86C3A', 25.0, extra=W.checker(0.0034, 0.35, '#3A2210'))
+    m_cutw = W.wood('SawWoodCut', '#E2C08E', 26.0, along='X', width=0.06, contrast=1.6)
+    m_tape = W.tape('SawTape', '#2A2C31', 'Y', 0.010, 27.0)
+    m_brass = Q.brass('Brass')
+    m_hull = Q.plastic('ShellHull', '#B23A2E', seed=28.0, gloss=0.5)
+    m_band = W.polymer('SawBand', '#2E3034', 29.0)
+    # стволы с латунными донцами не видны (закрыты) — трубы с дульным спилом
     for sx in (-1, 1):
-        prof = [(0.0, SB_Y0), (SB_R * 0.80, SB_Y0), (SB_R, SB_Y0 - 0.002), (SB_R, SB_Y1 + 0.010),
-                (SB_R + 0.0004, SB_Y1 + 0.009), (SB_R, SB_Y1), (0.0105, SB_Y1), (0.0105, SB_Y1 + 0.020),
-                (0.0, SB_Y1 + 0.020)]
-        bm = geo.bm_lathe([(r, -h) for r, h in prof], seg=12, axis='Y', mats=[1, 0, 0, 0, 2, 2, 3, 3],
-                          cap0=False, cap1=False)
-        # ось лейки Y: _ax('Y', a, b, h) = (b, h, a) → высота по Y; минус — чтобы стволы смотрели в −Y
-        for v in bm.verts:
-            v.co.y = -v.co.y
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        IT.xf(bm, K.T(sx * SB_X, 0, SB_Z))
-        it.part('Barrel', bm, [M_SBARREL, M_BRASS, M_SCUT, M_BORE], 'break', uvw=1.1, smooth=True)
-    # прицельная планка между стволами и мушка
-    it.part('Rib', K.box((0.010, SB_Y0 - SB_Y1 - 0.004, 0.006), 0.0018, (0, (SB_Y0 + SB_Y1) / 2, SB_Z + 0.0135)),
-            M_SBARREL, 'break', uvw=0.6)
-    it.part('Bead', geo.bm_ico(0.0032, 1), M_BRASS, 'Details', uvw=0.3)
-    it.parts[-1].data.transform(K.T(0, SB_Y1 + 0.006, SB_Z + 0.019))
-    # подствольный крюк (у шарнира) и цевьё
-    it.part('Lump', K.box((0.026, 0.040, 0.020), 0.004, (0, SB_Y0 - 0.020, SB_Z - 0.026)), M_SBARREL, 'break',
-            uvw=0.7)
-    fp = [(-0.192, 0.066), (-0.300, 0.066), (-0.312, 0.058), (-0.308, 0.043), (-0.290, 0.036), (-0.200, 0.037),
-          (-0.188, 0.046)]
-    it.part('Forend', K.slab(fp, 0.017, 0.006, 0.0225), M_SWOOD, 'break', uvw=1.1)
-    # колодка: стальной блок с боковыми «щёчками»; спереди — шарнирная ось
-    it.part('Action', K.box((0.054, 0.120, 0.064), 0.008, (0, -0.105, 0.076)), M_SBARREL, 'Body', uvw=1.0)
-    bm = geo.bm_cyl(0.0075, 0.058, 10, axis='X')
-    IT.xf(bm, K.T(*SB_HINGE))
-    it.part('HingePin', bm, M_SBARREL, 'Body', uvw=0.4)
-    # рукоять: отпиленный приклад, пистолетная форма; торец — свежий спил
-    gp = [(-0.050, 0.104), (-0.010, 0.100), (0.030, 0.086), (0.060, 0.050), (0.086, 0.004), (0.098, -0.060),
-          (0.062, -0.080), (0.040, -0.040), (0.016, 0.010), (-0.020, 0.036), (-0.050, 0.046)]
-    it.part('Grip', K.slab(gp, 0.016, 0.007, 0.0215), M_SWOOD, 'Body', uvw=1.2)
-    # спил торца: плоская пластина по нижнему краю рукояти
-    cut = K.prism([(0.0985, -0.062), (0.0615, -0.0815), (0.0605, -0.0795), (0.0965, -0.0605)], 0.0185)
-    it.part('GripCut', cut, M_SWOODCUT, 'Body', uvw=0.7, smooth=False, wnormal=False)
-    # обмотка рукояти: тёмная тряпичная лента (кольца поперёк рукояти)
-    GA = 0.73                                            # наклон рукояти: ось (0, −0,67, 0,74)
-    # обмотка — в текстуре рукояти (sawn_wood_extra): лента по шейке
+        x = sx * SB_X
+        it.part('Barrel', W.barrel(SB_R, SB_Y0, SB_Y1 + 0.006, SB_Z, x=x, cap0=True), m_br, 'break', uvw=1.1)
+        it.part('CutRing', Q.cyl(SB_R + 0.0003, SB_Y1 + 0.006, SB_Y1, axis='Y', at=(x, 0, SB_Z), cap0=False,
+                                 cap1=False), m_cut, 'break', uvw=0.2)
+        W.crown(it, SB_Y1, SB_Z, SB_R + 0.0003, 0.0108, m_cut, 'break', x=x, chamfer=0.0008)
+    it.part('Rib', K.box((0.012, SB_Y0 - SB_Y1 - 0.004, 0.008), 0.002, (0, (SB_Y0 + SB_Y1) / 2, SB_Z + 0.0145)),
+            m_br, 'break', uvw=0.6)
+    it.part('UnderRib', K.box((0.012, SB_Y0 - SB_Y1 - 0.004, 0.008), 0.002, (0, (SB_Y0 + SB_Y1) / 2,
+                                                                             SB_Z - 0.0140)), m_br, 'break', uvw=0.6)
+    it.part('Bead', Q.lathe_at([(0.0, SB_Z + 0.019), (0.0030, SB_Z + 0.020), (0.0034, SB_Z + 0.023),
+                                (0.0, SB_Z + 0.026)], at=(0, SB_Y1 + 0.010, 0)), m_brass, 'Details', uvw=0.1)
+    # подствольный крюк и цевьё с насечкой
+    it.part('Lump', K.box((0.026, 0.044, 0.022), 0.004, (0, SB_Y0 - 0.022, SB_Z - 0.030)), m_br, 'break', uvw=0.5)
+    fp = [(-0.150, 0.058), (-0.276, 0.058), (-0.290, 0.050), (-0.286, 0.034), (-0.268, 0.028), (-0.160, 0.029),
+          (-0.146, 0.040)]
+    it.part('Forend', Q.side(fp, 0.0215, 0.006, 4), m_fe, 'break', uvw=1.1)
+    it.part('ForendIron', K.box((0.020, 0.030, 0.006), 0.002, (0, -0.164, 0.027)), m_act, 'break', uvw=0.1)
+    # колодка: светлая сталь, «щёчки» сбоку, ось шарнира
+    act = [(-0.134, 0.034), (-0.040, 0.030), (-0.030, 0.050), (-0.032, 0.094), (-0.050, 0.100), (-0.124, 0.096),
+           (-0.134, 0.088), (-0.138, 0.060)]
+    it.part('Action', Q.side(act, 0.0300, 0.006, 4), m_act, 'Body', uvw=1.0)
+    it.part('HingePin', Q.cyl(0.0075, -0.031, 0.031, axis='X', at=(0, SB_HINGE[1], SB_HINGE[2])), m_act, 'Body',
+            uvw=0.2)
+    for sx in (-1, 1):
+        it.part('Fence', Q.lathe_at([(0.0, -0.002), (0.016, -0.001), (0.018, 0.004), (0.0, 0.006)], axis='Y',
+                                    at=(sx * SB_X, -0.134, SB_Z)), m_act, 'Details', uvw=0.1)
+    it.part('TopLever', K.box((0.010, 0.040, 0.007), 0.002, (0.008, -0.040, 0.101), Matrix.Rotation(0.3, 4, 'Z')),
+            m_br, 'Details', uvw=0.2)
+    it.part('Safety', K.box((0.010, 0.014, 0.005), 0.0015, (0, -0.060, 0.1005)), m_br, 'Details', uvw=0.05)
+    # два спуска в скобе
+    W.guard_trigger(it, -0.100, -0.034, 0.032, 0.030, m=m_br, trig=False)
+    for k, y in enumerate((-0.078, -0.062)):
+        it.part('Trigger', K.tube([(0, y, 0.034), (0, y - 0.003, 0.022), (0, y + 0.001, 0.012), (0, y + 0.006, 0.009)],
+                                  0.0040, 0.0022, seg=16, up=(1, 0, 0)), m_br, 'Details', uvw=0.2)
+    # рукоять — отпиленный приклад, обмотан изолентой; торец — свежий спил
+    gp = [(-0.046, 0.100), (-0.010, 0.096), (0.024, 0.076), (0.048, 0.034), (0.068, -0.020), (0.078, -0.062),
+          (0.040, -0.076), (0.024, -0.034), (0.004, 0.006), (-0.022, 0.030), (-0.046, 0.032)]
+    it.part('Grip', Q.side(gp, 0.0215, 0.007, 4), m_wd, 'Body', uvw=1.2)
+    cut = K.prism([(0.0790, -0.063), (0.0405, -0.0775), (0.0395, -0.0755), (0.0770, -0.0610)], 0.0195)
+    it.part('GripCut', cut, m_cutw, 'Body', uvw=0.5, smooth=False, wnormal=False)
+    A, B = Vector((0, 0.022, 0.030)), Vector((0, 0.060, -0.066))
+    pts = [tuple(A.lerp(B, k / 6)) for k in range(7)]
+    it.part('Tape', K.tube(pts, [0.0232] * 7, [0.0200, 0.0204, 0.0208, 0.0212, 0.0216, 0.0220, 0.0224], seg=64,
+                           up=(1, 0, 0), cap0=False, cap1=False), m_tape, 'Body', uvw=0.8)
+    for p in it.parts[-1].data.vertices:            # витки рельефом: чуть волнистый край каждого витка
+        t = (Vector(p.co) - A).dot((B - A).normalized())
+        k = 1.0 + 0.04 * (0.5 + 0.5 * math.cos(t / 0.010 * 2 * math.pi))
+        c = A + (B - A).normalized() * t
+        p.co = c + (Vector(p.co) - c) * k
     # резинка с двумя запасными патронами на левом боку рукояти (+X)
-    gc, perp = Vector((0, 0.030, 0.010)), Vector((0, 0.74, 0.67))
-    it.part('Band', K.box((0.004, 0.056, 0.016), 0.0015, tuple(gc + Vector((0.0435, 0, 0))),
-                          Matrix.Rotation(GA, 4, 'X')), M_SBAND, 'Details', uvw=0.4)
-    for k, s_ in enumerate((-1, 1)):
-        prof = [(0.0, -0.034), (0.0102, -0.034), (0.0102, -0.026), (0.0090, -0.025), (0.0090, 0.030),
-                (0.0, 0.030)]
-        bm = geo.bm_lathe(prof, seg=8, axis='Z', mats=[0, 0, 0, 1, 1], cap0=False, cap1=False)
-        q = gc + perp * (s_ * 0.0112) + Vector((0.032, 0, 0))
-        IT.xf(bm, K.T(tuple(q)) @ Matrix.Rotation(GA, 4, 'X'))
-        it.part('SpareShell', bm, [M_BRASS, M_HULL], 'Details', uvw=0.6)
-    # спуск, скоба, ключ переломки сверху
-    it.part('Guard', K.tube([(0, -0.098, 0.044), (0, -0.098, 0.018), (0, -0.076, 0.008), (0, -0.048, 0.010),
-                             (0, -0.040, 0.040)], 0.0062, 0.0024, seg=4, up=(1, 0, 0)), M_SBARREL, 'Details', uvw=0.5)
-    it.part('Trigger', K.tube([(0, -0.078, 0.044), (0, -0.080, 0.030), (0, -0.074, 0.020)], 0.0042, 0.003, seg=4,
-                              up=(1, 0, 0)), M_SBARREL, 'Details', uvw=0.4)
-    it.part('TopLever', K.box((0.010, 0.036, 0.007), 0.002, (0.006, -0.036, 0.110), Matrix.Rotation(0.3, 4, 'Z')),
-            M_SBARREL, 'Details', uvw=0.4)
-    K.shift(it, (0, -0.036, -0.012))                     # начало — середина рукояти (grip_r)
+    gc, ax = Vector((0.034, 0.040, -0.016)), (B - A).normalized()
+    perp = Vector((0, ax.z, -ax.y))
+    ga = math.atan2(-ax.y, ax.z)
+    it.part('Band', K.box((0.004, 0.050, 0.014), 0.0015, (0, 0, 0), Matrix.Rotation(ga + math.pi / 2, 4, 'X')),
+            m_band, 'Details', uvw=0.2)
+    it.parts[-1].data.transform(K.T(tuple(gc + Vector((0.008, 0, 0)))))
+    for s_ in (-1, 1):
+        prof = [(0.0, -0.034), (0.0108, -0.034), (0.0108, -0.026), (0.0098, -0.025), (0.0098, 0.030), (0.0, 0.030)]
+        bm = W._ORIG['lathe'](prof, 32, 'Z', [0, 0, 0, 1, 1], None, False, True)
+        q = gc + perp * (s_ * 0.0118)
+        IT.xf(bm, K.T(tuple(q)) @ Matrix.Rotation(ga, 4, 'X'))
+        it.part('SpareShell', bm, [m_brass, m_hull], 'Details', uvw=0.5)
+    d = Vector((0, -0.022, 0.006))                       # начало — середина рукояти (grip_r)
+    K.shift(it, tuple(d))
+    W.icon_view(it, 33.0, -30.0)
     it.empty('grip_r', (0, 0, 0))
-    it.empty('grip_l', (0, -0.286, 0.028))
-    it.empty('muzzle_r', (-SB_X, SB_Y1 - 0.036, SB_Z - 0.012))
-    it.empty('muzzle_l', (SB_X, SB_Y1 - 0.036, SB_Z - 0.012))
+    it.empty('grip_l', tuple(Vector((0, -0.215, 0.043)) + d))
+    it.empty('muzzle_r', tuple(Vector((-SB_X, SB_Y1, SB_Z)) + d))
+    it.empty('muzzle_l', tuple(Vector((SB_X, SB_Y1, SB_Z)) + d))
     it.empty('stow', (-0.03, -0.15, 0.05), STOW_R)
     return it
 
 
 # ======================================================================================================
 # ---------- gun_hunting_rifle ----------
-# Образец — болтовая охотничья винтовка. Рецепт виден: ложа склеена из трёх досок разного тона (слои вдоль ложи),
-# прицел — трубка с кварцевой линзой (холодный блик), ремень — бирюзовая ткань. Тона: светлая ложа / тёмный ствол /
-# блик линзы и бирюзовый ремень. Износ «рабочее».
+# Образец — болтовая охотничья винтовка («Маузер» / «Мосинка» на гражданке). Рецепт виден: ложа склеена из трёх
+# досок разного тона (слои вдоль ложи, клеевые швы), прицел — трубка с кварцевой линзой (холодный блик) на
+# проволочных креплениях, ремень — бирюзовая стропа. Воронёный ствол и коробка, рукоять затвора с шаром справа,
+# магазинная коробка со скобой, затыльник, антабки, мушка с намушником, целик. 1,30 м.
 RF_BZ = 0.058           # ось ствола
-RF_SZ = 0.108           # ось прицела
+RF_SZ = 0.112           # ось прицела
 RF_MZ = -0.940          # дульный срез
 
 
-def stock_build(nt, g):
-    p = texco(nt, None).outputs['Object']
+def three_boards(nt, p, n, c):
+    """три доски: верхняя светлая, средняя темнее, нижняя — тёплая; клеевые швы — тонкие тёмные линии"""
     x, y, z = sepxyz(nt, p)
-    # три доски: верхняя светлая, средняя темнее, нижняя — тёплая; клеевые швы — тонкие тёмные линии
     wav = fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', noise(nt, p, 4.0, 1.0, (1, 0, 0)), 0.5), 0.006)
     zz = fm(nt, 'ADD', z, wav)
-    c = mixc(nt, maprange(nt, zz, 0.010, 0.012, 0.0, 1.0), hx('#8A5A34'), hx('#D8B27C'))
-    c = mixc(nt, maprange(nt, zz, -0.024, -0.022, 1.0, 0.0), c, hx('#C0905A'))
-    seam = fm(nt, 'MAXIMUM', K.band(nt, zz, 0.0094, 0.0126, 0.0006), K.band(nt, zz, -0.0246, -0.0214, 0.0006))
-    c = mixc(nt, fm(nt, 'MULTIPLY', seam, 0.8), c, hx('#4A3220'))
-    # волокна вдоль ложи
-    gr = noise(nt, p, 30.0, 2.0, (2, 0, 0), stretch=(1.0, 0.08, 1.0))
-    c = mixc(nt, maprange(nt, gr, 0.55, 0.65, 0.0, 0.25), c, hx('#6E4C30'))
-    # затёртость у шейки (хват) и пятна грязи по низу приклада
-    c = mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, fm(nt, 'ABSOLUTE', y), 0.06, 0.02, 0.0, 1.0), 0.3), c, hx('#E2C08E'))
-    return K.spots(nt, p, c, '#6A5034', 0.4, 9.0, 31.0)
+    c = mixc(nt, maprange(nt, zz, 0.012, 0.010, 0.0, 1.0), c, mixc(nt, 1.0, c, (0.58, 0.48, 0.40, 1), 'MULTIPLY'))
+    c = mixc(nt, maprange(nt, zz, -0.022, -0.024, 0.0, 1.0), c, mixc(nt, 1.0, c, (1.25, 1.10, 0.90, 1), 'MULTIPLY'))
+    seam = fm(nt, 'MAXIMUM', K.band(nt, zz, 0.0090, 0.0130, 0.0005), K.band(nt, zz, -0.0250, -0.0210, 0.0005))
+    return mixc(nt, fm(nt, 'MULTIPLY', seam, 0.85), c, hx('#3A2414'))
 
 
 def lens_build(nt, g):
     p = texco(nt, None).outputs['Object']
     x, y, z = sepxyz(nt, p)
     r = K.radial(nt, p, 'Y', (0.0, RF_SZ))
-    c = mixc(nt, maprange(nt, r, 0.006, 0.016, 0.0, 1.0), hx('#BFE6F2'), hx('#3D7FA0'))
-    # блик — белое пятно слева сверху
-    d = fm(nt, 'SQRT', fm(nt, 'ADD', fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', x, 0.005), fm(nt, 'SUBTRACT', x, 0.005)),
-                          fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', z, RF_SZ + 0.006),
-                             fm(nt, 'SUBTRACT', z, RF_SZ + 0.006))))
-    return mixc(nt, maprange(nt, d, 0.0055, 0.0040, 0.0, 1.0), c, hx('#FFFFFF'))
-
-
-M_RSTOCK = M('RifleStock', dict(kind='own'), build=stock_build, bump=lambda nt: noise(
-    nt, texco(nt, None).outputs['Object'], 30.0, 2.0, stretch=(1.0, 0.08, 1.0)), bump_strength=0.3,
-             bump_distance=0.001)
-M_RSTEEL = M('RifleSteel', gen('#3F4347', 'steel_dull', sat=0.25, width=0.2, keep=(0.10, 0.06), edge=0.4),
-             build=worn('#3F4347', '#2C2F32', '#4B4F53', edge_thr=0.5, nscale=8.0, seed=31.0, fade_amt=0.2,
-                        extra=lambda nt, p, n, c: K.rust_spots(nt, p, c, 0.35, 9.0, 31.0, '#6E4630', thr=0.62)),
-             gloss=0.4)
-M_RSCOPE = M('ScopeTube', gen('#2E3236', 'plastic_graphite', sat=0.3, width=0.12, edge=0.35),
-             build=worn('#2E3236', nscale=14.0, seed=32.0, fade_amt=0.3), gloss=0.3)
-M_LENS = M('ScopeLens', dict(kind='own'), build=lens_build, gloss=0.9)
-M_SLING = M('RifleSling', gen('#1FA8A0', 'plastic_ivory', sat=0.2, width=0.06, keep=(0.05, 0.05), edge=0.15,
-                              bump=0.4),
-            build=worn('#1FA8A0', '#16807A', '#3CB8B0', nscale=12.0, seed=33.0, fade_amt=0.4,
-                       extra=lambda nt, p, n, c: K.spots(nt, p, c, '#17807A', 0.5, 16.0, 33.0)))
-M_WIREW = M('ScopeWire', dict(kind='wire'), build=worn('#5A4A3E', nscale=30.0, seed=34.0), gloss=0.1)
+    c = mixc(nt, maprange(nt, r, 0.006, 0.018, 0.0, 1.0), hx('#BFE6F2'), hx('#2F6F94'))
+    d = fm(nt, 'SQRT', fm(nt, 'ADD', fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', x, 0.006), fm(nt, 'SUBTRACT', x, 0.006)),
+                          fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', z, RF_SZ + 0.007),
+                             fm(nt, 'SUBTRACT', z, RF_SZ + 0.007))))
+    return mixc(nt, maprange(nt, d, 0.0060, 0.0042, 0.0, 1.0), c, hx('#FFFFFF'))
 
 
 def build_rifle(off):
@@ -382,80 +354,63 @@ def build_rifle(off):
     it.node('Body')
     it.node('bolt', (0, -0.040, RF_BZ))
     it.node('Details')
-    # ложа: профиль сбоку (y, z), толщина 0,044 у приклада, 0,036 у цевья (две части — разная толщина)
-    butt = [(0.360, 0.046), (0.300, 0.052), (0.150, 0.046), (0.060, 0.032), (0.020, 0.036), (-0.010, 0.044),
-            (-0.010, 0.012), (-0.040, 0.002), (-0.040, -0.010), (0.000, -0.020), (0.030, -0.040), (0.056, -0.064),
-            (0.090, -0.060), (0.110, -0.044), (0.360, -0.076), (0.366, -0.040), (0.366, 0.020)]
-    it.part('Butt', K.slab(butt, 0.016, 0.008, 0.0220), M_RSTOCK, 'Body', uvw=1.0)
-    fore = [(-0.006, 0.050), (-0.230, 0.048), (-0.640, 0.044), (-0.655, 0.036), (-0.650, 0.020),
+    m_st = W.wood('RifleStock', '#C8925A', 31.0, extra=three_boards, contrast=2.0)
+    m_br = W.blued('RifleSteel', '#424B58', 32.0)
+    m_sc = W.polymer('ScopeTube', '#33373D', 33.0)
+    m_lens = K.M('ScopeLens', dict(kind='own'), build=lens_build, gloss=0.9)
+    m_wire = W.rusty('ScopeWire', '#6A5A4E', 34.0)
+    # ложа: приклад (пистолетная шейка, гребень) и цевьё
+    butt = [(0.360, 0.046), (0.300, 0.054), (0.150, 0.048), (0.060, 0.034), (0.020, 0.038), (-0.010, 0.046),
+            (-0.010, 0.012), (-0.040, 0.002), (-0.040, -0.010), (0.000, -0.020), (0.030, -0.040), (0.056, -0.066),
+            (0.092, -0.062), (0.112, -0.046), (0.360, -0.080), (0.368, -0.040), (0.368, 0.020)]
+    it.part('Butt', Q.side(butt, 0.0220, 0.007, 4), m_st, 'Body', uvw=1.4)
+    fore = [(-0.006, 0.052), (-0.230, 0.050), (-0.640, 0.046), (-0.656, 0.038), (-0.650, 0.020),
             (-0.620, 0.010), (-0.230, 0.004), (-0.110, 0.002), (-0.040, 0.006), (-0.006, 0.014)]
-    it.part('Fore', K.slab(fore, 0.013, 0.006, 0.0180), M_RSTOCK, 'Body', uvw=1.0)
-    # затыльник
-    it.part('ButtPad', K.box((0.042, 0.010, 0.120), 0.004, (0, 0.368, -0.014), Matrix.Rotation(-0.10, 4, 'X')),
-            M_RSCOPE, 'Body', uvw=0.6)
-    # ствольная коробка и ствол
-    bm = K.tube([(0, 0.000, RF_BZ), (0, -0.215, RF_BZ)], 0.0170, seg=12, up=(0, 0, 1))
-    it.part('Receiver', bm, M_RSTEEL, 'Body', uvw=1.0)
-    prof = [(0.0145, -0.215), (0.0125, -0.40), (0.0105, RF_MZ + 0.003), (0.0108, RF_MZ), (0.0055, RF_MZ),
-            (0.0055, RF_MZ + 0.015), (0.0, RF_MZ + 0.015)]
-    bm = geo.bm_lathe([(r, -h) for r, h in prof], seg=10, axis='Y', mats=[0, 0, 0, 0, 1, 1], cap0=False,
-                      cap1=False)
-    for v in bm.verts:
-        v.co.y = -v.co.y
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    IT.xf(bm, K.T(0, 0, RF_BZ))
-    it.part('Barrel', bm, [M_RSTEEL, M_BORE], 'Body', uvw=1.0)
-    it.part('FrontSight', K.box((0.005, 0.014, 0.012), 0.0015, (0, RF_MZ + 0.012, RF_BZ + 0.014)), M_RSTEEL,
-            'Details', uvw=0.3)
-    # затвор: хвост сзади коробки и рукоять вправо (−X) с шаром
-    bm = K.tube([(0, 0.000, RF_BZ), (0, 0.030, RF_BZ)], 0.0115, seg=10, up=(0, 0, 1))
-    it.part('BoltTail', bm, M_RSTEEL, 'bolt', uvw=0.6)
-    bm = K.tube([(-0.008, -0.010, RF_BZ), (-0.040, 0.000, RF_BZ - 0.016)], 0.0048, seg=6, up=(0, 1, 0))
-    it.part('BoltArm', bm, M_RSTEEL, 'bolt', uvw=0.5)
-    bm = geo.bm_ico(0.0098, 1)
-    IT.xf(bm, K.T(-0.044, 0.001, RF_BZ - 0.019))
-    it.part('BoltKnob', bm, M_RSTEEL, 'bolt', uvw=0.5)
-    # прицел: трубка, раструб объектива, окуляр; линза — кварц с бликом
-    prof = [(0.0, -0.040), (0.0150, -0.040), (0.0160, -0.050), (0.0130, -0.070), (0.0130, -0.230),
-            (0.0185, -0.270), (0.0195, -0.312), (0.0172, -0.314)]
-    bm = geo.bm_lathe([(r, -h) for r, h in prof], seg=12, axis='Y', cap0=False, cap1=False)
-    for v in bm.verts:
-        v.co.y = -v.co.y
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    IT.xf(bm, K.T(0, 0, RF_SZ))
-    it.part('Scope', bm, M_RSCOPE, 'Body', uvw=1.0)
-    it.part('Lens', K.disc(0.0172, -0.3125, 12, up=False, dome=0.003, axis='Y', cx=RF_SZ, cy=0.0), M_LENS, 'Body',
-            uvw=2.0, wnormal=False)
-    # K.disc: ось Y → (b, h, a) = (cy + …, h, cx + …): центр x = cy, z = cx
-    for yy in (-0.080, -0.200):
-        it.part('ScopeMount', K.box((0.016, 0.016, 0.030), 0.003, (0, yy, (RF_BZ + RF_SZ) / 2)), M_RSTEEL, 'Body',
-                uvw=0.5)
-        it.part('MountWire', K.ring(0.0145, 0.0022, 10, 4, (0, yy, RF_SZ), Matrix.Rotation(rad(90), 4, 'X')),
-                M_WIREW, 'Details', uvw=0.4)
-    # спуск и скоба
-    it.part('Guard', K.tube([(0, -0.090, 0.008), (0, -0.090, -0.012), (0, -0.064, -0.026), (0, -0.030, -0.024),
-                             (0, -0.018, -0.004)], 0.0062, 0.0024, seg=4, up=(1, 0, 0)), M_RSTEEL, 'Details', uvw=0.4)
-    it.part('Trigger', K.tube([(0, -0.062, 0.004), (0, -0.064, -0.010), (0, -0.058, -0.018)], 0.0042, 0.003, seg=4,
-                              up=(1, 0, 0)), M_RSTEEL, 'Details', uvw=0.3)
-    # ремень: от антабки под цевьём к антабке приклада, провисает; плоская лента 0,032
-    a, b = Vector((0, -0.560, 0.006)), Vector((0, 0.250, -0.064))
-    pts = []
-    for i in range(11):
-        t = i / 10
-        q = a.lerp(b, t)
-        q.z -= 0.115 * math.sin(math.pi * t)
-        q.x = 0.004 * math.sin(math.pi * t)
-        pts.append(q)
-    it.part('Sling', K.tube(pts, 0.0035, 0.016, seg=4, up=(0, 0, 1)), M_SLING, 'Body', uvw=0.9)
-    for q in (a, b):
-        it.part('Swivel', K.ring(0.0075, 0.0018, 8, 4, tuple(q + Vector((0, 0, 0.002))),
-                                 Matrix.Rotation(rad(90), 4, 'Y')), M_RSTEEL, 'Details', uvw=0.3)
+    it.part('Fore', Q.side(fore, 0.0180, 0.006, 4), m_st, 'Body', uvw=1.4)
+    it.part('ButtPad', Q.side([(0.366, 0.050), (0.380, 0.048), (0.380, -0.084), (0.366, -0.082)], 0.0225, 0.004, 3),
+            W.rubber_pad('RiflePad'), 'Body', uvw=0.5)
+    # коробка, ствол (сужается), мушка с намушником, целик
+    it.part('Receiver', W.barrel(0.0170, 0.004, -0.215, RF_BZ, cap0=True, cap1=True), m_br, 'Body', uvw=1.0)
+    it.part('Port', K.box((0.004, 0.050, 0.012), 0.0015, (-0.0168, -0.100, RF_BZ + 0.004)), W.bore_mat(), 'Body',
+            uvw=0.1)
+    it.part('Barrel', Q.lathe_at([(0.0150, -0.215), (0.0130, -0.400), (0.0108, RF_MZ)], axis='Y', at=(0, 0, RF_BZ),
+                                 cap0=False, cap1=False), m_br, 'Body', uvw=1.2)
+    W.crown(it, RF_MZ, RF_BZ, 0.0108, 0.0058, m_br)
+    it.part('SightBase', Q.cyl(0.0125, RF_MZ + 0.008, RF_MZ + 0.024, axis='Y', at=(0, 0, RF_BZ)), m_br, 'Details',
+            uvw=0.1)
+    W.front_sight(it, RF_MZ + 0.016, RF_BZ + 0.011, 0.012, m_br)
+    it.part('Hood', Q.lathe_at([(0.0110, RF_MZ + 0.006), (0.0110, RF_MZ + 0.026)], axis='Y',
+                               at=(0, 0, RF_BZ + 0.014), cap0=False, cap1=False), m_br, 'Details', uvw=0.1)
+    for p in it.parts[-1].data.vertices:
+        if p.co.z < RF_BZ + 0.012:
+            p.co.z = RF_BZ + 0.012
+    W.rear_sight(it, -0.330, RF_BZ + 0.012, m_br, h=0.010, w=0.018)
+    # затвор: хвост сзади коробки, рукоять вправо (−X) с шаром
+    it.part('BoltTail', W.barrel(0.0120, 0.004, 0.036, RF_BZ, cap0=False, cap1=True), m_br, 'bolt', uvw=0.4)
+    it.part('BoltArm', K.tube([(-0.010, -0.010, RF_BZ), (-0.032, -0.002, RF_BZ - 0.010),
+                               (-0.042, 0.002, RF_BZ - 0.018)], 0.0048, seg=16, up=(0, 1, 0)), m_br, 'bolt', uvw=0.3)
+    it.part('BoltKnob', geo.bm_ico(0.0100, 3), m_br, 'bolt', uvw=0.3)
+    it.parts[-1].data.transform(K.T(-0.045, 0.003, RF_BZ - 0.021))
+    # магазинная коробка со скобой
+    it.part('Floorplate', K.box((0.024, 0.090, 0.008), 0.0025, (0, -0.110, 0.000)), m_br, 'Body', uvw=0.3)
+    W.guard_trigger(it, -0.090, -0.018, 0.004, 0.030, m=m_br)
+    # прицел: трубка, объектив с кварцевой линзой, крепления, перемотанные проволокой
+    W.scope(it, -0.040, -0.314, RF_SZ, 0.0130, 0.0195, 0.0160, m_sc, lens_mat=m_lens, rings=(-0.080, -0.210),
+            ring_base_z=RF_BZ + 0.012, turrets=True)
+    for yy in (-0.080, -0.210):
+        it.part('MountWire', K.ring(0.0175, 0.0020, 24, 6, (0, yy + 0.010, RF_SZ), Matrix.Rotation(rad(90), 4, 'X')),
+                m_wire, 'Details', uvw=0.2)
+    # ремень и антабки
+    a = W.swivel(it, -0.560, 0.004)
+    b = W.swivel(it, 0.250, -0.058)
+    W.sling(it, a, b, 0.12, 0.014, m=W.strap('RifleSling', '#1FA8A0'))
     d = Vector((0, -0.034, 0.018))                       # начало — пистолетная шейка (grip_r)
     K.shift(it, tuple(d))
+    W.icon_view(it)
     it.empty('grip_r', (0, 0, 0))
     it.empty('grip_l', tuple(Vector((0, -0.420, 0.012)) + d))
     it.empty('muzzle', tuple(Vector((0, RF_MZ, RF_BZ)) + d))
-    it.empty('eject', tuple(Vector((-0.018, -0.120, RF_BZ + 0.006)) + d), (0, rad(-90), 0))
+    it.empty('eject', tuple(Vector((-0.018, -0.100, RF_BZ + 0.006)) + d), (0, rad(-90), 0))
     it.empty('fx_glint', tuple(Vector((0, -0.316, RF_SZ)) + d))
     it.empty('stow', tuple(Vector((-0.03, -0.20, 0.05)) + d), STOW_R)
     return it
@@ -542,9 +497,13 @@ def build_ammo(off):
             pts3 = [(0.012, a, b) for a, b in pts]
         else:
             pts3 = [(a, -0.010, b) for a, b in pts]
-        it.part('Twine' + ax, K.tube(pts3, 0.0022, seg=4, up=(1, 0, 0) if ax == 'X' else (0, 1, 0), cap0=False,
+        it.part('Twine' + ax, K.tube(pts3, 0.0024, seg=6, up=(1, 0, 0) if ax == 'X' else (0, 1, 0), cap0=False,
                                      cap1=False), M_TWINE, 'Details', uvw=0.4)
-    it.part('Knot', geo.bm_ico(0.0062, 1), M_TWINE, 'Details', uvw=0.3)
+    it.part('Knot', geo.bm_ico(0.0062, 2), M_TWINE, 'Details', uvw=0.3)
+    for sgn in (-1, 1):                                  # бантик: две петли
+        it.part('Bow', K.ring(0.011, 0.0022, 24, 6, (0.012 + sgn * 0.011, -0.010, AH / 2 + 0.006),
+                              Matrix.Rotation(rad(80), 4, 'X') @ Matrix.Diagonal((1.0, 0.55, 1.0, 1.0))), M_TWINE,
+                'Details', uvw=0.3)
     it.parts[-1].data.transform(K.T(0.012, -0.010, AH / 2 + 0.004))
     it.part('KnotEnd', K.tube([(0.014, -0.010, AH / 2 + 0.004), (0.030, -0.022, AH / 2 + 0.003),
                                (0.044, -0.028, AH / 2 + 0.0025)], 0.0018, seg=4), M_TWINE, 'Details', uvw=0.3)
@@ -582,8 +541,8 @@ def fuse_build(nt, g):
     return mixc(nt, maprange(nt, z, GH + 0.058, GH + 0.064, 0.0, 0.9), c, hx('#3A3632'))
 
 
-M_GTIN = M('GrenadeTin', gen('#BDBEB8', 'steel_dull', sat=0.2, width=0.15, keep=(0.07, 0.05), edge=0.4),
-           build=worn('#BDBEB8', '#8E8F8A', '#C8C8C2', edge_thr=0.5, nscale=12.0, seed=51.0, fade_amt=0.2,
+M_GTIN = M('GrenadeTin', gen('#8E908C', 'steel_dull', sat=0.2, width=0.15, keep=(0.07, 0.05), edge=0.4),
+           build=worn('#8E908C', '#6E706C', '#989A96', edge_thr=0.5, nscale=12.0, seed=51.0, fade_amt=0.2,
                       extra=grenade_tin_extra), gloss=0.4)
 M_GWIRE = M('GrenadeWire', gen('#3A3836', 'steel_dull', sat=0.1, width=0.05, edge=0.4), build=worn('#3A3836', nscale=30.0, seed=52.0),
              gloss=0.3)
@@ -598,7 +557,7 @@ def build_grenade(off):
     it.node('Details')
     prof = [(0.0, 0.0), (GR - 0.003, 0.0), (GR, 0.004), (GR, GH - 0.005), (GR + 0.0025, GH - 0.002),
             (GR + 0.0025, GH), (GR - 0.003, GH + 0.001), (GR - 0.004, GH - 0.003), (0.0, GH - 0.003)]
-    it.part('Can', K.lathe(prof, seg=18, cap0=False, cap1=False), M_GTIN, 'Body', uvw=1.3)
+    it.part('Can', K.lathe(prof, seg=64, cap0=False, cap1=False), M_GTIN, 'Body', uvw=1.3)
     # пайка вокруг отверстия фитиля — бугор олова
     it.part('Solder', K.lathe([(0.0, GH + 0.002), (0.010, GH + 0.001), (0.016, GH - 0.003)], seg=10, cap0=False,
                               cap1=False, at=(0.008, 0.004, 0)), M_SOLDER, 'Body', uvw=0.5)

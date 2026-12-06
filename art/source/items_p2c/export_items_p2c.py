@@ -1,5 +1,6 @@
 # Выгрузка пакета 4в (огнестрел и патроны P2) — контейнер art/export/items_p2c.glb: общий атлас 2048² (цвет ×
-# затенение), нормали 1024² (черновое запекание; окончательное — 2048/1024).
+# затенение), нормали 1024². Переделка 2026-12-06: формы и материалы — build_items_p2c.py / wpn_kit.py; у каждого
+# ствола и у ammo_cell добавлена пустышка icon_view (ракурс значка, игра её не использует).
 #
 # Запуск (после build_items_p2c.py, который сохраняет items_p2c.blend; отдельным процессом — файл открывается):
 #   B="/Users/maxtall/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
@@ -27,11 +28,14 @@
 #                       muzzle, eject, stow.
 #   gun_ti_sniper     — Body, bolt (рукоять затвора, справа), Details; grip_r, grip_l, muzzle, eject, stow.
 #   gun_railgun       — Body (рельсы, хомуты, блок процессора, приклад), ring_1 … ring_8 (кольца RailRing от казны к
-#                       дулу), cell (кассета), Details (золотые контакты); grip_r, grip_l, muzzle, stow.
+#                       дулу), cell (кассета с полоской CellCharge), Details (золотые контакты); grip_r, grip_l, muzzle,
+#                       stow.
 #   ammo_ap           — Body (цинк, патроны), lid (крышка с ручкой: шарнир на заднем ребре, приоткрыта на 60°),
 #                       Details (защёлка); grip_r (центр), icon_view.
 #   ammo_w            — Body (пенал, пена, патроны), lid (откинутая крышка: шарнир на заднем ребре), Details; grip_r.
 #   ammo_cell         — Body (держатель, ячейки), Details (полоски CellCharge); grip_r.
+# fast_pack: сотни мелких островков (насечки, зубцы планок, рёбра) — вогнутая упаковка идёт больше часа; выпуклая
+# даёт ту же заполненность атласа (отчёт ATLAS FILL в выводе).
 import bpy, os, sys
 for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
@@ -46,4 +50,4 @@ os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
 G = ('DischargeArc', 'SensorEye', 'RailRing', 'CellCharge')
 IT.export_group('items_p2c', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p2c.glb'), PREVIEW, size=2048,
-                nsize=1024, margin_px=3, fast_pack=False, glow={g: g for g in G}, emit_strength=Q.GLOW_STRENGTH)
+                nsize=1024, margin_px=3, fast_pack=True, glow={g: g for g in G}, emit_strength=Q.GLOW_STRENGTH)

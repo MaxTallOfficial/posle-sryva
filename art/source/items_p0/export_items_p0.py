@@ -1,4 +1,6 @@
-# Выгрузка мелочей героя P0 в игру — контейнер art/export/items_p0.glb (общий атлас мелочей 1024², нормали 512²).
+# Выгрузка мелочей героя P0 в игру — контейнер art/export/items_p0.glb (общий атлас мелочей 2048², нормали 1024²).
+# Переделка 2026-12-06: самопал — по набору оружия (items_p2c/wpn_kit.py); у самопала, ammo_scrap и med_bandage —
+# пустышка icon_view (ракурс значка, игра её не использует).
 #
 # Запуск (после build_items_p0.py, который сохраняет items_p0.blend; отдельным процессом — файл открывается):
 #   B="/Users/maxtall/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
@@ -32,5 +34,5 @@ PREVIEW = os.path.join(os.environ.get('ITEMS_RENDERS', '/private/tmp/claude-501/
                        'items_p0', 'maps')
 os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
-IT.export_group('items_p0', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p0.glb'), PREVIEW, size=1024,
-                nsize=512, glow={'CoreGlow': 'CoreGlow'}, emit_strength=3.0)
+IT.export_group('items_p0', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p0.glb'), PREVIEW, size=2048,
+                nsize=1024, glow={'CoreGlow': 'CoreGlow'}, emit_strength=3.0)
