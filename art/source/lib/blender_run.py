@@ -32,7 +32,7 @@ def alive(port):
 
 live = [p for p in PORTS if alive(p)]
 if not live:
-    sys.exit(subprocess.call([BLENDER, '-b', '--factory-startup', '--python', script, '--python-exit-code', '1', '--'] + args))
+    sys.exit(subprocess.call([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender_slot.py'), '-b', '--factory-startup', '--python', script, '--python-exit-code', '1', '--'] + args))
 held = None
 for p in live:
     held = lock(p, False)
