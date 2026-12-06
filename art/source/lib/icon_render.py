@@ -6,6 +6,12 @@
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/toolbox_old.glb
 #   … -- файл.glb roots=tool_axe_stone,tool_pick_stone   — только эти корни
 #   … -- файл.blend roots=Имя                              — объект из .blend (материалы — как в .blend)
+# Пресеты kind=building|item|resource (по умолчанию: building, если в модели есть пустышка use, иначе item):
+#   building — ровно ракурс игровой камеры (lib/camera_iso.json: орто, наклон 45°, азимут 45° — с юго-востока),
+#              модель стоит как в игре, без поворотов;
+#   item, resource — вещь лежит, как в инвентаре: плоские и длинные кладутся плашмя (самая тонкая ось — вверх),
+#              вид сверху-спереди под 57° от горизонта, длинные — по диагонали, рабочий конец вверху справа;
+#              под вещью мягкая тень.
 # Необязательно: out=папка (по умолчанию art/export/icons), name=имя (если корень один), hide=decal,fx_
 #   (подстроки имён узлов, которые не рисуем; по умолчанию decal), size=256, pad=0.08, check=папка (лист проверки:
 #   значки 256 / 128 / 48 на светлом и тёмном фоне).
@@ -153,12 +159,86 @@ DEF_DIR = Vector((-1.0, -1.25, 0.0)).normalized()        # спереди-сле
 DEF_DIR = (DEF_DIR * math.cos(math.radians(35)) + Vector((0, 0, math.sin(math.radians(35))))).normalized()
 
 
+KIND = 'legacy'
 WORK = []      # узлы рабочего конца предмета (ставит цикл рендера)
+import json
+ISO = json.load(open(os.path.join(HERE, 'camera_iso.json')))
+
+
+def view_dir(elev_deg, az_deg):
+    """направление от цели к камере: az 0 — камера на юге (−Y), плюс — к востоку"""
+    e, a = math.radians(elev_deg), math.radians(az_deg)
+    return Vector((math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e)))
+
+
+ITEM_ELEV = 57.0
+
+
+def mesh_pts(meshes):
+    pts = []
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in meshes:
+        me = o.evaluated_get(dg).to_mesh()
+        pts += [o.matrix_world @ v.co for v in me.vertices]
+        o.evaluated_get(dg).to_mesh_clear()
+    return pts
+
+
+def lay_item(root, meshes):
+    """вещь лежит: если она плоская или длинная (самая тонкая ось < 0,5 средней), тонкая ось — вверх; потом
+    поворот вокруг вертикали: длинная ось — по диагонали кадра, рабочий конец вверху справа"""
+    bpy.context.view_layer.update()
+    root.matrix_world = Matrix.Identity(4)
+    bpy.context.view_layer.update()
+    P3 = np.array([tuple(p) for p in mesh_pts(meshes)])
+    dims = P3.max(0) - P3.min(0)
+    order = np.argsort(dims)
+    R = Matrix.Identity(3)
+    # ресурсы уже лежат кучкой как на земле — их не переворачиваем
+    if KIND == 'item' and order[0] != 2 and (dims[order[0]] < 0.5 * dims[order[1]] or order[2] == 2):
+        R = Matrix.Rotation(math.radians(90), 3, 'Y' if order[0] == 0 else 'X')
+    root.matrix_world = R.to_4x4()
+    bpy.context.view_layer.update()
+    vd = view_dir(ITEM_ELEV, 0)
+    C = (-vd).to_track_quat('-Z', 'Y').to_matrix().transposed()
+    pts = mesh_pts(meshes)
+    a = np.array([tuple(p) for p in pts])
+    xy = a[:, :2] - a[:, :2].mean(0)
+    w, v = np.linalg.eigh(xy.T @ xy)
+    long_ = w[1] > 4.0 * max(w[0], 1e-9)
+    work = [o.matrix_world.translation for o in WORK]
+    if work:          # предмет по договору: рабочий конец по −Z предмета — эта ось и есть длинная
+        ax = R @ Vector((0, 0, -1))
+        if abs(ax.z) < 0.7:
+            v = np.array([[0.0, ax.x], [0.0, ax.y]])
+            long_ = True
+    best = None
+    for k in range(72):
+        yaw = math.radians(5 * k)
+        Rz = Matrix.Rotation(yaw, 3, 'Z')
+        if long_:
+            d3 = Rz @ Vector((v[0, 1], v[1, 1], 0))
+            if work:
+                wc = Rz @ (sum(work, Vector()) / len(work) - Vector(tuple(a.mean(0))))
+                if wc.dot(d3) < 0:
+                    d3 = -d3
+            q = C @ d3
+            err = abs(math.atan2(q.y, q.x) - math.radians(40))
+        else:
+            err = 0.0 if k == 0 else 1.0
+        if best is None or err < best[0]:
+            best = (err, Rz)
+    root.matrix_world = (best[1] @ R).to_4x4()
+    bpy.context.view_layer.update()
 
 
 def place_camera(meshes, view):
     if view is not None:
         R = view.matrix_world.to_quaternion().to_matrix()
+    elif KIND == 'building':
+        R = (-view_dir(ISO['elevation_deg'], ISO['azimuth_deg'])).to_track_quat('-Z', 'Y').to_matrix()
+    elif KIND in ('item', 'resource'):
+        R = (-view_dir(ITEM_ELEV, 0)).to_track_quat('-Z', 'Y').to_matrix()
     else:
         fwd = -DEF_DIR                                    # куда смотрит камера
         R = fwd.to_track_quat('-Z', 'Y').to_matrix()
@@ -173,7 +253,7 @@ def place_camera(meshes, view):
         o.evaluated_get(dg).to_mesh_clear()
     Ri = R.transposed()
     loc = [Ri @ p for p in pts]
-    if view is None and OPT.get('roll', '1') != '0':
+    if view is None and KIND == 'legacy' and OPT.get('roll', '1') != '0':
         # длинная вещь (инструмент, ствол) — по диагонали кадра, как принято у значков: длинная ось из левого
         # нижнего угла в правый верхний, широкий конец (голова, полотно) — вверху справа
         a = np.array([(p.x, p.y) for p in loc])
@@ -254,7 +334,25 @@ def make_icon(src, size):
     """render (REND²) → 2·size с контуром ~3 px → size (контур ~1,5 px)"""
     a = down(src, REND // (2 * size))
     a = outline(a, 3)
+    if KIND in ('item', 'resource'):
+        a = drop_shadow(a, 2 * size)
     return down(a, 2)
+
+
+def drop_shadow(a, n):
+    """мягкая тень под вещью: альфа, сплющенная по вертикали и сдвинутая вниз-вправо (солнце спереди-слева),
+    размытая, тёмная полупрозрачная — под вещью"""
+    al = a[..., 3]
+    sh = np.zeros_like(al)
+    dy, dx = int(0.025 * n), int(0.02 * n)
+    sh[dy:, dx:] = al[:-dy or None, :-dx or None]
+    sh = np.clip(blur(sh, max(2, int(0.02 * n))) * 0.45, 0, 1)
+    out = a.copy()
+    k = sh * (1 - al)
+    tot = al + k
+    out[..., :3] = (a[..., :3] * al[..., None] + np.array([0.10, 0.09, 0.08]) * k[..., None]) / np.maximum(tot, 1e-4)[..., None]
+    out[..., 3] = np.clip(tot, 0, 1)
+    return out
 
 
 def sheet(icons, path):
@@ -311,6 +409,9 @@ for root in roots:
         o.hide_render = hide
     view = next((o for o in mine if o.name.split('.')[0] in ('icon_view',) or o.name.endswith('icon_view')), None)
     WORK[:] = [o for o in mine if o.name.split('.')[-1].split('_')[0] in ('head', 'blade', 'tip', 'muzzle')]
+    KIND = OPT.get('kind') or ('building' if any(o.name.split('.')[-1] == 'use' for o in mine) else 'item')
+    if KIND in ('item', 'resource') and view is None:
+        lay_item(root, meshes)
     place_camera(meshes, view)
     sc.render.filepath = tmp
     bpy.ops.render.render(write_still=True)
@@ -321,7 +422,7 @@ for root in roots:
     P._save(a256, os.path.join(OUT, name + '.png'))
     P._save(a128, os.path.join(OUT, name + '_128.png'))
     icons.append((name, a256, a128))
-    print('ICON', name, 'view' if view else 'default', 'meshes', len(meshes))
+    print('ICON', name, KIND, 'meshes', len(meshes))
 if CHECK:
     CHECK = CHECK if os.path.isabs(CHECK) else os.path.join(ROOT_DIR, CHECK)
     os.makedirs(CHECK, exist_ok=True)

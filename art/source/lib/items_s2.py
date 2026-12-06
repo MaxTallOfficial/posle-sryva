@@ -224,7 +224,7 @@ class Item:
 # ======================================================================================================
 # ---------- выгрузка группы ----------
 def export_group(atlas, items, out_glb, preview_dir, size=1024, nsize=512, glow=None, emit_strength=3.0,
-                 margin_px=3):
+                 margin_px=3, keep_bottom=True, fast_pack=False, samples=(24, 48)):
     """Все предметы группы → один .glb: корни с именами предметов (в начале координат, лежат друг в друге),
     узлы «<предмет>.<узел>», пустышки «<предмет>.<пустышка>»; материал atlas (цвет × затенение, нормали);
     glow = {имя материала-источника: имя итогового материала} — светящиеся грани отдельным материалом: база — тот же
@@ -247,12 +247,15 @@ def export_group(atlas, items, out_glb, preview_dir, size=1024, nsize=512, glow=
         if not o.name.endswith('_bake'):
             o.name = 'src.' + o.name
     for c in copies:
-        c['keep_bottom'] = 1                               # предмет в руках крутится: днища видны
+        if keep_bottom:
+            c['keep_bottom'] = 1                           # предмет в руках крутится: днища видны
         BK.cull_hidden(c)
     # развёртка: несколько вариантов упаковки, берём самый плотный
-    fill = BK.unwrap_atlas(copies, margin=margin_px / size, angle=62)
+    # fast_pack: постройки — сотни островков-граней брусьев; вогнутая упаковка на них идёт десятки минут
+    fill = BK.unwrap_atlas(copies, margin=margin_px / size, angle=62, shape='AABB' if fast_pack else 'CONCAVE')
     best = (fill, [_uv_get(c) for c in copies])
-    for shp, mm in (('CONVEX', 'SCALED'), ('CONCAVE', 'ADD'), ('CONCAVE', 'FRACTION')):
+    for shp, mm in ((('CONVEX', 'SCALED'),) if fast_pack else
+                    (('CONVEX', 'SCALED'), ('CONCAVE', 'ADD'), ('CONCAVE', 'FRACTION'))):
         _select(copies)
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='SELECT')
@@ -273,7 +276,7 @@ def export_group(atlas, items, out_glb, preview_dir, size=1024, nsize=512, glow=
     for c in copies:
         texel.setdefault(c['item'], {})[c['src'].split('.', 2)[-1]] = round(BK.texel_density(c, size))
     img_col, img_nrm = BC.bake_atlas_clean(copies, size, atlas, preview_dir=preview_dir, normal_size=nsize,
-                                           color_samples=24, ao_samples=48, margin_px=8)
+                                           color_samples=samples[0], ao_samples=samples[1], margin_px=8)
     for nm in [atlas] + list(glow.values()):              # чистые имена для итоговых материалов
         m_old = bpy.data.materials.get(nm)
         if m_old is not None:
