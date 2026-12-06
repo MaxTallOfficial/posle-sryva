@@ -1,0 +1,34 @@
+Create ONE item sheet for a stylized 3D survival game: 22 inventory items (medicine and food) arranged in a neat grid of 6 columns × 4 rows (the last two cells of the bottom row stay empty), each item centred in its own cell, all at a similar visual size, on a plain flat light warm-grey background (#E2E0D8). No text, no labels, no numbers, no letters, no logos, no watermark, no cell borders.
+
+Style — match the two attached renders from our game exactly: a stylized 3D RENDER with a toon shader (NOT flat 2D, NOT anime, NOT photoreal), soft toon shading with 3 gentle light steps, cool blue-violet coloured shadows (never grey/black), a thin warm dark outline around each object, muted believable colours, clean surfaces with large calm wear patches (scuffs, chips, faded labels), no noise. Light from front-left-top. Each item seen from a 3/4 top-front-left view. Each item has three tones: light main mass, dark supports, ONE saturated accent. Avoid pure red (red belongs to the enemy). Setting: six years after a collapse of a corporate "smart village"; survivors cook and make medicine from what they find — homemade, practical, a bit charming. Every item must have a distinct silhouette and container, recognisable at a glance.
+
+Row 1 — simple food:
+1. baked potato — two baked potatoes on a burdock leaf, cracked skin, a pinch of salt
+2. carrot salad — a glass jar with a metal screw lid, full of grated orange carrot, twine around the neck
+3. berry mors (berry drink) — a dark glass bottle with a cork, dark purple-berry drink, small paper label
+4. corn porridge — a dented aluminium camping pot with a bail handle, lid tilted open, yellow porridge visible
+5. fish soup — a blue thermos flask with a fish sticker, cup-lid on top
+6. pumpkin stew — a hollowed small pumpkin used as a bowl, stew inside, its top as a lid leaning on the side
+
+Row 2:
+7. canned food — a tin can with a pull ring, faded label, a little dented
+8. spicy stew — a small black cast-iron pot with a red-orange chili pod on the lid (orange, not pure red)
+9. pie — a round berry pie with a lattice crust on a checked cloth
+10. reservoir soup — a light-blue enamel milk can with a lid and handle, a few chips
+11. mutant salad — a woven bowl with strange teal-green leaves (slightly unnatural but appetising)
+12. rare fish — a big golden fish hanging on a string hook
+
+Row 3:
+13. night brew — a dark round flask with a cork and a leather strap, a faint cool glow at the neck
+14. burn salve — a round flat tin of ointment with a daisy/flower print on the lid
+15. antidote — a small amber glass vial with a white dropper cap and a green cross label
+16. antistatic — a white plastic bottle with a blue stripe and a pump cap
+17. tonic — a flat glass flask with a cork and a yellow sun label
+18. med kit — an off-white enamel first-aid case with a green cross and a handle
+
+Row 4:
+19. bandage — a roll of white bandage with a green-cross paper band
+20. stimulator — a chunky auto-injector pen, white and graphite with an orange band (not red)
+21. army med kit — an olive canvas roll-up pouch with straps and a small green-cross patch
+22. regen gel — a capsule/vial in a metal frame with softly glowing teal gel inside
+(cells 23 and 24 empty)
