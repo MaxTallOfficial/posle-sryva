@@ -1,9 +1,9 @@
 # Мелочи героя P0 (поток 2) — один контейнер art/export/items_p0.glb с общим атласом мелочей 1024² (Каталог 1.5):
 #   bat_lead          — обычная батарея: свинцовый аккумулятор от мотоцикла, ручка-ремешок, две медные клеммы;
 #   core_simple       — простое ядро: шайба «мозга» бытовой машины корпорации, чёрное стекло с остатками рожицы;
-#   gun_zip_revolver  — самопал: самодельный револьвер на 6 — рамка из полосы с окном на заклёпках, барабан с долами
-#                       и гнёздами, ствол-труба в медной обмотке на двух хомутах, сварной шов, рукоять «птичья голова»
-#                       из двух плашек, курок со спицей, спуск со скобой (переделка 2026-12-06, items_p2c/wpn_kit.py);
+#   gun_zip_revolver  — самопал: револьвер на рамке типа S&W 686 со стволом 4" — круглый барабан на 6 с долами и
+#                       гнёздами, прилит экстрактора, курок со спицей, круглая скоба, изогнутая ореховая рукоять;
+#                       приметы самоделки — медная обмотка у рамки, хомут, заклёпки, изолента (переделка 2, 2026-12-06);
 #   ammo_scrap        — самодельные патроны: жестяная банка с разнокалиберными гильзами;
 #   med_bandage       — бинт: рулон небелёного льна, перевязанный ниткой, зелёная метка с белым крестом;
 #   food_baked_potato — печёный картофель: две картофелины в лопухе, перевязанные травинкой;
@@ -343,17 +343,26 @@ def build_core(off):
 
 # ======================================================================================================
 # ---------- gun_zip_revolver: самопал ----------
-# Образец — самодельный револьвер «из гаража»: ствол из толстостенной трубки, барабан на 6 из обрезка прута
-# (6 гнёзд видны с торца), рамка из стальной полосы на заклёпках, рукоять — две деревянные плашки на заклёпках,
-# ствол обмотан медной проволокой (рецепт: медь). 0,32 м (×1,2, детали толще). Сверху (камера 55°) читается бугор
-# барабана — главная примета (Каталог 1.7). Тона: светлые плашки / тёмное железо / медь обмотки. Износ «рабочее».
-# Оси: ствол — −Y, верх — +Z, начало — grip_r (середина рукояти).
-GZ_C = 0.088            # ось барабана
-GZ_B = 0.107            # ось ствола (верхнее гнездо барабана)
-
-
-def gun_iron_extra(nt, p, n, c):
-    return rust_spots(nt, p, c, 0.5, 30.0, 21.0)
+# Образец — револьвер на рамке типа S&W 686 / K-frame со стволом 4", переделанный «в гараже» (переделка 2: «кривой,
+# не похож на револьвер»). Силуэт — настоящий: круглый барабан на 6 с шестью долами и гнёздами на торце, верхняя
+# перемычка рамки с прорезью целика, круглый щит за барабаном, защёлка барабана; ствол ≈ 2 длины барабана, тонкий,
+# с прилитом экстрактора на всю длину и мушкой-«рампой»; курок со спицей; круглая скоба и гнутый спуск; изогнутая
+# деревянная рукоять под 113° к оси канала, с насечкой и винтом. Приметы самоделки — вторые: короткая медная
+# обмотка у рамки (рецепт: медь), хомут у дула, заклёпки вместо винтов боковой крышки, рукоять перемотана изолентой.
+# Масштаб ×1,25 к настоящему (мелочь в руке крупнее): длина 0,29 м. Тона: серая сталь / тёмные курок, спуск,
+# скоба / орех рукояти; медь и рыжая вставка мушки — мелкие. Износ «рабочее»: риски шлифовки, редкие пятна
+# ржавчины, затёртые кромки, лак рукояти стёрт.
+# Оси: ствол — −Y, верх — +Z, начало — grip_r (середина рукояти). Профиль снят с бокового фото 686 (1 px = 0,55 мм).
+GZ_B = 0.0935           # ось канала ствола (верхнее гнездо барабана)
+GZ_C = 0.0770           # ось барабана
+CYL_R = 0.0235          # радиус барабана
+CYL_Y0, CYL_Y1 = -0.0660, -0.1180     # задний и передний торцы барабана
+CH_R = 0.0165           # радиус окружности гнёзд
+BAR_R = 0.0088          # радиус ствола
+MUZ_Y = -0.2360         # дульный срез
+FR_T = 0.0135           # полутолщина рамки
+GRIP_C = (0.0078, -0.040)          # точка на оси рукояти (середина ленты)
+GRIP_D = (0.368, -0.929)           # ось рукояти сверху вниз (21,6° от вертикали назад: 111,6° к оси канала)
 
 
 def rust_spots(nt, p, c, amt=1.0, scale=14.0, seed=0.0, col='#7A4326'):
@@ -362,117 +371,239 @@ def rust_spots(nt, p, c, amt=1.0, scale=14.0, seed=0.0, col='#7A4326'):
 
 
 def cyl_front_build(nt, g):
-    """торец барабана: 6 тёмных гнёзд по кругу и ось"""
+    """торец барабана: 6 тёмных гнёзд с фаской по кругу и ось экстрактора"""
     p = texco(nt, None).outputs['Object']
     x, y, z = sepxyz(nt, p)
     dz = fm(nt, 'SUBTRACT', z, GZ_C)
-    c = hx('#55585B')
+    c = hx('#6E7378')
     for k in range(6):
         a = math.pi / 2 + 2 * math.pi * k / 6
-        cx, cz = 0.019 * math.cos(a), 0.019 * math.sin(a)
+        cx, cz = CH_R * math.cos(a), CH_R * math.sin(a)
         d = fm(nt, 'SQRT', fm(nt, 'ADD', fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', x, cx), fm(nt, 'SUBTRACT', x, cx)),
                               fm(nt, 'MULTIPLY', fm(nt, 'SUBTRACT', dz, cz), fm(nt, 'SUBTRACT', dz, cz))))
-        c = mixc(nt, maprange(nt, d, 0.0088, 0.0076, 0.0, 1.0), c, hx('#8A8C8E'))
-        c = mixc(nt, maprange(nt, d, 0.0072, 0.0062, 0.0, 1.0), c, hx('#141414'))
+        c = mixc(nt, maprange(nt, d, 0.0064, 0.0056, 0.0, 1.0), c, hx('#B4B9BE'))     # светлая фаска гнезда
+        c = mixc(nt, maprange(nt, d, 0.0052, 0.0046, 0.0, 1.0), c, hx('#0E0E10'))     # гнездо
     d0 = fm(nt, 'SQRT', fm(nt, 'ADD', fm(nt, 'MULTIPLY', x, x), fm(nt, 'MULTIPLY', dz, dz)))
-    return mixc(nt, maprange(nt, d0, 0.0045, 0.0035, 0.0, 1.0), c, hx('#2A2A2A'))
+    c = mixc(nt, maprange(nt, d0, 0.0042, 0.0036, 0.0, 1.0), c, hx('#3A3D40'))
+    return mixc(nt, maprange(nt, d0, 0.0203, 0.0213, 0.0, 1.0), c, hx('#B0B5BA'))     # фаска кромки
 
 
-def wrap_build(nt, g):
-    """медная обмотка: витки по спирали (шаг 6 мм), тёмные щели между витками, местами окись"""
-    p = texco(nt, None).outputs['Object']
-    x, y, z = sepxyz(nt, p)
-    ang = fm(nt, 'ARCTAN2', fm(nt, 'SUBTRACT', z, GZ_B), x)
-    ph = fm(nt, 'FRACT', fm(nt, 'ADD', fm(nt, 'DIVIDE', y, 0.006), fm(nt, 'DIVIDE', ang, 2 * math.pi)))
-    tri = fm(nt, 'ABSOLUTE', fm(nt, 'SUBTRACT', ph, 0.5))
-    c = mixc(nt, maprange(nt, tri, 0.38, 0.48, 0.0, 1.0), hx('#D08446'), hx('#4A2A18'))
-    c = mixc(nt, maprange(nt, tri, 0.05, 0.18, 1.0, 0.0), c, hx('#F0B27A'))
-    ox = noise(nt, p, 50.0, 2.0)
-    return mixc(nt, maprange(nt, ox, 0.62, 0.66, 0.0, 0.8), c, hx('#6E9078'))
-
-
-def grip_wood_extra(nt, p, n, c):
-    # затёртые до светлого края плашек, тёмные пятна пота посередине
-    nn = noise(nt, p, 25.0, 2.0, (4, 4, 4))
-    return mixc(nt, maprange(nt, nn, 0.58, 0.64, 0.0, 0.5), c, hx('#7E5E3E'))
-
-
-M_GIRON = M('GunIron', gen('#4B4D50', 'steel_dull', sat=0.3, width=0.12, keep=(0.10, 0.06), edge=0.4),
-            build=worn(hx('#4B4D50'), hx('#6E7174'), hx('#55585B'), MUD, -1, -1, edge_thr=0.5, nscale=30.0, seed=21.0,
-                       dirt_amt=0.0, extra=gun_iron_extra), gloss=0.3)
-M_GCYLF = M('GunCylFront', dict(kind='own'), build=cyl_front_build, gloss=0.3)
-M_GWOOD = M('GunWood', gen('#C9A170', 'wood_bleached', sat=0.6, width=0.18, along='Z', cav=0.5, edge=0.3, bump=0.7),
-            build=worn(hx('#C9A170'), hx('#A88458'), hx('#D4B080'), MUD, -1, -1, edge_thr=0.5, nscale=20.0, seed=22.0,
-                       fade_amt=0.2, dirt_amt=0.0, extra=grip_wood_extra))
-M_GWRAP = M('GunWrap', dict(kind='own'), build=wrap_build, gloss=0.5)
-M_GBORE = M('GunBore', dict(kind='own'), color=hx('#121212'))
-M_RIVET = M('Rivet', gen('#8A8C8C', 'steel_dull', sat=0.2, width=0.05, edge=0.5),
-            build=worn(hx('#8A8C8C'), hx('#A6A8A8'), hx('#929494'), MUD, -1, -1, nscale=80.0, dirt_amt=0.0), gloss=0.4)
-
-
-def cyl_iron_extra(nt, p, n, c):
-    """барабан: шесть тёмных долов вдоль оси (между гнёздами) и ржавчина"""
+def cyl_flute_extra(nt, p, n, c):
+    """барабан: дно долов темнее (читаются шесть долов), кромки долов светлее"""
     x, y, z = sepxyz(nt, p)
     a = fm(nt, 'ARCTAN2', fm(nt, 'SUBTRACT', z, GZ_C), x)
-    fl = fm(nt, 'ABSOLUTE', fm(nt, 'SINE', fm(nt, 'MULTIPLY', a, 3.0)))
-    m = fm(nt, 'MULTIPLY', maprange(nt, fl, 0.20, 0.08, 0.0, 0.85), K.band(nt, y, -0.032, 0.008, 0.002))
-    return mixc(nt, m, c, hx('#1C1D1F'))
+    fl = fm(nt, 'ABSOLUTE', fm(nt, 'SINE', fm(nt, 'MULTIPLY', a, 3.0)))       # 0 — середина дола (0°, 60°…)
+    yb = K.band(nt, y, -0.1115, -0.0745, 0.002)
+    c = mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, fl, 0.62, 0.40, 0.0, 0.80), yb), c, hx('#2E3236'))
+    return mixc(nt, fm(nt, 'MULTIPLY', maprange(nt, fl, 0.70, 0.86, 0.0, 0.45), yb), c, hx('#EEF2F6'))
+
+
+def grip_extra(nt, p, n, c):
+    """рукоять: насечка ромбом на поле посередине (гладкая рамка вокруг), тёмные пятна пота"""
+    x, y, z = sepxyz(nt, p)
+    dy, dz = fm(nt, 'SUBTRACT', y, GRIP_C[0]), fm(nt, 'SUBTRACT', z, GRIP_C[1])
+    u = fm(nt, 'ADD', fm(nt, 'MULTIPLY', dy, GRIP_D[0]), fm(nt, 'MULTIPLY', dz, GRIP_D[1]))
+    v = fm(nt, 'ADD', fm(nt, 'MULTIPLY', dy, -GRIP_D[1]), fm(nt, 'MULTIPLY', dz, GRIP_D[0]))
+    m = fm(nt, 'MULTIPLY', K.band(nt, u, -0.044, -0.011, 0.0012), K.band(nt, v, -0.0125, 0.0125, 0.0012))
+    ch = W.checker(0.0034, 0.80, '#1A0E08')(nt, p, n, c)
+    c = mixc(nt, m, c, ch)
+    nn = noise(nt, p, 22.0, 2.0, (4, 4, 4))
+    return mixc(nt, maprange(nt, nn, 0.60, 0.66, 0.0, 0.35), c, hx('#4A2C16'))
+
+
+M_GCYLF = M('GunCylFront', dict(kind='own'), build=cyl_front_build, gloss=0.4)
+
+
+def fluted_cylinder(seg=72, depth=0.0046, w=19.0):
+    """барабан на 6: тело вращения (72 = 6 × 12 сегментов, дол — по центру вершины), шесть долов с круглыми концами
+    между гнёздами (0°, 60°…), фаски торцов; торцы закрыты"""
+    bm = bmesh.new()
+    elay, clay = geo.layers(bm)
+    rings_def = [(CYL_Y0, 0.0213, 0.0, 1), (CYL_Y0 - 0.0016, CYL_R, 0.0, 0), (-0.0735, CYL_R, 0.0, 0),
+                 (-0.0765, CYL_R, 0.55, 0), (-0.0795, CYL_R, 0.92, 0), (-0.0830, CYL_R, 1.0, 0),
+                 (-0.1030, CYL_R, 1.0, 0), (-0.1065, CYL_R, 0.92, 0), (-0.1095, CYL_R, 0.55, 0),
+                 (-0.1125, CYL_R, 0.0, 0), (CYL_Y1 + 0.0016, CYL_R, 0.0, 1), (CYL_Y1, 0.0213, 0.0, 1)]
+    rings = []
+    for y, r, g, _e in rings_def:
+        ring = []
+        for i in range(seg):
+            th = 2 * math.pi * i / seg
+            dd = min(abs(((math.degrees(th) + 30.0) % 60.0) - 30.0), 60.0)    # до ближайшего дола
+            f = 0.5 * (1 + math.cos(math.pi * dd / w)) if dd < w else 0.0
+            rr = r - depth * f * g
+            ring.append(bm.verts.new((rr * math.cos(th), y, GZ_C + rr * math.sin(th))))
+        rings.append(ring)
+    for k in range(len(rings) - 1):
+        a, b = rings[k], rings[k + 1]
+        for i in range(seg):
+            j = (i + 1) % seg
+            f = bm.faces.new((a[i], a[j], b[j], b[i]))
+            if k == 0 or k == len(rings) - 2:          # фаски торцов — «кромка»
+                f[elay] = 1.0
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
+def prism_y(poly_xz, y0, y1):
+    """призма вдоль Y по выпуклому сечению [(x, z)] (хомут и обмотка поверх ствола с прилитом)"""
+    bm = bmesh.new()
+    geo.layers(bm)
+    a = [bm.verts.new((x, y0, z)) for x, z in poly_xz]
+    b = [bm.verts.new((x, y1, z)) for x, z in poly_xz]
+    n = len(poly_xz)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
+def barrel_section(grow, n_top=24, n_bot=6):
+    """сечение «ствол + прилит»: полукруг ствола сверху, прямые бока прилита, скруглённый низ; grow — на сколько
+    шире ствола"""
+    R = BAR_R + grow
+    xh = 0.0074 + grow
+    zb, rb = 0.0695 - grow, 0.0040
+    pts = []
+    for k in range(n_top + 1):                       # сверху: от +X через верх к −X
+        t = math.pi * k / n_top
+        pts.append((R * math.cos(t), GZ_B + R * math.sin(t)))
+    pts.append((-xh, GZ_B - 0.004))
+    for k in range(n_bot + 1):                       # низ слева
+        t = math.pi + (math.pi / 2) * k / n_bot
+        pts.append((-xh + rb + rb * math.cos(t), zb + rb + rb * math.sin(t)))
+    for k in range(n_bot + 1):                       # низ справа
+        t = 1.5 * math.pi + (math.pi / 2) * k / n_bot
+        pts.append((xh - rb + rb * math.cos(t), zb + rb + rb * math.sin(t)))
+    pts.append((xh, GZ_B - 0.004))
+    return pts
+
+
+def tape_band(bm, c, d, u0, u1, grow):
+    """изолента поверх рукояти: копия сетки рукояти bm, обрезанная плоскостями поперёк оси d (u = u0 и u = u1 от
+    точки c), открытые края закрыты, сетка раздута по нормалям на grow"""
+    no = Vector((0.0, d[0], d[1]))
+    for u, keep_pos in ((u0, True), (u1, False)):
+        co = Vector((0.0, c[0] + d[0] * u, c[1] + d[1] * u))
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6, plane_co=co,
+                               plane_no=no, clear_inner=keep_pos, clear_outer=not keep_pos)
+    bmesh.ops.holes_fill(bm, edges=bm.edges[:], sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * grow
+    return bm
 
 
 def build_gun(off):
     it = IT.Item('gun_zip_revolver', off)
     it.node('Body')
-    it.node('cylinder', (0, -0.012, GZ_C))
-    it.node('hammer', (0, 0.030, 0.118))
+    it.node('cylinder', (0, (CYL_Y0 + CYL_Y1) / 2, GZ_C))
+    it.node('hammer', (0, -0.0470, 0.0790))
     it.node('Details')
-    m_ir = W.rusty('GunIron', '#62625E', 21.0)
-    m_cy = W.rusty('GunCyl', '#6A6A66', 22.0, extra=cyl_iron_extra)
-    m_wd = W.wood('GunWood', '#B98250', 23.0, along='Z')
-    m_cu = Q.metal('GunWrap', '#C8743A', sat=0.0, gloss=0.6, seed=24.0, width=0.06, axis='Y',
-                   extra=Q.chain(Q.turns('Y', 0.0045, '#4A220C', 0.6), Q.spots('#6E9078', 0.5, 9.0, 24.0, 0.66)))
-    m_riv = W.bright('Rivet', '#B0B4B6', 25.0)
-    # рамка из стальной полосы: окно под барабан, «хвост» к рукояти
-    fr = [(-0.054, 0.040), (0.030, 0.040), (0.040, 0.050), (0.044, 0.120), (0.034, 0.140), (-0.048, 0.142),
-          (-0.056, 0.130)]
-    win = [(-0.042, 0.056), (0.022, 0.056), (0.022, 0.124), (-0.042, 0.124)]
-    it.part('Frame', Q.side(fr, 0.0120, 0.004, 4, holes=[win]), m_ir, 'Body', uvw=1.2)
-    for y, z in ((-0.048, 0.132), (-0.048, 0.048), (0.032, 0.130), (0.032, 0.048)):
-        it.part('FrameRivet', Q.cyl(0.0035, -0.0135, 0.0135, axis='X', at=(0, y, z)), m_riv, 'Details', uvw=0.1)
-    it.part('Axle', Q.cyl(0.0045, -0.046, 0.026, axis='Y', at=(0, 0, GZ_C)), m_riv, 'Body', uvw=0.1)
-    # барабан на 6: тело с долами, торец с гнёздами
-    it.part('Cylinder', Q.lathe_at([(0.024, -0.040), (0.0295, -0.037), (0.0295, 0.013), (0.026, 0.016),
-                                    (0.0, 0.016)], axis='Y', at=(0, 0, GZ_C), cap0=False), m_cy, 'cylinder', uvw=1.3)
-    it.part('CylFront', K.disc(0.0242, -0.0402, 64, up=False, axis='Y', cx=GZ_C, cy=0.0), M_GCYLF, 'cylinder',
-            uvw=1.5, smooth=False, wnormal=False)
-    # ствол — толстостенная труба в медной обмотке на двух хомутах; сварной шов у рамки
-    it.part('Barrel', W.barrel(0.0150, -0.040, -0.232, GZ_B, cap0=False), m_ir, 'Body', uvw=1.1)
-    W.crown(it, -0.232, GZ_B, 0.0150, 0.0062, m_ir)
-    W.wrap_simple(it, 'Body', -0.074, -0.172, 0.0150, m_cu, axis='Y', at=(0, 0, GZ_B), step=0.0028, ripple=0.033)
-    for y in (-0.068, -0.178):
-        W.hose_clamp(it, y, GZ_B, 0.0150)
-    W.weld(it, -0.050, GZ_B, 0.0152)
-    W.front_sight(it, -0.222, GZ_B + 0.014, 0.012, m_ir)
-    it.part('RearNotch', K.box((0.012, 0.010, 0.006), 0.0015, (0, 0.022, 0.145)), m_ir, 'Details', uvw=0.1)
-    # рукоять «птичья голова»: стальная полоса и две деревянные плашки на заклёпках
-    gp = [(-0.004, 0.044), (0.040, 0.044), (0.046, 0.020), (0.056, -0.020), (0.060, -0.052), (0.048, -0.064),
-          (0.024, -0.062), (0.014, -0.030), (0.004, 0.006)]
-    it.part('GripStrip', Q.side(gp, 0.0060, 0.003, 3), m_ir, 'Body', uvw=0.8)
-    gpp = [(0.000, 0.038), (0.036, 0.038), (0.042, 0.016), (0.052, -0.020), (0.054, -0.048), (0.046, -0.058),
-           (0.028, -0.056), (0.018, -0.028), (0.006, 0.006)]
+    m_st = W._M('RevSteel', '#6E7378', 'steel_dull',
+                Q.chain(W.brush('Y', 0.18), Q.rust(0.35, 6.0, 31.0, '#7E4A2A', 0.70)), gloss=0.5, seed=31.0,
+                sat=0.12, width=0.12, edge=0.8, edge_col='#E0E4E8', contrast=1.45)
+    m_cy = W.bright('RevCyl', '#A0A6AC', 32.0, extra=cyl_flute_extra)
+    m_dk = W.blued('RevDark', '#454B54', 33.0)
+    m_wd = W.wood('RevWood', '#8A4A28', 34.0, along='Z', extra=grip_extra)
+    m_cu = Q.metal('RevWire', '#C8743A', sat=0.0, gloss=0.6, seed=35.0, width=0.06, axis='Y',
+                   extra=Q.chain(Q.turns('Y', 0.0022, '#4A220C', 0.65, slant=0.0),
+                                 Q.spots('#6E9078', 0.45, 9.0, 35.0, 0.68)))
+    m_cl = W.bright('ClampSteel', '#C2C6C8', 12.0)
+    m_tp = W.tape('RevTape', '#2E3034', axis='Z', pitch=0.0050, seed=36.0)
+    m_or = Q.flat('RevSightInsert', '#F07A1E')
+
+    # --- рамка: верхняя перемычка над барабаном, окно, низ под барабаном, хвост к рукояти и «рог» над ней;
+    # перед окна — узкая стойка (как у настоящей рамки): с ракурса 3/4 спереди виден торец барабана с гнёздами
+    fr = [(-0.1215, 0.0525), (-0.0625, 0.0525), (-0.0625, 0.1015), (-0.1215, 0.1015), (-0.1215, 0.1080),
+          (-0.0560, 0.1080), (-0.0540, 0.1000), (-0.0500, 0.0870), (-0.0400, 0.0790), (-0.0300, 0.0745),
+          (-0.0160, 0.0705), (-0.0060, 0.0695), (-0.0010, 0.0670), (-0.0045, 0.0615), (-0.0070, 0.0540),
+          (-0.0150, 0.0400), (-0.0300, 0.0260), (-0.0460, 0.0190), (-0.0540, 0.0180), (-0.0570, 0.0260),
+          (-0.0620, 0.0340), (-0.1070, 0.0340), (-0.1215, 0.0385)]
+    it.part('Frame', Q.side(fr, FR_T, 0.0025, 3, inset=0.0024), m_st, 'Body', uvw=1.2)
+    post = [(-0.1200, 0.0370), (-0.1200, 0.1078), (-0.1300, 0.1060), (-0.1340, 0.1045), (-0.1340, 0.0500),
+            (-0.1270, 0.0400)]
+    it.part('FramePost', Q.side(post, 0.0095, 0.0020, 2, inset=0.0022), m_st, 'Body', uvw=0.6)
+    # щит за барабаном — круглый, шире рамки
+    it.part('RecoilShield', Q.lathe_at([(0.0245, -0.0625), (0.0245, -0.0575), (0.0215, -0.0540), (0.0, -0.0540)],
+                                       axis='Y', at=(0, 0, GZ_C)), m_st, 'Body', uvw=0.6)
+    # защёлка барабана (на видимом боку — самоделка) и заклёпки боковой крышки
+    it.part('Latch', K.box((0.0040, 0.0120, 0.0075), 0.0016, (-FR_T - 0.0012, -0.0470, 0.0700)), m_dk, 'Details',
+            uvw=0.1)
+    for y, z in ((-0.0420, 0.0640), (-0.0230, 0.0610), (-0.0880, 0.0420)):
+        for sx in (-1, 1):
+            it.part('Rivet', Q.cyl(0.0022, sx * (FR_T - 0.0004), sx * (FR_T + 0.0010), axis='X', seg=16,
+                                   at=(0, y, z)), m_dk, 'Details', uvw=0.05)
+    W.rear_sight(it, -0.0590, 0.1078, m=m_dk, h=0.0055, w=0.0140)
+
+    # --- барабан: шесть долов, торец с гнёздами, ось экстрактора
+    it.part('Cylinder', fluted_cylinder(), m_cy, 'cylinder', uvw=1.3)
+    it.part('CylFront', K.disc(0.0222, CYL_Y1 - 0.0002, 64, up=False, axis='Y', cx=GZ_C, cy=0.0), M_GCYLF,
+            'cylinder', uvw=1.5, smooth=False, wnormal=False)
+    it.part('Yoke', Q.cyl(0.0040, CYL_Y1 - 0.0002, -0.1225, axis='Y', seg=32, at=(0, 0, GZ_C)), m_st, 'cylinder',
+            uvw=0.1)
+
+    # --- ствол 4": тонкий, прилит экстрактора на всю длину, планка сверху, мушка-рампа с рыжей вставкой
+    it.part('Barrel', W.barrel(BAR_R, -0.1220, MUZ_Y, GZ_B, cap0=False), m_st, 'Body', uvw=1.1)
+    W.crown(it, MUZ_Y, GZ_B, BAR_R, 0.0040, m_st)
+    lug = [(-0.1250, 0.0890), (MUZ_Y + 0.0004, 0.0890), (MUZ_Y + 0.0004, 0.0760), (MUZ_Y + 0.0040, 0.0695),
+           (-0.1250, 0.0695)]
+    it.part('Underlug', Q.side(lug, 0.0074, 0.0035, 3), m_st, 'Body', uvw=1.0)
+    rib = [(-0.1300, GZ_B + 0.0040), (MUZ_Y + 0.0006, GZ_B + 0.0040), (MUZ_Y + 0.0006, 0.1040),
+           (-0.1300, 0.1045)]
+    it.part('Rib', Q.side(rib, 0.0040, 0.0012, 2), m_st, 'Body', uvw=0.8)
+    ramp = [(-0.2140, 0.1030), (MUZ_Y + 0.0020, 0.1030), (MUZ_Y + 0.0020, 0.1125), (-0.2280, 0.1125)]
+    it.part('FrontSight', Q.side(ramp, 0.0018, 0.0010, 1), m_st, 'Details', uvw=0.1)
+    it.part('SightInsert', Q.side([(-0.2200, 0.1060), (-0.2160, 0.1040), (-0.2265, 0.1110), (-0.2275, 0.1110)],
+                                  0.0020, 0.0, 1), m_or, 'Details', uvw=0.05)
+    # самоделка: короткая медная обмотка у рамки и хомут у дула (поверх ствола с прилитом)
+    it.part('Wire', prism_y(barrel_section(0.0014), -0.1385, -0.1505), m_cu, 'Details', uvw=0.4)
+    it.part('Clamp', prism_y(barrel_section(0.0010), -0.2010, -0.2070), m_cl, 'Details', uvw=0.2)
+    it.part('ClampLock', K.box((0.0060, 0.0090, 0.0075), 0.0012, (-BAR_R - 0.0045, -0.2040, 0.0860)), m_cl,
+            'Details', uvw=0.1)
+    Q.hexbolt(it, (-BAR_R - 0.0078, -0.2040, 0.0860), 'X', r=0.0020, h=0.0030, nd='Details', m=m_cl, seg=6)
+
+    # --- курок со спицей (тёмный), круглая скоба и гнутый спуск
+    hm = [(-0.0515, 0.0760), (-0.0515, 0.0935), (-0.0490, 0.1000), (-0.0440, 0.1020), (-0.0330, 0.0995),
+          (-0.0215, 0.0950), (-0.0170, 0.0915), (-0.0200, 0.0880), (-0.0330, 0.0858), (-0.0410, 0.0815),
+          (-0.0440, 0.0760)]
+    it.part('Hammer', Q.side(hm, 0.0042, 0.0016, 2), m_dk, 'hammer', uvw=0.4)
+    gpts = [(0, -0.1056, 0.0370), (0, -0.1052, 0.0250), (0, -0.1022, 0.0130), (0, -0.0952, 0.0040),
+            (0, -0.0825, -0.0005), (0, -0.0690, 0.0015), (0, -0.0600, 0.0085), (0, -0.0558, 0.0160),
+            (0, -0.0545, 0.0240)]
+    it.part('Guard', W.tube16(gpts, 0.0042, 0.0026, up=(1, 0, 0)), m_st, 'Body', uvw=0.4)
+    tr = [(0, -0.0790, 0.0360), (0, -0.0775, 0.0250), (0, -0.0790, 0.0155), (0, -0.0840, 0.0085),
+          (0, -0.0895, 0.0058)]
+    it.part('Trigger', K.tube(tr, 0.0038, 0.0021, seg=16, up=(1, 0, 0)), m_dk, 'Details', uvw=0.3)
+
+    # --- рукоять: изогнутая, орех с насечкой, винт; перемотана изолентой внизу
+    gp = [(-0.0055, 0.0644), (-0.00275, 0.0523), (0.0011, 0.0385), (0.00825, 0.0220), (0.0165, 0.00825),
+          (0.02475, -0.0110), (0.0310, -0.0275), (0.0355, -0.0440), (0.0380, -0.0560), (0.0378, -0.0605),
+          (0.0160, -0.0636), (-0.0170, -0.0614), (-0.0195, -0.0561), (-0.0190, -0.0440), (-0.0178, -0.0302),
+          (-0.0178, -0.0138), (-0.0209, -0.0011), (-0.0286, 0.0066), (-0.0396, 0.0121), (-0.0484, 0.0165),
+          (-0.0534, 0.0231), (-0.0550, 0.0292), (-0.0385, 0.0412), (-0.0220, 0.0539), (-0.0090, 0.0630)]
+    gpr = Q.rounded(gp, 0.004, 3)
+    it.part('Grip', Q.side(gpr, 0.0165, 0.0, 1, inset=0.0065, edge_ratio=0.5), m_wd, 'Body', uvw=1.2)
+    band = tape_band(Q.side(gpr, 0.0165, 0.0, 1, inset=0.0065, edge_ratio=0.5), GRIP_C, GRIP_D, -0.0070, 0.0070,
+                     0.0009)
+    it.part('GripTape', band, m_tp, 'Details', uvw=0.5)
+    sc = (GRIP_C[0] - 0.050 * GRIP_D[0], GRIP_C[1] - 0.050 * GRIP_D[1])
     for sx in (-1, 1):
-        g = Q.side(gpp, 0.0050, 0.006, 4)
-        IT.xf(g, K.T(sx * 0.0110, 0, 0))
-        it.part('GripPlate', g, m_wd, 'Body', uvw=1.2)
-        for y, z in ((0.020, 0.018), (0.036, -0.036)):
-            it.part('GripRivet', Q.cyl(0.0040, sx * 0.0158, sx * 0.0172, axis='X', at=(0, y, z)), m_riv, 'Details',
-                    uvw=0.05)
-    # курок со спицей
-    it.part('Hammer', Q.side([(0.024, 0.100), (0.040, 0.104), (0.050, 0.134), (0.060, 0.146), (0.052, 0.152),
-                              (0.040, 0.142), (0.026, 0.124)], 0.0050, 0.002, 3), m_ir, 'hammer', uvw=0.5)
-    W.guard_trigger(it, -0.040, 0.012, 0.040, 0.034, m=m_ir)
-    W.icon_view(it, 30.0, -15.0)
+        it.part('GripScrew', Q.lathe_at([(0.0038, sx * 0.0160), (0.0038, sx * 0.0168), (0.0030, sx * 0.0174),
+                                         (0.0, sx * 0.0175)], axis='X', seg=32, at=(0, sc[0], sc[1])), m_cl,
+                'Details', uvw=0.05)
+
+    # значок: правый бок, чуть спереди (виден торец барабана с гнёздами) и чуть сверху, дуло вправо-вверх
+    dv = Vector((-math.cos(rad(14)) * math.cos(rad(36)), -math.cos(rad(14)) * math.sin(rad(36)), math.sin(rad(14))))
+    R = (-dv).to_track_quat('-Z', 'Y').to_matrix() @ Matrix.Rotation(rad(-6), 3, 'Z')
+    it.empty('icon_view', tuple(dv * 1.5), R.to_euler())
     it.empty('grip_r', (0, 0, 0))
-    it.empty('muzzle', (0, -0.234, GZ_B))
+    it.empty('muzzle', (0, MUZ_Y - 0.002, GZ_B))
     it.empty('stow', (0, 0, 0))
     return it
 
