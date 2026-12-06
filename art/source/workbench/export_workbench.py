@@ -97,7 +97,8 @@ def export_model(model, out_name, size, tree, normal_size=None, double_sided=(),
     if before_bake:
         before_bake(copies)
     # поле достраивается по общей маске: острова разных деталей не затирают друг друга (см. lib/bake_clean.py)
-    img_col, img_nrm = BC.bake_atlas_clean(copies, size, out_name, preview_dir=PREVIEW, normal_size=normal_size)
+    img_col, img_nrm = BC.bake_atlas_clean(copies, size, out_name, preview_dir=PREVIEW, normal_size=normal_size,
+                                           color_samples=24, ao_samples=48)
     if after_bake:
         after_bake(copies)
 
@@ -164,9 +165,9 @@ if STATE == 1:
     WB_TREE.append(('workpiece', BLEND, 'workpiece'))
 ONLY = os.environ.get('WB_ONLY', '')                    # WB_ONLY=tb — выгрузить только ящик (из workbench_0.blend)
 if ONLY != 'tb':
-    export_model('wb', BLEND, 1024, WB_TREE, normal_size=512, double_sided=('roof',))
+    export_model('wb', BLEND, 2048, WB_TREE, normal_size=1024, double_sided=('roof',))
 
-if STATE == 0:
+if STATE == 0 and ONLY != 'wb':                      # WB_ONLY=wb — только верстак
     # Ящик печётся с ОТКРЫТОЙ крышкой (угол как build_workbench.LID_OPEN): внутри — затенение открытого ящика,
     # тёмное только в углах; закрытая крышка заперла бы внутренность в темноту. Чистка днищ и выгрузка — при
     # закрытой крышке: копии крышки поворачиваются только на время запекания. В игру ящик уходит закрытым.
@@ -192,7 +193,7 @@ if STATE == 0:
         vl.update()
         print('LID', 'opened for bake' if opening else 'closed after bake', 'parts', n)
 
-    export_model('tb', 'toolbox_old', 512,
+    export_model('tb', 'toolbox_old', 2048,
                  [('Body', 'toolbox_old', 'Body'), ('lid', 'toolbox_old', 'lid'), ('tray', 'toolbox_old', 'tray')],
-                 before_bake=lambda cs: lid_turn(cs, True), after_bake=lambda cs: lid_turn(cs, False))
+                 normal_size=1024, before_bake=lambda cs: lid_turn(cs, True), after_bake=lambda cs: lid_turn(cs, False))
 print('EXPORT DONE')

@@ -29,6 +29,70 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import toon, geo, preview as P, shelter as SH
 from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal, combxyz, vm, put, S
 from lib.toon import toon_mat, worn
+from lib import look
+import mathutils
+DETAIL = look.ON                       # стиль «фактуры»: детальнее геометрия ящика (вмятины, заклёпки, петли, закатанный край)
+
+
+def dent_bm(bm, dents, cuts=12, min_area=0.03, mat_index=0, wave=0.0005, seed=0.0):
+    """Вмятины: крупные грани (материал mat_index, площадь > min_area) режутся сеткой, внутренние вершины
+    продавливаются внутрь гауссовыми вмятинами dents=[(центр, радиус, глубина)] и лёгкой волной листа."""
+    bm.normal_update()
+    big = [f for f in bm.faces if f.material_index == mat_index and f.calc_area() > min_area]
+    edges = list({e for f in big for e in f.edges})
+    if not edges:
+        return bm
+    res = bmesh.ops.subdivide_edges(bm, edges=edges, cuts=cuts, use_grid_fill=True)
+    bm.normal_update()
+    inner = [g for g in res['geom_inner'] if isinstance(g, bmesh.types.BMVert)]
+    off = Vector((seed, seed * 1.3, seed * 0.7))
+    moves = []
+    for v in inner:
+        d = 0.0
+        for c, r, dep in dents:
+            q = (v.co - Vector(c)).length_squared
+            d += dep * math.exp(-q / (r * r))
+        d += wave * mathutils.noise.noise(v.co * 9.0 + off)
+        moves.append((v, v.normal * (-d)))
+    for v, m in moves:
+        v.co += m
+    bm.normal_update()
+    return bm
+
+
+def rivet_bm(c, n, r=0.0045, hgt=0.0024, seg=8):
+    """заклёпка: низкий купол"""
+    bm = bmesh.new()
+    geo.layers(bm)
+    n = Vector(n).normalized()
+    a = n.orthogonal().normalized()
+    b = n.cross(a)
+    c = Vector(c)
+    base = [bm.verts.new(c + (a * math.cos(2 * math.pi * k / seg) + b * math.sin(2 * math.pi * k / seg)) * r - n * 0.0006)
+            for k in range(seg)]
+    mid = [bm.verts.new(c + (a * math.cos(2 * math.pi * k / seg) + b * math.sin(2 * math.pi * k / seg)) * (r * 0.72) + n * (hgt * 0.72))
+           for k in range(seg)]
+    top = bm.verts.new(c + n * hgt)
+    for k in range(seg):
+        j = (k + 1) % seg
+        bm.faces.new((base[k], base[j], mid[j], mid[k]))
+        bm.faces.new((mid[k], mid[j], top))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        if f.normal.dot(f.calc_center_median() - c) < 0:
+            f.normal_flip()
+    return bm
+
+
+def rivets(points):
+    out = None
+    for c, n in points:
+        r_ = rivet_bm(c, n)
+        if out is None:
+            out = r_
+        else:
+            geo.merge_into(out, r_)
+    return out
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 STATE = 1
@@ -96,6 +160,25 @@ def tm(p):
 # ---------- материалы ----------
 M = toon_mat
 DIRT, GRIME = hx('#5E5843'), hx('#4A4538')
+# стиль «фактуры» (lib/look.py): фактура в наш основной цвет × наши крупные пятна; волокна — вдоль X детали
+look.set_model({
+    'Top': dict(kind='tile', tile='wood_dark_oily', base='#A49D91' if BROKEN else '#D6AC74', width=0.55),
+    'OldTimber': dict(kind='tile', tile='wood_pallet_grey', base='#6F665B' if BROKEN else '#6A5141', width=0.6),
+    'Board': dict(kind='tile', tile='wood_pallet_grey', base='#A39C90' if BROKEN else '#B79C78', width=0.6),
+    'FreshLog': dict(kind='tile', tile='wood_bleached', base='#DDBA84', width=0.4),
+    'ToolHandle': dict(kind='tile', tile='wood_bleached', base='#A2714A', width=0.3),
+    'OldEnd': dict(kind='own'), 'FreshEnd': dict(kind='own'), 'Splinter': dict(kind='own'),
+    'Shaving': dict(kind='own'),
+    'Stone': dict(kind='tile', tile='stone_flint', base='#B3AC9F', width=0.35),
+    'Roof': dict(kind='tile', tile='steel_dull', base='#CDC8BD', width=0.9),   # рёбра — геометрией (у фактуры профлиста они бы не совпали)
+    'Galv': dict(kind='tile', tile='steel_dull', base='#B6C0C3', width=0.5, edge=0.4),
+    'Vise': dict(kind='tile', tile='paint_blue_chipped', base='#2B60B6', width=0.35, edge=0.5),
+    'Steel': dict(kind='tile', tile='steel_dull', base='#AEB5B9', width=0.25, edge=0.5),
+    'JawPlate': dict(kind='tile', tile='steel_dull', base='#9EA5A9', width=0.2, edge=0.5),
+    'Iron': dict(kind='iron'),
+    'Rubber': dict(kind='tile', tile='rubber_black', base='#2F3236', width=0.3),
+    'Wire': dict(kind='tile', tile='steel_dull', base='#7C8084', width=0.15),
+})
 RUST, RUST2 = hx('#8A4B2A'), hx('#6E3A22')
 MOSS = dict(dist=0.035, amt=0.9, brk=0.44, col=hx('#66733A'), col2=hx('#8A9448'))
 
@@ -980,7 +1063,12 @@ TPV = {'Body': tb_pivot('Body'), 'lid': tb_pivot('lid', (0, TBD / 2 - 0.005, SKI
        'tray': tb_pivot('tray', (0, 0, TR_Z))}
 # корпус: коробка со скруглёнными рёбрами, сверху полость (видна при открытой крышке)
 bm = open_box((TBW, TBD, TBH), 0.022, 0.014, TBH - 0.03)
-tbpart('TbBody', geo.move(bm, (0, 0, SKID + TBH / 2)), [M_TB, M_TB_IN], TPV['Body'], 'Body', uvw=1.2)
+geo.move(bm, (0, 0, SKID + TBH / 2))
+if DETAIL:
+    dent_bm(bm, [((0.25, -TBD / 2, SKID + 0.10), 0.045, 0.0035), ((-0.33, -TBD / 2, SKID + 0.22), 0.04, 0.003),
+                 ((0.06, -TBD / 2, SKID + 0.25), 0.03, 0.002), ((TBW / 2, 0.06, SKID + 0.13), 0.05, 0.003),
+                 ((-0.15, TBD / 2, SKID + 0.15), 0.05, 0.003)], cuts=14, min_area=0.05, seed=2.0)
+tbpart('TbBody', bm, [M_TB, M_TB_IN], TPV['Body'], 'Body', uvw=1.2)
 # уступы вдоль длинных стенок: на них стоит лоток
 for sy in (-1, 1):
     lg = cbox((TR_W, 0.014, 0.012))
@@ -1035,6 +1123,10 @@ for f in lb.faces:
 geo.mark_edges(lb)
 LCY = -LID_D / 2 + 0.005                  # середина крышки по глубине (от шарнира)
 geo.move(lb, (0, LCY, -0.004))
+if DETAIL:
+    dent_bm(lb, [((-0.25, LCY - 0.10, 0.085), 0.05, 0.004), ((0.18, LCY + 0.11, 0.09), 0.06, 0.003),
+                 ((0.33, LCY - 0.15, 0.06), 0.035, 0.003), ((-0.06, LCY - 0.17, 0.055), 0.04, 0.0025)],
+            cuts=14, min_area=0.03, seed=5.0)
 
 
 # Краска крышки — в координатах самой крышки (узор не плывёт, когда она открыта). Скаты — цельный выгоревший синий
@@ -1076,6 +1168,63 @@ for sx in (-1, 1):                        # ответные скобы защё
 for sx in (-1, 1):
     hg = geo.bm_cyl(0.012, 0.11, 8, 'X')
     tbpart('TbHinge', geo.move(hg, (sx * 0.28, 0.012, 0.0)), M_TB_IRON, LP, 'lid', uvw=0.3)
+if DETAIL:
+    # заклёпки на корпусе: накладки ручек, планки защёлок, уголки, петли
+    pts = []
+    for sx in (-1, 1):
+        for yy in (-0.08, 0.08):
+            for dz in (-0.014, 0.014):
+                pts.append(((sx * (TBW / 2 + 0.007), yy, SKID + TBH - 0.075 + dz), (sx, 0, 0)))
+        for dx in (-0.024, 0.024):
+            pts.append(((sx * LATCH_X + dx, -TBD / 2 - 0.008, SKID + TBH - 0.012), (0, -1, 0)))
+    corner = None
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            fp = cbox((0.045, 0.003, 0.085), 0.001)
+            geo.move(fp, (sx * (TBW / 2 - 0.045), sy * (TBD / 2 + 0.0015), SKID + 0.0445))
+            sp = cbox((0.003, 0.045, 0.085), 0.001)
+            geo.move(sp, (sx * (TBW / 2 + 0.0015), sy * (TBD / 2 - 0.045), SKID + 0.0445))
+            geo.merge_into(fp, sp)
+            corner = fp if corner is None else geo.merge_into(corner, fp)
+            for zz in (SKID + 0.02, SKID + 0.066):
+                pts.append(((sx * (TBW / 2 - 0.045), sy * (TBD / 2 + 0.003), zz), (0, sy, 0)))
+                pts.append(((sx * (TBW / 2 + 0.003), sy * (TBD / 2 - 0.045), zz), (sx, 0, 0)))
+    tbpart('TbCorners', corner, M_TB_IRON, TPV['Body'], 'Body', uvw=0.6)
+    leaves = None
+    for sx in (-1, 1):
+        lf = cbox((0.09, 0.003, 0.035), 0.001)
+        geo.move(lf, (sx * 0.28, TBD / 2 + 0.0015, SKID + TBH - 0.02))
+        leaves = lf if leaves is None else geo.merge_into(leaves, lf)
+        for dx in (-0.03, 0.03):
+            pts.append(((sx * 0.28 + dx, TBD / 2 + 0.003, SKID + TBH - 0.02), (0, 1, 0)))
+    tbpart('TbHingeLeaf', leaves, M_TB_IRON, TPV['Body'], 'Body', uvw=0.5)
+    # защёлки: ось рычага и выдавленное ребро на рычаге
+    lx = None
+    for sx in (-1, 1):
+        pin = geo.bm_cyl(0.0045, 0.054, 10, 'X')
+        geo.move(pin, (sx * LATCH_X, -TBD / 2 - 0.023, SKID + TBH - 0.068))
+        rib = cbox((0.012, 0.003, 0.07), 0.001)
+        geo.move(rib, (sx * LATCH_X, -TBD / 2 - 0.0465, SKID + TBH - 0.02))
+        geo.merge_into(pin, rib)
+        lx = pin if lx is None else geo.merge_into(lx, pin)
+    tbpart('TbLatchPin', lx, M_TB_IRON, TPV['Body'], 'Body', uvw=0.5)
+    tbpart('TbRivets', rivets(pts), M_TB_IRON, TPV['Body'], 'Body', uvw=0.4)
+    # крышка: закатанный край по низу борта и заклёпки на проушинах ручки
+    y0, y1, zr, xr, rc = LCY - LID_D / 2 - 0.0012, LCY + LID_D / 2 + 0.0012, -0.001, LID_W / 2 + 0.0012, 0.01
+    path = []
+    for (cx, cy, a0) in ((xr - rc, y1 - rc, 0), (-xr + rc, y1 - rc, 90), (-xr + rc, y0 + rc, 180), (xr - rc, y0 + rc, 270)):
+        for k in range(4):
+            a = math.radians(a0 + 90 * k / 3)
+            path.append((cx + rc * math.cos(a), cy + rc * math.sin(a), zr))
+    path.append(path[0])
+    bead = geo.bm_tube(path, 0.0038, seg=8)
+    tbpart('TbLidBead', bead, M_TB_LID, LP, 'lid', uvw=0.8)
+    lp_ = []
+    for sx in (-1, 1):
+        for dy in (-0.015, 0.015):
+            lp_.append(((sx * (0.14 + 0.013), LCY + dy, RZ + 0.018), (0, 0, 1)))
+    tbpart('TbLidRivets', rivets(lp_), M_TB_IRON, LP, 'lid', uvw=0.4)
+
 # герой подходит с левого переднего угла (со стороны верстака) под 45° и приседает лицом к центру ящика: камера
 # видит руки на крышке, а не спину; перёд — −Y пустышки (в glTF +Z), поворот +135° вокруг вертикали
 TB_EMPTIES = {'use': (Vector((-0.55, -0.55, 0)), (0, 0, rad(135))),
@@ -1381,6 +1530,25 @@ if want('tb'):
     pose_reset(lid_open=True)
     P.look_at(TB_LOC + Vector((-0.9, -1.9, 0.75)), TBT, fov_deg=30)
     render('18_toolbox_open_low')
+    pose_reset()
+
+if want('lk'):
+    # ящик крупно и с 8 м; верстак спрятан (сравниваем только ящик), болванка героя рядом для масштаба
+    TBT = TB_LOC + Vector((0.0, 0.0, 0.22))
+    pose_reset(lid_open=False)
+    for o in WB_MESHES:
+        o.hide_render = True
+    P.frame(1.9, TBT)
+    render('lk_toolbox_close')
+    P.frame(8.0, TBT + Vector((-0.4, 0.0, 0.3)))
+    render('lk_toolbox_8m')
+    pts_ = [P.to_pixels(p_) for p_ in TB_PTS + [HERO_LOC + Vector((0, 0, 1.8)), HERO_LOC]]
+    xs_ = [p_[0] for p_ in pts_]; ys_ = [p_[1] for p_ in pts_]
+    cx_, cy_ = (min(xs_) + max(xs_)) / 2, (min(ys_) + max(ys_)) / 2
+    hw = max(max(xs_) - min(xs_), (max(ys_) - min(ys_)) * 16 / 9) / 2 + 40
+    hh = hw * 9 / 16
+    P.crop(path('lk_toolbox_8m'), path('lk_toolbox_8m_crop_x2'),
+           (int(cx_ - hw), int(cy_ - hh), int(cx_ + hw), int(cy_ + hh)), scale=2)
     pose_reset()
 
 if want('pair'):
