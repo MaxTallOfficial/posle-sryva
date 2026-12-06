@@ -31,12 +31,15 @@ M, gen, worn = K.M, K.gen, K.worn
 
 
 def tin(name, base='#C2C3BD', seed=0.0, extra=None, rust=0.4, axis='Z', hl=True):
-    # круг 2: жесть — литая фактура + риски + царапины + блик (раньше — облачные пятна plastic_ivory)
-    return R.steel(name, base, axis=axis, seed=seed, extra=extra, rust_amt=rust * 1.5, hl=hl, width=0.06)
+    # круг 3: жесть — фактура tin_plate (вмятины, следы прокатки, редкие точки ржавчины) + блик
+    return R.tin(name, base, axis=axis, seed=seed, extra=extra, rust_amt=rust * 1.2, hl=hl, width=0.14)
 
 
-def glass_mat(name, body, liquid=None, level=None, axis_z=0.0, hl='#FFFFFF', extra=None):
-    """стекло: цвет тела (или жидкости ниже level), вертикальный блик слева спереди"""
+def glass_mat(name, body, liquid=None, level=None, axis_z=0.0, hl='#FFFFFF', extra=None, tile=None, width=0.08,
+              sat=0.0, contrast=2.0):
+    """стекло: цвет тела (или жидкости ниже level), вертикальный блик слева спереди; tile — рисунок плитки
+    (круг 3: plastic_amber — янтарное стекло, glass_frosted — матовый пластик); блик и жидкость другого оттенка
+    остаются как есть"""
     def build(nt, g):
         p = texco(nt, None).outputs['Object']
         x, y, z = sepxyz(nt, p)
@@ -49,7 +52,9 @@ def glass_mat(name, body, liquid=None, level=None, axis_z=0.0, hl='#FFFFFF', ext
         c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, ang, -0.80, -0.48, 0.05), 0.62), c, hx(hl))
         c = mixc(nt, fm(nt, 'MULTIPLY', K.band(nt, ang, 0.95, 1.08, 0.03), 0.35), c, hx(hl))
         return c
-    return M(name, dict(kind='own'), build=build, gloss=0.9)
+    spec = dict(kind='own') if tile is None else gen(body, tile, sat=sat, width=width, contrast=contrast, edge=0.2,
+                                                     bump=0.15, cav=0.2)
+    return M(name, spec, build=build, gloss=0.9)
 
 
 # ======================================================================================================
@@ -116,7 +121,7 @@ def antidote_label():
 
 
 IMG_ADL = antidote_label()
-M_AMBER = glass_mat('AmberGlass', '#6A3612')
+M_AMBER = glass_mat('AmberGlass', '#6A3612', tile='plastic_amber', width=0.06, sat=1.0, contrast=2.2)
 M_ADLABEL = K.image_mat('AntidoteLabel', IMG_ADL, K.uv_wrap(0.018, 0.046, 2.8), under='#5A2E10')
 M_BULB = R.plastic('PipetteBulb', '#ECEAE2', 11.0, extra=R.chain(R.spots('#C8C2B2', 0.5, 30.0, 11.0),
                                                                     R.hl_band('Z', amt=0.5)))
@@ -155,7 +160,8 @@ def as_bottle_extra(nt, p, c):
     return mixc(nt, bolt, c, hx('#2E5FB0'))
 
 
-M_ASBOT = glass_mat('SprayBottle', '#DDE6E8', liquid='#3E9ED6', level=0.115, extra=as_bottle_extra, hl='#F8FBFC')
+M_ASBOT = glass_mat('SprayBottle', '#DDE6E8', liquid='#3E9ED6', level=0.115, extra=as_bottle_extra, hl='#F8FBFC',
+                    tile='glass_frosted', width=0.10, contrast=2.4)
 M_ASHEAD = R.plastic('SprayHead', '#E6E4DC', 21.0)
 M_ASTRIG = R.plastic('SprayTrigger', '#2E3236', 22.0, tile='plastic_graphite', grain_amt=0.35)
 
@@ -213,8 +219,7 @@ M_TNLABEL = K.image_mat('TonicLabel', IMG_TNL, K.uv_planar((-0.042, 0, 0.032), (
 M_CORK = M('FlaskCork', dict(kind='own'), build=lambda nt, g: mixc(
     nt, maprange(nt, noise(nt, texco(nt, None).outputs['Object'], 150.0, 2.0), 0.3, 0.7, 0.0, 1.0), hx('#8A6440'),
     hx('#6E4C30')))
-M_STRING = R.cloth('FlaskString', '#6A5236', pitch=0.0015, seed=32.0, width=0.02,
-                   extra=R.turns('Z', 0.003, 0.5, '#2A2016'))
+M_STRING = R.rope('FlaskString', '#8A6E48', seed=32.0, width=0.012)
 
 
 def build_tonic(off):
@@ -266,9 +271,10 @@ def kit_lid_img():
 
 
 IMG_KIT = kit_lid_img()
-# круг 2: аптечка — жесть, крашенная светлой эмалью, сколы до тёмного металла по углам и рёбрам
-M_KBOX = R.enamel('KitTin', '#D6D4CA', '#4A4C4E', 41.0, gloss=0.45)
-M_KLID = R.enamel('KitLid', '#D6D4CA', '#4A4C4E', 42.0, gloss=0.45)
+# круг 3: аптечка — жесть под светлой эмалью, фактура enamel_chipped: ровная эмаль и редкие крупные сколы (без
+# мелкой ряби процедурных сколов)
+M_KBOX = R.enamel_t('KitTin', '#D6D4CA', seed=41.0, width=0.55, sat=0.5, gloss=0.45, tseed=0.32)
+M_KLID = R.enamel_t('KitLid', '#D6D4CA', seed=42.0, width=0.55, sat=0.5, gloss=0.45, tseed=0.32)
 M_KSIGN = K.image_mat('KitSign', IMG_KIT, K.uv_planar((-KW / 2, -KD / 2, 0), (1, 0, 0), (0, 1, 0), KW, KD),
                       under='#B8B9B2')
 M_KDARK = R.dark_metal('KitLatch', '#34383C', seed=43.0)

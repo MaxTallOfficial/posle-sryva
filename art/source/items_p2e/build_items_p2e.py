@@ -9,7 +9,7 @@
 #   food_spicy_stew     — маленький чугунок с крышкой, к ручке крышки привязан сушёный оранжевый стручок. ⌀ 0,20 × 0,17.
 #   food_pie            — пирог в клетчатом (сине-белом) полотенце, сверху видна румяная корка. ⌀ 0,26 × 0,09.
 #   food_reservoir_soup — эмалированный бидончик (голубая эмаль со сколами), крышка, дужка. ⌀ 0,14 × 0,24.
-#   food_mutant_salad   — деревянная плошка с яркой зеленью неестественного оттенка. ⌀ 0,20 × 0,10.
+#   food_mutant_salad   — деревянная плошка с зеленью чуть неестественного оттенка (зелень с бирюзой). ⌀ 0,20 × 0,10.
 #   food_rare_fish      — копчёная рыбина на бечёвке. 0,36 м.
 #   food_night_brew     — тёмная фляга, по горлышку слабое серебристое свечение (NightBrew). ⌀ 0,10 × 0,22.
 #
@@ -126,7 +126,7 @@ def build_spicy_stew(off):
                    extra=Q.chain(Q.spots('#5A5652', 0.4, 8.0, 31.0, 0.6), Q.rust(0.35, 9.0, 31.0, '#6E4A34')))
     m_pod = Q.plastic('ChiliPod', '#E8761E', seed=32.0, gloss=0.5, tile='plaster_limewash',
                       extra=Q.spots('#B84E14', 0.5, 20.0, 32.0, 0.6))
-    m_tw = Q.cloth('Twine', '#C8B48A', seed=33.0)
+    m_tw = R.rope('Twine', '#C8B48A', seed=33.0, width=0.02)
     prof = [(0.0, 0.0), (0.055, 0.0), (0.082, 0.030), (0.098, 0.070), (0.094, 0.110), (0.080, 0.128),
             (0.084, 0.132)]
     it.part('Pot', Q.lathe_at(prof, seg=18, cap1=False), m_ci, 'Body', uvw=1.4)
@@ -200,11 +200,9 @@ def build_reservoir_soup(off):
     it.node('Body')
     it.node('lid', (0, 0, 0.200))
     it.node('Details')
-    m_en = Q.metal('EnamelBlue', '#7FB4D6', tile='plastic_ivory', sat=0.0, gloss=0.6, seed=51.0, width=0.3,
-                   extra=Q.chain(Q.spots('#2A2C30', 0.85, 11.0, 51.0, 0.68), Q.spots('#E6EEF2', 0.4, 6.0, 52.0, 0.62),
-                                 lambda nt, p, n, c: mixc(nt, fm(nt, 'MULTIPLY', maprange(
-                                     nt, K.radial(nt, p, 'Y', (0.0, 0.110)), 0.026, 0.022, 0.0, 1.0),
-                                     maprange(nt, sepxyz(nt, p)[1], -0.04, -0.05, 0.0, 1.0)), c, hx('#F2F0E8'))))
+    # круг 3: голубая эмаль — фактура enamel_chipped (редкие крупные сколы до тёмного железа); белое пятно спереди
+    # убрано
+    m_en = R.enamel_t('EnamelBlue', '#7FB4D6', seed=51.0, width=0.26, sat=0.5, gloss=0.6, tseed=0.5)
     m_rim = Q.dark_steel('EnamelRim', '#2C3036')
     prof = [(0.0, 0.0), (0.060, 0.0), (0.068, 0.012), (0.070, 0.120), (0.058, 0.165), (0.044, 0.180),
             (0.044, 0.200)]
@@ -224,22 +222,23 @@ def build_reservoir_soup(off):
 
 
 def salad_leaves(nt, g):
-    """круг 2: горка листьев — ячейки Вороного разного оттенка (кислотно-зелёный, бирюзовый, фиолетовые прожилки),
+    """круг 2: горка листьев — ячейки Вороного разного оттенка (зелёный, бирюзовый, редкие лиловые прожилки),
     тёмные щели между листьями и светлые жилки по середине (раньше — бесформенные пятна)"""
     p = texco(nt, None).outputs['Object']
     v = nt.nodes.new('ShaderNodeTexVoronoi')
     v.inputs['Scale'].default_value = 45.0
     nt.links.new(p, v.inputs['Vector'])
     r = sepxyz(nt, v.outputs['Color'])[0]
-    c = mixc(nt, maprange(nt, r, 0.3, 0.7, 0.0, 1.0), hx('#5BEA3C'), hx('#2BC8A8'))
-    c = mixc(nt, maprange(nt, r, 0.82, 0.86, 0.0, 1.0), c, hx('#9A5AD8'))
+    # круг 3: не кислотный неон — правдоподобная, но чуть неестественная зелень с бирюзой и редкой лиловой жилкой
+    c = mixc(nt, maprange(nt, r, 0.3, 0.7, 0.0, 1.0), hx('#5E9C46'), hx('#3A9A88'))
+    c = mixc(nt, maprange(nt, r, 0.88, 0.91, 0.0, 1.0), c, hx('#7A5C96'))
     e = nt.nodes.new('ShaderNodeTexVoronoi')
     e.feature = 'DISTANCE_TO_EDGE'
     e.inputs['Scale'].default_value = 45.0
     nt.links.new(p, e.inputs['Vector'])
-    c = mixc(nt, maprange(nt, e.outputs['Distance'], 0.08, 0.0, 0.0, 0.8), c, hx('#14402A'))
+    c = mixc(nt, maprange(nt, e.outputs['Distance'], 0.08, 0.0, 0.0, 0.8), c, hx('#1C3A2A'))
     vein = noise(nt, p, 120.0, 1.0, (2, 2, 2), stretch=(1.0, 0.15, 1.0))
-    return mixc(nt, maprange(nt, vein, 0.50, 0.53, 0.0, 0.45), c, hx('#D8FFB0'))
+    return mixc(nt, maprange(nt, vein, 0.50, 0.53, 0.0, 0.40), c, hx('#C6DCA6'))
 
 
 def build_mutant_salad(off):
@@ -302,7 +301,7 @@ def build_rare_fish(off):
     it.node('Body')
     it.node('Details')
     m_fish = Q._cache('SmokedFish', lambda: K.own('SmokedFish', fish_skin, gloss=0.55))
-    m_tw = Q.cloth('Twine', '#C8B48A', seed=33.0)
+    m_tw = R.rope('Twine', '#C8B48A', seed=33.0, width=0.02)
     # тело вдоль Y: голова −Y, хвост +Y, сплющено по X
     prof = [(0.0, -0.170), (0.020, -0.160), (0.036, -0.120), (0.042, -0.060), (0.040, 0.010), (0.028, 0.080),
             (0.012, 0.130), (0.006, 0.140)]
@@ -341,7 +340,7 @@ def build_night_brew(off):
                                cap1=False), m_neck, 'Body', uvw=0.5)
     it.part('Cork', Q.lathe_at([(0.0, 0.198), (0.015, 0.198), (0.017, 0.222), (0.0, 0.224)], seg=10), m_cork, 'Body',
             uvw=0.3)
-    it.part('Strap', Q.cyl(0.054, 0.070, 0.084, seg=16, cap0=False, cap1=False), Q.cloth('BrewStrap', '#5A4A38'),
+    it.part('Strap', Q.cyl(0.054, 0.070, 0.084, seg=16, cap0=False, cap1=False), R.leather('BrewStrap', '#6A4A30', seed=62.0, width=0.10),
             'Details', uvw=0.4)
     it.parts[-1].data.transform(Matrix.Diagonal((1.0, 0.64, 1.0, 1.0)))
     it.empty('grip_r', (0, 0, 0.090))

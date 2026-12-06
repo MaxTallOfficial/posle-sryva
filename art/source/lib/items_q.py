@@ -340,3 +340,77 @@ def patch_q_materials():
     def cloth_(name, base, seed=13.0, extra=None):
         return Q._cache(name, lambda: cloth(name, base, seed=seed, extra=extra, width=0.12, pitch=0.005))
     Q.metal, Q.wood, Q.plastic, Q.cloth = metal, wood_, plastic_, cloth_
+
+
+# ---------- фактуры Gemini второй волны (2026-12-06): эмаль со сколами, жесть, картон, матовое стекло, янтарь,
+# пенька, кожа, камуфляж. Плитки квадратные бесшовные (1024²) — записи в look.ASPECT не нужны. ----------
+def tile_mat(name, base, tile, width, sat=0.0, contrast=1.0, extra=None, seed=0.0, gloss=0.4, edge=0.4, bump=0.4,
+             keep=(0.06, 0.05), edge_col=None, fade=0.15, tseed=0.0, **kw):
+    """материал «фактура × наш цвет»: рисунок плитки tile (ширина картинки width м), перекрашенный в base;
+    seed — пятна износа, tseed — сдвиг самой плитки"""
+    spec = K.gen(base, tile, sat=sat, width=width, keep=keep, edge=edge, bump=bump, contrast=contrast, seed=tseed,
+                 **kw)
+    if edge_col:
+        spec['edge_col'] = edge_col
+    return _m(name, lambda: K.M(name, spec, build=K.worn(base, nscale=8.0, seed=seed, fade_amt=fade, extra=extra),
+                                gloss=gloss))
+
+
+def enamel_t(name, base, seed=0.0, extra=None, gloss=0.55, width=0.35, sat=0.6, contrast=1.0, tseed=0.0):
+    """эмаль по металлу — фактура enamel_chipped: ровная эмаль и редкие крупные сколы до тёмного железа с ржавой
+    каймой (без мелкой ряби процедурных сколов). tseed — сдвиг плитки (увести скол с лицевой стороны)"""
+    return tile_mat(name, base, 'enamel_chipped', width, sat=sat, contrast=contrast, extra=extra, seed=seed,
+                    gloss=gloss, edge=0.45, bump=0.3, tseed=tseed)
+
+
+def tin(name, base='#C4C5BF', axis='Z', seed=0.0, extra=None, hl=True, rust_amt=0.0, width=0.16):
+    """жесть — фактура tin_plate: вмятины, следы прокатки, редкие точки ржавчины; блик полосой на телах вращения"""
+    ex = chain(hl_band(axis, amt=0.5) if hl else None, rust(rust_amt, 10.0, seed) if rust_amt else None, extra)
+    return tile_mat(name, base, 'tin_plate', width, sat=0.3, contrast=2.2, extra=ex, seed=seed, gloss=0.5, edge=0.6,
+                    bump=0.4, edge_col='#F4F6F6')
+
+
+def cardboard(name, base='#EDE8DC', seed=0.0, extra=None, width=0.10, sat=0.0, along='X', contrast=2.0):
+    """картон — фактура cardboard: гофра полосами, заломы, надрывы верхнего слоя"""
+    return tile_mat(name, base, 'cardboard', width, sat=sat, contrast=contrast, extra=extra, seed=seed, gloss=0.1,
+                    edge=0.3, bump=0.6, along=along)
+
+
+def rope(name, base='#C8B48A', seed=0.0, width=0.025, extra=None):
+    """пенька, бечёвка — фактура rope_hemp: скрученные пряди"""
+    return tile_mat(name, base, 'rope_hemp', width, sat=0.5, contrast=1.2, extra=extra, seed=seed, gloss=0.1,
+                    edge=0.2, bump=0.9)
+
+
+def leather(name, base='#6C4B35', seed=0.0, width=0.14, extra=None):
+    """кожа — фактура leather_brown: потёртости светлее, складки"""
+    return tile_mat(name, base, 'leather_brown', width, sat=0.8, contrast=2.0, extra=extra, seed=seed, gloss=0.35,
+                    edge=0.45, bump=0.5)
+
+
+def camo(name, base='#7E7557', seed=0.0, width=0.40, extra=None):
+    """камуфляжная ткань — фактура fabric_camo как есть (пятна — рисунок ткани, не износ) + переплетение"""
+    return tile_mat(name, base, 'fabric_camo', width, sat=1.0, contrast=1.0, extra=chain(weave(0.005, 0.3), extra),
+                    seed=seed, gloss=0.1, edge=0.25, bump=0.6, keep=None)
+
+
+def glass_t(name, body, tile='glass_frosted', width=0.10, sat=0.0, contrast=2.0, fill_fn=None, level=None,
+            hl='#FFFFFF', extra=None, axis='Z'):
+    """стекло с рисунком плитки (glass_frosted — матовое, plastic_amber — янтарное): тело, жидкость ниже level,
+    блики (блик отличается от тела оттенком — остаётся как есть, без фактуры)"""
+    def build(nt, g):
+        p = texco(nt, None).outputs['Object']
+        x, y, z = sepxyz(nt, p)
+        hh = {'X': x, 'Y': y, 'Z': z}[axis]
+        c = hx(body)
+        if fill_fn is not None:
+            c = mixc(nt, maprange(nt, hh, level + 0.002, level - 0.002, 0.0, 1.0), c, fill_fn(nt, p))
+        if extra:
+            c = extra(nt, p, c)
+        ang = K.angle(nt, p, axis)
+        sd = side_mask(nt, axis)
+        c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', K.band(nt, ang, -0.85, -0.50, 0.05), 0.65), sd), c, hx(hl))
+        c = mixc(nt, fm(nt, 'MULTIPLY', fm(nt, 'MULTIPLY', K.band(nt, ang, 0.95, 1.08, 0.03), 0.4), sd), c, hx(hl))
+        return c
+    spec = K.gen(body, tile, sat=sat, width=width, contrast=contrast, edge=0.2, bump=0.15, cav=0.2)
+    return _m(name, lambda: K.M(name, spec, build=build, gloss=0.9))

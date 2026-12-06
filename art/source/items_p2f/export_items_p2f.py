@@ -27,13 +27,14 @@
 #   pack_ti      — Body (рама-платформа, баулы, стропы); grip_r, icon_view.
 #   card_2 / card_3 / card_4 — Body (+ Details у card_2/3); grip_r, card_tip (край, которым вставляют/прикладывают:
 #                  +Z пустышки — куда).
-#   key_core     — Body (половинка кольца KeyLines); grip_r, join (центр кольца: вторая половинка — та же модель,
-#                  повёрнутая на 180° вокруг вертикали (Y glTF) через join).
+#   key_core     — Body (половинка кольца KeyLines, ободки, бородка); grip_r, join (центр кольца: вторая
+#                  половинка — та же модель, повёрнутая на 180° вокруг вертикали (Y glTF) через join).
 #   core_zone, core_boss_2 … 4 — Body (+ Details); grip_r, socket (низ — точка гнезда станка).
 #   part_power   — Body (корпус, ручки, клеммы, PowerLed), Details (медные шапки клемм); grip_r, grip_l.
 #   part_milproc — Body (корпус, рёбра, разъём, MilprocLed), Details (болты); grip_r.
 #   geode        — Body (корка, полость, кристаллы); grip_r.
-#   rent_tag     — Body (петля, хвосты RentTag, узел); grip_r, tag (совмещается с пустышкой tag вещи).
+#   rent_tag     — Body (табличка RentTag, шнурок с петлёй и узлом), Details (люверс); grip_r, tag (совмещается
+#                  с пустышкой tag вещи).
 import bpy, os, sys
 for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
