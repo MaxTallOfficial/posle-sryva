@@ -161,6 +161,77 @@ POSES = {
 }
 
 
+# ---------- P1 (пакеты items_p1a…e) ----------
+def pose_gun_hip(it, RW, yaw):
+    """обрез: двумя руками от бедра — рукоять у правого бедра, стволы вперёд и чуть вверх, левая на цевье"""
+    R3 = RW.to_3x3()
+    fwd, up = R3 @ Vector((0, -1, 0)), Vector((0, 0, 1))
+    hr = H(RW, -0.14, -0.26, 0.98)
+    d = (fwd + up * 0.12).normalized()
+    M = IT.pose_item(ITEMS[it], hr, (0, -1, 0), d, (0, 0, 1), up)
+    gl = local(it, 'grip_l')
+    return M, hr, (M @ gl if gl is not None else None), dict(lean=4)
+
+
+def pose_rifle(it, RW, yaw):
+    """винтовка: приклад в плечо, ствол вперёд, левая на цевье"""
+    R3 = RW.to_3x3()
+    fwd, up = R3 @ Vector((0, -1, 0)), Vector((0, 0, 1))
+    hr = H(RW, -0.15, -0.30, 1.32)
+    M = IT.pose_item(ITEMS[it], hr, (0, -1, 0), fwd, (0, 0, 1), up)
+    gl = local(it, 'grip_l')
+    return M, hr, (M @ gl if gl is not None else None), dict(lean=2)
+
+
+def pose_cutter(it, RW, yaw):
+    """резак: двумя руками перед собой, диск вперёд-вниз к шву"""
+    R3 = RW.to_3x3()
+    fwd, up = R3 @ Vector((0, -1, 0)), Vector((0, 0, 1))
+    hr = H(RW, -0.16, -0.22, 1.00)
+    d = (fwd - up * 0.45).normalized()
+    M = IT.pose_item(ITEMS[it], hr, (0, 0, -1), d, (1, 0, 0), R3 @ Vector((1, 0, 0)))
+    gl = local(it, 'grip_l')
+    return M, hr, (M @ gl if gl is not None else None), dict(lean=10)
+
+
+def pose_rod(it, RW, yaw):
+    """удочка: правая у катушки, левая выше, удилище вперёд-вверх (ждём поклёвку)"""
+    R3 = RW.to_3x3()
+    fwd, up = R3 @ Vector((0, -1, 0)), Vector((0, 0, 1))
+    hr = H(RW, -0.14, -0.22, 0.98)
+    d = (fwd + up * 0.75).normalized()
+    M = IT.pose_item(ITEMS[it], hr, (0, 0, -1), d, (0, -1, 0), up)
+    gl = local(it, 'grip_l')
+    return M, hr, (M @ gl if gl is not None else None), dict(lean=2)
+
+
+def pose_chest(it, RW, yaw):
+    """фонарь: на левой лямке на груди (strap), светом вперёд; руки свободны"""
+    R3 = RW.to_3x3()
+    p = H(RW, 0.12, -0.17, 1.30)
+    st = local(it, 'strap') or Vector((0, 0, 0))
+    R = R3.to_4x4()
+    M = Matrix.Translation(p) @ R @ Matrix.Translation(-st)
+    return M, H(RW, -0.18, -0.10, 0.80), None, dict(lean=2)
+
+
+def pose_back(it, RW, yaw):
+    """рюкзак: на спине (только для кадра; на герое — чехол прикида)"""
+    R3 = RW.to_3x3()
+    p = H(RW, 0.0, 0.30, 1.05)
+    M = Matrix.Translation(p) @ R3.to_4x4() @ Matrix.Rotation(rad(180), 4, 'Z')
+    return M, H(RW, -0.18, -0.10, 0.80), None, dict(lean=6)
+
+
+POSES.update({
+    'wpn_machete': (pose_pipe, 60), 'wpn_fireaxe': (pose_pick_swing, 90),
+    'gun_sawnoff': (pose_gun_hip, 90), 'gun_hunting_rifle': (pose_rifle, 90),
+    'thr_can_grenade': (lambda it, RW, y: pose_hand1(it, RW, y, up=0.45, fwd=-0.10), 60),
+    'tool_rod_1': (pose_rod, 90), 'tool_cutter_1': (pose_cutter, 90), 'tool_lantern': (pose_chest, 25),
+    'pack_cloth': (pose_back, 25),
+})
+
+
 def pose_default(it, RW, yaw):
     return pose_hand1(it, RW, yaw, tilt=(30, 0, 0))
 
@@ -168,7 +239,10 @@ def pose_default(it, RW, yaw):
 # как лежит на земле: поворот предмета (инструменты — плашмя, +X вверх)
 LIE = {'tool_axe_rusty': (0, -90, 0), 'tool_axe_1': (0, -90, 0), 'tool_pick_1': (0, -90, 0),
        'tool_shovel_1': (0, 90, 0), 'wpn_pipe': (0, -90, 0), 'gun_zip_revolver': (0, 90, 0),
-       'bp_scrap_1': (0, 0, 0), 'note': (0, 0, 0)}
+       'bp_scrap_1': (0, 0, 0), 'note': (0, 0, 0),
+       'wpn_machete': (0, -90, 0), 'wpn_fireaxe': (0, -90, 0), 'gun_sawnoff': (0, 90, 0),
+       'gun_hunting_rifle': (0, 90, 0), 'tool_rod_1': (0, -90, 0), 'tool_cutter_1': (0, -90, 0),
+       'card_1': (0, 0, 0)}
 
 
 def lay(it, at, yaw=0.0):
