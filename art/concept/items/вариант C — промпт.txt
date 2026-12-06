@@ -1,0 +1,13 @@
+The FIRST attached image is our current item sheet. Re-render THE SAME 22 items in THE SAME grid layout and order (6 columns × 4 rows, last two cells empty), keeping each item's idea, container and colours — but change the STYLE: it is still far too cartoony.
+
+Make it look like renders of high-quality, game-ready 3D models in a stylized-REALISTIC look (think premium 3D survival game inventory renders), only lightly stylized:
+- REMOVE every outline and ink line — no black or brown contour lines at all, neither around the objects nor inside them. Edges are defined only by light, shade and colour.
+- REMOVE all text: no captions under the items, no words on labels (labels are blank, faded paper or simple printed shapes only).
+- Realistic proportions and real-world scale relations; no inflated, rounded, toy-like shapes; sharper, believable construction (rims, seams, threads, handles, hinges made like the real objects).
+- Real materials with physically believable surface response, simplified: clear and amber glass with refraction and crisp highlights, chipped enamel showing dark steel, brushed tin, dented aluminium, cast iron, cork, waxed canvas weave, leather grain, flaky pie crust, baked potato skin, fish scales.
+- Lighting: soft key light from the front-left-top, gentle 3-step light falloff, COOL blue-violet tinted shadows and soft contact shadow under each item; no hard cel-shading bands, no comic look.
+- Wear: six years after a collapse — scuffs, faded and peeling blank labels, dents, rust only on steel, tape or twine repairs; large calm areas of wear, no noise.
+- Muted believable colours, one saturated accent per item, no pure red.
+- Clean plain flat light-grey background (#DCDCD6), no cell lines, no borders, no text, no watermark.
+
+The SECOND attached image is a render of a building from our game — use it only as a hint for the colour mood and coloured shadows, not for its objects.
