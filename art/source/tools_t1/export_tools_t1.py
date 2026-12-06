@@ -4,7 +4,7 @@
 # Запуск (после build_tools_t1.py, который сохраняет tools_t1.blend; отдельным процессом — файл открывается):
 #   B="/Users/maxtall/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
 #   "$B" -b art/source/tools_t1/tools_t1.blend --python art/source/tools_t1/export_tools_t1.py --python-exit-code 1
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/tools_t1.glb   (значки)
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/tools_t1.glb crop=auto   (значки, обрезанный кадр)
 # Превью карт и отчёт tools_t1_glb_report.json — в ITEMS_RENDERS/tools_t1/maps (по умолчанию временная папка).
 #
 # ===== Договор с игрой (Babylon.js) — как у tools_hero.glb (шапка art/source/tools_stone/export_tools_stone.py) =====

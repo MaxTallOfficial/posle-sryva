@@ -18,6 +18,8 @@
 #   Blender -b art/source/items_p1a/items_p1a.blend --python art/source/items_p1a/export_items_p1a.py
 #   python3 art/source/lib/blender_run.py art/source/lib/item_shots.py -- art/export/items_p1a.glb   (кадры)
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p1a.glb kind=item
+#   затем длинные с обрезкой (как в Minecraft, решение пользователя):
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p1a.glb kind=item crop=auto roots=wpn_machete,wpn_fireaxe,gun_hunting_rifle
 #
 # Оси — lib/items_s2.py: начало — grip_r. Холодное: рабочий конец −Z, конец рукояти +Z, кромка бьёт в −Y, ±X —
 # плоские стороны. Огнестрел: ствол −Y, верх +Z. Мелочи: дном на −Z, «лицом» (окошко, наклейка) к −Y.

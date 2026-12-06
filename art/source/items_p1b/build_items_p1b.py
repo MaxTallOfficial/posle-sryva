@@ -15,8 +15,8 @@
 #   python3 art/source/lib/blender_run.py art/source/lib/item_shots.py -- art/export/items_p1b.glb   (кадры)
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p1b.glb kind=item \
 #       roots=bobber,tool_cutter_1,tool_lantern,pack_cloth
-#   … -- art/export/items_p1b.glb kind=item roots=tool_rod_1 hide=decal,1.rod_2   (значок удочки — комель с катушкой
-#       и поплавком, колена rod_2…4 скрыты: целиком удилище 2,2 м на 256 px — нитка)
+#   … -- art/export/items_p1b.glb kind=item crop=auto crop_min=0.3 roots=tool_rod_1 focus=tool_rod_1:butt
+#       (значок удочки — обрезанный кадр: хват с катушкой и поплавком вверху справа, бланк уходит в левый нижний угол)
 #
 # Оси — lib/items_s2.py: начало — grip_r. Инструменты: рабочий конец −Z (у удочки — кончик, у резака — диск),
 # конец рукояти +Z; ±X — бока. Фонарь: свет в −Y, верх +Z, начало — клипса (strap). Рюкзак: спина (лямки) +Y,

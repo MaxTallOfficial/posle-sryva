@@ -17,6 +17,8 @@
 #   Blender -b art/source/items_p2b/items_p2b.blend --python art/source/items_p2b/export_items_p2b.py
 #   python3 art/source/lib/blender_run.py art/source/lib/item_shots.py -- art/export/items_p2b.glb   (кадры)
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2b.glb kind=item
+#   затем длинные с обрезкой (как в Minecraft, решение пользователя):
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2b.glb kind=item crop=auto roots=wpn_stun_baton,wpn_ti_hammer,wpn_w_breaker
 #
 # Переделка 2026-12-06 (правила качества): круглое — 64 сегмента, материалы набора оружия (титан без «камуфляжа»,
 # светлая сталь с рисками, резина с рёбрами), тесак — с долом, рикассо и темляком; дубинка — рёбристая резиновая

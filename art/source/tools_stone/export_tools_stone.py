@@ -6,6 +6,8 @@
 # Запуск (после build_tools_stone.py, который сохраняет tools_stone.blend):
 #   B="/Users/maxtall/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
 #   "$B" -b art/source/tools_stone/tools_stone.blend --python art/source/tools_stone/export_tools_stone.py --python-exit-code 1
+# Значки (обрезанный кадр длинных вещей):
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/tools_hero.glb crop=auto
 # Превью запечённых карт, раскладка атласа с отметкой занятой части (tools_hero_layout.png) и отчёт о .glb
 # (tools_hero_glb_report.json) — в TS_RENDERS/maps (по умолчанию временная папка сборщика).
 # Отладка развёртки: UV_ONLY=<файл.png> — только раскладка островов (цвет по детали) и площади, без запекания.

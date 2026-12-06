@@ -6,6 +6,8 @@
 #   B="/Users/maxtall/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
 #   "$B" -b art/source/items_p1a/items_p1a.blend --python art/source/items_p1a/export_items_p1a.py --python-exit-code 1
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p1a.glb kind=item
+#   затем длинные с обрезкой (как в Minecraft, решение пользователя):
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p1a.glb kind=item crop=auto roots=wpn_machete,wpn_fireaxe,gun_hunting_rifle
 # Превью карт и отчёт items_p1a_glb_report.json — в ITEMS_RENDERS/items_p1a/maps.
 #
 # ===== Договор с игрой (Babylon.js) — как у tools_t1.glb / items_p0.glb =====

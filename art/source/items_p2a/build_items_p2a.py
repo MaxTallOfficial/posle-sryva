@@ -27,9 +27,11 @@
 #   Blender -b art/source/items_p2a/items_p2a.blend --python art/source/items_p2a/export_items_p2a.py
 #   python3 art/source/lib/blender_run.py art/source/lib/item_shots.py -- art/export/items_p2a.glb   (кадры)
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2a.glb kind=item \
+#       roots=tool_rod_2_folded,bobber_2
+#   … -- art/export/items_p2a.glb kind=item crop=auto crop_min=0.3 focus=tool_rod_2:butt,tool_cutter_2p:nozzle \
 #       roots=tool_axe_2,tool_axe_2p,tool_axe_3,tool_pick_2,tool_pick_2p,tool_pick_3,tool_shovel_2,tool_shovel_2p,\
-#             tool_rod_2_folded,bobber_2,tool_cutter_2p
-#   … -- art/export/items_p2a.glb kind=item roots=tool_rod_2 hide=decal,2.rod_2   (удочка — комель с катушкой)
+#             tool_rod_2,tool_cutter_2p
+#       (обрезанный кадр длинных: голова / полотно / сопло вверху справа, удочка — хват с катушкой)
 #
 # Оси — lib/items_s2.py: начало — grip_r; рабочий конец −Z, конец рукояти +Z, кромка бьёт в −Y, ±X — плоские
 # стороны (у лопат лицо полотна — −X, как у tools_t1).

@@ -15,6 +15,20 @@
 # Необязательно: out=папка (по умолчанию art/export/icons), name=имя (если корень один), hide=decal,fx_
 #   (подстроки имён узлов, которые не рисуем; по умолчанию decal), size=256, pad=0.08, check=папка (лист проверки:
 #   значки 256 / 128 / 48 на светлом и тёмном фоне).
+# Обрезанный кадр длинных вещей (решение пользователя 2026-12-06, «как у майнкрафта»): crop=auto (по умолчанию off —
+#   без него всё как раньше, байт в байт; на здания и kind=resource не действует). Длинная вещь (длина ≥ 6 толщин
+#   тела) лежит точно по диагонали из левого нижнего угла в правый верхний (ось — −Z предмета по договору, иначе
+#   главная ось силуэта), узнаваемая часть — целиком в кадре с полем вверху справа, обрезанный конец уходит за край
+#   только в левом нижнем углу (без контура вдоль края, тень продолжается за край). Что считается узнаваемой частью:
+#   - ствол (есть muzzle): дуло, коробка, рукоять до узла grip_r и магазин (узел mag*) целиком, режется приклад;
+#   - клинок (blade, а широкое полотно — больше 40 % длины): полотно, гарда и рукоять до grip_r, режется навершие;
+#   - остальное (топор, кирка, лопата, лом, удочка): широкие места подряд от конца (голова, полотно, катушка);
+#     масштаб — тело вещи ~crop_px px на значке 256 (по умолчанию 22), видно crop_min…crop_max длины (0,45…0,70),
+#     но голова — всегда целиком.
+#   Если в кадр всё равно попадает ≥ 92 % длины — кадр обычный. Какой конец вверху справа: пустышка icon_focus
+#   (если есть) > focus=корень:butt|work|<узел>,… (butt — конец без рабочих узлов; <узел> — например nozzle) >
+#   рабочие узлы head / blade / tip / muzzle > более широкий конец. Удочки: focus=<удочка>:butt crop_min=0.3 —
+#   хват с катушкой и часть бланка. crop_debug=1 — печать замеров.
 #
 # Что делает:
 #   - грузит .glb; каждый корень (узел без родителя; у контейнеров вроде tools_hero.glb их несколько) — свой значок
@@ -51,6 +65,11 @@ PAD = float(OPT.get('pad', 0.08))
 HIDE = [h for h in OPT.get('hide', 'decal').split(',') if h]
 WANT = [r for r in OPT.get('roots', '').split(',') if r]
 CHECK = OPT.get('check')
+CROP = OPT.get('crop', 'off') == 'auto'
+CROP_PX = float(OPT.get('crop_px', 22))
+CROP_MIN, CROP_MAX = float(OPT.get('crop_min', 0.45)), float(OPT.get('crop_max', 0.70))
+FOCUS = dict(x.split(':', 1) for x in OPT.get('focus', '').split(',') if ':' in x)
+CUR = dict(root='', focus=None, crop=False)
 REND = 4 * SIZE          # рендер вчетверо крупнее: значки 256 и 128 — уменьшением, без лесенок
 os.makedirs(OUT, exist_ok=True)
 
@@ -232,6 +251,163 @@ def lay_item(root, meshes):
     bpy.context.view_layer.update()
 
 
+def width_profile(t, s, nb=48):
+    edges = np.linspace(t.min(), t.max(), nb + 1)
+    idx = np.clip(np.digitize(t, edges) - 1, 0, nb - 1)
+    wid, mid = np.zeros(nb), np.zeros(nb)
+    for i in range(nb):
+        si = s[idx == i]
+        if si.size:
+            wid[i], mid[i] = si.max() - si.min(), (si.max() + si.min()) / 2
+    return edges, wid, mid
+
+
+def edge_pts(meshes, n_long=400):
+    """точки по рёбрам сеток с шагом ~1/n_long длины вещи: у длинного черенка вершины только на концах,
+    а профиль ширины нужен по всей длине"""
+    dg = bpy.context.evaluated_depsgraph_get()
+    V, E = [], []
+    off = 0
+    for o in meshes:
+        me = o.evaluated_get(dg).to_mesh()
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3)
+        M = np.array(o.matrix_world)
+        co = co @ M[:3, :3].T + M[:3, 3]
+        ed = np.empty(len(me.edges) * 2, np.int64)
+        me.edges.foreach_get('vertices', ed)
+        V.append(co)
+        E.append(ed.reshape(-1, 2) + off)
+        off += len(co)
+        o.evaluated_get(dg).to_mesh_clear()
+    V, E = np.concatenate(V), np.concatenate(E)
+    step = max(1e-4, np.ptp(V, 0).max() / n_long)
+    a, b = V[E[:, 0]], V[E[:, 1]]
+    n = np.maximum(1, np.ceil(np.linalg.norm(b - a, axis=1) / step).astype(int))
+    k = np.repeat(np.arange(len(E)), n)
+    f = (np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(n, n)
+    return np.concatenate([V, a[k] + (b[k] - a[k]) * f[:, None]])
+
+
+def crop_camera(R, meshes):
+    """обрезанный кадр длинной вещи (crop=auto): (R2, центр кадра в осях камеры, сторона кадра) или None"""
+    P = edge_pts(meshes)
+    root = bpy.data.objects[CUR['root']]
+    nodes = desc(root)
+    Ri = R.transposed()
+    a = P @ np.array(Ri)[:2].T
+    m0 = a.mean(0)
+    c = a - m0
+    w, v = np.linalg.eigh(c.T @ c)
+    ax = v[:, 1]
+    work = [o.matrix_world.translation for o in WORK]
+    if work:
+        # по договору рабочий конец — по −Z предмета: это и есть ось (точнее главной оси, которую
+        # уводят в сторону магазин, приклад, головка кирки)
+        z = Ri @ (root.matrix_world.to_3x3() @ Vector((0, 0, -1)))
+        zz = np.array((z.x, z.y))
+        n = np.linalg.norm(zz)
+        if n > 0.5 and abs(zz @ ax) / n > math.cos(math.radians(30)):
+            ax = zz / n
+    pp = np.array((-ax[1], ax[0]))
+    t, s = c @ ax, c @ pp
+    L = t.max() - t.min()
+    edges, wid, mid = width_profile(t, s)
+    body = np.percentile(wid[wid > 0], 60)
+    if L < 6.0 * body:                                        # не длинная — обычный кадр
+        return None
+    k = 8
+    w_hi, w_lo = wid[-k:].max(), wid[:k].max()
+    sign = 1.0 if w_hi >= w_lo else -1.0                     # по умолчанию — более широкий конец
+
+    def side(pos):
+        q = Ri @ pos
+        return 1.0 if (np.array((q.x, q.y)) - m0) @ ax >= 0 else -1.0
+    # какой конец вверху справа: пустышка icon_focus > focus=имя:butt|work|<узел> > рабочие узлы
+    # (head / blade / tip / muzzle) > более широкий конец
+    mode = FOCUS.get(CUR['root'])
+    named = [o for o in nodes if mode and o.name.split('.')[-1] == mode]
+    if CUR['focus'] is not None:
+        sign = side(CUR['focus'].matrix_world.translation)
+    elif named:
+        sign = side(named[0].matrix_world.translation)
+    elif mode in ('butt', 'work') and work:
+        ws = side(sum(work, Vector()) / len(work))
+        sign = ws if mode == 'work' else -ws
+    elif work:
+        sign = side(sum(work, Vector()) / len(work))
+    ax = ax * sign
+    # поворот камеры вокруг взгляда: ось вещи — точно по диагонали кадра, выбранный конец — вверху справа
+    R2 = R @ Matrix.Rotation(math.atan2(ax[1], ax[0]) - math.radians(45), 3, 'Z')
+    R2i = R2.transposed()
+    M2 = np.array(R2i)[:2]
+    xy = P @ M2.T
+    x, y = xy[:, 0], xy[:, 1]
+    r2 = math.sqrt(2.0)
+    t, s = (x + y) / r2, (y - x) / r2
+
+    def tt(pos):
+        q = M2 @ np.array(tuple(pos))
+        return (q[0] + q[1]) / r2
+    edges, wid, mid = width_profile(t, s)
+    tmax, tmin = t.max(), t.min()
+    nb = len(wid)
+    gun = any('muzzle' in o.name.split('.')[-1] for o in WORK) and mode != 'butt'
+    # клинок (мачете, меч): широкое полотно на большей части длины — без гарды и рукояти это доска
+    blade = (any(o.name.split('.')[-1].startswith('blade') for o in WORK) and mode != 'butt'
+             and (wid >= 0.6 * wid.max()).mean() > 0.4)
+    if gun or blade:
+        # ствол: в кадре дуло, коробка, рукоять со спуском и магазин целиком, обрезается приклад;
+        # клинок: полотно, гарда и рукоять до кисти, обрезается навершие
+        head_t = tmax - 0.5 * L
+        for o in nodes:
+            nm = o.name.split('.')[-1]
+            if nm == 'grip_r':
+                head_t = min(head_t, tt(o.matrix_world.translation) - 0.02 * L)
+            elif o.type == 'MESH' and nm.split('_')[0] in ('mag', 'magazine', 'drum'):
+                q = edge_pts([o]) @ M2.T
+                head_t = min(head_t, ((q[:, 0] + q[:, 1]) / r2).min() - 0.02 * L)
+        V = tmax - head_t + 0.03 * L
+    else:
+        # узнаваемая часть: от выбранного конца — широкие места подряд (с разрывами до 8 %) в верхних 70 % длины
+        head_t = tmax - 0.12 * L
+        for i in range(nb - 1, -1, -1):
+            if edges[i + 1] < tmax - 0.70 * L or head_t - edges[i + 1] > 0.08 * L:
+                break                                          # широкое — только подряд от конца
+            if wid[i] >= 1.4 * body:
+                head_t = min(head_t, edges[i])
+        head_len = tmax - head_t + 0.04 * L
+        Vw = r2 * (body * 256.0 / CROP_PX) * (1 - PAD)       # сколько длины влезет при теле в crop_px
+        V = max(min(max(Vw, CROP_MIN * L), CROP_MAX * L), head_len)
+    if OPT.get('crop_debug'):
+        print('CROPDBG', CUR['root'], 'gun' if gun else ('blade' if blade else ''), 'sign %d L %.3f body %.3f head %.0f%% V %.0f%%' % (
+            sign, L, body, 100 * (tmax - head_t) / L, 100 * V / L))
+    if V >= 0.9 * L:
+        return None
+    tcut = tmax - V
+    near = (edges[1:] >= tcut - 0.04 * L) & (edges[:-1] <= tcut + 0.10 * L) & (wid > 0)
+    sc = float(np.median(mid[near])) if near.any() else 0.0
+    vis = t >= tcut
+    keep = (t >= tcut + 0.35 * V) | (t >= head_t)            # это должно влезть целиком, с полем
+    F = V / (r2 * (1 - PAD))
+    for _ in range(40):
+        h, mg = F / 2, PAD * F
+        tc = max(np.max(r2 * (x[vis] - h + mg) + sc), np.max(r2 * (y[vis] - h + mg) - sc))
+        xc, yc = (tc - sc) / r2, (tc + sc) / r2
+        okx = np.all(x[keep] >= xc - h + mg * 0.35)
+        oky = np.all(y[keep] >= yc - h + mg * 0.35)
+        if okx and oky:
+            break
+        F *= 1.04
+    vf = min(1.0, (tmax - (tc - r2 * F / 2)) / L)
+    if vf >= 0.92:
+        return None
+    print('CROP %s visible %.0f%% of %.2f m, body %.3f m = %.0f px, frame %.3f m' % (
+        CUR['root'], 100 * vf, L, body, body / F * 256, F))
+    return R2, (xc, yc), F
+
+
 def place_camera(meshes, view):
     if view is not None:
         R = view.matrix_world.to_quaternion().to_matrix()
@@ -280,6 +456,17 @@ def place_camera(meshes, view):
             R = R @ Matrix.Rotation(ang, 3, 'Z')
             Ri = R.transposed()
             loc = [Ri @ p for p in pts]
+    if CROP and KIND in ('item', 'legacy'):
+        res = crop_camera(R, meshes)
+        if res is not None:
+            R2, (cx, cy), F = res
+            zc = max((R2.transposed() @ p).z for p in pts) + 5.0
+            cam.data.ortho_scale = F
+            cam.data.clip_start = 0.01
+            cam.data.clip_end = 1000
+            cam.matrix_world = Matrix.Translation(R2 @ Vector((cx, cy, zc))) @ R2.to_4x4()
+            CUR['crop'] = True
+            return
     xs, ys, zs = [p.x for p in loc], [p.y for p in loc], [p.z for p in loc]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     ext = max(max(xs) - min(xs), max(ys) - min(ys))
@@ -345,7 +532,10 @@ def drop_shadow(a, n):
     al = a[..., 3]
     sh = np.zeros_like(al)
     dy, dx = int(0.025 * n), int(0.02 * n)
-    sh[dy:, dx:] = al[:-dy or None, :-dx or None]
+    if CUR['crop']:            # обрезанный кадр: за краем вещь продолжается — тень тоже (без выреза у края)
+        sh = np.pad(al, ((dy, 0), (dx, 0)), mode='edge')[:al.shape[0], :al.shape[1]]
+    else:
+        sh[dy:, dx:] = al[:-dy or None, :-dx or None]
     sh = np.clip(blur(sh, max(2, int(0.02 * n))) * 0.45, 0, 1)
     out = a.copy()
     k = sh * (1 - al)
@@ -409,6 +599,8 @@ for root in roots:
         o.hide_render = hide
     view = next((o for o in mine if o.name.split('.')[0] in ('icon_view',) or o.name.endswith('icon_view')), None)
     WORK[:] = [o for o in mine if o.name.split('.')[-1].split('_')[0] in ('head', 'blade', 'tip', 'muzzle')]
+    CUR.update(root=root.name, crop=False,
+               focus=next((o for o in mine if o.name.split('.')[-1].startswith('icon_focus')), None))
     KIND = OPT.get('kind') or ('building' if any(o.name.split('.')[-1] == 'use' for o in mine) else 'item')
     if KIND in ('item', 'resource') and view is None:
         lay_item(root, meshes)

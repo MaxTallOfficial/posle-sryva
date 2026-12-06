@@ -33,6 +33,8 @@
 #   python3 art/source/lib/blender_run.py art/source/items_p2c/build_items_p2c.py              (→ items_p2c.blend)
 #   Blender -b art/source/items_p2c/items_p2c.blend --python art/source/items_p2c/export_items_p2c.py
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2c.glb kind=item
+#   затем длинные с обрезкой (как в Minecraft, решение пользователя):
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/items_p2c.glb kind=item crop=auto roots=gun_army_rifle,gun_discharger,gun_pump_shotgun,gun_railgun,gun_smg_homemade,gun_ti_sniper
 #
 # Оси — lib/items_s2.py: огнестрел — начало grip_r (середина рукояти), ствол −Y, верх +Z, правая сторона −X;
 # патроны — дном на −Z, «лицом» к −Y, начало — центр.

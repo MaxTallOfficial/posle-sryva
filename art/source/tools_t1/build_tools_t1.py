@@ -18,7 +18,7 @@
 #   python3 art/source/lib/blender_run.py art/source/tools_t1/build_tools_t1.py                (→ tools_t1.blend)
 #   Blender -b art/source/tools_t1/tools_t1.blend --python art/source/tools_t1/export_tools_t1.py
 #   python3 art/source/lib/blender_run.py art/source/lib/item_shots.py -- art/export/tools_t1.glb   (кадры)
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/tools_t1.glb  (значки)
+#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/tools_t1.glb crop=auto  (значки, обрезанный кадр)
 #
 # Оси (как у tools_hero.glb — lib/items_s2.py): начало — grip_r; рабочий конец — −Z Blender (−Y glTF), конец
 # рукояти — +Z; куда бьёт кромка — −Y Blender (+Z glTF); ±X — плоские стороны (у лопаты лицо полотна — −X).
