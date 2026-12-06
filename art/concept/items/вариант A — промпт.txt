@@ -1,0 +1,43 @@
+Create ONE item sheet: 22 game items (medicine and food) as 3D RENDERS of game-ready 3D models, arranged in a neat grid of 6 columns × 4 rows (last two cells of the bottom row empty), each item centred in its cell at a similar size, on one plain flat neutral light-grey background (#DCDCD6) with no cells, no borders, no text, no labels, no numbers, no logos, no watermark.
+
+RENDER STYLE (most important — this is NOT an illustration):
+- Every item is a real 3D model rendered in a game engine: true volume, perspective-correct 3/4 view from top-front-left, soft contact shadow under each item.
+- Stylized-realistic, grounded, adult look — NOT cartoon, NOT cute, NOT chibi, NOT a sticker, NOT a mobile casual game icon, NOT anime, NOT a flat vector drawing, NOT hand-drawn.
+- Lighting: a toon-ramp shader with 3 soft light steps (light / mid / shadow) and smooth narrow transitions; shadows are COOL coloured (blue-violet), not grey or black; light comes from front-left-top.
+- Outline: ONLY a thin dark warm outline around the outer silhouette of each object. NO inner lines at all — no outlines around labels, crosses, lids, leaves, seams or details. Details are shown by colour and shading only.
+- Real proportions of the real objects (a thermos is tall and slim, a can is a normal can) — not inflated, not chunky.
+- Materials are readable and different from each other, simplified but true: glass with soft refraction and a clean highlight, chipped enamel showing dark metal at the chips, brushed tin with fine streaks, worn aluminium, cast iron, cork, paper labels that are faded and torn, waxed canvas weave, leather grain, cracked potato skin, crust texture.
+- Wear: these things survived six years after a collapse — scuffs, faded and peeling labels, dents, chips, a bit of tape or twine; wear in large calm areas, no noisy speckle.
+- Colour: muted and believable, three tones per item (light main mass, darker supports, ONE saturated accent). No pure red anywhere (red belongs to the enemy).
+- Setting: practical survivor food and homemade medicine, rural, grounded.
+
+Row 1 — simple food:
+1. baked potato — two baked potatoes on a burdock leaf, cracked skin, a pinch of salt
+2. carrot salad — a glass jar with a metal screw lid, full of grated orange carrot, twine around the neck
+3. berry mors (berry drink) — a dark glass bottle with a cork, dark purple-berry drink, small paper label
+4. corn porridge — a dented aluminium camping pot with a bail handle, lid tilted open, yellow porridge visible
+5. fish soup — a blue thermos flask with a fish sticker, cup-lid on top
+6. pumpkin stew — a hollowed small pumpkin used as a bowl, stew inside, its top as a lid leaning on the side
+
+Row 2:
+7. canned food — a tin can with a pull ring, faded label, a little dented
+8. spicy stew — a small black cast-iron pot with a red-orange chili pod on the lid (orange, not pure red)
+9. pie — a round berry pie with a lattice crust on a checked cloth
+10. reservoir soup — a light-blue enamel milk can with a lid and handle, a few chips
+11. mutant salad — a woven bowl with strange teal-green leaves (slightly unnatural but appetising)
+12. rare fish — a big golden fish hanging on a string hook
+
+Row 3:
+13. night brew — a dark round flask with a cork and a leather strap, a faint cool glow at the neck
+14. burn salve — a round flat tin of ointment with a daisy/flower print on the lid
+15. antidote — a small amber glass vial with a white dropper cap and a green cross label
+16. antistatic — a white plastic bottle with a blue stripe and a pump cap
+17. tonic — a flat glass flask with a cork and a yellow sun label
+18. med kit — an off-white enamel first-aid case with a green cross and a handle
+
+Row 4:
+19. bandage — a roll of white bandage with a green-cross paper band
+20. stimulator — a chunky auto-injector pen, white and graphite with an orange band (not red)
+21. army med kit — an olive canvas roll-up pouch with straps and a small green-cross patch
+22. regen gel — a capsule/vial in a metal frame with softly glowing teal gel inside
+(cells 23 and 24 empty)
