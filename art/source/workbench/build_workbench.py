@@ -31,6 +31,23 @@ from lib.nodes import hx, fm, mixc, maprange, noise, sepxyz, texco, world_normal
 from lib.toon import toon_mat, worn
 from lib import look
 import mathutils
+# Круг качества 2026-12-06: круглое — 64 сегмента (столбы-брёвна, подкосы, винт и рукоять тисков, обручи, проволока
+# толще 1 см), тоньше 1 см — 16; неровность сечения брёвен — плавная (иначе 64 вершины дают рябь).
+from lib import build_kit as _K
+_K.hq()                                   # geo.bm_lathe / bm_cyl / bm_torus → 64 сегмента (см. build_kit.hq)
+_bm_log0, _bm_tube0 = SH.bm_log, geo.bm_tube
+
+
+def _bm_log_hq(L, r0, r1=None, seg=9, rings=3, wobble=0.10, rnd=None, cap0=True, cap1=True, broken=None):
+    return _bm_log0(L, r0, r1, seg=_K.round_seg(r0, seg), rings=rings, wobble=min(wobble, 0.025), rnd=rnd, cap0=cap0,
+                    cap1=cap1, broken=broken)
+
+
+def _bm_tube_hq(points, r, seg=10):
+    return _bm_tube0(points, r, seg=_K.round_seg(r) if seg > 6 else seg)
+
+
+SH.bm_log, geo.bm_tube = _bm_log_hq, _bm_tube_hq
 DETAIL = look.ON                       # стиль «фактуры»: детальнее геометрия ящика (вмятины, заклёпки, петли, закатанный край)
 
 

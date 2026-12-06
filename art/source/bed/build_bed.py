@@ -7,10 +7,14 @@
 # Гнёзда культуры — пустышки crop_1 … crop_4 (сюда игра ставит crop_potato), по сетке 2 × 2.
 # Бортик из досок — P1 (не делаем). Тона: тёмная почва на траве (темнее травы ≥ 15 %), сухие светлые комья сверху,
 # акцент — жёлтый пакетик семян (только в «посажено»).
+# Круг качества 2026-12-06: круглое 64 сегмента (K.hq: холмики, лунки, стебли), комья гладче (ico 2), насыпь
+# плотнее (24 × 24), почва с зернистым рисунком (фактура stone_flint, обесцвечена и перекрашена в землю: комковатые пласты), на пакетике —
+# крупные плашки цвета; грядка ставится сеткой, поэтому бюджет состояния 2–5 тыс.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/bed/build_bed.py          (→ bed.blend)
-#   python3 art/source/lib/blender_run.py art/source/bed/export_bed.py         (→ art/export/bed.glb)
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/bed/build_bed.py                                (→ bed.blend)
+#   $T/brun.sh -f art/source/bed/bed.blend art/source/bed/export_bed.py   (→ art/export/bed.glb)
 #   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/bed.glb cells=1x1 hide=planted,harvested tag=_dug
 #   python3 art/source/lib/icon_render.py … (см. export_bed.py — по значку на состояние)
 import bpy, bmesh, math, os, sys, random
@@ -23,10 +27,11 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, items_s2 as IT, geo
 
 K.reset()
+K.hq()
 # почва — своя запись палитры (в общем наборе её нет; build_kit не меняем)
-K.PAL['soil'] = ('steel_dull', '#56402F', 0.0, 0.45, dict(under='#46342A', fade='#6E5844'), {})
-K.PAL['soil_dry'] = ('stone_flint', '#7A6450', 0.15, 0.4, dict(under='#5E4C3C', fade='#8C7660'), {})
-K.PAL['soil_wet'] = ('steel_dull', '#3E2E24', 0.0, 0.45, dict(under='#33261E', fade='#4A382C'), {})
+K.PAL['soil'] = ('stone_flint', '#56402F', 0.0, 0.7, dict(under='#46342A', fade='#6E5844'), dict(contrast=1.5))
+K.PAL['soil_dry'] = ('stone_flint', '#7A6450', 0.15, 0.3, dict(under='#5E4C3C', fade='#8C7660'), dict(contrast=2.2))
+K.PAL['soil_wet'] = ('stone_flint', '#3E2E24', 0.0, 0.7, dict(under='#33261E', fade='#4A382C'), dict(contrast=1.5))
 K.PAL['haulm'] = ('wood_bleached', '#9A8A52', 0.3, 0.3, dict(under='#7A6C40', fade='#B0A068'), {})
 K.PAL['potato'] = ('stone_flint', '#B8925E', 0.2, 0.3, dict(under='#9A7A4C', fade='#C8A470'), {})
 m = K.mats('soil', 'soil_dry', 'soil_wet', 'haulm', 'potato', 'old', 'yellow', 'plank')
@@ -46,7 +51,7 @@ def h_soil(x, y):
     return max(0.0, TOP * e + n * e)
 
 
-def soil_mound(N=16):
+def soil_mound(N=24):
     bm = bmesh.new()
     geo.layers(bm)
     vs = []
@@ -72,7 +77,7 @@ def soil_mound(N=16):
 
 
 def clod(c, r, seed, squash=0.6):
-    bm = geo.bm_ico(r, sub=1, squash=squash)
+    bm = geo.bm_ico(r, sub=2, squash=squash)
     rr = random.Random(seed)
     for v in bm.verts:
         v.co *= rr.uniform(0.78, 1.15)
@@ -125,7 +130,11 @@ def make(name, state):
         # колышек у переднего правого угла и пакетик семян на нём
         KX, KY = 0.56, -0.56
         B.add('stake', K.beam((KX, KY, -0.05), (KX, KY, 0.42), 0.035, 0.035), m['old'])
-        B.add('packet', K.box((0.13, 0.025, 0.17), (KX, KY - 0.03, 0.33), rot=(0, 0, -20)), m['yellow'])
+        B.add('packet', K.box((0.13, 0.025, 0.17), (KX, KY - 0.03, 0.33), r=0.006, rot=(0, 0, -20)), m['yellow'])
+        # плашки на пакетике: белое окно с «картинкой» клубня и зелёная полоса
+        B.add('packet_label', K.merge(K.box((0.09, 0.006, 0.07), (KX - 0.006, KY - 0.046, 0.35), rot=(0, 0, -20)),
+                                      K.box((0.11, 0.006, 0.025), (KX - 0.006, KY - 0.046, 0.28), rot=(0, 0, -20))),
+              [m['plank']], 'Details')
     if state == 'harvested':
         # ---------- «после сбора»: 4 лунки с валиками, ботва, забытые клубни ----------
         holes, rims = [], []
@@ -141,13 +150,13 @@ def make(name, state):
         # увядшая ботва: две кучки стеблей, лежат плашмя
         st = []
         for c, a0 in (((-0.05, 0.02), 20), ((0.45, 0.1), -50)):
-            for k in range(5):
+            for k in range(3):
                 a = math.radians(a0 + rnd.uniform(-35, 35))
                 L = rnd.uniform(0.3, 0.42)
                 x0, y0 = c
                 z0 = h_soil(x0, y0) + 0.02 + k * 0.006
                 st.append(K.tube([(x0, y0, z0), (x0 + L * 0.5 * math.cos(a), y0 + L * 0.5 * math.sin(a), z0 + 0.03),
-                                  (x0 + L * math.cos(a), y0 + L * math.sin(a), z0 + 0.005)], 0.012, 4))
+                                  (x0 + L * math.cos(a), y0 + L * math.sin(a), z0 + 0.005)], 0.012, 4, cap=False))
         B.add('haulm', K.merge(*st), m['haulm'], 'Details')
         tb = []
         for k, (x, y) in enumerate(((0.12, -0.42), (-0.48, 0.05), (0.2, 0.45))):

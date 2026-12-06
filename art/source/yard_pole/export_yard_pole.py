@@ -1,4 +1,4 @@
-# Запекание и выгрузка столба у верстака → art/export/yard_pole.glb (атлас 1024, нормали 512).
+# Запекание и выгрузка столба у верстака → art/export/yard_pole.glb (атлас 2048, нормали 1024 — круг качества 2026-12-06).
 # Свечение: GuardianAmber — огонёк Опекуна (mast_light, «дышит»), PoleLamp — лампа фонаря (lamp, горит после шага 5;
 # в атласе погашена, силу задаёт игра).
 # Запуск (из корня репозитория):
@@ -9,7 +9,8 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, items_s2 as IT
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'yard_pole.blend'))
+if not bpy.data.filepath.endswith('yard_pole.blend'):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'yard_pole.blend'))
 
 
 def _export(name, preview_dir, glow=None):
@@ -17,9 +18,9 @@ def _export(name, preview_dir, glow=None):
     out = os.path.abspath(os.path.join(HERE, '..', '..', 'export', name + '.glb'))
     os.makedirs(preview_dir, exist_ok=True)
     items = list(bpy.context.scene.get('items', [name]))
-    return IT.export_group(name, items, out, preview_dir, size=1024, nsize=512, glow=glow, keep_bottom=False,
+    return IT.export_group(name, items, out, preview_dir, size=2048, nsize=1024, glow=glow, keep_bottom=False,
                            fast_pack=False, samples=(8, 24))
 
 
-_export('yard_pole', '/private/tmp/claude-501/s/085864068538/scratchpad/stream1/yard_pole/maps',
+_export('yard_pole', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/yard_pole/maps',
          glow={'GuardianAmber': 'GuardianAmber', 'PoleLamp': 'PoleLamp'})

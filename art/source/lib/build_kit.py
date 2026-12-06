@@ -99,6 +99,8 @@ def mat(key, name=None, gloss=0.0, rim=0.0, extra=None, seed=None, emit=None, **
     if bpy.data.materials.get(name):
         return bpy.data.materials[name]
     spec = gen(base, tile, sat=sat, width=width, **sp)
+    if HQ.get('contrast') and 'contrast' not in spec:     # hq(): рисунок фактуры ярче
+        spec['contrast'] = HQ['contrast']
     spec.update(over)
     SPEC[name] = spec
     look.set_model(SPEC)
@@ -201,6 +203,125 @@ def log_pile(rows, L, r, c, seed=0):
     return IT.merge(*out)
 
 
+# ---------- правила качества 2026-12-06 (включаются вызовом hq(); без него всё как раньше) ----------
+HQ = {}
+ROUND_MIN = 64          # круглое — не меньше 64 сегментов
+ROUND_TINY_R = 0.005    # тоньше 1 см в диаметре (болты, проволока) — 16
+
+
+def round_seg(r, seg=None):
+    """число сегментов круглого по правилу качества: 64, у мелочи тоньше 1 см — 16; сег ≤ 6 (шестигранник,
+    квадрат) не трогаем"""
+    if seg is not None and seg <= 6:
+        return seg
+    return ROUND_MIN if abs(r) >= ROUND_TINY_R else 16
+
+
+def _log_hq(p0, p1, r, seed=1, seg=None, wobble=0.08):
+    """бревно 64 сегмента с плавной неровностью сечения (гармоники, а не шум по вершинам): кора — материал 0,
+    торцы — материал 1; торцы — кольцо + центр (годичные кольца читаются в текстуре)"""
+    seg = round_seg(r, seg)
+    rnd = random.Random(seed)
+    M, L = SH.beam_frame(p0, p1)
+    bm = bmesh.new()
+    geo.layers(bm)
+    harm = [(rnd.uniform(0, 6.283), rnd.uniform(0.3, 1.0) * wobble * 0.5 / k) for k in (2, 3, 5)]
+    taper = rnd.uniform(0.9, 1.0)
+    rings = []
+    for i in range(2):                 # одна полоса: вдоль бревна неровность не видна, сечение — 64
+        t = float(i)
+        x = -L / 2 + L * t
+        rr0 = r * (1.0 + (taper - 1.0) * t)
+        ring = []
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            w = 1.0 + sum(amp * math.sin(n * a + ph) for (ph, amp), n in zip(harm, (2, 3, 5)))
+            ring.append(bm.verts.new((x, rr0 * w * math.cos(a), rr0 * w * math.sin(a))))
+        rings.append(ring)
+    for a_, b_ in zip(rings, rings[1:]):
+        for k in range(seg):
+            j = (k + 1) % seg
+            bm.faces.new((a_[k], a_[j], b_[j], b_[k]))
+    for end, ring in ((0, rings[0]), (1, rings[-1])):
+        sgn = -1 if end == 0 else 1
+        c = bm.verts.new((ring[0].co.x + sgn * 0.004, 0, 0))
+        for k in range(seg):
+            f = bm.faces.new((ring[k], ring[(k + 1) % seg], c) if end else (ring[(k + 1) % seg], ring[k], c))
+            f.material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return IT.xf(bm, M)
+
+
+def cbox(size, r, seg=2):
+    """коробка с фаской r в seg сегментов на всех рёбрах (~92 треугольника при seg = 2); фаска помечена 'edge'"""
+    bm = bmesh.new()
+    elay, clay = geo.layers(bm)
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    r = min(r, min(size) * 0.49)
+    res = bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=r, segments=seg, affect='EDGES',
+                          profile=0.5, clamp_overlap=True)
+    for f in res['faces']:
+        f[elay] = 1.0
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
+def hq(contrast=1.8, bevel_seg=2):
+    """Правила качества (решение пользователя 2026-12-06) для текущего запуска сборки:
+    круглое — 64 сегмента (тоньше 1 см — 16) в cyl/tube/disc/log и geo.bm_lathe/bm_cyl/bm_torus; фаски box — 2
+    сегмента; гладкое затенение с жёсткими рёбрами > 30° в Building.add; рисунок фактур ярче (contrast).
+    Действует только в этом процессе Blender: модули lib перезагружаются каждым скриптом."""
+    g = globals()
+    if HQ.get('on'):
+        return
+    HQ.update(on=True, contrast=contrast, raw_torus=geo.bm_torus, raw_lathe=geo.bm_lathe)   # raw_* — для мелочи
+    _cyl, _tube, _disc = g['cyl'], g['tube'], g['disc']
+    _lathe, _gcyl, _torus = geo.bm_lathe, geo.bm_cyl, geo.bm_torus
+
+    def tube_(pts, r, seg=8, cap=True, up=(0, 0, 1), mats=None):
+        return _tube(pts, r, round_seg(r), cap, up, mats)    # трубы, стержни — всегда круглые
+
+    def cyl_(p0, p1, r, seg=12, cap=True):
+        return _tube([p0, p1], r, round_seg(r), cap)
+
+    def disc_(c, r, t, axis='Y', seg=20):
+        return _disc(c, r, t, axis, round_seg(r))
+
+    def box_(size, center=(0, 0, 0), r=0.0, rot=None):
+        bm = cbox(size, r, bevel_seg) if r > 0 else IT.bm_box(size)
+        M = Matrix.Translation(center)
+        if rot:
+            M = M @ Euler([rad(a) for a in rot]).to_matrix().to_4x4()
+        return IT.xf(bm, M)
+
+    def lathe_(profile, seg=24, axis='Z', mats=None, edges=None, cap0=True, cap1=True):
+        return _lathe(profile, round_seg(max(abs(p[0]) for p in profile), seg), axis, mats, edges, cap0, cap1)
+
+    def gcyl_(r, h, seg=16, axis='Z'):
+        return _gcyl(r, h, round_seg(r, seg), axis)
+
+    def torus_(R, r, seg=24, rseg=8, arc=360.0, flat=1.0, a0=0.0):
+        seg = max(8, int(round(round_seg(R, seg) * arc / 360.0))) if seg > 6 else seg
+        # сечение тонких дужек и ручек: 32 от 6 см, 16 от 4 см, тоньше — 8 (лесенки в кадре нет)
+        rseg = (32 if r >= 0.03 else 16 if r >= 0.02 else 8) if rseg > 4 else rseg
+        return _torus(R, r, seg, rseg, arc, flat, a0)
+
+    g['tube'], g['cyl'], g['disc'], g['log'], g['box'] = tube_, cyl_, disc_, _log_hq, box_
+    geo.bm_lathe, geo.bm_cyl, geo.bm_torus = lathe_, gcyl_, torus_
+    _add = Building.add
+
+    def add_(self, nm, bm, mats_, nd='base', uvw=1.0, smooth=True, **props):
+        if smooth:                                    # авто-сглаживание 30°: острые рёбра — жёсткие
+            lim = math.radians(30)
+            for e in bm.edges:
+                if not e.is_manifold or e.calc_face_angle(0.0) > lim:
+                    e.smooth = False
+        return _add(self, nm, bm, mats_, nd, uvw=uvw, smooth=smooth, **props)
+    Building.add = add_
+
+
 # ---------- постройка ----------
 class Building:
     def __init__(self, name, cells):
@@ -239,3 +360,24 @@ def export(name, preview_dir, glow=None, size=1024, nsize=512, items=None):
     items = items or list(bpy.context.scene.get('items', [name]))
     return IT.export_group(name, items, out, preview_dir, size=size, nsize=nsize, glow=glow, keep_bottom=False,
                            fast_pack=True, samples=(8, 24))
+
+
+def export_hq(name, preview_dir, glow=None, items=None, size=2048, nsize=1024, shape='CONVEX'):
+    """выгрузка по правилам качества 2026-12-06: атлас 2048, нормали 1024. Упаковка островков — по выпуклым оболочкам
+    (shape='CONVEX': плотнее прямоугольников export(), во много раз быстрее вогнутой на сотнях островков построек);
+    затем ещё одна попытка CONVEX/SCALED, берётся лучшая."""
+    from . import bake as BK_
+    out = os.path.abspath(os.path.join(HERE, '..', '..', 'export', name + '.glb'))
+    os.makedirs(preview_dir, exist_ok=True)
+    items = items or list(bpy.context.scene.get('items', [name]))
+    _ua = BK_.unwrap_atlas
+
+    def ua(copies, margin=0.004, angle=60, shape_=None, **kw):
+        kw.pop('shape', None)
+        return _ua(copies, margin=margin, angle=angle, shape=shape)
+    BK_.unwrap_atlas = ua
+    try:
+        return IT.export_group(name, items, out, preview_dir, size=size, nsize=nsize, glow=glow, keep_bottom=False,
+                               fast_pack=True, samples=(8, 24))
+    finally:
+        BK_.unwrap_atlas = _ua

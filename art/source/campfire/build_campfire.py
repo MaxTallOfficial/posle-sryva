@@ -4,10 +4,13 @@
 # Два состояния: «холодный» — узел fire скрыт (видны угли-головешки и зола), «горит» — узел fire виден
 # (языки пламени и тлеющие угли — материал CampfireGlow со свечением). Точка света light, дым smoke.
 # Тона: светлые камни и зола / тёмные головешки, ржавый обод, рогатины / акцент — голубой эмалированный чайник.
+# Круг качества 2026-12-06: круглое 64 сегмента (K.hq: брёвна, обод, чайник, пламя), фаски камней в 2 сегмента,
+# рисунок фактур ярче; топор, воткнутый в пень, кружка на пне, растопка у поленницы, сковорода на камнях.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/campfire/build_campfire.py      (→ campfire.blend)
-#   python3 art/source/lib/blender_run.py art/source/campfire/export_campfire.py     (→ art/export/campfire.glb)
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/campfire/build_campfire.py                                     (→ campfire.blend)
+#   $T/brun.sh -f art/source/campfire/campfire.blend art/source/campfire/export_campfire.py
 #   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/campfire.glb cells=2x2 tag=_lit
 #   … hide=fire tag=_cold
 import bpy, bmesh, math, os, sys, random
@@ -20,10 +23,12 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, items_s2 as IT, geo
 
 K.reset()
+K.hq()
 K.PAL['flame'] = ('plastic_ivory', '#FF9A30', 0.0, 0.5, dict(under='#FF7A1E', fade='#FFC060'), {})
 K.PAL['ash'] = ('plaster_limewash', '#9C978C', 0.25, 0.6, dict(under='#7E7A72', fade='#B0ABA0'), {})
 B = K.Building('campfire', cells=(2, 2))
-m = K.mats('stone', 'rust', 'soot', 'ash', 'old', 'dark', 'bark', 'endgrain', 'blue', 'steel', 'plank')
+m = K.mats('stone', 'rust', 'soot', 'ash', 'old', 'dark', 'bark', 'endgrain', 'blue', 'steel', 'plank', 'enamel',
+           'steel_l')
 m['glow'] = K.mat('flame', name='CampfireGlow', emit=('#FF8A2A', 3.0))
 rnd = random.Random(11)
 B.node('Details')
@@ -74,13 +79,13 @@ body = geo.bm_lathe([(0.0, 0.0), (0.13, 0.0), (0.155, 0.04), (0.16, 0.1), (0.13,
                      (0.0, 0.22)], seg=14)
 geo.move(body, Vector((FX, FY, KZ)))
 spout = K.tube([(FX + 0.13, FY, KZ + 0.07), (FX + 0.21, FY, KZ + 0.15), (FX + 0.25, FY, KZ + 0.2)], 0.025, 6)
-B.add('kettle', K.merge(body, spout), m['blue'], 'kettle')
+B.add('kettle', K.merge(body, spout), m['blue'], 'kettle', smooth=True)
 handle = geo.bm_torus(0.12, 0.01, seg=10, rseg=4, arc=180.0)
 handle.transform(Matrix.Rotation(math.radians(90), 4, 'X'))
 geo.move(handle, Vector((FX, FY, KZ + 0.2)))
 hook = K.cyl((FX, FY, KZ + 0.32), (FX, FY, 0.86), 0.01, 4)
 B.add('kettle_hook', K.merge(handle, hook, K.cyl((FX, FY, KZ + 0.22), (FX, FY, KZ + 0.24), 0.05, 10)),
-      m['steel'], 'kettle')
+      m['steel'], 'kettle', smooth=True)
 
 # ---------- брёвна-сиденья (сзади и слева) и поленница справа сзади ----------
 B.add('seat_n', K.log((FX - 0.55, 1.0, 0.16), (FX + 0.6, 1.06, 0.16), 0.16, seed=80, seg=9),
@@ -92,7 +97,28 @@ B.add('stump', K.log((0.95, 0.85, 0.0), (0.95, 0.85, 0.42), 0.2, seed=82, seg=9,
 fw = []
 for i, (dx, z) in enumerate(((-0.12, 0.06), (0.0, 0.06), (0.12, 0.06), (-0.06, 0.165), (0.06, 0.165))):
     fw.append(K.log((0.98 + dx, 0.05 + dx * 0.3, z), (1.0 + dx, -0.5 + dx * 0.2, z + 0.01), 0.06, seed=90 + i, seg=6))
-B.add('firewood', K.merge(*fw), [m['bark'], m['endgrain']])
+B.add('firewood', K.merge(*fw), [m['bark'], m['endgrain']], smooth=True)
+# топор, воткнутый в пень, и кружка на пне
+AXX, AXY, AXZ = 0.95, 0.85, 0.42
+B.add('axe_head', K.merge(IT.xf(IT.bm_slab([(-0.02, -0.05), (0.13, -0.08), (0.15, 0.06), (0.0, 0.04)], 0.012, 0.004,
+                                           0.008, axis='Y'),
+                                Matrix.Translation((AXX - 0.04, AXY, AXZ + 0.02)) @
+                                Matrix.Rotation(math.radians(-60), 4, 'Y'))), m['steel_l'], smooth=True)
+B.add('axe_handle', K.cyl((AXX - 0.05, AXY, AXZ + 0.05), (AXX - 0.38, AXY - 0.02, AXZ + 0.48), 0.02), m['old'],
+      smooth=True)
+mug = geo.bm_lathe([(0.0, 0.0), (0.045, 0.0), (0.045, 0.1), (0.04, 0.1), (0.0, 0.08)], seg=64)
+geo.move(mug, Vector((AXX + 0.1, AXY - 0.06, AXZ)))
+mh = K.HQ['raw_torus'](0.03, 0.008, seg=32, rseg=6, arc=200, a0=-100)
+IT.xf(mh, Matrix.Rotation(math.radians(90), 4, 'X'))
+geo.move(mh, Vector((AXX + 0.15, AXY - 0.06, AXZ + 0.055)))
+B.add('mug', K.merge(mug, mh), m['enamel'], smooth=True)
+# растопка — щепа у поленницы, сковорода на камне кострища
+B.add('kindling', K.merge(*[K.box((0.04, 0.42, 0.025), (0.7 + i * 0.05, -0.25 + i * 0.03, 0.015 + 0.02 * (i % 2)),
+                                  rot=(0, 0, 8 * i - 10)) for i in range(4)]), m['endgrain'])
+pan = geo.bm_lathe([(0.0, 0.0), (0.12, 0.0), (0.14, 0.04), (0.13, 0.04), (0.11, 0.012), (0.0, 0.012)], seg=64)
+geo.move(pan, Vector((FX - 0.55, FY - 0.45, 0.13)))
+B.add('pan', K.merge(pan, K.cyl((FX - 0.55 - 0.13, FY - 0.45 - 0.05, 0.16), (FX - 0.55 - 0.36, FY - 0.45 - 0.15, 0.17),
+                                0.014)), m['soot'], smooth=True)
 
 # ---------- огонь (узел fire: виден, когда горит) ----------
 B.node('fire', (FX, FY, 0.08))

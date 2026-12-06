@@ -7,4 +7,4 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'sawmill_1.blend')) if not bpy.data.filepath.endswith('sawmill_1.blend') else None
-K.export('sawmill_1', '/private/tmp/claude-501/s/085864068538/scratchpad/stream2/sawmill_1/maps')
+K.export_hq('sawmill_1', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/sawmill_1/maps')

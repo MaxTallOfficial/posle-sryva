@@ -8,7 +8,8 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, items_s2 as IT
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'smelter_1.blend'))
+if not bpy.data.filepath.endswith('smelter_1.blend'):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'smelter_1.blend'))
 
 
 def _export(name, preview_dir, glow=None):
@@ -16,9 +17,9 @@ def _export(name, preview_dir, glow=None):
     out = os.path.abspath(os.path.join(HERE, '..', '..', 'export', name + '.glb'))
     os.makedirs(preview_dir, exist_ok=True)
     items = list(bpy.context.scene.get('items', [name]))
-    return IT.export_group(name, items, out, preview_dir, size=1024, nsize=512, glow=glow, keep_bottom=False,
+    return IT.export_group(name, items, out, preview_dir, size=2048, nsize=1024, glow=glow, keep_bottom=False,
                            fast_pack=False, samples=(8, 24))
 
 
-_export('smelter_1', '/private/tmp/claude-501/s/085864068538/scratchpad/stream1/smelter_1/maps',
+_export('smelter_1', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/smelter_1/maps',
          glow={'SmelterGlow': 'SmelterGlow'})

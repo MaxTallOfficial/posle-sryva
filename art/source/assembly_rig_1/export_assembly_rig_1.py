@@ -7,4 +7,4 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'assembly_rig_1.blend')) if not bpy.data.filepath.endswith('assembly_rig_1.blend') else None
-K.export('assembly_rig_1', '/private/tmp/claude-501/s/085864068538/scratchpad/stream2/assembly_rig_1/maps', glow={'CoreGlow': 'CoreGlow'})
+K.export_hq('assembly_rig_1', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/assembly_rig_1/maps', glow={'CoreGlow': 'CoreGlow'})

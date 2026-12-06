@@ -7,4 +7,4 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'stonecutter_1.blend')) if not bpy.data.filepath.endswith('stonecutter_1.blend') else None
-K.export('stonecutter_1', '/private/tmp/claude-501/s/085864068538/scratchpad/stream2/stonecutter_1/maps')
+K.export_hq('stonecutter_1', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/stonecutter_1/maps')

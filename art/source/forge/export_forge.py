@@ -7,4 +7,4 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'forge.blend')) if not bpy.data.filepath.endswith('forge.blend') else None
-K.export('forge', '/private/tmp/claude-501/s/085864068538/scratchpad/stream2/forge/maps', glow={'ForgeGlow': 'ForgeGlow'})
+K.export_hq('forge', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/forge/maps', glow={'ForgeGlow': 'ForgeGlow'})

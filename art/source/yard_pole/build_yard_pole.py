@@ -6,10 +6,14 @@
 # Площадка 0,6 × 0,6 м → 1 × 1 клетка. Высота 6,5 м, антенна до 7,5 м. Износ «заброшенное». Фасад (дверца) — юг.
 # Тона: выгоревшее серое дерево / тёмные кабели и кронштейны / акцент — жёлтый знак молнии на дверце,
 # янтарный огонёк (свечение, только у Опекуна).
+# Круг качества 2026-12-06: круглое 64 сегмента (K.hq: столб, подкос, изоляторы, рупор, колпак фонаря, антенна,
+# кабели), фаски в 2 сегмента, рисунок фактур ярче; когти-ступеньки монтёра по столбу, жестяная бирка с номером
+# опоры, стяжной болт подкоса, рёбра изоляторов.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/yard_pole/build_yard_pole.py       (→ yard_pole.blend)
-#   python3 art/source/lib/blender_run.py art/source/yard_pole/export_yard_pole.py      (→ art/export/yard_pole.glb)
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/yard_pole/build_yard_pole.py                                        (→ yard_pole.blend)
+#   $T/brun.sh -f art/source/yard_pole/yard_pole.blend art/source/yard_pole/export_yard_pole.py
 #   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/yard_pole.glb cells=1x1
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/yard_pole.glb kind=building
 import bpy, bmesh, math, os, sys, random
@@ -22,6 +26,7 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, items_s2 as IT, geo
 
 K.reset()
+K.hq()
 B = K.Building('yard_pole', cells=(1, 1))
 m = K.mats('old', 'dark', 'steel', 'steel_l', 'rust', 'enamel', 'glass', 'yellow', 'rubber', 'graphite')
 m['amber'] = K.mat('yellow', name='GuardianAmber', emit=('#FFB547', 3.0))
@@ -59,7 +64,20 @@ bands = []
 for z in (0.55, 2.62, 2.78):
     c = axis(z)
     bands.append(K.cyl((c.x, c.y, z), (c.x, c.y, z + 0.04), pr(z) + 0.012, 12))
-B.add('bands', K.merge(*bands), m['steel'], 'Details')
+B.add('bands', K.merge(*bands), m['steel'], 'Details', smooth=True)
+# ступеньки монтёра: стальные штыри в шахматном порядке с 2,2 до 5 м (с востока и запада, не к камере)
+steps = []
+for k in range(6):
+    z = 2.3 + k * 0.45
+    ang = math.radians(0 if k % 2 else 180)
+    p0 = on_pole(z, ang, -0.03)
+    p1 = on_pole(z, ang, 0.17)
+    steps.append(IT.bm_sweep([p0, p1 + Vector((0, 0, 0.02)), p1 + Vector((0, 0, 0.07))], 0.014, seg=64, cap0=False,
+                             up=(0, 0, 1)))
+B.add('steps', K.merge(*steps), m['steel'], smooth=True)
+# бирка с номером опоры (жесть на двух гвоздях, к камере)
+tp = on_pole(2.0, math.radians(-90), 0.005)
+B.add('pole_tag', K.box((0.16, 0.012, 0.11), (tp.x, tp.y - 0.006, 2.0), r=0.004), m['yellow'], 'Details')
 
 # ---------- траверса с изоляторами ----------
 ZA = 5.95
@@ -71,10 +89,10 @@ B.add('arm_braces', K.merge(K.beam((ca.x - 0.45, ca.y + 0.16, ZA - 0.04), (ca.x,
 ins = []
 for dx in (-0.6, -0.2, 0.6):
     p = geo.bm_lathe([(0.0, 0.0), (0.03, 0.0), (0.03, 0.04), (0.075, 0.06), (0.05, 0.1), (0.07, 0.13), (0.04, 0.17),
-                      (0.0, 0.18)], seg=10)
+                      (0.0, 0.18)], seg=64)
     geo.move(p, Vector((ca.x + dx, ca.y + 0.16, ZA + 0.06)))
     ins.append(p)
-B.add('insulators', K.merge(*ins), m['enamel'])
+B.add('insulators', K.merge(*ins), m['enamel'], smooth=True)
 # оборванный провод свисает с левого изолятора
 B.add('dead_wire', K.tube([(ca.x - 0.6, ca.y + 0.16, ZA + 0.2), (ca.x - 0.75, ca.y + 0.2, ZA - 0.3),
                            (ca.x - 0.72, ca.y + 0.3, ZA - 1.1), (ca.x - 0.6, ca.y + 0.32, ZA - 1.5)], 0.012, 4),
@@ -111,7 +129,7 @@ for v in horn.verts:
 HM = Matrix.Translation((hp.x, hp.y - 0.2, ZH)) @ Matrix.Rotation(math.radians(90 + 18), 4, "X") @ \
      Matrix.Rotation(math.radians(30), 4, 'Z')
 horn.transform(HM)
-B.add('horn', horn, m['steel_l'])
+B.add('horn', horn, m['steel_l'], smooth=True)
 B.add('horn_bracket', K.merge(K.beam((hp.x, hp.y + 0.05, ZH), (hp.x, hp.y - 0.22, ZH), 0.05, 0.05),
                               K.cyl(axis(ZH - 0.03), axis(ZH + 0.03), pr(ZH) + 0.012, 12)),
       m['steel'])
@@ -132,7 +150,7 @@ B.node('lamp', tuple(LP))
 shade = geo.bm_lathe([(0.0, 0.08), (0.06, 0.08), (0.08, 0.04), (0.2, -0.06), (0.26, -0.12), (0.25, -0.13),
                       (0.19, -0.08), (0.07, 0.02), (0.0, 0.03)], seg=16)
 geo.move(shade, LP)
-B.add('lamp_shade', shade, m['enamel'], 'lamp')
+B.add('lamp_shade', shade, m['enamel'], 'lamp', smooth=True)
 bulb = geo.bm_ico(0.06, sub=2)
 geo.move(bulb, LP + Vector((0, 0, -0.06)))
 B.add('lamp_bulb', bulb, m['lamp'], 'lamp', smooth=True)

@@ -7,4 +7,4 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'construction.blend')) if not bpy.data.filepath.endswith('construction.blend') else None
-K.export('construction', '/private/tmp/claude-501/s/085864068538/scratchpad/stream2/construction/maps')
+K.export_hq('construction', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/construction/maps')

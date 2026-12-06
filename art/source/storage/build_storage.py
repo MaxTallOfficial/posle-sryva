@@ -5,12 +5,16 @@
 # Площадка по ТЗ 4 × 4 м → 3 × 3 клетки (4,5 × 4,5 м). Высота 3,2 м (конёк).
 # Тона: выгоревшие доски / тёмные щели, столбики, рубероид / сиреневые двери (акцент).
 # Внутри за дверью — неглубокая ниша с полом и мешками (видна, когда створки распахнуты), не чёрная.
+# Круг качества 2026-12-06: круглое 64 сегмента (K.hq), фаски в 2 сегмента, рисунок фактур ярче; бочка для дождевой
+# воды с обручами под водостоком у западного угла, жестяной желоб и труба, фонарь-«колокол» на кронштейне над дверью,
+# заколоченное окошко на западной стене, нащельники на углах, лопата у стены; бюджет 4–9 тыс.
 #
 # Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/storage/build_storage.py       (→ storage.blend)
-#   python3 art/source/lib/blender_run.py art/source/storage/export_storage.py      (→ art/export/storage.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/storage.glb cells=3x3
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/storage.glb kind=building
+#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
+#   $T/brun.sh art/source/storage/build_storage.py                                   (→ storage.blend)
+#   $T/brun.sh -f art/source/storage/storage.blend art/source/storage/export_storage.py   (→ art/export/storage.glb)
+#   $T/brun.sh art/source/lib/building_shots_full.py art/export/storage.glb cells=3x3 out=<папка>
+#   $T/brun.sh art/source/lib/icon_render.py art/export/storage.glb kind=building
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
@@ -21,13 +25,15 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, items_s2 as IT, geo, shelter as SH
 
 K.reset()
+K.hq()
 K.PAL['lilac'] = ('paint_blue_chipped', '#9C82BE', 0.12, 0.7, dict(under='#C2AC86', fade='#B4A0CE',
                                                                      peel=dict(thr=0.63, scale=1.5, col='#B49C78')), {})
 K.PAL['ruberoid'] = ('rubber_black', '#45423F', 0.35, 1.0, dict(under='#36332F', fade='#5A5752'), {})
 K.PAL['chalk'] = ('plaster_limewash', '#ECEAE2', 0.1, 0.4, dict(under='#D8D6CE', fade='#F4F2EC'), {})
 B = K.Building('storage', cells=(3, 3))
+K.PAL['cloth'] = ('linen_weave', '#C9BC9C', 0.2, 0.4, dict(under='#A89C80', fade='#D6CCB0'), dict(bump=0.4, contrast=1.1))
 m = K.mats('plank_v', 'dark', 'stone', 'ruberoid', 'old', 'old_h', 'lilac', 'steel', 'blue', 'cloth', 'chalk',
-           'plank', 'enamel')
+           'plank', 'enamel', 'rust', 'corr', 'glass')
 rnd = random.Random(14)
 B.node('Details')
 
@@ -164,7 +170,7 @@ for side, nd in ((-1, 'door_l'), (1, 'door_r')):
 B.add('hasp', K.merge(K.box((0.16, 0.02, 0.05), (-0.1, DY - 0.06, 1.25)),
                       K.box((0.06, 0.04, 0.08), (-0.05, DY - 0.08, 1.15))), m['steel'], 'door_l')
 B.add('handle', K.tube([(0.1, DY - 0.03, 1.38), (0.1, DY - 0.09, 1.36), (0.1, DY - 0.09, 1.14), (0.1, DY - 0.03, 1.12)],
-                       0.014, 6), m['steel'], 'door_r')
+                       0.014), m['steel'], 'door_r', smooth=True)
 # счёт палочками мелом на правой створке (плоско, 2 мм над краской)
 ch = []
 for k in range(4):
@@ -187,6 +193,40 @@ for ch_, ox in (('1', -0.11), ('4', 0.06)):
 dg.append(K.box((0.4, 0.006, 0.014), (PXO, Y0 - 0.048, PZ + 0.105), rot=(0, -3, 0)))
 dg.append(K.box((0.4, 0.006, 0.014), (PXO, Y0 - 0.048, PZ - 0.105), rot=(0, -3, 0)))
 B.add('plate_digits', K.merge(*dg), m['enamel'], 'Details')
+
+# ---------- бочка для дождевой воды, желоб и водосточная труба (западный угол спереди) ----------
+RBX, RBY = -XW - 0.42, Y0 + 0.4
+rb = geo.bm_lathe([(0.0, 0.0), (0.28, 0.0), (0.31, 0.2), (0.32, 0.42), (0.31, 0.64), (0.28, 0.84), (0.25, 0.84),
+                   (0.25, 0.78), (0.0, 0.78)], seg=64)
+geo.move(rb, Vector((RBX, RBY, 0)))
+B.add('rain_barrel', rb, m['plank_v'], smooth=True)
+B.add('barrel_hoops', K.merge(*[K.disc((RBX, RBY, z), r, 0.035, 'Z') for z, r in ((0.16, 0.312), (0.66, 0.308))]),
+      m['rust'], smooth=True)
+B.add('barrel_water', K.disc((RBX, RBY, 0.77), 0.25, 0.01, 'Z'), m['glass'], smooth=True)
+gy0, gy1 = Y0 - OF + 0.02, Y1 + OF - 0.02
+gz = ZE - OV * slope - 0.06
+B.add('gutter', K.merge(K.cyl((-XW - OV + 0.02, gy0, gz), (-XW - OV + 0.02, gy1, gz), 0.055),
+                        K.tube([(-XW - OV + 0.02, Y0 - 0.15, gz), (-XW - 0.3, Y0 - 0.05, gz - 0.25),
+                                (RBX + 0.06, RBY - 0.05, 1.3), (RBX + 0.06, RBY - 0.05, 0.92)], 0.045),
+                        *[K.box((0.03, 0.02, 0.12), (-XW - OV + 0.07, y, gz + 0.06)) for y in (Y0, 0.15, Y1)]),
+      m['corr'], smooth=True)
+# фонарь-«колокол» на кронштейне над дверью
+B.add('lamp_arm', K.merge(K.tube([(0.0, Y0 - 0.02, ZD + 0.35), (0.0, Y0 - 0.3, ZD + 0.42), (0.0, Y0 - 0.42, ZD + 0.36)],
+                                 0.014), K.box((0.1, 0.03, 0.14), (0.0, Y0 - 0.03, ZD + 0.35), r=0.008)), m['steel'],
+      smooth=True)
+shade = geo.bm_lathe([(0.0, 0.1), (0.04, 0.1), (0.07, 0.05), (0.15, -0.02), (0.15, -0.03), (0.0, -0.01)], seg=64)
+geo.move(shade, Vector((0.0, Y0 - 0.42, ZD + 0.24)))
+B.add('lamp_shade', shade, m['enamel'], smooth=True)
+# заколоченное окошко на западной стене: рама, стекло и две доски крест-накрест
+WY, WZ = 0.15, 1.45
+B.add('window', K.merge(K.box((0.04, 0.62, 0.52), (-XW - 0.02, WY, WZ), r=0.006)), m['old'])
+B.add('window_glass', K.box((0.02, 0.5, 0.4), (-XW - 0.035, WY, WZ)), m['glass'])
+B.add('window_boards', K.merge(*[K.box((0.03, 0.78, 0.11), (-XW - 0.06, WY, WZ), r=0.006, rot=(a, 0, 0))
+                                 for a in (32, -32)]), m['plank'])
+# лопата у западной стены
+B.add('shovel', K.merge(K.cyl((-XW - 0.1, Y1 - 0.3, 0.3), (-XW - 0.06, Y1 - 0.42, 1.35), 0.018),
+                        K.box((0.12, 0.03, 0.03), (-XW - 0.06, Y1 - 0.42, 1.37), r=0.008)), m['dark'], smooth=True)
+B.add('shovel_blade', K.box((0.025, 0.24, 0.3), (-XW - 0.11, Y1 - 0.27, 0.17), r=0.01, rot=(-8, 0, 0)), m['steel'])
 
 # камень-ступенька перед дверью
 B.add('step', K.box((0.9, 0.42, 0.16), (0.0, Y0 - 0.32, 0.08), r=0.05, rot=(0, 0, 3)), m['stone'])
