@@ -1,0 +1,12 @@
+The attached image is our item sheet. Redraw THE SAME 22 items in THE SAME grid layout and order (6 columns × 4 rows, last two cells empty). KEEP the illustrative style, the composition, the thin outline and the soft cool-violet shadows. CHANGE ONLY THE SURFACES: right now every material looks like smooth plastic. Push the TEXTURES toward realism, like a skilled concept artist painting real materials:
+
+- glass: real glass with thickness, refraction of the liquid inside, a few crisp reflections, slight greenish edge tint, dust and fingerprints; NOT a smooth glossy plastic shell;
+- metal: tin and aluminium with fine brushed streaks, micro-scratches, dents catching light, dull oxidation; cast iron grainy and matte with a slight sheen on worn edges; rust only where steel is exposed, flaky and orange-brown with depth;
+- enamel: hard glossy coating with chips that show dark steel and rust rims;
+- paper labels: fibrous, stained, torn edges, faded print as simple shapes (no readable words);
+- cork: porous and crumbly; leather: grain, creases, scuffed edges; canvas: visible weave, frayed seams, dirt in folds; woven basket: real wicker strands;
+- food: crackly baked potato skin with soft flesh, glistening berry filling and flaky golden crust, grated carrot fibres, porridge grains, wet fish scales with iridescence, pumpkin ribs with matte skin;
+- bandage: soft gauze weave; injector and bottles: matte or satin polymer with scuffs, not toy plastic.
+Overall: matte where real things are matte, glossy only where real things are glossy; varied roughness; natural subtle colour variation inside every material. Wear calm and believable, no noise.
+
+Also: REMOVE ALL TEXT — no captions under the items, no words anywhere. Crosses on medical items are GREEN, never red; the chili on the pot is orange, not red. Plain flat light-grey background (#DCDCD6), no cell lines, no watermark.
