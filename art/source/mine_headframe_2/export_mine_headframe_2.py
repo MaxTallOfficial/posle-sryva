@@ -1,7 +1,7 @@
 # Запекание и выгрузка mine_headframe_2 → art/export/mine_headframe_2.glb: круг качества 2026-12-06 — атлас 2048, нормали 1024,
 # упаковка выпуклыми островами (build_kit.export_hq); карты-превью — во временной папке.
 # Запуск (из корня репозитория; Blender — только через общую очередь):
-#   python3 art/source/lib/blender_run.py art/source/mine_headframe_2/export_mine_headframe_2.py
+#   art/source/lib/brun.sh art/source/mine_headframe_2/export_mine_headframe_2.py
 #   или: brun.sh -f art/source/mine_headframe_2/mine_headframe_2.blend art/source/mine_headframe_2/export_mine_headframe_2.py
 import bpy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -11,4 +11,4 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 if not bpy.data.filepath.endswith('mine_headframe_2.blend'):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'mine_headframe_2.blend'))
-K.export_hq('mine_headframe_2', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/mine_headframe_2/maps', glow=None)
+K.export_hq('mine_headframe_2', '/private/tmp/claude-501/s/066565979106/scratchpad/bD/mine_headframe_2/maps', glow=None)
