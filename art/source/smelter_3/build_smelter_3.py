@@ -14,10 +14,15 @@
 # голубой), mouth_glow (металл в носке и ковше — Smelter3Glow, рыжий), out_shelf → out_shelf_1…3;
 # пустышки smoke (над крышкой), fx_arc (вспышки), fx_sparks (у носка).
 #
+# Круг 2026-12-07 (загрузка): дуговую печь грузили «сверху» — с земли недостижимо. Добавлен скип (общий skip_kit.py из
+# smelter_2): бадья у земли восточнее ковша, почти вертикальные направляющие, лебёдка и канат, бадья опрокидывается на
+# лоток charge_chute на плече крышки. Узлы: skip, skip_bucket; пустышки skip_low / skip_high / load. Полка слитков сдвинута
+# на восток, `use` — к ней, `ready` поднят до 2,0 м, точки поворота вложенных узлов (mouth_glow, out_shelf_1…3) исправлены.
+#
 # Запуск (из корня репозитория):
 #   python3 art/source/lib/blender_run.py art/source/smelter_3/build_smelter_3.py        (→ smelter_3.blend)
 #   python3 art/source/lib/blender_run.py art/source/smelter_3/export_smelter_3.py       (→ art/export/smelter_3.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/smelter_3.glb cells=2x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p2
+#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/smelter_3.glb cells=2x2 out=/private/tmp/claude-501/s/066565979106/scratchpad/bE
 #   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/smelter_3.glb kind=building
 import bpy, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -27,6 +32,8 @@ for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo, items_s2 as IT
+sys.path.insert(0, os.path.join(HERE, '..', 'smelter_2'))
+import skip_kit as SK          # скип-подъёмник общий с smelter_2 (art/source/smelter_2/skip_kit.py)
 
 K.reset()
 K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
@@ -71,7 +78,7 @@ B.add('vessel_bands', K.merge(*bands), m['iron_c'], 'tap')
 B.add('spout', K.merge(K.box((0.3, 0.42, 0.14), (CX, CY - R - 0.12, ZB1 - 0.14), rot=(-12, 0, 0)),
                        K.box((0.05, 0.42, 0.12), (CX - 0.14, CY - R - 0.12, ZB1 - 0.06), rot=(-12, 0, 0)),
                        K.box((0.05, 0.42, 0.12), (CX + 0.14, CY - R - 0.12, ZB1 - 0.06), rot=(-12, 0, 0))), m['steel_d'], 'tap')
-B.node('mouth_glow', (CX, CY - R - 0.1, ZB1 - 0.06), parent='tap')
+SK.subnode(B, 'mouth_glow', (CX, CY - R - 0.1, ZB1 - 0.06), 'tap')          # точка поворота — в осях модели
 B.add('mouth_glow', K.merge(K.box((0.22, 0.4, 0.03), (CX, CY - R - 0.12, ZB1 - 0.06), rot=(-12, 0, 0))), m['glow'], 'mouth_glow')
 # поворотные цапфы
 B.add('trunnions', K.merge(*[K.cyl((CX + s * (R + 0.02), CY, 0.62), (CX + s * (R + 0.16), CY, 0.62), 0.1, 12) for s in (-1, 1)]),
@@ -164,7 +171,7 @@ B.add('ladle', K.merge(K2.lathe_at([(0.0, 0.0), (0.22, 0.0), (0.27, 0.36), (0.24
                                    (CX, CY - R - 0.5, 0.0), 16),
                        K.box((0.08, 0.6, 0.05), (CX + 0.29, CY - R - 0.5, 0.3), rot=(0, 0, 0))), m['iron_c'])
 B.add('ladle_metal', K.disc((CX, CY - R - 0.5, 0.3), 0.23, 0.03, 'Z', 16), m['glow'], 'mouth_glow')
-SX, SY = 0.92, -0.98
+SX, SY = 1.0, -0.98              # 2026-12-07: полка сдвинута на восток — рядом стоит бадья скипа
 B.add('shelf', K.merge(K.box((0.9, 0.36, 0.04), (SX, SY, 0.42)),
                        *[K.box((0.04, 0.04, 0.42), (SX + dx, SY + dy, 0.21)) for dx in (-0.42, 0.42) for dy in (-0.15, 0.15)]),
       m['steel_d'])
@@ -172,19 +179,34 @@ B.node('out_shelf', (SX, SY, 0.44))
 for s in range(3):
     nd = 'out_shelf_%d' % (s + 1)
     x = SX - 0.28 + s * 0.28
-    B.node(nd, (x, SY, 0.44), parent='out_shelf')
+    SK.subnode(B, nd, (x, SY, 0.44), 'out_shelf')
     ing = [K.box((0.22, 0.1, 0.055), (x + dx, SY + dy, 0.44 + 0.0275 + dz), r=0.012, rot=(0, 0, rz + rnd.uniform(-5, 5)))
            for dx, dy, dz, rz in ((0, -0.07, 0, 0), (0, 0.07, 0, 0), (0, 0, 0.055, 90))]
     B.add(nd, K.merge(*ing), m['steel_l'], nd)
 B.add('ground_cable', K.HQ['raw_tube']([(TX + 0.3, TY + 0.3, 0.4), (TX + 0.4, TY + 0.42, 0.02)], 0.03, 8), m['rubber'], 'Details')
 
+# ---------- скип: бадья у земли, лебёдка, направляющие, загрузочный лоток на крышке (решение 2026-12-07, «б») ----------
+# Крышку электропечи не откидывают: шихта идёт в бадью у земли, бадья едет по почти вертикальным направляющим и опрокидывается
+# к печи на лоток, сходящий в загрузочное окно на плече крышки (лоток едет с крышкой — узел lid).
+HL, HH = (0.26, -0.95, 0.80), (0.26, -0.72, 2.30)
+sk = SK.build(B, m, H_low=HL, H_high=HH, tdir=(0, 1), rho=0.09, W=0.42, Lb=0.36, Hb=0.34, Hf=0.18,
+              supports=(), ties=(0.3, 0.62, 0.92), brace_to=(NX0 + 0.05, NY0 + 0.05, 2.12), winch_dy=0.1)
+print('SKIP', sk['theta'], sk['Pf'], sk['Pt'])
+cp0, cp1 = (0.26, HH[1] - 0.02, HH[2] - 0.06), (0.26, -0.42, ZB1 + 0.3)
+chute = [K.beam(cp0, cp1, 0.34, 0.04)]
+chute += [K.beam((0.26 + s_ * 0.18, cp0[1], cp0[2] + 0.07), (0.26 + s_ * 0.18, cp1[1], cp1[2] + 0.07), 0.04, 0.14) for s_ in (-1, 1)]
+chute += [K.box((0.44, 0.22, 0.16), (0.26, -0.37, ZB1 + 0.3), r=0.01)]        # загрузочное окно на плече крышки
+B.add('charge_chute', K.merge(*chute), m['steel_d'], 'lid')
+
 # ---------- пустышки ----------
-B.empty('use', (0.45, -1.32, 0), K.FACE_N)
+B.empty('use', (0.8, -1.32, 0), K.FACE_N)
 B.empty('bubble', (-1.0, -0.2, 3.0))
-B.empty('ready', (0.95, -1.0, 1.35))
+B.empty('ready', (0.8, -1.0, 2.0))
 B.empty('smoke', (CX, CY, ZB1 + 0.8))
 B.empty('fx_arc', (CX, CY, ZB1 + 0.15))
 B.empty('fx_sparks', (CX, CY - R - 0.35, ZB1 - 0.1))
+# load (куда герой кладёт шихту) — центр зева бадьи внизу, ставит SK.build
 
 KP.tris_by_node(B)
+print('PARTS', sorted(((sum(len(p.vertices) - 2 for p in o.data.polygons), o.name.split('.', 1)[-1]) for o in B.it.parts), reverse=True)[:22])
 B.save(os.path.join(HERE, 'smelter_3.blend'))

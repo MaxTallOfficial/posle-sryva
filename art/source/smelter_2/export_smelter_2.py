@@ -11,4 +11,4 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 if not bpy.data.filepath.endswith('smelter_2.blend'):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'smelter_2.blend'))
-K.export_hq('smelter_2', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/smelter_2/maps', glow={'Smelter2Glow': 'Smelter2Glow'})
+K.export_hq('smelter_2', '/private/tmp/claude-501/s/066565979106/scratchpad/bE/smelter_2/maps', glow={'Smelter2Glow': 'Smelter2Glow'})
