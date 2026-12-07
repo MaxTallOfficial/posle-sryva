@@ -383,7 +383,8 @@ def export(name, preview_dir, glow=None, size=1024, nsize=512, items=None):
 
 
 def export_hq(name, preview_dir, glow=None, items=None, size=2048, nsize=1024, shape='CONVEX'):
-    """выгрузка по правилам качества 2026-12-06: атлас 2048, нормали 1024. Упаковка островков — по выпуклым оболочкам
+    """выгрузка по правилам качества 2026-12-06: атлас 2048, затем нормали и свечение ужимаются
+    (shrink_maps.py). Упаковка островков — по выпуклым оболочкам
     (shape='CONVEX': плотнее прямоугольников export(), во много раз быстрее вогнутой на сотнях островков построек);
     затем ещё одна попытка CONVEX/SCALED, берётся лучшая."""
     from . import bake as BK_
@@ -397,7 +398,20 @@ def export_hq(name, preview_dir, glow=None, items=None, size=2048, nsize=1024, s
         return _ua(copies, margin=margin, angle=angle, shape=shape)
     BK_.unwrap_atlas = ua
     try:
-        return IT.export_group(name, items, out, preview_dir, size=size, nsize=nsize, glow=glow, keep_bottom=False,
-                               fast_pack=True, samples=(8, 24))
+        res = IT.export_group(name, items, out, preview_dir, size=size, nsize=nsize, glow=glow, keep_bottom=False,
+                              fast_pack=True, samples=(8, 24))
     finally:
         BK_.unwrap_atlas = _ua
+    if size >= 2048 and not name.startswith('veh_'):
+        shrink(out)
+    return res
+
+
+def shrink(glb):
+    """почти пустые карты построек (нормали, свечение) ужимаются после выгрузки: lib/shrink_maps.py, нужен обычный
+    python3 с PIL — в Blender его нет"""
+    import subprocess
+    r = subprocess.run(['python3', os.path.join(HERE, 'shrink_maps.py'), glb], capture_output=True, text=True)
+    print(r.stdout, end='')
+    if r.returncode:
+        print('SHRINK_FAILED', glb, r.stderr[-800:])
