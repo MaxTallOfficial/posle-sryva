@@ -347,6 +347,11 @@ class Building:
         self.it.node('base')
 
     def node(self, nd, loc=(0, 0, 0), rot=(0, 0, 0), parent='base'):
+        """loc — всегда в осях модели, и у вложенного узла тоже: переводится в оси родителя здесь
+        (раньше клался как есть, и шарнир вложенного узла уезжал на координаты родителя)"""
+        if parent and parent != 'base':
+            bpy.context.view_layer.update()
+            loc = tuple(self.it.nodes[parent].matrix_world.inverted() @ (self.it.root.matrix_world @ Vector(loc)))
         return self.it.node(nd, loc, tuple(rad(a) for a in rot), parent)
 
     def add(self, nm, bm, mats_, nd='base', uvw=1.0, smooth=False, **props):

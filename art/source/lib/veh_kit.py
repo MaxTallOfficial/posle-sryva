@@ -15,13 +15,9 @@ SEG = 64
 
 # ---------- узлы ----------
 def node(B, nd, loc, rot=(0, 0, 0), parent='base'):
-    """узел с шарниром в осях предмета (loc — мировые координаты модели), в том числе вложенный: Building.node
-    кладёт loc в оси родителя как есть, и у вложенного узла (колесо в поворотном кулаке, створка клетки на
-    двери) шарнир уезжал на сумму координат. Здесь loc переводится в оси родителя."""
-    pv = B.it.nodes[parent]
-    bpy.context.view_layer.update()
-    local = pv.matrix_world.inverted() @ (B.it.root.matrix_world @ Vector(loc))
-    return B.node(nd, tuple(local), rot, parent)
+    """узел с шарниром в осях предмета (loc — мировые координаты модели), в том числе вложенный:
+    перевод в оси родителя делает сам Building.node"""
+    return B.node(nd, loc, rot, parent)
 
 
 def chain(*fs):

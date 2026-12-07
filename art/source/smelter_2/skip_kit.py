@@ -129,7 +129,7 @@ def build(B, m, H_low, H_high, tdir, rho=0.15, W=0.46, Lb=0.46, Hb=0.36, Hf=0.2,
 
     # ---------- каретка и люлька (узел skip, пока в положении «внизу») ----------
     B.node('skip', tuple(H0))
-    B.node('skip_bucket', (0, 0, 0), parent='skip')                # точка поворота — та же, что у skip: смещение нулевое
+    B.node('skip_bucket', tuple(H0), parent='skip')               # точка поворота — та же, что у skip
     Cp = Q0 + nrm * 0.055
     plate = K.beam(tuple(Cp - u * 0.3), tuple(Cp + u * 0.3), 2 * rho + 0.09, 0.05)
     shoes = [K.beam(tuple(Q0 - u * 0.24 + Vector((sx * (rho + 0.055), 0, 0)) + nrm * 0.0),
