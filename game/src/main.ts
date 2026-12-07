@@ -12,7 +12,6 @@ import {
   ImportMeshAsync,
   Scene,
   ShadowGenerator,
-  PointLight,
   SpotLight,
   type StandardMaterial,
   TransformNode,
@@ -100,12 +99,13 @@ lamp.parent = heroRoot;
 lamp.diffuse = new Color3(1, 0.78, 0.55);
 lamp.range = 9;
 lamp.specular = Color3.Black();
-// мягкий круг света вокруг героя ночью, радиус около 2 м: героя видно и без фонаря (ТЗ убежища, Стиль 3.4)
-const halo = new PointLight('heroHalo', new Vector3(0, 2.3, 0.5), scene);
-halo.parent = heroRoot;
+// ночью героя видно и без фонаря: мягкий свет только на нём и его вещах. Землю он не трогает —
+// иначе пятно сливается с лучом и кажется, что фонарь светит за спину
+const halo = new HemisphericLight('heroHalo', new Vector3(0, 1, 0), scene);
 halo.diffuse = new Color3(1, 0.86, 0.7);
+halo.groundColor = new Color3(0.8, 0.68, 0.56);
 halo.specular = Color3.Black();
-halo.range = 3.6;
+const heroLit = new Set<AbstractMesh>();
 
 const glow = new GlowLayer('glow', scene, { mainTextureRatio: 0.5, blurKernelSize: 48 });
 // светится только то, чему игра задала свечение (material.metadata.glow): лицо-экран, полоса, кольцо.
@@ -166,8 +166,12 @@ const heroHooks: SceneHooks = {
       shadows.addShadowCaster(m, false);
     }
     outline.add(meshes, 2);
+    for (const m of meshes) heroLit.add(m);
+    halo.includedOnlyMeshes = [...heroLit];
   },
   remove(meshes) {
+    for (const m of meshes) heroLit.delete(m);
+    halo.includedOnlyMeshes = [...heroLit];
     for (const m of meshes) shadows.removeShadowCaster(m, false);
     outline.remove(meshes);
   },

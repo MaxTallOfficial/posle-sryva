@@ -27,7 +27,7 @@ export interface Look {
   sun: number; sunColor: Color3; sky: number; skyColor: Color3; clear: Color3;
   /** фонарь героя */
   lamp: number;
-  /** круг света вокруг героя */
+  /** мягкий свет на самом герое */
   halo: number;
   /** свечение экранов */
   glow: number;
@@ -55,7 +55,7 @@ export const NIGHT: Look = {
   vig: 0.6,
   sun: 0.6, sunColor: new Color3(0.85, 0.9, 1.0), sky: 0.09, skyColor: lin(hex('#9DB6CF')), clear: hex('#1B2433'),
   lamp: 3.2,
-  halo: 3.5,
+  halo: 1.2,
   glow: 1.0,
 };
 
