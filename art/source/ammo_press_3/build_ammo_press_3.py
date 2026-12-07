@@ -1,144 +1,271 @@
-# Патронный пресс ур. 3 — ammo_press_3 (Каталог 2.3, таблица уровней): эпоха «трофейное». Закрытый бокс из
-# блоков (бронебойные снаряжают за стенкой), верх и восточный бок обшиты дюралем на заклёпках; в фасаде —
-# гермодверь бункера со штурвалом в раме с жёлто-чёрной разметкой ГО (рецепт виден: 4 гермомеханизма);
-# на крыше — воронка-бункер подачи на раме (примета издалека, 3,0 м); из восточной стены выходит лоток
-# выдачи с лентой на стол с коробками бронебойных патронов (out_boxes, 3 ступени); сзади — вытяжная труба.
+# Патронный пресс ур. 3 — ammo_press_3 (Каталог 2.3, таблица уровней): эпоха «трофейное». Закрытый бокс из тёмных
+# блоков (бронебойные снаряжают за стенкой), углы, крыша и восточный бок обшиты дюралем на заклёпках; в фасаде —
+# гермодверь бункера со штурвалом в раме с косой жёлто-чёрной разметкой ГО (рецепт виден: 4 гермомеханизма);
+# на крыше — квадратная воронка-бункер с латунью на пружинах (примета издалека, 3,05 м); из восточной стены сквозь
+# резиновые шторки выходит лента выдачи с патронами в укупорочный ящик, рядом — стол с оливковыми цинками
+# бронебойных (out_boxes, 3 ступени — упаковка ammo_ap). Сзади — вышибная панель (порох), сбоку — щиток.
 # Рецепт: 40 блоков (бокс), 20 легированной стали (рама воронки, дверь), 10 дюраля (обшивка).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м), как у ур. 1–2. Фасад — юг (−Y).
-# Круг качества 2026-12-06: K.hq() + K2.install_hq() — круглое 64 (мелочь, которой много: 32/16), обручи и
-# кольца — плоские полосы, дюраль и светлая сталь — листовая жесть, бетон — шлакоблочная фактура; выгрузка 2048/1024.
-# Тона: светлый дюраль / тёмный бокс (блоки под копотью, дверь) / жёлто-чёрная разметка ГО на двери.
-# Подвижное: hopper (воронка трясётся), hatch (гермодверь на петлях, ось Z) → hermo_wheel (штурвал, ось Y),
-# belt (лента выдачи — сдвиг текстуры), out_boxes → out_boxes_1…3.
+# Круг качества 2026-12-07: K.hq() + K2.install_hq() + палитра прессов (../ammo_press_2/ap_kit.py). Плитки Gemini:
+# блоки и плита — concrete_poured, дюраль — tin_plate (крупно и мягко), дверь и рамы — steel_millscale вдоль куска с
+# побежалостью, цинки — paint_khaki_chipped, гильзы — copper_brushed. Кладка — лицевые блоки на сердечнике (10
+# треугольников на блок), разнотон блоков, косая разметка, заклёпки, знак и трафарет — нодами.
+# Тона: светлый дюраль / тёмный бокс (блоки, дверь) / жёлто-чёрная разметка ГО на двери.
+# Подвижное: hopper (воронка трясётся, ±5 мм), hatch (гермодверь; по ревью неподвижна, ниши нет — узел остаётся) →
+# hermo_wheel (штурвал, ось Y), belt (планки ленты с патронами: петля — сдвиг узла на +X от 0 до 0,15 м и скачок
+# назад; начало скрыто в стене, конец — в укупорочном ящике), out_boxes → out_boxes_1…3.
 #
-# Запуск (из корня репозитория):
-#   python3 art/source/lib/blender_run.py art/source/ammo_press_3/build_ammo_press_3.py        (→ ammo_press_3.blend)
-#   python3 art/source/lib/blender_run.py art/source/ammo_press_3/export_ammo_press_3.py       (→ art/export/ammo_press_3.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/ammo_press_3.glb cells=3x2 out=/private/tmp/claude-501/s/085864068538/scratchpad/stream1p2
-#   python3 art/source/lib/blender_run.py art/source/lib/icon_render.py -- art/export/ammo_press_3.glb kind=building
+# Запуск (из корня репозитория; Blender — только через общую очередь):
+#   art/source/lib/brun.sh art/source/ammo_press_3/build_ammo_press_3.py                  (→ ammo_press_3.blend)
+#   art/source/lib/brun.sh -f art/source/ammo_press_3/ammo_press_3.blend art/source/ammo_press_3/export_ammo_press_3.py
+#   art/source/lib/brun.sh art/source/lib/building_shots_full.py art/export/ammo_press_3.glb cells=3x2 out=<папка>
+#   art/source/lib/brun.sh art/source/lib/icon_render.py art/export/ammo_press_3.glb kind=building
 import bpy, math, os, sys, random
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
+for _k in [k for k in sys.modules if k.split('.')[0] in ('lib', 'ap_kit')]:
     del sys.modules[_k]
 sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(HERE, '..', 'ammo_press_2'))
 from lib import build_kit as K, kit_p1 as KP, kit_p2 as K2, geo
+import ap_kit as AP
 
 K.reset()
-K.hq()                       # круг качества 2026-12-06: круглое 64, фаски 2 сегмента, рисунок фактур ярче
-K2.install_hq()             # + фактуры круга качества: kit_p1.PAL_P1_HQ, kit_p2.PAL_P2_HQ
+K.hq()
+K2.install_hq()
+AP.install()
 B = K.Building('ammo_press_3', cells=(3, 2))
-m = K2.mats('block', 'dural', 'alloy', 'steel_d', 'steel_l', 'hz_y', 'hz_k', 'rubber', 'graphite', 'brass', 'concrete',
-           'white_p')
 rnd = random.Random(63)
 B.node('Details')
+RAW_T, RAW_L, RAW_D = K.HQ['raw_tube'], K.HQ['raw_lathe'], K.HQ['raw_disc']
 
-# ---------- бокс из блоков ----------
-X0, X1, Y0, Y1 = -1.35, 0.55, -0.55, 0.95
-NR = 11
-ZT = NR * 0.2
-B.add('slab', K.box((X1 - X0 + 0.3, Y1 - Y0 + 0.3, 0.1), ((X0 + X1) / 2, (Y0 + Y1) / 2, 0.05), r=0.02), m['concrete'])
-DX0, DX1 = -0.75, 0.05                         # проём двери в фасаде
-walls = [KP.block_wall(X0, DX0, Y0 + 0.1, 0.1, NR, t=0.2, seed=1, r=0.0),
-         KP.block_wall(DX1, X1, Y0 + 0.1, 0.1, NR, t=0.2, seed=2, r=0.0),
-         KP.block_wall(DX0, DX1, Y0 + 0.1, 0.1 + 1.8, 2, t=0.2, seed=3, r=0.0),
-         KP.block_wall(X0, X1, Y1 - 0.1, 0.1, NR, t=0.2, seed=4, r=0.0),
-         KP.block_wall(Y0 + 0.2, Y1 - 0.2, X0 + 0.1, 0.1, NR, t=0.2, seed=5, along='Y', r=0.0)]
-B.add('box_walls', K.merge(*walls), m['block'])
-# дюраль: крыша с выносом и восточный бок
-B.add('roof', K.merge(K.box((X1 - X0 + 0.16, Y1 - Y0 + 0.16, 0.06), ((X0 + X1) / 2, (Y0 + Y1) / 2, ZT + 0.13)),
-                      K.box((X1 - X0 + 0.16, 0.04, 0.16), ((X0 + X1) / 2, Y0 - 0.06, ZT + 0.08))), m['dural'])
-_sh, _fo = K2.seam_roof(X0 - 0.07, X1 + 0.07, Y0 - 0.07, Y1 + 0.07, ZT + 0.172, ZT + 0.172, n=4, t=0.02)   # листы с фальцами
-B.add('roof_sheets', _sh, m['dural'])
-B.add('roof_folds', _fo, m['dural'])
-pan = [K.box((0.04, (Y1 - Y0) / 3 - 0.01, ZT - 0.05), (X1 + 0.02, Y0 + (Y1 - Y0) * (k + 0.5) / 3, 0.1 + (ZT - 0.05) / 2))
-       for k in range(3)]
-B.add('east_cladding', K.merge(*pan), m['dural'])
-B.add('cladding_rivets', K.merge(*[K2.rivets((X1 + 0.045, Y0 + 0.05, z), (X1 + 0.045, Y1 - 0.05, z), 9, 0.018, 'X')
-                                   for z in (0.25, 1.2, ZT - 0.05)],
-                                 K2.rivets((X0, Y0 - 0.085, ZT + 0.08), (X1, Y0 - 0.085, ZT + 0.08), 10, 0.018, 'Y')),
-      m['dural'], 'Details')
+# ---------- размеры бокса ----------
+X0, X1, Y0, Y1 = -1.45, 0.45, -0.5, 0.95
+SL, NR = 0.1, 10
+ZT = SL + NR * 0.2                                # верх кладки 2,1
+DX0, DX1, DZ1 = -0.85, -0.05, 1.9                # проём двери
+BMX, BMY = (X0 + X1) / 2, (Y0 + Y1) / 2
+PORT_Y, BELT_Z = 0.12, 1.0
 
-# ---------- гермодверь: рама с разметкой ГО, створка, штурвал ----------
-DCX, DZ0, DZ1 = (DX0 + DX1) / 2, 0.12, 1.9
-FY = Y0 - 0.02
-B.add('door_frame', K.merge(K.box((DX1 - DX0 + 0.2, 0.12, 0.12), (DCX, FY, DZ1 + 0.02)),
-                            K.box((0.12, 0.12, DZ1 - DZ0), (DX0 - 0.04, FY, (DZ0 + DZ1) / 2)),
-                            K.box((0.12, 0.12, DZ1 - DZ0), (DX1 + 0.04, FY, (DZ0 + DZ1) / 2)),
-                            K.box((DX1 - DX0 + 0.2, 0.14, 0.1), (DCX, FY, DZ0 - 0.0))), m['alloy'])
-hy, hk = [], []
-for p0, p1 in (((DX0 - 0.1, FY - 0.065, DZ1 + 0.02), (DX1 + 0.1, FY - 0.065, DZ1 + 0.02)),
-               ((DX0 - 0.04, FY - 0.065, DZ0 + 0.05), (DX0 - 0.04, FY - 0.065, DZ1 - 0.04)),
-               ((DX1 + 0.04, FY - 0.065, DZ0 + 0.05), (DX1 + 0.04, FY - 0.065, DZ1 - 0.04))):
-    a, b = K2.hazard_band(p0, p1, 0.1, 0.012, 8, up=(0, 1, 0) if p0[2] == p1[2] else (1, 0, 0))
-    hy.append(a)
-    hk.append(b)
-B.add('door_stripes_y', K.merge(*hy), m['hz_y'])
-B.add('door_stripes_k', K.merge(*hk), m['hz_k'])
+m_slab = K2.mat_x('slab_c', dirt=0.15, fade=0.2)
+m_core = K2.mat_x('mortar')
+m_blk_x = K2.mat_x('blk3', name='B_blk3_x', edge_thr=0.7, dirt=0.5, z=(0.1, 0.5), extra=AP.block_tint(X0, SL, axis='x'))
+m_blk_y = K2.mat_x('blk3', name='B_blk3_y', edge_thr=0.7, dirt=0.5, z=(0.1, 0.5), extra=AP.block_tint(Y0, SL, axis='y'))
+DSH = AP.patches(0.07)                           # крупный мягкий перелив листа: дюраль, а не крашеная доска
+m_dur = K2.mat_x('dural_ap', name='B_dural_roof', dirt=0.1, fade=0.25,
+                 extra=K2.chain(AP.brushed('y', 0.045), DSH, AP.rivet_rows([('y', 'x', BMX + s, 0.16, 0.017, Y0) for s in (-0.93, -0.4, -0.28, 0.44, 0.56, 0.93)])))
+zr = (SL + 0.1, 1.45, ZT - 0.08)
+m_dur_e = K2.mat_x('dural_ap', name='B_dural_east', dirt=0.45, fade=0.2, z=(0.1, 0.45),
+                   extra=K2.chain(AP.brushed('z', 0.045), DSH, AP.rivet_rows([('y', 'z', z, 0.145, 0.017, Y0) for z in zr])))
+m_dur_c = K2.mat_x('dural_ap', name='B_dural_corner', dirt=0.45, fade=0.2, z=(0.1, 0.45),
+                   extra=K2.chain(AP.brushed('z', 0.045), DSH, AP.rivet_rows([('z', 'x', x, 0.2, 0.017, 0.0) for x in (X0 + 0.045, X1 - 0.045)] +
+                                                                      [('z', 'y', y, 0.2, 0.017, 0.0) for y in (Y0 + 0.045, Y1 - 0.045)])))
+m_blkst = K2.mat_x('alloy_m', name='B_alloy_p')
+m_steel = K.mat('steel_t', extra=K2.chain(K2.roll_streaks('x'), K2.sheen('#FFFFFF', 0.35, 0.72, 0.97)))
+m_rub = K.mat('rubber')
+m_yel = K2.mat_x('hz_y', name='B_hz_wheel', dirt=0.1)
+m_graph = K2.mat_x('graph_s')
+
+# ---------- плита, сердечник стен, лицевая кладка ----------
+B.add('slab', K.box((X1 - X0 + 0.26, Y1 - Y0 + 0.3, SL), (BMX, BMY - 0.02, SL / 2), r=0.02), m_slab)
+B.add('slab_out', K.box((1.58, 1.65, SL - 0.03), (X1 + 0.86, -0.16, (SL - 0.03) / 2), r=0.02), m_slab)
+h = ZT - SL
+core = K.merge(K.box((DX0 - X0, 0.2, h), ((X0 + DX0) / 2, Y0 + 0.1, SL + h / 2)),
+               K.box((X1 - DX1, 0.2, h), ((DX1 + X1) / 2, Y0 + 0.1, SL + h / 2)),
+               K.box((DX1 - DX0, 0.2, ZT - DZ1), (DCX := (DX0 + DX1) / 2, Y0 + 0.1, (DZ1 + ZT) / 2)),
+               K.box((X1 - X0, 0.2, h), (BMX, Y1 - 0.1, SL + h / 2)),
+               K.box((0.2, Y1 - Y0, h), (X0 + 0.1, BMY, SL + h / 2)),
+               K.box((0.2, Y1 - Y0, h), (X1 - 0.1, BMY, SL + h / 2)))
+AP.cull_where(core, lambda c, n: (X0 + 0.01 < c.x < X1 - 0.01 and Y0 + 0.01 < c.y < Y1 - 0.01) or abs(n.z) > 0.9 or c.x > X1 - 0.01)
+B.add('walls_core', core, m_core)
+door_hole = [(DX0 - 0.08, DX1 + 0.08, 0.0, DZ1 + 0.06)]
+B.add('walls_x', AP.block_skin(X0, X1, SL, NR, Y0, -1, 'X', holes=door_hole), m_blk_x)
+# северная и западная стены с игровой камеры не видны — в атласе им меньше места
+B.add('walls_n', AP.block_skin(X0, X1, SL, NR, Y1, 1, 'X'), m_blk_x, uvw=0.55)
+B.add('walls_y', AP.block_skin(Y0, Y1, SL, NR, X0, -1, 'Y'), m_blk_y, uvw=0.55)
+
+# ---------- дюраль: углы, восточный бок, крыша ----------
+cor = []
+for x, sx in ((X0, -1), (X1, 1)):
+    for y, sy in ((Y0, -1), (Y1, 1)):
+        if sx < 0 or sy:
+            cor.append(K.box((0.1, 0.012, h), (x - sx * 0.03, y + sy * 0.024, SL + h / 2)))
+            if sx < 0:
+                cor.append(K.box((0.012, 0.1, h), (x + sx * 0.024, y - sy * 0.03, SL + h / 2)))
+B.add('corner_angles', K.merge(*cor), m_dur_c)
+pan = []
+for k in range(3):
+    w = (Y1 - Y0 + 0.06) / 3
+    pan.append(K.box((0.04, w - 0.014, h - 0.02), (X1 + 0.02 + 0.006 * (k % 2), Y0 - 0.03 + w * (k + 0.5), SL + h / 2 + 0.01)))
+B.add('east_cladding', K.merge(*pan), m_dur_e)
+RZ = ZT + 0.1                                     # верх крыши 2,2
+RX, RY = (X1 - X0) / 2 + 0.1, (Y1 - Y0) / 2 + 0.1
+B.add('roof', K.box((2 * RX, 2 * RY, 0.1), (BMX, BMY, ZT + 0.05), r=0.012), m_dur)
+B.add('roof_folds', K.merge(*[K.box((0.036, 2 * RY, 0.035), (x, BMY, RZ + 0.015)) for x in (BMX - 0.34, BMX + 0.5)]), m_dur)
+
+# ---------- гермодверь ----------
+FY = Y0 - 0.03
+m_frame = K2.mat_x('hz_y', name='B_door_frame', dirt=0.35, z=(0.1, 0.4), spec=AP.INK,
+                   extra=AP.stripes_diag(lambda nt, p: 1.0, pitch=0.2, a='x', b='z', all3=True))
+DZ0 = SL + 0.02
+fr = K.merge(K.box((DX1 - DX0 + 0.3, 0.13, 0.15), (DCX, FY, DZ1 + 0.015), r=0.012),
+             *[K.box((0.15, 0.13, DZ1 - DZ0 - 0.06), (x, FY, (DZ0 + DZ1) / 2 - 0.03), r=0.012) for x in (DX0 - 0.075, DX1 + 0.075)])
+B.add('door_frame', fr, m_frame)
+B.add('door_sill', K.box((DX1 - DX0, 0.24, 0.05), (DCX, FY + 0.02, DZ0 + 0.01), r=0.01), m_blkst)
 B.node('hatch', (DX0 + 0.02, FY - 0.06, DZ0))
-B.add('door_leaf', K.merge(K.box((DX1 - DX0 - 0.06, 0.1, DZ1 - DZ0 - 0.08), (DCX, FY - 0.08, (DZ0 + DZ1) / 2), r=0.06),
-                           K.box((DX1 - DX0 - 0.22, 0.03, DZ1 - DZ0 - 0.3), (DCX, FY - 0.14, (DZ0 + DZ1) / 2), r=0.04)),
-      m['alloy'], 'hatch')
-B.add('door_hinges', K.merge(*[K.cyl((DX0 + 0.0, FY - 0.08, z - 0.12), (DX0 + 0.0, FY - 0.08, z + 0.12), 0.05, 10)
-                               for z in (DZ0 + 0.35, DZ1 - 0.35)]), m['steel_d'], 'hatch')
-B.add('door_dogs', K.merge(*[K.box((0.12, 0.05, 0.06), (DX1 - 0.06, FY - 0.14, z)) for z in (DZ0 + 0.3, (DZ0 + DZ1) / 2, DZ1 - 0.3)]),
-      m['steel_d'], 'hatch')
-B.node('hermo_wheel', (DCX, FY - 0.2, (DZ0 + DZ1) / 2 + 0.05), parent='hatch')
-B.add('hermo_wheel', K2.handwheel((DCX, FY - 0.2, (DZ0 + DZ1) / 2 + 0.05), 0.25, axis='Y', spokes=4), m['hz_y'], 'hermo_wheel')
+zc = (DZ0 + DZ1) / 2
+m_leaf = K2.mat_x('alloy_mz', name='B_alloy_leaf', dirt=0.35, z=(0.1, 0.45), spec=AP.INK,
+                  extra=AP.stripes_diag(AP.rects_mask([(DX0 + 0.12, DX1 - 0.12, 0.34, 0.5)]), pitch=0.2, a='x', b='z'))
+leaf = [K.box((DX1 - DX0 - 0.03, 0.09, DZ1 - DZ0 - 0.09), (DCX, FY - 0.045, zc), r=0.03),
+        K.box((DX1 - DX0 - 0.2, 0.03, DZ1 - DZ0 - 0.28), (DCX, FY - 0.1, zc), r=0.014)]
+B.add('door_leaf', K.merge(*leaf), m_leaf, 'hatch')
+B.add('door_hinges', K.merge(*[RAW_T([(DX0 - 0.005, FY - 0.105, z - 0.13), (DX0 - 0.005, FY - 0.105, z + 0.13)], 0.045, 64) for z in (DZ0 + 0.35, DZ1 - 0.35)],
+                             *[K.box((0.22, 0.025, 0.12), (DX0 + 0.11, FY - 0.1, z), r=0.008) for z in (DZ0 + 0.35, DZ1 - 0.35)]), m_blkst, 'hatch')
+B.add('door_dogs', K.merge(*[K.box((0.17, 0.045, 0.07), (DX1 - 0.04, FY - 0.13, z), r=0.012) for z in (DZ0 + 0.35, DZ1 - 0.35)],
+                           *[K.box((0.025, 0.02, 0.5), (DX1 - 0.12, FY - 0.122, zc + s * 0.38)) for s in (-1, 1)]), m_steel, 'hatch')
+WZ = zc + 0.1
+AP.subnode(B, 'hermo_wheel', (DCX, FY - 0.21, WZ), 'hatch')
+B.add('wheel_boss', RAW_T([(DCX, FY - 0.1, WZ), (DCX, FY - 0.2, WZ)], 0.07, 64, cap=False), m_steel, 'hatch')
+B.add('hermo_wheel', K2.handwheel_lo((DCX, FY - 0.21, WZ), 0.25, axis='Y', spokes=4, tube=0.03, rseg=6), m_yel, 'hermo_wheel')
+# дверь неподвижна (решение ревью): ниши за ней нет, проём закрыт сердечником стены — узел hatch остаётся по договору
+B.add('door_back', K.box((DX1 - DX0, 0.03, DZ1 - DZ0), (DCX, Y0 + 0.1, zc)), K2.mat_x('mortar'), uvw=0.1)
+# знак «взрывоопасно» слева от двери
+SGX, SGZ, SGS = X0 + 0.275, 1.42, 0.34
+m_sign = K2.mat_x('hz_y', name='B_blast_sign', dirt=0.0, fade=0.0, spec=AP.INK, extra=AP.decal_xz(AP.blast_sign(), SGX - SGS / 2, SGZ - SGS / 2, SGS, SGS))
+B.add('blast_sign', K.box((SGS, 0.014, SGS), (SGX, Y0 - 0.026, SGZ)), m_sign, 'Details')
 
-# ---------- воронка-бункер на крыше (hopper трясётся) ----------
-HX, HY = -0.55, 0.3
-HZ = ZT + 0.16
-B.add('hopper_frame', K.merge(*[K.box((0.06, 0.06, 0.55), (HX + sx * 0.38, HY + sy * 0.32, HZ + 0.275)) for sx in (-1, 1) for sy in (-1, 1)],
-                              *[K.box((0.82, 0.06, 0.06), (HX, HY + sy * 0.32, HZ + 0.5)) for sy in (-1, 1)]), m['alloy'])
-B.node('hopper', (HX, HY, HZ + 0.4))
-hop = geo.bm_lathe([(0.1, HZ + 0.15), (0.12, HZ + 0.15), (0.55, HZ + 0.75), (0.55, HZ + 0.9), (0.5, HZ + 0.9), (0.0, HZ + 0.6)], seg=4)
-for v in hop.verts:
-    v.co.rotate(__import__('mathutils').Euler((0, 0, math.radians(45))))
-    v.co.y *= 0.85
-geo.move(hop, Vector((HX, HY, 0)))
-B.add('hopper', hop, m['dural'], 'hopper')
-B.add('hopper_neck', K.cyl((HX, HY, HZ + 0.18), (HX, HY, HZ - 0.02), 0.09, 10), m['steel_d'], 'hopper')
-B.add('hopper_load', K.merge(*[K.HQ['raw_tube']([(HX - 0.25 + i * 0.1, HY - 0.2 + j * 0.1, HZ + 0.84),
-                                                  (HX - 0.25 + i * 0.1, HY - 0.2 + j * 0.1, HZ + 0.88)], 0.03, 16)
-                               for i in range(6) for j in range(5)]), m['brass'], 'Details')      # гильзы россыпью: 16 граней
-B.add('vibrator', K.box((0.16, 0.14, 0.14), (HX + 0.4, HY, HZ + 0.62), r=0.02), m['graphite'], 'hopper')
-B.add('vent', K.merge(K.cyl((0.2, 0.65, HZ), (0.2, 0.65, 2.95), 0.09, 12), K.cyl((0.2, 0.65, 2.95), (0.2, 0.65, 3.0), 0.14, 12)),
-      m['steel_d'])
+# ---------- воронка-бункер на крыше (hopper трясётся на пружинах) ----------
+HX, HY = -0.62, 0.22
+ky = 0.86
+LX, LY = 0.47, 0.40
+AP.rolled_m(B, 'hopper_frame', [*[K.box((0.065, 0.065, 0.52), (HX + sx * LX, HY + sy * LY, RZ + 0.26)) for sx in (-1, 1) for sy in (-1, 1)],
+                                *[K.box((0.14, 0.14, 0.02), (HX + sx * LX, HY + sy * LY, RZ + 0.01)) for sx in (-1, 1) for sy in (-1, 1)],
+                                *[K.box((2 * LX, 0.05, 0.06), (HX, HY + sy * LY, RZ + 0.36)) for sy in (-1, 1)],
+                                *[K.box((0.05, 2 * LY, 0.06), (HX + sx * LX, HY, RZ + 0.36)) for sx in (-1, 1)]], prefix='alloy')
+B.add('hopper_springs', K.merge(*[AP.spring((HX + sx * LX, HY + sy * LY, RZ + 0.52), 0.046, 0.11, seg=16) for sx in (-1, 1) for sy in (-1, 1)]), m_steel, 'Details')
+B.node('hopper', (HX, HY, RZ + 0.52))
+q = math.sqrt(2.0)
+Z0h, Z1h, Z2h = RZ + 0.2, RZ + 0.66, RZ + 0.85
+hop = RAW_L([(0.12 * q, Z0h), (0.5 * q, Z1h), (0.5 * q, Z2h - 0.03), (0.54 * q, Z2h - 0.03), (0.54 * q, Z2h), (0.475 * q, Z2h), (0.475 * q, Z1h), (0.3 * q, Z1h - 0.2)],
+            4, 'Z', None, None, False, False)
+hop.transform(Matrix.Translation((HX, HY, 0)) @ Matrix.Diagonal((1, ky, 1, 1)) @ Matrix.Rotation(math.radians(45), 4, 'Z'))
+m_hop = K2.mat_x('dural_ap', name='B_dural_hop', dirt=0.0, fade=0.15,
+                 extra=K2.chain(AP.brushed('x', 0.045), DSH, AP.rivet_rows([('x', 'z', Z1h + 0.05, 0.11, 0.016, HX), ('y', 'z', Z1h + 0.05, 0.11, 0.016, HY)])))
+B.add('hopper', hop, m_hop, 'hopper', smooth=False)
+B.add('hopper_lugs', K.merge(*[K.box((0.13, 0.13, 0.03), (HX + sx * LX, HY + sy * LY, RZ + 0.645)) for sx in (-1, 1) for sy in (-1, 1)]), m_blkst, 'hopper')
+B.add('hopper_neck', RAW_T([(HX, HY, RZ + 0.24), (HX, HY, RZ)], 0.13, 64, cap=False), m_rub, 'hopper')
+B.add('vibrator', K.merge(K.box((0.1, 0.2, 0.16), (HX + 0.4, HY, RZ + 0.47), r=0.015), RAW_T([(HX + 0.46, HY - 0.15, RZ + 0.47), (HX + 0.46, HY + 0.15, RZ + 0.47)], 0.07, 64)), m_graph, 'hopper')
+# латунь в воронке: горка (донца — нодами) и гильзы россыпью сверху
+LV = Z2h - 0.1
+m_load = K2.mat_x('brass_f', name='B_brass_heap', dirt=0.0, fade=0.1, spec=dict(lo=0.12), extra=K2.chain(AP.brass_lumps(), K2.sheen('#FFF0C0', 0.4, 0.7, 0.97)))
+m_brass = K2.mat_x('brass_f', name='B_brass_case', dirt=0.0, fade=0.1, extra=K2.sheen('#FFF0C0', 0.45, 0.7, 0.97))
+m_mouth = K2.mat_x('lead', name='B_case_mouth', spec=dict(lo=0.1), dirt=0.0)
+heap = RAW_L([(0.478 * q, LV - 0.06), (0.25 * q, LV - 0.015), (0.0, LV + 0.02)], 4, 'Z', None, None, False, False)
+heap.transform(Matrix.Translation((HX, HY, 0)) @ Matrix.Diagonal((1, ky, 1, 1)) @ Matrix.Rotation(math.radians(45), 4, 'Z'))
+B.add('hopper_load', heap, m_load, 'hopper', smooth=False)
+pts = []
+for i in range(5):
+    for j in range(4):
+        x, y = -0.36 + i * 0.18 + rnd.uniform(-0.035, 0.035), (-0.27 + j * 0.18 + rnd.uniform(-0.03, 0.03))
+        a = rnd.uniform(0, 6.28)
+        up = rnd.choice((0.15, 0.3, 1.2))
+        zz = LV - 0.05 + 0.06 * (1 - max(abs(x), abs(y)) / 0.48)
+        pts.append(((HX + x - 0.05 * math.cos(a), HY + y - 0.05 * math.sin(a), zz + (0.02 if up < 1 else -0.03)), (math.cos(a), math.sin(a), up)))
+B.add('hopper_cases', AP.cases(pts, 0.032, 0.12), [m_brass, m_mouth], 'hopper')
+# вытяжка с грибком
+VX, VY = 0.12, 0.62
+B.add('vent', geo.move(RAW_L([(0.13, RZ), (0.13, RZ + 0.03), (0.09, RZ + 0.04), (0.09, RZ + 0.42), (0.17, RZ + 0.42), (0.15, RZ + 0.49), (0.0, RZ + 0.54)], 64,
+                             'Z', None, None, False, False), Vector((VX, VY, 0))), K2.mat_x('alloy_mz', name='B_alloy_vent', spec=dict(hi=1.8)))
 
-# ---------- лоток выдачи с лентой (belt) и стол готового ----------
-CY = -0.05
-CZ0, CZ1 = 1.05, 0.95
-CX0, CX1 = X1 + 0.04, 1.6
-B.add('conveyor_frame', K.merge(*[K.box((CX1 - CX0, 0.05, 0.12), ((CX0 + CX1) / 2, CY + s * 0.2, (CZ0 + CZ1) / 2 - 0.04)) for s in (-1, 1)],
-                                *[K.box((0.05, 0.05, CZ1 - 0.1), (x, CY + s * 0.2, (CZ1 - 0.1) / 2)) for x in (CX1 - 0.1,) for s in (-1, 1)],
-                                *[K.cyl((x, CY - 0.2, (CZ0 + CZ1) / 2), (x, CY + 0.2, (CZ0 + CZ1) / 2), 0.05, 10) for x in (CX0 + 0.05, CX1 - 0.05)]),
-      m['steel_d'])
-B.node('belt', ((CX0 + CX1) / 2, CY, (CZ0 + CZ1) / 2 + 0.06))
-B.add('belt', K.box((CX1 - CX0, 0.36, 0.02), ((CX0 + CX1) / 2, CY, (CZ0 + CZ1) / 2 + 0.055)), m['rubber'], 'belt')
-B.add('wall_port', K.box((0.1, 0.5, 0.36), (X1 + 0.06, CY, CZ0 + 0.12)), m['alloy'])
-B.add('flaps', K.box((0.03, 0.4, 0.26), (X1 + 0.12, CY, CZ0 + 0.14)), m['rubber'], 'Details')
-OX, OY, OZ = 1.6, -0.85, 0.85
-B.add('out_table', K.merge(K.box((0.7, 0.5, 0.05), (OX, OY, OZ - 0.025)),
-                           *[K.box((0.05, 0.05, OZ - 0.05), (OX + dx, OY + dy, (OZ - 0.05) / 2)) for dx in (-0.3, 0.3) for dy in (-0.2, 0.2)]),
-      m['steel_d'])
+# ---------- лента выдачи (belt) и укупорочный ящик ----------
+CX0, CX1 = X1 + 0.04, 1.62
+P_ = 0.15
+B.add('wall_port', K.merge(*[K.box((0.1, 0.07, 0.44), (X1 + 0.08, PORT_Y + s * 0.255, BELT_Z + 0.08), r=0.01) for s in (-1, 1)],
+                           K.box((0.1, 0.58, 0.07), (X1 + 0.08, PORT_Y, BELT_Z + 0.33), r=0.01)), m_frame)
+B.add('port_dark', K.box((0.012, 0.46, 0.4), (X1 + 0.052, PORT_Y, BELT_Z + 0.1)), K.mat('hz_k'))
+B.add('flaps', K.merge(*[K.box((0.012, 0.085, 0.2), (X1 + 0.1 + 0.006 * (k % 2), PORT_Y - 0.18 + k * 0.09, BELT_Z + 0.215), rot=(0, -8 - 5 * (k % 3), 0)) for k in range(5)]),
+      m_rub, 'Details')
+AP.rolled_m(B, 'conveyor_frame', [*[K.box((CX1 - CX0, 0.04, 0.13), ((CX0 + CX1) / 2, PORT_Y + s * 0.215, BELT_Z - 0.035), r=0.008) for s in (-1, 1)],
+                                  *[K.box((0.055, 0.055, BELT_Z - 0.16), (0.95, PORT_Y + s * 0.215, 0.07 + (BELT_Z - 0.16) / 2)) for s in (-1, 1)],
+                                  K.box((0.04, 0.4, 0.04), (0.95, PORT_Y, 0.35))], prefix='alloy')
+B.add('belt_band', K.box((CX1 - CX0, 0.39, 0.014), ((CX0 + CX1) / 2, PORT_Y, BELT_Z - 0.007)), m_rub)
+B.node('belt', (CX0, PORT_Y, BELT_Z))
+xs = [CX0 - 0.03 + k * P_ for k in range(7)]
+B.add('belt_cleats', K.merge(*[K.box((0.018, 0.36, 0.024), (x, PORT_Y, BELT_Z + 0.012)) for x in xs]), K2.mat_x('graph_s', name='B_cleat', spec=dict(hi=2.0), fade=1.0), 'belt')
+m_tip = K2.mat_x('lead', name='B_ap_tip', dirt=0.0, spec=AP.INK, extra=lambda nt, p, n, c: AP.mixc(nt, 0.75, c, AP.hx('#24365E')))
+B.add('belt_rounds', AP.cases([((x + P_ / 2, PORT_Y + 0.13, BELT_Z + 0.036), (0, -1, 0)) for x in xs[:-1]], 0.034, 0.17, tip=0.09), [m_brass, m_tip], 'belt')
+# укупорочный ящик: лента уходит внутрь, цинки выходят на стол
+UX0, UX1 = 1.36, 1.86
+UXC = (UX0 + UX1) / 2
+m_pack = K2.mat_x('dural_ap', name='B_dural_pack', dirt=0.15, fade=0.2, z=(0.5, 0.8),
+                  extra=K2.chain(AP.brushed('z', 0.045), DSH, AP.rivet_rows([('x', 'z', z, 0.1, 0.014, UX0) for z in (0.86, 1.36)] + [('y', 'z', z, 0.1, 0.014, PORT_Y) for z in (0.86, 1.36)])))
+B.add('packer', K.box((UX1 - UX0, 0.56, 0.6), (UXC, PORT_Y, 1.11), r=0.02), m_pack)
+AP.rolled_m(B, 'packer_legs', [K.box((0.055, 0.055, 0.76), (UXC + sx * 0.2, PORT_Y + sy * 0.23, 0.07 + 0.37)) for sx in (-1, 1) for sy in (-1, 1)], prefix='alloy')
+B.add('packer_mouth', K.merge(K.box((0.02, 0.4, 0.2), (UX0 - 0.004, PORT_Y, BELT_Z + 0.09)), K.box((0.32, 0.02, 0.2), (UXC, PORT_Y - 0.284, 0.98))), K.mat('hz_k'))
+B.add('packer_band', K.box((UX1 - UX0 + 0.012, 0.572, 0.07), (UXC, PORT_Y, 1.27)), m_frame, 'Details')
+B.add('packer_knob', K.merge(RAW_D((UXC + 0.12, PORT_Y - 0.1, 1.425), 0.05, 0.05, 'Z', 32), K.box((0.18, 0.14, 0.04), (UXC - 0.08, PORT_Y - 0.08, 1.42), r=0.01)), m_graph, 'Details')
+
+# ---------- стол готового: цинки бронебойных ----------
+OX, OY, OZ = 1.61, -0.56, 0.85
+AP.rolled_m(B, 'out_table', [K.box((0.72, 0.78, 0.045), (OX, OY + 0.03, OZ - 0.0225), r=0.008),
+                             *[K.box((0.055, 0.055, OZ - 0.045 - 0.0), (OX + dx, OY + 0.03 + dy, (OZ - 0.045) / 2)) for dx in (-0.31, 0.31) for dy in (-0.34, 0.3)],
+                             K.box((0.62, 0.04, 0.04), (OX, OY + 0.03 - 0.34, 0.3))], prefix='alloy')
+TW, TD, TH, ST = 0.27, 0.17, 0.15, 0.158
+LAY = ((-0.15, -0.16, 2), (0.15, -0.16, -3), (0.0, 0.07, 4))
+marks = []
+for s in range(3):
+    z = OZ + s * ST
+    for dx, dy, _ in LAY[:2]:
+        a = OX + dx
+        marks += [(a - 0.1, a + 0.03, z + 0.075, z + 0.095), (a - 0.1, a + 0.1, z + 0.03, z + 0.042)]
+        marks += [(a - 0.1 + 0.04 * k, a - 0.075 + 0.04 * k, z + 0.052, z + 0.066) for k in range(3)]
+mk = AP.rects_mask(marks, soft=0.002)
+front = AP.band_mask('y', OY - 0.3, OY - 0.235, 0.002)
+lids = [OZ + s * ST + TH - 0.035 for s in range(3)]
+m_tin = K2.mat_x('olive_p', name='B_olive_tin', dirt=0.1, spec=AP.INK, extra=K2.chain(
+    K2.z_band(lids, [z + 0.008 for z in lids], '#262C1A', 0.8),
+    lambda nt, p, n, c: AP.mixc(nt, AP.fm(nt, 'MULTIPLY', mk(nt, p), AP.fm(nt, 'MULTIPLY', front(nt, p), 0.9)), c, AP.hx('#E4E0D2'))))
 B.node('out_boxes', (OX, OY, OZ))
+K.HQ['bevel_seg'] = 1                             # цинков девять: фаска в 1 сегмент
 for s in range(3):
     nd = 'out_boxes_%d' % (s + 1)
-    z = OZ + s * 0.12
-    B.node(nd, (OX, OY, z), parent='out_boxes')
-    bx = [K.box((0.2, 0.14, 0.11), (OX + dx, OY + dy, z + 0.055), r=0.008, rot=(0, 0, rnd.uniform(-6, 6)))
-          for dx, dy in ((-0.11, -0.08), (0.11, -0.08), (0.0, 0.1))]
-    B.add(nd, K.merge(*bx), K.mat('olive'), nd)
-B.add('cable', K.tube([(X1 + 0.05, 0.7, 1.6), (X1 + 0.25, 0.8, 0.8), (X1 + 0.3, 0.85, 0.03)], 0.02, 5), m['rubber'], 'Details')
-B.add('stencil', K.box((0.5, 0.02, 0.3), (-1.0, Y0 - 0.005, 1.35)), m['hz_y'], 'Details')
+    z = OZ + s * ST
+    AP.subnode(B, nd, (OX, OY, z), 'out_boxes')
+    bx, la = [], []
+    for dx, dy, rz in LAY:
+        M = Matrix.Translation((OX + dx, OY + dy, z)) @ Matrix.Rotation(math.radians(rz + rnd.uniform(-2, 2)), 4, 'Z')
+        b = K.box((TW, TD, TH), (0, 0, TH / 2), r=0.01)
+        b.transform(M)
+        bx.append(b)
+        e = K.merge(K.box((0.04, 0.012, 0.05), (0.07, -TD / 2 - 0.005, TH - 0.03)), K.box((0.12, 0.02, 0.012), (0, 0, TH + 0.001)))
+        e.transform(M)
+        la.append(e)
+    B.add(nd, K.merge(*bx), m_tin, nd)
+    B.add(nd + '_latch', K.merge(*la), m_steel, nd)
+K.HQ['bevel_seg'] = 2
+
+# ---------- запад: щиток и кабель; север: вышибная панель ----------
+B.add('switch_box', K.merge(K.box((0.14, 0.42, 0.56), (X0 - 0.08, 0.35, 1.35), r=0.015), K.box((0.02, 0.34, 0.46), (X0 - 0.155, 0.35, 1.35), r=0.006)), m_graph)
+B.add('cable', K.merge(RAW_T([(X0 - 0.07, 0.35, 1.63), (X0 - 0.07, 0.35, ZT - 0.02)], 0.022, 16, cap=False),
+                       RAW_T(K2.spline([(X0 - 0.07, 0.35, 1.08), (X0 - 0.08, 0.36, 0.5), (X0 - 0.12, 0.42, 0.14), (X0 - 0.3, 0.6, 0.015)], 3), 0.022, 16)), m_rub, 'Details')
+VPX = -0.45
+B.add('blowout_frame', K.merge(*[K.box((0.94, 0.03, 0.09), (VPX, Y1 + 0.03, 1.35 + s * 0.425)) for s in (-1, 1)],
+                               *[K.box((0.09, 0.03, 0.76), (VPX + s * 0.425, Y1 + 0.03, 1.35)) for s in (-1, 1)]), m_frame)
+B.add('blowout_panel', K.box((0.76, 0.03, 0.76), (VPX, Y1 + 0.022, 1.35)),
+      K2.mat_x('dural_ap', name='B_dural_blow', extra=AP.rivet_rows([('x', 'z', 1.35 + s * 0.34, 0.12, 0.016, VPX) for s in (-1, 1)])))
 
 # ---------- пустышки ----------
-B.empty('use', (1.0, -1.25, 0), K.FACE_N)
-B.empty('bubble', (-0.55, 0.3, 3.6))
-B.empty('ready', (1.55, -0.85, 1.65))
-B.empty('fx_belt', (CX1, CY, CZ1 + 0.1))
+B.empty('use', (0.85, -1.2, 0), K.FACE_N)
+B.empty('bubble', (HX, HY, 3.6))
+B.empty('ready', (OX, OY, 1.75))
+B.empty('fx_belt', (UX0, PORT_Y, BELT_Z + 0.15))
 
+# висит выше глаз героя: днища видно на уровне земли — не удалять
+for _o in B.it.parts:
+    if _o.name.split('.', 1)[-1] in ('hopper', 'hopper_lugs', 'roof', 'vibrator', 'vent', 'packer', 'out_table_y', 'conveyor_frame_x', 'belt_band'):
+        _o['keep_bottom'] = 1
+AP.autocull(B)
 KP.tris_by_node(B)
+AP.part_tris(B)
 B.save(os.path.join(HERE, 'ammo_press_3.blend'))

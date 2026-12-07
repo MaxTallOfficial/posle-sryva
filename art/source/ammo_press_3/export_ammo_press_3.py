@@ -1,8 +1,8 @@
 # Запекание и выгрузка ammo_press_3 → art/export/ammo_press_3.glb: круг качества 2026-12-06 — атлас 2048, нормали 1024,
 # упаковка выпуклыми островами (build_kit.export_hq); карты-превью — во временной папке.
 # Запуск (из корня репозитория; Blender — только через общую очередь):
-#   python3 art/source/lib/blender_run.py art/source/ammo_press_3/export_ammo_press_3.py
-#   или: brun.sh -f art/source/ammo_press_3/ammo_press_3.blend art/source/ammo_press_3/export_ammo_press_3.py
+#   art/source/lib/brun.sh art/source/ammo_press_3/export_ammo_press_3.py
+#   или: art/source/lib/brun.sh -f art/source/ammo_press_3/ammo_press_3.blend art/source/ammo_press_3/export_ammo_press_3.py
 import bpy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
@@ -11,4 +11,4 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 if not bpy.data.filepath.endswith('ammo_press_3.blend'):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'ammo_press_3.blend'))
-K.export_hq('ammo_press_3', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/ammo_press_3/maps', glow=None)
+K.export_hq('ammo_press_3', '/private/tmp/claude-501/s/066565979106/scratchpad/bA/maps/ammo_press_3', glow=None)

@@ -448,6 +448,24 @@ def install_hq():
     """install_hq() + палитра круга правок PAL_P2_R (прокат, шлакоблок, белый пластик, дюраль, уголь, медь…)"""
     _install_hq_v1()
     K.PAL.update(PAL_P2_R)
+    K.PAL.update(PAL_P2_T)
+
+
+# Плитки Gemini для построек P2, пакеты 3б–3г (2026-12-06, листы outA и outB): литой бетон без «горошка», бетон
+# пола с масляными пятнами, медный лист, брезент, оцинковка, горячий прокат с окалиной, белая порошковая краска,
+# шлифованный титан. Базовые значения — отправная точка; модель подстраивает свои через K.PAL[...] у себя в скрипте.
+PAL_P2_T = {
+    'concrete_c': ('concrete_poured',  '#B9B6AE', 0.2, 1.8, dict(under='#9C988F', fade='#C6C3BB'), dict(contrast=0.7, along='Z')),
+    'concrete_o': ('concrete_oily',    '#8F8C86', 0.2, 2.2, dict(under='#77736D', fade='#9C9993'), dict(contrast=0.75)),
+    'copper_s':   ('copper_brushed',   '#C9784A', 0.6, 0.8, dict(under='#5E8C7A', fade='#D88A5C'), dict(contrast=0.7, along='X')),
+    'canvas':     ('canvas_tarp',      '#CFC4A6', 0.4, 0.8, dict(under='#B0A588', fade='#DCD3BA'), dict(contrast=0.6, bump=0.3)),
+    'zinc':       ('zinc_galvanized',  '#AEB4B8', 0.1, 1.4, dict(under='#8E9498', fade='#BEC3C6'), dict(contrast=0.35, bump=0.1)),
+    'steel_m':    ('steel_millscale',  '#5C6670', 0.35, 1.2, dict(under='#6E4A30', fade='#6C7680'), dict(contrast=0.8, along='X', bump=0.12)),
+    'steel_my':   ('steel_millscale',  '#5C6670', 0.35, 1.2, dict(under='#6E4A30', fade='#6C7680'), dict(contrast=0.8, along='Y', bump=0.12)),
+    'steel_mz':   ('steel_millscale',  '#5C6670', 0.35, 1.2, dict(under='#6E4A30', fade='#6C7680'), dict(contrast=0.8, along='Z', bump=0.12)),
+    'white_pc':   ('powder_white',     '#EDEBE4', 0.15, 1.6, dict(under='#C6C3B8', fade='#F3EDD6'), dict(contrast=0.5, bump=0.08)),
+    'ti_b':       ('titanium_brushed', '#4A4A56', 0.4, 0.9, dict(under='#2E2C3A', fade='#565664'), dict(contrast=0.7, along='X', bump=0.08)),
+}
 
 
 def mat_x(key, name=None, emit=None, extra=None, z=(0.0, 0.45), dirt=None, fade=None, edge_thr=0.56, nscale=0.9, spec=None):
