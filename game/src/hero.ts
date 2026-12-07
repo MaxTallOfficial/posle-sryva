@@ -1,6 +1,6 @@
 // Герой в убежище: ходьба WASD и стрелками (в экранных направлениях, азимут 45° учтён) и тапом или кликом по земле.
 // Постройки обходит: путь ищется по мелкой сетке 0,5 м (A*), потом спрямляется. Сквозь занятые клетки не ходит,
-// за границы участка не выходит. Документ: design/Камера и сетка.md, раздел 1.3.
+// за границы участка не выходит. Само тело и анимации — heroModel.ts. Документ: design/Камера и сетка.md, раздел 1.3.
 import { Vector3, type Scene, type TransformNode } from '@babylonjs/core';
 
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
@@ -38,7 +38,6 @@ export class Hero {
   private moving = false;
   private stuck = 0;
   private yaw: number;
-  private bobT = 0;
   // препятствия снимаются раз в кадр и перед поиском пути
   private rc: Rect[] = [];
   private cc: Circle[] = [];
@@ -51,8 +50,6 @@ export class Hero {
     scene: Scene,
     /** узел героя на земле (y = 0); поворачивается по ходу */
     readonly root: TransformNode,
-    /** то, что качается при шаге (тело и голова) */
-    private rig: TransformNode,
     private world: WalkWorld,
     /** правый и верхний векторы экрана на земле */
     private axes: () => { right: Vector3; up: Vector3 },
@@ -164,12 +161,6 @@ export class Hero {
       this.turnTo(Math.atan2(this.faceAt.x - p.x, this.faceAt.z - p.z), dt);
     }
     if (this.moving && !was) this.onStartMove?.();
-
-    // покачивание при шаге: 2 шага за ~0,6 с
-    if (this.moving) this.bobT += dt;
-    else this.bobT = 0;
-    const bob = Math.abs(Math.sin(this.bobT * 10.5)) * 0.045;
-    this.rig.position.y += (bob - this.rig.position.y) * Math.min(1, dt * 20);
   }
 
   private finish() {

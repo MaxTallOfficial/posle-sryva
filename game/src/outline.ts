@@ -23,15 +23,25 @@ Effect.ShadersStore['outlineIdVertexShader'] = `
 precision highp float;
 attribute vec3 position;
 attribute vec3 normal;
-uniform mat4 world;
+// кости и ключи формы (герой): без них контур остался бы в позе покоя
+#include<bonesDeclaration>
+#include<morphTargetsVertexGlobalDeclaration>
+#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
+#include<instancesDeclaration>
 uniform mat4 view;
 uniform mat4 projection;
 varying vec3 vN;
 varying float vD;
 void main() {
-  vec4 vp = view * world * vec4(position, 1.0);
+  vec3 positionUpdated = position;
+  vec3 normalUpdated = normal;
+#include<morphTargetsVertexGlobal>
+#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
+#include<instancesVertex>
+#include<bonesVertex>
+  vec4 vp = view * finalWorld * vec4(positionUpdated, 1.0);
   gl_Position = projection * vp;
-  vN = normalize(mat3(view) * normalize(mat3(world) * normal));
+  vN = normalize(mat3(view) * normalize(mat3(finalWorld) * normalUpdated));
   vD = vp.z;
 }`;
 
@@ -112,7 +122,7 @@ void main() {
 export class Outline {
   private rt: RenderTargetTexture;
   private fx: RenderTargetTexture;
-  private mats = new Map<number, ShaderMaterial>();
+  private mats = new Map<string, ShaderMaterial>();
 
   constructor(private scene: Scene, camera: Camera) {
     this.rt = new RenderTargetTexture('outlineIds', { ratio: 1 }, scene, {
@@ -128,6 +138,10 @@ export class Outline {
     this.rt.renderParticles = false;
     this.rt.renderSprites = false;
     scene.customRenderTargets.push(this.rt);
+    // этот проход идёт до того, как Babylon обновит кости для камеры: без prepare контур отстаёт от тела на кадр
+    this.rt.onBeforeBindObservable.add(() => {
+      for (const sk of scene.skeletons) sk.prepare(true);
+    });
 
     // буфер только частиц (вполовину): где пыль, контур гаснет
     this.fx = new RenderTargetTexture('outlineFx', { ratio: 0.5 }, scene, {
@@ -177,16 +191,18 @@ export class Outline {
     };
   }
 
-  private material(id: number) {
-    let m = this.mats.get(id);
+  // kind: сетки с костями и без — разными материалами, у них разные шейдеры
+  private material(id: number, kind: string) {
+    const key = id + kind;
+    let m = this.mats.get(key);
     if (!m) {
-      m = new ShaderMaterial('outlineId' + id, this.scene, 'outlineId', {
+      m = new ShaderMaterial('outlineId' + key, this.scene, 'outlineId', {
         attributes: ['position', 'normal'],
         uniforms: ['world', 'view', 'projection', 'objId'],
       });
       m.setFloat('objId', id);
       m.backFaceCulling = false;
-      this.mats.set(id, m);
+      this.mats.set(key, m);
     }
     return m;
   }
@@ -197,11 +213,18 @@ export class Outline {
    * Номера целые и не больше ~250: буфер хранит их в половинной точности.
    */
   add(meshes: AbstractMesh[], id: number, details = false) {
-    const m = this.material(details && id > 0 ? id + 0.25 : id);
     for (const mesh of meshes) {
       if (!mesh.getTotalVertices()) continue;
+      const kind = (mesh.skeleton ? 'skin' : '') + (mesh.morphTargetManager ? 'morph' : '');
       this.rt.renderList!.push(mesh);
-      this.rt.setMaterialForRendering(mesh, m);
+      this.rt.setMaterialForRendering(mesh, this.material(details && id > 0 ? id + 0.25 : id, kind));
     }
+  }
+
+  /** Убрать сетки из прохода (сменили героя или предмет в руках) */
+  remove(meshes: AbstractMesh[]) {
+    const gone = new Set(meshes);
+    this.rt.renderList = this.rt.renderList!.filter((m) => !gone.has(m));
+    for (const m of meshes) this.rt.setMaterialForRendering(m, undefined);
   }
 }

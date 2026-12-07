@@ -10,10 +10,11 @@ import {
   GlowLayer,
   HemisphericLight,
   ImportMeshAsync,
-  MeshBuilder,
   Scene,
   ShadowGenerator,
+  PointLight,
   SpotLight,
+  type StandardMaterial,
   TransformNode,
   Vector3,
   type AbstractMesh,
@@ -24,17 +25,22 @@ import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
 import bench0Url from '../../art/export/workbench_0.glb?url';
 import bench1Url from '../../art/export/workbench_1.glb?url';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
-import { DAY, NIGHT, OUTLINE, fromBlender, hex, look, setLook } from './look';
+import toolsHeroUrl from '../../art/export/tools_hero.glb?url';
+import toolsUrl from '../../art/export/tools_t1.glb?url';
+import itemsP0Url from '../../art/export/items_p0.glb?url';
+import itemsP1bUrl from '../../art/export/items_p1b.glb?url';
+import { DAY, NIGHT, OUTLINE, fromBlender, look, setLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
 import { Workbench } from './workbench';
-import { toonFromGltf, toonMaterial } from './toon';
+import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
 import { IsoCamera } from './camera';
 import { GridView } from './grid';
 import { Placer } from './place';
 import { createGround } from './ground';
 import { Hero } from './hero';
+import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -84,18 +90,22 @@ sun.shadowMaxZ = 60;
 // В игре этот квадрат будет ездить за камерой.
 sun.shadowFrustumSize = 24;
 
-// фонарь героя (ночью): в руке болванки героя, светит на косилку — как в тесте стиля
+// фонарь героя (ночью): справа на груди, гнездо chest_r
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
 const HERO = [1.15, 0.3] as const;
-// Фонарь едет с героем: позиция и направление — в осях героя (рука справа спереди, светит вперёд и вниз)
+// Фонарь едет с героем: направление — в осях героя (вперёд и вниз), место каждый кадр берётся из гнезда chest_r
 const heroRoot = new TransformNode('hero', scene);
-const heroRig = new TransformNode('heroRig', scene);
-heroRig.parent = heroRoot;
-const lamp = new SpotLight('lamp', new Vector3(0.17, 1.3, 0.11), new Vector3(0, -0.34, 1).normalize(), (120 * Math.PI) / 180, 7, scene);
+const lamp = new SpotLight('lamp', new Vector3(0.17, 1.3, 0.11), new Vector3(0, -0.62, 1).normalize(), (120 * Math.PI) / 180, 5, scene);
 lamp.parent = heroRoot;
 lamp.diffuse = new Color3(1, 0.78, 0.55);
 lamp.range = 9;
 lamp.specular = Color3.Black();
+// мягкий круг света вокруг героя ночью, радиус около 2 м: героя видно и без фонаря (ТЗ убежища, Стиль 3.4)
+const halo = new PointLight('heroHalo', new Vector3(0, 2.3, 0.5), scene);
+halo.parent = heroRoot;
+halo.diffuse = new Color3(1, 0.86, 0.7);
+halo.specular = Color3.Black();
+halo.range = 3.6;
 
 const glow = new GlowLayer('glow', scene, { mainTextureRatio: 0.5, blurKernelSize: 48 });
 // светится только то, чему игра задала свечение (material.metadata.glow): лицо-экран, полоса, кольцо.
@@ -115,6 +125,12 @@ function applyLook() {
   // фонарь всегда включён (днём сила 0): иначе при смене дня и ночи меняется число источников,
   // все шейдеры перестраиваются и картинка на кадр «моргает»
   lamp.intensity = look.lamp;
+  halo.intensity = look.halo;
+  // стекло фонаря горит, только когда фонарь светит
+  if (lanternGlass) {
+    if (lanternGlass.emissiveTexture) lanternGlass.emissiveTexture.level = look.lamp > 0 ? 1 : 0;
+    (lanternGlass.metadata.glow as Color3).copyFrom(look.lamp > 0 ? lamp.diffuse : Color3.Black());
+  }
   glow.intensity = look.glow;
   scene.clearColor = Color4.FromColor3(look.clear, 1);
 }
@@ -140,6 +156,81 @@ function toonify(meshes: AbstractMesh[]) {
   }
   for (const src of done.keys()) src.dispose(false, false);
 }
+
+// ---------- тело героя ----------
+const heroHooks: SceneHooks = {
+  toonify,
+  add(meshes) {
+    for (const m of meshes) {
+      m.receiveShadows = true;
+      shadows.addShadowCaster(m, false);
+    }
+    outline.add(meshes, 2);
+  },
+  remove(meshes) {
+    for (const m of meshes) shadows.removeShadowCaster(m, false);
+    outline.remove(meshes);
+  },
+};
+// выбор героя: пока адресом (/?hero=male) и клавишей H; экран выбора сделаем с интерфейсом
+const asked = new URLSearchParams(location.search).get('hero') ?? localStorage.getItem('hero');
+let heroId: HeroId = HERO_IDS.find((h) => h === asked) ?? 'female';
+let heroModel: HeroModel | null = null;
+let heroBusy = false;
+let inHand: { url: string; name: string } | null = null; // при смене героя предмет остаётся
+async function setHero(id: HeroId) {
+  if (heroBusy) return;
+  heroBusy = true;
+  try {
+    const next = await HeroModel.load(scene, id, heroRoot, heroHooks);
+    const place = heroModel?.place;
+    heroModel?.dispose();
+    heroModel = next;
+    if (inHand) void holdItem(inHand.url, inHand.name, place);
+    void wearLantern();
+    heroId = id;
+    localStorage.setItem('hero', id);
+  } finally {
+    heroBusy = false;
+  }
+}
+// фонарь на груди; пока снаряжения нет, он есть всегда. Грузится после героя и не держит запуск
+let lanternBox: ReturnType<typeof loadItems> | null = null;
+let lanternGlass: StandardMaterial | null = null;
+async function wearLantern() {
+  lanternBox ??= loadItems(itemsP1bUrl, scene, heroHooks);
+  const box = await lanternBox;
+  if (!lanternGlass) {
+    const glass = box.meshes.find((m) => m.material?.name.includes('LanternGlow'));
+    lanternGlass = (glass?.material as StandardMaterial) ?? null;
+    if (lanternGlass) lanternGlass.metadata = { ...lanternGlass.metadata, glow: Color3.Black() };
+    applyLook();
+  }
+  heroModel?.wearLantern(box);
+}
+// предмет в руках или в гнезде покоя — для проверки хвата, инвентаря ещё нет
+const boxes = new Map<string, ReturnType<typeof loadItems>>();
+async function holdItem(url: string, name: string | null, place: 'hand' | 'stow' = 'hand') {
+  inHand = name ? { url, name } : null;
+  if (!name) return heroModel?.equip(null);
+  if (!boxes.has(url)) boxes.set(url, loadItems(url, scene, heroHooks));
+  const box = await boxes.get(url)!;
+  heroModel?.equip({ box, name }, place);
+}
+const TEST_ITEMS: [string, string | null, 'hand' | 'stow'][] = [
+  ['', null, 'hand'],
+  [toolsUrl, 'tool_axe_1', 'stow'], [toolsUrl, 'tool_axe_1', 'hand'], [toolsUrl, 'tool_pick_1', 'hand'],
+  [toolsHeroUrl, 'tool_shovel_wood', 'hand'], [itemsP0Url, 'gun_zip_revolver', 'hand'], [itemsP0Url, 'gun_zip_revolver', 'stow'],
+];
+let testItem = 0;
+const lampAt = new Vector3();
+scene.onBeforeRenderObservable.add(() => {
+  if (!heroModel) return;
+  heroModel.update(Math.min(engine.getDeltaTime() / 1000, 0.1), hero?.isMoving ?? false, hero?.speed ?? 3.6);
+  // фонарь: место гнезда в осях героя (без поворота груди, чтобы луч не болтало на бегу)
+  Vector3.TransformCoordinatesToRef(heroModel.lightNode.getAbsolutePosition(), heroRoot.getWorldMatrix().clone().invert(), lampAt);
+  lamp.position.copyFrom(lampAt);
+});
 
 async function load() {
   // пол: трава, проплешины, тропа от дороги к верстаку, гравий у дороги (к сетке не привязан).
@@ -175,31 +266,14 @@ async function load() {
   outline.add(mowerAsset.meshes.filter((m) => !isDetail(m)), 1);
   outline.add(mowerAsset.meshes.filter(isDetail), 1, true);
 
-  // болванка героя для масштаба: рост 1,75 м (design/Стиль, звук и музыка.md, 2.3)
-  const heroMat = toonMaterial('heroDummy', scene, { color: hex('#8E949B') });
-  // узел hero стоит на земле и поворачивается по ходу; рюкзак сзади показывает, куда он смотрит
+  // узел hero стоит на земле и поворачивается по ходу; тело — выбранный герой (рост 1,75 м, Стиль 2.3)
   heroRoot.position = v3(HERO[0], HERO[1], 0);
   {
     const toMower = v3(-0.45, -0.75, 0).subtract(heroRoot.position);
     heroRoot.rotation.y = Math.atan2(toMower.x, toMower.z); // в начале смотрит на косилку, как в тесте стиля
   }
-  const body = MeshBuilder.CreateCapsule('heroBody', { height: 1.48, radius: 0.2 }, scene);
-  body.position = new Vector3(0, 0.74, 0);
-  const headBall = MeshBuilder.CreateSphere('heroHead', { diameter: 0.26, segments: 16 }, scene);
-  headBall.position = new Vector3(0, 1.62, 0);
-  const pack = MeshBuilder.CreateBox('heroPack', { width: 0.3, height: 0.4, depth: 0.16 }, scene);
-  pack.position = new Vector3(0, 1.05, -0.24);
-  pack.material = toonMaterial('heroPack', scene, { color: hex('#6E6A5E') });
-  for (const m of [body, headBall, pack]) m.parent = heroRig;
-  pack.receiveShadows = true;
-  shadows.addShadowCaster(pack, false);
-  for (const m of [body, headBall]) {
-    m.material = heroMat;
-    m.receiveShadows = true;
-    shadows.addShadowCaster(m, false);
-  }
-  outline.add([body, headBall, pack], 2);
-  // камера держит героя (пока болванку); перетащил — камера свободна; герой пошёл, пробел или двойной тап — назад к герою
+  await setHero(heroId);
+  // камера держит героя; перетащил — камера свободна; герой пошёл, пробел или двойной тап — назад к герою
   iso.setFollow(() => heroRoot.position);
 
   // убежище: верстак (сломан → ур. 1), ящик прежнего хозяина, остов косилки
@@ -240,22 +314,22 @@ async function load() {
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
     bench.update(dt);
     // облако починки в группе 1 закрывает всё, что за ним; героя на это время — поверх облака (группа 2)
-    const g = bench.dusty ? 2 : 0;
-    if (body.renderingGroupId !== g) body.renderingGroupId = headBall.renderingGroupId = pack.renderingGroupId = g;
+    heroModel?.setGroup(bench.dusty ? 2 : 0);
   });
 
   // косилка следит за головой героя, где бы он ни был
   const headAt = new Vector3();
   mower.target = headAt;
   scene.onBeforeRenderObservable.add(() => {
-    headAt.copyFrom(headBall.getAbsolutePosition());
+    if (heroModel) headAt.copyFrom(heroModel.socket('head_top').getAbsolutePosition());
+    headAt.y -= 0.15;
     mower?.update(Math.min(engine.getDeltaTime() / 1000, 0.1));
   });
 
   // ---------- ходьба героя ----------
   // занятые клетки — по площадке объекта, ужатой на 0,15 м: модель вписана в клетки с отступом (Камера и сетка 4)
   const INSET = 0.15;
-  hero = new Hero(scene, heroRoot, heroRig, {
+  hero = new Hero(scene, heroRoot, {
     bounds: { x0: -EDGE, z0: -EDGE, x1: EDGE, z1: EDGE },
     rects: () => placer.items.map((p) => {
       const r = placer.rectOf(p);
@@ -272,8 +346,10 @@ async function load() {
 // В стройке тап по земле никуда героя не ведёт: перетаскивание двигает камеру, касание объекта берёт его.
 let hero: Hero | null = null;
 function interact(id: string) {
-  // TODO: окно постройки, добыча — по ТЗ убежища 4.1 и Интерфейсу 9.3
+  // TODO: окно постройки, добыча — по ТЗ убежища 4.1 и Интерфейсу 9.3; пока герой только показывает действие
   console.log('[hero] подошёл к', id);
+  const act: Record<string, string> = { workbench: 'work_loop', toolbox: 'open', mowerWreck: 'gather' };
+  if (act[id]) heroModel?.play(act[id], { repeat: 2 });
 }
 iso.onTap = (x, y) => {
   if (!hero || building || placer.carrying) return;
@@ -325,6 +401,14 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') {
     if (building || placer.busy) placer.rotate();
     else benchStep(bench?.level === 1 ? 'break' : 'repair');
+  }
+  // H — другой герой, T — следующий предмет, Y — следующая анимация
+  if (e.code === 'KeyH') void setHero(heroId === 'female' ? 'male' : 'female');
+  if (e.code === 'KeyT') void holdItem(...TEST_ITEMS[(testItem = (testItem + 1) % TEST_ITEMS.length)]);
+  if (e.code === 'KeyY' && heroModel) {
+    const names = Object.keys(heroModel.clips);
+    const n = names[(names.indexOf(heroModel.playing ?? 'run') + 1) % names.length];
+    heroModel.play(n, { repeat: 3 });
   }
   if (e.code === 'KeyC') bench?.setCraft(!bench.crafting);
   if (e.code === 'KeyB') bench?.setToolbox(!bench.boxOpen);
@@ -393,10 +477,11 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, benchStep, hud });
+Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, benchStep, hud, setHero, holdItem, toolsHeroUrl, toolsUrl, itemsP0Url });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
 Object.defineProperty(window, 'hero', { get: () => hero });
+Object.defineProperty(window, 'heroModel', { get: () => heroModel });
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {
