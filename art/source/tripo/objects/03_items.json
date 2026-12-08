@@ -3254,8 +3254,8 @@
   "kind": "small",
   "size_m": [
    0.23,
-   0.13,
-   0.2
+   0.09,
+   0.21
   ],
   "summary_ru": "Свинцово-кислотный аккумулятор от мотоцикла: тёмный корпус, светлая крышка, ручка-ремешок и две медные клеммы.",
   "what_en": "Small lead-acid motorcycle battery with a strap handle",
@@ -3265,7 +3265,7 @@
    "exactly two thick short round copper terminals standing on the cover, one at the left end and one at the right end, in the middle of the depth",
    "one dark flexible flat strap handle between the terminals, a low arch running left to right, both ends fixed to the cover"
   ],
-  "proportions": "width : depth : height = 23 : 13 : 20 with the strap. Case with cover is 80 percent of the height, the strap arch is the rest. Terminals are oversized, each a sixth of the width, lower than the top of the strap.",
+  "proportions": "width : depth : height with the strap = 23 : 9 : 21.",
   "tones": [
    "cover",
    "case",
@@ -3299,7 +3299,7 @@
   "decals": [
    "стёртая этикетка со знаками «+» и «−»"
   ],
-  "note": "Размер выведен: мотоциклетный аккумулятор ≈ 15 × 8,7 × 10,5 см, ×1,5 («Каталог» 1.5), плюс ремешок. Должна входить в гнёзда bat_1…6 ящика снабжения."
+  "note": "Размер выведен: мотоциклетный аккумулятор ≈ 15 × 8,7 × 10,5 см, ×1,5 («Каталог» 1.5), плюс ремешок. Должна входить в гнёзда bat_1…6 ящика снабжения. После 3D (2026-12-08) размер снят с готовой модели: 0,23 × 0,09 × 0,21 м."
  },
  {
   "id": "bat_lithium",

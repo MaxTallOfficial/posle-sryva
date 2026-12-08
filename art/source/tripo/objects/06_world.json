@@ -9111,8 +9111,8 @@
   "base": null,
   "size_m": [
    0.23,
-   0.13,
-   0.2
+   0.09,
+   0.21
   ],
   "uses": [
    "bat_lead"
@@ -9124,7 +9124,7 @@
    "one large crack with a missing chip at the lower right corner of the front of the case",
    "white crust on both copper terminals"
   ],
-  "proportions": "width : depth : height = 23 : 13 : 20.",
+  "proportions": "width : depth : height with the strap = 23 : 9 : 21.",
   "tones": [
    "dirty grey-beige cover",
    "graphite case",

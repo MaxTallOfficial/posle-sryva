@@ -129,7 +129,7 @@ def wood(t):
 # Объект называет эталон в поле uses; вид списан с готовой картинки эталона. Третьей к генерации прикладывается картинка первого эталона, если нет прошлого уровня.
 CANON = {
     'bat_lead': 'STANDARD BATTERY, the same everywhere in this game: upright graphite-black rectangular case, plain sides; light grey-beige flat cover with chamfered edges and the same outline; '
-                'exactly two thick short round copper terminals, one at each end of the cover; a dark flat strap handle arching between them unless removed. Width : depth : height without the strap = 23 : 13 : 17.',
+                'exactly two thick short round copper terminals, one at each end of the cover; a dark flat strap handle arching between them unless removed. Width : depth : height without the strap = 23 : 9 : 18.',
     'bat_lithium': 'LITHIUM BATTERY, the same everywhere in this game: smooth rounded block of matte warm-white plastic on a flush graphite base, one narrow pale horizontal charge strip in the middle of the front, no terminals, no handle. Width : depth : height = 21 : 12 : 15.',
     'part_power': 'POWER MODULE, the same everywhere in this game: boxy yellow metal housing with wide chamfers, black diagonal stripes along the bottom of the front, two black arched handles on top, two thick light metal terminals side by side in the middle of the front, one small round pale lens at the upper right.',
     'ammo_cell': 'CELL CASSETTE, the same everywhere in this game: exactly five white cylinder cells side by side in a dark tray with a dark band around their middle, one narrow pale strip along the tray.'}
