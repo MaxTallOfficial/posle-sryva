@@ -487,13 +487,13 @@
   "summary_ru": "Столярный верстак из бруса с синими тисками, за ним щит с инструментами, сверху ровный навес из выгоревшего профлиста. Починка видна: свежие брёвна-подпорки, новая перекладина, скрутки проволоки, камни под ножками.",
   "what_en": "Outdoor carpenter workbench under a repaired canopy, idle",
   "parts": [
-   "one heavy workbench of thick timber along the width: thick top of separate planks, completely empty, four square legs",
+   "one heavy workbench of thick timber along the width: deep thick top of separate planks, completely empty, on four plain square legs; under the top only the four legs and empty space",
    "exactly four flat stones, one under each bench leg",
    "one blue painted metal vise on the front right corner of the bench top, jaws empty",
    "exactly two identical roof posts standing behind the bench, one at the left end, one at the right end; each post: dark old wood in the lower half, fresh light log in the upper half, joined by one band of thick twisted wire",
    "one new light plank crossbar between the tops of the two posts",
    "one upright plank tool board between the two posts above the bench top; on its front exactly three tools: hammer at the left, hand saw in the middle, wrench at the right; its back is plain planks",
-   "one straight corrugated metal roof, sun-bleached whitish, resting on the two posts, symmetrical, as wide as the bench"
+   "one flat horizontal corrugated metal roof, sun-bleached whitish, level like a table, resting on the two posts and two short brackets, symmetrical, as wide as the bench"
   ],
   "proportions": "width : depth : height = 3 : 2.5 : 2.6. Bench top at one third of the height. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top and the vise are open from above.",
   "tones": [
@@ -510,7 +510,8 @@
    "drawers",
    "workpiece",
    "items on the bench",
-   "shelf or beam under the bench"
+   "beams, braces or shelf under the bench",
+   "sloped or gabled roof"
   ],
   "separate": [
    "заготовка в тисках",
@@ -537,9 +538,9 @@
   "note": "Какие инструменты висят на щите и сколько их, в документах не сказано. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Инструменты (молоток, ножовка, ключ) выбраны нами. Старый столб и новое бревно сращены в один столб: два столба по «Каталогу», рецепт починки виден, перед и зад симметричны.",
   "views": {
    "front": "whole bench, vise at the right end, tool board with three tools between the posts, roof across the full width",
-   "right": "narrow end of the bench, vise near at the left edge of the bench, one post at the right, tool board edge-on as a thin line, short roof above the right half only",
-   "back": "two posts, plain back of the tool board between them, bench behind it, no tools visible, vise hidden or just peeking at the left end",
-   "left": "narrow end of the bench, one post at the left, tool board edge-on as a thin line, short roof above the left half only, vise far away at the right edge of the bench"
+   "right": "narrow end of the bench, vise near at the left edge of the bench, one post at the right, tool board edge-on as a thin line, short roof above the right half only, roof seen level",
+   "back": "two posts, plain back of the tool board between them, bench behind it, no tools visible, vise hidden or just peeking at the left end, roof level with its rear edge towards the viewer",
+   "left": "narrow end of the bench, one post at the left, tool board edge-on as a thin line, short roof above the left half only, vise far away at the right edge of the bench, roof seen level"
   },
   "materials": [
    "wood",
@@ -547,7 +548,7 @@
    "stone",
    "blue_paint",
    "corrugated",
-   "rope"
+   "wire"
   ]
  },
  {
@@ -571,16 +572,16 @@
   "summary_ru": "К верстаку пристроена стенка из блоков по грудь с полками, справа стоит найденный сверлильный станок, над столом лампочка на проводе. Примета издалека — колонна сверлилки.",
   "what_en": "Outdoor carpenter workbench under a canopy, upgraded with a low block back wall and an old drill press, idle",
   "parts": [
-   "one heavy workbench of thick timber along the width: thick top of separate planks, completely empty, four square legs",
+   "one heavy workbench of thick timber along the width: deep thick top of separate planks, completely empty, on four plain square legs; under the top only the four legs and empty space",
    "exactly four flat stones, one under each bench leg",
    "one blue painted metal vise on the front right corner of the bench top, jaws empty",
    "exactly two identical roof posts standing behind the bench, one at the left end, one at the right end; each post: dark old wood in the lower half, fresh light log in the upper half, joined by one band of thick twisted wire",
    "one new light plank crossbar between the tops of the two posts",
-   "one straight corrugated metal roof, sun-bleached whitish, resting on the two posts, symmetrical, as wide as the bench",
-   "NEW: one low wall of large concrete blocks between the two posts, right behind the bench, from the ground up to half of the total height; it replaces the tool board; plain back",
-   "NEW: exactly two short empty plank shelves side by side on the front of the wall, just above the bench top, left of the drill press",
+   "one flat horizontal corrugated metal roof, sun-bleached whitish, level like a table, resting on the two posts and two short brackets, symmetrical, as wide as the bench",
+   "NEW: one low wall of large concrete blocks standing on the ground exactly between the two posts, in line with them, up to half of the total height; it replaces the tool board; plain back",
+   "NEW: exactly two short empty plank shelves side by side at the same height, fixed to the front of the wall above the bench top, left of the drill press",
    "NEW: one old drill press standing on the bench top at the right end, behind the vise and under the roof: round base, one thick vertical column, one drill head with a short spindle pointing down, one feed handwheel on the right side of the head",
-   "NEW: one unlit light bulb on a short wire hanging from the middle of the crossbar"
+   "NEW: one unlit light bulb on a short wire hanging under the middle of the roof, above the bench top"
   ],
   "proportions": "width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height. Top of the block wall at half of the height. Top of the drill press at three quarters of the height, below the roof. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top and the vise are open from above.",
   "tones": [
@@ -600,7 +601,9 @@
    "workpiece",
    "items on the shelves",
    "glowing light",
-   "shelf or beam under the bench"
+   "beams, braces or shelf under the bench",
+   "sloped or gabled roof",
+   "blocks under the bench in side views"
   ],
   "separate": [
    "заготовка в тисках",
@@ -636,9 +639,9 @@
   "note": "Щит ур. 1 в строке ур. 2 не назван, на его месте стенка с полками. Навес назван не в строке, а в общем решении о верстаке. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "views": {
    "front": "whole bench, vise at the right end, drill press behind the vise at the right end, two shelves on the block wall at the left and in the middle, light bulb in the middle under the roof, open air between the wall and the roof",
-   "right": "narrow end of the bench, vise at the left edge of the bench, drill press near and large in the middle with its handwheel facing the viewer, block wall edge-on and one post at the right, short roof above the right half only",
-   "back": "two posts, plain block wall between them from the ground to half height, above the wall the top of the drill press at the left end, light bulb in the middle, no shelves visible",
-   "left": "narrow end of the bench, one post and the block wall edge-on at the left, shelves edge-on, short roof above the left half only, drill press far away in the middle, vise far away at the right edge of the bench"
+   "right": "narrow end of the bench, vise at the left edge of the bench, drill press near and large in the middle with its handwheel facing the viewer, one post at the right hiding the block wall behind it, roof level and above the right half only, no tool board",
+   "back": "two posts, plain block wall between them from the ground to half height, above the wall the top of the drill press at the left end, light bulb in the middle, no shelves visible, roof level",
+   "left": "narrow end of the bench, one post at the left hiding the block wall behind it, one shelf end in front of the post, roof level and above the left half only, drill press far away in the middle, vise far away at the right edge of the bench, no tool board"
   },
   "materials": [
    "wood",
@@ -646,7 +649,7 @@
    "stone",
    "blue_paint",
    "corrugated",
-   "rope",
+   "wire",
    "blocks",
    "glass"
   ]

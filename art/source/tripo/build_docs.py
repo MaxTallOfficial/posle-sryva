@@ -52,7 +52,8 @@ MATERIALS = {
     'glass': 'GLASS: simple smooth surface, one broad soft highlight, no reflections of surroundings.',
     'cloth': 'CLOTH: thick matte fabric in large simple folds, visible chunky seams, no fine weave.',
     'leather': 'LEATHER: matte warm brown, thick edges, large simple creases.',
-    'rope': 'ROPE AND WIRE: thick, few large clear turns.',
+    'rope': 'ROPE: thick, few large clear turns.',
+    'wire': 'WIRE: smooth thick metal wire, dark warm grey, a few clear turns with a twisted knot, not rope.',
     'ceramic': 'CERAMIC AND ENAMEL: smooth matte surface, one soft highlight, a few large chips.',
     'paper': 'PAPER AND CARDBOARD: thick matte sheets, simple folds, no print.',
     'plant': 'PLANTS: few large thick leaves with one clear middle line, two tones of green, no fine foliage.',
@@ -150,8 +151,10 @@ TURN = ('View rules, check every cell against them:\n'
 
 
 def views(o):
-    v = o.get('views')
-    return TURN + ('\nWhat each view shows:\n' + '\n'.join(f'{n}: {v[k]}' for k, n in (('front', 'FRONT'), ('right', 'RIGHT SIDE'), ('back', 'BACK'), ('left', 'LEFT SIDE'))) if v else '')
+    v, z = o.get('views'), o.get('size_m')
+    r = (f'\n- Measure the cells: RIGHT SIDE and LEFT SIDE are {z[1] / z[0]:.2f} times as wide as FRONT; the object is {z[2] / z[0]:.2f} times as tall as FRONT is wide.'
+         if z and all(z) else '')
+    return TURN + r + '\n- A sloped surface slopes the same way in all views: if it goes down to the front, BACK shows only its high rear edge.' + ('\nWhat each view shows:\n' + '\n'.join(f'{n}: {v[k]}' for k, n in (('front', 'FRONT'), ('right', 'RIGHT SIDE'), ('back', 'BACK'), ('left', 'LEFT SIDE'))) if v else '')
 
 
 def prompt_image(o):
