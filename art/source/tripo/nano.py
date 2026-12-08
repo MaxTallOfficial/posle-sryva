@@ -47,7 +47,10 @@ def short(p, extra):
     last = re.search(r'The LAST attached picture[^\n]*', head)
     if last: out.append(last[0].replace('The LAST attached picture', 'Image 3').replace('the last picture', 'Image 3'))
     out.append(rest)
-    out.append(f'Match the painting style of Image 1 and the sheet layout of Image 2.')
+    out.append('Match the painting style of Image 1 and the sheet layout of Image 2. Final check before drawing: square 1:1 image; '
+               'no outlines, no text, no labels, no frames; looks like a render of a 3D model, not a comic; orthographic, parallel lines stay parallel; '
+               'the same single solid object in all four cells, parts overlapping in depth in the side views; every support on one ground line; '
+               'the same count of every part in all views; muted colours, no orange wood.')
     return '\n\n'.join(out).replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
 
 
