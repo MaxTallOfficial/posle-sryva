@@ -10,6 +10,18 @@ DOCS = os.path.join(ROOT, 'design', 'Промпты моделей')
 SRC = os.path.join(DOCS, 'Осталось')
 OUT = os.path.join(DOCS, 'Nano Banana')
 T = 'art/concept/tripo/'
+# Образцы стиля (решение 2026-12-08): топор и верстак 1 — первые удачные картинки; лист из девяти вещей Gemini вставлял в картинку.
+STY = [f'Картинка 1 (стиль): `{T}tool_axe_1/concept.png`  ', f'Картинка 2 (стиль): `{T}workbench_1/concept.png`  ']
+STYLE_NOTE = ('Images 1 and 2 are finished assets of this game, given ONLY as style samples: match their hand-painted rendering, colours, wear and finish exactly; '
+              'never draw their objects and never copy their four-view layout.')
+
+
+def renum(t):
+    """Картинки 1–2 — образцы стиля, прошлая версия или эталон детали — картинка 3."""
+    t = t.replace('Image 2', 'Image 3').replace('Image 1', 'Images 1 and 2')
+    return STYLE_NOTE + '\n\n' + t
+
+
 BOARD = {'big': T + 'style/board_buildings.png', 'small': T + 'style/board_props.png'}
 
 OBJ = {o['id']: o for f in sorted(glob.glob(os.path.join(ROOT, 'art', 'source', 'tripo', 'objects', '*.json'))) for o in json.load(open(f, encoding='utf-8'))}
@@ -91,14 +103,14 @@ for fn in sorted(f for f in os.listdir(SRC) if re.match(r'0[1-6] .+\.md$', f)):
         part = base and 'shows one part used in this object' in p[1]   # эталон детали (батарея) — отдельной третьей картинкой
         if base and not part:
             # Уровень или состояние: картинка 2 — прошлая версия этой вещи (лист четырёх видов), рисуем новую одним видом.
-            s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (прошлая версия этой вещи): `{base[1]}`']
-            text = short(p[1], b, i).replace('Image 3', 'Image 2').replace('The object:', 'Image 2 shows the previous version of this object. Draw its new version, as one isometric view:')
+            s += STY + [f'Картинка 3 (прошлая версия этой вещи): `{base[1]}`']
+            text = renum(short(p[1], b, i).replace('Image 3', 'Image 2').replace('The object:', 'Image 2 shows the previous version of this object. Draw its new version, as one isometric view:'))
         elif base:
-            s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (эталон детали): `{base[1]}`']
-            text = short(p[1], b, i).replace('Image 3', 'Image 2')
+            s += STY + [f'Картинка 3 (эталон детали): `{base[1]}`']
+            text = renum(short(p[1], b, i).replace('Image 3', 'Image 2'))
         else:
-            s += [f'Картинка 1 (стиль): `{board}`']
-            text = short(p[1], b, i)
+            s += [x.rstrip() for x in STY]
+            text = renum(short(p[1], b, i))
         s += ['', '```text', text, '```', '']
     open(os.path.join(OUT, fn), 'w', encoding='utf-8').write('\n'.join(s))
     print(fn, sum(1 for b in blocks if b.startswith('### ')))

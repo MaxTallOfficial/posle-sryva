@@ -766,8 +766,8 @@
    2.5,
    2.8
   ],
-  "summary_ru": "Тот же верстак, но крепкий: новый толстый стол и столбы окованы железом, навес в дощатой раме. На месте щита стенка из блоков по грудь с двумя длинными полками, справа крупный сверлильный станок, над столом лампочка.",
-  "what_en": "The same outdoor carpenter workbench under a canopy, made stronger, with a concrete block back wall and a big drill press, idle",
+  "summary_ru": "Тот же верстак, но крепкий: новый толстый стол и столбы окованы железом, навес в дощатой раме. Стенка из блоков по грудь, на ней щит с пятью инструментами (добавились ножницы и ножницы по металлу), полки с рулоном ткани, весами для пороха и банками мази; справа сверлильный станок, над столом лампочка.",
+  "what_en": "The same outdoor carpenter workbench under a canopy, made stronger, with a concrete block back wall carrying the tool board and shelves, and a big drill press, idle",
   "parts": [
    "KEPT: one blue painted metal vise on the front right corner of the bench top, jaws empty, screw and handle pointing to the front, nothing sticking out sideways",
    "KEPT: the upright plank tool board between the two posts, now standing on top of the block wall and reaching up to the beam; on its front exactly five tools in one row: hammer, hand saw and wrench as before, then one big pair of tailor scissors and one pair of tin snips",
@@ -871,8 +871,8 @@
    2.5,
    2.8
   ],
-  "summary_ru": "Верстак стал будкой, открытой к камере: стена из блоков до крыши, бока зашиты досками, навес на стальных стойках. Внутри стальной верстак с ящиками и шкаф, слева спереди точило с двумя кругами.",
-  "what_en": "Open-front metalwork booth with a welded steel workbench, a tool cabinet and a large bench grinder, idle",
+  "summary_ru": "Верстак стал будкой, открытой к камере: стена из блоков до крыши, бока зашиты досками, навес на стальных стойках. Внутри стальной верстак с ящиками, над ним большая перфорированная стальная панель с восемью инструментами и паяльником, полочка с припоем и мультиметром; слева спереди точило с двумя кругами.",
+  "what_en": "Open-front metalwork booth with a welded steel workbench, a big perforated steel tool panel with a soldering iron, and a large bench grinder, idle",
   "parts": [
    "KEPT: the level roof of sun-bleached whitish corrugated metal, as wide as the station, over the whole bench",
    "KEPT: one unlit light bulb on a short wire hanging under the middle of the roof",
@@ -976,8 +976,8 @@
    2.5,
    2.6
   ],
-  "summary_ru": "Будка с ровной крышей из клёпаного дюраля на тёмном каркасе. Над левой половиной стола большой вытяжной зонт с трубой выше крыши, справа лампа-лупа, стол из легированной стали.",
-  "what_en": "Open-front workshop booth with a large exhaust hood, a riveted light metal roof and a dark steel table, idle",
+  "summary_ru": "Будка с ровной крышей из клёпаного дюраля на тёмном каркасе. Над столом из легированной стали дюралевый щит, каждый инструмент в своём контуре, посередине скрутка отмычек; на левой стенке стеклянный шкафчик с банками селитры и масла; справа лампа-лупа.",
+  "what_en": "Open-front workshop booth with a riveted light metal roof, a dark steel table, a duralumin tool panel with lockpicks, a glass jar cabinet and a magnifier lamp, idle",
   "parts": [
    "KEPT: one large blue painted metal vise on the front right corner of the table top, jaws empty, screw and handle pointing to the front, nothing sticking out sideways",
    "KEPT: one back wall of large light concrete blocks along the whole width, plain back",
@@ -1078,7 +1078,7 @@
    2.5,
    3.2
   ],
-  "summary_ru": "Будка в белых панелях корпорации с янтарной полосой. Справа медный куб — клетка Фарадея, у задней стены стойка с жёлтыми силовыми модулями и литиевыми батареями, на крыше солнечная панель и янтарный фонарь.",
+  "summary_ru": "Будка в белых панелях корпорации с янтарной полосой. Над столом белый щит с изолированным инструментом и перчатками, справа медный куб — клетка Фарадея, у задней стены стойка с жёлтыми силовыми модулями и литиевыми батареями, на крыше солнечная панель и янтарный фонарь.",
   "what_en": "Open-front electronics workshop booth in white panels with a copper mesh test cage, idle",
   "parts": [
    "KEPT: one large blue painted metal vise on the front right corner of the table top, jaws empty, screw and handle pointing to the front, nothing sticking out sideways",
