@@ -1,0 +1,32 @@
+Make ONE image: a single isometric render of one 3D game model, square 1:1, highest resolution. ONE view only: not a turnaround sheet, not several views, no grid, no cells.
+
+Image 1 is level 1 of this workbench station, a finished 3D model of our game. Draw the SAME station upgraded to level 2.
+Keep exactly the camera of Image 1: seen from the front-right corner and from above, camera raised about 30 degrees, no perspective, parallel lines stay parallel. The long front of the bench runs to the lower left; its right end with the vise is the nearest corner.
+Keep the rendering style of Image 1: a render of a hand-painted 3D game model, the same wood, metal and paint, soft even light, wide chamfered edges, big clean shapes, every part a separate volume.
+Keep its layout, size and the place of every old part, so the station is recognised at once. The upgrade must be obvious at a glance.
+
+Image 2 shows the new parts of level 2 seen straight from the front. Use it only for the look of those parts: the block wall, the shelves and what lies on them, the tool board with five tools, the drill press, the light bulb, the iron bands. Do not copy its camera, its straight front view or its roof depth.
+
+The station, exactly these parts, nothing else:
+1. KEPT: the blue painted metal vise on the front right corner of the bench top, jaws empty, screw and handle pointing to the front.
+2. IMPROVED: the bench top, same size and place, thicker, of new wide honey-brown planks, with one wide flat iron band along its front and side edges, completely empty.
+3. IMPROVED: exactly four supports in the old places: two thicker square timber legs at the front corners, and the two round roof posts at the back, which are also the rear legs: each one whole fresh light log from the ground to the roof, right behind the rear edge of the bench top. Wide iron bands at the bottom of all four and at the top of both posts. Each of the four stands on one light concrete block instead of a stone.
+4. IMPROVED: one thick new plank beam between the tops of the two posts, and exactly two diagonal plank brackets, one per post, from the post forward and up to the roof.
+5. IMPROVED: the level roof of sun-bleached whitish corrugated metal, the same size and place as in Image 1: it covers the back part of the bench and leaves the front of the bench top and the vise open from above. Now framed all around with thick new honey-brown planks.
+6. NEW: one wall of large light concrete blocks exactly between the two posts, from the ground to chest height (half of the total height), no thicker than the posts, also visible under the bench top, plain back.
+7. KEPT, moved up: the plank tool board, now standing on top of the block wall and reaching up to the beam; on its front exactly five tools in one row, large and clearly apart: hammer, hand saw, wrench, one big pair of tailor scissors, one pair of tin snips.
+8. NEW: exactly two thick plank shelves on the front of the block wall, along its left half: on the lower one one big roll of light cloth lying along it; on the upper one one small brass pan scale and two small round tins.
+9. NEW: one big old drill press standing on the bench top just inside the right post, behind the vise: heavy round base, one very thick vertical column, one large drill head with the spindle pointing down, one large feed handwheel on its right side. Oversized: its top at three quarters of the total height, below the roof.
+10. NEW: one unlit light bulb on a short wire hanging from the front edge of the roof, above the middle of the bench top.
+
+Proportions: width : depth : height = 3 : 2.5 : 2.8, as in Image 1 but a little taller. Bench top at one third of the height, top of the block wall at half.
+
+Light and colour: soft even light from above, no cast shadows. The shade under the roof is only slightly darker: the bench top is clearly honey-brown wood everywhere, never grey. Light faces: concrete blocks, bench top, bleached roof. Darker: drill press, iron bands, tool board. The only accent is the blue vise.
+WOOD: warm honey-brown, light #DAA16D, middle #BB8960, dark #886348, a few long grain lines, dark gaps between boards.
+IRON: warm grey-brown, light #9C806F, middle #685850, dark #3C322D, light worn edges, a few large soft rust patches. Never black.
+CONCRETE BLOCKS: light warm grey, soft chamfers, clear darker joints.
+CORRUGATED SHEET: sun-faded whitish warm grey, wide even ribs.
+
+Must NOT have: stones under the legs, wire bands, dark old wood, a second vise, side walls, drawers, a cabinet, a bench grinder, a workpiece, items on the bench top, a glowing light, a sloped or gabled roof, square rear legs, text, people, extra objects.
+
+Final check: one square image with ONE view of ONE object, the camera of Image 1; the whole station fits with empty space around it; plain flat light grey background; no ground, no ground line, no shadow, no platform; every leg ends at the same level, nothing floats; exactly the listed parts and counts; a render of a 3D game model like Image 1, no outlines, no line art.
