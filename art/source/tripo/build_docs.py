@@ -85,10 +85,10 @@ MATERIALS = {
     'roofing_felt': 'ROOFING FELT: matte dark grey sheets with clear overlaps.',
     'solar_panel': 'SOLAR PANEL: flat dark blue cells in a large simple grid, thin light frame.'}
 # К каждой генерации приложены два листа-образца по шесть готовых вещей (решение пользователя 2026-12-08): art/source/tripo/style_boards.py.
-REF = ('The two attached pictures are STYLE BOARDS: each shows six different finished objects of the same game. They are STYLE REFERENCES ONLY. '
+REF = ('The two attached pictures are STYLE BOARDS: each shows nine different finished objects (stations, tools, weapons, props) of the same game. They are STYLE REFERENCES ONLY. '
        'The new object must look as if the same artist painted it for the same set: the same old wood, metal, stone and paint, the same muted colours and wear, '
        'soft light, light chamfered edges, thickness of parts and amount of detail. '
-       'Do not copy the objects of the boards or their six-object layout: draw only the ONE object described below. No black outlines, no flat cartoon fill.')
+       'Do not copy the objects of the boards or their grid layout: draw only the ONE object described below. No black outlines, no flat cartoon fill.')
 
 
 # Уровни и состояния одной вещи (решение пользователя 2026-12-08): последней, после двух референсов стиля, прикладывается картинка прошлого уровня.

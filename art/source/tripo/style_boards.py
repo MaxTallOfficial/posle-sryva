@@ -1,13 +1,13 @@
-"""Листы-образцы стиля: два листа по шесть готовых вещей, прикладываются к каждой генерации картинки.
+"""Листы-образцы стиля: два листа по девять готовых вещей (3×3), прикладываются к каждой генерации картинки.
 python3 art/source/tripo/style_boards.py   (картинки должны лежать на диске, не ярлыками)"""
 import os, subprocess, sys, tempfile
 from PIL import Image, ImageChops
 
 T = 'art/concept/tripo/'
 SINGLE = ('assembly_rig_1', 'tool_axe_1')   # на этих картинках один вид, а не четыре
-BOARDS = {'board_buildings': ['assembly_rig_1', 'forge', 'smelter_1', 'kitchen', 'workbench_1', 'sawmill_1'],
-          'board_props': ['tool_axe_1', 'campfire', 'bed', 'deadwood_a', 'fence_old_a', 'pallets']}
-W = 680
+BOARDS = {'board_buildings': ['assembly_rig_1', 'workbench_1', 'workbench_2', 'forge', 'smelter_1', 'kitchen', 'sawmill_1', 'stonecutter_1', 'storage'],
+          'board_props': ['tool_axe_1', 'tool_pick_1', 'gun_zip_revolver', 'bat_lead', 'campfire', 'bed', 'fence_old_a', 'scrap_car', 'stump_pine']}
+W = 600
 
 
 def view(n):
@@ -24,7 +24,7 @@ def view(n):
 
 os.makedirs(T + 'style', exist_ok=True)
 for name, ids in BOARDS.items():
-    o = Image.new('RGB', (3 * W, 2 * W), (203, 203, 203))
+    o = Image.new('RGB', (3 * W, 3 * W), (203, 203, 203))
     for i, n in enumerate(ids):
         im, bg = view(n); k = min((W - 70) / im.width, (W - 70) / im.height)
         im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
