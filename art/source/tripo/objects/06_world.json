@@ -12195,24 +12195,24 @@
   "family": "nature",
   "kind": "small",
   "size_m": [
+   0.32,
    0.12,
-   0.1,
-   0.32
+   0.1
   ],
   "faces": 700,
   "summary_ru": "Две моркови с короткой зелёной ботвой.",
-  "what_en": "Two fresh carrots with short green tops, upright",
+  "what_en": "Two fresh carrots with short green tops, lying on their sides",
   "parts": [
-   "exactly two long tapered orange carrots side by side, tips down",
-   "a short cut tuft of exactly four green stalks on top of each carrot",
+   "exactly two long tapered orange carrots lying side by side, tips to the left",
+   "a short cut tuft of exactly four green stalks at the thick right end of each carrot",
    "one string tied around the stalks"
   ],
-  "proportions": "width : depth : height = 12 : 10 : 32. Carrots are two thirds of the height.",
+  "proportions": "width : depth : height = 32 : 12 : 10. Carrots are two thirds of the length.",
   "views": {
-   "front": "two carrots side by side with tips down, green stalks tied together on top",
-   "right": "one carrot in front of the other, stalks on top",
-   "back": "two carrots side by side with tips down, green stalks on top",
-   "left": "one carrot in front of the other, stalks on top"
+   "front": "two carrots lying one in front of the other, tips to the left, green stalks tied together at the right",
+   "right": "the thick ends of the two carrots side by side, stalks towards the viewer",
+   "back": "two carrots lying, tips to the right, stalks at the left",
+   "left": "the two pointed tips side by side, stalks behind"
   },
   "materials": [
    "food",
@@ -12231,9 +12231,9 @@
    "bunch of many carrots"
   ],
   "note": "Урожай для значка и подбора; растение на грядке — `crop_*` (05). Вид настоящий, размер ×1,5.",
-  "layout_en": "Overall 12 cm left to right, 10 cm front to back, 32 cm high. Two carrots side by side, touching, upright, tips down; the carrots are the lower two thirds. Each has its own four-stalk tuft on top; the string ties both tufts together just above the carrots.",
-  "iso_en": "Both carrots side by side and the tied green stalks on top.",
-  "fix_ru": "Только раскладка. Замечание: морковь вертикально кончиками вниз стоять не может; для летящего значка годится, но если модель лежит на земле — лучше «lying from left to right» в what_en."
+  "layout_en": "Overall 32 cm left to right, 12 cm front to back, 10 cm high. Two carrots lying on the ground side by side, touching, one in front of the other, tips to the left, their thick ends at the right; the carrots take the left two thirds of the length. Each has its own four-stalk tuft at its thick end, the tufts lying to the right; the string ties both tufts together just beyond the carrots. Both carrots rest on the ground along their whole length.",
+  "iso_en": "Both carrots lying side by side with the tied green stalks at the right end.",
+  "fix_ru": "Лёжа на боку (решение пользователя 2026-12-08): стоя на кончиках не держатся."
  },
  {
   "id": "res_corn",
@@ -12559,22 +12559,22 @@
   "family": "nature",
   "kind": "small",
   "size_m": [
+   0.28,
    0.08,
-   0.07,
-   0.28
+   0.07
   ],
   "summary_ru": "Один длинный острый стручок, оранжевый.",
-  "what_en": "One long hot pepper, upright, tip down",
+  "what_en": "One long hot pepper lying on its side",
   "parts": [
-   "one long narrow orange pepper pod, slightly curved, pointed tip at the bottom",
-   "one green cap with a short curved stalk on top"
+   "one long narrow orange pepper pod lying on its side, slightly curved, pointed tip to the left",
+   "one green cap with a short curved stalk at the right end"
   ],
-  "proportions": "width : depth : height = 8 : 7 : 28. Cap and stalk are one fifth of the height.",
+  "proportions": "width : depth : height = 28 : 8 : 7. Cap and stalk are one fifth of the length.",
   "views": {
-   "front": "long orange pod, green cap and stalk on top",
-   "right": "the same long pod",
-   "back": "the same long pod",
-   "left": "the same long pod"
+   "front": "long orange pod lying, tip to the left, green cap and stalk at the right",
+   "right": "the green cap and stalk end-on, the pod behind it",
+   "back": "long pod lying, tip to the right, cap at the left",
+   "left": "the pointed tip end-on, the pod behind it"
   },
   "materials": [
    "food",
@@ -12594,9 +12594,9 @@
   ],
   "faces": 1000,
   "note": "Вид утверждён пользователем 2026-12-08. Вид растения — как у `crop_pepper` (05). Размер около 0,3 м, как у `pickups` («ТЗ убежища» 7.4).",
-  "layout_en": "Overall 8 cm across, 28 cm high. One pod standing upright, slightly curved, the pointed tip at the bottom; the green cap and curved stalk on top take the upper fifth.",
-  "iso_en": "The whole long pod with the cap and stalk on top.",
-  "fix_ru": "Только раскладка. Замечание: стручок кончиком вниз стоять не может; для летящего значка годится."
+  "layout_en": "Overall 28 cm left to right, 8 cm front to back, 7 cm high. One pod lying on the ground along its whole length, slightly curved, the pointed tip at the left end; the green cap and the curved stalk take the right fifth, the stalk bending up a little.",
+  "iso_en": "The whole long pod lying, the cap and stalk at the right end.",
+  "fix_ru": "Лёжа на боку (решение пользователя 2026-12-08): стоя на кончике не держится."
  },
  {
   "id": "res_herbs",
