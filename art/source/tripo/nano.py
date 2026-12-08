@@ -52,7 +52,7 @@ def short(p, extra):
     out.append('Match the painting style of Image 1 and the format of Image 2. Final check: square 1:1 image; '
                'a 3D render like Image 2, not a drawing: no outlines, no line art, no pencil or ink lines; no text, no labels, no frames, no ground line; '
                'every view straight-on like Image 2, never three-quarter, parallel lines stay parallel; the camera at the same height in all four views; '
-               'the same single solid object in all four cells, parts overlapping in depth in the side views; every support on one ground line; '
+               'the same single solid object in all four cells, parts overlapping in depth in the side views; every leg and support stands at the same invisible ground level, nothing floats; '
                'the same count of every part in all views; muted colours, no orange wood.')
     return '\n\n'.join(out).replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
 
@@ -82,7 +82,7 @@ for fn in sorted(f for f in os.listdir(SRC) if re.match(r'0[1-6] .+\.md$', f)):
         if base and not part:
             # Уровень или состояние: правим саму прошлую картинку — она и раскладка, и образец этой вещи.
             s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (прошлая версия этой вещи): `{base[1]}`']
-            text = short(p[1], b).replace('Image 3', 'Image 2')
+            text = short(p[1], b).replace('Image 3', 'Image 2').replace('Replace the object of Image 2 with this new object:', 'Image 2 shows the previous version of this object. Draw its new version:')
         else:
             s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (раскладка): `{LAYOUT[k]}`' + ('  ' if base else '')]
             if base: s.append(f'Картинка 3 (эталон детали): `{base[1]}`')

@@ -41,7 +41,7 @@ VIEW RULES
 - FRONT and BACK have the same width; RIGHT SIDE and LEFT SIDE have the same width, equal to the depth of the object.
 - Every part keeps its height above the ground, its size and its count in all four views (count posts, legs, blocks, wheels: the same number everywhere). A part hidden behind another part is simply not visible; it is never moved to be seen.
 - The object is ONE solid assembly. In the side views its parts stand one behind another and overlap in depth; never spread them out side by side to show them, never split the object into separate pieces. A side view is exactly as wide as the object is deep.
-- Everything stands on one common ground line: every leg, post and support touches it. Nothing floats; nothing hangs in the air unless the request says it is attached above.
+- Everything stands on one common invisible ground level: every leg, post and support reaches it. Do not draw the ground or a ground line. Nothing floats; nothing hangs in the air unless the request says it is attached above.
 - Sides that the request does not describe stay plain: nothing new appears on the back or on the sides.
 
 STYLE
