@@ -73,11 +73,12 @@ if 'stow' in FR:
     for it, at, d in (('tool_axe_1', 'back_tool', (.5, 1, .5)), ('tool_shovel_wood', 'back_tool', (.5, 1, .5)), ('gun_hunting_rifle', 'back_gun', (.5, 1, .5)), ('gun_steel_pistol', 'hip_r', (-1, -.4, .3)), ('wpn_machete', 'hip_l', (1, -.4, .3))): show(it, at); cam(d, (0, 0, .95), 2.0); ps.append(shot(f's{len(ps)}', (640, 760)))
     show('tool_axe_1', 'back_tool'); pose('run', .3); cam((.9, .6, .5), (0, 0, .95), 2.0); ps.append(shot('s9', (640, 760))); P.montage(ps, 6, f'{OUT}/06_stow.png'); show()
 if 'acts' in FR:
-    ps = []; T = {'run': (None, (0, .15, .3, .45)), 'chop_side': ('tool_axe_1', (0, .38, .5, .56)), 'pick_strike': ('tool_pick_1', (0, .42, .54, .6)), 'dig': ('tool_shovel_wood', (.24, .42, .7, .94)), 'gather': (None, (.2, .45, .62, .86)),
-                'melee': ('wpn_pipe', (0, .2, .33, .42)), 'aim_rifle': ('gun_hunting_rifle', (0,)), 'aim_pistol': ('gun_zip_revolver', (0,)), 'knockdown_loop': (None, (0, .6))}
+    import json
+    ps = []; info = json.loads(hero['clips']); use = dict(axe='tool_axe_1', shovel='tool_shovel_wood', one='wpn_pipe', gun='gun_zip_revolver', rifle='gun_hunting_rifle'); one = OPT.get('clips'); one = one.split(',') if one else list(info)
+    T = {c: ('tool_pick_1' if c.startswith('pick') else use.get(info[c].get('tool')), [info[c]['dur'] * j / 8 for j in range(8)]) for c in one}
     for c, (it, ts) in T.items():
-        for t in ts: show(it, None if it is None else 'hand_r_gun' if it.startswith('gun') else 'hand_r'); pose(c, t); cam((-.9, -1, .75), (0, -.15, .85), 2.5); ps.append(shot(f'a{len(ps)}', (560, 560)))
-    P.montage(ps, 7, f'{OUT}/07_acts.png'); show()
+        for t in ts: show(it, None if it is None else 'hand_r_gun' if it.startswith('gun') else 'hand_r'); pose(c, t); cam((-.9, -1, .75), (0, -.15, .85), 2.5); ps.append(shot(f'a{len(ps)}', (300, 320)))
+    P.montage(ps, 8, f'{OUT}/07_acts.png'); show()
 if 'sil' in FR:
     pose('run', .0); P.silhouette(True, keep=body); ps = []
     for i in range(8): hero.rotation_mode = 'XYZ'; hero.rotation_euler = (0, 0, math.radians(45 * i)); bpy.context.view_layer.update(); cam(ISO, (0, 0, .85), 3); ps.append(shot(f'q{i}', (300, 300)))

@@ -22,7 +22,7 @@
 #   hit — секунда удара или события, tool — что в руках (axe, shovel, gun, rifle, one — одной рукой).
 import sys, os, time, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hero_common import *
-import hero_parts as H, hero_rig as G, hero_anims as A
+import hero_parts as H, hero_rig as G, hero_anims as A, hero_mocap as MC
 from hero_data import JOINTS, FINGERS
 EXPORT = os.path.join(ROOT, 'art', 'export')
 
@@ -75,7 +75,7 @@ def action(arm, rig, nm, poses):
     for i, n in enumerate(rig.names): p = rig.par[i]; rel[n] = (inv[rig.names[p]] @ rest[n] if p >= 0 else rest[n]).inverted()
     prev = {}; data = {n: [] for n in rig.names}; loc = []
     for q in poses:
-        R, T = rig.solve(q); M = {n: mat4(R[i], T[i] - R[i] @ rig.h[i]) @ rest[n] for i, n in enumerate(rig.names)}
+        R, T = q; M = {n: mat4(R[i], T[i] - R[i] @ rig.h[i]) @ rest[n] for i, n in enumerate(rig.names)}
         for i, n in enumerate(rig.names):
             p = rig.par[i]; b = rel[n] @ (M[rig.names[p]].inverted() @ M[n] if p >= 0 else M[n]); qt = b.to_quaternion()
             if n in prev and prev[n].dot(qt) < 0: qt.negate()
@@ -123,9 +123,8 @@ for who in args():
         e = bpy.data.objects.new(nm, None); coll.objects.link(e); e.empty_display_size = .06; e.empty_display_type = 'ARROWS'; e.parent = arm; e.parent_type = 'BONE'; e.parent_bone = bone; bpy.context.view_layer.update(); e.matrix_world = M; made[nm] = e; objs.append(e)
     g = bpy.data.objects.new('hand_r_gun', None); coll.objects.link(g); g.empty_display_size = .05; g.parent = made['hand_r']; g.matrix_local = Matrix.Rotation(math.pi, 4, 'Y'); objs.append(g)
     iv = bpy.data.objects.new('icon_view', None); coll.objects.link(iv); iv.parent = root; d = Vector((-.55, -1, .28)).normalized(); iv.location = Vector((0, 0, .9)) + d * 3; iv.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); objs.append(iv)
-    C = A.clips(who); info = {}
-    FRM = A.frames(who)
-    for nm, c in C.items(): action(arm, rig, nm, FRM[nm]); info[nm] = {k: v for k, v in dict(dur=c['dur'], loop=c['loop'], hit=c['hit'], tool=c['tool']).items() if v is not None}
+    CL = MC.clips(rig, who); C = {nm: c for nm, (_, c) in CL.items()}; info = {}
+    for nm, c in C.items(): action(arm, rig, nm, CL[nm][0]); info[nm] = {k: v for k, v in dict(dur=c['dur'], loop=c['loop'], hit=c['hit'], tool=c['tool']).items() if v is not None}
     root['clips'] = json.dumps(info); root['hero'] = who; print('ANIM', who, len(C), 'клипов', round(time.time() - t0), 's')
     for p in arm.pose.bones: p.matrix_basis = Matrix.Identity(4)
     sc.frame_start, sc.frame_end = 0, max(round(c['dur'] * A.FPS) for c in C.values()); sc.frame_set(0); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.file.pack_all()

@@ -1,4 +1,4 @@
-# Герои, шаг 1: мастер-модель (FBX пользователя, не меняется) → игровая сетка 17 900 треугольников по частям,
+# Герои, шаг 1: сырая модель Tripo, починенная в import_master → игровая сетка 17 900 треугольников по частям,
 # развёртка, запекание с мастера: цвет × затенение 2048², нормали 1024². Итог — hero_female.blend / hero_male.blend
 # (коллекции Master и Game) и карты в maps/. Шаг 2 — export_hero.py (скелет, гнёзда, анимации, .glb).
 #   art/source/lib/brun.sh art/source/hero/build_hero.py female male
@@ -98,26 +98,43 @@ def unwrap(ob, P, I, L, J):
     for k in range(H.N): print('UV px/m', H.NAMES[k], int(SIZE * math.sqrt(abs(s[L == k]).sum() / ar[L == k].sum())))
 
 
-def knit(nt, color):
-    """рисунок ткани поверх цвета мастера: майка — вертикальный рубчик, шорты — саржа (±7 %)"""
-    N, K = nt.nodes, nt.links
-    def mth(op, a, b=0.0):
-        n = N.new('ShaderNodeMath'); n.operation = op
-        for i, v in enumerate((a, b)):
-            if hasattr(v, 'links') or hasattr(v, 'is_linked'): K.new(v, n.inputs[i])
-            else: n.inputs[i].default_value = v
-        return n.outputs[0]
-    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); K.new(g.outputs['Position'], sp.inputs[0]); x, y, z = sp.outputs
-    ang = mth('MULTIPLY', mth('ARCTAN2', x, mth('SUBTRACT', y, .01)), .13)
-    tau = 2 * math.pi
-    rib = mth('SINE', mth('MULTIPLY', ang, tau / .0055))
-    sx = mth('SUBTRACT', mth('ABSOLUTE', x), .1); a2 = mth('MULTIPLY', mth('ARCTAN2', sx, mth('SUBTRACT', y, .01)), .09)
-    twl = mth('SINE', mth('MULTIPLY', mth('ADD', a2, z), tau / .0055))
-    at = []
-    for nm in ('is_top', 'is_bottom'):
-        a = N.new('ShaderNodeAttribute'); a.attribute_name = nm; at.append(a.outputs['Fac'])
-    f = mth('ADD', 1.0, mth('ADD', mth('MULTIPLY', mth('MULTIPLY', rib, at[0]), .09), mth('MULTIPLY', mth('MULTIPLY', twl, at[1]), .10)))
-    v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'; K.new(color, v.inputs[0]); K.new(f, v.inputs['Scale']); return v.outputs[0]
+def lift(hi):
+    """цвет мастера в любой точке поверхности"""
+    from mathutils.bvhtree import BVHTree
+    me = hi.data; P, I = verts_np(me).astype(float), tris(me); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 3, 2); T = img_np(node_img(me.materials[0], 'Base Color').image)[::-1, :, :3]; B = BVHTree.FromPolygons(P.tolist(), I.tolist())
+    def f(q):
+        co, _, i, _ = B.find_nearest(Vector(q)); a, b, c = P[I[i]]; v0, v1, v2 = b - a, c - a, np.array(co) - a; d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1; k = max(d00 * d11 - d01 * d01, 1e-20); v, w = (d11 * d20 - d01 * d21) / k, (d00 * d21 - d01 * d20) / k
+        return H.sample(T, (uv[i] * np.array([1 - v - w, v, w])[:, None]).sum(0))
+    return f
+
+
+FACE = {'female': dict(mirror=((.049, 1.575), (.031, .0175), (.0026, .0043)), freckles=34), 'male': dict(clean=(-.078, 1.400, .026))}      # левый глаз: центр (x, z), полуоси, сдвиг от зеркала правого; clean — пятно на коже
+
+
+def fingers(who, X, L):
+    """0…1 — пальцы ниже костяшек: там перенос с мастера цепляет соседний палец, поэтому цвет ровный, без карты нормалей и затенения"""
+    J = JOINTS[who]; z = J['middle0'][2]; a = np.clip((z + .004 - X[..., 2]) / .022, 0, 1); return np.where(np.isfinite(X[..., 0]) & (L == H.HANDS), np.nan_to_num(a * a * (3 - 2 * a)), 0)[..., None]
+
+
+def retouch(who, C, X, L, hi):
+    """правка цвета по месту на теле: полосы между пальцами, смазанный глаз, веснушки. C — цвет атласа, X — точка тела (nan — пусто), L — часть"""
+    C = C.copy(); ok = np.isfinite(X[..., 0]); hd = ok & (L == H.HANDS); lw = np.array([.3, .59, .11])
+    for k in (1, -1):
+        m = hd & (X[..., 0] * k > 0); p, c = X[m], C[m]; l = c @ lw; good = l > np.percentile(l, 45); gp, gc = p[good][::37], c[good][::37]; ref = np.empty_like(c)
+        for i in range(0, len(p), 4000): w = np.exp(-((p[i:i + 4000, None] - gp[None]) ** 2).sum(2) / (2 * .022 ** 2)) + 1e-9; ref[i:i + 4000] = w @ gc / w.sum(1, keepdims=True)
+        g = fingers(who, X, L)[m]; new = ref * (np.clip(l / (ref @ lw), .89, 1.04)[:, None] * (1 - g) + g); w, n = np.array(JOINTS[who]['wrist']), np.array(JOINTS[who]['middle0']); n = (n - w) / np.linalg.norm(n - w); a = np.clip(((p * np.array([k, 1, 1]) - w) @ n - .006) / .045, 0, 1)[:, None]; C[m] = c * (1 - a) + new * a      # у запястья — цвет мастера, без границы с предплечьем
+    F = FACE.get(who, {})
+    if 'clean' in F:
+        x, z, r = F['clean']; d = np.hypot(X[..., 0] - x, X[..., 2] - z) / r; m = ok & (L == H.TORSO) & (X[..., 1] < .06) & (d < 1); c = C[m]; l = c @ lw; ref = np.median(c[l > np.percentile(l, 40)], 0); a = np.clip((1 - d[m]) / .3, 0, 1)[:, None]; C[m] = c * (1 - a) + ref * np.clip(l / (ref @ lw), .97, 1.03)[:, None] * a; print('CLEAN', int(m.sum()))
+    if 'mirror' in F:
+        (cx, cz), (rx, rz), (ox, oz) = F['mirror']; e = ((X[..., 0] - cx) / rx) ** 2 + ((X[..., 2] - cz) / rz) ** 2; m = ok & (L == H.HEAD) & (X[..., 1] < -.03) & (e < 1); f = lift(hi); g = np.array([f((ox - q[0], q[1], q[2] + oz)) for q in X[m].astype(float)]); a = np.clip((1 - e[m]) / .25, 0, 1)[:, None]; C[m] = C[m] * (1 - a) + g * a; print('EYE', int(m.sum()))
+        rng = np.random.RandomState(7); h = ok & (L == H.HEAD) & (X[..., 1] < -.05); P, n = X[h], 0; mul = np.ones(len(P))
+        while n < F['freckles']:
+            x, z = rng.normal(0, .034), rng.normal(1.553, .0085)
+            if abs(x) > .062 or (abs(x) < .012 and z < 1.548): continue
+            r, a = rng.uniform(.0010, .0017), rng.uniform(.07, .15); d = np.hypot(P[:, 0] - x, P[:, 2] - z) / r; mul *= 1 - a * np.clip(1.5 - d, 0, 1); n += 1
+        C[h] *= 1 - (1 - mul[:, None]) * np.array([.75, 1, 1.15])
+    return C
 
 
 def bake(who, hi, lo):
@@ -127,7 +144,7 @@ def bake(who, hi, lo):
     out = next(n for n in N if n.bl_idname == 'ShaderNodeOutputMaterial'); bsdf = next(n for n in N if n.bl_idname == 'ShaderNodeBsdfPrincipled')
     for s in ('Metallic', 'Alpha'):
         for l in list(bsdf.inputs[s].links): K.remove(l)
-    em = N.new('ShaderNodeEmission'); col = node_img(hm, 'Base Color'); K.new(knit(nt, col.outputs['Color']), em.inputs[0])
+    em = N.new('ShaderNodeEmission'); col = node_img(hm, 'Base Color'); K.new(col.outputs['Color'], em.inputs[0])
     m = bpy.data.materials.new('bake_target'); lo.data.materials.clear(); lo.data.materials.append(m)
     tn = m.node_tree.nodes.new('ShaderNodeTexImage'); m.node_tree.nodes.active = tn; tn.select = True
     bpy.ops.object.select_all(action='DESELECT'); hi.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = lo
@@ -147,6 +164,13 @@ def bake(who, hi, lo):
     at = N2.new('ShaderNodeAttribute'); at.attribute_name = 'aok'; e2 = N2.new('ShaderNodeEmission'); K2.new(at.outputs['Fac'], e2.inputs['Strength']); K2.new(e2.outputs[0], next(x for x in N2 if x.bl_idname == 'ShaderNodeOutputMaterial').inputs['Surface'])
     im = bpy.data.images.new('aok', SIZE, SIZE, float_buffer=True, is_data=True); tn.image = im; N2.active = tn; hi.select_set(False); sc.cycles.samples = 1
     bpy.ops.object.bake(type='EMIT', use_selected_to_active=False, margin=10, margin_type='EXTEND'); res['K'] = img_np(im)[..., :1].copy(); bpy.data.images.remove(im); lo.data.attributes.remove(lo.data.attributes['aok'])
+    # точка тела и часть под каждым пикселем атласа
+    lo.data.attributes.new('prt', 'FLOAT', 'FACE').data.foreach_set('value', L.astype(np.float32)); at.attribute_name = 'prt'; ge = N2.new('ShaderNodeNewGeometry'); ad = N2.new('ShaderNodeVectorMath'); ad.inputs[1].default_value = (2, 2, 2); K2.new(ge.outputs['Position'], ad.inputs[0])
+    for nm in ('L', 'X'):
+        im = bpy.data.images.new(nm, SIZE, SIZE, float_buffer=True, is_data=True); tn.image = im; im.pixels.foreach_set(np.zeros(SIZE * SIZE * 4, np.float32)); N2.active = tn
+        if nm == 'X': K2.remove(e2.inputs['Strength'].links[0]); e2.inputs['Strength'].default_value = 1; K2.new(ad.outputs[0], e2.inputs[0])
+        bpy.ops.object.bake(type='EMIT', use_selected_to_active=False, margin=10, margin_type='EXTEND'); res[nm] = img_np(im)[..., :3].copy(); bpy.data.images.remove(im)
+    res['L'] = np.rint(res['L'][..., 0]).astype(int); res['X'] = np.where(res['X'].max(-1, keepdims=True) > .5, res['X'] - 2, np.nan); lo.data.attributes.remove(lo.data.attributes['prt'])
     return res
 
 
@@ -170,9 +194,9 @@ for who in args():
     hi = import_master(who); me, P, I, L = low_mesh(who, hi, J)
     lo = bpy.data.objects.new(WHO[who], me); sc.collection.objects.link(lo)
     unwrap(lo, P, I, L, J); r = bake(who, hi, lo)
-    ao = 1 - (1 - np.clip(r['AO'][..., :1], 0, 1)) * np.clip(r['K'], 0, 1); print('AO', np.percentile(ao, [1, 10, 50]).round(2))
-    c = save(r['EMIT'][..., :3] * (.5 + .5 * ao), WHO[who] + '_color')
-    n = r['NORMAL'][..., :3] * 2 - 1; n = (n[::2, ::2] + n[1::2, ::2] + n[::2, 1::2] + n[1::2, 1::2]) / 4; n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+    ao = 1 - (1 - np.clip(r['AO'][..., :1], 0, 1)) * np.clip(r['K'], 0, 1) * (1 - fingers(who, r['X'], r['L'])); print('AO', np.percentile(ao, [1, 10, 50]).round(2))
+    c = save(retouch(who, r['EMIT'][..., :3], r['X'], r['L'], hi) * (.5 + .5 * ao), WHO[who] + '_color')
+    n = r['NORMAL'][..., :3] * 2 - 1; g = fingers(who, r['X'], r['L']); n = n * (1 - g) + np.array([0, 0, 1]) * g; n = (n[::2, ::2] + n[1::2, ::2] + n[::2, 1::2] + n[1::2, 1::2]) / 4; n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
     nm = save(n * .5 + .5, WHO[who] + '_normal', True)
     lo.data.materials.clear(); lo.data.materials.append(game_mat(who, c, nm)); bpy.data.materials.remove(bpy.data.materials['bake_target'])
     for nme, o in (('Master', hi), ('Game', lo)):

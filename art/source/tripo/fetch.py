@@ -37,7 +37,7 @@ def scan(o, ident):
             return None
     if isinstance(o, dict):
         if ident in (o.get('model_id'), o.get('image_id'), o.get('export_id'), o.get('task_id')):
-            u = o.get('model_url') or o.get('download_url')
+            u = o.get('model_url') or o.get('download_url') or (o.get('retarget_result') or {}).get('download_url')
             if u:
                 return u
         o = list(o.values())

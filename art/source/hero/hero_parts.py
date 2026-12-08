@@ -58,7 +58,7 @@ def materials(P, I, uv, T):
     c = np.median(np.stack([sample(T, (uv * w[None, :, None]).sum(1)) for w in bar]), 0)
     mx, mn = c.max(1), c.min(1); sat = (mx - mn) / np.maximum(mx, 1e-3); z = P[I].mean(1)
     cloth = (sat < 0.22) & (mx < 0.5) & (z[:, 2] < 1.45) & (z[:, 2] > 0.55)
-    hair = ~cloth & (z[:, 2] > 1.35) & (mx < 0.56)
+    hair = ~cloth & (z[:, 2] > 1.33) & (mx < 0.56)
     tie = (sat < 0.3) & (mx < 0.45) & (z[:, 2] > 1.5) & (z[:, 1] > 0.05)  # резинка хвоста — к волосам
     m = np.where(cloth, 2, np.where(hair | tie, 1, 0))
     a, b = neighbors(I); X = P[I]; ar = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1) / 2
@@ -92,8 +92,6 @@ def parts(P, I, uv, T, J):
     L[arm & (ax(el, wr) > 0) & (z[:, 2] < el[2] + .05)] = FOREARMS; L[hand] = HANDS; L[leg] = LEGS; L[leg & (z[:, 2] < an[2])] = FEET
     # грудь и плечи над майкой — торс, голова с шеей — выше ключиц
     L[s & ~arm & ~leg & (z[:, 2] < J['neck'][2] - .02)] = TORSO
-    # брови девушки касаются пряди и уходят в волосы — возвращаем лицу
-    L[(L == HAIR) & (x < .0665) & (z[:, 1] < -.08) & (z[:, 2] > 1.563) & (z[:, 2] < 1.594)] = HEAD
     L = smooth(L, a, b, N, 4); return keep_big(L, a, b, N, ar, 0.03)
 
 
