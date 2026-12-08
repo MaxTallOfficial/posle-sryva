@@ -222,6 +222,17 @@
   "credits": 40,
   "date": "2026-12-08"
  },
+ "loom_1": {
+  "task": "01a257b3-4bf0-7b19-bddc-affd49ecd4b0",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 10000,
+  "credits": 65,
+  "date": "2026-12-09"
+ },
  "med_bandage": {
   "src": "ledger",
   "task": "01a254c0-fabd-7c1b-8850-39aaad3ca311",
@@ -271,6 +282,17 @@
   "credits": 40,
   "date": "2026-12-09"
  },
+ "sawmill_1": {
+  "task": "01a257b3-39c9-7cec-ad87-7e2f06abd38f",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 10000,
+  "credits": 65,
+  "date": "2026-12-09"
+ },
  "sawmill_2": {
   "task": "01a257ae-f146-74e2-b930-8349361e7bcd",
   "route": "image",
@@ -294,6 +316,17 @@
   "credits": 40,
   "date": "2026-12-09"
  },
+ "smelter_1": {
+  "task": "01a257b3-45d7-7d40-8ef5-f28becd47380",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 10000,
+  "credits": 65,
+  "date": "2026-12-09"
+ },
  "stone_pile": {
   "src": "ledger",
   "task": "01a254d0-d2de-71bb-b8f0-634f15bece96",
@@ -301,6 +334,17 @@
   "family": "hd",
   "credits": 40,
   "date": "2026-12-08"
+ },
+ "stonecutter_1": {
+  "task": "01a257b3-4007-7c59-a36c-ed1976e48201",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 10000,
+  "credits": 65,
+  "date": "2026-12-09"
  },
  "storage": {
   "src": "ledger",
@@ -404,6 +448,18 @@
   "credits": 80,
   "date": "2026-12-09",
   "blender": "по слову пользователя — разбиение на части в Tripo (простое, +40 кр.): корпус и крышка отдельно; дополнение частей пробовал, оно заделало верх корпуса — не взято (raw_compl.glb, целая модель — raw_whole.glb). Сборка art/source/toolbox_old/build_toolbox_old.py: Body (корпус с петлями) и Lid (крышка с застёжкой), начало Lid на оси петель — открывается поворотом вокруг X; материалы двусторонние, изнутри та же жесть; 0,9 × 0,37 × 0,42 м, 3206 треугольников"
+ },
+ "workbench_0": {
+  "task": "01a257b3-33a2-7155-b443-4e387fd4b994",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 10000,
+  "credits": 65,
+  "date": "2026-12-09",
+  "blender": "восстановление частей (complete_model) пробовал на целой модели: текстура 4K→2K, 9276→13 914 треугольников, пропала ручка тисков — не взято (raw_compl.glb); поворот, длина 3 м, низ на земле"
  },
  "workbench_1": {
   "src": "ledger",
