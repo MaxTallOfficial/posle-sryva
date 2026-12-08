@@ -1,0 +1,95 @@
+"""Файлы «что осталось нарисовать» по разделам — для генерации вручную (Gemini и др.).
+python3 -I art/source/tripo/remaining.py   (после build_docs.py)
+
+Берёт шесть документов «Промпты моделей» и оставляет только вещи, которые можно генерировать и у которых ещё нет
+картинки art/concept/tripo/ID/concept.png. Состояния уже нарисованных вещей идут отдельным разделом в конце файла."""
+import os, re
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+DOCS = os.path.join(ROOT, 'design', 'Промпты моделей')
+OUT = os.path.join(DOCS, 'Осталось')
+PR = ('P0', 'P1', 'P2', '—')
+# Картинка есть, но не годится (проверка 2026-12-08): рисовать заново.
+REDO = {'mower_wreck': 'почти не отличается от целой косилки `mower`: нужен явный остов — без мотора и мешка, ржавая дека, одно колесо отвалилось',
+        'part_control_1': 'мультяшная: ярко-зелёная, чёрная обводка, провода не сходятся',
+        'concrete_block_s2': 'почти как `concrete_block` — у первой стадии арматура уже торчит; вторая должна быть заметно разрушеннее (или убрать арматуру с первой)'}
+
+
+def items(text):
+    for blk in re.split(r'(?m)^(?=### `)', text):
+        m = re.match(r'### `(\w+)` — (.+)', blk)
+        if not m: continue
+        head = re.search(r'\*\*(P\d|—)\*\* · ([^·\n]+)', blk)
+        p = re.search(r'```text\n(.*?)\n```', blk, re.S)
+        base = re.search(r'Последней приложить картинку `(\w+)`', blk)
+        desc = blk.split('\n\n')[2] if blk.count('\n\n') > 2 else ''
+        yield dict(id=m[1], name=m[2].strip(), pr=head[1] if head else '—', status=head[2].strip() if head else '',
+                   prompt=p[1] if p else None, base=base[1] if base else None, desc=desc.strip())
+
+
+def has(i): return os.path.exists(os.path.join(ROOT, 'art', 'concept', 'tripo', i, 'concept.png'))
+
+
+_Q = open(os.path.join(DOCS, 'Очередь картинок.md'), encoding='utf-8').read()
+STAGES = set(re.findall(r'^- `(\w+)`', _Q.split('## Состояния')[1], re.M)) if '## Состояния' in _Q else set()
+
+
+def is_stage(o):
+    """Состояние уже нарисованной вещи — как решил build_docs.is_stage (раздел «Состояния» в очереди)."""
+    return o['id'] in STAGES
+
+
+os.makedirs(OUT, exist_ok=True)
+summary = []
+for fn in sorted(f for f in os.listdir(DOCS) if re.match(r'0[1-6] .+\.md$', f)):
+    title = fn[3:-3]
+    allo = list(items(open(os.path.join(DOCS, fn), encoding='utf-8').read()))
+    ready = [o for o in allo if o['status'] == 'можно генерировать']
+    done = [o for o in allo if has(o['id'])]
+    left = [o for o in ready if not has(o['id']) and o['prompt']]
+    redo = [o for o in allo if o['id'] in REDO and o['prompt']]
+    main = [o for o in left if not is_stage(o)]
+    stages = [o for o in left if is_stage(o)]
+    other = [o for o in allo if o['status'] != 'можно генерировать' and not has(o['id'])]
+    summary.append((fn[:2], title, len(allo), len(done), len(main), len(stages), len(other)))
+    s = [f'# Осталось: {title}', '',
+         f'Всего записей {len(allo)}, картинки уже есть у {len(done)}. Здесь {len(main)} вещей к генерации и {len(stages)} состояний в конце. '
+         'Сделанные вещи сюда не попадают: их список — `design/Промпты моделей/Сделанные картинки.md`.', '',
+         'К каждому промпту приложить две картинки-образца: `art/concept/tripo/style/board_buildings.png` и `board_props.png` (первая и вторая). '
+         'Где написано «третьей приложить» — ещё и эту картинку, последней. Формат 1:1, одна картинка за раз.', '']
+    n = 0
+    if redo:
+        s += [f'## Переделать — {len(redo)}', '', 'Картинка есть, но не годится. Новую положить на место старой.', '']
+        for o in redo:
+            n += 1
+            s += [f"### {n}. `{o['id']}` — {o['name']}", '', f"Что не так: {REDO[o['id']]}.", '']
+            if o['base']: s += [f"Третьей приложить: `art/concept/tripo/{o['base']}/concept.png`", '']
+            s += ['```text', o['prompt'], '```', '']
+    for pr in PR:
+        x = [o for o in main if o['pr'] == pr]
+        if not x: continue
+        s += [f"## {pr if pr != '—' else 'Без приоритета'} — {len(x)}", '']
+        for o in x:
+            n += 1
+            s += [f"### {n}. `{o['id']}` — {o['name']}", '', o['desc'], '']
+            if o['base']:
+                s += [f"Третьей приложить: `art/concept/tripo/{o['base']}/concept.png`" + ('' if has(o['base']) else ' (её ещё нет: сначала нарисовать эту вещь)'), '']
+            s += ['```text', o['prompt'], '```', '']
+    if stages:
+        s += [f'## Состояния уже нарисованных вещей — {len(stages)}', '',
+              'Та же вещь в другом виде (разобрана, пустая, починена). Генерировать, только если решено, что нужна отдельная картинка; иначе — в Blender из готовой модели.', '']
+        for o in stages:
+            n += 1
+            s += [f"### {n}. `{o['id']}` — {o['name']}", '', o['desc'], '',
+                  f"Третьей приложить: `art/concept/tripo/{o['base']}/concept.png`" + ('' if has(o['base']) else ' (её ещё нет)'), '',
+                  '```text', o['prompt'], '```', '']
+    if other:
+        s += [f'## Пока не генерировать — {len(other)}', '', 'Нужно решение, ждут героя или делаются не в Tripo:', '']
+        s += [f"- `{o['id']}` {o['name']} — {o['status']}" for o in other] + ['']
+    open(os.path.join(OUT, fn), 'w', encoding='utf-8').write('\n'.join(s))
+
+t = ['| Раздел | Всего | Картинки есть | К генерации | Состояния | Пока не генерировать |', '|---|---|---|---|---|---|']
+t += [f'| [{n} {ti}]({(n + " " + ti).replace(" ", "%20")}.md) | {a} | {d} | {m} | {st} | {o} |' for n, ti, a, d, m, st, o in summary]
+head = open(os.path.join(OUT, '00 Сводка.md'), encoding='utf-8').read().split('<!-- таблица -->')
+open(os.path.join(OUT, '00 Сводка.md'), 'w', encoding='utf-8').write(head[0] + '<!-- таблица -->\n' + '\n'.join(t) + '\n<!-- таблица -->' + head[2])
+print('\n'.join(t))
