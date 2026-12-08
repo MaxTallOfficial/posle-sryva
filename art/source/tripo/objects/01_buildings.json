@@ -24,14 +24,14 @@
   "parts": [
    "one wide cabinet of faded warm white matte plastic with rounded corners, plain back",
    "one graphite plinth along the whole bottom",
-   "front: equal dark blank parcel doors in four columns and five rows, all closed, one turquoise stripe on each",
-   "front centre, in place of some doors: one black glass screen, off, with one big crack",
-   "front, above the screen: one visor bent from raw tin, bolted on",
-   "top, back left corner: one thin metal antenna, bolted on",
-   "right side, near the front edge: one small tin flag on a hinge, lowered, like on a mailbox",
-   "exactly two raw tin patches screwed on: one on the left side, one at the front bottom right"
+   "front: a regular grid of four columns and five rows of equal places; sixteen of them are dark blank parcel doors, all closed, one turquoise stripe on each",
+   "front, in the two middle columns, second and third rows from the top, exactly in place of four doors: one black glass screen, off, with one big crack",
+   "front, right above the screen: one short visor bent from raw tin, as wide as the screen, sloping slightly down to the front, bolted on",
+   "top, back left corner: one straight vertical metal rod antenna, bolted on",
+   "right side, near the front edge, at half of the height: one small flat tin flag on a short arm, like on a mailbox; lowered: the arm is horizontal, flat against the side, pointing to the back",
+   "exactly two flat raw tin patches screwed on: one in the middle of the left side, one covering the bottom right door of the front"
   ],
-  "proportions": "width : depth : height = 1.8 : 0.8 : 2.2. Screen centre at 0.6 of the height, screen one third of the width. The cabinet itself takes 0.85 of the height, the antenna the rest.",
+  "proportions": "width : depth : height = 1.8 : 0.8 : 2.2. Screen centre at half of the total height, screen half of the width. The visor sticks out by one fifth of the cabinet depth. The cabinet itself takes 0.85 of the height, the antenna the rest.",
   "tones": [
    "faded warm white plastic",
    "graphite plinth, black glass, dark doors",
@@ -80,7 +80,7 @@
   ],
   "views": {
    "front": "closed parcel doors across the whole front, dark cracked screen in the centre with the tin visor above it, tin patch at the bottom right, antenna at the top left, edge of the small flag at the right",
-   "right": "narrow plain side, visor sticking out at the left edge of the picture, lowered flag near the left edge, antenna at the top right",
+   "right": "narrow plain side, visor sticking out at the left edge of the picture, flag hinge near the left edge, its arm pointing right, antenna at the top right",
    "back": "wide plain back, antenna at the top right, no doors, no screen",
    "left": "narrow side with one tin patch, visor sticking out at the right edge of the picture, antenna at the top left, no flag"
   }
@@ -107,11 +107,11 @@
   "what_en": "Cold campfire place in a yard, no fire",
   "parts": [
    "one closed ring of exactly ten large rounded stones of similar size, lying on the ground side by side",
-   "centre: one rusty steel car wheel rim lying flat on the ground inside the ring, empty, burnt dark inside",
+   "centre: one plain rusty steel car wheel rim without spokes, lying flat on the ground inside the ring, open side up like a deep bowl, empty, burnt dark inside",
    "one low straight metal crossbar from left to right above the rim, its ends resting on two short identical forked metal uprights standing between the rim and the stones, one at the left, one at the right",
-   "centre: one dark metal kettle hanging by its handle from the middle of the crossbar, its bottom inside the rim, spout to the right"
+   "centre: one dark metal kettle with one arched handle over its top, hanging by this handle from the middle of the crossbar, its bottom inside the rim, spout to the right"
   ],
-  "proportions": "width : depth : height = 1.4 : 1.4 : 0.4, very low and wide. The crossbar is the highest point, the stones are half as tall. The rim takes half of the ring width. The kettle is slightly oversized.",
+  "proportions": "width : depth : height = 1.4 : 1.4 : 0.4, very low and wide. The crossbar is the highest point, the stones are half as tall. The rim is 0.4 of the ring width and as tall as the stones; a clear gap for the uprights stays between the rim and the stones. The kettle is slightly oversized.",
   "tones": [
    "grey stones",
    "burnt rim inside and kettle",
@@ -145,10 +145,10 @@
    "cast_iron"
   ],
   "views": {
-   "front": "whole ring of stones, crossbar across the full rim width with one upright at each end, kettle in the middle, spout to the right",
-   "right": "ring of stones, crossbar seen end-on as one short upright in the middle, kettle behind it with the spout towards the viewer",
+   "front": "whole ring of stones, crossbar a little wider than the rim, one upright at each end, kettle in the middle, spout to the right",
+   "right": "ring of stones, one upright near the viewer in the middle, the crossbar going straight away from the viewer to the second upright behind, kettle between them, spout towards the viewer",
    "back": "same ring, crossbar across, kettle in the middle, spout to the left",
-   "left": "ring of stones, crossbar end-on as one short upright in the middle, kettle behind it with the spout hidden"
+   "left": "ring of stones, one upright near the viewer in the middle, the crossbar going straight away from the viewer to the second upright behind, kettle between them, spout hidden"
   }
  },
  {
@@ -176,7 +176,7 @@
   "note": "Вид утверждён пользователем 2026-12-08. Вместе с кострищем умещаются в 3 × 3 м. Порода и кора не заданы: бревно гладкое.",
   "faces": 1000,
   "wear": "working",
-  "proportions": "width : depth : height = 1.2 : 0.35 : 0.35. The log has the same thickness along its whole length. The flat top is two thirds as wide as the log is thick.",
+  "proportions": "width : depth : height = 1.2 : 0.35 : 0.35. The log has the same thickness along its whole length. The flat top is half as wide as the log is thick.",
   "tones": [
    "flat hewn top",
    "round sides of the log",
@@ -225,11 +225,11 @@
   "parts": [
    "one square shed standing on stone piers, all four walls of wide vertical sun-bleached light grey-brown planks with dark narrow gaps; back, right and left walls plain",
    "exactly eight short identical piers of stacked stone under the shed: one at each corner, one in the middle of each side; dark empty space between them",
-   "top: one simple gable roof of two equal slopes, front and back, covered with smooth dark grey roofing felt, ridge from left to right",
+   "top: one simple gable roof of two equal slopes, left and right, covered with smooth dark grey roofing felt, ridge from front to back; plank gable triangles at the front and at the back",
    "front centre: one wide double plank door, two equal leaves, both closed, faded lilac paint",
-   "front, on the wall above the middle of the door: one small old blank metal house plate, nailed on"
+   "front, in the middle of the gable triangle above the door: one small old blank metal house plate, nailed on"
   ],
-  "proportions": "width : depth : height = 4 : 4 : 3.2. Stone piers take one tenth of the height, walls two thirds, the roof the rest. The double door takes half of the front width and is taller than a person. The roof sticks out only a little beyond the walls.",
+  "proportions": "width : depth : height = 4 : 4 : 3.2. Stone piers take one tenth of the height, walls two thirds, the roof the rest. The double door takes half of the front width and nine tenths of the wall height. The roof sticks out only a little beyond the walls.",
   "tones": [
    "sun-bleached planks",
    "gaps, stone piers and felt roof",
@@ -269,7 +269,7 @@
    "меловой счёт «палочками» на двери"
   ],
   "conflicts": "Площадка: 4 × 4 м в ТЗ и Каталоге, 4,5 × 4,5 м в «Камера и сетка» 2.4. Взят размер модели 4 × 4 из ТЗ 7.3, он входит в новую площадку.",
-  "note": "Форма крыши, направление досок и число столбиков в документах не заданы: взяты простейшие.",
+  "note": "Форма крыши, направление досок и число столбиков в документах не заданы: взяты простейшие. Фронтон повёрнут вперёд: под свесом ската табличке над дверью не хватало места.",
   "materials": [
    "bleached_wood",
    "stone",
@@ -278,10 +278,10 @@
    "iron"
   ],
   "views": {
-   "front": "wall with the lilac double door in the centre, small plate above it, front roof slope across the full width, three piers below",
-   "right": "plain plank wall with a triangular gable top, ridge end in the middle, three piers below, no door",
-   "back": "plain plank wall, back roof slope across the full width, three piers below, no door",
-   "left": "the same as the right side: plain plank wall with a triangular gable top, three piers below"
+   "front": "wall with the lilac double door in the centre, triangular plank gable above it with the small plate in its middle, ridge end at the top centre, three piers below",
+   "right": "plain plank wall, one roof slope across the full width above it, three piers below, no door",
+   "back": "plain plank wall with a triangular gable top, ridge end in the middle, three piers below, no door, no plate",
+   "left": "the same as the right side: plain plank wall, one roof slope across the full width, three piers below"
   }
  },
  {
@@ -309,8 +309,8 @@
   "what_en": "One square section of simple wooden scaffolding",
   "parts": [
    "exactly four identical straight upright wooden poles, one at each corner",
-   "exactly eight equal horizontal wooden poles joining the uprights: one on each of the four sides near the ground, one on each of the four sides at the top",
-   "top: one flat deck of exactly six equal thick planks side by side, running from left to right, resting on the top poles"
+   "exactly eight equal horizontal wooden poles fitted between the uprights and nailed to them: one on each of the four sides near the ground, one on each of the four sides at the top, level with the upright tops",
+   "top: one flat deck of exactly six equal thick planks side by side, running from left to right, resting on the top poles and on the upright tops"
   ],
   "proportions": "width : depth : height = 1.5 : 1.5 : 2. The deck is the highest part and covers the whole square. Lower horizontal poles at one fifth of the height. Between them all four sides are open.",
   "tones": [
@@ -329,7 +329,9 @@
    "walls",
    "railing",
    "tools",
-   "building materials"
+   "building materials",
+   "rope lashings",
+   "diagonal braces"
   ],
   "points": [
    "bubble",
@@ -337,8 +339,8 @@
   ],
   "variants": "Одна секция копируется в ряд и вверх под любую площадку.",
   "views": {
-   "front": "two uprights, one horizontal pole near the ground and one at the top, long edge of the deck above",
-   "right": "two uprights, one horizontal pole near the ground and one at the top, ends of six planks above",
+   "front": "two near uprights exactly covering the two far ones, one near horizontal pole close to the ground, the far low pole seen a little higher behind it, one pole at the top, long edge of the deck above",
+   "right": "two near uprights exactly covering the two far ones, one near horizontal pole close to the ground, the far low pole seen a little higher behind it, one pole at the top, ends of six planks above",
    "back": "the same as the front",
    "left": "the same as the right side"
   },
@@ -374,9 +376,9 @@
   "faces": 1000,
   "what_en": "One square sun-faded grey tarp sheet, spread out flat",
   "parts": [
-   "one square sheet of thick sun-faded grey tarp, spread out level, sagging slightly in the centre, a few large soft folds, plain straight edges on all four sides"
+   "one square sheet of thick sun-faded grey tarp lying on a level surface: flat underside, all four straight edges lying down, a few large soft raised folds across the top"
   ],
-  "proportions": "width : depth : height = 10 : 10 : 1. All four edges are at the same height, the centre is a little lower.",
+  "proportions": "width : depth : height = 10 : 10 : 1. All four edges are at the lowest level, the folds are the highest points. The raised camera shows the whole square top: in the picture each view is about half as tall as it is wide.",
   "tones": [
    "sun-faded grey cloth",
    "folds",
@@ -395,12 +397,12 @@
    "stripes"
   ],
   "views": {
-   "front": "thin wide sheet seen slightly from above, centre sagging",
-   "right": "the same as the front",
-   "back": "the same as the front",
-   "left": "the same as the front"
+   "front": "the whole square top with its large folds seen from the raised camera, thin straight near edge at the bottom",
+   "right": "the same sheet turned, the whole square top visible, the same width",
+   "back": "the same sheet turned, the whole square top visible, the same width",
+   "left": "the same sheet turned, the whole square top visible, the same width"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Высота 0,15 м — провис ткани, взята нами. Опор у тента нет: он лежит на `construction_scaffold`.",
+  "note": "Вид утверждён пользователем 2026-12-08. Высота 0,15 м — складки ткани, взята нами. Опор у тента нет: он лежит на `construction_scaffold`.",
   "conflicts": "Модуль: ТЗ 7.3 и Каталог 4.1 — 1 м, Каталог 2.1 и «Камера и сетка» 2.1 — 1,5 м. Взято новое, 1,5 м.",
   "separate": [
    "пыль `fx_dust`",
@@ -432,11 +434,11 @@
   "faces": 3000,
   "what_en": "Heap of building materials: logs, planks and stones",
   "parts": [
-   "back half: exactly three equal thick logs lying from left to right: two side by side on the ground, one on top between them",
-   "front left, on the ground: one stack of exactly four equal thick planks lying from left to right one on another",
-   "front right, on the ground: one low heap of exactly five large angular stones, touching the planks"
+   "back two thirds of the depth: exactly three equal thick logs lying from left to right: two side by side on the ground, one on top between them",
+   "front third of the depth, left, on the ground: one stack of exactly four equal thick planks lying from left to right one on another",
+   "front third of the depth, right, on the ground: one low heap of exactly five large angular stones, touching the planks"
   ],
-  "proportions": "width : depth : height = 1.3 : 1.3 : 0.8. The top log is the highest point, the logs take the whole width. The planks take 0.6 of the width, the stones the rest. Planks and stones are half as tall as the logs.",
+  "proportions": "width : depth : height = 1.3 : 1.3 : 0.8. The top log is the highest point, the logs take the whole width. The planks take 0.6 of the width, the stones the rest. Each log is as thick as half of the total height. Planks and stones are half as tall as the whole pile of logs.",
   "tones": [
    "planks and log ends",
    "gaps between the logs",
@@ -492,9 +494,9 @@
   "what_en": "Square garden bed of freshly dug soil, nothing planted",
   "parts": [
    "one low square slab of dark brown dug soil, four straight edges, the same on all four sides",
-   "top: large soil clods spread evenly from edge to edge"
+   "top: large flattened soil clods, half sunk into the slab, spread evenly from edge to edge, none sticking out beyond the four straight edges"
   ],
-  "proportions": "width : depth : height = 10 : 10 : 1. Exact square outline, flat bottom, same height at all four sides. Clods are large, each about one tenth of the width.",
+  "proportions": "width : depth : height = 10 : 10 : 1. Exact square outline, flat bottom, same height at all four sides. Clods are large, each about one tenth of the width, rising only by one third of the total height. The raised camera shows the whole square top: in the picture each view is about half as tall as it is wide.",
   "tones": [
    "dry tops of the clods",
    "brown soil",
@@ -524,10 +526,10 @@
    "soil"
   ],
   "views": {
-   "front": "low flat strip of soil with clods on top, straight left and right edges",
-   "right": "the same low square bed, the same width and height as the front",
-   "back": "the same low square bed",
-   "left": "the same low square bed"
+   "front": "the whole square top covered with clods seen from the raised camera, low straight near side at the bottom, straight left and right edges",
+   "right": "the same square bed turned, the whole top with clods visible, the same width and height as the front",
+   "back": "the same square bed turned, the whole top with clods visible, the same width and height as the front",
+   "left": "the same square bed turned, the whole top with clods visible, the same width and height as the front"
   }
  },
  {
@@ -603,13 +605,13 @@
   "summary_ru": "Тот же верстак, что ур. 1, но брошенный: навес провис на одном столбе, ножка подломлена, столешница перекошена, щит пуст.",
   "what_en": "Abandoned broken outdoor carpenter workbench under a sagging canopy",
   "parts": [
-   "one heavy workbench of thick timber along the width, all of old wood: thick top of separate planks, completely empty; supports: two square legs at the front corners and the roof posts at the back; the front left leg is snapped in the middle, so the top tilts down towards the front left corner",
+   "one heavy workbench of thick timber along the width, all of old wood: thick top of separate planks, completely empty, sloping down to the left only, level from front to back; supports, all standing directly on the ground: two square legs at the front corners and the two round posts at the back; the front right leg is whole; the front left leg is snapped in the middle, its two halves still joined and bent like a knee to the right, under the bench",
    "one metal vise on the front right corner of the bench top, jaws empty, rusty, with peeling blue paint, screw and handle pointing to the front, nothing sticking out sideways",
-   "exactly two round roof posts of dark old wood right behind the rear edge of the bench top, which are also its rear legs: at the right end one whole post from the ground to the roof; at the left end only the broken stump of the second post, as tall as the bench top",
-   "one upright plank tool board behind the bench, above the bench top, nailed to the whole right post, its left end standing on the stump; on its front no tools, only exactly six bare nails; its back is plain planks",
-   "one corrugated metal roof, sun-bleached whitish, as wide as the bench: its right end still rests on top of the right post, its left end has dropped and rests on the top left corner of the tool board"
+   "exactly two round roof posts of dark old wood right behind the rear edge of the bench top, which are also its rear legs, the top is nailed to them: at the right end one whole post from the ground to the roof; at the left end only the broken stump of the second post, as tall as the right end of the bench top, so it rises a little above the lowered left end",
+   "one upright level plank tool board behind the bench, above the bench top, reaching from the stump to the right post: its right end nailed to the whole post, its left end standing on top of the stump; on its front no tools, only exactly six large bare nails in one row; its back is plain planks",
+   "one straight corrugated metal roof on a thin dark wooden frame, sun-bleached whitish, as wide as the bench, sloping down to the left only, not to the front or back: its right end rests on top of the right post and on one short diagonal wooden bracket going from this post forward; its left end has dropped and rests on the top left corner of the tool board"
   ],
-  "proportions": "width : depth : height = 3 : 2.5 : 2.6. Right end of the roof at the full height, left end at two thirds of the height. Bench top at one third of the height. The roof reaches from the post forward to the middle of the bench top, so the front half of the top and the vise are open from above.",
+  "proportions": "width : depth : height = 3 : 2.5 : 2.6. Right end of the roof at the full height, left end at three quarters of the height. Right end of the bench top at one third of the height, left end lower by one quarter of that. The roof has the same size as in the last picture: it reaches from the post forward over the bench, the front quarter of the top and the vise are open from above.",
   "tones": [
    "bleached roof",
    "old wood, rust and shade under the roof",
@@ -625,7 +627,8 @@
    "walls",
    "light bulb",
    "plants",
-   "square rear legs"
+   "square rear legs",
+   "second bracket"
   ],
   "separate": [
    "ящик прежнего хозяина `toolbox_old` справа"
@@ -644,10 +647,10 @@
    "corrugated"
   ],
   "views": {
-   "front": "whole bench tilted down to the left, snapped square leg at the left, vise end-on at the right end, empty board with nails behind, roof sloping from high at the right to low at the left",
-   "right": "narrow end of the bench: one square leg at the left, one whole round post from the ground to the roof at the right, no other leg beside it; vise at the left edge of the bench, screw pointing left; board edge-on as a thin line, the high end of the roof above the right half only",
+   "front": "whole bench tilted down to the left, snapped square leg at the left, bent like a knee to the right, vise end-on at the right end, empty board with nails behind, roof sloping from high at the right to low at the left",
+   "right": "narrow end of the bench: one square leg at the left, one whole round post from the ground to the roof at the right, no other leg beside it; vise at the left edge of the bench, screw pointing left; board edge-on as a thin line, one bracket from the post up to the left, the high end of the roof near the viewer, above all but the front quarter of the bench; under the bench top only the supports and plain background",
    "back": "whole round post at the left, short round stump at the right, both in front of the bench, plain back of the board between them, roof sloping from high at the left to low at the right, vise hidden or just peeking at the left end",
-   "left": "narrow end of the bench: short round stump at the left, snapped square leg at the right; board edge-on, the low end of the roof near above the left half only, vise far away at the right, screw pointing right"
+   "left": "lowered narrow end of the bench: short round stump at the left, snapped square leg at the right; board edge-on, standing on the stump; the low end of the roof near the viewer, resting on the board, the roof rising away from the viewer to the whole post behind, above all but the front quarter of the bench; vise far away at the right, screw pointing right; under the bench top only the supports and plain background"
   }
  },
  {
@@ -679,7 +682,7 @@
    "one upright plank tool board between the two posts above the bench top; on its front exactly three tools: hammer at the left, hand saw in the middle, wrench at the right; its back is plain planks",
    "one flat horizontal corrugated metal roof, sun-bleached whitish, level like a table, resting on the two posts and two short brackets, symmetrical, as wide as the bench"
   ],
-  "proportions": "width : depth : height = 3 : 2.5 : 2.6. Bench top at one third of the height. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top and the vise are open from above.",
+  "proportions": "width : depth : height = 3 : 2.5 : 2.6. Bench top at one third of the height. The roof reaches from the posts forward over the bench and leaves the front quarter of the top and the vise open from above.",
   "tones": [
    "bench top, fresh logs and bleached roof",
    "old posts and shade under the roof",
@@ -723,9 +726,9 @@
   "note": "Какие инструменты висят на щите и сколько их, в документах не сказано. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Инструменты (молоток, ножовка, ключ) выбраны нами. Старый столб и новое бревно сращены в один столб: два столба по «Каталогу», рецепт починки виден, перед и зад симметричны. Столбы служат задними ножками: решение после проверки картинки, иначе виды спорят.",
   "views": {
    "front": "whole bench on two square front legs, lower ends of the two round posts behind them under the top, in line with the posts above; vise seen end-on at the right end, narrow, handle hanging in front of it; tool board with three tools between the posts, roof across the full width",
-   "right": "narrow end of the bench: one square leg at the left, one round post from its stone to the roof at the right, no other leg beside it; vise at the left edge of the bench, screw and handle pointing left; tool board edge-on as a thin line, short level roof above the right half only",
+   "right": "narrow end of the bench: one square leg at the left, one round post from its stone to the roof at the right, no other leg beside it; vise at the left edge of the bench, screw and handle pointing left; tool board edge-on as a thin line, short level roof above all but the front quarter of the bench",
    "back": "two round posts in front of the bench from their stones to the roof, plain back of the tool board between them, square front legs far behind, no tools visible, vise hidden or just peeking at the left end, roof level",
-   "left": "narrow end of the bench: one round post from its stone to the roof at the left, one square leg at the right, no other leg beside them; tool board edge-on as a thin line, short level roof above the left half only, vise far away at the right edge of the bench, screw and handle pointing right"
+   "left": "narrow end of the bench: one round post from its stone to the roof at the left, one square leg at the right, no other leg beside them; tool board edge-on as a thin line, short level roof above all but the front quarter of the bench, vise far away at the right edge of the bench, screw and handle pointing right"
   },
   "materials": [
    "wood",
@@ -936,9 +939,9 @@
   ],
   "views": {
    "front": "steel bench with three drawers at the right, large vise end-on at its right corner, big grinder at the left with the tall cabinet behind it, block wall up to the roof behind, plank side walls edge-on at both ends",
-   "right": "plank side wall with a steel post at each edge on the right half of the picture, level roof above it, the front half of the bench sticking out to the left on one steel leg, large vise at its left edge, screw pointing left",
+   "right": "plank side wall with a steel post at each edge on the right half of the picture, level roof above it, the front half of the bench sticking out to the left on one steel leg, large vise at its left edge, screw pointing left; between the leg and the side wall, below the drawers, open space: only the grinder pedestal far behind and plain background",
    "back": "plain block wall across the full width from the ground to the roof, steel posts at both ends, level roof above, nothing else visible",
-   "left": "plank side wall with a steel post at each edge on the left half of the picture, level roof above it, the big grinder on its pedestal in the open at the right, the end of the bench with the vise behind it"
+   "left": "plank side wall with a steel post at each edge on the left half of the picture, level roof above it, the big grinder on its pedestal in the open at the right, the end of the bench with the vise behind it; around the pedestal and below the drawers of the bench plain background"
   }
  },
  {
@@ -1034,9 +1037,9 @@
   ],
   "views": {
    "front": "dark table across the width with three drawers at the right, vise end-on at its right corner, wide hood above its left half, magnifier lamp at the right, level riveted roof, thick pipe above it at the left, block wall behind",
-   "right": "plank side wall between dark posts on the right half of the picture, level roof above it, the front half of the table sticking out to the left on one thick leg, vise at its left edge, pipe above the roof",
+   "right": "plank side wall between dark posts on the right half of the picture, level roof above it, the front half of the table sticking out to the left on one thick leg, vise at its left edge, pipe above the roof; between the leg and the side wall, below the drawers, open space with plain background",
    "back": "plain block wall across the full width, dark posts at both ends, level riveted roof above, thick pipe above the roof at the right",
-   "left": "plank side wall between dark posts on the left half of the picture, level roof above it, thick pipe above the roof near the viewer, edge of the hood and the front half of the table sticking out to the right, vise far away"
+   "left": "plank side wall between dark posts on the left half of the picture, level roof above it, thick pipe above the roof near the viewer, edge of the hood and the front half of the table sticking out to the right, vise far away; between the leg and the side wall, below the drawers, open space with plain background"
   }
  },
  {
@@ -1132,7 +1135,7 @@
    "front": "dark table with three drawers at the left with the vise end-on at its right corner, copper cube at the right, white back wall with a row of yellow modules above a row of white batteries, amber strip on the roof edge, tilted solar panel on the roof, lantern at the top right",
    "right": "open side: copper cube near at the left, dark post in the middle, roof on the right half with the tilted solar panel edge-on, white back wall edge-on at the right, lantern at the top right",
    "back": "plain white wall across the full width, raised back edge of the solar panel above the roof, lantern at the top left, copper cube hidden",
-   "left": "white side wall and roof on the left half of the picture, tilted solar panel edge-on above, the front half of the table sticking out to the right, copper cube behind it, lantern at the top left"
+   "left": "white side wall and roof on the left half of the picture, tilted solar panel edge-on above, the front half of the table sticking out to the right, copper cube behind it, lantern at the top left; under the table, below the drawers, open space, only the copper cube behind"
   }
  },
  {
@@ -1239,13 +1242,13 @@
   "what_en": "Homemade village table saw under a plank canopy, idle and empty",
   "parts": [
    "front half, centre: one saw table along the width, welded from thick dark steel, chunky weld seams, four legs, empty",
-   "middle of the table: one large round saw blade standing upright in a slot of the top, its flat side facing the front",
-   "over the upper half of the blade: one signal-yellow metal guard, fixed to the back edge of the table",
-   "behind the table, centre, on the ground: one small round white enamel electric motor, one dark belt from it up to the blade shaft under the table top",
-   "exactly four identical wooden roof posts: two at the back corners, two at the left and right ends just behind the table",
-   "one straight roof of planks on the four posts, as wide as the station, sloping down to the back"
+   "middle of the table: one large round toothed saw blade standing upright in a slot of the top, slightly less than half of it above the table, its flat side facing the front; its shaft runs under the table top from front to back and ends with a small pulley just behind the back edge of the table",
+   "over the top rim of the blade: one narrow arched signal-yellow metal guard, held by one steel arm from the back edge of the table; the toothed blade stays visible between the guard and the table top",
+   "on the ground right behind the table, centre, straight below the pulley: one small round white enamel electric motor, its axis from front to back; one dark belt loop going straight up from the motor to the pulley",
+   "exactly four straight wooden roof posts: two taller equal ones at the left and right ends just behind the table, two shorter equal ones at the back corners; one wooden beam from left to right on each pair",
+   "one straight flat roof of thick planks running from front to back, nailed on the two beams, as wide as the station, sloping gently down to the back"
   ],
-  "proportions": "width : depth : height = 4.2 : 2.7 : 2.8. Table top at one third of the height, half of the width. The blade is one quarter larger than real. The roof covers the back half and reaches forward only to the blade, so the front half of the table is open from above. Left and right of the table the ground is empty. All four sides are open, no walls.",
+  "proportions": "width : depth : height = 4.2 : 2.7 : 2.8. Table top at one third of the height, half of the width, front 0.45 of the depth. The blade diameter is 0.4 of the table width. Front edge of the roof at the full height, back edge at 0.8 of it. The roof covers the back three quarters of the depth and reaches forward only to the blade, so the front half of the table is open from above. Left and right of the table the ground is empty. All four sides are open, no walls.",
   "tones": [
    "plank roof and white motor",
    "steel table",
@@ -1300,10 +1303,10 @@
    "rubber"
   ],
   "views": {
-   "front": "saw table in the centre, round blade with the yellow guard in its middle, white motor behind between the legs, one pair of posts at each end, roof across the full width",
-   "right": "narrow end of the table in the left half, blade edge-on as a thin line under the yellow guard, belt and motor behind it, two posts in the right half, roof sloping down to the right",
-   "back": "low edge of the roof across the full width, two corner posts, white motor in the middle in front of the table, yellow guard above the table",
-   "left": "narrow end of the table in the right half, blade edge-on, motor to the left of it, two posts in the left half, roof sloping down to the left"
+   "front": "saw table in the centre, round blade with the yellow guard in its middle, lower part of the blade under the table top, white motor on the ground behind, seen between the legs, belt hidden behind the blade, one pair of posts at each end, roof across the full width",
+   "right": "narrow end of the table in the left half, blade edge-on as a thin line under the yellow guard, motor on the ground right behind the table, belt edge-on going straight up, taller post in the middle, shorter post at the right edge, roof sloping down to the right; under the table between its legs only the lower part of the blade edge-on, the thin shaft and plain background",
+   "back": "low edge of the roof across the full width, two shorter corner posts, white motor in the middle in front of the table, belt loop going straight up from it, yellow guard above the table",
+   "left": "narrow end of the table in the right half, blade edge-on under the yellow guard, motor on the ground to the left of the table, belt edge-on going straight up, taller post in the middle, shorter post at the left edge, roof sloping down to the left; under the table between its legs only the lower part of the blade edge-on, the thin shaft and plain background"
   }
  },
  {
@@ -1507,14 +1510,14 @@
   "summary_ru": "Большой плиткорез с диском по камню и синей пластиковой бочкой воды. Рядом пустой поддон, на всём белая каменная пыль.",
   "what_en": "Homemade stone cutting saw with a water barrel, idle and empty",
   "parts": [
-   "left and centre: one large stone saw: a dark iron frame on four legs with one flat iron cutting table along the width, empty",
-   "middle of the table: one big round stone-cutting disc standing upright in a slot of the table, its upper half above the table, its flat side facing the front",
-   "back edge of the frame, centre: one small electric motor on a bracket, one dark belt from it to the disc shaft",
-   "back left corner of the frame: one tall stand of four iron bars welded to the frame, on its top one upright matte blue plastic water barrel",
-   "right, on the ground: one empty wooden pallet",
-   "thick white stone dust on the table and on the top of the frame"
+   "left two thirds of the width, at the front: one large stone saw: a dark iron frame on four legs with one flat iron cutting table along the width, empty",
+   "middle of the table: one big round stone-cutting disc standing upright in a slot of the table, slightly less than half of it above the table, its flat side facing the front; its shaft runs under the table top from front to back and ends with a small pulley at the back edge of the frame",
+   "back edge of the frame, centre, below the pulley: one small dark iron electric motor hanging on a bracket from the frame, one dark belt loop going straight up from it to the pulley",
+   "back left corner, right behind the frame and touching it: one tall stand of four straight iron legs standing on the ground with one flat iron plate on top; on the plate one upright matte blue plastic water barrel with a flat closed top",
+   "right, on the ground, in the middle of the depth: one empty square wooden pallet",
+   "flat layer of white stone dust in large soft patches on the table and on the top of the frame"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 2.4. The barrel top is the highest point, the barrel takes the upper 0.4 of the height. Cutting table at one third of the height. The disc is one quarter larger than real, about as wide as the barrel. The saw takes the left two thirds, the pallet the right third.",
+  "proportions": "width : depth : height = 4 : 2.7 : 2.4. The barrel top is the highest point, the barrel takes the upper 0.4 of the height. Cutting table at one third of the height. The barrel is two thirds as wide as it is tall, the disc is as wide as the barrel. The table takes the front 0.65 of the depth, the barrel stand the rest. The saw takes the left two thirds, the pallet the right third.",
   "tones": [
    "white stone dust",
    "iron frame",
@@ -1527,7 +1530,9 @@
    "roof",
    "bridge over the table",
    "water splashes",
-   "dust cloud"
+   "dust cloud",
+   "hose",
+   "pipes"
   ],
   "separate": [
    "камень `stone_in`",
@@ -1554,16 +1559,16 @@
   "note": "Навеса в документах нет, а высота 2,4 м: до неё достаёт только бочка, поэтому она стоит высоко на той же станине. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "iron",
-   "stone",
+   "whitewash",
    "old_wood",
    "rubber",
    "plastic"
   ],
   "views": {
-   "front": "cutting table with the round disc in its middle, blue barrel high on its stand at the left behind the table, pallet on the ground at the right",
-   "right": "pallet near the viewer, narrow end of the table behind it, disc edge-on as a thin line, motor at the right of the table, barrel on its stand at the right",
+   "front": "cutting table with the round disc in its middle, lower part of the disc under the table top, motor and belt hidden behind it, blue barrel high on its stand at the left behind the table, pallet on the ground at the right",
+   "right": "pallet near the viewer, narrow end of the table behind it, disc edge-on as a thin line, motor at the right of the table, barrel on its stand at the right; under the table between its legs only the lower part of the disc edge-on, the thin shaft and plain background",
    "back": "pallet at the left, motor with the belt in the middle of the frame, blue barrel on its stand near at the right",
-   "left": "narrow end of the table, barrel on its stand near at the left, disc edge-on, pallet hidden behind"
+   "left": "narrow end of the table, barrel on its stand near at the left, motor seen behind the stand legs, disc edge-on, pallet hidden behind; under the table between its legs only the lower part of the disc edge-on, the thin shaft and plain background"
   }
  },
  {
@@ -1650,9 +1655,9 @@
   ],
   "views": {
    "front": "tall portal over the table in the left three quarters, thick beam on top, saw head with the very large round disc in its middle, plank fence behind, blue barrel on its stand behind at the left, pallet on the floor at the right",
-   "right": "pallet near the viewer, behind it the right support as a frame of two thick legs, disc edge-on at the left of the beam, barrel on its stand far behind at the right",
+   "right": "pallet near the viewer, behind it the right support as a frame of two thick legs, disc edge-on at the left of the beam, barrel on its stand far behind at the right; under the table between its legs open space with plain background",
    "back": "pallet at the left, portal in the right three quarters, plank fence across it, back of the saw head above the fence, blue barrel on its stand near at the right, hose from it to the head",
-   "left": "left support as a frame of two thick legs, barrel on its stand near at the left, hose going to the head, disc edge-on at the right of the beam, pallet hidden"
+   "left": "left support as a frame of two thick legs, barrel on its stand near at the left, hose going to the head, disc edge-on at the right of the beam, pallet hidden; under the table between its legs open space with plain background"
   }
  },
  {
@@ -1741,9 +1746,9 @@
   ],
   "views": {
    "front": "roller table in the left three quarters, one tall column on its block pedestal in its middle in front, crosshead and huge cylinder on top, ends of the blades visible on both sides of the column, plank screen behind, blue barrel above the screen at the left, pallet at the right",
-   "right": "pallet near the viewer; behind it the frame as a tall upside-down U: front column at the left, back column at the right, cylinder on top, two blades between the columns one above the other, plank screen edge-on in line with the back column, hoses, pump and barrel stand at the right edge",
+   "right": "pallet near the viewer; behind it the frame as a tall upside-down U: front column at the left, back column at the right, cylinder on top, two blades between the columns one above the other, plank screen edge-on in line with the back column, hoses, pump and barrel stand at the right edge; under the roller table between its legs open space with plain background",
    "back": "plank screen in the right three quarters with the back column in its middle, two blue hoses going down the column to the pump at its foot, cylinder high above, blue barrel on its stand near at the right end, pallet at the left",
-   "left": "the same upside-down U mirrored: front column at the right, back column at the left, two blades between them, barrel on its stand near at the left edge, pump next to it, pallet hidden"
+   "left": "the same upside-down U mirrored: front column at the right, back column at the left, two blades between them, barrel on its stand near at the left edge, pump next to it, pallet hidden; under the roller table between its legs open space with plain background"
   }
  },
  {
@@ -1770,13 +1775,13 @@
    "back centre: one upright sooty iron barrel as the furnace, walled all around with stones up to waist height",
    "front of the barrel, just above the stone wall: one square open mouth, dark and cold",
    "top of the barrel: one tall straight light tin chimney with a small cone cap",
-   "front centre: one tripod of exactly three dark sooty wooden poles tied together at the top with rope: one pole at the left of the mouth, one at the right, one in front",
-   "under the top of the tripod: one chain with large links and one empty crucible, a thick dark pot, hanging in front of the mouth",
-   "left side, on the ground: one old round household vacuum cleaner, dull grey, its thick hose plugged into the left side of the barrel",
+   "front centre: one tripod of exactly three dark sooty wooden poles tied together at the top with rope: two poles in front, wide apart, one at the left and one at the right, the third pole at the back centre, its foot against the stone wall; the space between the two front poles is open",
+   "from the top of the tripod, in its middle: one chain with large links and one empty crucible, a thick dark pot, hanging freely at the height of the mouth, touching no pole",
+   "left side, middle of the depth, on the ground: one old canister vacuum cleaner, a thick dull grey horizontal cylinder with rounded ends lying along the depth; one thick hose from its back end goes up over the stone wall and into the left side of the barrel",
    "front left corner, on the ground: one flat stone with one empty iron ingot mould on it",
-   "right side, along the depth: one small empty wooden shelf with two boards on four legs"
+   "right side, middle of the depth, on the ground: one small empty wooden shelf along the depth, two boards on four legs"
   ],
-  "proportions": "width : depth : height = 2.7 : 2.7 : 3.5. The chimney is the highest point. Stone wall at 0.3 of the height, barrel top at 0.45, tripod top at 0.6. The shelf is waist high. Crucible and chain links are one quarter larger than real. The front right corner is clear.",
+  "proportions": "width : depth : height = 2.7 : 2.7 : 3.5. The chimney is the highest point. Stone wall at 0.3 of the height, barrel top at 0.45, tripod top at 0.6. The shelf is waist high. The round stone wall is half as wide as the station, the barrel two thirds as wide as the wall, the crucible one third as wide as the barrel. The shelf is 0.4 of the depth long. The front right corner is clear.",
   "tones": [
    "stones and tin chimney",
    "sooty barrel, tripod and crucible",
@@ -1791,7 +1796,10 @@
    "anvil",
    "ingots",
    "coal",
-   "bricks"
+   "bricks",
+   "robot vacuum",
+   "vacuum wand",
+   "power cord"
   ],
   "separate": [
    "рыжий отсвет в устье `mouth_glow`, дым `smoke`",
@@ -1830,10 +1838,10 @@
    "old_wood"
   ],
   "views": {
-   "front": "tripod with the crucible in the centre in front of the dark mouth, chimney above, vacuum cleaner and flat stone with the mould at the left, shelf at the right",
-   "right": "shelf near the viewer in the middle, tripod with the crucible at the left, furnace with the chimney at the right",
+   "front": "two tripod poles wide apart, the crucible hanging between them in front of the dark mouth, third pole hidden behind the crucible, chimney above, vacuum cleaner and flat stone with the mould at the left, shelf at the right",
+   "right": "shelf near the viewer in the middle, tripod at the left: one front pole leaning, one back pole near the furnace, crucible between them, furnace with the chimney at the right",
    "back": "round stone wall and plain back of the barrel with the chimney, top of the tripod behind it, shelf at the left, vacuum cleaner at the right",
-   "left": "furnace with the chimney at the left, vacuum cleaner near the viewer with its hose going to the barrel, tripod with the crucible at the right, flat stone with the mould at the right edge"
+   "left": "furnace with the chimney at the left, vacuum cleaner near the viewer with its hose going to the barrel, tripod at the right: one front pole leaning, one back pole near the furnace, crucible between them, flat stone with the mould at the right edge"
   }
  },
  {

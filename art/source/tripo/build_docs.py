@@ -102,6 +102,11 @@ UP_SAME = ('The LAST attached picture is the previous version of this same objec
       'Every part of the list below that already exists in the last picture stays exactly the same: shape, place, size, colour. '
       'Parts of the last picture that are not in the list are gone. Parts of the list that are not in the last picture are added, made by the same hands.')
 
+# Верстак до починки рисуем по картинке починенного: UP_SAME велит всё оставить как было и спорит со списком поломок.
+BEFORE = ('The LAST attached picture is this same workbench AFTER its repair. Draw it BEFORE the repair: old, abandoned and broken, in the same four views and at the same scale. '
+      'Keep the size and place of the bench, the vise, the tool board, the right post and the roof, and the shape of the vise. '
+      'Where the list below says old, rusty, broken, tilted or dropped, follow the list, not the picture. Parts of the last picture that are not in the list are gone.')
+
 
 GROW = ('The LAST attached picture is the same plant at an earlier growth stage. Keep only its leaf type and painting style; '
         'size, number of parts and colours follow the list below.')
@@ -167,7 +172,9 @@ TURN = ('View rules, check every cell against them:\n'
 def views(o):
     v, z = o.get('views'), o.get('size_m')
     if z and o['kind'] == 'gun': z = [z[1], z[0], z[2]]  # в модели ствол смотрит в −Y, а на листе длина видна на FRONT
-    r = (f'\n- Measure the cells: RIGHT SIDE and LEFT SIDE are {z[1] / z[0]:.2f} times as wide as FRONT; the object is {z[2] / z[0]:.2f} times as tall as FRONT is wide.'
+    r = (f'\n- Measure the cells: RIGHT SIDE and LEFT SIDE are {z[1] / z[0]:.2f} times as wide as FRONT; '
+         + (f'the object is {z[2] / z[0]:.2f} times as tall as FRONT is wide.' if o['kind'] in VIEW else
+            f'the real height of the object is {z[2] / z[0]:.2f} times its front width, not counting the top faces that the raised camera also shows.')
          if z and all(z) else '')
     return TURN + r + '\n- A sloped surface slopes the same way in all views: if it goes down to the front, BACK shows only its high rear edge.' + ('\nWhat each view shows:\n' + '\n'.join(f'{n}: {v[k]}' for k, n in (('front', 'FRONT'), ('right', 'RIGHT SIDE'), ('back', 'BACK'), ('left', 'LEFT SIDE'))) if v else '')
 
@@ -179,7 +186,7 @@ def prompt_image(o):
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
             'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
             'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
-            + (f'{GROW if o["id"].startswith("crop_") else UP if o["kind"] == "building" and re.search(r"_[2-9]$", o["id"]) else UP_SAME}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
+            + (f'{GROW if o["id"].startswith("crop_") else BEFORE if o["id"] == "workbench_0" else UP if o["kind"] == "building" and re.search(r"_[2-9]$", o["id"]) else UP_SAME}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
             f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 
