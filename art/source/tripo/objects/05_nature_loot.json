@@ -291,7 +291,9 @@
    "hit"
   ],
   "conflicts": "ТЗ 7.1: пень ⌀ 0,5 м при стволе 0,35 м. Ствол теперь около 0,5 м, поэтому пень 0,75 м вместе с корнями; высота среза прежняя, 0,45 м.",
-  "note": "В Blender подогнать срез под ствол готового дерева сессии флоры. Число корней выбрано для генератора."
+  "note": "В Blender подогнать срез под ствол готового дерева сессии флоры. Число корней выбрано для генератора.",
+  "faces": 600,
+  "variants": "Для `tree_birch_young` — та же модель в масштабе 0,6."
  },
  {
   "id": "stump_pine",
@@ -351,7 +353,28 @@
    "hit"
   ],
   "conflicts": "ТЗ 7.1: пень ⌀ 0,5 м при стволе 0,4 м. Ствол теперь около 0,55 м, поэтому пень 0,85 м вместе с корнями; высота прежняя.",
-  "note": "В Blender подогнать срез под ствол готового дерева сессии флоры. Число корней выбрано для генератора."
+  "note": "В Blender подогнать срез под ствол готового дерева сессии флоры. Число корней выбрано для генератора.",
+  "faces": 600
+ },
+ {
+  "id": "stump_willow",
+  "name": "Пень ивы",
+  "priority": "P1",
+  "status": "needs_decision",
+  "id_new": true,
+  "source": [
+   "«ТЗ убежища» 2.3: пень после любого дерева",
+   "«ТЗ убежища» 2.5: 3 ивы по 36 брёвен",
+   "«ТЗ убежища» 7.5, `tree_willow`"
+  ],
+  "family": "nature",
+  "kind": "nature",
+  "summary_ru": "Пень срубленной ивы у пруда. Кора ивы в документах не описана.",
+  "parts": [],
+  "question": "Какая кора у ивы? Предлагаю серо-бурую с глубокими продольными бороздами; форма пня — как у берёзы и сосны, срез по толщине ствола.",
+  "points": [
+   "hit"
+  ]
  },
  {
   "id": "log_fallen_birch",
@@ -570,7 +593,8 @@
    "use"
   ],
   "variants": "3 варианта — три генерации по тому же промпту.",
-  "note": "Площадка 1 × 1 клетка."
+  "note": "Площадка 1 × 1 клетка.",
+  "faces": 600
  },
  {
   "id": "boulder_small",
@@ -621,7 +645,8 @@
    "hit"
   ],
   "variants": "3 варианта — три генерации. Стадия «трещина на 50 %» — правка в Blender: глубокий тёмный разрез по форме. Потом валун раскалывается, щебень — декаль.",
-  "note": "Точка `hit` — по общему правилу ТЗ 7: куда бьёт инструмент."
+  "note": "Точка `hit` — по общему правилу ТЗ 7: куда бьёт инструмент.",
+  "faces": 600
  },
  {
   "id": "boulder",
@@ -674,7 +699,9 @@
    "hit"
   ],
   "variants": "3 варианта — три генерации. Стадия 50 % (трещина и откол) и 3 куска развала — разрезать эту же модель в Blender, на сколах чистый светлый камень.",
-  "note": "Три таких валуна в проходе — обвал, который закрывает старый рудник (ТЗ 2.5)."
+  "note": "Три таких валуна в проходе — обвал, который закрывает старый рудник (ТЗ 2.5).",
+  "faces": 600,
+  "conflicts": "ТЗ 7.2 — 1,6 × 1,3 × 1 м, а «Камера и сетка» 2.4 даёт 1 × 1 клетку (1,5 м) только валуну до 0,8 м. Взят размер ТЗ."
  },
  {
   "id": "boulder_big",
@@ -694,7 +721,7 @@
    2.4,
    1.7
   ],
-  "faces": 4000,
+  "faces": 600,
   "summary_ru": "Гранитная глыба почти в рост героя, вдвое богаче обычного валуна. Стоит на дальних пустырях.",
   "what_en": "Huge granite boulder",
   "parts": [
@@ -748,7 +775,7 @@
    2.2,
    1.9
   ],
-  "faces": 4000,
+  "faces": 600,
   "summary_ru": "Коренная скала, которая выступает из склона плоскими ступенями. Силуэт слоистый, не круглый, как у валуна.",
   "what_en": "Natural rock outcrop made of tilted stone layers",
   "parts": [
@@ -892,7 +919,7 @@
    "use"
   ],
   "conflicts": "ТЗ 2.5 говорит об обвале из 3 валунов в проходе к руднику, ТЗ 7.6 — о заваленном входе штольни. Это два места: валуны в проходе — `boulder`, здесь сам вход.",
-  "note": "Размер выведен: секция стены карьера высотой 4 м, проём выше героя."
+  "note": "Размер выведен: секция стены карьера высотой 4 м, проём выше героя. Число кусков выбрано для генератора."
  },
  {
   "id": "mine_entrance_fixed",
@@ -1022,7 +1049,8 @@
   "points": [
    "hit"
   ],
-  "variants": "2 варианта — две генерации. Стадия 50 % — `concrete_block_s2`."
+  "variants": "2 варианта — две генерации. Стадия 50 % — `concrete_block_s2`.",
+  "faces": 600
  },
  {
   "id": "concrete_block_s2",
@@ -1073,7 +1101,8 @@
   "points": [
    "hit"
   ],
-  "note": "Вторая стадия `concrete_block`; лежит на том же месте. Число прутьев выбрано для генератора."
+  "note": "Вторая стадия `concrete_block`; лежит на том же месте. Число прутьев выбрано для генератора.",
+  "faces": 600
  },
  {
   "id": "crop_potato_s1",
@@ -1217,6 +1246,7 @@
    "left": "no potato near the viewer, the front potatoes at the right edge, the back potato at the left edge"
   },
   "materials": [
+   "dry_plant",
    "food"
   ],
   "tones": [
@@ -1433,7 +1463,7 @@
    "left": "same tuft, the tallest stem in the middle"
   },
   "materials": [
-   "food"
+   "dry_plant"
   ],
   "tones": [
    "golden straw stems",
@@ -1759,7 +1789,7 @@
    "left": "central stem, branches to both edges, the front dry leaf hangs at the right"
   },
   "materials": [
-   "food"
+   "dry_plant"
   ],
   "tones": [
    "straw-yellow pods",
@@ -2212,7 +2242,7 @@
    "hit"
   ],
   "conflicts": "Схема 1 называет жилу свинца, а «Металлы» 3 ни на одной локации её не ставят: только лом свинца и «попутно свинец».",
-  "question": "Нужна ли жила свинца на локациях, если по «Металлам» 3 свинец там идёт из лома и аккумуляторов? Предлагаю отдельную модель не делать, а если нужна — серебристо-серые кубические кристаллы в светлой породе."
+  "question": "На какой локации стоит жила свинца? Предлагаю Угольный разрез; вид — серебристо-серые кубические кристаллы в светлой породе."
  },
  {
   "id": "vein_coal",
@@ -2382,16 +2412,16 @@
   "status": "needs_decision",
   "id_new": true,
   "source": [
-   "«Металлы» 2, 3: Глубокий рудник ИИ, Дата-центр, попутно"
+   "«Металлы» 2, 3: Дата-центр — основное, Глубокий рудник ИИ — попутно"
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Редкий попутный металл глубокого пояса.",
+  "summary_ru": "Основной металл Дата-центра вместе с неодимом, попутный в Глубоком руднике ИИ.",
   "parts": [],
   "points": [
    "hit"
   ],
-  "question": "Нужна ли отдельная золотая жила, если золото только попутное? Предлагаю не делать: в вольфрамовой жиле изредка виден тонкий золотой прожилок, его дорисуем в Blender."
+  "question": "Откуда берут золото на Дата-центре? Предлагаю из того же накопителя, что неодим: золотые контакты на платах; в руднике — тонкий прожилок в вольфрамовой жиле."
  },
  {
   "id": "transformer_coils",
@@ -2445,7 +2475,8 @@
    "hit"
   ],
   "variants": "Стадии — снимать катушки по одной в Blender.",
-  "note": "Размер в документах не задан, взят по настоящему трансформатору подстанции. Второй источник, кабели, — `cable_drum`."
+  "note": "Размер в документах не задан, взят по настоящему трансформатору подстанции. Второй источник, кабели, — `cable_drum`.",
+  "faces": 2500
  },
  {
   "id": "scrap_sheets_a",
@@ -2460,9 +2491,9 @@
   "family": "oldworld",
   "kind": "prop",
   "size_m": [
-   2,
-   1.6,
-   0.9
+   1.3,
+   1.05,
+   0.6
   ],
   "summary_ru": "Смятые листы профнастила навалом, сбоку торчит погнутый водосток.",
   "what_en": "Scrap pile of old corrugated roofing sheets and a rain gutter",
@@ -2472,7 +2503,7 @@
    "one more corrugated sheet on the very top, folded down over the front edge of the pile to the ground",
    "one long half-round steel rain gutter with one bend in the middle, lying on top of the pile at the right, its open end sticking out on the right side"
   ],
-  "proportions": "width : depth : height = 2 : 1.6 : 0.9. Exactly five sheets in all. Highest in the middle. Corrugation is large: about ten waves per sheet. The gutter is as wide as two waves.",
+  "proportions": "width : depth : height = 1.3 : 1.05 : 0.6. Exactly five sheets in all. Highest in the middle. Corrugation is large: about ten waves per sheet. The gutter is as wide as two waves.",
   "views": {
    "front": "the top sheet bends down over the front in the middle, the gutter slants across the right half and sticks out at the right edge",
    "right": "the open gutter end points at the viewer, the bent top sheet comes down at the left edge, stacked sheet edges on the right",
@@ -2500,8 +2531,9 @@
    "hit"
   ],
   "variants": "Стадии 60 и 30 % — правка в Blender: разобрать модель на куски, снять верхние, остаток опустить. Потом ржавое пятно — декаль.",
-  "conflicts": "Площадка кучи лома — 1 × 1 клетка, 1,5 м («Камера и сетка» 2.4), а модель 2 × 1,6 м (ТЗ 7.2). Взят размер ТЗ: выступ 0,25 м с каждой стороны, допуск 0,5 м.",
-  "note": "Та же куча подходит для «кучи хлама» в завалах П-1 и П-2 (ТЗ 2.5): отдельного вида у неё нет."
+  "conflicts": "ТЗ 7.2 — 2 × 1,6 × 0,9 м; «Камера и сетка» 2.4 и 4 — куча лома 1 × 1 клетка, основание внутри 1,5 м. Взята сетка, пропорции ТЗ.",
+  "note": "Та же куча подходит для «кучи хлама» в завалах П-1 и П-2 (ТЗ 2.5): отдельного вида у неё нет.",
+  "faces": 2500
  },
  {
   "id": "scrap_sheets_b",
@@ -2515,9 +2547,9 @@
   "family": "oldworld",
   "kind": "prop",
   "size_m": [
-   2,
-   1.6,
-   0.9
+   1.3,
+   1.05,
+   0.6
   ],
   "summary_ru": "Груда ржавых труб и стального уголка, концы торчат в стороны.",
   "what_en": "Scrap pile of old steel pipes and angle bars",
@@ -2527,7 +2559,7 @@
    "exactly three long straight L-shaped steel angle bars lying on top from left to right",
    "exactly two L-shaped steel angle bars on top from back to front, bent down over the front of the pile"
   ],
-  "proportions": "width : depth : height = 2 : 1.6 : 0.9. The long pipes are as long as the pile is wide, the crossing ones as long as its depth. Pieces lie slightly crooked, not in a tidy stack. The long pipes are two fifths of the height thick, the crossing ones one quarter. Pipes are about twice thicker than real ones.",
+  "proportions": "width : depth : height = 1.3 : 1.05 : 0.6. The long pipes are as long as the pile is wide, the crossing ones as long as its depth. Pieces lie slightly crooked, not in a tidy stack. The long pipes are two fifths of the height thick, the crossing ones one quarter. Pipes are about twice thicker than real ones.",
   "views": {
    "front": "long sides of the four lower pipes, open ends of the three crossing pipes point at the viewer, two bent angle bars hang down over them",
    "right": "round open ends of the four lower pipes, long sides of the crossing pipes above them, the bent angle bars hang down at the left edge",
@@ -2555,7 +2587,8 @@
    "hit"
   ],
   "variants": "Стадии 60 и 30 % — правка в Blender: разобрать модель на куски, снять верхние, остаток опустить. Потом ржавое пятно — декаль.",
-  "conflicts": "Площадка кучи лома — 1 × 1 клетка, 1,5 м («Камера и сетка» 2.4), а модель 2 × 1,6 м (ТЗ 7.2). Взят размер ТЗ: выступ 0,25 м с каждой стороны, допуск 0,5 м."
+  "conflicts": "ТЗ 7.2 — 2 × 1,6 × 0,9 м; «Камера и сетка» 2.4 и 4 — куча лома 1 × 1 клетка, основание внутри 1,5 м. Взята сетка, пропорции ТЗ.",
+  "faces": 2500
  },
  {
   "id": "scrap_sheets_c",
@@ -2569,9 +2602,9 @@
   "family": "oldworld",
   "kind": "prop",
   "size_m": [
-   2,
-   1.6,
-   0.9
+   1.3,
+   1.05,
+   0.6
   ],
   "summary_ru": "Толстый лежачий рулон сетки-рабицы, рядом и под ним стальные столбики.",
   "what_en": "Scrap pile: an old roll of chain-link fence with steel fence posts",
@@ -2581,7 +2614,7 @@
    "exactly three straight round steel fence posts lying from left to right on the ground under the roll",
    "exactly two more such posts at the back, one near the left end, one near the right end: foot on the ground, upper end leaning on the top of the roll"
   ],
-  "proportions": "width : depth : height = 2 : 1.6 : 0.9. The roll is as wide as the pile and takes half of its depth; the flap takes one quarter in front, the leaning posts one quarter behind. Diamonds are large, about eight across the roll.",
+  "proportions": "width : depth : height = 1.3 : 1.05 : 0.6. The roll is as wide as the pile and takes half of its depth; the flap takes one quarter in front, the leaning posts one quarter behind. Diamonds are large, about eight across the roll.",
   "views": {
    "front": "the long roll across the full width, the loose mesh flap lies in front of it, upper tips of two leaning posts above the roll",
    "right": "the round end of the roll with its spiral in the middle, the flap flat on the ground at the left, a leaning post slopes down to the right edge",
@@ -2608,8 +2641,9 @@
    "hit"
   ],
   "variants": "Стадии 60 и 30 % — правка в Blender: разобрать модель на куски, снять верхние, остаток опустить. Потом ржавое пятно — декаль.",
-  "conflicts": "Площадка кучи лома — 1 × 1 клетка, 1,5 м («Камера и сетка» 2.4), а модель 2 × 1,6 м (ТЗ 7.2). Взят размер ТЗ: выступ 0,25 м с каждой стороны, допуск 0,5 м.",
-  "note": "Рулон — сплошное тело с рельефом ромбов: настоящую тонкую сетку Tripo не вытянет."
+  "conflicts": "ТЗ 7.2 — 2 × 1,6 × 0,9 м; «Камера и сетка» 2.4 и 4 — куча лома 1 × 1 клетка, основание внутри 1,5 м. Взята сетка, пропорции ТЗ.",
+  "note": "Рулон — сплошное тело с рельефом ромбов: настоящую тонкую сетку Tripo не вытянет.",
+  "faces": 2500
  },
  {
   "id": "scrap_appliances",
@@ -2628,7 +2662,7 @@
    1.8,
    1.4
   ],
-  "faces": 6000,
+  "faces": 2500,
   "summary_ru": "Холодильник на боку, стиральная машина, микроволновка и решётка гриля — всё узнаётся по отдельности.",
   "what_en": "Pile of four dumped old household appliances",
   "parts": [
@@ -2673,7 +2707,8 @@
    "hit"
   ],
   "variants": "3 варианта — три генерации с другой расстановкой тех же четырёх вещей. Стадии 60 и 30 % — правка в Blender: разобрать модель на куски, снять верхние, остаток опустить. Потом ржавое пятно — декаль.",
-  "note": "Имя узла дверцы — моё: в ТЗ только «дверца холодильника на петле». Расстановка своя: в документе только четыре вещи; стиральная машина опирается на холодильник, чтобы куча держалась."
+  "note": "Имя узла дверцы — моё: в ТЗ только «дверца холодильника на петле». Расстановка своя: в документе только четыре вещи; стиральная машина опирается на холодильник, чтобы куча держалась.",
+  "conflicts": "«Камера и сетка» 2.4 даёт куче лома 1 × 1 клетку, ТЗ 7.2 — 2,4 × 1,8 м. Взят размер ТЗ, иначе четыре вещи не прочитаются; нужна площадка 2 × 2 клетки, сетку поправить."
  },
  {
   "id": "scrap_car",
@@ -2693,8 +2728,8 @@
    1.8,
    1.4
   ],
-  "faces": 6000,
-  "summary_ru": "Старая легковушка на кирпичах: без колёс и стёкол, выгоревшая краска и рыжая ржавчина.",
+  "faces": 2500,
+  "summary_ru": "Старая легковушка на кирпичах: без колёс и стёкол, почти весь рыжий от ржавчины, с остатками мятной краски.",
   "what_en": "Rusty wreck of an ordinary four-door car, standing sideways, hood pointing right",
   "parts": [
    "one complete simple boxy car body with a roof, closed hood on the right, closed trunk on the left, plain nose with two empty round headlight holes",
@@ -2702,7 +2737,7 @@
    "empty window openings without glass: windscreen, rear window, one in each door; dark empty inside",
    "exactly four empty round wheel arches without wheels: two on the front side, two on the back side",
    "exactly four small stacks of brown clay bricks, three bricks high, on the ground under the body: near the front left, front right, back left and back right corner",
-   "faded mint paint on the whole body, large orange-brown rust patches on the hood, roof and door bottoms"
+   "even orange-brown rust over most of the body, only a few large remains of faded mint paint on the roof and sides"
   ],
   "proportions": "length : width : height = 4 : 1.8 : 1.4. The bricks raise the body to one eighth of the height. Hood and trunk are each one quarter of the length.",
   "views": {
@@ -2717,9 +2752,9 @@
    "brick"
   ],
   "tones": [
-   "faded mint paint",
+   "orange-brown rusty body",
    "empty windows and underside",
-   "orange-brown rust"
+   "remains of faded mint paint"
   ],
   "wear": "ruin",
   "forbid": [
@@ -2739,7 +2774,7 @@
   ],
   "variants": "Вторая стадия — `scrap_car_s2`, третья — из неё, последняя — `scrap_car_s4`.",
   "conflicts": "Правило «машины в 1,4–1,5 раза крупнее настоящих» (Стиль 2.3) дало бы 6 м. Взят прямой размер ТЗ 7.2, 4 × 1,8 × 1,4 м; площадка 3 × 2 клетки.",
-  "note": "Машина стоит боком: перед картинки — её правый борт, капот справа. Цвет кузова в документах не назван: взят мятный из палитры окраины (Стиль 3.3)."
+  "note": "Машина стоит боком: перед картинки — её правый борт, капот справа. Кузов рыжий: ориентир «рыжее пятно» (ТЗ 3.6). Цвет остатков краски в документах не назван: взят из палитры окраины (Стиль 3.3), остатки мятной."
  },
  {
   "id": "scrap_car_s2",
@@ -2760,7 +2795,7 @@
    1.8,
    1.4
   ],
-  "faces": 6000,
+  "faces": 2500,
   "base": "scrap_car",
   "summary_ru": "Тот же кузов, но капот и двери сняты: видно пустой моторный отсек с аккумулятором и голый салон.",
   "what_en": "Stripped rusty car wreck without hood and doors, standing sideways, front of the car pointing right",
@@ -2772,7 +2807,7 @@
    "empty windscreen and rear window openings without glass",
    "exactly four empty round wheel arches without wheels: two on the front side, two on the back side",
    "exactly four small stacks of brown clay bricks, three bricks high, on the ground under the body: near the front left, front right, back left and back right corner",
-   "faded mint paint on the whole body, large orange-brown rust patches on the roof, sills and fenders"
+   "even orange-brown rust over most of the body, only a few large remains of faded mint paint on the roof and sides"
   ],
   "proportions": "length : width : height = 4 : 1.8 : 1.4. The bricks raise the body to one eighth of the height. Engine bay and trunk are each one quarter of the length.",
   "views": {
@@ -2788,9 +2823,9 @@
    "dark_plastic"
   ],
   "tones": [
-   "faded mint paint",
+   "orange-brown rusty body",
    "bare interior and engine bay",
-   "orange-brown rust"
+   "remains of faded mint paint"
   ],
   "wear": "ruin",
   "forbid": [
@@ -2827,7 +2862,7 @@
    1.7,
    0.45
   ],
-  "faces": 3000,
+  "faces": 2500,
   "base": "scrap_car_s2",
   "summary_ru": "Всё ценное снято, на кирпичах лежит голый ржавый пол с поперечинами.",
   "what_en": "Bare rusty floor frame of a scrapped car on bricks",
@@ -2886,7 +2921,7 @@
    2.2,
    2.2
   ],
-  "faces": 5000,
+  "faces": 2500,
   "summary_ru": "Высокая кабина старого грузовичка с коротким капотом, без кузова. От легковушки отличается ростом и обрубленной спиной.",
   "what_en": "Rusty cab of an old small truck without the cargo body, standing sideways, hood pointing right",
   "parts": [
@@ -2896,7 +2931,7 @@
    "empty window openings without glass: windscreen, one in each door, one small in the rear wall; dark empty inside",
    "exactly two empty wheel arches without wheels, one in each fender",
    "one bare steel truck frame lying on the ground under the cab: two long thick C-shaped beams from left to right joined by exactly four cross beams, its ends sticking out a little behind the rear wall on the left",
-   "faded white paint on the cab, large orange-brown rust patches on the hood, roof and door bottoms"
+   "even orange-brown rust over most of the body, only a few large remains of faded white paint on the roof and sides"
   ],
   "proportions": "width : depth : height = 2.4 : 2.2 : 2.2. The hood is one third of the width and half of the height. The cab sits low, right on the frame; the frame is one eighth of the height and two thirds of the depth.",
   "views": {
@@ -2910,9 +2945,9 @@
    "iron"
   ],
   "tones": [
-   "faded white paint",
+   "orange-brown rusty body",
    "empty windows and frame",
-   "orange-brown rust"
+   "remains of faded white paint"
   ],
   "wear": "ruin",
   "forbid": [
@@ -2930,7 +2965,7 @@
    "hit"
   ],
   "variants": "Дальше — `scrap_truckcab_s2`, «без крыши» из неё и `scrap_truckcab_s4`.",
-  "note": "Кабина стоит боком: перед картинки — её правый борт, капот справа. Колёса и стёкла в ТЗ не названы; как у легковушки, их нет. Цвет кабины в документах не назван: взят белый из палитры окраины (Стиль 3.3)."
+  "note": "Кабина стоит боком: перед картинки — её правый борт, капот справа. Колёса и стёкла в ТЗ не названы; как у легковушки, их нет. Кузов рыжий: ориентир «рыжее пятно» (ТЗ 3.6). Цвет остатков краски в документах не назван: взят из палитры окраины (Стиль 3.3), остатки белой."
  },
  {
   "id": "scrap_truckcab_s2",
@@ -2950,7 +2985,7 @@
    2.2,
    2.2
   ],
-  "faces": 5000,
+  "faces": 2500,
   "base": "scrap_truckcab",
   "summary_ru": "Кабина без капота и дверей: пустой моторный отсек и голый пол внутри.",
   "what_en": "Stripped rusty cab of an old small truck without hood and doors, standing sideways, front of the truck pointing right",
@@ -2961,7 +2996,7 @@
    "empty window openings without glass: windscreen, one small in the rear wall",
    "exactly two empty wheel arches without wheels, one in each fender",
    "one bare steel truck frame lying on the ground under the cab: two long thick C-shaped beams from left to right joined by exactly four cross beams, its ends sticking out a little behind the rear wall on the left",
-   "faded white paint on the cab, large orange-brown rust patches on the roof, sills and fenders"
+   "even orange-brown rust over most of the body, only a few large remains of faded white paint on the roof and sides"
   ],
   "proportions": "width : depth : height = 2.4 : 2.2 : 2.2. The engine bay is one third of the width and half of the height. The frame is one eighth of the height and two thirds of the depth.",
   "views": {
@@ -2975,9 +3010,9 @@
    "iron"
   ],
   "tones": [
-   "faded white paint",
+   "orange-brown rusty body",
    "bare interior and engine bay",
-   "orange-brown rust"
+   "remains of faded white paint"
   ],
   "wear": "ruin",
   "forbid": [
@@ -3075,7 +3110,7 @@
    "lower layer on the pallet: exactly six equal box-shaped graphite plastic car batteries, three from left to right, two from front to back",
    "upper layer, left half: exactly two larger yellowed white plastic power backup boxes, one at the front, one behind it; three wide vent slots on the front of the front box",
    "upper layer, right half: exactly two more of the same car batteries, one at the front, one behind it",
-   "exactly two round grey lead terminals with a white crust on top of every battery"
+   "exactly two round grey lead terminals with a white crust on top of each of the two upper batteries"
   ],
   "proportions": "width : depth : height = 1.2 : 1 : 0.8. Pallet is one fifth of the height, each layer two fifths. Terminals are larger than real.",
   "views": {
@@ -3088,7 +3123,7 @@
    "old_wood",
    "dark_plastic",
    "white_plastic",
-   "iron"
+   "lead"
   ],
   "tones": [
    "yellowed white boxes",
@@ -3106,8 +3141,9 @@
   "points": [
    "hit"
   ],
-  "variants": "Стадия «половина» — в Blender снять верхний слой.",
-  "note": "Число аккумуляторов в документах не задано, выбрано под размер."
+  "variants": "Стадия «половина» — в Blender снять верхний слой. Клеммы нижнего слоя добавить в Blender.",
+  "note": "Число аккумуляторов в документах не задано, выбрано под размер.",
+  "faces": 2500
  },
  {
   "id": "cable_drum",
@@ -3163,7 +3199,8 @@
    "hit"
   ],
   "variants": "Вторая стадия, пустая катушка, — `cable_drum_s2`.",
-  "note": "Поза на ребре — обычная для такой катушки; в ТЗ только ⌀ 1,3 м и ширина 0,8 м."
+  "note": "Поза на ребре — обычная для такой катушки; в ТЗ только ⌀ 1,3 м и ширина 0,8 м.",
+  "faces": 2500
  },
  {
   "id": "cable_drum_s2",
@@ -3181,7 +3218,7 @@
    1.3,
    1.3
   ],
-  "faces": 3000,
+  "faces": 2500,
   "base": "cable_drum",
   "summary_ru": "Та же катушка без кабеля: два щита и голый барабан.",
   "what_en": "Large empty wooden cable drum standing on its rims",
@@ -3234,7 +3271,7 @@
    1.6,
    0.9
   ],
-  "faces": 5000,
+  "faces": 2500,
   "summary_ru": "Прицеп для легковушки: низкий кузов с бортами, дышло и одно-единственное колесо, поэтому он стоит косо.",
   "what_en": "Rusty small car trailer with only one wheel, standing sideways, tow bar pointing right",
   "parts": [
@@ -3275,7 +3312,8 @@
    "hit"
   ],
   "variants": "3 стадии — правкой в Blender: целый → без бортов → рама с дышлом. В ТЗ только число стадий.",
-  "conflicts": "ТЗ 2.3: прицеп раньше стоял в зарослях, теперь на П-1 (ТЗ 2.5). На вид не влияет."
+  "conflicts": "ТЗ 2.3: прицеп раньше стоял в зарослях, теперь на П-1 (ТЗ 2.5). На вид не влияет.",
+  "note": "Цвет в документах не назван, выбран нами."
  },
  {
   "id": "dump_cars",
@@ -3308,7 +3346,7 @@
   "kind": "prop",
   "summary_ru": "Кучи лома на Свалке техники. Вид не описан, известно только, что там железо, медь, свинец и колёса.",
   "parts": [],
-  "question": "Нужны ли Свалке свои кучи лома? Предлагаю взять кучи убежища (`scrap_sheets_a…c`, `scrap_appliances`, `battery_stack`, `cable_drum`) и добавить одну новую: гору старых колёс с дисками, 3 × 2,5 × 1,5 м, она же источник колёс для багги.",
+  "question": "Какие три кучи лома стоят на Свалке? Предлагаю `scrap_sheets_a…c`, `scrap_appliances` и новую гору старых колёс с дисками, 3 × 2,5 × 1,5 м: она же источник колёс для багги.",
   "note": "Приоритет — по списку прототипа в Стиле 12.2."
  },
  {
@@ -3328,7 +3366,7 @@
    0.15,
    1.4
   ],
-  "faces": 2500,
+  "faces": 500,
   "summary_ru": "Старый деревенский забор: редкие узкие планки с острыми верхушками и столб.",
   "what_en": "Section of an old village picket fence",
   "parts": [
@@ -3363,8 +3401,8 @@
    "second post",
    "diagonal brace"
   ],
-  "variants": "Три состояния — правкой в Blender: стоит; покосился (наклон 15–20°); лежит плашмя, проходим. На старте 3, 3 и 5 секций. «Починенный забор» (P2, ТЗ 7.6) — эта же секция прямо, часть планок перекрасить в свежее светлое дерево.",
-  "note": "Секция с шагом 4 м: 11 секций и проём ворот 4 м дают 48 м двора. Число планок выбрано для генератора."
+  "variants": "Три состояния — правкой в Blender: стоит; покосился (наклон 15–20°); лежит плашмя, проходим. На старте 3, 3 и 5 секций. «Починенный забор» (P2, ТЗ 7.6) — отдельная запись `fence_fixed`, партия `06_world`.",
+  "note": "Секция с шагом 4 м: 11 секций и проём ворот 4 м дают 48 м двора. Число планок выбрано для генератора. Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender."
  },
  {
   "id": "gate_main",
@@ -3383,7 +3421,7 @@
    0.2,
    1.6
   ],
-  "faces": 3500,
+  "faces": 500,
   "summary_ru": "Две створки из профлиста на трубной раме между двумя столбами.",
   "what_en": "Closed double yard gate made of corrugated steel sheets on pipe frames",
   "parts": [
@@ -3437,7 +3475,7 @@
    "axe_spot"
   ],
   "variants": "Сломаны (старт) — та же модель в Blender: одна створка лежит на земле, вторая висит на одной петле. Целы — как на картинке.",
-  "note": "Столбы названы в ТЗ 3.4 без материала: взята та же труба, что у рамы. Пятна старой краски — по Каталогу 1.9, их цвет выбран нами."
+  "note": "Столбы названы в ТЗ 3.4 без материала: взята та же труба, что у рамы. Пятна старой краски — по Каталогу 1.9, их цвет выбран нами. Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender."
  },
  {
   "id": "gate_junk_road",
@@ -3455,21 +3493,21 @@
    0.25,
    1.8
   ],
-  "faces": 3500,
+  "faces": 500,
   "summary_ru": "Широкая створка — рама под сетку-рабицу — между двумя бетонными столбами.",
   "what_en": "Single wide road gate frame between two concrete posts, mesh missing",
   "parts": [
    "exactly two square concrete posts, one at the left end, one at the right end, chipped top edges",
-   "one wide rectangular gate leaf of steel pipe between the posts, closed; inside it exactly one vertical pipe in the middle and one long diagonal pipe from the lower left corner to the upper right corner",
-   "large empty openings between the pipes, see-through",
+   "one wide rectangular gate leaf of steel pipe between the posts, closed",
+   "one large empty opening inside the frame, see-through",
    "exactly two simple barrel hinges joining the leaf to the left post, upper and lower",
    "orange-brown rust on the bottom pipe and the lower corners of the leaf"
   ],
   "proportions": "width : depth : height = 4.5 : 0.25 : 1.8. The leaf fills the whole space between the posts and hangs just above the ground. Pipes about twice thicker than real ones.",
   "views": {
-   "front": "pipe leaf between two posts, the diagonal rises from the lower left to the upper right, hinges at the left post",
+   "front": "empty pipe frame between two posts, hinges at the left post",
    "right": "very narrow: one concrete post, the leaf hidden behind it",
-   "back": "pipe leaf between two posts, the diagonal rises from the lower right to the upper left, hinges at the right post",
+   "back": "empty pipe frame between two posts, hinges at the right post",
    "left": "very narrow: one concrete post, the leaf hidden behind it"
   },
   "materials": [
@@ -3489,7 +3527,9 @@
    "second leaf",
    "lock",
    "chain",
-   "mesh"
+   "mesh",
+   "middle pipe",
+   "diagonal brace"
   ],
   "separate": [
    "сетка-рабица — плоскость с альфой в Blender: тонкую сетку Tripo лепит сплошным листом"
@@ -3503,7 +3543,8 @@
   "points": [
    "use"
   ],
-  "variants": "Чем именно ворота сломаны, документ не говорит: в Blender створка сорвана с верхней петли и просела, сетка порвана. Починены — `gate_junk_road_fixed`."
+  "variants": "Чем именно ворота сломаны, документ не говорит: в Blender створка сорвана с верхней петли и просела, сетка порвана. Починены — `gate_junk_road_fixed`.",
+  "note": "Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender."
  },
  {
   "id": "gate_junk_road_fixed",
@@ -3522,13 +3563,13 @@
    0.3,
    1.8
   ],
-  "faces": 4000,
+  "faces": 500,
   "base": "gate_junk_road",
-  "summary_ru": "Те же ворота: по створке прибиты свежие доски, на углах железные заплаты.",
+  "summary_ru": "Те же ворота: по створке прибиты свежие доски, на двух углах и посередине железные заплаты.",
   "what_en": "Single wide road gate between two concrete posts, repaired with planks and iron patches",
   "parts": [
    "exactly two square concrete posts, one at the left end, one at the right end, chipped top edges",
-   "one wide rectangular gate leaf of steel pipe between the posts, closed; inside it exactly one vertical pipe in the middle and one long diagonal pipe from the lower left corner to the upper right corner",
+   "one wide rectangular gate leaf of steel pipe between the posts, closed",
    "exactly five fresh horizontal planks fixed across the front of the leaf, each as long as the leaf, with wide equal gaps between them",
    "exactly three flat square iron patches on the front, over the planks: one on the upper left corner of the leaf, one on the lower left corner, one in the middle",
    "exactly two simple barrel hinges joining the leaf to the left post, upper and lower",
@@ -3536,9 +3577,9 @@
   ],
   "proportions": "width : depth : height = 4.5 : 0.3 : 1.8. Gaps between planks are as wide as the planks. Pipes about twice thicker than real ones.",
   "views": {
-   "front": "five planks across the leaf, pipes seen in the gaps, three iron patches: two at the left corners, one in the middle",
+   "front": "five planks across the leaf, open gaps between them, three iron patches: two at the left corners, one in the middle",
    "right": "very narrow: one concrete post, the plank ends stick out slightly at its left",
-   "back": "pipe leaf with the plain backs of the five planks behind it, hinges at the right post, no patches",
+   "back": "pipe frame with the plain backs of the five planks behind it, hinges at the right post, no patches",
    "left": "very narrow: one concrete post, the planks stick out slightly at its right"
   },
   "materials": [
@@ -3558,7 +3599,9 @@
    "lock",
    "chain",
    "mesh",
-   "sharp tops"
+   "sharp tops",
+   "middle pipe",
+   "diagonal brace"
   ],
   "separate": [
    "сетка-рабица — плоскость с альфой в Blender: тонкую сетку Tripo лепит сплошным листом, видна между досками"
@@ -3572,7 +3615,7 @@
   "points": [
    "use"
   ],
-  "note": "Картинку делать с `gate_junk_road` как образцом. Число досок и заплат выбрано для генератора."
+  "note": "Картинку делать с `gate_junk_road` как образцом. Число досок и заплат выбрано для генератора. Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender."
  },
  {
   "id": "plot_marker",
@@ -3590,7 +3633,7 @@
    0.1,
    1.2
   ],
-  "faces": 1500,
+  "faces": 500,
   "summary_ru": "Два колышка, между ними белая лента и простая табличка-доска. Тап открывает карточку участка.",
   "what_en": "Small plot boundary marker: two wooden stakes with a white ribbon and a blank board",
   "parts": [
@@ -3627,7 +3670,7 @@
   "points": [
    "use"
   ],
-  "note": "Что написано на табличке, документы не говорят: доска пустая. Лента между соседними метками — полоска в Blender."
+  "note": "Что написано на табличке, документы не говорят: доска пустая. Лента между соседними метками — полоска в Blender. Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender."
  },
  {
   "id": "pickup_log_birch",
@@ -3678,7 +3721,8 @@
    "split firewood"
   ],
   "conflicts": "ТЗ 7.4: все кусочки 0,3 м. По решению пользователя 2026-12-06 чурбак по толщине равен стволу, поэтому он крупнее; в полёте к счётчику игра его уменьшает.",
-  "note": "Диаметр подогнать в Blender под ствол готовой берёзы."
+  "note": "Диаметр подогнать в Blender под ствол готовой берёзы.",
+  "variants": "Для `tree_birch_young` — та же модель в масштабе 0,6."
  },
  {
   "id": "pickup_log_pine",
@@ -3733,6 +3777,23 @@
   "note": "Диаметр подогнать в Blender под ствол готовой сосны."
  },
  {
+  "id": "pickup_log_willow",
+  "name": "Чурбак ивовый",
+  "priority": "P1",
+  "status": "needs_decision",
+  "id_new": true,
+  "source": [
+   "«ТЗ убежища» 2.3: пень после любого дерева",
+   "«ТЗ убежища» 2.5: 3 ивы по 36 брёвен",
+   "«ТЗ убежища» 7.5, `tree_willow`"
+  ],
+  "family": "nature",
+  "kind": "small",
+  "summary_ru": "Короткое ивовое бревно, толщиной равно стволу. Кора ивы в документах не описана.",
+  "parts": [],
+  "question": "Какая кора у ивового чурбака? Предлагаю ту же, что у `stump_willow`: серо-бурую с глубокими продольными бороздами, торцы светлые с кольцами."
+ },
+ {
   "id": "pickup_stick",
   "name": "Палка",
   "priority": "P0",
@@ -3746,7 +3807,7 @@
   "kind": "small",
   "size_m": [
    0.3,
-   0.05,
+   0.035,
    0.06
   ],
   "faces": 800,
@@ -3757,7 +3818,7 @@
    "one short broken twig stub standing up near the middle",
    "broken wood without bark on the left end and on the right end"
   ],
-  "proportions": "width : depth : height = 0.3 : 0.05 : 0.06 with the twig stub. Thicker than a real twig.",
+  "proportions": "width : depth : height = 0.3 : 0.035 : 0.06 with the twig stub. Thicker than a real twig.",
   "views": {
    "front": "the whole stick from edge to edge, the twig stub stands up in the middle",
    "right": "only the round broken right end, very small, the stub above it",
@@ -4025,7 +4086,7 @@
   ],
   "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние брёвна в Blender.",
   "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
-  "note": "Толщина бревна — как у чурбака и ствола, около 0,5 м."
+  "note": "Толщина бревна — как у чурбака и ствола, около 0,5 м. Число кусков выбрано для генератора."
  },
  {
   "id": "res_pile_stones",
@@ -4078,7 +4139,8 @@
    "склад — `storage`"
   ],
   "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние камни в Blender.",
-  "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень."
+  "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
+  "note": "Число кусков выбрано для генератора."
  },
  {
   "id": "res_pile_scrap",
@@ -4136,7 +4198,8 @@
    "склад — `storage`"
   ],
   "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние куски в Blender.",
-  "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень."
+  "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
+  "note": "Число кусков выбрано для генератора."
  },
  {
   "id": "bed_border",
@@ -4175,7 +4238,8 @@
   },
   "materials": [
    "old_wood",
-   "wood"
+   "wood",
+   "painted_wood"
   ],
   "tones": [
    "plank top edges",
@@ -4194,7 +4258,8 @@
    "почва — `bed`",
    "культуры — `crop_*`"
   ],
-  "note": "Высота в документах не задана: чуть выше грядки (0,15 м). «Разномастные» показаны разной шириной и остатком краски; голубая облезлая краска уже есть на старом заборе. Колышки — простое крепление углов."
+  "note": "Высота в документах не задана: чуть выше грядки (0,15 м). «Разномастные» показаны разной шириной и остатком краски; голубая облезлая краска уже есть на старом заборе. Колышки — простое крепление углов.",
+  "conflicts": "ТЗ 7.3 и 7.5: и грядка, и бортик 1,5 × 1,5 м, почва прошла бы сквозь доски. Бортик оставлен по ТЗ, почву `bed` внутри него ужать в Blender."
  },
  {
   "id": "deco_rubbish_a",
@@ -4586,7 +4651,7 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: створки отрезать по шву и распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2. Цвет дерева светлый, чтобы шкаф читался в тёмной комнате. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2. Цвет дерева светлый, чтобы шкаф читался в тёмной комнате. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
  },
  {
   "id": "loot_nightstand",
@@ -4698,7 +4763,7 @@
    "left": "plain narrow side, three knobs in profile at the right edge"
   },
   "materials": [
-   "wood",
+   "painted_wood",
    "brass"
   ],
   "tones": [
@@ -4991,6 +5056,7 @@
    "left": "plain side, the countertop edge above, handles in profile at the right edge"
   },
   "materials": [
+   "painted_wood",
    "old_wood",
    "clean_steel"
   ],
@@ -5235,7 +5301,7 @@
    "loot"
   ],
   "variants": "Генерируем пустым. До обыска на полках стоят коробки, после — пусто навсегда.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. У стеллажа нет дверцы: закрытый вид — с коробками, обысканный — пустой. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. У стеллажа нет дверцы: закрытый вид — с коробками, обысканный — пустой. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
  },
  {
   "id": "loot_tool_bench",
@@ -5312,7 +5378,7 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: ящики выдвинуть на разную длину, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Без тисков и навеса: это приметы верстака игрока `workbench_*`. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Без тисков и навеса: это приметы верстака игрока `workbench_*`. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
  },
  {
   "id": "loot_fusebox",
@@ -5767,7 +5833,7 @@
   ],
   "decals": "Номер контейнера и название перевозчика — трафаретом.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: двери торца распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2, «Свалка». Цвет выбран мной: синий виден на асфальте и бетоне; другие цвета, кроме красного, — перекраской. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2, «Свалка». Цвет выбран мной: синий виден на асфальте и бетоне; другие цвета, кроме красного, — перекраской. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Герой подходит к дверям, а на картинке они на правом боку: в Blender повернуть модель дверями к фасаду (−Y)."
  },
  {
   "id": "loot_trailer",
@@ -5841,7 +5907,7 @@
   ],
   "decals": "Название службы доставки на борту — облезлое.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: задние двери распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Герой подходит к дверям, а на картинке они на правом боку: в Blender повернуть модель дверями к фасаду (−Y). Цвет в документах не назван, выбран нами."
  },
  {
   "id": "loot_pallet",
@@ -6115,8 +6181,7 @@
    "use",
    "loot"
   ],
-  "question": "Нужна ли военному ящику своя форма в каждом поясе? Предлагаю да: в среднем поясе — высокий стальной шкаф-кофр 0,8 × 0,5 × 1,1 м, который стоит на торце и открывается двумя створками.",
-  "note": "Если ответ «нет», везде стоят `loot_mil_weapon` и `loot_mil_ammo`."
+  "question": "Как выглядит военный ящик среднего пояса? Предлагаю высокий стальной кофр 0,8 × 0,5 × 1,1 м, который стоит на торце и открывается двумя створками."
  },
  {
   "id": "loot_mil_3",
@@ -6326,7 +6391,7 @@
   ],
   "decals": "Цифры на кнопках.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверь открыть (после взрывчатки — та же дверь с копотью текстурой), внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Без диска и толстой рамы: силуэт высокий, у кодового — куб. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Без диска и толстой рамы: силуэт высокий, у кодового — куб. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
  },
  {
   "id": "loot_stash",

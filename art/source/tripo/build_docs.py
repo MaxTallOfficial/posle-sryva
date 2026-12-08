@@ -12,10 +12,11 @@ STATUS = {'ready': 'можно генерировать', 'needs_decision': 'н�
 # Только манера исполнения: ни одной детали, материала или цвета — иначе генератор дорисует их к любому предмету.
 FAMILY = {
     'salvage': 'Made by hand from scrap: uneven cuts, rough honest joints, nothing factory-perfect.',
+    'smith': 'Made by a skilled smith from salvaged metal: straight even edges, clean bevels, sturdy visible joints.',
     'repaired': 'Old factory-made equipment, repaired by hand: straight sturdy shapes.',
     'bunker': 'Cold-war civil defence hardware: heavy, thick, simple, built to last.',
     'corp': 'Modern consumer product design: soft rounded shapes, clean even gaps, friendly look.',
-    'industrial': 'Heavy industrial machinery design: boxy, massive, utilitarian.',
+    'industrial': 'Heavy industrial machinery design: massive, utilitarian, simple strong shapes.',
     'military': 'Military contractor design: low, angular, faceted, strict.',
     'overseer': 'Not made by humans: seamless, smooth, no bolts, no panel gaps.',
     'oldworld': 'Ordinary pre-war everyday object, recognisable at a glance.',
@@ -30,7 +31,7 @@ STYLE = ('Style: simplified stylized game asset, hand-painted, readable when sma
 # Словарь материалов: одно описание на всю игру. Дерево, железо, камень, жёлтая краска сняты с утверждённой картинки станка (2026-12-08),
 # остальные подобраны к ним. Объект называет ключи в поле materials.
 MATERIALS = {
-    'wood': 'WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. No stains.',
+    'wood': 'WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. No stains unless listed.',
     'old_wood': 'OLD WOOD: weathered warm grey-brown, darker and duller than fresh wood, a few long cracks along the grain, light worn edges.',
     'iron': 'IRON AND STEEL: warm grey-brown, light #9C806F, middle #685850, dark #3C322D; smooth faces, light worn edges, a few large soft orange-brown rust patches #8E6349. Never black.',
     'cast_iron': 'CAST IRON: very dark warm grey, smooth heavy shapes, light worn edges, no rust.',
@@ -53,6 +54,7 @@ MATERIALS = {
     'cloth': 'CLOTH: thick matte fabric in large simple folds, visible chunky seams, no fine weave.',
     'leather': 'LEATHER: matte warm brown, thick edges, large simple creases.',
     'rope': 'ROPE: thick, few large clear turns.',
+    'cable': 'CABLES: thick smooth insulated electric cables, matte, dark unless another colour is listed, few simple bends.',
     'wire': 'WIRE: smooth thick metal wire, dark warm grey, a few clear turns with a twisted knot, not rope.',
     'ceramic': 'CERAMIC AND ENAMEL: smooth matte surface, one soft highlight, a few large chips.',
     'paper': 'PAPER AND CARDBOARD: thick matte sheets, simple folds, no print.',
@@ -93,6 +95,10 @@ UP = ('The LAST attached picture is the previous version of this same object. Dr
       'Parts of the last picture that are not in the list are gone. Parts of the list that are not in the last picture are added, made by the same hands.')
 
 
+GROW = ('The LAST attached picture is the same plant at an earlier growth stage. Keep only its leaf type and painting style; '
+        'size, number of parts and colours follow the list below.')
+
+
 def base_of(o):
     """От какой картинки рисуем: явное поле base (null — с нуля) или прошлый уровень у построек и работников."""
     if 'base' in o: return o['base']
@@ -122,7 +128,7 @@ FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gu
 REQ = ['id', 'name', 'priority', 'status', 'source', 'kind', 'summary_ru']
 KNOWN = set(REQ) | {'id_new', 'family', 'size_m', 'what_en', 'parts', 'proportions', 'tones', 'wear', 'forbid', 'separate', 'moving', 'points',
                     'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces'}
-LIMIT = 2800  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
+LIMIT = 3200  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
 
 
 def body(o):
@@ -152,6 +158,7 @@ TURN = ('View rules, check every cell against them:\n'
 
 def views(o):
     v, z = o.get('views'), o.get('size_m')
+    if z and o['kind'] == 'gun': z = [z[1], z[0], z[2]]  # в модели ствол смотрит в −Y, а на листе длина видна на FRONT
     r = (f'\n- Measure the cells: RIGHT SIDE and LEFT SIDE are {z[1] / z[0]:.2f} times as wide as FRONT; the object is {z[2] / z[0]:.2f} times as tall as FRONT is wide.'
          if z and all(z) else '')
     return TURN + r + '\n- A sloped surface slopes the same way in all views: if it goes down to the front, BACK shows only its high rear edge.' + ('\nWhat each view shows:\n' + '\n'.join(f'{n}: {v[k]}' for k, n in (('front', 'FRONT'), ('right', 'RIGHT SIDE'), ('back', 'BACK'), ('left', 'LEFT SIDE'))) if v else '')
@@ -164,7 +171,7 @@ def prompt_image(o):
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
             'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
             'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
-            + (f'{UP}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF).replace(*((' and at the same scale', '') if o['kind'] == 'nature' else ('', ''))) +
+            + (f'{GROW if o["id"].startswith("crop_") else UP}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
             f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 

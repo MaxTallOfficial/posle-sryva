@@ -299,7 +299,7 @@
    "one second pair of the same rails leaving the straight pair in the centre and curving to the back right corner",
    "exactly two tapered switch blades in the centre where the tracks part",
    "exactly twelve wide wooden sleepers lying across under the rails at even gaps, longer towards the back: nine old dark ones and three fresh light ones in the centre",
-   "one switch stand in the front half, to the right of the track, standing on the end of one longer sleeper: low iron box, one long upright lever, one round yellow counterweight on the lever"
+   "one switch stand in the front half, to the right of the track, standing on the end of one longer sleeper: low iron box with one pale aluminium lid, one long upright lever, one round yellow counterweight on the lever"
   ],
   "proportions": "width : length : height = 4.5 : 9 : 1.2. Distance between the two rails of a track is one sixth of the length. Lever rises to the waist of a person, five times higher than a rail. Rails and lever thickened.",
   "views": {
@@ -312,7 +312,8 @@
    "old_wood",
    "wood",
    "iron",
-   "yellow_paint"
+   "yellow_paint",
+   "duralumin"
   ],
   "tones": [
    "bright rail tops and fresh sleepers",
@@ -341,7 +342,7 @@
    "use"
   ],
   "variants": "сломана: правка в Blender — убрать один остряк и свежие шпалы, рычаг положить набок",
-  "note": "Вид — обычная ручная стрелка. Размер выведен: колея 1,5 м, остальное по пропорциям. Щебень — земля сцены."
+  "note": "Вид — обычная ручная стрелка. Размер выведен: колея 1,5 м, остальное по пропорциям. Щебень — земля сцены. Алюминиевая крышка — предложение: рецепт пути виден."
  },
  {
   "id": "dam",
@@ -528,7 +529,6 @@
   "materials": [
    "stone",
    "blocks",
-   "paint",
    "titanium"
   ],
   "tones": [
@@ -584,8 +584,7 @@
   "materials": [
    "white_plastic",
    "dark_plastic",
-   "glass",
-   "circuit"
+   "glass"
   ],
   "tones": [
    "warm-white frame",
@@ -619,6 +618,19 @@
    "use"
   ],
   "note": "В документе только «взломать шлюз». Размер выведен: модуль 3 м (2 клетки по 1,5 м)."
+ },
+ {
+  "id": "terminal_datacenter",
+  "id_new": true,
+  "name": "Терминал Дата-центра",
+  "priority": "P2",
+  "status": "needs_decision",
+  "source": [
+   "«Мир» 8, строки 186–187: код из дата-центра для Арсенала и Хранилища данных"
+  ],
+  "kind": "prop",
+  "summary_ru": "Место, где берут коды к двум бункерам 3-го тира. Вид не описан.",
+  "question": "Откуда игрок берёт код в Дата-центре? Предлагаю из серверной стойки `loot_server_rack` (05) с включённым экраном: новая модель не нужна."
  },
  {
   "id": "core_entrance",
@@ -788,7 +800,8 @@
    "use",
    "smoke"
   ],
-  "note": "В документе только «деревенские дома». Размер выведен: небольшая изба, кратно клетке 1,5 м. Передом взят уличный фасад с тремя окнами; вход — в крыльце сбоку, его дверь смотрит вперёд."
+  "note": "В документе только «деревенские дома». Размер выведен: небольшая изба, кратно клетке 1,5 м. Передом взят уличный фасад с тремя окнами; вход — в крыльце сбоку, его дверь смотрит вперёд.",
+  "conflicts": "«Стиль» 2.3, строка 99, называет старое бетоном и кирпичом; взят сруб, кирпич только в трубе — предложение."
  },
  {
   "id": "school_village",
@@ -911,7 +924,8 @@
   "materials": [
    "brick",
    "concrete",
-   "old_wood"
+   "old_wood",
+   "whitewash"
   ],
   "tones": [
    "peeling whitewash",
@@ -1134,7 +1148,7 @@
   "id_new": true,
   "name": "Зарядка электромобиля",
   "priority": "P1",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Стиль» 2.3, строка 99: зарядки электромобилей",
    "«Стиль» 2.3, строки 64–75: белый корпус, графит, чёрное стекло, световая полоса, износ пластика",
@@ -1186,14 +1200,15 @@
    "логотип корпорации",
    "значок молнии"
   ],
-  "note": "Вид — обычная зарядная колонка. Цвет домашней линейки корпорации не выбран («Стиль» 2.3, строка 64), мятный взят из палитры окраины. Размер настоящий."
+  "note": "Вид — обычная зарядная колонка. Цвет домашней линейки корпорации не выбран («Стиль» 2.3, строка 64), мятный взят из палитры окраины. Размер настоящий.",
+  "question": "Ждёт ответа по `guard_dog`: цвет линейки домашней техники корпорации. В описании пока мятный из палитры окраины («Стиль» 3.3)."
  },
  {
   "id": "parcel_locker",
   "id_new": true,
   "name": "Постамат",
   "priority": "P1",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Стиль» 2.3, строка 99: постаматы",
    "«Каталог» 2.1 и «ТЗ убежища» 4.2: постамат корпорации — белый пластик, ячейки, экран чёрного стекла; цвет линейки — предложение, бирюзовый"
@@ -1209,13 +1224,13 @@
   "what_en": "Outdoor parcel locker machine, switched off",
   "parts": [
    "one wide upright cabinet with rounded corners, warm-white plastic, sun-faded at the top, peeled sticker remains on the right side",
-   "exactly nine closed parcel doors on the front in three columns of three, dark gaps between them, bottom row larger, turquoise edge strip on each door",
-   "one column between the second and third door columns with one black glass screen at chest height, cracked, blank",
+   "front: equal dark blank parcel doors in four columns and five rows, all closed, one turquoise stripe on each",
+   "front centre, in place of some doors: one black glass screen, off, with one big crack",
    "one graphite base strip at the bottom"
   ],
-  "proportions": "width : depth : height = 1.8 : 0.8 : 2.2. Taller than a person by one quarter. Screen column is one fifth of the width.",
+  "proportions": "width : depth : height = 1.8 : 0.8 : 2.2. Taller than a person by one quarter. Screen centre at 0.6 of the height, screen one third of the width.",
   "views": {
-   "front": "two columns of doors at the left, the screen column, one column of doors at the right; bottom row of doors is taller; graphite base",
+   "front": "four columns of equal dark doors, cracked black screen in the centre in place of some doors, graphite base",
    "right": "narrow plain white side with remains of a sticker in the middle, graphite base",
    "back": "plain white back, graphite base",
    "left": "narrow plain white side, graphite base"
@@ -1228,8 +1243,8 @@
   ],
   "tones": [
    "warm-white cabinet",
-   "black glass, base and door gaps",
-   "turquoise door strips"
+   "black glass, base and dark doors",
+   "turquoise door stripes"
   ],
   "wear": "abandoned",
   "forbid": [
@@ -1251,14 +1266,15 @@
    "логотип корпорации",
    "облезлая наклейка службы доставки"
   ],
-  "note": "Размер — как у `terminal` (01): та же марка. Бирюзовый цвет доставки ещё не утверждён («Каталог» 2.1)."
+  "note": "Размер — как у `terminal` (01): та же марка. Бирюзовый цвет доставки ещё не утверждён («Каталог» 2.1).",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "drone_pad",
   "id_new": true,
   "name": "Площадка для дронов",
   "priority": "P2",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Стиль» 2.3, строка 99: площадки для дронов",
    "«Каталог» 2.1: цвет доставки — предложение, бирюзовый"
@@ -1305,7 +1321,8 @@
    "stairs",
    "glowing light"
   ],
-  "note": "В документе только название. Размер выведен: 2 × 2 клетки."
+  "note": "В документе только название. Размер выведен: 2 × 2 клетки.",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "big_halls",
@@ -1318,11 +1335,12 @@
    "«Мир» 8, строки 168–185: хаб, заводы, серверные залы, лаборатории",
    "«Металлы» 3: гальванические цеха",
    "«Стиль» 2.4: то, что загораживает, становится прозрачным",
-   "«Стиль» 3.3: палитра поясов"
+   "«Стиль» 3.3: палитра поясов",
+   "«Мир» 8, строка 182: чем дольше в цеху, тем больше врагов — герой ходит внутри"
   ],
   "kind": "structure",
-  "summary_ru": "Здания, в которых идут вылазки среднего и глубокого пояса. Ни вид, ни размер, ни входит ли туда герой, не описаны.",
-  "question": "Герой ходит внутри больших зданий? Предлагаю: да. Здание — зал без потолка из секций стены 3 м, ближние к камере стены прозрачные; у каждого места своя секция и ворота: хаб — белые панели и бирюзовые ворота, Механический завод — серо-зелёный металл с жёлтыми полосами, Завод боевых машин — олива, Дата-центр и Институт — белые панели и чёрное стекло."
+  "summary_ru": "Здания, в которых идут вылазки среднего и глубокого пояса: герой ходит внутри. Вид и размер не описаны.",
+  "question": "Какие стены и ворота у больших зданий? Предлагаю: здание — зал без потолка из секций стены 3 м, ближние к камере стены прозрачные; у каждого места своя секция и ворота: хаб — белые панели и бирюзовые ворота, Механический завод — серо-зелёный металл с жёлтыми полосами, Завод боевых машин — олива, Дата-центр и Институт — белые панели и чёрное стекло."
  },
  {
   "id": "substation_transformer",
@@ -1484,7 +1502,7 @@
   },
   "materials": [
    "old_wood",
-   "rubber",
+   "roofing_felt",
    "iron",
    "paint",
    "glass"
@@ -1535,12 +1553,12 @@
   "what_en": "One section of a junkyard fence frame, without mesh",
   "parts": [
    "exactly two square concrete posts, one at the left end and one at the right end, the right one with a chipped top corner",
-   "one empty rectangular frame of thick rusty steel tube between the posts, with one vertical tube in the middle",
+   "one empty rectangular frame of thick rusty steel tube between the posts",
    "two short rusty brackets on each post holding the frame, the same on the front and the back"
   ],
   "proportions": "width : height = 3 : 1.8. Posts are one twelfth of the width thick. Frame stops one tenth of the height above the ground.",
   "views": {
-   "front": "two concrete posts at the edges, empty pipe frame between them with one vertical tube in the middle; chipped top corner on the right post",
+   "front": "two concrete posts at the edges, empty pipe frame between them; chipped top corner on the right post",
    "right": "one concrete post edge-on, its outer face flat and plain where the next section joins; frame hidden behind it",
    "back": "the same frame and posts; chipped post at the left",
    "left": "the other concrete post edge-on, outer face flat and plain where the next section joins"
@@ -1560,7 +1578,9 @@
    "barbed wire",
    "boards",
    "gate hinges",
-   "solid panels"
+   "solid panels",
+   "middle pipe",
+   "diagonal brace"
   ],
   "separate": [
    "сетка-рабица — плоскость с прозрачной текстурой в Blender"
@@ -1775,8 +1795,7 @@
   "parts": [
    "one low heavy conveyor frame running left to right, open flat-cut left and right ends to join the next section, olive side plates on the front and the back with bevelled edges and visible joints, oil stains at the bottom",
    "one wide belt of separate dark steel plates on top, completely empty",
-   "exactly two equal angular robotic arms on square bases behind the belt, one at the left end, one at the right end; each folded upright, olive with dark joints, one two-finger pincer hanging over the belt",
-   "one small round lamp of white glass on the front of each arm base, not lit"
+   "exactly two equal angular robotic arms on square bases behind the belt, one at the left end, one at the right end; each folded upright, olive with dark joints, one two-finger pincer hanging over the belt"
   ],
   "proportions": "width : depth : height = 6 : 3 : 2.4. Belt at knee height of a person, 0.6 of 2.4, and two thirds of the depth. Arms reach the full height, four times the belt height.",
   "views": {
@@ -1787,8 +1806,7 @@
   },
   "materials": [
    "paint",
-   "iron",
-   "glass"
+   "iron"
   ],
   "tones": [
    "worn bright edges of the steel plates",
@@ -2023,7 +2041,7 @@
   "parts": [
    "one thick square steel frame, grey-green paint chipped at the corners, flat outer edges on the left, right and top to fit a wall",
    "one massive steel door leaf with rounded corners, same paint, closed, on the front of the frame",
-   "one large bare metal hand wheel with exactly five spokes in the centre of the door, front",
+   "one large metal hand wheel with exactly four thick spokes set as an X and yellow and black diagonal stripes on the rim, in the centre of the door, front",
    "one horizontal toothed rack behind the wheel across the door, front",
    "exactly six thick round locking bolts: three on the left edge and three on the right edge of the door, front",
    "exactly two heavy hinges on the left side of the door, front",
@@ -2032,7 +2050,7 @@
   ],
   "proportions": "width : depth : height = 3 : 0.8 : 3. Frame is one tenth of the width. Wheel is one third of the door width, enlarged. Bolts as thick as an arm.",
   "views": {
-   "front": "square frame around the closed door, wheel in the centre on the toothed rack, three bolts at each side edge, two hinges at the left, striped band at the bottom",
+   "front": "square frame around the closed door, striped wheel with four spokes as an X in the centre on the toothed rack, three bolts at each side edge, two hinges at the left, striped band at the bottom",
    "right": "thin frame edge, flat and plain where it fits the wall; door and wheel sticking out at the left edge",
    "back": "frame and flat plain door, no wheel, no bolts, no stripes",
    "left": "thin frame edge, flat and plain where it fits the wall; hinges, door and wheel sticking out at the right edge"
@@ -2044,7 +2062,7 @@
    "yellow_paint"
   ],
   "tones": [
-   "bare metal wheel and bolts",
+   "metal spokes and bolts",
    "toothed rack and gaps",
    "yellow stripes"
   ],
@@ -2080,7 +2098,7 @@
   "decals": [
    "номер двери, трафарет ГО"
   ],
-  "note": "Цвет краски в документах не задан: взят обычный серо-зелёный ГО. Размер выведен: модуль 3 м — это 2 клетки по 1,5 м. Стыки: рама вплотную входит в проём 3 × 3 м секции стены и входа."
+  "note": "Цвет краски в документах не задан: взят обычный серо-зелёный ГО. Размер выведен: модуль 3 м — это 2 клетки по 1,5 м. Стыки: рама вплотную входит в проём 3 × 3 м секции стены и входа. Штурвал той же формы, что у `part_hermo` (03)."
  },
  {
   "id": "card_reader_1",
@@ -2695,7 +2713,7 @@
  {
   "id": "bunker_kit_upper",
   "id_new": true,
-  "name": "Бункеры 2–4-го тира: стены, двери, считыватели",
+  "name": "Бункеры 2–4-го тира: входы, стены, двери, считыватели",
   "priority": "P2",
   "status": "needs_decision",
   "source": [
@@ -2705,7 +2723,8 @@
   ],
   "kind": "structure",
   "summary_ru": "Чем глубже бункер, тем меньше бетона: металл и серверные стойки. Отдельных описаний модулей для пяти бункеров нет.",
-  "question": "Сколько наборов делать для бункеров глубже первого? Предлагаю три: для 2-го тира — серо-зелёный металл с жёлтыми полосами; для 3-го — тёмный оружейный металл, серверные стойки вдоль стен; для Ядра ИИ — гладкое чёрное стекло без швов. Форма и размер модулей как в первом, 3 × 3 м."
+  "question": "Сколько наборов делать для бункеров глубже первого? Предлагаю три: для 2-го тира — серо-зелёный металл с жёлтыми полосами; для 3-го — тёмный оружейный металл, серверные стойки вдоль стен; для Ядра ИИ — гладкое чёрное стекло без швов. Форма и размер модулей как в первом, 3 × 3 м. Наземные входы четырёх бункеров 2–3-го тира — в почерке своего набора, проём 3 × 3 м, как у `bunker_entrance_1`. Вход в Ядро ИИ — `core_entrance`.",
+  "note": "Почерк по поясам — «Каталог» 3.9: средний — промышленный, глубокий — военный, центр — Надзор."
  },
  {
   "id": "bunker_rooms_1",
@@ -2748,7 +2767,7 @@
   "kind": "prop",
   "size_m": [
    4.0,
-   0.2,
+   0.15,
    1.4
   ],
   "faces": 1500,
@@ -2757,20 +2776,18 @@
   "parts": [
    "exactly one square wooden post at the left end, weathered grey",
    "exactly two long horizontal rails running from the post to the right end, behind the pickets, weathered grey",
-   "exactly fourteen narrow vertical pickets with sharp pointed tops on the front, wide open gaps between them: nine old weathered grey ones and five fresh light ones: the third, fourth, eighth, eleventh and twelfth from the left",
-   "one flat iron bracket holding the upper rail to the post, back"
+   "exactly fourteen narrow vertical pickets with sharp pointed tops on the front, wide open gaps between them: nine old weathered grey ones and five fresh light ones: the third, fourth, eighth, eleventh and twelfth from the left"
   ],
-  "proportions": "width : height = 4 : 1.4. Pickets one fortieth of the width wide, gaps almost twice as wide as pickets. Post as high as the pickets. All straight and upright. Right end open to join the next section.",
+  "proportions": "width : depth : height = 4 : 0.15 : 1.4. Pickets one fortieth of the width wide, gaps almost twice as wide as pickets. Post as high as the pickets. All straight and upright. Right end open to join the next section.",
   "views": {
    "front": "post at the left end, fourteen pickets to the right of it, five of them fresh, rails showing through the gaps, open right end",
    "right": "thin open end: edge of the last picket at the left, two rail ends behind it where the next post joins",
-   "back": "post at the right end, two rails in front of the pickets, bracket on the upper rail at the post, open left end",
+   "back": "post at the right end, two rails in front of the pickets, open left end",
    "left": "the post fills the view, picket edge just visible at its right"
   },
   "materials": [
    "old_wood",
-   "wood",
-   "iron"
+   "wood"
   ],
   "tones": [
    "fresh light pickets",
@@ -2784,10 +2801,13 @@
    "solid boards",
    "stone base",
    "broken pickets",
-   "grass"
+   "grass",
+   "iron brackets",
+   "moss"
   ],
   "variants": "покраска в цвет убежища — правка материала",
-  "note": "Столб, прожилины и 14 планок — как у `fence_picket` (05), чтобы секции стояли в одну линию. Слева столб, правый край открыт под столб следующей секции."
+  "note": "Столб, прожилины и 14 планок — как у `fence_picket` (05), чтобы секции стояли в одну линию. Слева столб, правый край открыт под столб следующей секции.",
+  "base": "fence_picket"
  },
  {
   "id": "yard_flag",
@@ -2878,7 +2898,7 @@
   },
   "materials": [
    "iron",
-   "rope",
+   "cable",
    "rubber",
    "glass"
   ],
@@ -2949,7 +2969,8 @@
    "paper",
    "wood",
    "cloth",
-   "rope"
+   "rope",
+   "cable"
   ],
   "tones": [
    "brown cardboard and pale cloth",
@@ -2978,7 +2999,7 @@
  {
   "id": "token_bunker",
   "id_new": true,
-  "name": "Жетон бункера",
+  "name": "Жетон бункера 1-го тира",
   "priority": "P1",
   "status": "ready",
   "source": [
@@ -2990,8 +3011,8 @@
   "kind": "small",
   "size_m": [
    0.08,
-   0.08,
-   0.015
+   0.015,
+   0.08
   ],
   "faces": 400,
   "summary_ru": "Толстый железный жетон с дыркой посередине, как жетон метро.",
@@ -3029,8 +3050,50 @@
   "decals": [
    "номер тира, трафарет ГО"
   ],
-  "variants": "жетоны тиров 2–4: каждый свой. Предложение: та же монета, но с другой дыркой в Blender — квадратная у 2-го, шестиугольная у 3-го, щель-зрачок у 4-го",
+  "variants": "жетоны тиров 2–4 — отдельные объекты `token_bunker_2`, `token_bunker_3`, `token_bunker_4`",
   "note": "В документе только название и «у каждого тира свои». Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+ },
+ {
+  "id": "token_bunker_2",
+  "id_new": true,
+  "name": "Жетон бункера 2-го тира",
+  "priority": "P2",
+  "status": "needs_decision",
+  "source": [
+   "«Бункеры» 7: у каждого тира свои жетоны",
+   "«Каталог» 3.9: форма идёт от производителя"
+  ],
+  "kind": "small",
+  "summary_ru": "Жетон промышленных бункеров. Вид не описан.",
+  "question": "Как выглядит жетон 2-го тира? Предлагаю: круглый стальной жетон с квадратной дыркой и жёлто-чёрным ободом."
+ },
+ {
+  "id": "token_bunker_3",
+  "id_new": true,
+  "name": "Жетон бункера 3-го тира",
+  "priority": "P2",
+  "status": "needs_decision",
+  "source": [
+   "«Бункеры» 7: у каждого тира свои жетоны",
+   "«Каталог» 3.9: форма идёт от производителя"
+  ],
+  "kind": "small",
+  "summary_ru": "Жетон военных бункеров. Вид не описан.",
+  "question": "Как выглядит жетон 3-го тира? Предлагаю: оливковый жетон с шестиугольной дыркой и гранёным краем."
+ },
+ {
+  "id": "token_bunker_4",
+  "id_new": true,
+  "name": "Жетон бункера 4-го тира",
+  "priority": "P2",
+  "status": "needs_decision",
+  "source": [
+   "«Бункеры» 7: у каждого тира свои жетоны",
+   "«Каталог» 3.9: форма идёт от производителя"
+  ],
+  "kind": "small",
+  "summary_ru": "Жетон Ядра ИИ. Вид не описан.",
+  "question": "Как выглядит жетон 4-го тира? Предлагаю: гладкий диск чёрного стекла с прорезью-зрачком и белой линией по краю."
  },
  {
   "id": "credit_chip",
@@ -3099,7 +3162,7 @@
   "id_new": true,
   "name": "Кружка с логотипом корпорации",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 107: коллекция «Довоенный быт»"
   ],
@@ -3144,14 +3207,15 @@
   "decals": [
    "логотип корпорации: кольцо с дугой-«крышей», на переднем боку"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `guard_dog`: цвет линейки домашней техники корпорации. В описании пока мятный из палитры окраины («Стиль» 3.3)."
  },
  {
   "id": "col_home_toy_robot",
   "id_new": true,
   "name": "Игрушечный робот",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 107: коллекция «Довоенный быт»"
   ],
@@ -3200,7 +3264,8 @@
   "decals": [
    "рожица на экранчике"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `guard_dog`: цвет линейки домашней техники корпорации. В описании пока мятный из палитры окраины («Стиль» 3.3)."
  },
  {
   "id": "col_home_photo_album",
@@ -3335,6 +3400,7 @@
    "left": "the same round body and bands"
   },
   "materials": [
+   "cork",
    "wood",
    "paint",
    "iron"
@@ -3435,7 +3501,7 @@
   "materials": [
    "glass",
    "paper",
-   "wood",
+   "cork",
    "rope"
   ],
   "tones": [
@@ -3534,7 +3600,6 @@
    "left": "thin edge curved outward to the right"
   },
   "materials": [
-   "brass",
    "gold"
   ],
   "tones": [
@@ -3803,7 +3868,7 @@
   "id_new": true,
   "name": "Дверной звонок с камерой",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 110: коллекция «Умный посёлок», Заброшенный посёлок",
    "«Стиль» 2.3, строки 64–75: белый пластик, чёрное стекло, выгорание"
@@ -3846,7 +3911,8 @@
    "screen",
    "wires"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `guard_dog`: цвет линейки домашней техники корпорации. В описании пока мятный из палитры окраины («Стиль» 3.3)."
  },
  {
   "id": "col_smart_speaker",
@@ -3906,7 +3972,7 @@
   "id_new": true,
   "name": "Ошейник робота-пса",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 110: коллекция «Умный посёлок», Заброшенный посёлок",
    "«Стиль» 2.3, строки 64–75: белый пластик, чёрное стекло, выгорание",
@@ -3958,14 +4024,15 @@
   "decals": [
    "логотип корпорации на блоке"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `guard_dog`: цвет линейки домашней техники корпорации. В описании пока мятный из палитры окраины («Стиль» 3.3)."
  },
  {
   "id": "col_smart_plate",
   "id_new": true,
   "name": "Табличка «Посёлок под защитой Опекуна»",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 110: коллекция «Умный посёлок», Заброшенный посёлок",
    "«Стиль» 2.3, строки 64–75: белый пластик, чёрное стекло, выгорание"
@@ -4012,7 +4079,8 @@
   "decals": [
    "текст «Посёлок под защитой Опекуна» и логотип с дугой"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `guard_dog`: цвет линейки домашней техники корпорации. В описании пока мятный из палитры окраины («Стиль» 3.3)."
  },
  {
   "id": "col_smart_diary",
@@ -4293,7 +4361,7 @@
   "id_new": true,
   "name": "Посылка без адреса",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 112: коллекция «Доставка», Логистический хаб",
    "«Каталог» 2.1: цвет доставки — предложение, бирюзовый"
@@ -4336,7 +4404,8 @@
    "open box",
    "logo"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке). `parcel` (03) — посылка курьера с лутом; эта отличается пустой наклейкой и размером."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке). `parcel` (03) — посылка курьера с лутом; эта отличается пустой наклейкой и размером.",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "col_post_waybill",
@@ -4356,7 +4425,7 @@
   "id_new": true,
   "name": "Пропеллер дрона",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 112: коллекция «Доставка», Логистический хаб"
   ],
@@ -4398,14 +4467,15 @@
    "guard ring",
    "four blades"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "col_post_scanner",
   "id_new": true,
   "name": "Сканер штрихкодов",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 112: коллекция «Доставка», Логистический хаб",
    "«Каталог» 2.1: цвет доставки — предложение, бирюзовый"
@@ -4452,14 +4522,15 @@
    "screen",
    "stand"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "col_post_badge",
   "id_new": true,
   "name": "Бейдж курьера",
   "priority": "—",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Друзья» 6, строка 112: коллекция «Доставка», Логистический хаб",
    "«Каталог» 2.1: цвет доставки — предложение, бирюзовый"
@@ -4508,7 +4579,8 @@
   "decals": [
    "фото или рожица курьера, имя, логотип"
   ],
-  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке)."
+  "note": "В документе только название: приметы обычные для такой вещи. Размер выведен: настоящий ×1,5 («Каталог» 1.5, мелочь в руке).",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "col_plant_gear",
@@ -4911,7 +4983,7 @@
    "left": "thin edge of the plate"
   },
   "materials": [
-   "glass",
+   "solar_panel",
    "clean_steel"
   ],
   "tones": [
@@ -4996,7 +5068,7 @@
   "size_m": [
    0.36,
    0.24,
-   0.14
+   0.28
   ],
   "summary_ru": "Настольная коробочка диспетчера: крупные клавиши и микрофон на гибкой ножке.",
   "what_en": "Small desktop dispatcher control box with a microphone, switched off",
@@ -5007,7 +5079,7 @@
    "one round black speaker grille at the back right of the top",
    "one short cut cable at the back"
   ],
-  "proportions": "width : depth : height = 36 : 24 : 14 without the microphone. Keys enlarged. Microphone rises one box height above the box.",
+  "proportions": "width : depth : height = 36 : 24 : 28 with the microphone. Box is half of the height, microphone the other half. Keys enlarged.",
   "views": {
    "front": "low box, two rows of keys on the sloping top, microphone standing at the far left, speaker grille at the far right",
    "right": "wedge profile: low at the left, high at the right, microphone stalk rising at the right, cable at the right edge",
@@ -5433,7 +5505,7 @@
    0.18
   ],
   "faces": 1500,
-  "summary_ru": "Буровая коронка: кольцо с тремя толстыми зубами из почти чёрного металла.",
+  "summary_ru": "Буровая коронка: кольцо с шестью толстыми зубами из почти чёрного металла.",
   "what_en": "Rock drill crown bit standing on its thread, teeth up",
   "parts": [
    "one thick steel ring body, open in the centre",
@@ -5451,7 +5523,7 @@
   },
   "materials": [
    "iron",
-   "cast_iron"
+   "tungsten"
   ],
   "tones": [
    "bright worn steel ring",
@@ -5570,7 +5642,7 @@
    "duralumin",
    "clean_steel",
    "dark_plastic",
-   "paint"
+   "circuit"
   ],
   "tones": [
    "mirror platter and aluminium",
@@ -5619,10 +5691,9 @@
    "left": "thin board edge, heatsinks standing out to the right"
   },
   "materials": [
-   "paint",
+   "circuit",
    "duralumin",
    "dark_plastic",
-   "brass",
    "gold"
   ],
   "tones": [
@@ -5844,9 +5915,9 @@
    "left": "thin board edge, wire loops standing out to the right, two brass legs to the left"
   },
   "materials": [
-   "paint",
+   "circuit",
    "dark_plastic",
-   "rope",
+   "cable",
    "clean_steel",
    "brass"
   ],
@@ -6103,9 +6174,9 @@
   "proportions": "width : depth : height = 32 : 22 : 22. Each block twice as long from front to back as it is high.",
   "views": {
    "front": "two blocks side by side at the bottom, one block on top over the joint",
-   "right": "end of one lower block, end of the top block centred above it",
+   "right": "long side of one lower block, long side of the top block above it",
    "back": "two blocks side by side at the bottom, one block on top over the joint",
-   "left": "end of one lower block, end of the top block centred above it"
+   "left": "long side of one lower block, long side of the top block above it"
   },
   "materials": [
    "stone"
@@ -6251,7 +6322,7 @@
    "left": "four plate edges side by side, bar on top, black plastic near at the lower right"
   },
   "materials": [
-   "clean_steel",
+   "lead",
    "dark_plastic"
   ],
   "tones": [
@@ -6267,6 +6338,19 @@
    "rust"
   ],
   "note": "В документе только название: вид обычный для такой вещи. Модель для значка и подбора. Размер около 0,3 м, как у `pickups` («ТЗ убежища» 7.4)."
+ },
+ {
+  "id": "res_old_battery",
+  "id_new": true,
+  "name": "Старый аккумулятор",
+  "priority": "P1",
+  "status": "needs_decision",
+  "source": [
+   "«Лут» 5, электрощит: старый аккумулятор разбирается на 2 свинца и 1 медь"
+  ],
+  "kind": "small",
+  "summary_ru": "Находка из электрощита, идёт на разбор.",
+  "question": "Как выглядит старый аккумулятор? Предлагаю один автомобильный аккумулятор, как в `battery_stack` (05): тёмный корпус, две свинцовые клеммы с белым налётом, треснувший угол."
  },
  {
   "id": "res_scrap_zone",
@@ -6399,21 +6483,21 @@
   "what_en": "One lump of lead ore: metallic cube crystals on stone",
   "parts": [
    "one small piece of pale stone at the bottom",
-   "one cluster of exactly seven shiny lead-grey cubes with stepped flat faces growing on top and on the front of the stone"
+   "one cluster of exactly seven lead-grey cubes with stepped flat faces growing on top and on the front of the stone"
   ],
   "proportions": "width : depth : height = 26 : 20 : 20. Cubes take two thirds of the volume, the largest at the top centre.",
   "views": {
-   "front": "group of shiny cubes over the front and top, pale stone below",
+   "front": "group of lead-grey cubes over the front and top, pale stone below",
    "right": "cubes at the left and on top, bare pale stone at the lower right",
    "back": "bare pale stone, cubes only on top",
    "left": "cubes at the right and on top, bare pale stone at the lower left"
   },
   "materials": [
-   "clean_steel",
+   "lead",
    "stone"
   ],
   "tones": [
-   "shiny cube faces",
+   "light cube faces",
    "gaps between the cubes",
    "blue-grey metal"
   ],
@@ -6471,7 +6555,7 @@
    "left": "smooth lumpy metal with one pit"
   },
   "materials": [
-   "paint",
+   "titanium",
    "stone"
   ],
   "tones": [
@@ -6520,7 +6604,7 @@
    "left": "one lower lump near, the top lump above it"
   },
   "materials": [
-   "cast_iron"
+   "coal"
   ],
   "tones": [
    "shiny faces",
@@ -6869,7 +6953,7 @@
    "left": "rounded end of the bar with the flat grip in front"
   },
   "materials": [
-   "clean_steel"
+   "lead"
   ],
   "tones": [
    "dull grey top",
@@ -6917,7 +7001,6 @@
    "left": "small sloping end of the bar"
   },
   "materials": [
-   "brass",
    "gold"
   ],
   "tones": [
@@ -7118,7 +7201,7 @@
    "left": "the same round cylinder"
   },
   "materials": [
-   "paint"
+   "titanium"
   ],
   "tones": [
    "machined top",
@@ -7168,7 +7251,7 @@
    "left": "seven round rod ends: one in the centre, six around it"
   },
   "materials": [
-   "paint",
+   "tungsten",
    "clean_steel"
   ],
   "tones": [
@@ -7273,7 +7356,7 @@
    "left": "the I shape"
   },
   "materials": [
-   "cast_iron"
+   "alloy_steel"
   ],
   "tones": [
    "worn top edges",
@@ -7373,7 +7456,7 @@
    "left": "narrow pointed end of the plate"
   },
   "materials": [
-   "paint"
+   "titanium"
   ],
   "tones": [
    "worn bevelled edges",
@@ -7421,7 +7504,7 @@
    "left": "three rings one exactly above another"
   },
   "materials": [
-   "clean_steel"
+   "magnet"
   ],
   "tones": [
    "mirror silver rings",
@@ -7470,7 +7553,7 @@
    "left": "the same tip, flat side of the shank at the right edge"
   },
   "materials": [
-   "cast_iron",
+   "tungsten",
    "clean_steel"
   ],
   "tones": [
@@ -7519,7 +7602,7 @@
    "left": "round smooth end of the bar, amber lines meeting its edge"
   },
   "materials": [
-   "glass"
+   "overseer_glass"
   ],
   "tones": [
    "soft reflections on top",
@@ -7678,7 +7761,7 @@
    "left": "narrower bulging side of the bag, hook on top, tube below"
   },
   "materials": [
-   "glass",
+   "film",
    "white_plastic",
    "clean_steel"
   ],
@@ -7871,7 +7954,7 @@
   "size_m": [
    0.26,
    0.18,
-   0.14
+   0.28
   ],
   "faces": 1500,
   "summary_ru": "Белый пластиковый кейс с четырьмя ампулами в мягком гнезде.",
@@ -7882,7 +7965,7 @@
    "one grey foam insert inside",
    "exactly four large sealed glass ampoules lying side by side in the foam, each pointing to the front, pale blue liquid inside"
   ],
-  "proportions": "width : depth : height = 26 : 18 : 14 without the lid. Ampoules enlarged, each one sixth of the width.",
+  "proportions": "width : depth : height = 26 : 18 : 28 with the raised lid. Case is half of the height. Ampoules enlarged, each one sixth of the width.",
   "views": {
    "front": "open case, green square with the white cross on it, four ampoules lying in the foam, lid raised behind",
    "right": "narrow case side, raised lid at the right edge",
@@ -8625,6 +8708,19 @@
   "note": "В документе только название: вид обычный для такой вещи. Модель для значка и подбора. Размер около 0,3 м, как у `pickups` («ТЗ убежища» 7.4)."
  },
  {
+  "id": "res_bait_rare",
+  "id_new": true,
+  "name": "Редкая наживка",
+  "priority": "—",
+  "status": "needs_decision",
+  "source": [
+   "«Друзья» 6, строка 108: награда за коллекцию «Рыбацкая»"
+  ],
+  "kind": "small",
+  "summary_ru": "Награда: сутки рыбак находит больше предметов. Вид не описан.",
+  "question": "Как выглядит редкая наживка? Предлагаю плоскую жестяную коробочку с тремя яркими самодельными мушками на крючках: её не спутать с банкой червей."
+ },
+ {
   "id": "res_fish_pond",
   "id_new": true,
   "name": "Рыба с пруда",
@@ -8772,10 +8868,9 @@
    "left": "thin board edge, chips standing out to the right"
   },
   "materials": [
-   "paint",
+   "circuit",
    "dark_plastic",
    "clean_steel",
-   "brass",
    "gold"
   ],
   "tones": [
@@ -8829,7 +8924,7 @@
    "dark_plastic",
    "white_plastic",
    "brass",
-   "rope"
+   "cable"
   ],
   "tones": [
    "white arm",
@@ -9008,7 +9103,7 @@
   "id_new": true,
   "name": "Аккумулятор дрона",
   "priority": "P2",
-  "status": "ready",
+  "status": "needs_decision",
   "source": [
    "«Схема» 6, строка 173: аккумулятор дрона"
   ],
@@ -9054,7 +9149,8 @@
    "glow",
    "phone"
   ],
-  "note": "В документах внешнего вида деталей нет («Каталог», строка 797: нужен отдельный каталог). Вид настоящей детали. Размер ×1,5. Бирюзовый — предложение цвета доставки («Каталог» 2.1). От `bat_lithium` отличается цветом и клином."
+  "note": "В документах внешнего вида деталей нет («Каталог», строка 797: нужен отдельный каталог). Вид настоящей детали. Размер ×1,5. Бирюзовый — предложение цвета доставки («Каталог» 2.1). От `bat_lithium` отличается цветом и клином.",
+  "question": "Ждёт ответа по `terminal`: цвет линейки доставки корпорации. В описании стоит предложение — бирюзовый."
  },
  {
   "id": "part_wheel",
@@ -9247,7 +9343,7 @@
   "materials": [
    "white_plastic",
    "iron",
-   "rope"
+   "cable"
   ],
   "tones": [
    "white panel",

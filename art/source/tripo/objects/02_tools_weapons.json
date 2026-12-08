@@ -71,7 +71,8 @@
   "note": "Ширина и толщина головы не заданы: плотницкий топор 0,17 × 0,04 м × 1,2. Место трещины на топорище в документах не указано: взята середина.",
   "materials": [
    "old_wood",
-   "iron"
+   "iron",
+   "plastic"
   ],
   "views": {
    "front": "head at the top, cutting edge at the right end, flat end at the left; crack and blue tape on the handle below",
@@ -250,7 +251,7 @@
    "«Стиль» 2.3, правило 2; 6.2",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.24,
@@ -336,7 +337,7 @@
    "«Каталог» 1.9: акцент тира 2+ — чёрная резина с синей побежалостью",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.28,
@@ -350,12 +351,12 @@
    "straw-coloured heat tint near the cutting edge, turning into one blue band along it",
    "one wide shallow groove along the blade on the front and the same on the back",
    "one short square hammer face on the left end of the head",
-   "one straight handle entering the middle of the head from below, fully covered in black rubber cut from an old tyre"
+   "one straight handle entering the middle of the head from below, fully covered in dark rubber cut from an old tyre"
   ],
   "proportions": "total length 0.85, about 3 times the head width. Blade takes two thirds of the head width, hammer end one third. Handle thick, slightly thickened for a game.",
   "tones": [
    "straw-tinted steel near the edge",
-   "steel head and black rubber",
+   "steel head and dark rubber",
    "blue heat-tint band"
   ],
   "wear": "slight",
@@ -399,10 +400,10 @@
    "alloy_steel"
   ],
   "views": {
-   "front": "crescent blade at the right with the blue band along its edge, one groove behind it, square hammer end at the left, black handle down from between them",
-   "right": "narrow view: the tall crescent edge faces the viewer as a thin line, the head gets thicker behind it like a wedge; black handle below",
+   "front": "crescent blade at the right with the blue band along its edge, one groove behind it, square hammer end at the left, dark handle down from between them",
+   "right": "narrow view: the tall crescent edge faces the viewer as a thin line, the head gets thicker behind it like a wedge; dark handle below",
    "back": "mirrored front: crescent blade at the left, hammer end at the right, the same groove and blue band",
-   "left": "narrow view: the flat square hammer face looks at the viewer, black handle below, upper and lower corners of the crescent just show behind it"
+   "left": "narrow view: the flat square hammer face looks at the viewer, dark handle below, upper and lower corners of the crescent just show behind it"
   }
  },
  {
@@ -418,7 +419,7 @@
    "«Схема» 9, строка «Топор, 3»",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.28,
@@ -568,7 +569,8 @@
   "materials": [
    "wood",
    "stone",
-   "rope"
+   "rope",
+   "plastic"
   ],
   "views": {
    "front": "T shape: long sharp stone to the right, blunt wedge stone to the left, wire X over the middle, blue tape near the bottom of the stick",
@@ -671,7 +673,7 @@
    "«Схема» 9: 1 доска, 3 стали",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.5,
@@ -756,7 +758,7 @@
    "«Каталог» 3.1: силуэтный тест, кирка — Т",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.55,
@@ -771,13 +773,13 @@
    "the right side is a pick point curved steeply downward",
    "the left side is a narrow chisel, almost level, with a short straight vertical edge",
    "blue heat tint on both ends of the head, fading to straw colour",
-   "one handle fully covered in black rubber cut from an old tyre",
+   "one handle fully covered in dark rubber cut from an old tyre",
    "one steel cap on the bottom end of the handle"
   ],
   "proportions": "total length 0.95, head 0.55 wide: a little more than half of the length. Clear T shape, the pick side bends down much more than the chisel side. Handle slightly thickened for a game.",
   "tones": [
    "rubbed edges and straw tint on the steel",
-   "steel head and black rubber",
+   "steel head and dark rubber",
    "blue ends of the head"
   ],
   "wear": "slight",
@@ -817,10 +819,10 @@
    "alloy_steel"
   ],
   "views": {
-   "front": "T shape: pick to the right bending steeply down, nearly level chisel to the left, thick middle, blue ends; black handle with a steel cap at the bottom",
-   "right": "narrow view: the down-bent pick faces the viewer in front of the thick middle, rib on top; black handle and steel cap below",
+   "front": "T shape: pick to the right bending steeply down, nearly level chisel to the left, thick middle, blue ends; dark handle with a steel cap at the bottom",
+   "right": "narrow view: the down-bent pick faces the viewer in front of the thick middle, rib on top; dark handle and steel cap below",
    "back": "mirrored front: steep pick to the left, chisel to the right, the same thick middle and blue ends",
-   "left": "narrow view: the blue chisel edge faces the viewer in front of the thick middle, rib on top; black handle and steel cap below"
+   "left": "narrow view: the blue chisel edge faces the viewer in front of the thick middle, rib on top; dark handle and steel cap below"
   }
  },
  {
@@ -836,7 +838,7 @@
    "«Каталог» 3.1: силуэтный тест, кирка — Т",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.55,
@@ -927,7 +929,7 @@
   "summary_ru": "Деревянная лопата: полотно — обрезок доски от поддона с синим торцом, низ стёсан на клин. Черенок — палка, Т-ручка — вторая палка на проволоке.",
   "what_en": "Primitive wooden spade made from a pallet board and two sticks",
   "parts": [
-   "one blade at the top: a flat rectangular piece of pallet board, its upper end hewn thin into a straight wedge edge",
+   "one blade at the top: a flat rectangular piece of light weathered grey pallet board, its upper end hewn thin into a straight wedge edge",
    "the lower end of the board painted blue: the cut end and a narrow band around it",
    "one long stick as the shaft, lying against the back of the board and overlapping its lower half",
    "dark rusty wire lashing the board to the stick right around both, two bands of three thick turns, above the blue end",
@@ -984,6 +986,7 @@
   ],
   "note": "Ширина не задана: доска поддона 0,14 м × 1,2, Т-ручка 0,18 м × 1,2. Синий торец при камере на уровне глаз не виден, поэтому краска заходит узкой полосой на доску.",
   "materials": [
+   "bleached_wood",
    "wood",
    "rope",
    "blue_paint"
@@ -1090,7 +1093,7 @@
    "«Каталог» 1.9: акцент тира 2 — бирюзовая ткань",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.25,
@@ -1175,7 +1178,7 @@
    "«Каталог» 1.9: акцент тира 2+ — чёрная резина с синей побежалостью",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.25,
@@ -1189,13 +1192,13 @@
    "the right side edge of the blade sharpened to a bevel",
    "one wide flat foot step, a thick shelf standing out to the front and back, along the lower edge of the blade, to the right and left of the shaft",
    "blue heat tint along the cutting edges",
-   "one straight shaft fixed to the middle of the lower edge of the blade, covered in black tyre rubber",
-   "one closed D-shaped handle of thick black rubber at the bottom end"
+   "one straight shaft fixed to the middle of the lower edge of the blade, covered in dark tyre rubber",
+   "one closed D-shaped handle of thick dark rubber at the bottom end"
   ],
   "proportions": "total length 1.2, about 4.8 times the blade width, stockier than an ordinary spade. The blade takes a little under one third of the length. The foot step is as wide as the blade. Shaft and handle slightly thickened for a game.",
   "tones": [
    "rubbed steel edges",
-   "steel blade and black rubber",
+   "steel blade and dark rubber",
    "blue heat tint"
   ],
   "wear": "slight",
@@ -1237,9 +1240,9 @@
    "alloy_steel"
   ],
   "views": {
-   "front": "dark pointed blade, point up, sharpened bevel along its right edge, foot step along its lower edge; black shaft and open D-handle at the bottom",
+   "front": "dark pointed blade, point up, sharpened bevel along its right edge, foot step along its lower edge; dark shaft and open D-handle at the bottom",
    "right": "narrow view: the sharpened thin edge faces the viewer, the end of the foot step sticks out to the left and right below it; D-handle edge-on",
-   "back": "mirrored front: the sharpened edge is at the left, foot step along the lower edge, black shaft and D-handle",
+   "back": "mirrored front: the sharpened edge is at the left, foot step along the lower edge, dark shaft and D-handle",
    "left": "narrow view: the blunt thin edge faces the viewer, the end of the foot step sticks out to both sides; D-handle edge-on"
   }
  },
@@ -1365,6 +1368,7 @@
   ],
   "note": "Размер не задан: пробка 0,024 × 0,045 м × 1,5, перо до 0,1 м. Грузило висит на леске под поплавком, поэтому собрано с ним, а не с удочкой.",
   "materials": [
+   "cork",
    "rope",
    "clean_steel"
   ],
@@ -1388,7 +1392,7 @@
    "«Каталог» 1.9: акцент тира 2 — бирюзовая ткань",
    "«Схема» 9: 1 доска, 2 ткани, 1 сталь"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.16,
@@ -1403,7 +1407,7 @@
    "one dark factory-made fishing reel on the right side of the thickest tube near its lower end, its crank handle on the front",
    "turquoise cloth wrapped around the grip below and above the reel, six wide turns"
   ],
-  "proportions": "total length 2.4, very long and thin; tubes are twice as thick as real ones. The four tubes are equally long. The reel is 2.5 times wider than the thickest tube and sits at one tenth of the length from the bottom.",
+  "proportions": "total length 2.4, very long and thin; tubes are twice as thick as real ones. The thickest bottom tube is 0.9 of the 2.4 length, the other three are 0.5 each. The reel is 2.5 times wider than the thickest tube and sits at one tenth of the length from the bottom.",
   "tones": [
    "steel tubes",
    "reel",
@@ -1444,7 +1448,7 @@
    "сложенная, 0,9 м («Каталог» 3.1, 4.2): колена вдвинуть друг в друга в Blender, отдельно не генерировать"
   ],
   "conflicts": "В карточке акцент — оранжевый поплавок, а это отдельная модель; «Каталог» 1.9 даёт тиру 2 бирюзовую обмотку, ткань есть в рецепте. Самой удочке взята бирюза.",
-  "note": "Число трубок и колец не задано: взято четыре по костям `rod_1…4`. Вынос катушки: 0,13 м × 1,2.",
+  "note": "Число трубок и колец не задано: взято четыре по костям `rod_1…4`. Вынос катушки: 0,13 м × 1,2. Нижнее колено 0,9 м, остальные по 0,5 м: так удочка складывается до 0,9 м по карточке.",
   "materials": [
    "clean_steel",
    "cast_iron",
@@ -1549,11 +1553,13 @@
   "variants": [
    "потеря прочности: кожух мнётся, диск тускнеет; модель одна, износ показывает маска («Каталог» 1.4)"
   ],
-  "note": "Ширина и толщина не заданы: диск 0,15 м × 1,2, боковая ручка, батарея мотоцикла 0,13 м × 1,2. Порядок вдоль оси: диск на рабочем конце, батарея сзади (карточка), мотор между ними. Боковая ручка слева: её держит левая рука. `stow` — по «Каталог» 1.6.",
+  "note": "Ширина и толщина не заданы: диск 0,15 м × 1,2, боковая ручка, батарея мотоцикла 0,13 м × 1,2. Порядок вдоль оси: диск на рабочем конце, батарея сзади (карточка), мотор между ними. Боковая ручка слева: её держит левая рука. `stow` — по «Каталог» 1.6. Ремешок `bat_lead` снят: батарея стоит клеммами вниз под хомутом.",
   "materials": [
    "iron",
    "clean_steel",
-   "copper"
+   "copper",
+   "dark_plastic",
+   "white_plastic"
   ],
   "views": {
    "front": "half of the round disc visible at the top, light guard over its lower half, copper motor, side handle to the left, dark pipe, clamp and battery at the bottom",
@@ -1574,7 +1580,7 @@
    "«Каталог» 1.3: тир 2+: тёмная сталь с побежалостью, резина старой шины",
    "«Каталог» 1.9: акцент тира 2+ — чёрная резина с синей побежалостью"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "tool",
   "size_m": [
    0.2,
@@ -1587,14 +1593,14 @@
    "one long straight upright torch body of dark alloy steel tube",
    "one pale ceramic nozzle on the top end: a short cone with a small opening looking up, unlit",
    "blue heat tint on the steel right below the nozzle",
-   "one pistol grip at the lower end of the body, sticking out to the right, covered in black rubber cut from an old tyre",
+   "one pistol grip at the lower end of the body, sticking out to the right, covered in dark rubber cut from an old tyre",
    "one trigger on the right side of the body, just above the grip",
-   "one thick black cable coming out of the free end of the grip, cut off straight after a short stub"
+   "one thick dark cable coming out of the free end of the grip, cut off straight after a short stub"
   ],
   "proportions": "total length 0.5 from the nozzle to the lower end, 2.5 times the width with the grip; the body is as thick as the grip. The nozzle takes one sixth of the length. Cable stub as long as half of the grip and half as thick.",
   "tones": [
    "ceramic nozzle",
-   "steel body and black rubber",
+   "steel body and dark rubber",
    "blue heat tint"
   ],
   "wear": "slight",
@@ -1625,12 +1631,12 @@
   "conflicts": "Акцент карточки — дуга, она горит только в работе. В покое взята синяя побежалость («Каталог» 1.3, 1.9).",
   "note": "Кабель гнётся, а блок висит на поясе героя, поэтому генерируем только горелку. Вынос рукояти и толщина не заданы: горелка 0,17 × 0,05 м × 1,2. Узел кабеля в «Каталоге» 4.2 назван без латинского имени.",
   "materials": [
-   "ceramic",
+   "clean_ceramic",
    "rubber",
    "alloy_steel"
   ],
   "views": {
-   "front": "pistol shape standing nozzle up: straight tube, pale nozzle at the top, black grip sticking out to the right near the bottom, trigger above it, cable stub at the right end of the grip",
+   "front": "pistol shape standing nozzle up: straight tube, pale nozzle at the top, dark grip sticking out to the right near the bottom, trigger above it, cable stub at the right end of the grip",
    "right": "narrow view: the cable stub and the end of the grip face the viewer, trigger right above, tube and nozzle rising behind",
    "back": "mirrored front: grip, trigger and cable stub to the left",
    "left": "narrow view: plain straight tube with the nozzle at the top, grip and trigger hidden behind it"
@@ -1768,7 +1774,9 @@
   "note": "Вынос угольника и толщина не заданы: дюймовая труба 0,034 м и угольник 0,08 м, × 1,2 и толще.",
   "materials": [
    "iron",
-   "cloth"
+   "cloth",
+   "cast_iron",
+   "plastic"
   ],
   "views": {
    "front": "upright pipe, elbow at the top turning to the right with its open mouth at the right edge, thread under it, yellow grip at the bottom",
@@ -1833,7 +1841,7 @@
   "variants": [
    "потеря прочности: зазубрины на кромке; модель одна, износ показывает маска («Каталог» 1.4)"
   ],
-  "note": "Ширина не задана: полотно ножовки 0,07 м × 1,2, с крюком 0,1 м. Число заклёпок не задано: взято три.",
+  "note": "Ширина не задана: полотно ножовки 0,07 м × 1,2, с крюком 0,1 м. Число заклёпок не задано: взято три. Сторона загиба носка не задана: взята сторона лезвия.",
   "materials": [
    "iron",
    "wood",
@@ -1919,7 +1927,7 @@
   "note": "Ширина головы не задана: пожарный топор 0,3 м × 1,2. Число белых полос не задано: взято три.",
   "materials": [
    "iron",
-   "wood",
+   "painted_wood",
    "yellow_paint"
   ],
   "views": {
@@ -1942,7 +1950,7 @@
    "«Каталог» 1.9: акцент тира 2 — бирюзовая ткань",
    "«Каталог» 1.5: +20 % к настоящему, рукояти и кромки толще"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "melee",
   "size_m": [
    0.14,
@@ -2013,7 +2021,7 @@
    "«Каталог» 1.3: тир 2+: резина старой шины",
    "«Каталог» 1.9: акцент тира 2+ — чёрная резина с синей побежалостью"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "melee",
   "size_m": [
    0.13,
@@ -2029,7 +2037,7 @@
    "one small round steel guard between the body and the grip",
    "one copper-coloured capacitor can, a short cylinder fixed upright to the front of the body right above the guard",
    "exactly two thick braided dark wires running up the front of the body from the can, one to each horn",
-   "one grip covered in black rubber cut from an old tyre"
+   "one grip covered in dark rubber cut from an old tyre"
   ],
   "proportions": "total length 0.7: horns one sixth, body half, grip one third. The horns spread three times wider than the pipe. The can is as thick as the pipe. Body slightly thickened for a game.",
   "tones": [
@@ -2062,7 +2070,7 @@
    "потеря прочности: оплётка лопается; модель одна, износ показывает маска («Каталог» 1.4)"
   ],
   "conflicts": "Акцент карточки — мерцание между рогами, это свет. В покое взята синяя побежалость («Каталог» 1.3, 1.9).",
-  "note": "Ширина не задана: разнос рогов 0,11 м × 1,2. Сторона банки не задана: взят front.",
+  "note": "Ширина не задана: разнос рогов 0,11 м × 1,2. Сторона банки не задана: взят front. Цвет оплётки проводов не задан: взят тёмный.",
   "materials": [
    "cast_iron",
    "copper",
@@ -2071,9 +2079,9 @@
    "alloy_steel"
   ],
   "views": {
-   "front": "two copper horns at the top, one left and one right; two wires up the front of the pipe, copper can low in the middle, guard, black grip",
+   "front": "two copper horns at the top, one left and one right; two wires up the front of the pipe, copper can low in the middle, guard, dark grip",
    "right": "narrow view: one horn hides the other; the can sticks out to the left above the guard, wires run along the left edge of the pipe",
-   "back": "the same two horns, plain pipe without wires, the can hidden behind the pipe, guard and black grip",
+   "back": "the same two horns, plain pipe without wires, the can hidden behind the pipe, guard and dark grip",
    "left": "narrow view: one horn hides the other; the can sticks out to the right above the guard, wires along the right edge of the pipe"
   }
  },
@@ -2089,7 +2097,7 @@
    "«Каталог» 1.3: тир 3",
    "«Каталог» 1.9: акцент тира 3 — оранжевый паракорд"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "melee",
   "size_m": [
    0.35,
@@ -2168,7 +2176,7 @@
    "«Каталог» 1.3: тир 3",
    "«Каталог» 1.9: акцент тира 3 — оранжевый паракорд"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "melee",
   "size_m": [
    0.07,
@@ -2274,7 +2282,7 @@
   "separate": [
    "вспышка и дым выстрела",
    "патроны в руке при перезарядке",
-   "тканевая кобура на `hip_r` — снаряжение героя, имени ассета нет"
+   "тканевая кобура на `hip_r` — `holster_cloth`, после героя"
   ],
   "moving": [
    {
@@ -2307,6 +2315,20 @@
    "back": "mirrored front: barrel to the left, grip and hammer to the right, the same rivets and wooden slab",
    "left": "look at the rear: hammer at the top centre, the cylinder bulging out left and right of the narrow frame, grip edge with two wooden slabs below"
   }
+ },
+ {
+  "id": "holster_cloth",
+  "id_new": true,
+  "name": "Тканевая кобура самопала",
+  "priority": "P0",
+  "status": "after_hero",
+  "source": [
+   "«Каталог» 3.3, «Взаимодействие», строка «Самопал»: `hip_r`, в тканевой кобуре",
+   "«Каталог» 1.6: гнездо `hip_r`, 1.7: второй слот виден в своём гнезде"
+  ],
+  "kind": "small",
+  "summary_ru": "Тканевая кобура на правом бедре, в ней самопал во втором слоте.",
+  "note": "Садится на правое бедро героя (`hip_r`), поэтому делается после героя. Форма, цвет и размер в документах не заданы."
  },
  {
   "id": "gun_sawnoff",
@@ -2483,7 +2505,7 @@
    "«Каталог» 1.3: тир 2: прямые кромки, ровные фаски, болты",
    "«Стиль» 2.3: узнаётся по настоящему образцу"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.05,
@@ -2522,7 +2544,7 @@
   ],
   "separate": [
    "вспышка выстрела, гильза",
-   "брезентовая кобура на `hip_r` — снаряжение героя, имени ассета нет"
+   "брезентовая кобура на `hip_r` — `holster_canvas`, после героя"
   ],
   "moving": [
    {
@@ -2557,6 +2579,20 @@
   }
  },
  {
+  "id": "holster_canvas",
+  "id_new": true,
+  "name": "Брезентовая кобура пистолета",
+  "priority": "P2",
+  "status": "after_hero",
+  "source": [
+   "«Каталог» 3.3, «Взаимодействие», строка «Стальной пистолет»: `hip_r`, кобура из брезента",
+   "«Каталог» 1.6: гнездо `hip_r`, 1.7: второй слот виден в своём гнезде"
+  ],
+  "kind": "small",
+  "summary_ru": "Кобура из брезента на правом бедре, в ней стальной пистолет во втором слоте.",
+  "note": "Садится на правое бедро героя (`hip_r`), поэтому делается после героя. Форма, цвет и размер в документах не заданы."
+ },
+ {
   "id": "gun_pump_shotgun",
   "name": "Помповый дробовик",
   "priority": "P2",
@@ -2569,7 +2605,7 @@
    "«Каталог» 1.3: тир 2",
    "«Стиль» 2.3: узнаётся по настоящему образцу"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.07,
@@ -2629,7 +2665,8 @@
   "materials": [
    "clean_steel",
    "cast_iron",
-   "wood"
+   "wood",
+   "plastic"
   ],
   "views": {
    "front": "barrel to the right above the tube magazine, thick yellow pump handle on the tube, dark receiver with the ejection window, trigger, two-plank stock at the left",
@@ -2651,7 +2688,7 @@
    "«Схема» 10: 2 сервопривода, 2 провода",
    "«Стиль» 2.3: узнаётся по настоящему образцу"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.3,
@@ -2663,6 +2700,7 @@
   "parts": [
    "one straight steel pipe receiver in the middle, one ejection window in its front side",
    "one light steel barrel shroud at the muzzle end: a pipe with one row of large round holes on the front side and one on the back side",
+   "one dark steel barrel inside the shroud, seen through the holes, its open round muzzle in the centre of the shroud end",
    "one dark box magazine sticking straight out horizontally from the back side of the receiver: it points image-right in the muzzle view, image-left in the rear view",
    "exactly two small servo motor boxes on top of the receiver",
    "one small dark control box on the front side, right above the pistol grip",
@@ -2716,7 +2754,7 @@
   ],
   "views": {
    "front": "shroud with one row of holes at the right, receiver in the middle with window, two servo boxes on top, yellow and blue wires down to the box above the grip, wire stock at the left; the magazine is hidden behind the receiver",
-   "right": "look into the muzzle: round shroud end, servo boxes above, control box slightly at the left, grip below, long magazine sticking out to the right",
+   "right": "look into the muzzle: round shroud end with the dark barrel hole in its centre, servo boxes above, control box slightly at the left, grip below, long magazine sticking out to the right",
    "back": "shroud to the left, wire stock to the right, the small rectangular end of the magazine faces the viewer on the receiver; servo boxes on top; no window, no wires, no control box",
    "left": "look at the rear: narrow wire frame of the stock, receiver behind it, control box slightly at the right, long magazine sticking out to the left"
   }
@@ -2733,7 +2771,7 @@
    "«Каталог» 1.3: тир 2+: побежалость, резина старой шины",
    "«Стиль» 2.3: узнаётся по настоящему образцу"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.09,
@@ -2749,7 +2787,7 @@
    "one bipod under the forend, its two legs side by side, folded flat toward the muzzle",
    "one scope on top of the receiver: a large round black camera lens looking toward the muzzle, set on the receiver in a broken piece of smooth white plastic shell with a jagged rear edge",
    "one short magazine under the receiver, in front of the grip",
-   "one pistol grip under the rear of the receiver, covered in black tyre rubber with one trigger inside a guard",
+   "one pistol grip under the rear of the receiver, covered in dark tyre rubber with one trigger inside a guard",
    "one skeleton shoulder stock at the rear, dark steel bars with an open middle"
   ],
   "proportions": "total length 1.3, about 4.3 times the height with the scope. Barrel takes half of the length, stock one quarter. The white scope is one sixth of the length and wider than the receiver. Parts slightly thickened for a game.",
@@ -2818,7 +2856,7 @@
    "«Каталог» 3.4, «Энергоячейки»: кассета из пяти белых ячеек",
    "«Каталог» 1.3: тир 2+: резина старой шины"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.18,
@@ -2833,7 +2871,7 @@
    "copper winding around the barrel between the insulators and the fork, six thick turns",
    "one fork at the closed muzzle end: exactly two straight metal electrodes pointing forward, one above the other, empty gap between them",
    "exactly two dark capacitor cans, cylinders lying along the gun, one on the front side and one on the back side of the receiver",
-   "one dark steel receiver behind the barrel with one pistol grip of black tyre rubber and one trigger inside a guard",
+   "one dark steel receiver behind the barrel with one pistol grip of dark tyre rubber and one trigger inside a guard",
    "one cassette of five white cylinder cells in a dark holder, plugged in from below in front of the grip",
    "one plain dark steel shoulder stock at the rear"
   ],
@@ -2901,7 +2939,7 @@
    "«Каталог» 1.3: тир 3: тёмный титан с сине-фиолетовым отливом",
    "«Стиль» 2.3: узнаётся по настоящему образцу"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.08,
@@ -2980,7 +3018,7 @@
    "«Каталог» 1.3: тир 3",
    "«Стиль» 2.3: узнаётся по настоящему образцу"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.11,
@@ -2998,7 +3036,7 @@
    "one short straight support leg pointing down under the rear of the stock",
    "one large thick graphite scope on top of the receiver, on two low mounts, wide clear lenses on both ends"
   ],
-  "proportions": "total length 1.55, about 4.8 times the height. Barrel with the brake takes over half of the length. The brake is three times thicker than the barrel. The scope is one quarter of the length. Parts slightly thickened for a game.",
+  "proportions": "total length 1.55, about 4.8 times the height. Barrel with the brake takes over half of the length. The brake is twice as thick as the barrel. The scope is one quarter of the length. Parts slightly thickened for a game.",
   "tones": [
    "highlights on titanium",
    "graphite receiver and scope",
@@ -3061,7 +3099,7 @@
    "«Каталог» 3.4, «Энергоячейки»",
    "«Каталог» 1.3: тир 3: неодим — серебряные кольца, вырезы"
   ],
-  "family": "salvage",
+  "family": "smith",
   "kind": "gun",
   "size_m": [
    0.16,
@@ -3127,7 +3165,7 @@
   "note": "Высота и ширина не заданы: винтовка 0,25 м × 1,2, кольца 0,16 м. Число контактов не задано: по одному на рельс. Щель между рельсами сверху главная примета, а виды идут с уровня глаз: на картинке она видна только с дула. После генерации проверить сверху, при нужде прорезать в Blender. Приклад — по «приклад в плечо» и правилу тира 3 (вырезы). Спуск со скобой — штатная часть образца, отдельно в карточке не названа.",
   "materials": [
    "cast_iron",
-   "clean_steel",
+   "magnet",
    "white_plastic",
    "paint",
    "titanium",
@@ -3184,7 +3222,7 @@
   "materials": [
    "clean_steel",
    "copper",
-   "cast_iron"
+   "lead"
   ],
   "views": {
    "front": "can below, ten uneven cartridges with crooked bullets above the rim, the near ones in front of the far ones",
@@ -3263,7 +3301,7 @@
   "size_m": [
    0.18,
    0.1,
-   0.12
+   0.22
   ],
   "summary_ru": "Маленький металлический цинк с откидной ручкой и защёлкой. Внутри видны чёрно-синие носики пуль.",
   "what_en": "Small open metal ammunition tin with armour-piercing cartridges",
@@ -3274,7 +3312,7 @@
    "one large latch in the middle of the front side",
    "exactly ten cartridges standing upright inside in two rows of five, only their black-blue pointed tips showing"
   ],
-  "proportions": "width : depth : height = 0.18 : 0.1 : 0.12 without the open lid. The tips rise slightly above the rim. Handle is half as long as the side is wide, latch one quarter of the front height.",
+  "proportions": "width : depth : height = 0.18 : 0.1 : 0.12 without the open lid; 0.22 high with it. The tips rise slightly above the rim. Handle is half as long as the side is wide, latch one quarter of the front height.",
   "tones": [
    "rubbed bare metal edges and latch",
    "zinc tin",
@@ -3295,7 +3333,7 @@
    "светлая трафаретная надпись на передней стенке"
   ],
   "conflicts": "Носики и пена в карточке — тона вещи, значит, содержимое видно: крышка открыта. Размер карточки отнесён к корпусу без открытой крышки, масштаб брать по ширине.",
-  "note": "Светлый тон карточки — надпись, её накладываем в Blender; в промпте светлое — потёртые края. Число патронов — по рецепту (10). Износ в карточке не задан: взят по тиру («Стиль» 2.3, «Каталог» 1.3).",
+  "note": "Светлый тон карточки — надпись, её накладываем в Blender; в промпте светлое — потёртые края. Число патронов — по рецепту (10). Износ в карточке не задан: взят по тиру («Стиль» 2.3, «Каталог» 1.3). Корпус без крышки — 0,12 м по карточке, в size_m высота с открытой крышкой. Сторона ручки не задана: взята правая.",
   "materials": [
    "cast_iron"
   ],
@@ -3320,7 +3358,7 @@
   "size_m": [
    0.2,
    0.08,
-   0.08
+   0.16
   ],
   "summary_ru": "Военный пенал с ребристыми боками: патроны с почти чёрными вольфрамовыми сердечниками стоят в светлой пене по ячейкам.",
   "what_en": "Open long narrow military case with cartridges in foam",
@@ -3331,7 +3369,7 @@
    "exactly ten round cells in the foam, two rows of five",
    "one cartridge standing in each cell, only its near-black pointed tungsten tip showing"
   ],
-  "proportions": "width : depth : height = 0.2 : 0.08 : 0.08 without the open lid, 2.5 times wider than deep. The foam lies just below the rim, the tips rise slightly above the rim.",
+  "proportions": "width : depth : height = 0.2 : 0.08 : 0.08 without the open lid, 0.16 high with it, 2.5 times wider than deep. The foam lies just below the rim, the tips rise slightly above the rim.",
   "tones": [
    "foam",
    "graphite case",
@@ -3350,9 +3388,10 @@
    "tools"
   ],
   "conflicts": "Носики и пена в карточке — тона вещи, значит, содержимое видно: крышка открыта. Размер карточки отнесён к корпусу без открытой крышки, масштаб брать по ширине.",
-  "note": "Число ячеек — по рецепту (10). Износ в карточке не задан: взят по тиру («Стиль» 2.3, «Каталог» 1.3).",
+  "note": "Число ячеек — по рецепту (10). Износ в карточке не задан: взят по тиру («Стиль» 2.3, «Каталог» 1.3). Корпус без крышки — 0,08 м по карточке, в size_m высота с открытой крышкой.",
   "materials": [
    "dark_plastic",
+   "cork",
    "tungsten"
   ],
   "views": {
@@ -3538,7 +3577,8 @@
   "note": "Цвет изоленты и место батареи не заданы: лента тёмная, чтобы акцентом остался светодиод. Прорези по ободу — примета настоящего датчика дыма. Износ в карточке не задан: взят по тиру («Вылазки» 6, «Каталог» 1.3).",
   "materials": [
    "white_plastic",
-   "dark_plastic"
+   "dark_plastic",
+   "plastic"
   ],
   "views": {
    "front": "white disc with vent slots, blue lens near the viewer on top, battery behind it, two tape bands going down the front rim",
@@ -3892,7 +3932,8 @@
    "dark_plastic",
    "yellow_paint",
    "clean_steel",
-   "rope"
+   "rope",
+   "plastic"
   ],
   "views": {
    "front": "long side with two tape bands; on top from left to right: white lens, yellow switch in the middle, wire, detonator",

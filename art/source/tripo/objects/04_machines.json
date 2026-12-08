@@ -8,7 +8,6 @@
    "«Стиль» 2.3, «Как это проверено»: дека с колёсами по углам, мотор сверху, мешок сзади, ручка-рама, боковой выброс, голова с экраном, световая полоса",
    "«Стиль» 2.3, «Фирменные приметы корпорации» и правило 3: белый #ECEDE7, графит, кобальтовый синий, трава на ножах, пятна сока",
    "«Стиль» 2.3, дизайн-система 1 и 5: размер, решётки, колпаки колёс",
-   "art/source/mower/build_mower.py, шапка: кожух, регулятор, антенна, нож из-под передней кромки, решётка сзади и на боках",
    "«Вылазки» 14, «Газонокосильщик подробно»",
    "«ТЗ убежища» 7.2, `mower_wreck`: высота 0,9 м"
   ],
@@ -24,8 +23,8 @@
   "parts": [
    "one low wide rounded mowing deck of warm-white matte plastic at the bottom, panel seams",
    "exactly four chunky graphite rubber wheels with white hubcaps, one at each deck corner, back pair larger",
-   "one engine standing on the deck centre under one cobalt blue cover, one round dial on top of it",
-   "three dark engine grilles: one on the back, one on the right side and one on the left side of the engine",
+   "one engine standing on the deck centre under one cobalt blue cover",
+   "one wide dark engine grille on the back of the engine only",
    "one dark grey fabric grass bag hanging low at the back of the deck, its top lower than the back grille",
    "one tall graphite U-shaped push handle: two tubes rising backwards from the two back deck corners, joined by one straight crossbar at the top",
    "one graphite grass discharge chute on the left side of the deck, between the front and back wheel",
@@ -49,7 +48,9 @@
    "glowing lights",
    "green paint",
    "red paint",
-   "arms"
+   "arms",
+   "side grilles",
+   "dial"
   ],
   "separate": [
    "свет экрана и полосы: цвет задаёт игра по тому, кто управляет машиной («Стиль» 4.4)",
@@ -114,8 +115,7 @@
    "3–5 косилок за вылазку — одна модель: без мешка или антенны, 4–6 рисунков лица, две ступени износа («Вылазки» 14)",
    "остов: та же модель в позе отключения, свет погашен, следы боя, без части панелей («Стиль» 12.2) — правкой в Blender"
   ],
-  "conflicts": "Ширина: «Стиль» 2.3 и «ТЗ» 7.2 — 0,9 м, шапка build_mower.py — 1,0 м по поперечине ручки. Взято 0,9 м из документов.",
-  "note": "Узлы и точки — из договора art/source/mower/export_mower.py. Выброс травы — на правом борту самой косилки, для зрителя спереди это left side. Ручка и антенна тонкие: если сольются, отделить в Blender.",
+  "note": "Узлы и точки — из договора art/source/mower/export_mower.py. Выброс травы — на правом борту самой косилки, для зрителя спереди это left side. Ручка и антенна тонкие: если сольются, отделить в Blender. Решётка одна, сзади: она подсказывает, где спина («Вылазки» 3 и 14). Крупные задние колёса и нож, выступающий вперёд, — приметы настоящей косилки и преувеличенная рабочая часть.",
   "views": {
    "front": "head with the blank screen in the centre, blue cover behind it, one wheel at each side, blade teeth at the bottom, handle crossbar above, chute sticking out at the left edge",
    "right": "head and blade at the left edge, smaller front wheel left, larger back wheel right, engine in the middle, bag low at the right, handle sloping up to the right edge, no chute",
@@ -127,8 +127,8 @@
    "dark_plastic",
    "rubber",
    "glass",
-   "clean_steel",
-   "cloth"
+   "cloth",
+   "iron"
   ]
  },
  {
@@ -140,7 +140,6 @@
    "«ТЗ убежища» 7.2, `mower_wreck`: та же модель, что враг, заросший, без панелей, лицо погасло; 0,9 × 1,6 × 0,9",
    "«ТЗ убежища» 6.2: целый → на 50% без кожуха → исчез",
    "«Стиль» 2.3: примета косилки и ступень «руина»",
-   "art/source/mower/build_mower.py, шапка: износ «Руина», зарос травой и вьюном",
    "«Камера и сетка» 2.4: 1 × 2 клетки"
   ],
   "family": "corp",
@@ -156,8 +155,8 @@
   "parts": [
    "one low wide rounded mowing deck of sun-yellowed white plastic at the bottom, exactly two panels missing on top, one at the right and one at the left of the engine, dark inner frame visible in the holes",
    "exactly four chunky graphite rubber wheels with yellowed hubcaps, one at each deck corner, back pair larger",
-   "one engine standing on the deck centre under one faded blue cover, one round dial on top of it",
-   "three dark engine grilles: one on the back, one on the right side and one on the left side of the engine",
+   "one engine standing on the deck centre under one faded blue cover",
+   "one wide dark engine grille on the back of the engine only",
    "one dark grey fabric grass bag hanging low at the back of the deck, its top lower than the back grille",
    "one tall graphite U-shaped push handle: two tubes rising backwards from the two back deck corners, joined by one straight crossbar at the top",
    "one graphite grass discharge chute on the left side of the deck, between the front and back wheel",
@@ -181,7 +180,9 @@
    "glowing lights",
    "face drawing on the screen",
    "red paint",
-   "seat"
+   "seat",
+   "side grilles",
+   "dial"
   ],
   "separate": [
    "трава насквозь и вьюн — карточками листвы в Blender",
@@ -208,9 +209,9 @@
   "variants": [
    "стадия 2 (50%): без кожуха мотора — тот же файл, узел скрыт"
   ],
-  "note": "Должен быть той же машиной, что `mower`: картинку лучше получить правкой утверждённой картинки косилки. Каких именно панелей нет и где мох, документ не говорит: сняты две сверху, узнаваемые части оставлены. Выброс травы для зрителя — left side. Бюджет 800–2 500 треугольников — «ТЗ» 9.1.",
+  "note": "Должен быть той же машиной, что `mower`: картинку лучше получить правкой утверждённой картинки косилки. Каких именно панелей нет и где мох, документ не говорит: сняты две сверху, узнаваемые части оставлены. Выброс травы для зрителя — left side. Бюджет 800–2 500 треугольников — «ТЗ» 9.1. Решётка одна, сзади: она подсказывает, где спина («Вылазки» 3 и 14). Крупные задние колёса и нож, выступающий вперёд, — приметы настоящей косилки и преувеличенная рабочая часть.",
   "views": {
-   "front": "head with the blank screen in the centre, blue cover behind it, one wheel at each side, blade teeth at the bottom, handle crossbar above, chute sticking out at the left edge, head tilted down",
+   "front": "head with the blank screen in the centre, blue cover behind it, one wheel at each side, blade teeth at the bottom, handle crossbar above, chute sticking out at the left edge, head tilted down, moss on the front of the deck top",
    "right": "head and blade at the left edge, smaller front wheel left, larger back wheel right, engine in the middle, bag low at the right, handle sloping up to the right edge, no chute, moss on cover and bag",
    "back": "grass bag low in the centre, engine grille above it, two larger wheels at the sides, handle tubes and crossbar in front of everything, chute sticking out at the right edge, screen not visible, moss on the bag",
    "left": "head and blade at the right edge, smaller front wheel right, larger back wheel left, chute between the wheels, bag low at the left, handle sloping up to the left edge, moss on cover and bag"
@@ -281,7 +282,8 @@
   "separate": [
    "свет экрана и полосы: цвет задаёт игра по тому, кто управляет машиной («Стиль» 4.4)",
    "зелёная капля, струя и облако химиката",
-   "размытый диск винтов в полёте"
+   "размытый диск винтов в полёте",
+   "жар решётки сзади: оранжевое свечение-подсказка «здесь спина» («Стиль» 3.2)"
   ],
   "moving": [
    {
@@ -326,14 +328,15 @@
    "white_plastic",
    "dark_plastic",
    "glass",
-   "clean_steel"
+   "clean_steel",
+   "cable"
   ]
  },
  {
   "id": "courier",
   "name": "Робот-курьер",
   "priority": "P1",
-  "status": "ready",
+  "status": "needs_decision",
   "id_new": true,
   "source": [
    "«Стиль» 2.3, правила 1 и 3: высокий шкафчик на колёсах, грузовой отсек с покосившейся крышкой, обрывок фирменной ленты",
@@ -384,7 +387,8 @@
   "separate": [
    "свет экрана и полосы: цвет задаёт игра по тому, кто управляет машиной («Стиль» 4.4)",
    "коробка в руках — модель `parcel`",
-   "синие искры на контактах"
+   "синие искры на контактах",
+   "жар решётки сзади: оранжевое свечение-подсказка «здесь спина» («Стиль» 3.2)"
   ],
   "moving": [
    {
@@ -427,7 +431,7 @@
    "остов: та же модель в позе отключения, свет погашен, следы боя, без части панелей («Стиль» 12.2) — правкой в Blender"
   ],
   "conflicts": "Цвет линейки доставки: «Стиль» 2.3 — «подберём», «Каталог» 2.1 и 5.2 — предложение «насыщенный бирюзовый», решить вместе с курьером. Взят бирюзовый: тот же цвет у терминала и посылки.",
-  "note": "Бирюзовый пользователь ещё не утвердил. Место отсека выведено из слова «крышка»: сверху. Медь контактов и число колёс не заданы. Размер выведен: настоящий робот-доставщик около 1,2 м × 1,4. Декор из головы курьера и робот с цветами у ворот — другая партия. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Бирюзовый пользователь ещё не утвердил. Место отсека выведено из слова «крышка»: сверху. Медь контактов и число колёс не заданы. Размер выведен: настоящий робот-доставщик около 1,2 м × 1,4. Декор из головы курьера и робот с цветами у ворот — другая партия. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Описание готово: после ответа поправить цвет и поставить ready.",
   "views": {
    "front": "blank screen in the upper part, light strip below it, one arm at each edge, lid on top higher at the right",
    "right": "plain side, screen side of the body faces left, one arm in the middle, tape hanging from the lid above the arm",
@@ -441,7 +445,8 @@
    "glass",
    "copper",
    "paint"
-  ]
+  ],
+  "question": "ждёт ответа по `terminal` (цвет линейки доставки)."
  },
  {
   "id": "guard_dog",
@@ -624,7 +629,8 @@
    "white_plastic",
    "dark_plastic",
    "glass",
-   "clean_steel"
+   "clean_steel",
+   "cable"
   ]
  },
  {
@@ -678,7 +684,8 @@
   ],
   "separate": [
    "свет глаза: цвет задаёт игра по тому, кто управляет машиной («Стиль» 4.4)",
-   "бело-голубой накал катушек, разряды, искры в лужах, дым катушек"
+   "бело-голубой накал катушек, разряды, искры в лужах, дым катушек",
+   "жар решётки сзади: оранжевое свечение-подсказка «здесь спина» («Стиль» 3.2)"
   ],
   "moving": [
    {
@@ -719,9 +726,9 @@
    "yellow_paint",
    "iron",
    "copper",
-   "ceramic",
    "glass",
-   "rubber"
+   "cable",
+   "clean_ceramic"
   ]
  },
  {
@@ -816,7 +823,7 @@
    "3–5 экземпляров: другая цветная панель, наклейки, вмятины, потерянная деталь, метки выживших («Стиль» 2.3, правило 6) — правкой в Blender",
    "остов: та же модель в позе отключения, свет погашен, следы боя, без части панелей («Стиль» 12.2) — правкой в Blender"
   ],
-  "note": "Мачта, цепи и противовес — приметы настоящего погрузчика. Размер выведен: 1,2 × 3,6 × 2,1 м × 1,4. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Мачта, цепи и противовес — приметы настоящего погрузчика. Размер выведен: 1,2 × 3,6 × 2,1 м × 1,4. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Закрытая бронёй кабина в документах не описана: взята у настоящего погрузчика, окон нет, потому что броня сплошная («Стиль» 4.2).",
   "views": {
    "front": "mast across the centre, two forks end-on at the bottom, headlamp in the gap of the mast, camera at the right above the cabin",
    "right": "forks pointing to the left edge, mast next, closed cabin in the middle, camera on its rod near, counterweight at the right edge, larger front tyre left",
@@ -903,21 +910,22 @@
    "«Лут» 6: алюминий, аккумулятор дрона",
    "«Друзья и коллекции» 6, «Доставка»: пропеллер дрона"
   ],
-  "family": "corp",
+  "family": "industrial",
   "kind": "machine",
   "faces": 1500,
   "summary_ru": "Один маленький дрон из большого роя логистического хаба. В кадре их десятки, поэтому форма очень простая.",
-  "question": "Чей это почерк: белый пластик корпорации с бирюзовой линейкой доставки или жёлтая промышленная техника? Предлагаю корпорацию: белый квадрокоптер около 0,6 м с бирюзовым захватом-коробом под брюхом.",
+  "question": "Какой формы дрон-доставщик? Предлагаю жёлтый квадрокоптер около 0,6 м с чёрными полосами, открытой рамой и захватом для посылки под брюхом.",
   "what_en": "Small parcel delivery drone",
   "parts": [
    "light open frame with visible motors and wires",
-   "rotors with propellers"
+   "rotors with propellers",
+   "worn yellow paint with black diagonal stripes"
   ],
   "separate": [
    "свет: цвет задаёт игра («Стиль» 4.4)",
    "сборный остов роя после победы («Лут» 6): куча таких же сбитых дронов"
   ],
-  "conflicts": "Почерк: «Стиль» 4.2 называет рой промышленным (жёлтый с чёрным), «Стиль» 2.3 относит доставку к корпорации (белый пластик, цвет линейки доставки). Выбор — в вопросе.",
+  "conflicts": "«Стиль» 2.3 относит доставку дронами к услугам корпорации, но «Стиль» 4.2 прямо называет рой промышленным. Взят промышленный почерк.",
   "note": "Дронов на экране десятки, поэтому бюджет урезан до 1 500 треугольников. Приоритет выведен по «Каталогу» 4."
  },
  {
@@ -957,7 +965,7 @@
    "нейтральный робот 2-й главы и «машина, которая не нападает»: та же модель, глаза янтарные и плавно «дышат» («Стиль» 4.4, 5.2) — цветом света в игре, новой модели не нужно",
    "остов: та же модель в позе отключения, свет погашен, следы боя, без части панелей («Стиль» 12.2) — правкой в Blender"
   ],
-  "note": "Приоритет выведен по «Каталогу» 4."
+  "note": "Приоритет выведен по «Каталогу» 4. Ремонтные дроны бункеров («Бункеры», лор сброса) в игре не показаны, модели не нужны."
  },
  {
   "id": "security_android",
@@ -1010,7 +1018,7 @@
    "red paint"
   ],
   "separate": [
-   "оружие в руках — отдельная модель",
+   "оружие в руках — `gun_android_security`",
    "свет визора и полосы: цвет задаёт игра («Стиль» 4.4)",
    "прицельная линия",
    "жар решётки сзади: оранжевое свечение-подсказка «здесь спина» («Стиль» 3.2)"
@@ -1042,6 +1050,21 @@
   ]
  },
  {
+  "id": "gun_android_security",
+  "name": "Оружие охранного андроида",
+  "priority": "P2",
+  "status": "needs_decision",
+  "id_new": true,
+  "source": [
+   "«Вылазки» 14, средний пояс: огнестрел из укрытий",
+   "«Стиль» 4.1, «Охранные»: обтекаемые, графит и белый"
+  ],
+  "family": "corp",
+  "kind": "gun",
+  "summary_ru": "Ствол в руках охранного андроида. Вид не описан.",
+  "question": "Какое оружие у андроидов? Предлагаю охранному — короткий обтекаемый карабин в белом и графите, штурмовику — угловатый автомат в оливе и тёмном металле."
+ },
+ {
   "id": "heavy_exoskeleton",
   "name": "Тяжёлый экзоскелет (элита)",
   "priority": "P2",
@@ -1052,19 +1075,21 @@
    "«Лут» 6: промышленные, гидравлика",
    "«Стиль» 4.1, «Промышленные»",
    "«Стиль» 4.2: тяжёлая — тёмный «кирпич» хотя бы в полтора раза крупнее героя, толстые края",
-   "«Мир» 8: Агрокомплекс, Энергостанция"
+   "«Мир» 8: Агрокомплекс, Энергостанция",
+   "«Вылазки» 3: сзади — мотор, решётка, кабели, люк"
   ],
   "family": "industrial",
   "kind": "machine",
   "faces": 15000,
-  "summary_ru": "Грузовой экзоскелет, который ходит сам: тёмный, массивный, с открытой гидравликой, бьёт тяжело и медленно. Кто или что внутри, документы не говорят.",
-  "question": "Есть ли кто-то внутри экзоскелета? Предлагаю пустой: место человека зияет, ремни висят, вместо головы фара на штанге, вместо кистей тяжёлые клешни; высота 2,7 м.",
+  "summary_ru": "Грузовой экзоскелет, который ходит сам: тёмный, массивный, с открытой гидравликой, бьёт тяжело и медленно. Человека внутри нет: это машина.",
+  "question": "Утверждаем вид пустого экзоскелета? Предлагаю: место человека зияет, ремни висят, вместо головы фара на штанге, вместо кистей тяжёлые клешни; высота 2,7 м.",
   "what_en": "Heavy industrial load-lifting exoskeleton, human-shaped",
   "parts": [
    "massive dark human-shaped steel frame with very thick edges",
    "exposed hydraulic cylinders on arms and legs",
    "worn dark yellow paint with black diagonal stripes",
-   "one headlamp or camera on a rod instead of a head"
+   "one headlamp or camera on a rod instead of a head",
+   "one wide dark engine grille in the middle of the back"
   ],
   "forbid": [
    "person inside",
@@ -1140,7 +1165,7 @@
    "red paint"
   ],
   "separate": [
-   "оружие в руках — отдельная модель",
+   "оружие в руках — `gun_android_assault`",
    "свет щели и линз: цвет задаёт игра («Стиль» 4.4)",
    "жар решётки сзади: оранжевое свечение-подсказка «здесь спина» («Стиль» 3.2)"
   ],
@@ -1173,13 +1198,28 @@
   ]
  },
  {
+  "id": "gun_android_assault",
+  "name": "Оружие андроида-штурмовика",
+  "priority": "P2",
+  "status": "needs_decision",
+  "id_new": true,
+  "source": [
+   "«Вылазки» 14, глубокий пояс: очереди",
+   "«Стиль» 4.1, «Военные»: гранёные, олива и тёмный металл"
+  ],
+  "family": "military",
+  "kind": "gun",
+  "summary_ru": "Автомат в руках штурмовика: стреляет очередями. Вид не описан.",
+  "question": "ждёт ответа по `gun_android_security`."
+ },
+ {
   "id": "spider_turret",
   "name": "Турель-паук",
   "priority": "P2",
   "status": "ready",
   "id_new": true,
   "source": [
-   "«Стиль» 4.1, «Военные»: гранёные, низкие и широкие, симметричные; олива и тёмный металл, плиты с видимыми швами; несколько линз",
+   "«Стиль» 4.1, «Военные»: гранёные, низкие и широкие, симметричные; олива и тёмный металл, плиты с видимыми швами; узкая щель, несколько линз",
    "«Стиль» 4.2: бронированная",
    "«Стиль» 4.3: прицельная линия перед выстрелом",
    "«Вылазки» 14, глубокий пояс: бьёт далеко с позиции, подобраться вплотную",
@@ -1200,6 +1240,7 @@
    "one faceted olive turret on a round ring on top of the hull centre",
    "one very long thick dark gun barrel on the front of the turret, pointing straight forward",
    "exactly three small round dark lenses in one row on the turret front, centred above the barrel",
+   "one narrow horizontal dark slit across the turret front, above the lenses",
    "one dark vent grille in the turret back, one square hatch on the hull back below it"
   ],
   "proportions": "width : depth : height = 2.8 : 3.2 : 1.6. Hull half of the width. Turret half as long as the hull. Barrel twice as long as the turret, its tip reaches well beyond the front feet. Knees rise to the hull top. Legs thick, wide gaps between them.",
@@ -1276,9 +1317,9 @@
   ],
   "note": "Число ног взято у настоящего паука, в документах не задано: если тяжело читать и анимировать, проще шесть или четыре. Размер выведен: автоматическая турель около 1 м × 1,5 плюс ноги. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
   "views": {
-   "front": "turret in the centre, barrel seen end-on, three lenses above it, four legs at each side, mirror-symmetrical",
+   "front": "turret in the centre, barrel seen end-on, three lenses above it, narrow slit above the lenses, four legs at each side, mirror-symmetrical",
    "right": "barrel pointing to the left edge, turret in the centre, four near legs spread evenly under it",
-   "back": "vent grille on the turret, hatch on the hull below it, four legs at each side, barrel and lenses hidden",
+   "back": "vent grille on the turret, hatch on the hull below it, four legs at each side, barrel, slit and lenses hidden",
    "left": "barrel pointing to the right edge, turret in the centre, four near legs spread evenly under it"
   },
   "materials": [
@@ -1507,7 +1548,7 @@
   "family": "overseer",
   "kind": "machine",
   "summary_ru": "Машины, которые Надзор создал сам: цельное чёрное стекло, красные щели, части парят. Состав в документах нарочно не раскрыт.",
-  "question": "Сколько видов рядовых машин нужно центру? Предлагаю два — ближний и дальний — и вернуться к ним после глубокого пояса, чтобы не раскрывать их раньше.",
+  "question": "отложено документом: вид держим в секрете до самого ядра («Вылазки» 14). Сейчас ответа не нужно.",
   "parts": [
    "smooth flowing shell of black glass without seams",
    "thin red line slits in the shell",
@@ -1523,7 +1564,7 @@
   "separate": [
    "красный свет линий и поле между частями"
   ],
-  "note": "Приоритет выведен по «Каталогу» 4."
+  "note": "Приоритет выведен по «Каталогу» 4. Прежнее предложение: два — ближний и дальний — и вернуться к ним после глубокого пояса, чтобы не раскрывать их раньше."
  },
  {
   "id": "core_sentinel",
@@ -1540,7 +1581,7 @@
   "kind": "machine",
   "faces": 15000,
   "summary_ru": "Элитная машина центра. Вид не описан.",
-  "question": "«Стражи ядра» — это отдельная элита или тот же финальный босс? Предлагаю отдельную элиту, уменьшенную родню босса, и придумать её вместе с ним.",
+  "question": "отложено документом: вид держим в секрете до самого ядра («Вылазки» 14). Сейчас ответа не нужно.",
   "parts": [
    "smooth flowing shell of black glass without seams",
    "thin red line slits in the shell",
@@ -1556,8 +1597,8 @@
   "separate": [
    "красный свет линий и поле между частями"
   ],
-  "conflicts": "«Мир» 12 и «Стиль» 4.1 называют «стражами ядра» элиту центра, а «Вылазки» 14 и «Бункеры» 2 — финального босса «Страж ядра». Описаны двумя объектами.",
-  "note": "Приоритет выведен по «Каталогу» 4."
+  "conflicts": "Имена похожи: «стражи ядра» — элита центра («Мир» 12), «Страж ядра» — финальный босс («Вылазки» 14). Это разные машины.",
+  "note": "Приоритет выведен по «Каталогу» 4. Прежнее предложение: отдельную элиту, уменьшенную родню босса, и придумать её вместе с ним."
  },
  {
   "id": "boss_warden",
@@ -1767,7 +1808,7 @@
    "one dark steel cap on top of the coil",
    "exactly four ribbed white ceramic insulators under the coil, one at each corner",
    "one low square steel foot block at the bottom, worn yellow paint, black diagonal stripes on all four sides",
-   "one short thick dark rubber cable end sticking out of the middle of the foot block back"
+   "one short thick dark insulated cable end sticking out of the middle of the foot block back"
   ],
   "proportions": "width : depth : height = 1.2 : 1.2 : 2.2. Coil with cap is two thirds of the height, insulators one fifth, foot block the rest. Turns thick, about twelve visible.",
   "tones": [
@@ -1799,9 +1840,9 @@
   "materials": [
    "copper",
    "iron",
-   "ceramic",
    "yellow_paint",
-   "rubber"
+   "cable",
+   "clean_ceramic"
   ]
  },
  {
@@ -1877,7 +1918,7 @@
   "family": "military",
   "kind": "boss",
   "summary_ru": "Сердце роя: ядро-матка прячется в облаке дронов и раскрывается от ЭМИ. Вид не описан.",
-  "question": "Как выглядит ядро-матка? Предлагаю висящий гранёный шар около 2,5 м из тёмных плит-лепестков с гнёздами для дронов: от ЭМИ лепестки раскрываются, и видно светлое ядро.",
+  "question": "Как выглядит Рой? Предлагаю матку — висящий гранёный шар около 2,5 м из тёмных плит-лепестков, от ЭМИ они раскрываются и видно светлое ядро; дроны — тёмные клинья около 0,4 м с одной линзой, без винтов, складываются в гнёзда матки.",
   "separate": [
    "облако дронов — `boss_swarm_drone`",
    "свет ядра внутри"
@@ -1904,11 +1945,11 @@
   "kind": "machine",
   "faces": 800,
   "summary_ru": "Один из множества дронов вокруг матки. Вид не описан; в кадре их десятки.",
-  "question": "Как выглядит дрон Роя? Предлагаю гранёный тёмный клин около 0,4 м с одной линзой и без винтов: он складывается в гнездо матки, как плитка её брони.",
+  "question": "ждёт ответа по `boss_swarm_core`.",
   "separate": [
    "свет глаза: цвет задаёт игра по тому, кто управляет машиной («Стиль» 4.4)"
   ],
-  "note": "Не путать с дронами-доставщиками. Приоритет выведен по «Каталогу» 4."
+  "note": "Не путать с дронами-доставщиками. Приоритет выведен по «Каталогу» 4. Прежнее предложение: гранёный тёмный клин около 0,4 м с одной линзой и без винтов: он складывается в гнездо матки, как плитка её брони."
  },
  {
   "id": "boss_core_guardian",
@@ -1926,7 +1967,7 @@
   "family": "overseer",
   "kind": "boss",
   "summary_ru": "Финальный босс. Вид нарочно не раскрыт.",
-  "question": "Когда придумываем финального босса? Предлагаю после Шагохода и Роя, отдельным разговором и отдельным закрытым файлом, чтобы вид не попал в общий документ.",
+  "question": "отложено документом: вид держим в секрете до самого ядра («Вылазки» 14). Сейчас ответа не нужно.",
   "parts": [
    "smooth flowing shell of black glass without seams",
    "thin red line slits in the shell",
@@ -1941,7 +1982,7 @@
   "separate": [
    "красный свет линий и поле между частями"
   ],
-  "note": "Приоритет выведен по «Каталогу» 4."
+  "note": "Приоритет выведен по «Каталогу» 4. Прежнее предложение: после Шагохода и Роя, отдельным разговором и отдельным закрытым файлом, чтобы вид не попал в общий документ."
  },
  {
   "id": "cargo_drone_wreck",
@@ -1989,7 +2030,7 @@
   "kind": "prop",
   "faces": 12000,
   "summary_ru": "Военная версия упавшего дрона: рядом военные ящики. Игрок должен узнать её издалека.",
-  "question": "Военный дрон — отдельная форма или перекраска гражданского? Предлагаю свою форму: плоское гранёное летающее крыло в оливе, около 7 м, переломленное пополам.",
+  "question": "Какой формы военный грузовой дрон? Предлагаю плоское гранёное летающее крыло в оливе, около 7 м, переломленное пополам.",
   "what_en": "Crashed military cargo drone",
   "parts": [
    "faceted olive armour plates with visible seams",
@@ -2009,7 +2050,7 @@
   "decals": [
    "цифровой «пиксельный» камуфляж"
   ],
-  "note": "Событие случайное, приоритет не задан."
+  "note": "Событие случайное, приоритет не задан. Форма своя, не перекраска гражданского: «Стиль» 2.3, правило 4."
  },
  {
   "id": "convoy_hauler",
@@ -2128,7 +2169,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Размер выведен от шасси косилки (0,9 м); высота и длина руки не заданы. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Размер выведен от шасси косилки (0,9 м); высота и длина руки не заданы. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами.",
   "views": {
    "front": "arm seen end-on in the centre with the round coupling nearest, open pipe frame behind it, eye above, one wheel at each side",
    "right": "arm reaching to the left edge, eye facing left, open pipe frame above the deck at the right, smaller front wheel left, larger back wheel right",
@@ -2140,7 +2181,7 @@
    "rubber",
    "iron",
    "glass",
-   "rope"
+   "cable"
   ]
  },
  {
@@ -2272,7 +2313,7 @@
    1.5
   ],
   "summary_ru": "Дровосек с аккуратным корпусом, вторым янтарным фонарём и деталью по умению. Какая это деталь, документы не говорят.",
-  "question": "Какая деталь показывает умение дровосека (иногда приносит смолистое бревно)? Предлагаю жестяное ведёрко с потёками смолы на правом боку.",
+  "question": "Какие детали показывают умения на 3-м уровне? Предлагаю: дровосек — ведёрко со смолой; носильщик — прут с вымпелом; повар — колпак; строитель — два тубуса с чертежами; каменщик — банка с кварцем; огородник — вторая корзина; разборщик — лупа; кузнец — клеймо на цепочке; медик — двойная сумка с белыми крестами на зелёном; химик — третья колба; рудокоп — форма для слитка; шахтёр — клетка с датчиком.",
   "what_en": "Neat woodcutter robot built on an old lawn mower chassis, without its saw",
   "parts": [
    "one low old lawn mower deck of faded warm-white plastic as the chassis at the bottom",
@@ -2337,7 +2378,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: жестяное ведёрко с потёками смолы на правом боку."
  },
  {
   "id": "worker_porter_1",
@@ -2363,7 +2404,7 @@
   "summary_ru": "Тележка из супермаркета на широкой тяжёлой раме с большими колёсами. Сверху рельсы под грузовую платформу, спереди голова на стойке.",
   "what_en": "Homemade porter robot built from a supermarket shopping trolley, empty, without its cargo platform",
   "parts": [
-   "one supermarket shopping trolley in the centre: shiny wire basket, one straight push handle at the back, just below the basket rim",
+   "one supermarket shopping trolley in the centre: basket of bare light steel wire, one straight push handle at the back, just below the basket rim",
    "one wide low undercarriage of welded dark steel pipes under the trolley, exactly four large rubber wheels, one at each corner, set far apart",
    "exactly two empty flat steel mounting rails on the basket rim, one along the right and one along the left side, running front to back",
    "one small plain steel head on a short post in front of the basket, its top below the basket rim, one round dark glass eye in its front",
@@ -2372,7 +2413,7 @@
   ],
   "proportions": "width : length : height = 1.3 : 1.7 : 1.3. Mounting rails on the basket rim are the highest point. Wheels one third of the height. Basket two thirds of the undercarriage width and two thirds of its length. Basket wire thick, big open cells.",
   "tones": [
-   "shiny pale steel basket",
+   "bare light steel basket",
    "pipe undercarriage and wheels",
    "blue tape"
   ],
@@ -2420,7 +2461,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Схема» 8 собирает эту роль сразу из деталей II поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
-  "note": "Голова опущена ниже рельсов: иначе она упирается в платформу; высота поэтому 1,3 м. Рельсы добавлены как место крепления платформы. Размер выведен: тележка 0,6 × 1,0 × 1,0 м × 1,4 плюс широкая база. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Голова опущена ниже рельсов: иначе она упирается в платформу; высота поэтому 1,3 м. Рельсы добавлены как место крепления платформы. Размер выведен: тележка 0,6 × 1,0 × 1,0 м × 1,4 плюс широкая база. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами.",
   "views": {
    "front": "head with the eye in the centre before the basket, open pipe undercarriage and one large wheel at each side, rails end-on on the rim",
    "right": "head at the left edge facing left, basket in the middle, push handle at the right edge, open pipe undercarriage with two large wheels, one rail along the rim",
@@ -2432,7 +2473,7 @@
    "iron",
    "rubber",
    "glass",
-   "rope"
+   "cable"
   ]
  },
  {
@@ -2459,7 +2500,7 @@
   "summary_ru": "Тот же носильщик: корзина супермаркета видна, а трубы базы закрыты листовой обшивкой в цвете убежища.",
   "what_en": "Homemade porter robot built from a supermarket shopping trolley, empty, without its cargo platform",
   "parts": [
-   "one supermarket shopping trolley in the centre: shiny wire basket, one straight push handle at the back, just below the basket rim",
+   "one supermarket shopping trolley in the centre: basket of bare light steel wire, one straight push handle at the back, just below the basket rim",
    "one wide low undercarriage under the trolley, closed on all sides with flat sheet-metal panels painted plain blue",
    "exactly four large rubber wheels, one at each corner of the undercarriage, set far apart",
    "exactly two empty flat steel mounting rails on the basket rim, one along the right and one along the left side, running front to back",
@@ -2468,7 +2509,7 @@
   ],
   "proportions": "width : length : height = 1.3 : 1.7 : 1.3. Mounting rails on the basket rim are the highest point. Wheels one third of the height. Basket two thirds of the undercarriage width and two thirds of its length. Basket wire thick, big open cells.",
   "tones": [
-   "shiny pale steel basket",
+   "bare light steel basket",
    "wheels and rails",
    "blue painted panels"
   ],
@@ -2557,10 +2598,10 @@
    1.3
   ],
   "summary_ru": "Носильщик с аккуратным корпусом и вторым фонарём: раз в сутки сам отвозит добычу в убежище. Деталь по умению не описана.",
-  "question": "Какая деталь показывает умение носильщика (раз в сутки сам едет в убежище)? Предлагаю высокий гибкий прут с вымпелом цвета убежища, как у велосипедов для дальней дороги.",
+  "question": "ждёт ответа по `worker_woodcutter_3`.",
   "what_en": "Neat porter robot built from a supermarket shopping trolley, empty, without its cargo platform",
   "parts": [
-   "one supermarket shopping trolley in the centre: shiny wire basket, one straight push handle at the back, just below the basket rim",
+   "one supermarket shopping trolley in the centre: basket of bare light steel wire, one straight push handle at the back, just below the basket rim",
    "one neat wide low undercarriage under the trolley, evenly fitted sheet-metal panels painted plain blue on all sides",
    "exactly four large rubber wheels, one at each corner of the undercarriage, set far apart",
    "exactly two empty flat steel mounting rails on top of the basket, right and left",
@@ -2615,7 +2656,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: высокий гибкий прут с вымпелом цвета убежища, как у велосипедов для дальней дороги."
  },
  {
   "id": "worker_fisher_1",
@@ -2639,9 +2680,9 @@
    2.0
   ],
   "summary_ru": "Робот из складного пляжного шезлонга, который сидит на ящике у воды. Правая рука — удочка, левая держит сеть.",
-  "what_en": "Homemade fisherman robot built from a folding beach deck chair, standing on a box, without its net",
+  "what_en": "Homemade fisherman robot built from a folding beach deck chair, sitting on a box, without its net",
   "parts": [
-   "one closed wooden box at the bottom, the body stands upright on it",
+   "one closed wooden box at the bottom, used as a seat; the reclined deck chair body sits on it, leaning slightly back",
    "body in the centre made of one folding beach deck chair: bare steel tube frame, faded blue and white striped canvas facing front",
    "one long thin arm on the right side shaped like a fishing rod with one reel, joined at mid height, pointing forward and up, no line",
    "one short jointed dark steel arm on the left side at mid height, pointing forward, ending in one empty round coupling",
@@ -2697,19 +2738,19 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Схема» 8 собирает эту роль сразу из деталей II поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
-  "note": "Полосатая парусина и катушка — приметы настоящих шезлонга и удочки. Размер выведен: шезлонг × 1,4, длина удочки не задана. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Полосатая парусина и катушка — приметы настоящих шезлонга и удочки. Размер выведен: шезлонг × 1,4, длина удочки не задана. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Наклон полотна — от настоящего шезлонга. Синий цвет изоленты выбран нами.",
   "views": {
    "front": "striped canvas in the centre, box below, eye above, rod at the right edge rising, short arm with the coupling at the left edge",
-   "right": "rod near, rising from the body to the upper left corner, open tube frame and box at the right, eye facing left, short arm hidden",
+   "right": "rod near, rising from the body to the upper left corner, open tube frame and box at the right, eye facing left, short arm hidden, body leaning slightly back",
    "back": "bare tube frame and back of the canvas with the battery slot in its middle, box below, rod at the left edge, short arm at the right edge",
-   "left": "short arm near, pointing right, open tube frame and box at the left, eye facing right, rod behind rising to the upper right corner"
+   "left": "short arm near, pointing right, open tube frame and box at the left, eye facing right, rod behind rising to the upper right corner, body leaning slightly back"
   },
   "materials": [
    "wood",
    "iron",
    "cloth",
    "glass",
-   "rope"
+   "cable"
   ]
  },
  {
@@ -2734,9 +2775,9 @@
    2.0
   ],
   "summary_ru": "Тот же рыбак: бока и спина шезлонга закрыты листовой обшивкой в цвете убежища, парусина спереди осталась.",
-  "what_en": "Homemade fisherman robot built from a folding beach deck chair, standing on a box, without its net",
+  "what_en": "Homemade fisherman robot built from a folding beach deck chair, sitting on a box, without its net",
   "parts": [
-   "one closed wooden box at the bottom, the body stands upright on it",
+   "one closed wooden box at the bottom, used as a seat; the reclined deck chair body sits on it, leaning slightly back",
    "body in the centre made of one folding beach deck chair, faded blue and white striped canvas facing front",
    "exactly three flat sheet-metal panels painted plain blue, closing the back, right and left side of the body",
    "one long thin arm on the right side shaped like a fishing rod with one reel, joined at mid height, pointing forward and up, no line",
@@ -2796,12 +2837,12 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Наклон полотна — от настоящего шезлонга.",
   "views": {
    "front": "striped canvas in the centre, box below, eye above, rod at the right edge rising, short arm with the coupling at the left edge",
-   "right": "rod near, rising from the body to the upper left corner, blue side panel and box at the right, eye facing left, short arm hidden",
+   "right": "rod near, rising from the body to the upper left corner, blue side panel and box at the right, eye facing left, short arm hidden, body leaning slightly back",
    "back": "blue back panel with the battery slot in its middle, box below, rod at the left edge, short arm at the right edge",
-   "left": "short arm near, pointing right, blue side panel and box at the left, eye facing right, rod behind rising to the upper right corner"
+   "left": "short arm near, pointing right, blue side panel and box at the left, eye facing right, rod behind rising to the upper right corner, body leaning slightly back"
   },
   "materials": [
    "wood",
@@ -2834,9 +2875,9 @@
    2.0
   ],
   "summary_ru": "Рыбак с аккуратным корпусом, вторым фонарём и собственной широкополой шляпой.",
-  "what_en": "Neat fisherman robot built from a folding beach deck chair, standing on a box, without its net",
+  "what_en": "Neat fisherman robot built from a folding beach deck chair, sitting on a box, without its net",
   "parts": [
-   "one closed wooden box at the bottom, the body stands upright on it",
+   "one closed wooden box at the bottom, used as a seat; the reclined deck chair body sits on it, leaning slightly back",
    "body in the centre made of one folding beach deck chair, faded blue and white striped canvas facing front",
    "exactly three neat evenly fitted sheet-metal panels painted plain blue, closing the back, right and left side of the body",
    "one long thin arm on the right side shaped like a fishing rod with one reel, joined at mid height, pointing forward and up, no line",
@@ -2897,12 +2938,12 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Фасон шляпы не описан: взята обычная рыбацкая панама. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Фасон шляпы не описан: взята обычная рыбацкая панама. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Наклон полотна — от настоящего шезлонга.",
   "views": {
    "front": "striped canvas in the centre, box below, eye above, rod at the right edge rising, short arm with the coupling at the left edge, hat on the head, lantern at the left",
-   "right": "rod near, rising from the body to the upper left corner, neat blue side panel and box at the right, eye facing left, short arm hidden, hat on the head",
+   "right": "rod near, rising from the body to the upper left corner, neat blue side panel and box at the right, eye facing left, short arm hidden, hat on the head, body leaning slightly back",
    "back": "blue back panel with the battery slot in its middle, box below, rod at the left edge, short arm at the right edge, hat on the head",
-   "left": "short arm near, pointing right, neat blue side panel and box at the left, eye facing right, rod behind rising to the upper right corner, hat on the head, lantern at the right edge of the body"
+   "left": "short arm near, pointing right, neat blue side panel and box at the left, eye facing right, rod behind rising to the upper right corner, hat on the head, lantern at the right edge of the body, body leaning slightly back"
   },
   "materials": [
    "wood",
@@ -2939,7 +2980,7 @@
    "one old white kitchen food processor as the body in the centre: rounded motor housing, one big round dial on the front",
    "one bare box frame of welded dark steel pipes under the body",
    "exactly four small rubber wheels under the frame, one at each corner",
-   "head on top is one light-blue enamel cooking pot with two small handles, right and left, one round dark glass eye in its front",
+   "head on top is one light-blue enamel cooking pot covered by its own flat enamel lid with two small handles, right and left, one round dark glass eye in its front",
    "one jointed dark steel arm on the right side, held away from the body, holding one oversized long steel soup ladle upright, bowl at the top",
    "exactly two loose thick dark wires, one on the right and one on the left side of the pipe frame, each held by three wraps of blue insulating tape",
    "one empty rectangular battery slot in the middle of the back"
@@ -3000,7 +3041,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "Приоритет: «Каталог» 2.4 — P1, хотя повар открывается со станком 3 (этап 3, по «Каталогу» 4 это P2). Взят P1.",
-  "note": "Размер выведен: чтобы доставал до плиты кухни. Число рук и колёс не задано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые.",
+  "note": "Размер выведен: чтобы доставал до плиты кухни. Число рук и колёс не задано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Крышка кастрюли — наше дополнение: камера смотрит сверху, иначе видно пустое нутро. Синий цвет изоленты выбран нами.",
   "views": {
    "front": "dial on the body, eye on the pot above it, pipe frame below, arm with the upright ladle at the right edge",
    "right": "arm and upright ladle near, in front of the white body, eye facing left, pipe frame below, two wheels",
@@ -3014,7 +3055,7 @@
    "ceramic",
    "rubber",
    "glass",
-   "rope"
+   "cable"
   ]
  },
  {
@@ -3044,7 +3085,7 @@
    "one old white kitchen food processor as the body in the centre: rounded motor housing, one big round dial on the front",
    "one box-shaped lower body under it, closed on all sides with flat sheet-metal panels painted plain blue",
    "exactly four small rubber wheels under the lower body, one at each corner",
-   "head on top is one light-blue enamel cooking pot with two small handles, right and left, one round dark glass eye in its front",
+   "head on top is one light-blue enamel cooking pot covered by its own flat enamel lid with two small handles, right and left, one round dark glass eye in its front",
    "one jointed dark steel arm on the right side, held away from the body, holding one oversized long steel soup ladle upright, bowl at the top",
    "one empty rectangular battery slot in the middle of the back"
   ],
@@ -3108,7 +3149,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Крышка кастрюли — наше дополнение: камера смотрит сверху, иначе видно пустое нутро.",
   "views": {
    "front": "dial on the body, eye on the pot above it, blue lower body below, arm with the upright ladle at the right edge",
    "right": "arm and upright ladle near, in front of the white body, eye facing left, blue lower body below, two wheels",
@@ -3148,13 +3189,13 @@
    1.5
   ],
   "summary_ru": "Повар с аккуратным корпусом и вторым фонарём. Деталь по умению не описана.",
-  "question": "Какая деталь показывает умение повара (иногда выходит фирменное блюдо)? Предлагаю белый поварской колпак на крышке кастрюли.",
+  "question": "ждёт ответа по `worker_woodcutter_3`.",
   "what_en": "Neat cook robot built from an old kitchen food processor, standing still",
   "parts": [
    "one old white kitchen food processor as the body in the centre: rounded motor housing, one big round dial on the front",
    "one neat box-shaped lower body under it, evenly fitted sheet-metal panels painted plain blue on all sides",
    "exactly four small rubber wheels under the lower body, one at each corner",
-   "head on top is one light-blue enamel cooking pot with two side handles, one round dark glass eye in its front",
+   "head on top is one light-blue enamel cooking pot covered by its own flat enamel lid with two side handles, one round dark glass eye in its front",
    "one jointed dark steel arm on the right side, held away from the body, holding one oversized long steel soup ladle upright, bowl at the top",
    "one small lantern with pale unlit glass on the left side of the body",
    "one empty rectangular battery slot in the middle of the back"
@@ -3212,7 +3253,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Крышка кастрюли — наше дополнение: камера смотрит сверху, иначе видно пустое нутро. Прежнее предложение: белый поварской колпак на крышке кастрюли."
  },
  {
   "id": "worker_builder_1",
@@ -3300,7 +3341,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Стиль» 6.2 и «Работники» 8: старый строительный робот; «ТЗ» 7.4: робот из набора деталей; «Стиль» 6.2, уровень 1: голый каркас. Соединено: низ от строительной машины, верх — голый каркас работника.",
-  "note": "Цвет каски не задан: жёлтый, как вся строительная техника. Размер выведен: робот-экскаватор около 0,9 × 1,7 × 1,4 м × 1,4. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4.",
+  "note": "Цвет каски не задан: жёлтый, как вся строительная техника. Размер выведен: робот-экскаватор около 0,9 × 1,7 × 1,4 м × 1,4. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами.",
   "views": {
    "front": "bucket low in the centre, arm above it, open pipe frame behind, eye under the hard hat, one track at each side",
    "right": "bucket at the left edge low, arm bending up to the chassis, open pipe frame above the long track at the right, eye facing left",
@@ -3312,7 +3353,7 @@
    "iron",
    "rubber",
    "glass",
-   "rope"
+   "cable"
   ]
  },
  {
@@ -3444,7 +3485,7 @@
    2.0
   ],
   "summary_ru": "Строитель с аккуратным корпусом и вторым фонарём. Деталь по умению не описана.",
-  "question": "Какая деталь показывает умение строителя (ведёт две стройки сразу)? Предлагаю два тубуса с чертежами за спиной, крест-накрест.",
+  "question": "ждёт ответа по `worker_woodcutter_3`.",
   "what_en": "Neat construction robot like a small excavator without a cabin, standing still",
   "parts": [
    "exactly two wide dark rubber crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -3503,7 +3544,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: два тубуса с чертежами за спиной, крест-накрест."
  },
  {
   "id": "worker_mason_1",
@@ -3521,7 +3562,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Робот с буром на гусеницах; после каждого камня вытирает «лоб» второй рукой. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран каменщик? Предлагаю старую бетономешалку: грушевидный барабан вместо туловища, под ним гусеницы.",
+  "question": "На каких находках собраны девять ролей, для которых основа не названа? Предлагаю: каменщик — бетономешалка; огородник — садовая тачка; разборщик — стиральная машина; кузнец — печка-буржуйка; медик — белый медицинский шкафчик; химик — молочный бидон; рудокоп — шахтная вагонетка; шахтёр — газовый баллон; кладоискатель — круглый пылесос.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -3570,7 +3611,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: старую бетономешалку: грушевидный барабан вместо туловища, под ним гусеницы."
  },
  {
   "id": "worker_mason_2",
@@ -3588,7 +3629,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Каменщик с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_mason_1`). Так ли закрыть каркас: барабан бетономешалки остаётся виден, листом закрыта рама под ним?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -3641,7 +3682,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): барабан бетономешалки остаётся виден, листом закрыта рама под ним."
  },
  {
   "id": "worker_mason_3",
@@ -3660,7 +3701,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Каменщик с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_mason_1`). Какая деталь показывает умение (приносит кварц)? Предлагаю стеклянную банку с крупным кристаллом кварца на поясе.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -3714,7 +3755,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: стеклянную банку с крупным кристаллом кварца на поясе."
  },
  {
   "id": "worker_gardener_1",
@@ -3732,7 +3773,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Высокий робот на тонких ногах-ходулях, чтобы не топтать грядки: в одной руке культиватор, в другой лейка. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран огородник? Предлагаю садовую тачку: её кузов вместо туловища, под ним четыре тонкие ноги-ходули.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "long thin stilt legs under the body, clearly apart",
@@ -3779,7 +3820,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: садовую тачку: её кузов вместо туловища, под ним четыре тонкие ноги-ходули."
  },
  {
   "id": "worker_gardener_2",
@@ -3797,7 +3838,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Огородник с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_gardener_1`). Так ли закрыть каркас: кузов тачки остаётся виден, листом закрыты рама и ноги сверху?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "long thin stilt legs under the body, clearly apart",
@@ -3848,7 +3889,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): кузов тачки остаётся виден, листом закрыты рама и ноги сверху."
  },
  {
   "id": "worker_gardener_3",
@@ -3867,7 +3908,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Огородник с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_gardener_1`). Какая деталь показывает умение (иногда урожай двойной)? Предлагаю вторую корзину для урожая за спиной.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "long thin stilt legs under the body, clearly apart",
@@ -3919,7 +3960,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: вторую корзину для урожая за спиной."
  },
  {
   "id": "worker_scrapper_1",
@@ -3937,7 +3978,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Робот-металлист на гусеницах: в одной руке резак, в другой подъёмный магнит. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран разборщик? Предлагаю старую стиральную машину: белый корпус с круглым люком спереди вместо туловища, под ним гусеницы.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -3987,7 +4028,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: старую стиральную машину: белый корпус с круглым люком спереди вместо туловища, под ним гусеницы."
  },
  {
   "id": "worker_scrapper_2",
@@ -4005,7 +4046,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Разборщик с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_scrapper_1`). Так ли закрыть каркас: белый корпус с люком остаётся виден, листом закрыты бока рамы?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -4059,7 +4100,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): белый корпус с люком остаётся виден, листом закрыты бока рамы."
  },
  {
   "id": "worker_scrapper_3",
@@ -4078,7 +4119,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Разборщик с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_scrapper_1`). Какая деталь показывает умение (платы попадаются вдвое чаще)? Предлагаю лупу на кронштейне перед глазом.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -4133,7 +4174,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: лупу на кронштейне перед глазом."
  },
  {
   "id": "worker_smith_1",
@@ -4151,7 +4192,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Коренастый робот-кузнец: в правой руке молот, в левой клещи, спереди фартук из листа жести. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран кузнец? Предлагаю чугунную печку-буржуйку: круглый чёрный корпус с дверцей вместо туловища, две короткие толстые ноги.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "legs under the body, clearly apart",
@@ -4197,7 +4238,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Какая рука держит молот, не сказано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Какая рука держит молот, не сказано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: чугунную печку-буржуйку: круглый чёрный корпус с дверцей вместо туловища, две короткие толстые ноги."
  },
  {
   "id": "worker_smith_2",
@@ -4215,7 +4256,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Кузнец с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_smith_1`). Так ли закрыть каркас: печка остаётся видна, листом закрыты плечи и ноги?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "legs under the body, clearly apart",
@@ -4265,7 +4306,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): печка остаётся видна, листом закрыты плечи и ноги."
  },
  {
   "id": "worker_smith_3",
@@ -4284,7 +4325,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Кузнец с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_smith_1`). Какая деталь показывает умение (вещь иногда выходит улучшенной)? Предлагаю личное клеймо на цепочке поверх фартука.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "legs under the body, clearly apart",
@@ -4335,7 +4376,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: личное клеймо на цепочке поверх фартука."
  },
  {
   "id": "worker_medic_1",
@@ -4353,7 +4394,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Белый робот-фельдшер на колёсах с зелёным знаком и белым крестом, как на аптеке. Катится осторожно и всех объезжает. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран медик? Предлагаю белый медицинский шкафчик на четырёх колёсах: стеклянная дверца спереди, по бокам две тонкие руки.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "one green sign with one white cross on the front",
@@ -4390,7 +4431,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Белый корпус» («Стиль» 6.2) и «голый каркас» уровня 1 спорят. На уровне 1 белого корпуса нет, остаются знак и рама; белым он становится с уровня 2.",
-  "note": "Есть ли у медика руки, не сказано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Есть ли у медика руки, не сказано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: белый медицинский шкафчик на четырёх колёсах: стеклянная дверца спереди, по бокам две тонкие руки."
  },
  {
   "id": "worker_medic_2",
@@ -4408,7 +4449,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Медик с листовой обшивкой, белый. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_medic_1`). Так ли закрыть каркас: белый шкафчик остаётся, листом закрыта рама; корпус у медика белый, в цвет убежища — только знак на боку?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "white body",
    "one green sign with one white cross on the front",
@@ -4449,7 +4490,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "Уровень 2 красят в цвет убежища, а медик по «Стилю» 6.2 белый. Взят белый: по нему медика узнают.",
-  "note": "Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): белый шкафчик остаётся, листом закрыта рама; корпус у медика белый, в цвет убежища — только знак на боку."
  },
  {
   "id": "worker_medic_3",
@@ -4468,7 +4509,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Медик с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_medic_1`). Какая деталь показывает умение (из рецепта иногда выходит две аптечки)? Предлагаю двойную зелёную сумку с белыми крестами на боках.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "white body",
    "one green sign with one white cross on the front",
@@ -4510,7 +4551,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "Цвет убежища против белого корпуса медика: взят белый.",
-  "note": "Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: двойную зелёную сумку с белыми крестами на боках."
  },
  {
   "id": "worker_chemist_1",
@@ -4528,7 +4569,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Робот-лаборант на ногах: в манипуляторах колбы, по корпусу змеевик, из трубки идёт цветной пар. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран химик? Предлагаю алюминиевый молочный бидон: он вместо туловища, вокруг медный змеевик, две ноги и две руки с колбой в каждой.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "legs under the body, clearly apart",
@@ -4575,7 +4616,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Сколько колб и рук, не сказано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Сколько колб и рук, не сказано. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: алюминиевый молочный бидон: он вместо туловища, вокруг медный змеевик, две ноги и две руки с колбой в каждой."
  },
  {
   "id": "worker_chemist_2",
@@ -4593,7 +4634,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Химик с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_chemist_1`). Так ли закрыть каркас: бидон и змеевик остаются видны, листом закрыты плечи и ноги?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "legs under the body, clearly apart",
@@ -4644,7 +4685,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): бидон и змеевик остаются видны, листом закрыты плечи и ноги."
  },
  {
   "id": "worker_chemist_3",
@@ -4663,7 +4704,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Химик с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_chemist_1`). Какая деталь показывает умение (иногда выходит двойная порция)? Предлагаю третью, самую большую колбу в гнезде за спиной.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "legs under the body, clearly apart",
@@ -4715,7 +4756,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: третью, самую большую колбу в гнезде за спиной."
  },
  {
   "id": "worker_oreminer_1",
@@ -4734,7 +4775,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Проходчик на гусеницах: спереди бур, на голове каска с янтарной лампой. Когда он уходит в жилу, видна только лампа. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран рудокоп? Предлагаю шахтную вагонетку на гусеницах: ржавый кузов вместо туловища, спереди рука с буром.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -4784,7 +4825,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Схема» 8 собирает эту роль сразу из деталей II поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
-  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: шахтную вагонетку на гусеницах: ржавый кузов вместо туловища, спереди рука с буром."
  },
  {
   "id": "worker_oreminer_2",
@@ -4803,7 +4844,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Рудокоп с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_oreminer_1`). Так ли закрыть каркас: кузов вагонетки остаётся виден, листом закрыта рама?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -4856,7 +4897,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): кузов вагонетки остаётся виден, листом закрыта рама."
  },
  {
   "id": "worker_oreminer_3",
@@ -4876,7 +4917,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Рудокоп с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_oreminer_1`). Какая деталь показывает умение (иногда приносит сразу слиток)? Предлагаю литейную форму для слитка на правом боку.",
+  "question": "ждёт ответа по `worker_mason_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "exactly two black crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
@@ -4930,7 +4971,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: литейную форму для слитка на правом боку."
  },
  {
   "id": "worker_pitman_1",
@@ -4949,7 +4990,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Робот своей шахты: спускается под копёр с отбойным молотком. Ни основа, ни привод в документах не названы. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран шахтёр? Предлагаю старый газовый баллон в облезлой жёлтой краске на двух коротких ногах: узкий, чтобы влезал в бадью копра.",
+  "question": "Есть ли у шахтёра ноги? В «Стиле» 6.2 привода нет, в «Схеме» 8 их три. Предлагаю без ног: узкий корпус ездит в бадье копра. Основа — в вопросе `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "one jointed dark steel arm at the front, ending in one empty round coupling",
@@ -4989,7 +5030,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Схема» 8 собирает эту роль сразу из деталей III поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
-  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: старый газовый баллон в облезлой жёлтой краске: узкий, чтобы влезал в бадью копра."
  },
  {
   "id": "worker_pitman_2",
@@ -5008,7 +5049,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Шахтёр с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_pitman_1`). Так ли закрыть каркас: баллон остаётся виден, листом закрыты плечи и ноги?",
+  "question": "ждёт ответа по `worker_pitman_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "one jointed dark steel arm at the front, ending in one empty round coupling",
@@ -5051,7 +5092,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): баллон остаётся виден, листом закрыты плечи."
  },
  {
   "id": "worker_pitman_3",
@@ -5071,7 +5112,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Шахтёр с аккуратным корпусом и вторым янтарным фонарём. Деталь по умению не описана.",
-  "question": "Основа — как у уровня 1 (`worker_pitman_1`). Какая деталь показывает умение (вскрывает богатую жилу)? Предлагаю маленькую клетку с датчиком, как шахтёрская канарейка.",
+  "question": "ждёт ответа по `worker_pitman_1` и `worker_woodcutter_3`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "one jointed dark steel arm at the front, ending in one empty round coupling",
@@ -5115,7 +5156,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: маленькую клетку с датчиком, как шахтёрская канарейка."
  },
  {
   "id": "worker_seeker_1",
@@ -5134,7 +5175,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Самый ценный работник: ходит на ногах, водит тарелкой детектора, копает лапкой и подпрыгивает от радости. Основа из найденного хлама не описана.",
-  "question": "На какой находке собран кладоискатель? Предлагаю старый круглый пылесос на двух птичьих ногах: его шланг держит тарелку детектора, снизу спереди копающая лапка.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one bare body frame of thick welded steel pipes in the centre",
    "legs under the body, clearly apart",
@@ -5184,7 +5225,7 @@
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
   "conflicts": "«Схема» 8 собирает эту роль сразу из деталей III поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
-  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Прежнее предложение: старый круглый пылесос на двух птичьих ногах: его шланг держит тарелку детектора, снизу спереди копающая лапка."
  },
  {
   "id": "worker_seeker_2",
@@ -5203,7 +5244,7 @@
   "family": "salvage",
   "kind": "machine",
   "summary_ru": "Кладоискатель с листовой обшивкой в цвете убежища. Вид зависит от основы уровня 1.",
-  "question": "Основа — как у уровня 1 (`worker_seeker_1`). Так ли закрыть каркас: корпус пылесоса остаётся виден, листом закрыты ноги и спина?",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one body in the centre closed on all sides with flat sheet-metal panels painted plain blue",
    "legs under the body, clearly apart",
@@ -5256,7 +5297,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Обшивка («Стиль» 6.2): корпус пылесоса остаётся виден, листом закрыты ноги и спина."
  },
  {
   "id": "worker_seeker_3",
@@ -5276,7 +5317,7 @@
   "family": "repaired",
   "kind": "machine",
   "summary_ru": "Кладоискатель с аккуратным корпусом и вторым янтарным фонарём, за спиной сундучок.",
-  "question": "Основа — как у уровня 1 (`worker_seeker_1`). Каким сделать сундучок за спиной? Предлагаю маленький деревянный с выпуклой крышкой и железными полосами.",
+  "question": "ждёт ответа по `worker_mason_1`.",
   "parts": [
    "one neat body in the centre, evenly fitted sheet-metal panels painted plain blue on all sides",
    "legs under the body, clearly apart",
@@ -5331,7 +5372,7 @@
   "variants": [
    "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
   ],
-  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4."
+  "note": "Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Прежнее предложение: маленький деревянный с выпуклой крышкой и железными полосами."
  },
  {
   "id": "att_saw_1",
@@ -5509,7 +5550,8 @@
    "left": "disc edge-on as a thin vertical strip with teeth, the two slim prongs at its left and right, hub as a short bump on each, stub below"
   },
   "materials": [
-   "titanium"
+   "titanium",
+   "clean_steel"
   ]
  },
  {
@@ -5687,7 +5729,8 @@
   },
   "materials": [
    "titanium",
-   "tungsten"
+   "tungsten",
+   "clean_steel"
   ]
  },
  {
@@ -5879,7 +5922,8 @@
    "left": "axle end-on, one tine set as a four-armed star, all curved ends turning clockwise, stub below"
   },
   "materials": [
-   "titanium"
+   "titanium",
+   "clean_steel"
   ]
  },
  {
@@ -5975,7 +6019,7 @@
    "one straight upright torch body, clean light steel, made of a front half and a back half, joined by exactly four large bolts on the right side and four on the left side",
    "one light ceramic cone nozzle at the top, pointing up",
    "one steel ring with faint blue heat tint under the nozzle",
-   "one thick dark rubber cable fixed along the back of the body, from the ring to the stub",
+   "one thick dark insulated cable fixed along the back of the body, from the ring to the stub",
    "one short round steel coupling stub at the bottom end"
   ],
   "proportions": "height : width : depth = 0.7 : 0.2 : 0.25. Nozzle one quarter of the height, oversized. Cable one third as thick as the body.",
@@ -6009,8 +6053,8 @@
   },
   "materials": [
    "clean_steel",
-   "rubber",
-   "ceramic"
+   "cable",
+   "clean_ceramic"
   ]
  },
  {
@@ -6038,7 +6082,7 @@
   "parts": [
    "one slim straight upright torch body, dark titanium, exactly three oval cutouts in a column on the right side and three on the left side",
    "one long sharp matte near-black tungsten tip at the top, pointing up, held by one crimped ring",
-   "one thin dark rubber cable fixed along the back of the body, from the crimped ring to the stub",
+   "one thin dark insulated cable fixed along the back of the body, from the crimped ring to the stub",
    "one short round steel coupling stub at the bottom end"
   ],
   "proportions": "height : width : depth = 0.7 : 0.18 : 0.22. Tungsten tip one third of the height, oversized.",
@@ -6069,9 +6113,10 @@
    "left": "three cutouts in a column, cable along the left edge, long dark tip and ring at the top"
   },
   "materials": [
-   "rubber",
    "titanium",
-   "tungsten"
+   "tungsten",
+   "cable",
+   "clean_steel"
   ]
  },
  {
@@ -6129,8 +6174,7 @@
   },
   "materials": [
    "iron",
-   "copper",
-   "rope"
+   "copper"
   ]
  },
  {
@@ -6153,11 +6197,11 @@
    0.45,
    1.2
   ],
-  "summary_ru": "Фабричный подсак: овальный дюралевый обруч на болтах, светлая металлическая сетка.",
+  "summary_ru": "Фабричный подсак: овальный дюралевый обруч на болтах, светлая дюралевая сетка.",
   "what_en": "Landing net head for a robot arm, factory-made",
   "parts": [
    "one even oval hoop of light matte duralumin tube at the top, facing front",
-   "one bag-shaped net of light metal wire fixed all around, bulging straight to the back of the hoop, large even open mesh",
+   "one bag-shaped net of duralumin wire fixed all around, bulging straight to the back of the hoop, large even open mesh",
    "one Y-shaped duralumin bracket below the hoop, exactly two dark bolts at the end of each upper arm",
    "one short round steel coupling stub at the bottom end"
   ],
@@ -6165,7 +6209,7 @@
   "tones": [
    "matte duralumin",
    "bolts and net shadow",
-   "steel-blue tint of the net"
+   "bare bright duralumin edges"
   ],
   "wear": "working",
   "forbid": [
@@ -6190,8 +6234,7 @@
   },
   "materials": [
    "duralumin",
-   "clean_steel",
-   "rope"
+   "clean_steel"
   ]
  },
  {
@@ -6248,8 +6291,8 @@
    "left": "flat oval rim edge-on as a vertical bar at the right, net bulging to the left, stub below the flat oval rim"
   },
   "materials": [
-   "rope",
-   "titanium"
+   "titanium",
+   "clean_steel"
   ]
  },
  {
@@ -6338,7 +6381,7 @@
   "tones": [
    "matte duralumin",
    "bolts and rails",
-   "steel-blue tint in the grooves"
+   "bare bright duralumin edges"
   ],
   "wear": "working",
   "forbid": [
@@ -6417,7 +6460,8 @@
    "left": "side frame with three openings along the full length, one rail along the bottom"
   },
   "materials": [
-   "titanium"
+   "titanium",
+   "clean_steel"
   ]
  },
  {
@@ -6474,7 +6518,7 @@
   "family": "repaired",
   "kind": "tool",
   "summary_ru": "Фабричный бур рудокопа: берёт жилы до 3-го тира.",
-  "question": "Форма решается вместе с `att_oredrill_1`. Предлагаю на тире 2 ту же коническую голову из светлой стали, где каждый зуб вставлен отдельно и прижат болтом.",
+  "question": "ждёт ответа по `att_oredrill_1`.",
   "what_en": "Ore drill head for a robot arm",
   "parts": [
    "one steel drill, light steel, joined with large bolts",
@@ -6496,7 +6540,7 @@
    }
   ],
   "conflicts": "Тир 2 из легированной стали: «Каталог» 1.3 рисует её тёмной с побежалостью, «Стиль» 6.2 (решено, о насадках) — светлой на болтах. Взят «Стиль», от «Каталога» — синеватая побежалость у кромки.",
-  "note": "Приоритет выведен по «Каталогу» 4."
+  "note": "Приоритет выведен по «Каталогу» 4. Прежнее предложение: на тире 2 ту же коническую голову из светлой стали, где каждый зуб вставлен отдельно и прижат болтом."
  },
  {
   "id": "att_oredrill_3",
@@ -6514,7 +6558,7 @@
   "family": "repaired",
   "kind": "tool",
   "summary_ru": "Лёгкий бур рудокопа: берёт любые жилы.",
-  "question": "Форма решается вместе с `att_oredrill_1`. Предлагаю на тире 3 коническую голову из трёх титановых лепестков с просветами и чёрным вольфрамовым остриём.",
+  "question": "ждёт ответа по `att_oredrill_1`.",
   "what_en": "Ore drill head for a robot arm",
   "parts": [
    "one drill of dark titanium with cutouts",
@@ -6535,7 +6579,7 @@
     "what": "бур вращается"
    }
   ],
-  "note": "Приоритет выведен по «Каталогу» 4."
+  "note": "Приоритет выведен по «Каталогу» 4. Прежнее предложение: на тире 3 коническую голову из трёх титановых лепестков с просветами и чёрным вольфрамовым остриём."
  },
  {
   "id": "att_jackhammer_1",
@@ -6718,7 +6762,8 @@
   },
   "materials": [
    "titanium",
-   "tungsten"
+   "tungsten",
+   "clean_steel"
   ]
  },
  {
@@ -6777,7 +6822,7 @@
   "materials": [
    "iron",
    "copper",
-   "rope"
+   "cable"
   ]
  },
  {
@@ -6812,7 +6857,7 @@
   "tones": [
    "duralumin and white block",
    "bolts and grooves",
-   "steel-blue tint of the ring"
+   "bare bright duralumin edges"
   ],
   "wear": "working",
   "forbid": [
@@ -6898,7 +6943,9 @@
   },
   "materials": [
    "titanium",
-   "gold"
+   "gold",
+   "clean_steel",
+   "magnet"
   ]
  },
  {
@@ -7001,7 +7048,8 @@
   },
   "materials": [
    "clean_steel"
-  ]
+  ],
+  "conflicts": "«Стиль» 6.2: каркас из сварных труб; тир 2 там же и в «Каталоге» 1.3 — на болтах. Взяты болты: так видно поколение."
  },
  {
   "id": "part_frame_3",
@@ -7051,7 +7099,6 @@
   },
   "materials": [
    "duralumin",
-   "cast_iron",
    "alloy_steel"
   ]
  },
@@ -7103,8 +7150,8 @@
   },
   "materials": [
    "iron",
-   "rope",
-   "clean_steel"
+   "clean_steel",
+   "cable"
   ]
  },
  {
@@ -7154,8 +7201,8 @@
   },
   "materials": [
    "clean_steel",
-   "rope",
-   "dark_plastic"
+   "dark_plastic",
+   "cable"
   ]
  },
  {
@@ -7180,14 +7227,14 @@
   "parts": [
    "one boxy dark alloy steel motor body, exactly three raised stiffening ribs on the top and three on the left side, running front to back, faint blue heat tint at the edges",
    "one thick bright steel shaft in the centre of the front",
-   "one horizontal clean steel hydraulic cylinder fixed along the right side of the body, running front to back",
+   "one horizontal hydraulic cylinder in worn yellow paint with a bare steel rod end fixed along the right side of the body, running front to back",
    "exactly six thick wires, three blue and three yellow, in one short bundle from the centre of the back"
   ],
   "proportions": "width : depth : height = 0.35 : 0.5 : 0.35. Body two thirds of the depth, shaft sticks out by one fifth, wires the rest.",
   "tones": [
-   "hydraulic cylinder and shaft",
+   "bright steel shaft",
    "alloy steel body",
-   "blue and yellow wires"
+   "yellow cylinder, blue and yellow wires"
   ],
   "wear": "slight",
   "forbid": [
@@ -7198,7 +7245,7 @@
    "red paint"
   ],
   "conflicts": "«Стиль» 6.2 называет приводом колёса, гусеницы или ноги, а рецепт «Схемы» 8 один на все роли. Деталь показана мотором с валом: он подходит любой ходовой.",
-  "note": "Вид в документах задан только рецептом и общим видом поколения; размер выведен под значок и стойку готового в кузнице. Приоритет выведен по «Каталогу» 4.",
+  "note": "Вид в документах задан только рецептом и общим видом поколения; размер выведен под значок и стойку готового в кузнице. Приоритет выведен по «Каталогу» 4. Гидроцилиндр жёлтый, как `part_hydraulics`.",
   "views": {
    "front": "plain front face, shaft in the centre, hydraulic cylinder end-on at the right, wires hidden",
    "right": "shaft at the left edge, body in the middle, hydraulic cylinder along the body, wire bundle at the right edge",
@@ -7207,9 +7254,9 @@
   },
   "materials": [
    "clean_steel",
-   "rope",
-   "cast_iron",
-   "alloy_steel"
+   "alloy_steel",
+   "cable",
+   "yellow_paint"
   ]
  },
  {
@@ -7235,14 +7282,14 @@
   "parts": [
    "one boxy dark alloy steel motor body, exactly three raised stiffening ribs on the top and three on the left side, running front to back, faint blue heat tint at the edges",
    "one thick bright steel shaft in the centre of the front, exactly two large shiny silver magnet rings on it",
-   "one horizontal clean steel hydraulic cylinder fixed along the right side of the body, running front to back",
+   "one horizontal hydraulic cylinder in worn yellow paint with a bare steel rod end fixed along the right side of the body, running front to back",
    "exactly six thick wires, three blue and three yellow, in one short bundle from the centre of the back"
   ],
   "proportions": "width : depth : height = 0.35 : 0.55 : 0.35. Body three fifths of the depth, shaft sticks out by one quarter, wires the rest. Each silver ring half as wide as the body.",
   "tones": [
-   "shiny silver magnet rings and cylinder",
+   "shiny silver magnet rings",
    "alloy steel body",
-   "blue and yellow wires"
+   "yellow cylinder, blue and yellow wires"
   ],
   "wear": "slight",
   "forbid": [
@@ -7251,7 +7298,7 @@
    "rust",
    "red paint"
   ],
-  "note": "Вид в документах задан только рецептом и общим видом поколения; размер выведен под значок и стойку готового в кузнице. Приоритет выведен по «Каталогу» 4.",
+  "note": "Вид в документах задан только рецептом и общим видом поколения; размер выведен под значок и стойку готового в кузнице. Приоритет выведен по «Каталогу» 4. Гидроцилиндр жёлтый, как `part_hydraulics`.",
   "views": {
    "front": "plain front face with the two silver rings on the shaft, shaft in the centre, hydraulic cylinder end-on at the right, wires hidden",
    "right": "shaft with two silver rings at the left edge, body in the middle, hydraulic cylinder along the body, wire bundle at the right edge",
@@ -7260,9 +7307,10 @@
   },
   "materials": [
    "clean_steel",
-   "rope",
-   "cast_iron",
-   "alloy_steel"
+   "alloy_steel",
+   "cable",
+   "magnet",
+   "yellow_paint"
   ],
   "base": "part_drive_3"
  },
@@ -7313,8 +7361,8 @@
   },
   "materials": [
    "iron",
-   "rope",
-   "circuit"
+   "circuit",
+   "cable"
   ]
  },
  {
@@ -7366,9 +7414,9 @@
   "materials": [
    "clean_steel",
    "glass",
-   "rope",
    "circuit",
-   "crystal"
+   "crystal",
+   "cable"
   ]
  },
  {
@@ -7425,9 +7473,9 @@
    "glass",
    "white_plastic",
    "dark_plastic",
-   "rope",
    "circuit",
-   "crystal"
+   "crystal",
+   "cable"
   ],
   "base": "part_control_2"
  },
@@ -7484,10 +7532,10 @@
    "glass",
    "white_plastic",
    "dark_plastic",
-   "rope",
    "gold",
    "circuit",
-   "crystal"
+   "crystal",
+   "cable"
   ],
   "base": "part_control_3"
  },
@@ -7499,7 +7547,7 @@
   "id_new": true,
   "source": [
    "«Схема» 8: поисковая катушка — 6 проводов, 2 оптики, 2 кварца, 1 силовой модуль",
-   "«Каталог» 3.9, силовой модуль: жёлтый корпус с чёрными полосами"
+   "«Каталог» 3.9, силовой модуль: жёлтый корпус с чёрными полосами; полосы как у `part_power`"
   ],
   "family": "repaired",
   "kind": "small",
@@ -7511,12 +7559,12 @@
   "summary_ru": "Медная катушка на жёлтом силовом модуле: в центре два кварца, спереди две линзы. Сердце кладоискателя.",
   "what_en": "Search coil device: copper coil mounted on a power block",
   "parts": [
-   "one boxy power block at the bottom, worn yellow paint with black diagonal stripes on all four sides",
+   "one boxy power block at the bottom, worn yellow paint, one band of black diagonal stripes along the bottom of the front only",
    "one thick round ring of wound copper wire lying flat on top of the block, few large turns",
    "exactly two clear quartz crystals standing upright on the block inside the ring, one at the right and one at the left",
-   "exactly two round glass lenses in black rims side by side on the front of the block"
+   "exactly two round glass lenses in black rims side by side on the front of the block, above the stripes"
   ],
-  "proportions": "width : depth : height = 0.4 : 0.4 : 0.35. Block half of the height, copper ring one quarter, crystals rise above it to the top. Copper ring as wide as the block. Each lens one third of the block width.",
+  "proportions": "width : depth : height = 0.4 : 0.4 : 0.35. Block half of the height, copper ring one quarter, crystals rise above it to the top. Copper ring as wide as the block. Each lens one quarter of the block width. The stripe band is the lower quarter of the block.",
   "tones": [
    "clear quartz and worn yellow block",
    "black stripes and lens rims",
@@ -7531,18 +7579,32 @@
   ],
   "note": "Ручки и клеммы силового модуля убраны: он внутри устройства. Вид в документах задан только рецептом и общим видом поколения; размер выведен под значок и стойку готового в кузнице. Приоритет выведен по «Каталогу» 4.",
   "views": {
-   "front": "two lenses side by side on the striped block, copper ring above, two crystals rising from it",
-   "right": "striped block side, lens rims as a small bump at the left edge, copper ring, the two crystals overlapping as one",
-   "back": "plain striped block back, copper ring, two crystals, no lenses",
-   "left": "striped block side, lens rims as a small bump at the right edge, copper ring, the two crystals overlapping as one"
+   "front": "two lenses side by side on the block above the stripe band, copper ring above, two crystals rising from it",
+   "right": "plain yellow block side, lens rims as a small bump at the left edge, copper ring, the two crystals overlapping as one",
+   "back": "plain yellow block back, copper ring, two crystals, no lenses",
+   "left": "plain yellow block side, lens rims as a small bump at the right edge, copper ring, the two crystals overlapping as one"
   },
   "materials": [
    "yellow_paint",
    "copper",
    "glass",
    "dark_plastic",
-   "rope",
    "crystal"
   ]
+ },
+ {
+  "id": "worker_body_hoist",
+  "name": "Корпус работника на крюке станка",
+  "priority": "P0",
+  "status": "not_tripo",
+  "id_new": true,
+  "source": [
+   "«Каталог» 2.5, станок: при сборке корпус висит на крюке",
+   "«Каталог» 3.11: модель из того же набора деталей"
+  ],
+  "family": "salvage",
+  "kind": "machine",
+  "summary_ru": "Недособранный работник, который висит на тали, пока идёт сборка или прокачка.",
+  "note": "Причина: собираем в Blender из готовых `part_frame_*`, `part_drive_*` и `part_control_*`, новой формы нет."
  }
 ]
