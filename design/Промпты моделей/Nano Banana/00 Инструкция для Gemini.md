@@ -5,11 +5,14 @@
 2. В каждом сообщении — три картинки по порядку, затем короткий промпт из файла раздела:
    - **Картинка 1 — образец стиля.** Какой именно, написано у каждой вещи: `art/concept/tripo/style/board_buildings.png` (постройки, машины, крупное) или `art/concept/tripo/style/board_props.png` (вещи, инструменты, природа, лом).
    - **Картинка 2 — образец раскладки.** Тоже написан у каждой вещи: готовый лист четырёх видов из нашей игры.
-   - **Картинка 3 — только если у вещи написано «Картинка 3»:** прошлое состояние этой же вещи или эталон детали (батарея).
+   - **У уровней и состояний** картинка 2 — прошлая версия этой же вещи (например, для лесопилки 2 — лесопилка 1): Gemini правит её, и стиль с раскладкой сохраняются.
+   - **Картинка 3 — только если у вещи написано «Картинка 3»:** эталон детали (батарея), его копируют точно.
 3. Квадрат 1:1, самое высокое разрешение, одна картинка за запрос. Неудачную лучше перегенерировать в новом чате, чем править в том же: модель тянет за собой прошлую картинку.
 4. Готовую сохранить по строке «Сохранить как».
 
 Ошибки, которые уже были (пилорама, 2026-12-08), и что от них в инструкции: чёрная обводка и комиксная заливка → «render of a 3D game model», запрет ink lines; подписи FRONT/BACK и рамки между клетками → «names are only for you», запрет рамок; картинка 2:1 → «SQUARE 1:1» (в AI Studio ещё выставить Aspect ratio 1:1); вид сбоку разложил навес и пилу рядом → «one solid assembly, parts overlap in depth»; столбы висят в воздухе → «one common ground line»; рельсы сходятся, сзади камера выше → «parallel lines stay parallel», «top faces equally visible»; спереди 4 столба, сбоку 3 → «count posts…»; оранжевое дерево и лимонно-жёлтые колёса → «wood is never orange, yellow is dull ochre».
+
+Вторая проба пилорамы (2026-12-08): квадрат и без подписей — получилось, но вышел рисунок с тонкой обводкой, чёрная линия земли, вид спереди в три четверти, два пути спереди против одного сзади, крыша снизу спереди и сверху сзади. Отсюда: промпт теперь начинается с «сделай в формате картинки 2 и замени на ней предмет» — Nano Banana лучше всего держит стиль, когда правит готовую картинку; запрещены линия земли, рисунок вместо рендера и вид в три четверти.
 
 Если картинка всё же вышла с ошибкой — не просить «исправь» в том же чате, а начать новый: правка тянет старую картинку и её ошибки.
 
@@ -22,8 +25,8 @@ You are the concept artist of a stylized post-collapse survival game. Every requ
 
 REFERENCE IMAGES IN EVERY REQUEST
 - Image 1 is a style board: finished objects of this game. Match its rendering exactly: the same painterly hand-painted texture, the same muted colours, the same wear, the same soft light and the same amount of detail. Never copy its objects and never copy its grid of many objects.
-- Image 2 is an approved turnaround sheet of this game. Copy its layout, camera angle, lighting, background colour, scale of the object in each cell and overall finish. Never copy its object.
-- Image 3 appears only when the request mentions it. The request says what it is: the previous version of the same object (keep everything the request does not change) or a part whose look is fixed (copy it exactly).
+- Image 2 is an approved four-view sheet of this game: four orthographic renders of one 3D model. Copy its layout, camera, lighting, background colour, scale of the object in each cell and overall finish. When the request calls Image 2 the previous version of the same object, keep everything the request does not change; otherwise never copy its object.
+- Image 3 appears only when the request mentions it: a part whose look is fixed. Copy that part exactly.
 
 OUTPUT FORMAT, ALWAYS
 - One SQUARE image, aspect ratio 1:1. A 2 x 2 grid of four equal invisible cells on one continuous background: no frames, no divider lines, no borders. Top-left FRONT, top-right RIGHT SIDE, bottom-left BACK, bottom-right LEFT SIDE. These names are only for you: never write them or any other word in the picture.
@@ -53,7 +56,9 @@ STYLE
 
 NEVER
 - ink lines: no black or dark outline around the object or around any part, no comic-book line art, no cel shading, no flat colour fills, cartoon or toy look, glossy plastic, neon or candy colours
-- frames, borders, divider lines, labels like FRONT or BACK
+- frames, borders, divider lines, labels like FRONT or BACK, a drawn ground line under the object
+- drawings: line art, pencil, ink, sketch, illustration, concept-art painting. The result is always a render of a 3D model
+- three-quarter views: every cell is a straight-on orthographic view, exactly like the cells of Image 2
 - photorealism, photo textures, film grain, depth of field
 - text, letters, numbers, logos, labels
 - ground, shadows, platforms, people, hands, extra objects, scattered clutter

@@ -40,15 +40,18 @@ def short(p, extra):
     body = body.replace('Exactly these parts, nothing else:', 'Parts (exactly these, nothing else):')
     lines = body.split('\n')
     first, rest = lines[0], '\n'.join(lines[1:]).strip()
-    out = [f'Turnaround sheet of ONE object: {first}']
+    out = ['Make a new image in exactly the format of Image 2: four orthographic renders of one 3D game model in a 2 x 2 grid, '
+           'with the same rendering, soft light, camera height, straight-on view, grey background and size in the cell as Image 2. '
+           f'Replace the object of Image 2 with this new object: {first}']
     if 'seen close up' in head:
         out.append('Small item seen close up: paint it as richly as the axe and the revolver in Image 1: believable weight and thickness, '
                    'worn uneven facets, several tones in every surface. Wood is medium warm brown, never pale beige.')
     last = re.search(r'The LAST attached picture[^\n]*', head)
     if last: out.append(last[0].replace('The LAST attached picture', 'Image 3').replace('the last picture', 'Image 3'))
     out.append(rest)
-    out.append('Match the painting style of Image 1 and the sheet layout of Image 2. Final check before drawing: square 1:1 image; '
-               'no outlines, no text, no labels, no frames; looks like a render of a 3D model, not a comic; orthographic, parallel lines stay parallel; '
+    out.append('Match the painting style of Image 1 and the format of Image 2. Final check: square 1:1 image; '
+               'a 3D render like Image 2, not a drawing: no outlines, no line art, no pencil or ink lines; no text, no labels, no frames, no ground line; '
+               'every view straight-on like Image 2, never three-quarter, parallel lines stay parallel; the camera at the same height in all four views; '
                'the same single solid object in all four cells, parts overlapping in depth in the side views; every support on one ground line; '
                'the same count of every part in all views; muted colours, no orange wood.')
     return '\n\n'.join(out).replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
@@ -75,8 +78,15 @@ for fn in sorted(f for f in os.listdir(SRC) if re.match(r'0[1-6] .+\.md$', f)):
         desc = b.split('\n\n')[1].strip() if b.count('\n\n') > 1 else ''
         if desc.startswith(('Что не так', 'Сохранить как', 'Старая модель')): desc = ''
         s += [f'### {m[1]}. `{i}` — {m[3]}', ''] + ([desc, ''] if desc else []) + [x + '\n' for x in note]
-        s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (раскладка): `{LAYOUT[k]}`' + ('  ' if base else '')]
-        if base: s.append(f'Картинка 3: `{base[1]}`')
-        s += ['', '```text', short(p[1], b), '```', '']
+        part = base and 'shows one part used in this object' in p[1]   # эталон детали (батарея) — отдельной третьей картинкой
+        if base and not part:
+            # Уровень или состояние: правим саму прошлую картинку — она и раскладка, и образец этой вещи.
+            s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (прошлая версия этой вещи): `{base[1]}`']
+            text = short(p[1], b).replace('Image 3', 'Image 2')
+        else:
+            s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (раскладка): `{LAYOUT[k]}`' + ('  ' if base else '')]
+            if base: s.append(f'Картинка 3 (эталон детали): `{base[1]}`')
+            text = short(p[1], b)
+        s += ['', '```text', text, '```', '']
     open(os.path.join(OUT, fn), 'w', encoding='utf-8').write('\n'.join(s))
     print(fn, sum(1 for b in blocks if b.startswith('### ')))
