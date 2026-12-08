@@ -86,6 +86,13 @@ export class Placer {
     if (this.selected === p) this.select(null);
   }
 
+  /** Вернуть убранный объект на его клетки (вещь обучения снова видна) */
+  restore(p: Placeable) {
+    if (this.items.includes(p)) return;
+    this.items.push(p);
+    this.occ.occupy(p.id, this.cells(p));
+  }
+
   /** Переставить объект без проверки (место из сохранения) */
   moveTo(p: Placeable, origin: Cell, rot: Rot) {
     this.occ.release(p.id);
@@ -272,6 +279,11 @@ export class Placer {
   }
 
   /** Выбрать объект (кнопка поворота над ним) или снять выбор */
+  /** Выбранный в стройке объект */
+  get selectedItem(): Placeable | null {
+    return this.selected;
+  }
+
   focus(p: Placeable | null) {
     this.select(p);
   }

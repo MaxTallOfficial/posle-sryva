@@ -140,7 +140,7 @@ test('остаток больше табличного срезается', () =
 
 function memory(init: Record<string, string> = {}) {
   const data = new Map(Object.entries(init))
-  const store: TextStore = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) }
+  const store: TextStore = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) }
   return { data, store }
 }
 
@@ -170,6 +170,7 @@ test('хранилище: отложить не вышло — старую за
   const { data, store } = memory({ [SAVE_KEY]: '{oops' })
   const full: TextStore = {
     getItem: store.getItem,
+    removeItem: store.removeItem,
     setItem: (k, v) => {
       if (k !== SAVE_KEY) throw new Error('нет места')
       store.setItem(k, v)
@@ -198,4 +199,14 @@ test('места объектов на сетке переживают запи�
   for (const bad of [{ i: 0.5, j: 0, rot: 0 }, { i: 0, j: 0, rot: 4 }, { i: 0, j: 0 }]) {
     assert.equal(parseShelter(spoiled(s, 'places.workbench', bad), T0).ok, false)
   }
+})
+
+test('хранилище: сброс стирает запись, и она не пишется обратно', () => {
+  const { data, store } = memory()
+  const o = openSave(() => store, T0)
+  assert.ok(o.save())
+  o.wipe()
+  assert.equal(data.has(SAVE_KEY), false)
+  assert.equal(o.save(), false)
+  assert.equal(data.has(SAVE_KEY), false)
 })

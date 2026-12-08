@@ -159,7 +159,7 @@ body:not(.started) .jh { display: none; }
 .j-paper > button { position: absolute !important; inset: 0; }
 
 /* ---- жетон цели ---- */
-.j-goal { right: 8px; top: 8px; width: 156px; height: 44px; }
+.j-goal { right: 8px; top: 8px; width: 224px; height: 44px; }
 .j-goal > i { background: var(--kraft); }
 .j-goal > button { padding: 0 8px !important; display: flex; align-items: center; gap: 8px; box-sizing: border-box; }
 .j-goal-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }

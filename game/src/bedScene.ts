@@ -1,0 +1,402 @@
+// Грядки в сцене: поставить (вскопать), посадить, рост, сбор, перенос пустой, продажа. Правила — sim/beds.ts.
+// ТЗ убежища 6.2 (грядка), Экон 4. Модель — art/export/bed.glb: варианты bed (вскопана), bed_planted (растёт),
+// у каждого узлы crop_1…4 (кусты), use (где стоит герой), bubble (жетон).
+// Сбор жестом по нескольким грядкам — потом (ТЗ 10, п. 6): пока касанием.
+import {
+  LoadAssetContainerAsync,
+  MeshBuilder,
+  TransformNode,
+  Vector3,
+  type AbstractMesh,
+  type AssetContainer,
+  type Scene,
+  type ShadowGenerator,
+} from '@babylonjs/core';
+import bedUrl from '../../art/export/bed.glb?url';
+import floraUrl from '../../art/export/flora.glb?url';
+import type { Hero } from './hero';
+import type { HeroModel } from './heroModel';
+import type { Outline } from './outline';
+import type { Placeable, Placer } from './place';
+import type { Opened } from './saveStore';
+import {
+  bedPhase, canDig, canMoveBed, dig, digPrice, growth, harvest, plant, seedFor, sellBed, sellPrice,
+  type Bed, type Shelter,
+} from './sim/index.ts';
+import { iconUrl, type Stations } from './stations';
+import { duration, ITEM_NAME } from './strings';
+import type { GainHud } from './ui/gain';
+
+export interface BedDeps {
+  scene: Scene;
+  placer: Placer;
+  outline: Outline;
+  shadows: ShadowGenerator;
+  toonify(meshes: AbstractMesh[]): void;
+  hero: Hero;
+  model(): HeroModel | null;
+  save: Opened;
+  gain: GainHud;
+  stations: Stations;
+  /** вскопали, посадили, собрали — счёт для обучения и перерисовка */
+  onChange(what: 'dug' | 'planted' | 'harvested' | 'sold'): void;
+}
+
+interface View {
+  id: string;
+  item: Placeable;
+  /** какой вариант модели стоит: bed или bed_planted */
+  variant: string;
+  root: TransformNode | null;
+  meshes: AbstractMesh[];
+  crops: TransformNode[];
+  jeton: HTMLButtonElement;
+  jetonKey: string;
+  ghost: boolean;
+  t: number;
+}
+
+const OUTLINE_ID = 60;
+const CROP_IMG = () => `<img src="${iconUrl('bed_planted') ?? ''}" alt="">`;
+const cropName = (bed: Bed) => (bed.crop === 'carrot' ? ITEM_NAME.crop_carrot : ITEM_NAME.crop_potato);
+const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+const TOP = 0.32; // ботва в полный рост — треть куста лещины, ~0,5 м (ТЗ 7.3: высота 0,15–0,5)
+const REASON = { no_shovel: 'Нужна лопата', no_credits: 'Не хватает кредитов', exists: 'Грядка уже есть' } as const;
+
+export class BedScene {
+  private views = new Map<string, View>();
+  private box: Promise<AssetContainer>;
+  /** ботва — пока куст лещины из флоры, уменьшенный: модели картофеля на грядке (crop_potato, ТЗ 7.3) ещё нет */
+  private flora: Promise<AssetContainer>;
+  private ghostView: View | null = null;
+
+  private constructor(private d: BedDeps) {
+    this.box = LoadAssetContainerAsync(bedUrl, d.scene, { pluginExtension: '.glb' }).then((b) => {
+      d.toonify(b.meshes);
+      return b;
+    });
+    this.flora = LoadAssetContainerAsync(floraUrl, d.scene, { pluginExtension: '.glb' }).then((b) => {
+      d.toonify(b.meshes);
+      return b;
+    });
+  }
+
+  static async create(deps: BedDeps) {
+    const s = new BedScene(deps);
+    await s.box;
+    for (const id of s.shelter.beds.keys()) s.spawn(id, false);
+    deps.scene.onBeforeRenderObservable.add(() => s.update(Math.min(deps.scene.getEngine().getDeltaTime() / 1000, 0.1)));
+    return s;
+  }
+
+  private get shelter(): Shelter {
+    return this.d.save.shelter;
+  }
+
+  // ---------- что видит лента стройки ----------
+  /** Цена следующей грядки и можно ли её вскопать сейчас */
+  offer(): { price: number; why: string | null } {
+    const id = this.nextId();
+    const c = canDig(this.shelter, id);
+    return { price: digPrice(this.shelter.beds.size), why: c.ok ? null : REASON[c.reason] };
+  }
+
+  get placing(): { fits: boolean } | null {
+    const g = this.ghostView;
+    return g ? { fits: this.d.placer.fits(g.item) } : null;
+  }
+
+  /** Выбранная в стройке пустая грядка: её можно продать */
+  get selected(): { id: string; price: number } | null {
+    const p = this.d.placer.selectedItem;
+    const v = p && [...this.views.values()].find((x) => x.item === p && !x.ghost);
+    const bed = v && this.shelter.beds.get(v.id);
+    return v && bed && canMoveBed(bed) ? { id: v.id, price: sellPrice(this.shelter.beds.size) } : null;
+  }
+
+  /** Новая грядка встаёт на свободную клетку у центра кадра */
+  place(): boolean {
+    this.cancelPlace();
+    const origin = this.d.stations.freeSpot(1, 1);
+    if (!origin) return false;
+    const id = this.nextId();
+    this.ghostView = this.spawn(id, true, origin);
+    this.d.placer.focus(this.ghostView.item);
+    return true;
+  }
+
+  /** Вскопать на выбранном месте: кредиты и копка лопаты; герой идёт копать */
+  confirmPlace(): { ok: true } | { ok: false; why: string } {
+    const g = this.ghostView;
+    if (!g) return { ok: false, why: 'Нет грядки' };
+    if (!this.d.placer.fits(g.item)) return { ok: false, why: 'Здесь не вскопать' };
+    const r = dig(this.shelter, g.id);
+    if (!r.ok) return { ok: false, why: REASON[r.reason] };
+    g.ghost = false;
+    this.ghostView = null;
+    this.d.placer.focus(null);
+    this.shelter.places.set(g.item.id, { i: g.item.origin.i, j: g.item.origin.j, rot: g.item.rot });
+    this.setAlpha(g, 1);
+    this.d.gain.say(`Грядка вскопана. Кредиты: −${r.price}`, 'bed');
+    if (r.toolBroke) this.d.gain.say('Лопата сломалась', 'tool_shovel_wood');
+    this.walkAndPlay(g, 'dig');
+    this.d.save.save();
+    this.d.onChange('dug');
+    return { ok: true };
+  }
+
+  cancelPlace() {
+    const g = this.ghostView;
+    if (!g) return;
+    this.ghostView = null;
+    this.d.placer.focus(null);
+    this.drop(g);
+  }
+
+  sell(id: string) {
+    const v = this.views.get(id);
+    if (!v) return;
+    const r = sellBed(this.shelter, id);
+    if (!r.ok) return;
+    this.shelter.places.delete(v.item.id);
+    this.d.placer.focus(null);
+    this.drop(v);
+    this.d.gain.say(`Грядка продана. Кредиты: +${r.credits}`, 'bed');
+    this.d.save.save();
+    this.d.onChange('sold');
+  }
+
+  // ---------- касание ----------
+  /** Тап по грядке; false — это не грядка */
+  tap(itemId: string): boolean {
+    const v = [...this.views.values()].find((x) => x.item.id === itemId);
+    if (!v || v.ghost) return false;
+    this.act(v);
+    return true;
+  }
+
+  private act(v: View) {
+    const bed = this.shelter.beds.get(v.id);
+    if (!bed) return;
+    const now = Date.now();
+    const phase = bedPhase(bed, now);
+    if (phase === 'growing') {
+      this.d.gain.say(`${cropName(bed)} созреет через ${duration(bed.readyAt - now)}`, 'bed_planted');
+      return;
+    }
+    if (phase === 'empty' && !seedFor(this.shelter.storage)) {
+      this.d.gain.say('Нет семян', 'seed_potato');
+      return;
+    }
+    this.walkAndPlay(v, phase === 'ripe' ? 'gather' : 'plant', () => {
+      const b = this.shelter.beds.get(v.id);
+      if (!b) return;
+      const at = Date.now();
+      if (bedPhase(b, at) === 'ripe') {
+        const r = harvest(this.shelter, v.id, at);
+        if (!r.ok) return;
+        for (const [res, n] of Object.entries(r.gained) as [keyof typeof ITEM_NAME, number][]) {
+          this.d.gain.gain(res as never, n, this.shelter.storage.count(res as never));
+        }
+        this.d.save.save();
+        this.d.onChange('harvested');
+      } else if (bedPhase(b, at) === 'empty') {
+        const crop = seedFor(this.shelter.storage);
+        if (!crop || !plant(this.shelter, v.id, crop, at).ok) return;
+        this.d.save.save();
+        this.d.onChange('planted');
+      }
+    });
+  }
+
+  /** Подойти к грядке, сыграть действие, по концу — сделать дело */
+  private walkAndPlay(v: View, clip: string, then?: () => void) {
+    this.d.stations.cancelWork();
+    const use = this.point(v, 'use') ?? v.item.node.position.add(new Vector3(0, 0, 1.1));
+    const center = v.item.node.position.clone();
+    const go = () => {
+      const m = this.d.model();
+      m?.put('stow');
+      if (m) m.play(clip, { repeat: 1 });
+      then?.();
+    };
+    if (this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(new Vector3(use.x, 0, use.z), go, center);
+    else {
+      const r = this.d.placer.rectOf(v.item);
+      this.d.hero.approach(r, go);
+    }
+  }
+
+  // ---------- модели ----------
+  private nextId() {
+    let n = 1;
+    while (this.shelter.beds.has(String(n)) || this.views.has(String(n))) n++;
+    return String(n);
+  }
+
+  private spawn(id: string, ghost: boolean, origin?: { i: number; j: number }): View {
+    const saved = this.shelter.places.get('bed.' + id);
+    const holder = new TransformNode('bed.' + id, this.d.scene);
+    const item = this.d.placer.add({
+      id: 'bed.' + id, node: holder, w: 1, d: 1, rot: (saved?.rot ?? 0) as 0, movable: true, at: Vector3.Zero(),
+      origin: origin ?? (saved ? { i: saved.i, j: saved.j } : this.d.stations.freeSpot(1, 1) ?? { i: 0, j: 0 }),
+      // грядка проходима: по ней ходят
+      solid: [],
+    });
+    const jeton = document.createElement('button');
+    jeton.type = 'button';
+    jeton.className = 'st-jeton';
+    jeton.hidden = true;
+    jeton.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.d.stations.jetons.append(jeton);
+    const v: View = { id, item, variant: '', root: null, meshes: [], crops: [], jeton, jetonKey: '', ghost, t: Math.random() * 10 };
+    jeton.addEventListener('click', () => this.act(v));
+    // касание грядки: короб на всю клетку
+    const tap = MeshBuilder.CreateBox(holder.name + '.tap', { width: 1.3, height: 0.4, depth: 1.3 }, this.d.scene);
+    tap.parent = holder;
+    tap.position.y = 0.2;
+    tap.visibility = 0;
+    this.views.set(id, v);
+    void this.show(v, 'bed');
+    return v;
+  }
+
+  private async show(v: View, variant: string) {
+    if (v.variant === variant) return;
+    v.variant = variant;
+    const box = await this.box;
+    if (v.variant !== variant || !this.views.has(v.id)) return;
+    this.clear(v);
+    const top = box.rootNodes[0] as TransformNode;
+    const proto = top.getChildTransformNodes(true).find((n) => n.name === variant);
+    if (!proto) return;
+    const axes = new TransformNode(v.item.id + '.axes', this.d.scene);
+    axes.parent = v.item.node;
+    axes.rotationQuaternion = top.rotationQuaternion?.clone() ?? null;
+    axes.scaling.copyFrom(top.scaling);
+    proto.instantiateHierarchy(axes, { doNotInstantiate: true }, (src, copy) => { copy.name = src.name; });
+    v.root = axes;
+    v.meshes = axes.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
+    v.crops = [];
+    if (variant === 'bed_planted') {
+      const flora = await this.flora;
+      if (v.root !== axes) return;
+      const ftop = flora.rootNodes[0] as TransformNode;
+      const bush = ftop.getChildTransformNodes(true).find((n) => n.name === 'bush_hazel');
+      const spots = axes.getChildTransformNodes(false).concat(axes.getChildMeshes(false)).filter((n) => /\.crop_\d$/.test(n.name));
+      for (const [i, spot] of spots.entries()) {
+        spot.setEnabled(false); // колышек с биркой — вид только что посаженной грядки
+        const at = new TransformNode(`${v.item.id}.top${i}`, this.d.scene);
+        at.parent = v.item.node;
+        spot.computeWorldMatrix(true);
+        const w = spot.getAbsolutePosition();
+        at.position.set(w.x - v.item.node.position.x, 0, w.z - v.item.node.position.z);
+        at.rotation.y = i * 1.7;
+        const conv = new TransformNode(at.name + '.axes', this.d.scene);
+        conv.parent = at;
+        conv.rotationQuaternion = ftop.rotationQuaternion?.clone() ?? null;
+        conv.scaling.copyFrom(ftop.scaling);
+        bush?.instantiateHierarchy(conv, { doNotInstantiate: true }, (src, copy) => { copy.name = src.name; });
+        for (const n of conv.getChildMeshes(false)) {
+          if (/Crown_hull|Body_broken|Details_whole/.test(n.name)) n.setEnabled(false);
+          else if (n.getTotalVertices() > 0) {
+            n.isPickable = false;
+            n.metadata = { leaf: n.name === 'Leaves' || n.parent?.name === 'Leaves' };
+            v.meshes.push(n);
+          }
+        }
+        v.crops.push(at);
+      }
+    }
+    const id = OUTLINE_ID + (Number(v.id) % 30);
+    for (const m of v.meshes) {
+      m.receiveShadows = true;
+      m.isPickable = false;
+      this.d.shadows.addShadowCaster(m, false);
+      // листья ботвы без обводки, как у кустов (вырез по альфе)
+      if ((m.metadata as { leaf?: boolean } | null)?.leaf) this.d.outline.addCutout([m], -1);
+      else this.d.outline.add([m], id, m.name.endsWith('Details'));
+    }
+    this.setAlpha(v, v.ghost ? 0.55 : 1);
+  }
+
+  private clear(v: View) {
+    if (!v.root) return;
+    this.d.outline.remove(v.meshes);
+    for (const m of v.meshes) this.d.shadows.removeShadowCaster(m, false);
+    v.root.dispose(false, false);
+    for (const c of v.crops) c.dispose(false, false);
+    v.root = null;
+    v.meshes = [];
+    v.crops = [];
+  }
+
+  private drop(v: View) {
+    this.d.placer.remove(v.item);
+    this.clear(v);
+    v.jeton.remove();
+    v.item.node.dispose();
+    this.views.delete(v.id);
+  }
+
+  private setAlpha(v: View, a: number) {
+    for (const m of v.meshes) m.visibility = a;
+  }
+
+  private point(v: View, name: string): Vector3 | null {
+    const n = v.root?.getChildTransformNodes(false).find((x) => x.name.endsWith('.' + name));
+    if (!n) return null;
+    n.computeWorldMatrix(true);
+    return n.getAbsolutePosition().clone();
+  }
+
+  // ---------- кадр ----------
+  private update(dt: number) {
+    const now = Date.now();
+    for (const v of this.views.values()) {
+      v.t += dt;
+      const bed: Bed | undefined = this.shelter.beds.get(v.id);
+      const phase = bed ? bedPhase(bed, now) : 'empty';
+      // переносить можно только пустую (Экон 4)
+      v.item.movable = v.ghost || !bed || canMoveBed(bed);
+      void this.show(v, phase === 'empty' ? 'bed' : 'bed_planted');
+      // ботва растёт: от трети размера до полного; созревшая покачивается
+      const k = bed ? growth(bed, now, this.shelter.base.tutorial) : 0;
+      for (const [i, c] of v.crops.entries()) {
+        const s = TOP * (phase === 'ripe' ? 1 + Math.sin(v.t * 3 + i) * 0.04 : 0.15 + 0.85 * k);
+        c.scaling.setAll(s);
+      }
+      this.jeton(v, phase, bed, now);
+    }
+  }
+
+  private jeton(v: View, phase: string, bed: Bed | undefined, now: number) {
+    const el = v.jeton;
+    let kind = '';
+    let html = '';
+    if (!v.ghost && !this.d.stations.building && bed) {
+      if (phase === 'ripe') {
+        kind = 'ready';
+        html = `${CROP_IMG()}<svg class="st-check" width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-ready"/></svg>`;
+      } else if (phase === 'growing') {
+        kind = 'work';
+        html = `${CROP_IMG()}<b>${duration(bed.readyAt - now)}</b>`;
+      }
+    }
+    if (!kind) {
+      el.hidden = true;
+      return;
+    }
+    const key = kind + html;
+    if (key !== v.jetonKey) {
+      v.jetonKey = key;
+      el.className = `st-jeton ${kind}`;
+      el.innerHTML = html;
+      el.setAttribute('aria-label', phase === 'ripe' ? `Грядка: ${low(cropName(bed!))} — урожай готов. Собрать` : `Грядка: ${low(cropName(bed!))} созреет через ${duration(bed!.readyAt - now)}`);
+    }
+    const at = this.point(v, 'bubble') ?? v.item.node.position.add(new Vector3(0, 1, 0));
+    const s = this.d.stations.project(at);
+    el.hidden = !s;
+    if (s) el.style.transform = `translate(${s.x}px, ${s.y}px) scale(${this.d.stations.scale})`;
+  }
+}

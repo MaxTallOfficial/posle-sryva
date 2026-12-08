@@ -18,6 +18,10 @@ import {
 import toolsHeroUrl from '../../art/export/tools_hero.glb?url';
 import toolsT1Url from '../../art/export/tools_t1.glb?url';
 import yardUrl from '../../art/export/yard_sources.glb?url';
+import floraUrl from '../../art/export/flora.glb?url';
+import stonesUrl from '../../art/export/stones.glb?url';
+import constructionUrl from '../../art/export/construction.glb?url';
+import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
 import type { Hero, Rect } from './hero';
 import type { HeroModel } from './heroModel';
 import { fromBlender } from './look';
@@ -44,13 +48,24 @@ interface Look {
   clip: string;
   /** пустышки, где стоит герой (+Z — куда смотрит); берётся ближайшая свободная */
   stand: string[];
-  /** что пропадает, когда осталось не больше этой доли точки */
-  stages?: { at: number; hide: string }[];
+  /** что пропадает (и что появляется), когда осталось не больше этой доли точки */
+  stages?: { at: number; hide: string; show?: string }[];
+  /** узлы, которых не видно с начала (кроме общих стадий Body_cracked, Chunk_N…) */
+  hide?: string[];
+  /** масштаб модели */
+  scale?: number;
+  /** дерево: истощилось — ствол падает от камеры (fall_pivot), на месте остаётся пень — следующая точка */
+  fall?: boolean;
+  /** поворот узла в покое, градусы (поваленный ствол) */
+  pose?: { node: string; axis: 'x' | 'z'; deg: number };
   /** доска, которую герой рвёт: по одной на порцию */
   pull?: { node: string; axis: 'x' | 'z'; deg: number }[];
 }
 
 const yard = (root: string) => ({ url: yardUrl, root });
+const flora = (root: string) => ({ url: floraUrl, root });
+const stones = (root: string) => ({ url: stonesUrl, root });
+const build = (root: string) => ({ url: constructionUrl, root });
 const LOOKS: Record<string, Look> = {
   deadwood_a: { model: yard('deadwood_a'), cells: [2, 1], size: [1.6, 0.4, 0.9], walk: true, clip: 'gather', stand: ['use'] },
   deadwood_b: { model: yard('deadwood_b'), cells: [2, 1], size: [2.5, 0.3, 0.5], walk: true, clip: 'gather', stand: ['use'] },
@@ -71,7 +86,51 @@ const LOOKS: Record<string, Look> = {
     cells: [1, 2], size: [0.7, 0.9, 1.4], clip: 'pick_pry', stand: ['SearchStand_L', 'SearchStand_R'],
     stages: [{ at: 0.5, hide: 'MotorCover' }],
   },
+  // ещё остовы косилок: та же модель отдельным файлом
+  mower_wreck_m: {
+    model: { url: mowerWreckUrl, root: 'MowerWreck' }, cells: [1, 2], size: [0.7, 0.9, 1.4], clip: 'pick_pry',
+    stand: ['SearchStand_L', 'SearchStand_R'], stages: [{ at: 0.5, hide: 'MotorCover' }],
+  },
+  // деревья и камни — модели сессии локаций (art/source/flora, stones), во дворе прототипа — для обучения
+  birch_young_a: { model: flora('tree_birch_young_a'), cells: [1, 1], size: [0.5, 4, 0.5], clip: 'chop_side', stand: [], fall: true },
+  birch_young_b: { model: flora('tree_birch_young_b'), cells: [1, 1], size: [0.5, 4, 0.5], clip: 'chop_side', stand: [], fall: true },
+  birch_a: { model: flora('tree_birch_a'), cells: [1, 1], size: [0.7, 6.5, 0.7], clip: 'chop_side', stand: [], fall: true },
+  birch_b: { model: flora('tree_birch_b'), cells: [1, 1], size: [0.7, 6.5, 0.7], clip: 'chop_side', stand: [], fall: true },
+  birch_c: { model: flora('tree_birch_c'), cells: [1, 1], size: [0.7, 6.5, 0.7], clip: 'chop_side', stand: [], fall: true },
+  pine_a: { model: flora('tree_pine_a'), cells: [1, 1], size: [0.8, 8, 0.8], clip: 'chop_side', stand: [], fall: true },
+  pine_b: { model: flora('tree_pine_b'), cells: [1, 1], size: [0.8, 8, 0.8], clip: 'chop_side', stand: [], fall: true },
+  stone_pile_a: { model: stones('stone_pile_a'), cells: [1, 1], size: [0.7, 0.4, 0.55], clip: 'gather', stand: ['use'] },
+  stone_pile_b: { model: stones('stone_pile_b'), cells: [1, 1], size: [0.7, 0.4, 0.55], clip: 'gather', stand: ['use'] },
+  stone_pile_c: { model: stones('stone_pile_c'), cells: [1, 1], size: [0.7, 0.4, 0.55], clip: 'gather', stand: ['use'] },
+  boulder_small_a: {
+    model: stones('boulder_small_a'), cells: [1, 1], size: [1, 0.7, 0.8], clip: 'pick_strike', stand: [],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
+  },
+  boulder_small_b: {
+    model: stones('boulder_small_b'), cells: [1, 1], size: [1, 0.7, 0.8], clip: 'pick_strike', stand: [],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
+  },
+  boulder_a: {
+    model: stones('boulder_a'), cells: [2, 2], size: [1.6, 1.1, 1.3], clip: 'pick_strike', stand: [],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
+  },
+  // завал на дороге: поваленные молодые берёзы без листвы и куча веток
+  fallen_birch: {
+    model: flora('tree_birch_young_b'), cells: [2, 3], size: [1, 0.8, 3.6], clip: 'chop_down', stand: [],
+    hide: ['Crown', 'Crown_hull', 'Stump', 'Details'], pose: { node: 'fall_pivot', axis: 'x', deg: -88 },
+  },
+  branch_pile: { model: yard('deadwood_a'), cells: [2, 1], size: [1.6, 0.4, 0.9], walk: true, clip: 'gather', stand: ['use'], scale: 1.3 },
+  // руины пристройки — пока замены из готовых моделей (балки — куча стройматериала, кирпич — большая кучка камня,
+  // кровля — укрытые брезентом листы): моделей руин ещё нет (ТЗ 7.3)
+  ruin_beams: { model: build('construction_pile'), cells: [1, 1], size: [1.5, 1.2, 1.5], clip: 'chop_down', stand: [] },
+  ruin_bricks: { model: stones('stone_pile_c'), cells: [1, 1], size: [1.3, 0.8, 1], clip: 'pick_strike', stand: [], scale: 1.9 },
+  ruin_roof: { model: build('construction_tarp'), cells: [1, 1], size: [1.5, 2.5, 1.6], clip: 'pick_pry', stand: [] },
 };
+// пень после дерева: та же модель без падающей части
+for (const [k, v] of Object.entries(LOOKS)) {
+  if (!v.fall) continue;
+  LOOKS[k + '.stump'] = { model: v.model, cells: v.cells, size: [v.size[0] * 1.6, 0.5, v.size[2] * 1.6], clip: 'chop_down', stand: [], hide: ['fall_pivot'] };
+}
 
 interface Point {
   /** постоянный номер: по нему точка хранится в сохранении — не менять и не отдавать другой точке */
@@ -102,6 +161,39 @@ const POINTS: Point[] = [
   { id: 'pallets_1', def: 'pallet_stack', look: 'pallets', at: [0.75, -3.75] },
   { id: 'pallets_2', def: 'pallet_stack', look: 'pallets', at: [-8.25, 0.75], yaw: 5 },
   { id: 'mower_frame_1', def: 'mower_frame', look: 'mower_wreck', at: [-3.4, 2.4], item: 'mowerWreck' },
+  // обучение (ТЗ 1.2): точки двора под шаги 1–6, сколько каких — sim TUTORIAL_YARD
+  { id: 'mower_frame_2', def: 'mower_frame', look: 'mower_wreck_m', at: [-6.75, -8.25], yaw: 20 },
+  { id: 'mower_frame_3', def: 'mower_frame', look: 'mower_wreck_m', at: [5.25, -9.75], yaw: -30 },
+  { id: 'mower_frame_4', def: 'mower_frame', look: 'mower_wreck_m', at: [14.25, -8.25], yaw: 60 },
+  { id: 'birch_young_1', def: 'birch_young', look: 'birch_young_a', at: [-1.5, 7.5], yaw: 40 },
+  { id: 'birch_young_2', def: 'birch_young', look: 'birch_young_b', at: [1.5, 8.25], yaw: 160 },
+  { id: 'birch_young_3', def: 'birch_young', look: 'birch_young_a', at: [4.5, 7.5], yaw: 250 },
+  { id: 'stone_pile_1', def: 'stone_pile', look: 'stone_pile_a', at: [-6.75, -3.75], yaw: 10 },
+  { id: 'stone_pile_2', def: 'stone_pile', look: 'stone_pile_b', at: [-0.75, -6.75], yaw: 75 },
+  { id: 'stone_pile_3', def: 'stone_pile', look: 'stone_pile_c', at: [2.25, -6.75], yaw: -30 },
+  { id: 'stone_pile_4', def: 'stone_pile', look: 'stone_pile_a', at: [11.25, 0.75], yaw: 120 },
+  { id: 'stone_pile_5', def: 'stone_pile', look: 'stone_pile_b', at: [-12.75, 3.75], yaw: 200 },
+  { id: 'stone_pile_6', def: 'stone_pile', look: 'stone_pile_c', at: [8.25, 3.75], yaw: 15 },
+  { id: 'birch_1', def: 'birch', look: 'birch_a', at: [-8.25, 9.75], yaw: 0 },
+  { id: 'birch_2', def: 'birch', look: 'birch_b', at: [-5.25, 11.25], yaw: 120 },
+  { id: 'birch_3', def: 'birch', look: 'birch_c', at: [-2.25, 11.25], yaw: 240 },
+  { id: 'birch_4', def: 'birch', look: 'birch_a', at: [7.75, 11.25], yaw: 60 },
+  { id: 'birch_5', def: 'birch', look: 'birch_b', at: [10.75, 9.75], yaw: 180 },
+  { id: 'birch_6', def: 'birch', look: 'birch_c', at: [13.75, 11.25], yaw: 300 },
+  { id: 'pine_1', def: 'pine', look: 'pine_a', at: [-11.25, 8.25], yaw: 30 },
+  { id: 'pine_2', def: 'pine', look: 'pine_b', at: [16.75, 8.25], yaw: 200 },
+  { id: 'boulder_small_1', def: 'boulder_small', look: 'boulder_small_a', at: [14.25, 2.25], yaw: 20 },
+  { id: 'boulder_small_2', def: 'boulder_small', look: 'boulder_small_b', at: [17.25, 3.75], yaw: 140 },
+  { id: 'boulder_small_3', def: 'boulder_small', look: 'boulder_small_a', at: [-15.75, 0.75], yaw: 260 },
+  { id: 'boulder_small_4', def: 'boulder_small', look: 'boulder_small_b', at: [-14.25, -5.25], yaw: 80 },
+  { id: 'boulder_1', def: 'boulder', look: 'boulder_a', at: [19.5, -1.5], yaw: 30 },
+  { id: 'ruin_beams_1', def: 'ruin_beams', look: 'ruin_beams', at: [-18.75, 2.25], yaw: 15 },
+  { id: 'ruin_bricks_1', def: 'ruin_bricks', look: 'ruin_bricks', at: [-20.25, 3.75], yaw: -20 },
+  { id: 'ruin_roof_1', def: 'ruin_roof_sheets', look: 'ruin_roof', at: [-17.25, 3.75], yaw: 90 },
+  { id: 'fallen_1', def: 'fallen_trunk', look: 'fallen_birch', at: [22.5, 1.5], yaw: 75 },
+  { id: 'fallen_2', def: 'fallen_trunk', look: 'fallen_birch', at: [24.75, -1.5], yaw: 100 },
+  { id: 'fallen_3', def: 'fallen_trunk', look: 'fallen_birch', at: [22.5, -4.5], yaw: 60 },
+  { id: 'branch_pile_1', def: 'branch_pile', look: 'branch_pile', at: [26.25, 1.5], yaw: 30 },
 ];
 
 const toolUrl = (id: ToolId) => (['tool_axe_stone', 'tool_pick_stone', 'tool_shovel_wood'].includes(id) ? toolsHeroUrl : toolsT1Url);
@@ -116,6 +208,7 @@ const OUTLINE_ID = 10; // номера контура точек: 10, 11, …; �
 const SHRINK = 0.25; // модель уходит, с
 const DECAL = 30; // след на земле гаснет, с
 const SHAKE = 0.22; // вздрагивает от удара, с
+const FALL = 1.1; // дерево падает, с
 
 export interface GatherDeps {
   scene: Scene;
@@ -131,6 +224,8 @@ export interface GatherDeps {
   save: Opened;
   /** инструменты только для проверки: не сохраняются */
   devTools?: Tool[];
+  /** точка убрана целиком (вид до пня) — счёт для обучения */
+  onGather?(def: NodeId): void;
 }
 
 interface Pull { node: TransformNode; rest: Quaternion; axis: Vector3; rad: number; k: number; on: boolean }
@@ -162,7 +257,7 @@ interface Job {
 export class GatherScene {
   private views = new Map<string, View>(); // по имени на сетке
   private boxes = new Map<string, Promise<AssetContainer>>();
-  private leaving: { view: View; t: number; decal?: AbstractMesh }[] = [];
+  private leaving: { view: View; t: number; decal?: AbstractMesh; fall?: { pivot: TransformNode; rest: Quaternion; to: Quaternion } }[] = [];
   private job: Job | null = null;
   private breaking = false;
   private saveFailed = false;
@@ -220,6 +315,20 @@ export class GatherScene {
       if (!best || d < best.d) best = { id, d };
     }
     return best?.id ?? null;
+  }
+
+  /** Ближайшая к герою стоящая точка одного из видов (метка обучения); null — таких нет */
+  nearestOf(defs: readonly NodeId[]): Vector3 | null {
+    const p = this.d.hero.position;
+    let best: { v: View; d: number } | null = null;
+    for (const v of this.views.values()) {
+      const node = this.d.save.shelter.nodes.get(v.point.id);
+      if (!defs.includes(node?.def ?? v.point.def)) continue;
+      const d = Vector3.DistanceSquared(v.holder.position, p);
+      if (!best || d < best.d) best = { v, d };
+    }
+    // метка над вещью, у деревьев — на высоте глаз, а не над кроной
+    return best ? best.v.holder.position.add(new Vector3(0, Math.min(2.2, best.v.look.size[1] + 0.4), 0)) : null;
   }
 
   /** Игрок занялся другим: работа прервана, сделанное остаётся */
@@ -312,7 +421,10 @@ export class GatherScene {
       }
       view.shake = SHAKE;
       this.gained(r.gained);
-      if (r.depleted) this.deplete(view, r.leaves);
+      if (r.depleted) {
+        this.d.onGather?.(node.def);
+        this.deplete(view, r.leaves);
+      }
       else this.stage(view, node);
       if (r.toolBroke) {
         const { base } = this.d.save.shelter;
@@ -354,6 +466,7 @@ export class GatherScene {
     if (!r.units) return;
     this.gained(r.gained);
     if (r.depleted) {
+      this.d.onGather?.(node.def);
       this.deplete(view);
       this.cancel();
     } else {
@@ -400,7 +513,7 @@ export class GatherScene {
     const node = save.shelter.nodes.get(point.id);
     const gone = node !== undefined && isDepleted(node);
     // после дерева под тем же номером стоит пень: его вид — по имени точки в таблице
-    const name = node && node.def !== point.def ? node.def : point.look;
+    const name = node && node.def !== point.def ? (LOOKS[`${point.look}.${node.def}`] ? `${point.look}.${node.def}` : node.def) : point.look;
     const look = LOOKS[name];
     if (!look) {
       console.warn('[gather] нет вида', name, 'для точки', point.id);
@@ -429,8 +542,19 @@ export class GatherScene {
       axes.parent = holder;
       axes.position.x = -(point.shift ?? 0);
       axes.rotationQuaternion = top.rotationQuaternion?.clone() ?? null;
-      axes.scaling.copyFrom(top.scaling);
+      axes.scaling.copyFrom(top.scaling).scaleInPlace(look.scale ?? 1);
       proto.instantiateHierarchy(axes, { doNotInstantiate: true }, (src, copy) => { copy.name = src.name; });
+      // скрытые стадии — по имени узла
+      for (const n of axes.getChildTransformNodes(false).concat(axes.getChildMeshes(false))) {
+        if (HIDDEN.test(n.name) || look.hide?.includes(n.name)) n.setEnabled(false);
+      }
+      if (look.pose) {
+        const n = find(holder, look.pose.node);
+        if (n) {
+          const q = n.rotationQuaternion ?? Quaternion.FromEulerVector(n.rotation);
+          n.rotationQuaternion = q.multiply(Quaternion.RotationAxis(look.pose.axis === 'x' ? Vector3.Right() : Vector3.Forward(), (look.pose.deg * Math.PI) / 180));
+        }
+      }
     }
     const meshes = holder.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
     const view: View = { point, look, item, holder, base: holder.position.clone(), meshes, pulls: [], shake: 0 };
@@ -461,7 +585,24 @@ export class GatherScene {
   /** тени и контур; у моделей, которые поставила сама сцена, они уже есть */
   private dress(v: View) {
     const id = OUTLINE_ID + POINTS.indexOf(v.point);
+    // крона: Crown_hull — гладкая оболочка, в кадре не видна, в контуре только заслоняет ствол (номер 0);
+    // листва (Crown, Leaves) без обводки — вырез по альфе с номером -1 (решено 2026-12-06)
+    const hull = find(v.holder, 'Crown_hull');
+    const leaves = ['Crown', 'Leaves'].map((n) => find(v.holder, n)).filter((n) => n !== undefined);
+    const inHull = (m: AbstractMesh) => !!hull && (m === hull || m.isDescendantOf(hull));
+    const leafy = (m: AbstractMesh) => !inHull(m) && leaves.some((n) => m === n || m.isDescendantOf(n));
     for (const m of v.meshes) {
+      if (inHull(m)) {
+        m.visibility = 0;
+        this.d.outline.add([m], 0);
+        continue;
+      }
+      if (leafy(m)) {
+        m.receiveShadows = true;
+        this.d.shadows.addShadowCaster(m, false);
+        this.d.outline.addCutout([m], -1);
+        continue;
+      }
       m.receiveShadows = true;
       if (m.name === 'decal') {
         m.setEnabled(false);
@@ -476,7 +617,11 @@ export class GatherScene {
   private stage(v: View, node: Node) {
     const def: NodeDef = NODES[node.def];
     const left = node.left / (def.mode === 'hit' ? def.hp : def.units);
-    for (const s of v.look.stages ?? []) if (left <= s.at) find(v.holder, s.hide)?.setEnabled(false);
+    for (const s of v.look.stages ?? []) {
+      if (left > s.at) continue;
+      find(v.holder, s.hide)?.setEnabled(false);
+      if (s.show) find(v.holder, s.show)?.setEnabled(true);
+    }
   }
 
   private detach(v: View) {
@@ -492,7 +637,17 @@ export class GatherScene {
   /** Точка кончилась: клетки свободны сразу, модель быстро уходит, след на земле гаснет */
   private deplete(v: View, leaves?: Node) {
     this.detach(v);
-    this.leaving.push({ view: v, t: 0 });
+    const pivot = v.look.fall ? find(v.holder, 'fall_pivot') : undefined;
+    if (pivot) {
+      // ствол падает от камеры (на север, −z сцены), пень остаётся: его ставит следующая точка
+      find(v.holder, 'Stump')?.setEnabled(false);
+      const rest = (pivot.rotationQuaternion ?? Quaternion.FromEulerVector(pivot.rotation)).clone();
+      const world = pivot.parent instanceof TransformNode ? pivot.parent.computeWorldMatrix(true) : null;
+      // ось падения в осях родителя: поворот вокруг оси сцены +x кладёт верх на −z
+      const axis = world ? Vector3.TransformNormal(new Vector3(-1, 0, 0), world.clone().invert()).normalize() : Vector3.Right();
+      const to = Quaternion.RotationAxis(axis, (Math.PI / 2) * 0.92).multiply(rest);
+      this.leaving.push({ view: v, t: -FALL, fall: { pivot, rest, to } });
+    } else this.leaving.push({ view: v, t: 0 });
     if (!leaves) return;
     this.d.save.shelter.nodes.set(v.point.id, leaves);
     this.spawn(v.point).catch((e) => console.error('[gather] не встала точка', v.point.id, e));
@@ -513,6 +668,12 @@ export class GatherScene {
     for (const l of [...this.leaving]) {
       l.t += dt;
       const { view: v } = l;
+      if (l.fall) {
+        // падение с ускорением, потом ствол уходит, как все точки
+        const k = Math.min(1, 1 + l.t / FALL);
+        Quaternion.SlerpToRef(l.fall.rest, l.fall.to, k * k, l.fall.pivot.rotationQuaternion ??= l.fall.rest.clone());
+        if (l.t < 0) continue;
+      }
       if (l.t < SHRINK) v.holder.scaling.setAll(1 - l.t / SHRINK);
       else if (!l.decal) {
         this.undress(v);
@@ -529,7 +690,9 @@ export class GatherScene {
   }
 }
 
-const find = (root: TransformNode, name: string) => root.getChildTransformNodes(false).find((n) => n.name === name);
+const HIDDEN = /^(Body_cracked|Body_broken|Chunk_\d+)$/;
+const find = (root: TransformNode, name: string): TransformNode | undefined =>
+  root.getChildTransformNodes(false).find((n) => n.name === name) ?? root.getChildMeshes(false).find((n) => n.name === name);
 
 /** Вещь под любым углом — рядом квадратов вдоль длинной стороны: ходьба знает только прямоугольники по осям */
 function solidRects(v: View): Rect[] {

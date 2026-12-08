@@ -27,7 +27,8 @@ export interface HudState {
   night: boolean;
   /** «47 мин» — до ночи днём, до утра ночью */
   timeLeft: string;
-  goal: { icon: IconName; title: string; have: number; need: number; label: string };
+  /** null — цели нет, плашка спрятана */
+  goal: { icon: IconName; title: string; have: number; need: number; label: string } | null;
   feed: FeedEntry[];
 }
 

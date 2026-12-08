@@ -2,6 +2,7 @@
 // Временный слой: интерфейс будет переделан целиком, правила — в sim/craft.ts и stations.ts.
 // Интерфейс и уведомления 6.1 («нижняя панель меняется на ленту категорий и кнопки Готово и Отмена»). Тексты черновые.
 import { BUILDINGS, entries, type BuildingId } from '../sim/index.ts';
+import type { BedScene } from '../bedScene';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration } from '../strings';
 
@@ -13,7 +14,9 @@ export interface BuildBar {
   refresh(): void;
 }
 
-export function createBuildBar(layer: HTMLElement, st: Stations, opts: { done(): void; rotate(): void }): BuildBar {
+export function createBuildBar(
+  layer: HTMLElement, st: Stations, opts: { done(): void; rotate(): void; beds(): BedScene | null; credits(): number },
+): BuildBar {
   const root = document.createElement('div');
   root.className = 'bb';
   root.hidden = true;
@@ -26,10 +29,23 @@ export function createBuildBar(layer: HTMLElement, st: Stations, opts: { done():
     if (root.hidden) return;
     const now = st.now();
     const p = st.placing;
+    const beds = opts.beds();
+    const bp = beds?.placing ?? null;
+    const sel = beds?.selected ?? null;
+    const offer = beds?.offer() ?? null;
     const busy = st.base.construction;
-    const k = JSON.stringify([p, st.storage.snapshot(), Object.keys(st.base.buildings), busy, st.base.tutorial, say, busy ? Math.ceil((busy.endsAt - now) / 60000) : 0]);
+    const k = JSON.stringify([p, bp, sel, offer, opts.credits(), st.storage.snapshot(), Object.keys(st.base.buildings), busy, st.base.tutorial, say, busy ? Math.ceil((busy.endsAt - now) / 60000) : 0]);
     if (k === key) return;
     key = k;
+    if (bp && offer) {
+      root.innerHTML = `<div class="bb-place">
+        <img src="${iconUrl('bed') ?? ''}" alt="" width="40" height="40">
+        <p><b>Грядка</b><span>${bp.fits ? `Цена: ${offer.price} кр. и одна копка лопатой` : 'Здесь не вскопать: клетка занята'}</span>${say ? `<em>${esc(say)}</em>` : ''}</p>
+        <button type="button" class="j-btn dark" data-act="bcancel"><b>Отмена</b><kbd>Esc</kbd></button>
+        <button type="button" class="j-btn ${bp.fits ? 'amber' : 'off'}" data-act="bok"><b>Вскопать</b><kbd>Enter</kbd></button>
+      </div>`;
+      return;
+    }
     if (p) {
       root.innerHTML = `<div class="bb-place">
         <img src="${buildingIcon(p.id, 1) ?? ''}" alt="" width="40" height="40">
@@ -63,14 +79,33 @@ export function createBuildBar(layer: HTMLElement, st: Stations, opts: { done():
         <small class="bb-why">${why ? esc(why) : st.base.tutorial && def.tutorial ? 'сразу' : esc(duration(def.ms))}</small></span>
       </button>`;
     }).join('');
-    root.innerHTML = `<div class="bb-strip">${cards}</div>
-      <div class="bb-side">${busy ? `<small>Строится: ${esc(BUILDING_NAME[busy.building].toLowerCase())}, ${esc(duration(busy.endsAt - now))}</small>` : ''}
+    const bedCard = offer ? `<button type="button" class="bb-card${offer.why ? ' off' : ''}" data-bed="1" ${offer.why ? 'aria-disabled="true"' : ''}>
+        <img src="${iconUrl('bed') ?? ''}" alt="" width="44" height="44">
+        <span class="bb-col"><b>Грядка</b><small>картофель и морковь, где угодно</small>
+        <span class="bb-cost"><span class="${opts.credits() >= offer.price ? '' : 'lack'}" title="Кредиты">${offer.price} кр.</span></span>
+        <small class="bb-why">${offer.why ? esc(offer.why) : 'одна копка лопатой'}</small></span>
+      </button>` : '';
+    const sell = sel ? `<button type="button" class="j-btn dark" data-act="sell"><b>Продать грядку: +${sel.price} кр.</b></button>` : '';
+    root.innerHTML = `<div class="bb-strip">${bedCard}${cards}</div>
+      <div class="bb-side">${sell}${busy ? `<small>Строится: ${esc(BUILDING_NAME[busy.building].toLowerCase())}, ${esc(duration(busy.endsAt - now))}</small>` : ''}
       <button type="button" class="j-btn amber" data-act="done"><b>Готово</b><kbd>G</kbd></button></div>`;
   }
 
   async function act(t: HTMLElement) {
     say = '';
-    if (t.dataset.id && !t.getAttribute('aria-disabled')) {
+    const beds = opts.beds();
+    if (t.dataset.bed && !t.getAttribute('aria-disabled')) {
+      st.cancelPlace();
+      if (!beds?.place()) say = 'Нет свободного места рядом';
+    } else if (t.dataset.act === 'bok') {
+      const r = beds?.confirmPlace();
+      if (r && !r.ok) say = r.why;
+    } else if (t.dataset.act === 'bcancel') beds?.cancelPlace();
+    else if (t.dataset.act === 'sell') {
+      const sel = beds?.selected;
+      if (sel) beds!.sell(sel.id);
+    } else if (t.dataset.id && !t.getAttribute('aria-disabled')) {
+      beds?.cancelPlace();
       if (!(await st.place(t.dataset.id as BuildingId))) say = 'Нет свободного места рядом';
     } else if (t.dataset.act === 'ok') {
       const r = st.confirmPlace();
@@ -83,19 +118,21 @@ export function createBuildBar(layer: HTMLElement, st: Stations, opts: { done():
   }
 
   root.addEventListener('click', (e) => {
-    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-id],[data-act]');
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-id],[data-act],[data-bed]');
     if (t) void act(t);
   });
   window.addEventListener('keydown', (e) => {
-    if (root.hidden || !st.placing) return;
+    const bedPlacing = !!opts.beds()?.placing;
+    if (root.hidden || (!st.placing && !bedPlacing)) return;
     if (e.code === 'Enter') {
       const ok = document.createElement('i');
-      ok.dataset.act = 'ok';
+      ok.dataset.act = bedPlacing ? 'bok' : 'ok';
       void act(ok);
     }
     if (e.code === 'Escape') {
       e.stopImmediatePropagation();
       st.cancelPlace();
+      opts.beds()?.cancelPlace();
       key = '';
       render();
     }
@@ -106,7 +143,10 @@ export function createBuildBar(layer: HTMLElement, st: Stations, opts: { done():
     show(on) {
       root.hidden = !on;
       document.body.classList.toggle('bb-open', on);
-      if (!on) st.cancelPlace();
+      if (!on) {
+        st.cancelPlace();
+        opts.beds()?.cancelPlace();
+      }
       key = '';
       render();
     },

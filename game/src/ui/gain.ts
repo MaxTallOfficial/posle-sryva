@@ -2,9 +2,10 @@
 // Тексты черновые — финальные даст копирайтер (design/Голос игры.md).
 import './gain.css';
 import type { ResourceId } from '../sim/index.ts';
+import { ITEM_NAME } from '../strings';
 import { torn } from './hud';
 
-const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,tool_axe_stone,tool_pick_stone}_128.png', {
+const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,med_*,food_*,tool_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,bed,bed_planted,note}_128.png', {
   query: '?url', import: 'default', eager: true,
 });
 const iconUrl = (id: string) => ICONS[`../../../art/export/icons/${id}_128.png`];
@@ -21,11 +22,18 @@ const WORDS: Partial<Record<ResourceId, [string, string, string]>> = {
   res_scrap_lead: ['лом свинца', 'лома свинца', 'лома свинца'],
   seed_potato: ['семя картофеля', 'семени картофеля', 'семян картофеля'],
   seed_carrot: ['семя моркови', 'семени моркови', 'семян моркови'],
+  crop_potato: ['картофелина', 'картофелины', 'картофелин'],
+  crop_carrot: ['морковь', 'моркови', 'моркови'],
+  res_flax: ['лён', 'льна', 'льна'],
+  herb_chamomile: ['ромашка', 'ромашки', 'ромашек'],
+  med_bandage: ['бинт', 'бинта', 'бинтов'],
+  ammo_scrap: ['патрон', 'патрона', 'патронов'],
+  core_simple: ['простое ядро', 'простых ядра', 'простых ядер'],
 };
 
 function word(id: ResourceId, n: number) {
   const w = WORDS[id];
-  if (!w) return id;
+  if (!w) return (ITEM_NAME[id] ?? id).toLowerCase();
   const d = n % 10, h = n % 100;
   return d === 1 && h !== 11 ? w[0] : d >= 2 && d <= 4 && (h < 12 || h > 14) ? w[1] : w[2];
 }

@@ -16,6 +16,7 @@ import {
   type AbstractMesh,
   type Camera,
   type Scene,
+  type Texture,
 } from '@babylonjs/core';
 import { look, OUTLINE } from './look';
 
@@ -55,6 +56,40 @@ void main() {
   gl_FragColor = vec4(objId, n.x, n.y, vD);
 }`;
 
+// вариант с вырезом по альфе текстуры: листва на карточках заслоняет ветки только листьями, а не квадратами
+Effect.ShadersStore['outlineCutVertexShader'] = `
+precision highp float;
+attribute vec3 position;
+attribute vec3 normal;
+attribute vec2 uv;
+uniform mat4 world;
+uniform mat4 view;
+uniform mat4 projection;
+varying vec3 vN;
+varying float vD;
+varying vec2 vUV;
+void main() {
+  vec4 vp = view * world * vec4(position, 1.0);
+  gl_Position = projection * vp;
+  vN = normalize(mat3(view) * normalize(mat3(world) * normal));
+  vD = vp.z;
+  vUV = uv;
+}`;
+
+Effect.ShadersStore['outlineCutFragmentShader'] = `
+precision highp float;
+uniform float objId;
+uniform float cutoff;
+uniform sampler2D cutSampler;
+varying vec3 vN;
+varying float vD;
+varying vec2 vUV;
+void main() {
+  if (texture2D(cutSampler, vUV).a < cutoff) discard;
+  vec3 n = normalize(vN);
+  gl_FragColor = vec4(objId, n.x, n.y, vD);
+}`;
+
 Effect.ShadersStore['toonOutlineFragmentShader'] = `
 precision highp float;
 varying vec2 vUV;
@@ -81,7 +116,8 @@ void main() {
   // внешний контур: рядом есть вещь с другим номером, и она ближе к камере
   float outer = 0.0;
   vec2 hitUV = vUV;
-  for (int i = 0; i < 16; i++) {
+  // номер -1 — листва: она прячет линии за собой и сама ни с чем линий не образует
+  if (g0.r > -0.5) for (int i = 0; i < 16; i++) {
     float a = float(i) * 0.39269908;
     vec2 dir = vec2(cos(a), sin(a));
     for (int r = 1; r <= 2; r++) {
@@ -123,6 +159,7 @@ export class Outline {
   private rt: RenderTargetTexture;
   private fx: RenderTargetTexture;
   private mats = new Map<string, ShaderMaterial>();
+  private cuts = new Map<string, ShaderMaterial>();
 
   constructor(private scene: Scene, camera: Camera) {
     this.rt = new RenderTargetTexture('outlineIds', { ratio: 1 }, scene, {
@@ -226,5 +263,44 @@ export class Outline {
     const gone = new Set(meshes);
     this.rt.renderList = this.rt.renderList!.filter((m) => !gone.has(m));
     for (const m of meshes) this.rt.setMaterialForRendering(m, undefined);
+  }
+
+  /**
+   * Листва на карточках с вырезом по альфе: в буфер идёт только сам лист.
+   * С номером -1 листья не обводятся и не дают линий на стыке с ветками, но заслоняют ветки и ствол за собой — их линии не просвечивают сквозь крону.
+   */
+  addCutout(meshes: AbstractMesh[], id: number) {
+    for (const mesh of meshes) {
+      if (!mesh.getTotalVertices()) continue;
+      const src = mesh.material as unknown as { diffuseTexture?: Texture | null; alphaCutOff?: number } | null;
+      const tex = src?.diffuseTexture;
+      if (!tex) { this.add([mesh], id); continue; }
+      const key = `${id}|${tex.uniqueId}`;
+      let m = this.cuts.get(key);
+      if (!m) {
+        m = new ShaderMaterial('outlineCut' + key, this.scene, { vertex: 'outlineCut', fragment: 'outlineCut' }, {
+          attributes: ['position', 'normal', 'uv'],
+          uniforms: ['world', 'view', 'projection', 'objId', 'cutoff'],
+          samplers: ['cutSampler'],
+        });
+        m.setFloat('objId', id);
+        m.setFloat('cutoff', src?.alphaCutOff ?? 0.5);
+        m.setTexture('cutSampler', tex);
+        m.backFaceCulling = false;
+        this.cuts.set(key, m);
+      }
+      this.rt.renderList!.push(mesh);
+      this.rt.setMaterialForRendering(mesh, m);
+    }
+  }
+
+  /** Убрать сетки из контура на время (прозрачная крона) или вернуть их. */
+  hide(meshes: AbstractMesh[], hidden: boolean) {
+    const list = this.rt.renderList!;
+    for (const mesh of meshes) {
+      const i = list.indexOf(mesh);
+      if (hidden && i >= 0) list.splice(i, 1);
+      else if (!hidden && i < 0 && mesh.getTotalVertices()) list.push(mesh);
+    }
   }
 }

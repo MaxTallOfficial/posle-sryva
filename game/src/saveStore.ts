@@ -8,6 +8,7 @@ export const SAVE_KEY = 'shelter'
 export interface TextStore {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
+  removeItem(key: string): void
 }
 
 export interface Opened {
@@ -16,6 +17,8 @@ export interface Opened {
   rejected: boolean
   /** Записать состояние; false — не получилось. */
   save(): boolean
+  /** Стереть запись и больше не писать до перезагрузки (кнопка «Сброс»: иначе pagehide запишет всё обратно). */
+  wipe(): void
 }
 
 /** store — функцией: в закрытом хранилище браузер бросает ошибку уже на слове localStorage. */
@@ -43,6 +46,14 @@ export function openSave(store: () => TextStore, now: number): Opened {
   return {
     shelter: state,
     rejected,
+    wipe() {
+      writable = false
+      try {
+        store().removeItem(SAVE_KEY)
+      } catch (e) {
+        console.warn('[save] не стёрлось:', e)
+      }
+    },
     save() {
       if (!writable) return false
       try {

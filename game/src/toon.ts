@@ -4,9 +4,9 @@
 // Сделан плагином к стандартному материалу Babylon, поэтому тени, туман и все виды света работают сами.
 import {
   Color3,
+  Material,
   MaterialPluginBase,
   StandardMaterial,
-  type Material,
   type MaterialDefines,
   type Scene,
   type Texture,
@@ -140,8 +140,9 @@ export function toonFromGltf(src: Material, scene: Scene) {
   // свечение с нулевой силой (emissiveFactor = 0) не включаем: так сборщик выгружает погасшие экраны (остов)
   const ec = (p['emissiveColor'] ?? p['emissionColor']) as Color3 | undefined;
   const glows = !ec || ec.r + ec.g + ec.b > 0;
-  return toonMaterial(src.name + '_toon', scene, {
-    albedo: tex('albedoTexture', 'baseColorTexture', 'diffuseTexture'),
+  const albedo = tex('albedoTexture', 'baseColorTexture', 'diffuseTexture');
+  const m = toonMaterial(src.name + '_toon', scene, {
+    albedo,
     normal: tex('bumpTexture', 'geometryNormalTexture', 'normalTexture'),
     invertNormalX: !!p['invertNormalMapX'],
     invertNormalY: !!p['invertNormalMapY'],
@@ -149,4 +150,12 @@ export function toonFromGltf(src: Material, scene: Scene) {
     backFaceCulling: src.backFaceCulling,
     linearTextures: true,
   });
+  // альфа-тест из glTF (MASK): карточки листвы — вырез по альфе текстуры, тень тоже по вырезу
+  if (src.transparencyMode === Material.MATERIAL_ALPHATEST && albedo) {
+    albedo.hasAlpha = true;
+    m.useAlphaFromDiffuseTexture = true; // без этого вырез идёт по альфе материала, а не текстуры
+    m.transparencyMode = Material.MATERIAL_ALPHATEST;
+    m.alphaCutOff = (p['alphaCutOff'] as number | undefined) ?? 0.5;
+  }
+  return m;
 }

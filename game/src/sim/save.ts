@@ -3,6 +3,8 @@ import { advance, makeBase, type Base, type Building, type Construction } from '
 import { BUILDINGS, RECIPES, type BuildingId, type RecipeDef, type RecipeId } from './craftData.ts'
 import { NODES, TOOLS, type NodeDef, type NodeId, type ResourceId, type ToolId, type Yield } from './data.ts'
 import { makeNode, type Node, type Tool } from './gather.ts'
+import { CROPS, type Bed } from './beds.ts'
+import { makeProgress, STEPS, type Progress } from './tutorial.ts'
 import { Storage } from './storage.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
@@ -20,6 +22,10 @@ export interface Shelter {
   credits: number
   /** Где стоят переносимые объекты (верстак, ящик, постройки): левая нижняя клетка и поворот. Нет — место по умолчанию. */
   places: Map<string, Place>
+  /** Грядки по номеру; место — в places под 'bed.<номер>'. */
+  beds: Map<string, Bed>
+  /** Шаги обучения, разовые находки и счётчики. */
+  progress: Progress
 }
 
 export interface Place {
@@ -30,7 +36,10 @@ export interface Place {
 }
 
 export function makeShelter(): Shelter {
-  return { storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map() }
+  return {
+    storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
+    beds: new Map(), progress: makeProgress(),
+  }
 }
 
 /** Точка по номеру; при первом обращении — целая. */
@@ -48,6 +57,8 @@ export function serializeShelter(s: Shelter): string {
     base: s.base,
     nodes: Object.fromEntries(s.nodes),
     places: Object.fromEntries(s.places),
+    beds: Object.fromEntries(s.beds),
+    progress: s.progress,
   })
 }
 
@@ -69,6 +80,9 @@ export function parseShelter(text: string, now: number): ParseResult {
       nodes: new Map(Object.entries(obj(raw.nodes, 'точки')).map(([id, n]) => [id, readNode(n, `точка ${id}`)])),
       // поля нет в записях до 2026-12-08: объекты стоят по умолчанию
       places: new Map(Object.entries(raw.places === undefined ? {} : obj(raw.places, 'места')).map(([id, p]) => [id, readPlace(p, `место ${id}`)])),
+      // полей нет в записях до 2026-12-09: грядок нет, обучение с начала
+      beds: new Map(Object.entries(raw.beds === undefined ? {} : obj(raw.beds, 'грядки')).map(([id, b]) => [id, readBed(b, `грядка ${id}`)])),
+      progress: raw.progress === undefined ? makeProgress() : readProgress(raw.progress),
     }
     advance(shelter.base, now)
     return { ok: true, shelter }
@@ -85,6 +99,8 @@ const RESOURCES: Record<ResourceId, true> = {
   res_scrap_iron: true, res_scrap_copper: true, res_scrap_lead: true, seed_potato: true, seed_carrot: true,
   res_blocks: true, res_iron: true, res_copper: true, res_lead: true, res_cable: true, res_flax: true, res_cloth: true,
   med_bandage: true, part_chip: true, part_frame_1: true, part_drive_1: true, part_control_1: true,
+  crop_potato: true, crop_carrot: true, food_baked_potato: true, food_canned: true, herb_chamomile: true, core_simple: true,
+  bp_fragment: true, gun_zip_revolver: true, ammo_scrap: true, wpn_pipe: true,
 }
 
 function fail(what: string): never {
@@ -131,6 +147,26 @@ function readNode(v: unknown, what: string): Node {
     left: Math.min(int(r.left, what), d.mode === 'hit' ? d.hp : d.units),
     progress: num(r.progress, what),
     given: readYield(r.given, what),
+  }
+}
+
+function readBed(v: unknown, what: string): Bed {
+  const r = obj(v, what)
+  const crop = r.crop === null ? null : key(CROPS, r.crop, what)
+  return { crop, readyAt: crop ? num(r.readyAt, what) : 0 }
+}
+
+function readProgress(v: unknown): Progress {
+  const r = obj(v, 'обучение')
+  const step = int(r.step, 'шаг обучения')
+  return {
+    step: Math.min(step, STEPS.length),
+    flags: list(r.flags, 'отметки').map((f) => (typeof f === 'string' ? f : fail('отметки'))),
+    gathered: counts(NODES, r.gathered, 'убрано'),
+    crafted: counts(RECIPES, r.crafted, 'сделано'),
+    dug: int(r.dug, 'вскопано'),
+    planted: int(r.planted, 'посажено'),
+    harvested: int(r.harvested, 'собрано'),
   }
 }
 

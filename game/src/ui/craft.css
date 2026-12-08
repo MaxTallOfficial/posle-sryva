@@ -269,3 +269,54 @@ body.bb-open .jh-feed, body.bb-open .jh-goal, body.bb-open .j-polygon { display:
 body.cw-open .jh-feed, body.cw-open .jh-goal, body.cw-open .j-polygon { display: none; }
 .cw-note { margin: 4px 0 8px; font: 400 12px/16px var(--font); color: var(--ink-2); }
 .cw-all { display: flex; flex-wrap: wrap; gap: 12px 8px; padding: 4px 0 8px; }
+
+/* ---- обучение: метка, карточка шага, реплика (временный слой, tutorialScene.ts) ---- */
+.tt-pin { position: absolute; left: 0; top: 0; margin: -30px 0 0 -11px; pointer-events: none; z-index: 2; transform-origin: 50% 100%; }
+.tt-pin[hidden] { display: none; }
+.tt-pin svg { display: block; animation: ttBob 1.1s ease-in-out infinite; filter: drop-shadow(0 2px 0 rgba(10, 8, 6, .5)); }
+@keyframes ttBob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .tt-pin svg { animation: none; } }
+body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
+
+.jh .j-tab.tt-hl { box-shadow: inset 0 0 0 3px var(--amber); }
+.jh .j-tab.tt-hl::after {
+  content: ''; position: absolute; right: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+  border-radius: 50%; background: var(--amber); border: 2px solid var(--ink);
+}
+
+.tt-card, .tt-radio { position: absolute; pointer-events: auto; z-index: 7; color: var(--ink); }
+.tt-card[hidden], .tt-radio[hidden] { display: none; }
+.tt-card {
+  right: calc(max(0px, env(safe-area-inset-right)) + 8px * var(--s));
+  top: calc(max(0px, env(safe-area-inset-top)) + 64px * var(--s));
+  transform: scale(var(--s)); transform-origin: 100% 0;
+}
+.tt-card .tt-in {
+  width: 248px; box-sizing: border-box; padding: 10px 12px 12px;
+  max-height: calc((100dvh - 76px * var(--s) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--s));
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: var(--page); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 rgba(10, 8, 6, .45);
+}
+.tt-card .tt-step { margin: 0; font: 600 11px/14px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.tt-card h3 { margin: 2px 0 4px; font: 600 16px/20px var(--font); }
+.tt-card .tt-hint { margin: 0 0 8px; font: 500 13px/17px var(--font); }
+.tt-card ul { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tt-card li { display: flex; justify-content: space-between; gap: 8px; font: 500 13px/18px var(--font); padding: 2px 0; border-bottom: 1px dashed rgba(35, 28, 21, .25); }
+.tt-card li b { font-weight: 600; white-space: nowrap; }
+.tt-card li.ok { color: var(--ink-2); }
+.tt-card li.ok b { color: #3E6B2F; }
+.tt-card .j-btn { height: 40px; padding: 0 16px; }
+
+.tt-radio {
+  left: 50%; bottom: calc(max(0px, env(safe-area-inset-bottom)) + 12px * var(--s));
+  transform: translateX(-50%) scale(var(--s)); transform-origin: 50% 100%;
+}
+.tt-radio .tt-in {
+  width: 420px; max-width: calc(100vw / var(--s) - 120px); box-sizing: border-box; padding: 10px 14px 12px;
+  background: var(--plate); color: var(--light); border: 2px solid var(--plate-line); border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(10, 8, 6, .5); display: flex; flex-direction: column; gap: 6px;
+}
+.tt-radio b { font: 600 14px/18px var(--font); color: var(--amber); }
+.tt-radio p { margin: 0; font: 500 14px/19px var(--font); }
+.tt-radio .j-btn { align-self: flex-end; height: 40px; padding: 0 16px; }
+.tt-radio .j-btn b { color: var(--ink); }

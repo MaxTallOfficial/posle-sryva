@@ -41,12 +41,14 @@ import { createGround } from './ground';
 import { Hero } from './hero';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 import { GatherScene, devToolsFrom } from './gatherScene';
-import { openSave } from './saveStore';
+import { openSave, type Opened } from './saveStore';
+import { BedScene } from './bedScene';
+import { TutorialScene } from './tutorialScene';
 import { createGainHud } from './ui/gain';
 import { Stations } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createBuildBar, type BuildBar } from './ui/build';
-import { endTutorial, type BuildingId } from './sim/index.ts';
+import { endTutorial, recordCraft, recordGather, type BuildingId } from './sim/index.ts';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -367,6 +369,7 @@ async function load() {
 
   // ---------- добыча и сохранение ----------
   const save = openSave(() => localStorage, Date.now());
+  opened = save;
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
@@ -375,6 +378,10 @@ async function load() {
     hold: holdItem,
     hud: gain,
     devTools: devToolsFrom(location.search),
+    onGather: (def) => {
+      recordGather(save.shelter, def);
+      tut?.sync();
+    },
   });
 
   // ---------- постройки, окно производства, стройка ----------
@@ -387,14 +394,51 @@ async function load() {
   });
   stations = st;
   craft = createCraftWindow(hud.root, st);
-  buildBar = createBuildBar(hud.root, st, { done: () => setBuild(false), rotate: () => placer.rotate() });
+  buildBar = createBuildBar(hud.root, st, {
+    done: () => setBuild(false), rotate: () => placer.rotate(), beds: () => beds, credits: () => save.shelter.credits,
+  });
   st.onFeed = (feed) => hud.set({ feed });
   st.onChange = () => {
     craft?.refresh();
     buildBar?.refresh();
+    tut?.sync();
   };
+  st.onCollect = (taken) => recordCraft(save.shelter, taken);
+
+  // ---------- грядки и обучение ----------
+  beds = await BedScene.create({
+    scene, placer, outline, shadows, toonify, hero, save, gain, stations: st,
+    model: () => heroModel,
+    onChange: (what) => {
+      if (what !== 'sold') save.shelter.progress[what]++;
+      save.save();
+      buildBar?.refresh();
+      tut?.sync();
+      hud.set({ credits: save.shelter.credits });
+    },
+  });
+  const rail = (name: string) => hud.root.querySelector<HTMLElement>(`.j-tab[aria-label="${name}"]`);
+  tut = await TutorialScene.create({
+    scene, placer, outline, shadows, toonify, hero, save, gain, stations: st, gather, bench, layer: hud.root,
+    model: () => heroModel,
+    beds: () => beds,
+    setGoal: (goal) => hud.set({ goal }),
+    setCredits: (credits) => {
+      if (hud.state.credits !== credits) hud.set({ credits });
+    },
+    highlightTab: (name) => {
+      for (const t of hud.root.querySelectorAll('.j-tab')) t.classList.toggle('tt-hl', t.getAttribute('aria-label') === name);
+    },
+    showFriends: (on) => {
+      const b = rail('Друзья');
+      if (b) b.style.display = on ? '' : 'none';
+    },
+  });
 }
+let beds: BedScene | null = null;
+let tut: TutorialScene | null = null;
 let gather: GatherScene | null = null;
+let opened: Opened | null = null;
 let stations: Stations | null = null;
 let craft: CraftWindow | null = null;
 let buildBar: BuildBar | null = null;
@@ -413,7 +457,7 @@ iso.onTap = (x, y) => {
   if (!hero || building || placer.carrying) return;
   craft?.close();
   const item = placer.itemAt(x, y);
-  if (item && (gather?.tap(item.id) || stations?.tap(item.id))) return;
+  if (item && (tut?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id))) return;
   gather?.cancel();
   if (item) {
     const r = placer.rectOf(item);
@@ -440,6 +484,7 @@ const hud = createHud(canvas, {
     else console.log('[hud] закладка:', name);
   },
   collectAll: () => stations?.collectAll(),
+  goal: () => tut?.toggleCard(),
   entry: (e) => {
     if (e.building) craft?.open(e.building as BuildingId);
   },
@@ -508,7 +553,8 @@ document.getElementById('rich')!.addEventListener('click', () => {
 });
 document.getElementById('reset')!.addEventListener('click', () => {
   if (!confirm('Начать убежище заново? Сохранение пропадёт.')) return;
-  localStorage.removeItem('shelter');
+  if (opened) opened.wipe();
+  else localStorage.removeItem('shelter');
   location.reload();
 });
 stateBtn.addEventListener('click', () => {
@@ -555,6 +601,8 @@ Object.defineProperty(window, 'heroModel', { get: () => heroModel });
 Object.defineProperty(window, 'gather', { get: () => gather });
 Object.defineProperty(window, 'stations', { get: () => stations });
 Object.defineProperty(window, 'craft', { get: () => craft });
+Object.defineProperty(window, 'tut', { get: () => tut });
+Object.defineProperty(window, 'beds', { get: () => beds });
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {

@@ -44,7 +44,7 @@ const MODELS = import.meta.glob<string>(
   { query: '?url', import: 'default', eager: true },
 );
 const ICONS = import.meta.glob<string>(
-  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,workbench_*}_128.png',
+  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
   { query: '?url', import: 'default', eager: true },
 );
 /** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
@@ -172,14 +172,17 @@ export interface StationDeps {
 export class Stations {
   private views = new Map<BuildingId, View>();
   private scaffoldBox: Promise<AssetContainer> | null = null;
-  private jetons: HTMLDivElement;
+  /** слой жетонов над сценой: им пользуются и грядки */
+  readonly jetons: HTMLDivElement;
   private ghost: View | null = null;
   private feedKey = '';
-  private scale = 1;
+  scale = 1;
   /** лента HUD изменилась */
   onFeed: ((feed: FeedEntry[]) => void) | null = null;
   /** что-то изменилось в постройках — окно перерисуется */
   onChange: (() => void) | null = null;
+  /** забрали готовое — счёт для обучения */
+  onCollect: ((taken: Partial<Record<RecipeId, number>>) => void) | null = null;
   /** режим стройки: жетоны только у строек */
   building = false;
 
@@ -246,6 +249,7 @@ export class Stations {
   /** Забрать готовое из постройки: ресурсы — на склад, инструменты — герою */
   collect(id: BuildingId) {
     const taken = collect(this.base, this.storage, id, this.now());
+    if (Object.keys(taken).length) this.onCollect?.(taken);
     for (const [recipe, n] of Object.entries(taken) as [RecipeId, number][]) {
       const g = RECIPES[recipe].gives;
       if ('tool' in g) this.d.gain.say(n > 1 ? `${ITEM_NAME[g.tool]} ×${n} — у героя` : `${ITEM_NAME[g.tool]} — у героя`, g.tool);
@@ -331,6 +335,11 @@ export class Stations {
     g.item.node.dispose();
     this.views.delete(g.id);
     this.changed();
+  }
+
+  /** Прервать добычу: герой занят другим делом */
+  cancelWork() {
+    this.d.gather.cancel();
   }
 
   /** Есть ли постройка в сцене (стоит, строится или ставится) */
@@ -585,7 +594,7 @@ export class Stations {
   private moved(p: Placeable) {
     const v = [...this.views.values()].find((x) => x.item === p);
     if (v?.ghost) return; // место новой постройки запоминается при подтверждении
-    if (p.id === 'workbench' || p.id === 'toolbox' || v) this.remember(p);
+    if (p.id === 'workbench' || p.id === 'toolbox' || v || p.id.startsWith('bed.')) this.remember(p);
   }
 
   private remember(p: Placeable) {
@@ -594,7 +603,7 @@ export class Stations {
   }
 
   /** Свободная площадка у центра кадра: спираль по клеткам */
-  private freeSpot(w: number, d: number): Cell | null {
+  freeSpot(w: number, d: number): Cell | null {
     const c = this.d.camera.cam.target;
     const o = snapOrigin(c.x, c.z, w, d, 0);
     const probe: Placeable = { id: '?', node: null as unknown as TransformNode, w, d, rot: 0, origin: o, movable: true, front: true };
@@ -671,7 +680,7 @@ export class Stations {
   }
 
   /** Точка мира → CSS-пиксели слоя; null — за краем экрана */
-  private project(p: Vector3) {
+  project(p: Vector3) {
     const eng = this.d.scene.getEngine();
     const w = eng.getRenderWidth(), h = eng.getRenderHeight();
     const s = Vector3.Project(p, Matrix.Identity(), this.d.scene.getTransformMatrix(), this.d.camera.cam.viewport.toGlobal(w, h));

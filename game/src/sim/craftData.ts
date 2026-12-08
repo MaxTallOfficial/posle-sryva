@@ -35,6 +35,8 @@ export const RECIPES = {
   res_copper: { building: 'smelter', cost: { res_scrap_copper: 3 }, ms: 10 * MIN, gives: { items: { res_copper: 1 } } },
   res_lead: { building: 'smelter', cost: { res_scrap_lead: 3 }, ms: 10 * MIN, gives: { items: { res_lead: 1 } } },
   res_cable: { building: 'smelter', cost: { res_copper: 1 }, ms: 10 * MIN, gives: { items: { res_cable: 1 } } },
+  // Предложение: время печёного картофеля в документах не задано
+  food_baked_potato: { building: 'kitchen', cost: { crop_potato: 2 }, ms: 2 * MIN, gives: { items: { food_baked_potato: 1 } } },
   res_cloth: { building: 'loom', cost: { res_flax: 3 }, ms: 15 * MIN, gives: { items: { res_cloth: 1 } } },
 
   tool_axe_stone: { building: 'workbench', cost: { res_sticks: 2, res_stone: 1, res_wire: 1 }, ms: 5 * SEC, gives: { tool: 'tool_axe_stone' } },
@@ -81,7 +83,8 @@ export const BUILDINGS: Record<BuildingId, readonly LevelDef[]> = {
   stonecutter: [{ cost: { res_stone: 30 }, ms: 15 * MIN, tutorial: false, queue: 10, speed: 1 }],
   smelter: [{ cost: { res_stone: 20, res_logs: 10 }, ms: TUTORIAL_BUILD_MS, tutorial: true, queue: 10, speed: 1 }],
   loom: [{ cost: { res_planks: 20, res_iron: 5 }, ms: TUTORIAL_BUILD_MS, tutorial: true, queue: 10, speed: 1 }],
-  kitchen: [{ cost: { res_planks: 20, res_stone: 20, res_iron: 5 }, ms: TUTORIAL_BUILD_MS, tutorial: true, queue: 0, speed: 1 }],
+  // очередь кухни — Предложение: в документах её нет
+  kitchen: [{ cost: { res_planks: 20, res_stone: 20, res_iron: 5 }, ms: TUTORIAL_BUILD_MS, tutorial: true, queue: 5, speed: 1 }],
   assembly_rig: [{ cost: { res_planks: 60, res_stone: 40, res_iron: 20 }, ms: HOUR, tutorial: false, queue: 0, speed: 1 }],
   forge: [
     {

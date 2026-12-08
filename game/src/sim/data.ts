@@ -25,6 +25,17 @@ export type ResourceId =
   | 'part_frame_1'
   | 'part_drive_1'
   | 'part_control_1'
+  // урожай, кухня и находки обучения (ТЗ убежища 1.2, 2.4)
+  | 'crop_potato'
+  | 'crop_carrot'
+  | 'food_baked_potato'
+  | 'food_canned'
+  | 'herb_chamomile'
+  | 'core_simple'
+  | 'bp_fragment'
+  | 'gun_zip_revolver'
+  | 'ammo_scrap'
+  | 'wpn_pipe'
 
 export type Yield = Partial<Record<ResourceId, number>>
 

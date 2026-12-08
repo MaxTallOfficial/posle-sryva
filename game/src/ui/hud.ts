@@ -137,10 +137,12 @@ function leftGroup(st: HudState, h: HudHandlers) {
 // ---------- жетон цели ----------
 function goalGroup(st: HudState, h: HudHandlers) {
   const g = el('div', 'jh-group jh-goal');
-  const { wrap, btn } = paper('j-goal', 156, 44, 3);
+  const { wrap, btn } = paper('j-goal', 224, 44, 3);
   btn.onclick = () => h.goal();
   g.append(wrap);
   const render = (s: HudState) => {
+    g.hidden = !s.goal;
+    if (!s.goal) return;
     const pct = Math.min(100, Math.round((s.goal.have / s.goal.need) * 100));
     btn.setAttribute('aria-label', s.goal.label);
     btn.innerHTML =
