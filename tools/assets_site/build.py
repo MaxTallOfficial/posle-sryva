@@ -13,6 +13,9 @@ python3 tools/assets_site/build.py --assets FILE — после upload_asset з�
 import ast, glob, hashlib, io, json, os, re, shutil, ssl, struct, subprocess, sys, urllib.request, datetime
 from PIL import Image
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'source', 'tripo'))
+from cut_views import views  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 TRIPO = os.path.join(ROOT, 'art', 'source', 'tripo')
@@ -208,6 +211,8 @@ def build():
         webp(os.path.join(ICONS, i + '.png'), os.path.join(SITE, 'v1', i + '.webp'), 256, 85)
 
     items, sig, glbs, uploads = [], {}, {}, {}
+    vkf = os.path.join(CACHE, 'views.json')
+    vk = json.load(open(vkf)) if os.path.exists(vkf) else {}
     for o in recs:
         i = o['id']
         folder = next((f for f, a in FOLDER_ALIAS.items() if a == i), i)
@@ -223,6 +228,9 @@ def build():
                 webp(src, os.path.join(SITE, 'img', 't', i + '.webp'), 480)
                 webp(src, os.path.join(SITE, 'img', 'b', i + '.webp'), 1600, 82)
                 it['im'] = 1
+                if s_img not in vk:
+                    vk[s_img] = views(src)  # 4 — лист 2 × 2, 1 — один вид в изометрии; от этого путь в Tripo (ПРАВИЛА.md)
+                it['vw'] = vk[s_img]
         if i in icons:
             it['v1'] = 1
         if os.path.isdir(d):
@@ -302,6 +310,7 @@ def build():
             put(p, need[h])
     json.dump(need, open(os.path.join(CACHE, 'upload.json'), 'w'), indent=0)
     json.dump(sig, open(os.path.join(CACHE, 'sig.json'), 'w'), ensure_ascii=False)
+    json.dump(vk, open(vkf, 'w'))
 
     # что изменилось с прошлой публикации
     files = {}

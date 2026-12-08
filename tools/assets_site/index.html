@@ -327,7 +327,7 @@ function card(x){
  const pend=x.im&&pendBrak(x);
  const pic=x.im?`<img src="img/t/${esc(x.id)}.webp" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
  const sc=x.sc?`<i class="sc ${tier(x.sc.style)}" title="Стиль ${x.sc.style} из 10${x.sc.old?', балл от прежней картинки':''}">${x.sc.style}${x.sc.old?'?':''}</i>`:'';
- return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
+ return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.vw===1?'<i class="mk v">1 вид</i>':''}${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
 }
 function base(x){
  if(F.sec!=='0'&&x.s!==+F.sec)return false;
@@ -467,12 +467,15 @@ async function fillPrompt(x){
 const ACT={'3d':'сделать 3D','redo_img':'переделать картинку','redo_3d':'переделать 3D','ok':'утвердить модель'};
 const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
 function stTag(x){const st=stage(x);if(st==='q')return qTag(x);return `<i class="st st-${st}">${SLAB[st]}</i>`}
+const HARD=new Set(['building','structure','machine','vehicle']);
+function routeTxt(x){return x.vw===4?'Картинка — 4 вида: в Tripo уходят все четыре.':HARD.has(x.k)?'Картинка — 1 вид в изометрии: Tripo сначала дорисует остальные виды (без кредитов), Claude сверит их с картинкой, потом модель.':'Картинка — 1 вид в изометрии: в Tripo уходит одна картинка.'}
 function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="st st-q">${v.status==='work'?'в работе у Claude':'в очереди: '+(ACT[v.action]||'')}</i>`}
 function qBox(){
  const x=cur,el=$('#pq');if(!el)return;
  const v=queue.get(x.id),hd=(meta.credits||{}).hd||40;
  if(v&&v.status!=='done'&&v.status!=='fail'){el.innerHTML=`<p class="qnote ${v.status}"><b>${esc(ACT[v.action]||v.action)}</b> — ${esc(QST[v.status]||v.status)}${v.note?': '+esc(v.note):''}${v.msg?`<br><span class="mute">${esc(v.msg)}</span>`:''}${v.status==='new'?` · <button class="lnk" data-act="qundo" data-id="${esc(x.id)}">отменить</button>`:''}</p>`;return}
  let h=v?`<p class="qnote ${v.status}"><b>${esc(ACT[v.action]||v.action)}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
+ if(x.im&&x.vw)h+=`<p class="mute">${routeTxt(x)}</p>`;
  const b=[];
  if(x.st==='ready'&&x.im&&!has3(x))b.push(`<button class="btn go" data-act="q" data-a="3d">В 3D · ${hd} кр.</button>`);
  if(x.im)b.push('<button class="btn" data-act="qform" data-a="redo_img">Переделать картинку</button>');
