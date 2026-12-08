@@ -40,6 +40,9 @@ import { Placer } from './place';
 import { createGround } from './ground';
 import { Hero } from './hero';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
+import { GatherScene, devToolsFrom } from './gatherScene';
+import { openSave } from './saveStore';
+import { createGainHud } from './ui/gain';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -335,7 +338,8 @@ async function load() {
   const INSET = 0.15;
   hero = new Hero(scene, heroRoot, {
     bounds: { x0: -EDGE, z0: -EDGE, x1: EDGE, z1: EDGE },
-    rects: () => placer.items.map((p) => {
+    rects: () => placer.items.flatMap((p) => {
+      if (p.solid) return p.solid;
       const r = placer.rectOf(p);
       return { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
     }),
@@ -343,7 +347,19 @@ async function load() {
   }, () => iso.screenAxes());
   // герой пошёл — камера плавно возвращается к нему
   hero.onStartMove = () => iso.resume();
+
+  // ---------- добыча и сохранение ----------
+  const save = openSave(() => localStorage, Date.now());
+  hud.set({ credits: save.shelter.credits });
+  gather = await GatherScene.create({
+    scene, placer, outline, shadows, toonify, hero, save,
+    model: () => heroModel,
+    hold: holdItem,
+    hud: createGainHud(hud.root),
+    devTools: devToolsFrom(location.search),
+  });
 }
+let gather: GatherScene | null = null;
 
 // ---------- тап и клик по сцене ----------
 // По земле — идти туда. По постройке или точке добычи — подойти и встать лицом (хук interact для будущих действий).
@@ -358,6 +374,8 @@ function interact(id: string) {
 iso.onTap = (x, y) => {
   if (!hero || building || placer.carrying) return;
   const item = placer.itemAt(x, y);
+  if (item && gather?.tap(item.id)) return;
+  gather?.cancel();
   if (item) {
     hero.approach(placer.rectOf(item), () => interact(item.id));
     return;
@@ -486,6 +504,7 @@ Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
 Object.defineProperty(window, 'hero', { get: () => hero });
 Object.defineProperty(window, 'heroModel', { get: () => heroModel });
+Object.defineProperty(window, 'gather', { get: () => gather });
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {

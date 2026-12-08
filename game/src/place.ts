@@ -28,6 +28,8 @@ export interface Placeable {
   movable: boolean;
   /** поворот модели сверх шага 90° (точки добычи могут стоять под любым углом внутри клеток) */
   yaw?: number;
+  /** что мешает ходить, м; нет — вся площадка, пусто — объект проходим (валежник) */
+  solid?: { x0: number; z0: number; x1: number; z1: number }[];
 }
 
 const HOLD_MS = 350;
@@ -69,6 +71,15 @@ export class Placer {
     this.apply(item, item.origin, item.rot, 0);
     this.occ.occupy(item.id, this.cells(item));
     return item;
+  }
+
+  /** Убрать объект с сетки (точка добычи кончилась): клетки свободны. Саму модель удаляет владелец */
+  remove(p: Placeable) {
+    const i = this.items.indexOf(p);
+    if (i < 0) return;
+    this.items.splice(i, 1);
+    this.occ.release(p.id);
+    if (this.selected === p) this.select(null);
   }
 
   /** что-то в руке или выбрано — R поворачивает его */

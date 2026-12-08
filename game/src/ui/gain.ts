@@ -1,0 +1,104 @@
+// Бумажки добычи в HUD «Журнал»: «+2 доски, на складе 6» и короткие причины («Нужна кирка»).
+// Тексты черновые — финальные даст копирайтер (design/Голос игры.md).
+import './gain.css';
+import type { ResourceId } from '../sim/index.ts';
+import { torn } from './hud';
+
+const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,tool_axe_stone,tool_pick_stone}_128.png', {
+  query: '?url', import: 'default', eager: true,
+});
+const iconUrl = (id: string) => ICONS[`../../../art/export/icons/${id}_128.png`];
+
+// 1, 2–4, 5 и больше. Только то, что дают точки добычи
+const WORDS: Partial<Record<ResourceId, [string, string, string]>> = {
+  res_logs: ['бревно', 'бревна', 'брёвен'],
+  res_planks: ['доска', 'доски', 'досок'],
+  res_sticks: ['палка', 'палки', 'палок'],
+  res_wire: ['проволока', 'проволоки', 'проволоки'],
+  res_stone: ['камень', 'камня', 'камня'],
+  res_scrap_iron: ['лом железа', 'лома железа', 'лома железа'],
+  res_scrap_copper: ['лом меди', 'лома меди', 'лома меди'],
+  res_scrap_lead: ['лом свинца', 'лома свинца', 'лома свинца'],
+  seed_potato: ['семя картофеля', 'семени картофеля', 'семян картофеля'],
+  seed_carrot: ['семя моркови', 'семени моркови', 'семян моркови'],
+};
+
+function word(id: ResourceId, n: number) {
+  const w = WORDS[id];
+  if (!w) return id;
+  const d = n % 10, h = n % 100;
+  return d === 1 && h !== 11 ? w[0] : d >= 2 && d <= 4 && (h < 12 || h > 14) ? w[1] : w[2];
+}
+
+const LIFE_MS = 3500;
+const ROOM = 340; // две бумажки рядом, px макета
+
+export interface GainHud {
+  /** получено n, всего на складе total; пока бумажка видна, число на ней растёт */
+  gain(id: ResourceId, n: number, total: number): void;
+  /** короткая причина; icon — имя значка из art/export/icons */
+  say(text: string, icon?: string): void;
+}
+
+export function createGainHud(root: HTMLElement): GainHud {
+  const group = document.createElement('div');
+  group.className = 'jh-gain';
+  const line = document.createElement('div');
+  line.className = 'jh-gain-row';
+  line.setAttribute('role', 'status');
+  group.append(line);
+  root.append(group);
+
+  const live = new Map<string, { el: HTMLElement; n: number; timer: number }>();
+  function drop(key: string) {
+    const s = live.get(key);
+    if (!s) return;
+    clearTimeout(s.timer);
+    s.el.remove();
+    live.delete(key);
+  }
+  function show(key: string, icon: string | undefined, n: number, text: (n: number) => string, sub: string) {
+    // до кнопки «Играть» HUD скрыт: ждём, иначе сообщение о сохранении погаснет непрочитанным
+    if (!root.clientHeight) {
+      window.setTimeout(() => show(key, icon, n, text, sub), 300);
+      return;
+    }
+    let s = live.get(key);
+    if (!s) {
+      // причине освобождаем место: в ряду помещаются две
+      if (!n) while (live.size > 1) drop(live.keys().next().value!);
+      const el = document.createElement('div');
+      el.className = n ? 'j-paper j-gain num' : 'j-paper j-gain';
+      const bg = document.createElement('i');
+      const row = document.createElement('div');
+      const url = icon && iconUrl(icon);
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        row.append(img);
+      }
+      const text = document.createElement('p');
+      text.append(document.createElement('b'), document.createElement('span'));
+      row.append(text);
+      el.append(bg, row);
+      line.append(el);
+      live.set(key, (s = { el, n: 0, timer: 0 }));
+    }
+    s.n += n;
+    s.el.querySelector('b')!.textContent = text(s.n);
+    s.el.querySelector('span')!.textContent = sub;
+    const { el } = s;
+    el.querySelector('i')!.style.clipPath = torn(el.offsetWidth, el.offsetHeight, 7);
+    const scale = Number(getComputedStyle(root).getPropertyValue('--s')) || 1;
+    group.classList.remove('low');
+    group.classList.toggle('low', group.clientWidth + 1 < ROOM * scale);
+    clearTimeout(s.timer);
+    s.timer = window.setTimeout(() => drop(key), LIFE_MS);
+  }
+
+  return {
+    gain: (id, n, total) => show(id, id, n, (sum) => `+${sum} ${word(id, sum)}`, `на складе ${total}`),
+    say: (text, icon) => show('say:' + text, icon, 0, () => text, ''),
+  };
+}

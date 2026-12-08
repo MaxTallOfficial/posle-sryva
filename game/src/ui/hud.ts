@@ -43,7 +43,7 @@ const SCALE_MIN = 0.9; // маленький телефон: касание вс
 const AUTO_COLLAPSE_MS = 8000;
 
 /** Слегка рваный край бумаги (как в макете): clip-path по точкам, с зерном для повторяемости. */
-function torn(w: number, h: number, seed: number, amp = 1.6, step = 18): string {
+export function torn(w: number, h: number, seed: number, amp = 1.6, step = 18): string {
   let s = seed * 9301 + 49297;
   const rnd = (a: number, b: number) => {
     s = (s * 9301 + 49297) % 233280;
