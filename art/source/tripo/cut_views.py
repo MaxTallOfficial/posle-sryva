@@ -1,5 +1,7 @@
 """Режет картинку 2 × 2 на четыре вида для tripo_multiview_to_model.
-python3 art/source/tripo/cut_views.py КАРТИНКА.png ПАПКА
+python3 art/source/tripo/cut_views.py КАРТИНКА.png ПАПКА [--order front,left,back,right]
+  --order — имена Tripo для клеток: верх-лево, верх-право, низ-лево, низ-право (по умолчанию как ниже).
+  Лист «перед | зад / бок справа для зрителя | бок слева» — --order front,back,left,right.
 python3 art/source/tripo/cut_views.py --kind КАРТИНКА.png ...  — печатает «4» (лист 2 × 2) или «1» (один вид, изометрия);
   маршрут в Tripo по этому числу — ПРАВИЛА.md, раздел «Очередь с сайта».
 На картинке: перед | правый бок / зад | левый бок, где «правый» — правый для зрителя.
@@ -49,6 +51,10 @@ def main():
         for p in sys.argv[2:]: print(views(p), p)
         return
     src, out = sys.argv[1:3]
+    if '--order' in sys.argv:
+        names = sys.argv[sys.argv.index('--order') + 1].split(',')
+        assert sorted(names) == ['back', 'front', 'left', 'right'], names
+        CELLS.clear(); CELLS.update(zip(names, [(0, 0), (1, 0), (0, 1), (1, 1)]))
     im = Image.open(src).convert('RGB'); w, h = im.size; os.makedirs(out, exist_ok=True)
     m = mask(im)
     cols = lambda box: [c.getbbox() is not None for c in (m.crop((x, box[0], x + 1, box[1])) for x in range(N))]
@@ -62,13 +68,13 @@ def main():
         if not b: sys.exit(f'пустая клетка {n}')
         b = (q[0] + b[0] - 2, q[1] + b[1] - 2, q[0] + b[2] + 2, q[1] + b[3] + 2)
         if min(b[0], b[1], N - b[2], N - b[3]) < 1: print(f'ВНИМАНИЕ: {n} касается края картинки, вид мог обрезаться')
-        k = w / N; b = tuple(int(v * k) for v in b); cells[n] = im; boxes[n] = b
+        kx, ky = w / N, h / N; b = (int(b[0] * kx), int(b[1] * ky), int(b[2] * kx), int(b[3] * ky)); cells[n] = im; boxes[n] = b
     bg = im.getpixel((8, 8))
     # Разделители закрашиваем фоном, чтобы куски линий не попали в вид
     from PIL import ImageDraw
-    d, k = ImageDraw.Draw(im), w / N
-    for i in mask.lines[0]: d.rectangle((0, int((i - 1) * k), w, int((i + 2) * k)), fill=bg)
-    for i in mask.lines[1]: d.rectangle((int((i - 1) * k), 0, int((i + 2) * k), h), fill=bg)
+    d, kx, ky = ImageDraw.Draw(im), w / N, h / N
+    for i in mask.lines[0]: d.rectangle((0, int((i - 1) * ky), w, int((i + 2) * ky)), fill=bg)
+    for i in mask.lines[1]: d.rectangle((int((i - 1) * kx), 0, int((i + 2) * kx), h), fill=bg)
     # Один квадрат на все виды: масштаб у них общий
     side = int(max(max(b[2] - b[0], b[3] - b[1]) for b in boxes.values()) * 1.12)
     for n, c in cells.items():
