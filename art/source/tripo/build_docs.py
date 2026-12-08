@@ -57,7 +57,7 @@ MATERIALS = {
     'plant_coloured': 'COLOURED PLANT: living matte leaves, stems and fruit in the colours listed above, thick simple shapes, soft lighter edges, one clear middle vein, no plastic shine.',
     'cable': 'CABLES: thick smooth insulated electric cables, matte, dark unless another colour is listed, few simple bends.',
     'wire': 'WIRE: smooth thick metal wire, dark warm grey, a few clear turns with a twisted knot, not rope.',
-    'ceramic': 'CERAMIC AND ENAMEL: smooth matte surface, one soft highlight, a few large chips.',
+    'ceramic': 'CERAMIC AND ENAMEL: dull aged surface, muted low-saturation colour, one soft highlight, large chips down to dark metal.',
     'paper': 'PAPER AND CARDBOARD: thick matte sheets, simple folds, no print.',
     'plant': 'PLANTS: few large thick leaves with one clear middle line, two tones of green, no fine foliage.',
     'food': 'FOOD: big simple recognisable shapes, matte, two or three warm tones.',
@@ -81,7 +81,7 @@ MATERIALS = {
     'bark': 'BARK: thick and simplified, large raised plates or large marks as named in the list.',
     'moss': 'MOSS AND LICHEN: flat soft patches with clear edges, muted green, no fine strands.',
     'dry_plant': 'DRY PLANTS: straw-yellow and brown, thick simple stems and leaves, no green.',
-    'whitewash': 'WHITEWASH: matte warm white, a few large worn patches.',
+    'whitewash': 'WHITEWASH: old matte grey-beige lime, light #C9BFAE, middle #A99D8B, peeled in big patches down to brown-grey masonry, dirt at the bottom, never clean white.',
     'roofing_felt': 'ROOFING FELT: matte dark grey sheets with clear overlaps.',
     'solar_panel': 'SOLAR PANEL: flat dark blue cells in a large simple grid, thin light frame.'}
 # К каждой генерации приложены две утверждённые картинки: станок и топор (решение пользователя 2026-12-08).

@@ -3001,20 +3001,20 @@
   "summary_ru": "Летняя кухня: побелённая кирпичная плита с котлом и трубой, стол из старой двери с почтовой щелью, полка с банками, голубая эмаль кастрюль и чайника.",
   "what_en": "Open-air summer kitchen with a brick stove, cold, no food",
   "parts": [
-   "left and centre: one long stove of large whitewashed bricks along the width, smooth white surface with faint brick joints, one black cast iron cooktop on its whole top",
+   "left and centre: one long heavy stove of large rough bricks along the width, old dirty whitewash peeled off in big patches so that brown-grey brick and deep joints show, dark soot under the cooktop edge, one thick black cast iron cooktop on its whole top",
    "cooktop, right part: one large black cauldron with a lid",
-   "cooktop, left part: one blue enamel kettle, spout to the left",
-   "back left corner of the stove: one tall square chimney of the same whitewashed bricks",
+   "cooktop, left part: one old dull grey-blue enamel kettle, chipped to black metal at the rim and bottom, spout to the left",
+   "back left corner of the stove: one tall square chimney of the same rough bricks with peeling whitewash, top blackened with soot",
    "front of the stove, right part, under the cauldron: one metal ladle hanging on a hook",
-   "right, along the depth: one table made of an old apartment door laid flat on four wooden legs, one mail slot in the door near the front end",
-   "on the back half of the table: exactly two equal blue enamel pots, one behind the other",
-   "back right corner, behind the table: one standing wooden shelf with two boards, upper board with exactly five equal closed glass jars, lower board empty"
+   "right, along the depth: one table made of an old apartment door laid flat on four thick dark wooden legs: the door has raised panels and worn peeling brown paint, one steel mail slot near the front end",
+   "on the back half of the table: exactly two equal old dull grey-blue enamel pots with chipped black rims, one behind the other",
+   "back right corner, behind the table: one standing shelf of thick darkened old wood with two boards, upper board with exactly five equal closed glass jars, lower board empty"
   ],
   "proportions": "width : depth : height = 4 : 2.7 : 3.5. The chimney is the highest point. Stove and table are waist high, one quarter of the height. The shelf is at half. The stove takes the left 0.6 of the width, the table the right quarter, a narrow gap between them. The cauldron is one quarter larger than real.",
   "tones": [
-   "whitewashed stove and wooden table",
+   "dirty grey-beige peeling whitewash over brown-grey brick, dark old wood",
    "cast iron cooktop and cauldron",
-   "blue enamel pots and kettle"
+   "dull grey-blue chipped enamel, low saturation"
   ],
   "wear": "working",
   "forbid": [
@@ -3025,7 +3025,11 @@
    "roof",
    "walls",
    "firewood",
-   "sink"
+   "sink",
+   "clean white bricks",
+   "bright blue",
+   "black outlines",
+   "flat cartoon colouring"
   ],
   "separate": [
    "пар `steam`, дым `smoke`, огонь",
@@ -3065,10 +3069,10 @@
    "whitewash"
   ],
   "views": {
-   "front": "white stove at the left with the kettle, the cauldron and the ladle under it, chimney at the back left, door table end-on at the right, shelf with jars behind it",
-   "right": "door table near the viewer along the depth with two blue pots on its right half, shelf side at the right edge, cauldron behind, chimney far behind",
-   "back": "back of the shelf at the left, plain white back of the stove at the right, chimney at the right edge, cauldron above the stove",
-   "left": "narrow white end of the stove, chimney at the left, kettle near the viewer, cauldron behind it, table hidden"
+   "front": "peeling brick stove at the left with the kettle, the cauldron and the ladle under it, chimney at the back left, door table end-on at the right, shelf with jars behind it",
+   "right": "door table near the viewer along the depth with two enamel pots on its right half, shelf side at the right edge, cauldron behind, chimney far behind",
+   "back": "back of the shelf at the left, plain peeling brick back of the stove at the right, chimney at the right edge, cauldron above the stove",
+   "left": "narrow peeling brick end of the stove, chimney at the left, kettle near the viewer, cauldron behind it, table hidden"
   }
  },
  {
