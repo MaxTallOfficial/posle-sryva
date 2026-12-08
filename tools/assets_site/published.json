@@ -1,5 +1,5 @@
 {
-"at": "2026-12-08 23:30",
+"at": "2026-12-08 23:31",
 "files": {
 "data.json": "0c0c2e19384bfcec",
 "glb.json": "b500dcfb877ae9db",
@@ -247,8 +247,8 @@
 "img/t/worker_builder_1.webp": "6c6f363b8965579c",
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
-"index.html": "b5a7d6c155d411ce",
-"meta.json": "ed3bf3fadbd0ecdc",
+"index.html": "03723e4258a9c5d1",
+"meta.json": "08348ee4e67bfaa9",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1226,5 +1226,5 @@
 "yard_pole": "bcf8b3d0e893b93f|"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796747440-bf81"
+"version": "1796747496-5766"
 }
