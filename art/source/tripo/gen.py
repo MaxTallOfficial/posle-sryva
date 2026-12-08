@@ -2,7 +2,7 @@
 python3 art/source/tripo/gen.py set ID --task TASK --route image|views --geometry standard|detailed --texture 2K|4K --faces N --credits N [--blender "что правили"]
 python3 art/source/tripo/gen.py blender ID "что правили в Blender"     — дописать правку к текущей записи
 python3 art/source/tripo/gen.py seed                                   — вещам без записи взять задачу из ledger.json (настройки тогда не записывались)
-Пишется после каждой генерации из очереди (ПРАВИЛА.md, «Очередь с сайта»)."""
+Модель, сделанную пользователем в Tripo Studio, записывать с src "studio" и note (пример — workbench_2). Пишется после каждой генерации из очереди (ПРАВИЛА.md, «Очередь с сайта»)."""
 import argparse, datetime, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); F = f'{HERE}/gen.json'

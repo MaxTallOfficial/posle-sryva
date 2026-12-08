@@ -19,5 +19,5 @@
  "branches_pile": {"rot": -90, "size": ["x", 2.5], "points": {"use": 0.5}},
  "stone_pile": {"rot": -90, "size": ["x", 0.8], "points": {"use": 0.5}},
  "deadwood_a": {"rot": -90, "size": ["x", 1.5], "points": {"use": 0.5}},
- "workbench_2": {"rot": -90, "size": ["x", 3]}
+ "workbench_2": {"rot": 0, "size": ["x", 3]}
 }
