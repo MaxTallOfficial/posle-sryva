@@ -1,0 +1,7 @@
+Concept art for a 3D game item, square image. One single object, whole and centered, side three-quarter view, slightly from above. Plain flat light grey background, soft even light, no cast shadow, no ground.
+
+Object: homemade two-handed wood axe with a LONG handle, the handle is about four times longer than the blade is wide. Wide bearded blade cut from a car leaf spring with one big round bolt hole. Thick welded back of the head with one simple chunky weld seam. Straight pale plank handle. Copper wire under the head: only 5 thick turns. Slightly thickened handle and blade.
+
+Style: simplified stylized game asset, hand-painted, made to be readable when it is tiny on a phone screen. Big clean shapes and large flat areas of colour. Only a few big details: 2 large rust patches, 3 large notches on the blade, 4 or 5 long wood grain lines. One broad light edge along the sharpened blade and on top edges, one darker tone in the crevices, thin dark lines only where parts meet. Three clear tones: pale wood, dark iron, copper accent.
+
+Do not add: small scratches, speckles, grain noise, many tiny chips, realistic metal texture, fine wood fibres, outline around the silhouette, text, logos, extra objects.

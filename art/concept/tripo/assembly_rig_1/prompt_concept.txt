@@ -1,0 +1,14 @@
+Redraw the station following this full specification. Concept art for a 3D game building, square image. One single structure, whole and centered, isometric three-quarter view from the front-left and above. Plain flat light grey background, soft even light, no cast shadow, no ground around it.
+
+This is the IDLE, EMPTY state of a level 1 robot assembly station built by survivors, like a backyard car repair rig. Draw only what is listed.
+
+Layout:
+1. Rectangular deck of thick separate planks, 6 meters wide and 4.5 meters deep (ratio 4:3).
+2. One tall U-shaped gantry standing in the BACK HALF of the deck, 3.5 meters high: two triangular side supports and one thick top pipe, welded from pipes and angle iron, with diagonal braces and bolted rusty plates. Each foot is weighed down by a heavy flat stone.
+3. One yellow MANUAL chain hoist in the middle of the top pipe. Exactly one chain with large thick links hangs from it and ends in one empty hook, at about half the gantry height. Nothing hangs on the hook.
+4. One sturdy wooden work table at the FRONT RIGHT corner, waist height (0.9 m, a person is 1.75 m). On it: a metal vise, a hammer, a wrench, and one open metal box with soft dark padding, EMPTY.
+5. The deck under the hook, at the front left and along the front edge is completely clear. No roof, no walls, open sky above.
+
+Style: simplified stylized game asset, hand-painted, readable when small on a phone screen. Big clean shapes, every part a separate raised volume, wide chamfered edges that catch light. Strong value contrast: pale planks and table, dark iron frame, clearly darker sides, deep shading where parts meet. The only saturated accent is the yellow hoist. Matte materials, soft painted variation, a few large rust patches and long wood grain lines. Not cartoon, not photorealistic.
+
+Do NOT add: robot or robot parts, glowing core, orange or amber light, welding machine, cables, electricity, sparks, crates, barrels, extra tools, small clutter, scratches, speckles, people, text, logos, red paint.
