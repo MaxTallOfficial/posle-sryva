@@ -373,7 +373,7 @@ function renderTop(){
   return `<button class="srow" data-sec="${i+1}"><span class="sn">${esc(nm)}</span><span class="bar"><i style="width:${im/t*100}%"></i><b style="width:${m/t*100}%"></b></span><span class="sv">${im} / ${xs.length}<small> · 3D ${m}</small></span></button>`}).join('');
  const p0=data.filter(x=>x.p==='P0'&&x.st==='ready');
  $('#nxh').textContent=`Что дальше — P0: картинок ${p0.filter(x=>x.im).length} из ${p0.length}, 3D ${p0.filter(has3).length}`;
- const nx=[...p0.filter(x=>x.redo).map(x=>[x,'переделать картинку','']),...p0.filter(x=>x.im&&!x.redo&&!has3(x)).map(x=>[x,`в Tripo · ${c.hd||40} кр.`,' go']),...p0.filter(x=>!x.im).map(x=>[x,'нужна картинка',''])].slice(0,10);
+ const nx=[...p0.filter(x=>x.redo).map(x=>[x,'переделать картинку','']),...p0.filter(x=>x.im&&!x.redo&&!has3(x)).map(x=>[x,`в 3D ${how3d(x)} · ${c.hd||40} кр.`,' go']),...p0.filter(x=>!x.im).map(x=>[x,'нужна картинка',''])].slice(0,10);
  $('#next').innerHTML=nx.map(([x,w,cl])=>`<button class="nrow" data-open="${esc(x.id)}"><span class="th">${thumb(x)}</span><b>${esc(x.n)}</b><span class="why2${cl}">${w}</span></button>`).join('')||'<p class="mute">По P0 всё сделано.</p>';
  let ov=null;try{ov=localStorage.getItem('pslv-over')}catch(e){}$('#over').open=ov?ov!=='0':innerWidth>=700;
 }
@@ -467,20 +467,22 @@ async function fillPrompt(x){
 const ACT={'3d':'сделать 3D','redo_img':'переделать картинку','redo_3d':'переделать 3D','ok':'утвердить модель'};
 const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
 function stTag(x){const st=stage(x);if(st==='q')return qTag(x);return `<i class="st st-${st}">${SLAB[st]}</i>`}
-const HARD=new Set(['building','structure','machine','vehicle']);
-function routeTxt(x){return x.vw===4?'Картинка — 4 вида: в Tripo уходят все четыре.':HARD.has(x.k)?'Картинка — 1 вид в изометрии: Tripo сначала дорисует остальные виды (без кредитов), Claude сверит их с картинкой, потом модель.':'Картинка — 1 вид в изометрии: в Tripo уходит одна картинка.'}
-function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="st st-q">${v.status==='work'?'в работе у Claude':'в очереди: '+(ACT[v.action]||'')}</i>`}
+function how3d(x){return x.vw===1?'из одной картинки':x.vw===4?'по 4 видам':''}
+function btn3d(x){const h=how3d(x),c=(meta.credits||{}).hd||40;return h?`В 3D: ${h} · ${c} кр.`:`В 3D · ${c} кр.`}
+function actName(a,x){const h=how3d(x);return (ACT[a]||a)+((a==='3d'||a==='redo_3d')&&h?' '+h:'')}
+function routeTxt(x){return x.vw===4?'Картинка — 4 вида: в Tripo уходят все четыре.':'Картинка — 1 вид в изометрии: 3D делается из одной картинки.'}
+function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="st st-q">${v.status==='work'?'в работе у Claude':'в очереди: '+esc(actName(v.action,x))}</i>`}
 function qBox(){
  const x=cur,el=$('#pq');if(!el)return;
  const v=queue.get(x.id),hd=(meta.credits||{}).hd||40;
- if(v&&v.status!=='done'&&v.status!=='fail'){el.innerHTML=`<p class="qnote ${v.status}"><b>${esc(ACT[v.action]||v.action)}</b> — ${esc(QST[v.status]||v.status)}${v.note?': '+esc(v.note):''}${v.msg?`<br><span class="mute">${esc(v.msg)}</span>`:''}${v.status==='new'?` · <button class="lnk" data-act="qundo" data-id="${esc(x.id)}">отменить</button>`:''}</p>`;return}
- let h=v?`<p class="qnote ${v.status}"><b>${esc(ACT[v.action]||v.action)}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
+ if(v&&v.status!=='done'&&v.status!=='fail'){el.innerHTML=`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status]||v.status)}${v.note?': '+esc(v.note):''}${v.msg?`<br><span class="mute">${esc(v.msg)}</span>`:''}${v.status==='new'?` · <button class="lnk" data-act="qundo" data-id="${esc(x.id)}">отменить</button>`:''}</p>`;return}
+ let h=v?`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
  if(x.im&&x.vw)h+=`<p class="mute">${routeTxt(x)}</p>`;
  const b=[];
- if(x.st==='ready'&&x.im&&!has3(x))b.push(`<button class="btn go" data-act="q" data-a="3d">В 3D · ${hd} кр.</button>`);
+ if(x.st==='ready'&&x.im&&!has3(x))b.push(`<button class="btn go" data-act="q" data-a="3d">${esc(btn3d(x))}</button>`);
  if(x.im)b.push('<button class="btn" data-act="qform" data-a="redo_img">Переделать картинку</button>');
  if(has3(x)&&!x.ok)b.push('<button class="btn go" data-act="q" data-a="ok">Утвердить модель</button>');
- if(has3(x))b.push(`<button class="btn" data-act="qform" data-a="redo_3d">Переделать 3D</button>`);
+ if(has3(x))b.push(`<button class="btn" data-act="qform" data-a="redo_3d">${esc('Переделать 3D'+(how3d(x)?': '+how3d(x):''))}</button>`);
  if(x.ok)h+=`<p class="qnote done"><b>Модель утверждена</b>${x.ok!==1?' '+esc(fmtDate(x.ok)):''}</p>`;
  el.innerHTML=h+(b.length?`<div class="qact">${b.join('')}</div><form class="bk-form" id="qf" hidden><input name="r" maxlength="300" placeholder="Что поправить" aria-label="Что поправить"><input type="hidden" name="a"><button class="btn go" type="submit">Отправить</button><button class="btn" type="button" data-act="qcancel">Отмена</button></form>`:'');
 }
@@ -497,7 +499,7 @@ function renderQueue(){
  $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(n3*hd)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
   (order.map(st=>{const vs=all.filter(v=>v.status===st).sort((a,b)=>(a.at<b.at?1:-1));if(!vs.length)return '';
    return `<h3 class="qh">${QST[st][0].toUpperCase()+QST[st].slice(1)} — ${vs.length}</h3>`+vs.map(v=>{const x=byId.get(v.id)||{id:v.id,n:v.name||v.id};
-    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(ACT[v.action]||v.action)} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
+    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
 }
 function renderBrak(){
  const n=data.reduce((a,x)=>a+(x.bk?x.bk.length:0),0);
@@ -574,10 +576,10 @@ document.addEventListener('click',async e=>{
  }
  else if(act==='q'){
   if(!cur)return;
-  if(d.a==='3d'&&!a.classList.contains('arm')){a.classList.add('arm');a.textContent=`Точно? Спишется ≈${(meta.credits||{}).hd||40} кр.`;setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent=`В 3D · ${(meta.credits||{}).hd||40} кр.`}},5000);return}
+  if(d.a==='3d'&&!a.classList.contains('arm')){a.classList.add('arm');a.textContent=`Точно? ${how3d(cur)?'3D '+how3d(cur)+', ':''}спишется ≈${(meta.credits||{}).hd||40} кр.`;setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent=btn3d(cur)}},5000);return}
   a.disabled=true;await setQ(cur,d.a,'');a.disabled=false;
  }
- else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?`Что не так с моделью (новая генерация ≈${(meta.credits||{}).hd||40} кр.)`:'Что не так с картинкой';f.querySelector('[type=submit]').textContent=d.a==='redo_3d'?`Отправить · ${(meta.credits||{}).hd||40} кр.`:'Отправить';f.r.focus()}
+ else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?`Что не так с моделью (новая генерация ≈${(meta.credits||{}).hd||40} кр.)`:'Что не так с картинкой';f.querySelector('[type=submit]').textContent=d.a==='redo_3d'?`Отправить: 3D ${how3d(cur)?how3d(cur)+' ':''}· ${(meta.credits||{}).hd||40} кр.`:'Отправить';f.r.focus()}
  else if(act==='qcancel')$('#qf').hidden=true;
  else if(act==='qundo'){if(!db){toast(dbMsg);return}try{await db.collection('queue').doc(d.id).delete();toast('Убрано из очереди.')}catch(err){toast('Не получилось убрать.')}}
  else if(act==='copy'){

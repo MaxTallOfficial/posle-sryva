@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 00:37",
+"at": "2026-12-09 00:54",
 "files": {
-"data.json": "c51efd3ec3c1a25c",
-"glb.json": "b500dcfb877ae9db",
+"data.json": "e9b104849b1ed8d6",
+"glb.json": "d433bb6de524a2d4",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -247,8 +247,8 @@
 "img/t/worker_builder_1.webp": "6c6f363b8965579c",
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
-"index.html": "e44da88c3d51df87",
-"meta.json": "ce36325761fe1501",
+"index.html": "61e6daf356098633",
+"meta.json": "7866695359759376",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1167,7 +1167,7 @@
 "wild_moonflower": "|",
 "workbench_0": "9690c7f76a63d675|",
 "workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
-"workbench_2": "803d6c28f2d828e7|",
+"workbench_2": "803d6c28f2d828e7|1b699ec8e299c4f60bd0.glb72641204866c725c127d.glb",
 "workbench_3": "|",
 "workbench_4": "|",
 "workbench_5": "|",
@@ -1226,5 +1226,5 @@
 "yard_pole": "bcf8b3d0e893b93f|"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796751474-fd46"
+"version": "1796752436-da37"
 }
