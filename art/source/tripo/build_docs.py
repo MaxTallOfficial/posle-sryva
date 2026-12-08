@@ -181,10 +181,10 @@ def views(o):
 
 
 # Вещи, которые видно вблизи (решение пользователя 2026-12-08: первая кирка вышла примитивной и мультяшной). Равняться на утверждённый топор.
-CLOSE = {'tool', 'melee', 'gun'}
-HAND = ('This is a hand-held item seen close up. Paint it as richly as the axe on the second board: believable weight and thickness, varied outline, '
+CLOSE = {'tool', 'melee', 'gun', 'small', 'medfood'}
+HAND = ('This is a small item seen close up. Paint it as richly as the axe on the second board: believable weight and thickness, varied outline, '
         'visible traces of how each part was made and used, several tones inside every surface, uneven facets and edges. '
-        'Wood is medium warm brown, never pale beige. Paint is dull and chipped. Edges are formed by light and shade only: no dark contour line around the object or its parts. '
+        'Any wood is medium warm brown, never pale beige. Any paint is dull and worn. Edges are formed by light and shade only: no dark contour line around the object or its parts. '
         'Not a simple icon, not a toy.')
 
 
