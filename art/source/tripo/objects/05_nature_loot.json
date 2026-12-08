@@ -3674,7 +3674,7 @@
   "parts": [
    "the same simple boxy car body with a roof on thin pillars, closed trunk on the left, plain nose with two empty round headlight holes",
    "open engine bay on the right where the hood was: an empty metal box without an engine, between the two fenders",
-   "one old box-shaped graphite plastic car battery standing in the engine bay, in the corner nearest to the front side and the windscreen",
+   "one large dusty STANDARD BATTERY standing in the engine bay, in the corner nearest to the front side and the windscreen",
    "exactly four empty door openings without doors: two on the front side, two on the back side; bare empty metal floor inside",
    "empty windscreen and rear window openings without glass",
    "exactly four empty round wheel arches without wheels: two on the front side, two on the back side",
@@ -3692,7 +3692,8 @@
    "paint",
    "iron",
    "brick",
-   "dark_plastic"
+   "dark_plastic",
+   "copper"
   ],
   "tones": [
    "orange-brown rusty body",
@@ -3714,7 +3715,10 @@
   ],
   "variants": "Стадия «без крыши» — эта же модель в Blender: срезать крышу по стойкам.",
   "conflicts": "Правило «машины в 1,4–1,5 раза крупнее настоящих» (Стиль 2.3) дало бы 6 м. Взят прямой размер ТЗ 7.2, 4 × 1,8 × 1,4 м; площадка 3 × 2 клетки.",
-  "note": "Машина стоит боком: перед картинки — её правый борт, капот справа. Картинку делать с `scrap_car` как образцом, чтобы кузов совпал."
+  "note": "Машина стоит боком: перед картинки — её правый борт, капот справа. Картинку делать с `scrap_car` как образцом, чтобы кузов совпал.",
+  "uses": [
+   "bat_lead"
+  ]
  },
  {
   "id": "scrap_car_s4",
@@ -3975,32 +3979,32 @@
    1,
    0.8
   ],
-  "summary_ru": "Автомобильные аккумуляторы и блоки бесперебойного питания в два слоя на поддоне.",
-  "what_en": "Stack of old car batteries and power backup units on a wooden pallet",
+  "summary_ru": "Старые обычные батареи в два слоя на поддоне: те же, что герой держит в руках, только крупнее и грязные.",
+  "what_en": "Two-layer stack of identical old batteries on a wooden pallet",
   "parts": [
    "one old wooden pallet at the bottom: exactly five top boards from left to right on three thick beams",
-   "lower layer on the pallet: exactly six equal box-shaped graphite plastic car batteries, three from left to right, two from front to back",
-   "upper layer, left half: exactly two larger yellowed white plastic power backup boxes, one at the front, one behind it; three wide vent slots on the front of the front box",
-   "upper layer, right half: exactly two more of the same car batteries, one at the front, one behind it",
-   "exactly two round grey lead terminals with a white crust on top of each of the two upper batteries"
+   "lower layer on the pallet: exactly nine identical large old STANDARD BATTERIES standing upright, three from left to right, three from front to back, long sides to the front",
+   "upper layer, left two thirds: exactly four more of the same batteries standing on the lower ones, two from left to right, two from front to back, at the front",
+   "dust and dirt on the covers, a white crust on a few copper terminals, one strap handle torn off at one end"
   ],
-  "proportions": "width : depth : height = 1.2 : 1 : 0.8. Pallet is one fifth of the height, each layer two fifths. Terminals are larger than real.",
+  "proportions": "width : depth : height = 1.2 : 1 : 0.8. The pallet takes one sixth of the height, the two layers are equal. Small gaps between the batteries.",
   "views": {
-   "front": "pallet, three batteries in the lower row, above them one large white box with vent slots at the left and one battery at the right",
-   "right": "pallet, two batteries in the lower row, two batteries above them, the white boxes hidden behind",
-   "back": "pallet, three batteries in the lower row, above them one battery at the left and one large plain white box at the right",
-   "left": "pallet, two batteries in the lower row, plain sides of the two white boxes above them"
+   "front": "pallet, three batteries in the lower row, two batteries above them at the left and in the middle, the right one below has its cover and terminals open to view",
+   "right": "pallet, narrow sides of three batteries in the lower row, narrow sides of two batteries above them at the left and in the middle",
+   "back": "pallet, three batteries in the lower row, behind and above them the two upper batteries in the middle and at the right",
+   "left": "pallet, narrow sides of three batteries in the lower row, narrow sides of two batteries above them in the middle and at the right"
   },
   "materials": [
    "old_wood",
    "dark_plastic",
    "white_plastic",
-   "lead"
+   "copper",
+   "rubber"
   ],
   "tones": [
-   "yellowed white boxes",
-   "graphite batteries",
-   "white crust on the terminals"
+   "dirty grey-beige covers",
+   "graphite cases",
+   "dull copper terminals"
   ],
   "wear": "ruin",
   "forbid": [
@@ -4008,14 +4012,21 @@
    "glowing lights",
    "screens",
    "blue pallet ends",
-   "leaking liquid"
+   "leaking liquid",
+   "car batteries of another shape",
+   "white power boxes",
+   "battery clamps"
   ],
   "points": [
    "hit"
   ],
   "variants": "Стадия «половина» — в Blender снять верхний слой. Клеммы нижнего слоя добавить в Blender.",
-  "note": "Число аккумуляторов в документах не задано, выбрано под размер.",
-  "faces": 2500
+  "note": "Число не задано, выбрано под размер. Батарея в стопке — форма bat_lead в масштабе 1,7.",
+  "faces": 2500,
+  "conflicts": "«ТЗ убежища» 7.2: аккумуляторы и блоки бесперебойного питания. Решение пользователя 2026-12-08: батареи везде одинаковы, поэтому в стопке только обычные батареи.",
+  "uses": [
+   "bat_lead"
+  ]
  },
  {
   "id": "cable_drum",

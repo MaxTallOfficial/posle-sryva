@@ -9101,13 +9101,54 @@
   "id_new": true,
   "name": "Старый аккумулятор",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Лут» 5, электрощит: старый аккумулятор разбирается на 2 свинца и 1 медь"
   ],
   "kind": "small",
-  "summary_ru": "Находка из электрощита, идёт на разбор.",
-  "question": "Как выглядит старый аккумулятор? Предлагаю один автомобильный аккумулятор, как в `battery_stack` (05): тёмный корпус, две свинцовые клеммы с белым налётом, треснувший угол."
+  "summary_ru": "Та же обычная батарея, только мёртвая: пыльная, с белым налётом на клеммах и треснувшим углом. Находка из электрощита, идёт на разбор.",
+  "family": "oldworld",
+  "base": null,
+  "size_m": [
+   0.23,
+   0.13,
+   0.2
+  ],
+  "uses": [
+   "bat_lead"
+  ],
+  "wear": "ruin",
+  "what_en": "One old dead STANDARD BATTERY, upright",
+  "parts": [
+   "one STANDARD BATTERY, same shape and parts as described below, dusty and scratched",
+   "one large crack with a missing chip at the lower right corner of the front of the case",
+   "white crust on both copper terminals"
+  ],
+  "proportions": "width : depth : height = 23 : 13 : 20.",
+  "tones": [
+   "dirty grey-beige cover",
+   "graphite case",
+   "dull copper terminals"
+  ],
+  "views": {
+   "front": "long side of the case with the broken corner at the lower right, cover, terminal at each end, strap between them",
+   "right": "narrow side of the case, broken corner at the lower left, right terminal and strap end-on on top",
+   "back": "plain long side, cover, two terminals and strap",
+   "left": "plain narrow side, left terminal and strap end-on on top"
+  },
+  "materials": [
+   "dark_plastic",
+   "white_plastic",
+   "copper",
+   "rubber"
+  ],
+  "forbid": [
+   "cables",
+   "car battery of another shape",
+   "leaking liquid",
+   "red or blue terminal caps"
+  ],
+  "note": "Вид решён правилом пользователя 2026-12-08: батареи везде одинаковы."
  },
  {
   "id": "res_scrap_aluminium",

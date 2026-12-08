@@ -1077,7 +1077,7 @@
    "IMPROVED: the back wall and the left side wall in the old places, now of smooth matte white plastic panels with rounded edges: the back one along the whole width, the left one over the back half of the depth, plain outside; the right side is open",
    "IMPROVED: the massive dark alloy steel table at the old height, its right third removed to make room, now along the left two thirds of the width: very thick top, completely empty, two thick front legs, rear edge fixed to the back wall, exactly three equal graphite steel drawers in a row under the top; the vise moved left together with its corner",
    "NEW: front right corner of the station, on the ground, in the open: one empty cube cage of copper mesh in a thick copper frame",
-   "NEW: one steel rack against the back wall behind the table, two shelves above the table top: on the upper one exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, in one row; on the lower one exactly five identical white battery blocks in one row",
+   "NEW: one steel rack against the back wall behind the table, two shelves above the table top: on the upper one exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, in one row; on the lower one exactly five identical white LITHIUM BATTERIES in one row",
    "NEW: roof: one large flat dark solar panel over most of the roof, tilted to the front",
    "NEW: one wide unlit amber strip along the front edge of the roof",
    "NEW: roof, back right corner: one amber lantern on a short stand, unlit"
@@ -1143,7 +1143,11 @@
    "right": "open side: copper cube near at the left, dark post in the middle, roof on the right half with the tilted solar panel edge-on, white back wall edge-on at the right, lantern at the top right",
    "back": "plain white wall across the full width, raised back edge of the solar panel above the roof, lantern at the top left, copper cube hidden",
    "left": "white side wall and roof on the left half of the picture, tilted solar panel edge-on above, the front half of the table sticking out to the right, copper cube behind it, lantern at the top left; under the table, below the drawers, open space, only the copper cube behind"
-  }
+  },
+  "uses": [
+   "bat_lithium",
+   "part_power"
+  ]
  },
  {
   "id": "sewing_table",
@@ -2114,7 +2118,10 @@
    "right": "rails rising from the bottom left to the lid with the bucket at their foot, right block pier and vessel behind them, electrodes above, rack with yellow modules under the canopy at the right, block wall edge-on at the right edge",
    "back": "plain block wall across the full width, canopy above it, above the canopy the arm with three electrodes, its post at the right",
    "left": "block wall edge-on at the left edge, cabinet under the canopy next to it with three cables going up, post and arm in the middle, left block pier with the spout pointing right beyond it, small shelf at the right edge"
-  }
+  },
+  "uses": [
+   "part_power"
+  ]
  },
  {
   "id": "coal_pit",
@@ -3887,7 +3894,10 @@
    "right": "plain white side wall on the right half, one solar panel and the dome behind it on the roof, narrow end of the table in the open at the left, arm far behind it",
    "back": "plain white wall across the full width, big dome in the middle of the roof with one solar panel on each side",
    "left": "plain white side wall on the left half, one solar panel and the dome behind it on the roof, yellow robot arm near the viewer in the open right half"
-  }
+  },
+  "uses": [
+   "part_power"
+  ]
  },
  {
   "id": "garage_1",
@@ -4057,7 +4067,10 @@
    "right": "block wall along the hangar with the long arched shell above it, vertical ribs, straight level top edge, dark steel arch edge at each end, thin pad on the ground at the left",
    "back": "plain closed half-round wall above a block wall, dark steel arch around it, no doorway, no pad",
    "left": "the same as the right side mirrored: block wall, long arched shell with vertical ribs, thin pad on the ground at the right"
-  }
+  },
+  "uses": [
+   "part_power"
+  ]
  },
  {
   "id": "ore_incubator_1",
@@ -4160,7 +4173,7 @@
    "IMPROVED: the greenhouse cover on the box, now one big dome on a frame of very thick light duralumin tubes joined into large triangles, rising from all four edges of the box",
    "IMPROVED: its film, now clear plain panels in all the triangles, except one wide opening without panels at the front centre, right above the box",
    "IMPROVED: the dark alloy steel baths inside the box, their rims slightly above its edge: now exactly four equal shorter ones, two at the left and two at the right, one behind the other, all full to the rim with a flat calm surface of light blue brine, one steel rod lying across each rim from left to right",
-   "NEW: inside, at the back centre, between the baths: one large steel rack with exactly ten identical white battery blocks, five rows of two"
+   "NEW: inside, at the back centre, between the baths: one large steel rack with exactly ten identical white LITHIUM BATTERIES, five rows of two"
   ],
   "proportions": "width : depth : height = 5 : 4 : 3.5. The block box is one fifth of the height and takes the whole footprint, the dome covers all of it. Each bath takes one third of the width. The battery rack rises to two thirds of the height. The tubes are thick, only a few large triangles.",
   "tones": [
@@ -4212,7 +4225,10 @@
    "right": "narrow end of the block box, dome above closed with panels, two baths behind them one at the left and one at the right, battery rack at the right edge inside",
    "back": "block box across the full width, dome closed with panels, back of the tall battery rack in the middle, one bath on each side of it",
    "left": "narrow end of the block box, dome above closed with panels, two baths behind them, battery rack at the left edge inside"
-  }
+  },
+  "uses": [
+   "bat_lithium"
+  ]
  },
  {
   "id": "ore_incubator_3",
@@ -4238,7 +4254,7 @@
   "what_en": "Row of six large horizontal titanium autoclaves with tall military cabinets, for growing ore, idle",
   "parts": [
    "KEPT: bottom: one low rectangular box of concrete blocks with visible joints, now covered by the cylinders",
-   "KEPT: back centre: one tall steel rack with exactly ten identical white battery blocks, five rows of two, facing the front",
+   "KEPT: back centre: one tall steel rack with exactly ten identical white LITHIUM BATTERIES, five rows of two, facing the front",
    "IMPROVED: on the box, in the old place of the baths: the baths are closed now and have become exactly six identical horizontal closed cylinders of smooth dark titanium with a bluish-violet sheen, side by side in one row from left to right, lying along the depth, resting on the waist-high block box",
    "IMPROVED: front end of every cylinder: one round titanium door, closed, held by exactly four equal big steel screw clamps around its edge, one round light glass window in the middle",
    "NEW: behind the cylinders: exactly four equal tall olive painted metal cabinets with vertical radiator ribs on their fronts, two at the left and two at the right of the battery rack, plain back",
@@ -4334,7 +4350,10 @@
    "right": "lower olive cabinet with the big round fan at the left, side of one tall cabinet at the right, cylinders hidden",
    "back": "plain flat backs of four tall olive cabinets, two at each side, lower back of the battery rack between them, cylinders hidden",
    "left": "lower olive cabinet with the big round fan at the right, side of one tall cabinet at the left, cylinders hidden"
-  }
+  },
+  "uses": [
+   "bat_lithium"
+  ]
  },
  {
   "id": "pier",
@@ -4425,7 +4444,7 @@
    "exactly four equal short dark wooden legs, one at each corner",
    "one flat plank lid hinged at the back edge of the chest, fully open, standing up and leaning slightly backwards",
    "right side: one short iron chain from the edge of the lid to the edge of the chest",
-   "inside the chest, near the top: exactly six equal empty square battery slots in two rows of three",
+   "inside the chest, near the top: exactly six equal empty rectangular battery slots, each one and three quarter times wider than deep, in two rows of three",
    "back left corner, fixed to the outside of the chest: one thin straight wooden pole from the ground up, on its top one small tin lantern with amber glass, unlit"
   ],
   "proportions": "chest width : depth : height = 1 : 1 : 0.9, legs one fifth of the chest height. The open lid is as long as the chest is deep. The lantern stands a little higher than the top of the open lid.",
@@ -4467,7 +4486,7 @@
    "bat_6"
   ],
   "conflicts": "Карточка 2.6 не говорит, открыт ящик или закрыт. Решение пользователя 2026-12-07: открыт.",
-  "note": "0,9 м — высота закрытого ларя; с крышкой и шестом модель выше, поэтому масштаб ставить по ширине 1 м. Площадка 1 × 1 м — одна клетка. Угол шеста не задан.",
+  "note": "0,9 м — высота закрытого ларя; с крышкой и шестом модель выше, поэтому масштаб ставить по ширине 1 м. Площадка 1 × 1 м — одна клетка. Угол шеста не задан. В гнёзда игра ставит саму модель bat_lead или bat_lithium.",
   "materials": [
    "wood",
    "old_wood",

@@ -1538,7 +1538,7 @@
    0.16,
    0.55
   ],
-  "summary_ru": "Самодельная болгарка: корпус из обрезка трубы, мотор с медной обмоткой наружу, диск в кожухе из консервной банки. Сзади хомутом прикручена мотоциклетная батарея.",
+  "summary_ru": "Самодельная болгарка: корпус из обрезка трубы, мотор с медной обмоткой наружу, диск в кожухе из консервной банки. Сзади хомутом прикручена обычная батарея.",
   "what_en": "Homemade battery angle grinder built from a pipe and a tin can",
   "parts": [
    "one dark iron body from a short cut piece of thick pipe in the middle",
@@ -1546,7 +1546,7 @@
    "one thin round smooth-edged steel cutting disc at the top, its flat face to the front, its centre on a short axle held by the motor end",
    "one light guard cut from a tin can, a shallow half-round cover over the lower half of the disc, on its front, edge and back",
    "one short side handle sticking out to the left at the motor",
-   "one small motorcycle battery at the bottom end: dark case, light lid with two copper terminals looking down",
+   "one STANDARD BATTERY at the bottom end, upside down: its light cover with two copper terminals looks down, strap handle removed",
    "one metal pipe clamp holding the battery on the pipe"
   ],
   "proportions": "total length 0.55, twice the width with the side handle. Disc with guard takes one third of the length, motor and pipe over one third, battery the rest. The battery is twice as thick as the pipe. Everything in one straight line.",
@@ -1601,7 +1601,10 @@
    "right": "narrow view: the disc is a thin upright line at the top, guard a little thicker, copper motor, pipe, clamp, battery; side handle hidden behind",
    "back": "mirrored front: the same disc, guard, motor and battery, side handle to the right",
    "left": "narrow view: the disc is a thin upright line at the top, the round end of the side handle faces the viewer on the motor, pipe and battery below"
-  }
+  },
+  "uses": [
+   "bat_lead"
+  ]
  },
  {
   "id": "tool_cutter_2p",
@@ -1695,12 +1698,12 @@
    0.14,
    0.16
   ],
-  "summary_ru": "Нагрудный фонарь: круглая автомобильная фара с рифлёным стеклом в жестяном корпусе, сзади на проволоке коробка батареи. Клипса на лямку рюкзака.",
+  "summary_ru": "Нагрудный фонарь: круглая автомобильная фара с рифлёным стеклом в жестяном корпусе, сзади на проволоке маленькая обычная батарея. Клипса на лямку рюкзака.",
   "what_en": "Homemade chest lamp built from a round car headlight, switched off",
   "parts": [
    "one round car headlight on the front, thick clear glass with wide vertical ribs, unlit",
    "one dark tin housing closely around the headlight: a short box with rounded corners and a round opening for the glass",
-   "one small dark battery box on the lower part of the back",
+   "one miniature STANDARD BATTERY on the lower part of the back, cover up, strap handle removed",
    "dark wire tying the battery box to the housing at the back, four thick turns",
    "one flat metal clamp clip for a backpack strap on the back, above the battery box"
   ],
@@ -1734,14 +1737,19 @@
   "materials": [
    "iron",
    "glass",
-   "rope"
+   "rope",
+   "dark_plastic",
+   "copper"
   ],
   "views": {
    "front": "the round ribbed glass fills the housing front, nothing behind it visible",
    "right": "the glass bulges slightly at the left edge, dark housing in the middle, at the right the battery box low and the flat clip above it, wire around the box and housing",
    "back": "battery box on the lower half with the wire across it, flat clip above it, plain housing around; no glass visible",
    "left": "the glass bulges at the right edge, housing in the middle, battery box low at the left and the clip above it"
-  }
+  },
+  "uses": [
+   "bat_lead"
+  ]
  },
  {
   "id": "wpn_pipe",
@@ -2960,7 +2968,10 @@
    "right": "look at the muzzle end: two electrode tips one above the other on the closed round barrel, one insulator above, a can at the left and a can at the right behind, cassette below",
    "back": "mirrored front: fork to the left, stock to the right, three insulators, the other capacitor can",
    "left": "look at the rear: narrow stock end, a can at the left and a can at the right, one insulator above"
-  }
+  },
+  "uses": [
+   "ammo_cell"
+  ]
  },
  {
   "id": "gun_assault_rifle",
@@ -3211,7 +3222,10 @@
    "right": "look at the muzzle end: two separate square rail ends side by side with an empty gap between them, one silver ring around both, cassette and grip below",
    "back": "mirrored front: the other rail to the left with the same eight rings, one gold contact, olive block and stock to the right",
    "left": "look at the rear: narrow stock end, the wider olive block behind it, the silver ring edge around"
-  }
+  },
+  "uses": [
+   "ammo_cell"
+  ]
  },
  {
   "id": "ammo_scrap",
@@ -3570,11 +3584,11 @@
    0.18,
    0.08
   ],
-  "summary_ru": "Белая шайба детектора дыма из умного дома корпорации, к ней изолентой примотана тёмная батарея.",
+  "summary_ru": "Белая шайба детектора дыма из умного дома корпорации, к ней изолентой примотана маленькая обычная батарея.",
   "what_en": "Round white smoke detector with a battery taped to it",
   "parts": [
    "one flat round smoke detector of matte warm-white plastic, soft rounded rim, one ring of narrow vent slots around it",
-   "one small dark rectangular battery lying on top, toward the back",
+   "one miniature STANDARD BATTERY lying flat on top, toward the back, strap handle removed",
    "dark electrical tape holding the battery, two wide parallel bands running from front to back over the battery and around under the detector",
    "one small round blue LED lens on top near the front rim, between the two bands, unlit"
   ],
@@ -3613,14 +3627,18 @@
   "materials": [
    "white_plastic",
    "dark_plastic",
-   "plastic"
+   "plastic",
+   "copper"
   ],
   "views": {
    "front": "white disc with vent slots, blue lens near the viewer on top, battery behind it, two tape bands going down the front rim",
    "right": "white disc, blue lens at the left on top, battery at the right, the bands lie across the top from left to right",
    "back": "battery near the viewer on top, blue lens far behind it, two tape bands going down the back rim",
    "left": "white disc, blue lens at the right on top, battery at the left, the bands lie across the top"
-  }
+  },
+  "uses": [
+   "bat_lead"
+  ]
  },
  {
   "id": "thr_smoke",

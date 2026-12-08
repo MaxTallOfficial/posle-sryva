@@ -125,8 +125,19 @@ def wood(t):
     return re.sub(r'\bpale (?=(?:\w+ )?(?:plank|log|wood|timber|board|crossbar|pole|beam|handle|stock))', 'light honey-brown ', t)
 
 
+# Одинаковые вещи внутри других вещей (решение пользователя 2026-12-08: батарея выглядит одинаково везде, где её видно).
+# Объект называет эталон в поле uses; вид списан с готовой картинки эталона. Третьей к генерации прикладывается картинка первого эталона, если нет прошлого уровня.
+CANON = {
+    'bat_lead': 'STANDARD BATTERY, the same everywhere in this game: upright graphite-black rectangular case, plain sides; light grey-beige flat cover with chamfered edges and the same outline; '
+                'exactly two thick short round copper terminals, one at each end of the cover; a dark flat strap handle arching between them unless removed. Width : depth : height without the strap = 23 : 13 : 17.',
+    'bat_lithium': 'LITHIUM BATTERY, the same everywhere in this game: smooth rounded block of matte warm-white plastic on a flush graphite base, one narrow pale horizontal charge strip in the middle of the front, no terminals, no handle. Width : depth : height = 21 : 12 : 15.',
+    'part_power': 'POWER MODULE, the same everywhere in this game: boxy yellow metal housing with wide chamfers, black diagonal stripes along the bottom of the front, two black arched handles on top, two thick light metal terminals side by side in the middle of the front, one small round pale lens at the upper right.',
+    'ammo_cell': 'CELL CASSETTE, the same everywhere in this game: exactly five white cylinder cells side by side in a dark tray with a dark band around their middle, one narrow pale strip along the tray.'}
+SAME = ('The LAST attached picture shows one part used in this object: its exact look is fixed. Copy that part from the picture exactly: same shape, colours and details. Everything else follows the list below.')
+
+
 def materials(o):
-    return '\n'.join(MATERIALS[k] for k in o.get('materials', []))
+    return '\n'.join([MATERIALS[k] for k in o.get('materials', [])] + [CANON[k] for k in o.get('uses', [])])
 
 
 # Одна картинка — четыре вида 2 × 2 (решение пользователя 2026-12-08). «Правый бок» — правый для зрителя, который смотрит на перед.
@@ -141,7 +152,7 @@ FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gu
          'vehicle': 18000, 'machine': 10000, 'boss': 30000, 'prop': 4000, 'nature': 3000}
 REQ = ['id', 'name', 'priority', 'status', 'source', 'kind', 'summary_ru']
 KNOWN = set(REQ) | {'id_new', 'family', 'size_m', 'what_en', 'parts', 'proportions', 'tones', 'wear', 'forbid', 'separate', 'moving', 'points',
-                    'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces'}
+                    'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces', 'uses'}
 LIMIT = 4000  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
 
 
@@ -182,7 +193,7 @@ def views(o):
 
 # Вещи, которые видно вблизи (решение пользователя 2026-12-08: первая кирка вышла примитивной и мультяшной). Равняться на утверждённый топор.
 CLOSE = {'tool', 'melee', 'gun', 'small', 'medfood'}
-HAND = ('This is a small item seen close up. Paint it as richly as the axe on the second board: believable weight and thickness, varied outline, '
+CLOSE_UP = ('This is a small item seen close up. Paint it as richly as the axe on the second board: believable weight and thickness, varied outline, '
         'visible traces of how each part was made and used, several tones inside every surface, uneven facets and edges. '
         'Any wood is medium warm brown, never pale beige. Any paint is dull and worn. Edges are formed by light and shade only: no dark contour line around the object or its parts. '
         'Not a simple icon, not a toy.')
@@ -196,7 +207,7 @@ def close(o, t):
                  ('smooth painted faces, a few long darker grain lines', 'uneven hand-painted faces, many long darker grain lines of different width'),
                  ('smooth faces, light worn edges, a few large', 'uneven faces with soft tone changes, light worn edges, a few large')):
         t = t.replace(a, b)
-    return t.replace('\n\nThe two attached', f'\n\n{HAND}\n\nThe two attached', 1).replace('\n\nThe first two attached', f'\n\n{HAND}\n\nThe first two attached', 1)
+    return t.replace('\n\nThe two attached', f'\n\n{CLOSE_UP}\n\nThe two attached', 1).replace('\n\nThe first two attached', f'\n\n{CLOSE_UP}\n\nThe first two attached', 1)
 
 
 def prompt_image(o):
@@ -206,7 +217,7 @@ def prompt_image(o):
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
             'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
             'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
-            + (f'{GROW if o["id"].startswith("crop_") else BEFORE if o["id"] == "workbench_0" else UP if o["kind"] == "building" and re.search(r"_[2-9]$", o["id"]) else UP_SAME}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
+            + (f'{GROW if o["id"].startswith("crop_") else BEFORE if o["id"] == "workbench_0" else UP if o["kind"] == "building" and re.search(r"_[2-9]$", o["id"]) else UP_SAME}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else f'{SAME}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if o.get('uses') else REF) +
             f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 
@@ -229,6 +240,9 @@ def check(o, batch):
             if len(o['size_m']) != 3: e.append('size_m: нужно 3 числа')
         if set(o.get('materials', [])) - set(MATERIALS): e.append('материала нет в словаре')
         if not o.get('materials'): e.append('нет materials')
+        if set(o.get('uses', [])) - set(CANON): e.append('эталона нет в CANON')
+        if o['id'] not in CANON and not o.get('uses') and any(re.search(r'(?<!button )batter(y|ies)(?! (slot|socket|rack|case))|lithium cell|power module', p, re.I) for p in o.get('parts', [])):
+            e.append('видна батарея или силовой модуль, но нет uses: вид должен совпадать с эталоном')
         if set(o.get('views') or {}) != {'front', 'right', 'back', 'left'}: e.append('нет views')
         if not e:
             n = len(prompt_text(o))
@@ -255,7 +269,7 @@ def md(o):
     if o.get('points'): s.append('- **Точки:** ' + ', '.join(f'`{p}`' for p in o['points']))
     s.append('- **Источник:** ' + '; '.join(o['source']))
     if o['status'] == 'ready':
-        s += ['', f"Картинка: {'есть' if has_image(o) else 'нужна'}. Референсы стиля: два листа из art/concept/tripo/style." + (f" Последней приложить картинку `{base_of(o)}`." if base_of(o) else ''), '', '```text', prompt_image(o), '```']
+        s += ['', f"Картинка: {'есть' if has_image(o) else 'нужна'}. Референсы стиля: два листа из art/concept/tripo/style." + (f" Последней приложить картинку `{base_of(o) or o['uses'][0]}`." if base_of(o) or o.get('uses') else ''), '', '```text', prompt_image(o), '```']
     return '\n'.join(s) + '\n'
 
 

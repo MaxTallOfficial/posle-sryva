@@ -8498,7 +8498,7 @@
   "what_en": "Metal detector dish for a robot arm, factory-made",
   "parts": [
    "one flat round light matte duralumin dish at the top, broad side to the front, one raised ring on the front",
-   "one flat rectangular white lithium battery block in the centre of the dish back",
+   "one white LITHIUM BATTERY lying flat in the centre of the dish back",
    "one straight duralumin rod from the lower edge of the dish to the stub, exactly two dark bolts at its upper end, on the front",
    "one short round steel coupling stub at the bottom end"
   ],
@@ -8532,7 +8532,11 @@
   "materials": [
    "duralumin",
    "white_plastic",
-   "clean_steel"
+   "clean_steel",
+   "dark_plastic"
+  ],
+  "uses": [
+   "bat_lithium"
   ]
  },
  {
@@ -9092,7 +9096,7 @@
    "exactly three square green circuit boards lying flat, stacked one above another with clear gaps, exactly two big black chips on each board, one at the right and one at the left",
    "exactly four straight steel spacers, one at each corner, going through all boards, one bolt on top of each",
    "exactly four clear quartz crystals standing on the top board, one near each corner",
-   "one smooth white lithium cell lying on the top board along its back edge, between the two back crystals",
+   "one miniature white LITHIUM BATTERY lying on the top board along its back edge, between the two back crystals",
    "one upright dark round capacitor in the centre of the top board, between the two chips",
    "exactly four thick wires linking the board edges, one blue and one yellow on the right side, one blue and one yellow on the left side"
   ],
@@ -9126,7 +9130,10 @@
    "crystal",
    "cable"
   ],
-  "base": "part_control_2"
+  "base": "part_control_2",
+  "uses": [
+   "bat_lithium"
+  ]
  },
  {
   "id": "part_control_gold",
@@ -9152,7 +9159,7 @@
    "exactly three wide gold contact strips, one along the front edge of each board",
    "exactly four straight steel spacers, one at each corner, going through all boards, one bolt on top of each",
    "exactly four clear quartz crystals standing on the top board, one near each corner",
-   "one smooth white lithium cell lying on the top board along its back edge, between the two back crystals",
+   "one miniature white LITHIUM BATTERY lying on the top board along its back edge, between the two back crystals",
    "one upright dark round capacitor in the centre of the top board, between the two chips",
    "exactly four thick wires linking the board edges, one blue and one yellow on the right side, one blue and one yellow on the left side"
   ],
@@ -9186,7 +9193,10 @@
    "crystal",
    "cable"
   ],
-  "base": "part_control_3"
+  "base": "part_control_3",
+  "uses": [
+   "bat_lithium"
+  ]
  },
  {
   "id": "part_search_coil",
