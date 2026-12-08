@@ -1,0 +1,43 @@
+Turnaround sheet of ONE object for 3D modeling. Square image, highest resolution, 2 x 2 grid of equal cells: top-left FRONT, top-right RIGHT SIDE (the side on the viewer's right in the front view), bottom-left BACK, bottom-right LEFT SIDE. The same object in every cell: identical parts, shape, colours and wear, same scale; it only turns by 90 degrees. Orthographic, each side seen straight on, camera raised about 25 degrees so the top faces are visible. Each view is whole and centered in its cell with empty space around it. Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. Sides that are not described stay plain: nothing new appears on the back or on the sides.
+
+The LAST attached picture is the previous version of this same object. Draw its next version, in the same four views and at the same scale. Every part of the list below that already exists in the last picture stays exactly the same: shape, place, size, colour. Parts of the last picture that are not in the list are gone. Parts of the list that are not in the last picture are added, made by the same hands.
+
+The first two attached pictures, an axe and a repair station, are STYLE REFERENCES ONLY. The new object must look as if the same artist painted it for the same game: the same wood, metal, stone and paint, the same colours, soft light, light chamfered edges, thickness of parts and amount of detail. Do not copy the objects themselves: no axe, no gantry, no hoist, unless they are listed below.
+
+Outdoor carpenter workbench under a canopy, upgraded with a low block back wall and an old drill press, idle.
+Exactly these parts, nothing else:
+1. one heavy workbench of thick timber along the width: thick top of separate planks, completely empty, four square legs
+2. exactly four flat stones, one under each bench leg
+3. one blue painted metal vise on the front right corner of the bench top, jaws empty
+4. exactly two identical roof posts standing behind the bench, one at the left end, one at the right end; each post: dark old wood in the lower half, fresh light log in the upper half, joined by one band of thick twisted wire
+5. one new light plank crossbar between the tops of the two posts
+6. one straight corrugated metal roof, sun-bleached whitish, resting on the two posts, symmetrical, as wide as the bench
+7. NEW: one low wall of large concrete blocks between the two posts, right behind the bench, from the ground up to half of the total height; it replaces the tool board; plain back
+8. NEW: exactly two short empty plank shelves side by side on the front of the wall, just above the bench top, left of the drill press
+9. NEW: one old drill press standing on the bench top at the right end, behind the vise and under the roof: round base, one thick vertical column, one drill head with a short spindle pointing down, one feed handwheel on the right side of the head
+10. NEW: one unlit light bulb on a short wire hanging from the middle of the crossbar
+Proportions: width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height. Top of the block wall at half of the height. Top of the drill press at three quarters of the height, below the roof. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top and the vise are open from above.
+Colours: light concrete blocks, bench top and bleached roof; dark drill press and old posts; only accent blue vise.
+Old factory-made equipment, repaired by hand: straight sturdy shapes. Worn but in use: rubbed light edges, slightly darker near the ground. Style: simplified stylized game asset, hand-painted, readable when small on a phone screen. Big clean shapes, every part a separate raised volume, wide chamfered edges that catch light. Strong value contrast: light top faces, clearly darker sides, deep shading where parts meet. Matte materials, soft painted variation. Not cartoon, not photorealistic.
+Must NOT have: tool board, hanging tools, second vise, side walls, steel bench, drawers, bench grinder, workpiece, items on the shelves, glowing light, shelf or beam under the bench.
+View rules, check every cell against them:
+- It is one rigid object on a turntable. The camera never moves: same height, same distance, no perspective.
+- BACK is the FRONT mirrored left to right: what is at the left end in FRONT is at the right end in BACK.
+- In RIGHT SIDE the front of the object points to the LEFT edge of the picture. In LEFT SIDE the front points to the RIGHT edge.
+- FRONT and BACK have the same width. RIGHT SIDE and LEFT SIDE have the same width, equal to the depth of the object.
+- Every part keeps its height above the ground, its size and its count in all four views. A part hidden behind another part is simply not visible, it is never moved to be seen.
+What each view shows:
+FRONT: whole bench, vise at the right end, drill press behind the vise at the right end, two shelves on the block wall at the left and in the middle, light bulb in the middle under the roof, open air between the wall and the roof
+RIGHT SIDE: narrow end of the bench, vise at the left edge of the bench, drill press near and large in the middle with its handwheel facing the viewer, block wall edge-on and one post at the right, short roof above the right half only
+BACK: two posts, plain block wall between them from the ground to half height, above the wall the top of the drill press at the left end, light bulb in the middle, no shelves visible
+LEFT SIDE: narrow end of the bench, one post and the block wall edge-on at the left, shelves edge-on, short roof above the left half only, drill press far away in the middle, vise far away at the right edge of the bench
+Materials:
+WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. No stains.
+IRON AND STEEL: warm grey-brown, light #9C806F, middle #685850, dark #3C322D; smooth faces, light worn edges, a few large soft orange-brown rust patches #8E6349. Never black.
+STONE: warm grey, light #BCA592, middle #9B8472, dark #776457; big clean facets, no small cracks.
+BLUE PAINT: muted workshop blue, darker blue shading, light rubbed edges.
+CORRUGATED SHEET: sun-faded whitish warm grey, wide even ribs, light ridges, darker grooves, a few large soft rust patches at the edges.
+ROPE AND WIRE: thick, few large clear turns.
+CONCRETE BLOCKS: light warm grey large blocks, each with a soft chamfer, clear darker joints.
+GLASS: simple smooth surface, one broad soft highlight, no reflections of surroundings.
+Never add: text, letters, numbers, logo, ground, base, shadow, people, extra objects, tiny clutter, scratches noise, speckles, low poly, cartoon, photorealistic.
