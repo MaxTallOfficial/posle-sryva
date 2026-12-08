@@ -15,6 +15,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'source', 'tripo'))
 from cut_views import views  # noqa: E402
+from faces import face_limit  # noqa: E402  больше объектов — больше полигонов (правило 2026-12-09)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -218,7 +219,7 @@ def build():
         folder = next((f for f, a in FOLDER_ALIAS.items() if a == i), i)
         d = os.path.join(CONCEPT, folder)
         it = dict(id=i, n=o.get('name', i), s=o['_sec'], p=o.get('priority', '—'), st=o.get('status', ''), k=o.get('kind', ''),
-                  f=root_id(i), d=clip(o.get('summary_ru'), 420), no=clip(o.get('note'), 600), sz=o.get('size_m'), fc=o.get('faces'))
+                  f=root_id(i), d=clip(o.get('summary_ru'), 420), no=clip(o.get('note'), 600), sz=o.get('size_m'), fc=o.get('faces'), fl=face_limit(o))
         s_img = s_mod = ''
         c = os.path.join(d, 'concept.png')
         if os.path.exists(c):

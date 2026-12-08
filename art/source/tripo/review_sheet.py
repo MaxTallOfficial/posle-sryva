@@ -4,6 +4,7 @@ python3 art/source/tripo/review_sheet.py ID МОДЕЛЬ.glb ВЫХОД.png
 Нижний ряд: справа-сзади | слева-спереди | слева-сзади, чёрно-белое, цвет текстуры без света, размер в игре (128, 64, 40 точек).
 Печатает размеры против size_m, треугольники против бюджета, узлы, точки и карты."""
 import glob, json, os, subprocess, sys, tempfile
+from faces import face_limit
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{HERE}/../../..')
 FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gun': 8000, 'small': 2000, 'medfood': 3000, 'pack': 4000,
@@ -54,7 +55,7 @@ def main():
     g = v[4].resize((360, 360)); W.paste(v[7].resize((360, 360)), (1440, 720)); W.paste(g.convert('L').convert('RGB'), (1800, 720)); W.paste(v[8].resize((360, 360)), (1440, 1080))
     for k, px in enumerate((128, 64, 40)): W.paste(v[4].resize((px, px), Image.LANCZOS), (1840 + [0, 150, 236][k], 1190))
     W.save(out)
-    want, b = o.get('size_m'), o.get('faces', FACES[o['kind']])
+    want, b = o.get('size_m'), face_limit(o)
     print('размер модели', i['size'], '| нужен', want)
     if want and all(want):
         m = max(range(3), key=lambda k: want[k]); k = i['size'][m] / want[m] or 1

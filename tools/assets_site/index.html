@@ -468,7 +468,7 @@ const ACT={'3d':'сделать 3D','redo_img':'переделать карти�
 const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
 function stTag(x){const st=stage(x);if(st==='q')return qTag(x);return `<i class="st st-${st}">${SLAB[st]}</i>`}
 function how3d(x){return x.vw===1?'из одной картинки':x.vw===4?'по 4 видам':''}
-function btn3d(x){const h=how3d(x),c=(meta.credits||{}).hd||40;return h?`В 3D: ${h} · ${c} кр.`:`В 3D · ${c} кр.`}
+function btn3d(x){const h=how3d(x),c=(meta.credits||{}).hd||40,f=x.fl?` · ${x.fl.toLocaleString('ru')} полиг.`:'';return (h?`В 3D: ${h} · ${c} кр.`:`В 3D · ${c} кр.`)+f}
 function actName(a,x){const h=how3d(x);return (ACT[a]||a)+((a==='3d'||a==='redo_3d')&&h?' '+h:'')}
 function routeTxt(x){return x.vw===4?'Картинка — 4 вида: в Tripo уходят все четыре.':'Картинка — 1 вид в изометрии: 3D делается из одной картинки.'}
 function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="st st-q">${v.status==='work'?'в работе у Claude':'в очереди: '+esc(actName(v.action,x))}</i>`}
