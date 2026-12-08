@@ -36,7 +36,7 @@ import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
 import { IsoCamera } from './camera';
 import { CELL, GridView } from './grid';
-import { Placer } from './place';
+import { Placer, bodyRect } from './place';
 import { createGround } from './ground';
 import { Hero } from './hero';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
@@ -357,7 +357,8 @@ async function load() {
     rects: () => placer.items.flatMap((p) => {
       if (p.solid) return p.solid;
       const r = placer.rectOf(p);
-      return { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
+      const cell = { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
+      return bodyRect(p, cell) ?? cell;
     }),
     circles: () => (mower ? [{ x: mower.holder.position.x, z: mower.holder.position.z, r: 0.55 }] : []),
   }, () => iso.screenAxes());
@@ -415,7 +416,8 @@ iso.onTap = (x, y) => {
   if (item && (gather?.tap(item.id) || stations?.tap(item.id))) return;
   gather?.cancel();
   if (item) {
-    hero.approach(placer.rectOf(item), () => interact(item.id));
+    const r = placer.rectOf(item);
+    hero.approach(bodyRect(item, r) ?? r, () => interact(item.id));
     return;
   }
   const g = iso.groundAt(x, y);

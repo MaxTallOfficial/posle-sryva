@@ -334,3 +334,46 @@ export class Placer {
     }
   }
 }
+
+type Box = { x0: number; z0: number; x1: number; z1: number };
+
+// мешает ходить сама модель, а не вся площадка клеток: модели меньше площадки, иначе у построек «невидимая стена».
+// Берём рамку нижней части модели (до 1,6 м: навесы над головой не мешают), в пределах площадки; считаем, когда объект сдвинули или сменили модель
+const bodyCache = new Map<string, { key: string; r: Box | null }>();
+const BODY_TOP = 1.6;
+export function bodyRect(p: Placeable, cell: Box): Box | null {
+  const meshes = p.node.getChildMeshes(false).filter((m) => m.isEnabled() && m.isVisible && m.getTotalVertices() > 0);
+  const key = `${p.node.position.x.toFixed(2)},${p.node.position.z.toFixed(2)},${p.node.rotation.y.toFixed(2)},${meshes.length}`;
+  const hit = bodyCache.get(p.id);
+  if (hit && hit.key === key) return hit.r;
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  const top = p.node.position.y + BODY_TOP;
+  const v = new Vector3();
+  for (const m of meshes) {
+    const w = m.computeWorldMatrix(true);
+    const b = m.getBoundingInfo().boundingBox;
+    if (b.minimumWorld.y > top) continue;
+    if (b.maximumWorld.y <= top) {
+      // целиком ниже головы — хватит рамки
+      x0 = Math.min(x0, b.minimumWorld.x); z0 = Math.min(z0, b.minimumWorld.z);
+      x1 = Math.max(x1, b.maximumWorld.x); z1 = Math.max(z1, b.maximumWorld.z);
+      continue;
+    }
+    // сетка уходит выше головы (стены с навесом крыши): берём только вершины ниже
+    const pos = m.getVerticesData('position');
+    if (!pos) continue;
+    for (let i = 0; i < pos.length; i += 3) {
+      Vector3.TransformCoordinatesFromFloatsToRef(pos[i], pos[i + 1], pos[i + 2], w, v);
+      if (v.y > top) continue;
+      if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x;
+      if (v.z < z0) z0 = v.z; if (v.z > z1) z1 = v.z;
+    }
+  }
+  const r = x0 < x1 && z0 < z1
+    ? { x0: Math.max(x0, cell.x0), z0: Math.max(z0, cell.z0), x1: Math.min(x1, cell.x1), z1: Math.min(z1, cell.z1) }
+    : null;
+  const ok = r && r.x0 < r.x1 && r.z0 < r.z1 ? r : null;
+  // пока модель грузится (сеток нет) — не запоминаем
+  if (meshes.length) bodyCache.set(p.id, { key, r: ok });
+  return ok;
+}

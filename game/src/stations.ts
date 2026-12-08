@@ -27,7 +27,7 @@ import { CELL, snapOrigin, type Cell, type Rot } from './grid';
 import type { Hero } from './hero';
 import type { HeroModel } from './heroModel';
 import type { Outline } from './outline';
-import type { Placeable, Placer } from './place';
+import { bodyRect, type Placeable, type Placer } from './place';
 import type { Opened } from './saveStore';
 import {
   BUILDINGS, RECIPES, advance, build, canBuild, collect, entries, enqueue, schedule,
@@ -684,7 +684,10 @@ export class Stations {
     const use = this.point(v, 'use');
     const center = v.item.node.position.clone();
     if (use && this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(new Vector3(use.x, 0, use.z), undefined, center);
-    else this.d.hero.approach(this.d.placer.rectOf(v.item));
+    else {
+      const r = this.d.placer.rectOf(v.item);
+      this.d.hero.approach(bodyRect(v.item, r) ?? r);
+    }
   }
 
   // ---------- лента HUD ----------

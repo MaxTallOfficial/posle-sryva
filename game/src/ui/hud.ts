@@ -38,6 +38,8 @@ const TABS: { icon: IconName; name: string; short?: string }[] = [
 ];
 
 const MOCK_H = 390;
+// ширина макета: окно постройки 720 px + рейка слева. Планшет почти квадратный — масштаб по высоте вывел бы окна за край
+const MOCK_W = 812;
 const SCALE_MAX = 1.6; // на ПК крупнее, но не бесконечно
 const SCALE_MIN = 0.9; // маленький телефон: касание всё ещё ≥ 40 px
 const AUTO_COLLAPSE_MS = 8000;
@@ -253,10 +255,11 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
     if (root.classList.contains('j-feed-open')) setOpen(false);
   });
 
-  // Масштаб от высоты экрана: макет 390 px = 1. Рейка тянется на всю высоту.
+  // Масштаб от высоты экрана (макет 390 px = 1), но не шире макета 812 px. Рейка тянется на всю высоту.
   const fit = () => {
     const vh = root.clientHeight || window.innerHeight;
-    const s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, vh / MOCK_H));
+    const vw = root.clientWidth || window.innerWidth;
+    const s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, vh / MOCK_H, vw / MOCK_W));
     root.style.setProperty('--s', s.toFixed(4));
     left.g.style.height = `${vh / s}px`;
   };
