@@ -1,0 +1,713 @@
+{
+ "balance": 3925,
+ "spent": 2465,
+ "hd": 40,
+ "smart": 110,
+ "items": {
+  "machete": {
+   "credits": 25,
+   "tasks": 1
+  },
+  "tool_axe_1": {
+   "credits": 150,
+   "tasks": 2
+  },
+  "assembly_rig_1": {
+   "credits": 80,
+   "tasks": 3
+  },
+  "—": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "workbench_1": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "hero_female": {
+   "credits": 500,
+   "tasks": 35
+  },
+  "hero_male": {
+   "credits": 60,
+   "tasks": 3
+  },
+  "campfire": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "storage": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "bat_lead": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "tool_axe_stone": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "tool_axe_rusty": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "tool_pick_1": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "tool_pick_stone": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "tool_shovel_1": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "tool_shovel_wood": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "gun_zip_revolver": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "wpn_pipe": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "med_bandage": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "food_baked_potato": {
+   "credits": 110,
+   "tasks": 1
+  },
+  "part_drive_1": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "stump_birch": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "stump_pine": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "log_fallen_pine": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "branches_pile": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "stone_pile": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "deadwood_a": {
+   "credits": 40,
+   "tasks": 1
+  }
+ },
+ "tasks": [
+  {
+   "task_id": "01a25197-f792-7368-89dd-f87910fa0fd0",
+   "created": "2026-12-07T17:40",
+   "type": "text_to_model",
+   "family": "hd",
+   "credits": 25,
+   "item": "machete",
+   "rejected": false
+  },
+  {
+   "task_id": "01a251b5-e45a-7533-9bb1-4b68f401a263",
+   "created": "2026-12-07T18:13",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "tool_axe_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a251c1-5e9c-76b1-baef-a1906f28af77",
+   "created": "2026-12-07T18:25",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "assembly_rig_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a253ce-dde0-7464-ab30-971f227eb327",
+   "created": "2026-12-08T03:59",
+   "type": "segment_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "assembly_rig_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a253d0-9c8a-7e85-9af3-bb4a450ead64",
+   "created": "2026-12-08T04:01",
+   "type": "complete_model",
+   "family": "hd",
+   "credits": 0,
+   "item": "assembly_rig_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a253d3-bae9-709d-aa49-76d0c50db91e",
+   "created": "2026-12-08T04:05",
+   "type": "text_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "—",
+   "rejected": true
+  },
+  {
+   "task_id": "01a2540d-83b3-78f7-9273-041f7cc54808",
+   "created": "2026-12-08T05:08",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "workbench_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2542b-3d64-749e-ad28-b4552c688c48",
+   "created": "2026-12-08T05:40",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2542b-439b-7dd6-8142-a4b8678578e7",
+   "created": "2026-12-08T05:40",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "hero_male",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25450-39dc-7cc8-a035-cf3c2bf5074e",
+   "created": "2026-12-08T06:21",
+   "type": "import_model",
+   "family": "",
+   "credits": 0,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25450-ac4c-7a7a-8884-50493df5f047",
+   "created": "2026-12-08T06:21",
+   "type": "rig_model",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25452-1729-7a96-ab07-4923730bdf96",
+   "created": "2026-12-08T06:23",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25452-18fb-7861-a623-4cb2cafbcf4e",
+   "created": "2026-12-08T06:23",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25452-1aeb-7043-ac17-be0bae6bd915",
+   "created": "2026-12-08T06:23",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25452-1d17-7cea-88e6-a2578692f8d1",
+   "created": "2026-12-08T06:23",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25455-956b-7f37-b4b6-30f39948ee38",
+   "created": "2026-12-08T06:27",
+   "type": "import_model",
+   "family": "",
+   "credits": 0,
+   "item": "hero_male",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25455-9769-7b70-93c5-213ae2c350f4",
+   "created": "2026-12-08T06:27",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25455-9966-75a8-9684-9e43634f4363",
+   "created": "2026-12-08T06:27",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25455-9b40-7371-a372-573816c04ebf",
+   "created": "2026-12-08T06:27",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25456-3aad-718b-91bc-c58285d4f492",
+   "created": "2026-12-08T06:27",
+   "type": "rig_model",
+   "family": "",
+   "credits": 20,
+   "item": "hero_male",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25456-3c90-7a7b-8e60-761de1e6e025",
+   "created": "2026-12-08T06:27",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25456-3eb0-71f1-a5c9-9ae91d1d7375",
+   "created": "2026-12-08T06:27",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25456-40e6-763d-9c52-0c0737f075c6",
+   "created": "2026-12-08T06:27",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-0005-7d28-b746-980847727fb1",
+   "created": "2026-12-08T06:28",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-01c9-7c0e-8d44-6362d5cd6611",
+   "created": "2026-12-08T06:28",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-04fc-74b1-b361-6732abe48115",
+   "created": "2026-12-08T06:28",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-07d8-7844-a073-4869ba60297a",
+   "created": "2026-12-08T06:28",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-0a4a-7a68-9c35-b14c5d891756",
+   "created": "2026-12-08T06:28",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-4de8-7548-92cd-f2e923b80d93",
+   "created": "2026-12-08T06:28",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-4fd4-7a6a-9a90-014f16e8e084",
+   "created": "2026-12-08T06:28",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-51de-7606-9f06-500a276b4d3f",
+   "created": "2026-12-08T06:28",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-53e1-728e-8cb0-da3d2f626c8b",
+   "created": "2026-12-08T06:28",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-55df-724d-8e27-70ba32e803e6",
+   "created": "2026-12-08T06:28",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-581e-7497-ba0c-c64201131176",
+   "created": "2026-12-08T06:29",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-9493-78f7-9656-e6a0b4f445c9",
+   "created": "2026-12-08T06:29",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-9684-7a95-9d86-2c30e153e7e4",
+   "created": "2026-12-08T06:29",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25457-98a7-76eb-bc12-d5f48fad14f5",
+   "created": "2026-12-08T06:29",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545a-bffb-7027-86b3-f70139445e28",
+   "created": "2026-12-08T06:32",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545a-c4ca-7f0b-9583-704208dd6a58",
+   "created": "2026-12-08T06:32",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545a-c74e-7404-9340-4a805e175616",
+   "created": "2026-12-08T06:32",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545a-cb04-7e68-90d8-c1f704b89acd",
+   "created": "2026-12-08T06:32",
+   "type": "text_to_motion",
+   "family": "",
+   "credits": 20,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545b-3e99-7012-99ad-74c7cde013bb",
+   "created": "2026-12-08T06:33",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545b-4060-74ca-92bb-a9b6eec5fac4",
+   "created": "2026-12-08T06:33",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545b-4220-7ee8-b3bb-4722d3a960b5",
+   "created": "2026-12-08T06:33",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2545b-4a8d-7c3d-b200-80587373ebcb",
+   "created": "2026-12-08T06:33",
+   "type": "retarget_model",
+   "family": "",
+   "credits": 10,
+   "item": "hero_female",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25469-e696-72ce-877d-c13d2f9d9173",
+   "created": "2026-12-08T06:49",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "campfire",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2546b-6d21-7302-a40a-7cd5a0059e5d",
+   "created": "2026-12-08T06:50",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "storage",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254b9-a1d0-7544-95d1-aeb06a2b26d9",
+   "created": "2026-12-08T08:16",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "bat_lead",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-80bf-7219-b502-4831a4cc63dd",
+   "created": "2026-12-08T08:23",
+   "type": "image_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_axe_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-84ab-75fa-9bea-7ec4072a65fb",
+   "created": "2026-12-08T08:23",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_axe_stone",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-8926-7897-8c0e-953ab124d145",
+   "created": "2026-12-08T08:23",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_axe_rusty",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-8d98-7ae1-a9ba-8500f7bfa927",
+   "created": "2026-12-08T08:23",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_pick_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-92f9-7d62-af7a-bedbdb003d4a",
+   "created": "2026-12-08T08:23",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_pick_stone",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-e668-738f-a433-171964cd1930",
+   "created": "2026-12-08T08:24",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_shovel_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-ed46-74f2-96c9-95dafdad5bad",
+   "created": "2026-12-08T08:24",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "tool_shovel_wood",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-f1bc-71d5-9f1b-e1ab73071e2c",
+   "created": "2026-12-08T08:24",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "gun_zip_revolver",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-f694-7587-95f3-a184841ffcf8",
+   "created": "2026-12-08T08:24",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "wpn_pipe",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c0-fabd-7c1b-8850-39aaad3ca311",
+   "created": "2026-12-08T08:24",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "med_bandage",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c1-0283-719f-ac18-ed2354d9856c",
+   "created": "2026-12-08T08:24",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 110,
+   "item": "food_baked_potato",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254c7-48d4-7d5e-a67b-d0fdeb704129",
+   "created": "2026-12-08T08:31",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "part_drive_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254d0-b5da-7740-8bfe-273975a54fcb",
+   "created": "2026-12-08T08:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "stump_birch",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254d0-c1b6-7384-8908-8653b2f484c0",
+   "created": "2026-12-08T08:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "stump_pine",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254d0-c8ac-7af7-8dc3-d55e7b54e450",
+   "created": "2026-12-08T08:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "log_fallen_pine",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254d0-ccd3-7e18-9f96-070e880394ba",
+   "created": "2026-12-08T08:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "branches_pile",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254d0-d2de-71bb-b8f0-634f15bece96",
+   "created": "2026-12-08T08:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "stone_pile",
+   "rejected": false
+  },
+  {
+   "task_id": "01a254d0-d8a9-7eba-814b-e98ac47be8c1",
+   "created": "2026-12-08T08:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "deadwood_a",
+   "rejected": false
+  }
+ ],
+ "note": "Цены справочные (credit-rules.md), сверены с балансом 2026-12-08. Картинки Tripo Studio — 0."
+}

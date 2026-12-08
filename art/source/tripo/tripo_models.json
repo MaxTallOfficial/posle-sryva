@@ -1,0 +1,476 @@
+[
+ {
+  "model_id": "01a25198-9681-7483-a59d-638feb471498",
+  "created": "2026-12-07T17:41:24",
+  "task": "text_to_model",
+  "task_id": "01a25197-f792-7368-89dd-f87910fa0fd0",
+  "version": "v3.1-20260211",
+  "size": 730256,
+  "item": "machete",
+  "files": [
+   "machete/machete_tripo_raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a251b6-aa58-7202-96df-799d5357593e",
+  "created": "2026-12-07T18:14:15",
+  "task": "image_to_model",
+  "task_id": "01a251b5-e45a-7533-9bb1-4b68f401a263",
+  "version": "v3.5-20261108",
+  "size": 592876,
+  "item": "tool_axe_1",
+  "files": [
+   "tool_axe_1/model_meshopt.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a251c2-a868-7111-9f0d-ed5ab045deef",
+  "created": "2026-12-07T18:27:21",
+  "task": "image_to_model",
+  "task_id": "01a251c1-5e9c-76b1-baef-a1906f28af77",
+  "version": "v3.5-20261108",
+  "size": 868448,
+  "item": "assembly_rig_1",
+  "files": [
+   "assembly_rig_1/model_meshopt.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a253cf-efd3-7c2b-badd-e52361098957",
+  "created": "2026-12-08T04:01:06",
+  "task": "segment_model",
+  "task_id": "01a253ce-dde0-7464-ab30-971f227eb327",
+  "version": "v3.5-20261108",
+  "size": 893500,
+  "item": "assembly_rig_1",
+  "files": [
+   "assembly_rig_1/tripo_segment.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a253d4-92a6-7490-bae2-82200c2633e8",
+  "created": "2026-12-08T04:06:09",
+  "task": "text_to_model",
+  "task_id": "01a253d3-bae9-709d-aa49-76d0c50db91e",
+  "version": "v3.5-20261108",
+  "size": 988616,
+  "item": null,
+  "files": [],
+  "status": "rejected",
+  "note": "топор из текста (text_to_model v3.5): не прошёл проверку, выкинут 2026-12-08"
+ },
+ {
+  "model_id": "01a253d4-da95-7a8d-8b55-e914fef5b060",
+  "created": "2026-12-08T04:06:28",
+  "task": "complete_model",
+  "task_id": "01a253d0-9c8a-7e85-9af3-bb4a450ead64",
+  "version": "v3.5-20261108",
+  "size": 635964,
+  "item": "assembly_rig_1",
+  "files": [
+   "assembly_rig_1/tripo_complete.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2540f-061d-76a2-b191-71f4e5d8ccd7",
+  "created": "2026-12-08T05:10:00",
+  "task": "multiview_to_model",
+  "task_id": "01a2540d-83b3-78f7-9273-041f7cc54808",
+  "version": "v3.5-20261108",
+  "size": 953088,
+  "item": "workbench_1",
+  "files": [
+   "workbench_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2542c-409b-70f2-80b3-2b5cfb58215e",
+  "created": "2026-12-08T05:41:55",
+  "task": "multiview_to_model",
+  "task_id": "01a2542b-3d64-749e-ad28-b4552c688c48",
+  "version": "v3.5-20261108",
+  "size": 2225276,
+  "item": "hero_female",
+  "files": [
+   "hero_female/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2542c-4ffc-7275-bd0e-91bb162c4fe2",
+  "created": "2026-12-08T05:41:59",
+  "task": "multiview_to_model",
+  "task_id": "01a2542b-439b-7dd6-8142-a4b8678578e7",
+  "version": "v3.5-20261108",
+  "size": 2144964,
+  "item": "hero_male",
+  "files": [
+   "hero_male/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25450-6562-7cfa-b844-4de9fbe51165",
+  "created": "2026-12-08T06:21:24",
+  "task": "import_model",
+  "task_id": "01a25450-39dc-7cc8-a035-cf3c2bf5074e",
+  "version": "default",
+  "size": 4378232,
+  "item": "hero_female",
+  "files": [
+   "hero_female/imported.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25451-e41f-7f1d-a4f8-acfba9995462",
+  "created": "2026-12-08T06:23:02",
+  "task": "rig_model",
+  "task_id": "01a25450-ac4c-7a7a-8884-50493df5f047",
+  "version": "default",
+  "size": 4429192,
+  "item": "hero_female",
+  "files": [
+   "hero_female/rigged.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25455-b1ca-7c1c-8c8d-723cc014ae15",
+  "created": "2026-12-08T06:27:11",
+  "task": "import_model",
+  "task_id": "01a25455-956b-7f37-b4b6-30f39948ee38",
+  "version": "default",
+  "size": 4502380,
+  "item": "hero_male",
+  "files": [
+   "hero_male/imported.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25457-924f-77c9-b395-b41d880c733e",
+  "created": "2026-12-08T06:29:14",
+  "task": "rig_model",
+  "task_id": "01a25456-3aad-718b-91bc-c58285d4f492",
+  "version": "default",
+  "size": 4555268,
+  "item": "hero_male",
+  "files": [
+   "hero_male/rigged.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2546b-2e14-7438-8a0c-060c9d33506d",
+  "created": "2026-12-08T06:50:40",
+  "task": "multiview_to_model",
+  "task_id": "01a25469-e696-72ce-877d-c13d2f9d9173",
+  "version": "v3.5-20261108",
+  "size": 640300,
+  "item": "campfire",
+  "files": [
+   "campfire/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2546d-1911-7e05-84a0-78c1471971c6",
+  "created": "2026-12-08T06:52:45",
+  "task": "multiview_to_model",
+  "task_id": "01a2546b-6d21-7302-a40a-7cd5a0059e5d",
+  "version": "v3.5-20261108",
+  "size": 1070080,
+  "item": "storage",
+  "files": [
+   "storage/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254ba-5875-789a-8066-12022a25f04e",
+  "created": "2026-12-08T08:17:08",
+  "task": "multiview_to_model",
+  "task_id": "01a254b9-a1d0-7544-95d1-aeb06a2b26d9",
+  "version": "Nexus-v2.0-20260801",
+  "size": 579796,
+  "item": "bat_lead",
+  "files": [
+   "bat_lead/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c0-f42c-7044-9e90-bf8da3cbb305",
+  "created": "2026-12-08T08:24:21",
+  "task": "image_to_model",
+  "task_id": "01a254c0-80bf-7219-b502-4831a4cc63dd",
+  "version": "Nexus-v2.0-20260801",
+  "size": 720136,
+  "item": "tool_axe_1",
+  "files": [
+   "tool_axe_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-049b-7cd9-bdd6-9b6f16da145c",
+  "created": "2026-12-08T08:24:25",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-8926-7897-8c0e-953ab124d145",
+  "version": "Nexus-v2.0-20260801",
+  "size": 673540,
+  "item": "tool_axe_rusty",
+  "files": [
+   "tool_axe_rusty/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-1201-7a02-8c28-389c543afe58",
+  "created": "2026-12-08T08:24:28",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-8d98-7ae1-a9ba-8500f7bfa927",
+  "version": "Nexus-v2.0-20260801",
+  "size": 647828,
+  "item": "tool_pick_1",
+  "files": [
+   "tool_pick_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-14c9-74ad-bf27-183f9e8c1568",
+  "created": "2026-12-08T08:24:29",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-84ab-75fa-9bea-7ec4072a65fb",
+  "version": "Nexus-v2.0-20260801",
+  "size": 833588,
+  "item": "tool_axe_stone",
+  "files": [
+   "tool_axe_stone/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-3007-702f-83b5-4a18482fe122",
+  "created": "2026-12-08T08:24:36",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-92f9-7d62-af7a-bedbdb003d4a",
+  "version": "Nexus-v2.0-20260801",
+  "size": 683280,
+  "item": "tool_pick_stone",
+  "files": [
+   "tool_pick_stone/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-7325-725a-be27-88ba73491a79",
+  "created": "2026-12-08T08:24:53",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-f694-7587-95f3-a184841ffcf8",
+  "version": "Nexus-v2.0-20260801",
+  "size": 676640,
+  "item": "wpn_pipe",
+  "files": [
+   "wpn_pipe/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-803a-75d0-9059-fc7289ca4701",
+  "created": "2026-12-08T08:24:57",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-e668-738f-a433-171964cd1930",
+  "version": "Nexus-v2.0-20260801",
+  "size": 657376,
+  "item": "tool_shovel_1",
+  "files": [
+   "tool_shovel_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-8696-7c94-9823-34d3950e6f6c",
+  "created": "2026-12-08T08:24:58",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-ed46-74f2-96c9-95dafdad5bad",
+  "version": "Nexus-v2.0-20260801",
+  "size": 802260,
+  "item": "tool_shovel_wood",
+  "files": [
+   "tool_shovel_wood/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-9e13-7dc2-bf7d-97f5e6b3beb1",
+  "created": "2026-12-08T08:25:04",
+  "task": "multiview_to_model",
+  "task_id": "01a254c1-0283-719f-ac18-ed2354d9856c",
+  "version": "Nexus-v2.0-20260801",
+  "size": 593916,
+  "item": "food_baked_potato",
+  "files": [
+   "food_baked_potato/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-b5c3-7681-ba87-ec31f60c5f55",
+  "created": "2026-12-08T08:25:10",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-f1bc-71d5-9f1b-e1ab73071e2c",
+  "version": "Nexus-v2.0-20260801",
+  "size": 867772,
+  "item": "gun_zip_revolver",
+  "files": [
+   "gun_zip_revolver/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c1-dfcc-767e-b257-ff8b88335298",
+  "created": "2026-12-08T08:25:21",
+  "task": "multiview_to_model",
+  "task_id": "01a254c0-fabd-7c1b-8850-39aaad3ca311",
+  "version": "Nexus-v2.0-20260801",
+  "size": 1275744,
+  "item": "med_bandage",
+  "files": [
+   "med_bandage/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254c8-b9c8-7861-9310-9b264f5ca0ad",
+  "created": "2026-12-08T08:32:50",
+  "task": "multiview_to_model",
+  "task_id": "01a254c7-48d4-7d5e-a67b-d0fdeb704129",
+  "version": "v3.5-20261108",
+  "size": 660404,
+  "item": "part_drive_1",
+  "files": [
+   "part_drive_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254d1-ae3c-7478-bf95-f22ef8f3d9bb",
+  "created": "2026-12-08T08:42:37",
+  "task": "multiview_to_model",
+  "task_id": "01a254d0-c8ac-7af7-8dc3-d55e7b54e450",
+  "version": "v3.5-20261108",
+  "size": 884488,
+  "item": "log_fallen_pine",
+  "files": [
+   "log_fallen_pine/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254d1-dfea-7c77-b090-82cdd90feced",
+  "created": "2026-12-08T08:42:50",
+  "task": "multiview_to_model",
+  "task_id": "01a254d0-c1b6-7384-8908-8653b2f484c0",
+  "version": "v3.5-20261108",
+  "size": 639588,
+  "item": "stump_pine",
+  "files": [
+   "stump_pine/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254d1-f285-74fb-8b6a-03d3cf21e659",
+  "created": "2026-12-08T08:42:54",
+  "task": "multiview_to_model",
+  "task_id": "01a254d0-b5da-7740-8bfe-273975a54fcb",
+  "version": "v3.5-20261108",
+  "size": 614304,
+  "item": "stump_birch",
+  "files": [
+   "stump_birch/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254d2-05ff-710b-8827-dd48e7a04ac6",
+  "created": "2026-12-08T08:42:59",
+  "task": "multiview_to_model",
+  "task_id": "01a254d0-d2de-71bb-b8f0-634f15bece96",
+  "version": "v3.5-20261108",
+  "size": 581124,
+  "item": "stone_pile",
+  "files": [
+   "stone_pile/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254d2-0dc9-7c83-aa57-b26e18b9bed3",
+  "created": "2026-12-08T08:43:01",
+  "task": "multiview_to_model",
+  "task_id": "01a254d0-d8a9-7eba-814b-e98ac47be8c1",
+  "version": "v3.5-20261108",
+  "size": 777364,
+  "item": "deadwood_a",
+  "files": [
+   "deadwood_a/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a254d2-1108-759d-9347-9cbfcb1abd7d",
+  "created": "2026-12-08T08:43:02",
+  "task": "multiview_to_model",
+  "task_id": "01a254d0-ccd3-7e18-9f96-070e880394ba",
+  "version": "v3.5-20261108",
+  "size": 788916,
+  "item": "branches_pile",
+  "files": [
+   "branches_pile/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ }
+]
