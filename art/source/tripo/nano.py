@@ -2,7 +2,7 @@
 python3 -I art/source/tripo/nano.py   (после remaining.py)
 
 Общее (раскладка 2×2, правила видов, стиль, запреты) вынесено в «Nano Banana/00 Инструкция для Gemini.md».
-В каждом промпте остаётся только сама вещь; у каждой вещи — какие картинки приложить первой, второй и третьей."""
+С 2026-12-08 — один вид в изометрии (четыре вида Gemini не сводит). В промпте только сама вещь и картинки: 1 — стиль, 2 — прошлая версия или эталон детали."""
 import os, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
@@ -11,9 +11,6 @@ SRC = os.path.join(DOCS, 'Осталось')
 OUT = os.path.join(DOCS, 'Nano Banana')
 T = 'art/concept/tripo/'
 BOARD = {'big': T + 'style/board_buildings.png', 'small': T + 'style/board_props.png'}
-# Образцы раскладки: готовые листы четырёх видов нашей игры, по роду вещи.
-LAYOUT = {'big': T + 'workbench_1/concept.png', 'machine': T + 'mower/concept.png', 'small': T + 'gun_zip_revolver/concept.png',
-          'nature': T + 'stump_pine/concept.png', 'scrap': T + 'scrap_car/concept.png'}
 
 SIZE = {}
 for f in os.listdir(DOCS):
@@ -40,24 +37,24 @@ def short(p, extra):
     body = body.replace('Exactly these parts, nothing else:', 'Parts (exactly these, nothing else):')
     lines = body.split('\n')
     first, rest = lines[0], '\n'.join(lines[1:]).strip()
-    out = ['Make a new image in exactly the format of Image 2: four orthographic renders of one 3D game model in a 2 x 2 grid, '
-           'with the same rendering, soft light, camera height, straight-on view, grey background and size in the cell as Image 2. '
-           f'Replace the object of Image 2 with this new object: {first}']
+    # Один вид в изометрии: четыре вида Gemini держать не может (три пробы лесопилки — виды не сходятся).
+    rest = re.sub(r'What each view shows:\n(FRONT: (.*)\n)?(RIGHT SIDE: (.*)\n)?(?:(?:BACK|LEFT SIDE): .*\n?)*',
+                  lambda m: ''.join(f'Seen from the {w}: {t}\n' for w, t in (('front', m[2]), ('right', m[4])) if t), rest + '\n').strip()
+    rest = rest.replace(' in the same four views and at the same scale', ' at the same scale').replace('four views', 'view')
+    out = ['Make ONE image: a single isometric render of one 3D game model, seen from the front-right corner and from above, '
+           f'the whole object centred on a plain light grey background. The object: {first}']
     if 'seen close up' in head:
         out.append('Small item seen close up: paint it as richly as the axe and the revolver in Image 1: believable weight and thickness, '
                    'worn uneven facets, several tones in every surface. Wood is medium warm brown, never pale beige.')
     last = re.search(r'The LAST attached picture[^\n]*', head)
     if last: out.append(last[0].replace('The LAST attached picture', 'Image 3').replace('the last picture', 'Image 3'))
     out.append(rest)
-    out.append('Match the painting style of Image 1 and the format of Image 2. Final check: square 1:1 image; '
-               'a 3D render like Image 2, not a drawing: no outlines, no line art, no pencil or ink lines; no text, no labels, no frames, no ground line; '
-               'every view straight-on like Image 2, never three-quarter, parallel lines stay parallel; the camera at the same height in all four views; '
-               'FRONT uses exactly the same straight-on camera as BACK: the long edges of the object run exactly horizontal across the picture, nothing turned at an angle; '
-               'in the side views long parts that go away from the viewer are seen end-on and short, never stretching into the distance; '
-               'a wheel, disc or cover seen round from one side is a thin edge from the side turned 90 degrees, never round in all views; '
-               'the same single solid object in all four cells, parts overlapping in depth in the side views; every leg and support stands at the same invisible ground level, nothing floats; '
-               'the same count of every part in all views; muted colours, no orange wood.')
-    return '\n\n'.join(out).replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
+    out.append('Match the painting style of Image 1. Final check: square 1:1 image with ONE view of ONE object; '
+               'a render of a 3D game model like Image 1, not a drawing: no outlines, no line art, no pencil or ink lines; no text, no labels, no frames; '
+               'isometric: the front and the right side both visible, top faces visible, camera raised about 30 degrees, no perspective, parallel lines stay parallel; '
+               'the whole object fits with empty space around it; no ground, no ground line, no shadow, no platform; every leg and support ends at the same level, nothing floats; '
+               'exactly the listed parts and counts; muted colours, no orange wood.')
+    return '\n\n'.join(out).replace(', in the same four views and at the same scale', ', at the same scale, as one isometric view').replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
 
 
 os.makedirs(OUT, exist_ok=True)
@@ -65,7 +62,7 @@ for fn in sorted(f for f in os.listdir(SRC) if re.match(r'0[1-6] .+\.md$', f)):
     sec, text = fn[:2], open(os.path.join(SRC, fn), encoding='utf-8').read()
     intro, *blocks = re.split(r'(?m)^(?=## |### )', text)
     s = [f'# Nano Banana: {fn[3:-3]}', '',
-         'Сначала — системная инструкция из `00 Инструкция для Gemini.md`. Тут у каждой вещи: какие картинки приложить (1 — стиль, 2 — раскладка, 3 — если указано), '
+         'Сначала — системная инструкция из `00 Инструкция для Gemini.md`. Тут у каждой вещи: какие картинки приложить (1 — стиль, 2 — если указана: прошлая версия или эталон детали), '
          'короткий промпт и куда сохранить. Список и порядок — как в папке «Осталось»; уже сделанного тут нет.', '']
     for b in blocks:
         if b.startswith('## '):
@@ -83,12 +80,14 @@ for fn in sorted(f for f in os.listdir(SRC) if re.match(r'0[1-6] .+\.md$', f)):
         s += [f'### {m[1]}. `{i}` — {m[3]}', ''] + ([desc, ''] if desc else []) + [x + '\n' for x in note]
         part = base and 'shows one part used in this object' in p[1]   # эталон детали (батарея) — отдельной третьей картинкой
         if base and not part:
-            # Уровень или состояние: правим саму прошлую картинку — она и раскладка, и образец этой вещи.
+            # Уровень или состояние: картинка 2 — прошлая версия этой вещи (лист четырёх видов), рисуем новую одним видом.
             s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (прошлая версия этой вещи): `{base[1]}`']
-            text = short(p[1], b).replace('Image 3', 'Image 2').replace('Replace the object of Image 2 with this new object:', 'Image 2 shows the previous version of this object. Draw its new version:')
+            text = short(p[1], b).replace('Image 3', 'Image 2').replace('The object:', 'Image 2 shows the previous version of this object from four sides. Draw its new version, as one isometric view:')
+        elif base:
+            s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (эталон детали): `{base[1]}`']
+            text = short(p[1], b).replace('Image 3', 'Image 2')
         else:
-            s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (раскладка): `{LAYOUT[k]}`' + ('  ' if base else '')]
-            if base: s.append(f'Картинка 3 (эталон детали): `{base[1]}`')
+            s += [f'Картинка 1 (стиль): `{board}`']
             text = short(p[1], b)
         s += ['', '```text', text, '```', '']
     open(os.path.join(OUT, fn), 'w', encoding='utf-8').write('\n'.join(s))
