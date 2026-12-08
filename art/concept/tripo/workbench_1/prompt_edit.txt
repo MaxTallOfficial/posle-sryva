@@ -1,0 +1,13 @@
+Edit the attached picture. It is a 2 x 2 turnaround sheet of one carpenter workbench: top-left FRONT, top-right RIGHT SIDE, bottom-left BACK, bottom-right LEFT SIDE.
+
+Keep the FRONT and BACK cells exactly as they are. Keep the painting style, colours, materials, light, background, scale and every part.
+
+Redraw only the two side cells, top-right and bottom-right, because the object is too shallow there and its roof is tilted:
+
+1. DEPTH. The workbench is a deep, nearly square table. In each side cell the bench top, measured from its front edge to its rear edge, must be about one and a half times as long as it is now. The whole object in a side cell, from the front edge of the bench to the rear edge of the roof post, is 0.83 times as wide as the object in the FRONT cell. The front legs move forward together with the front edge of the bench, so there is a wide empty gap between the front legs and the rear legs. Posts, legs, stones and vise keep their present size: do not stretch them, only the bench top becomes deeper, with more planks.
+
+2. ROOF. In both side cells the corrugated roof is perfectly level: its lower edge is one straight horizontal line, parallel to the bottom edge of the picture, its front end and its rear end at the same height. It rests on the post and the short bracket. It covers the rear half of the bench top; the front half of the bench top and the blue vise are open from above.
+
+In the RIGHT SIDE cell the front of the bench points to the left, the post is at the right, the vise is at the left end, near the viewer. In the LEFT SIDE cell the front points to the right, the post is at the left, the vise is at the right end, on the far side of the bench top. The two side cells have the same width and the same height.
+
+Every part keeps the same height above the ground as in the FRONT cell. Under the bench top there are only four legs on four stones. Add nothing new: no beams, no shelves, no tools, no text, no ground, no shadow.
