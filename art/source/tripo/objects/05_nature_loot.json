@@ -414,7 +414,10 @@
   "points": [
    "hit"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Толщина ствола ивы в документах не задана, взята как у сосны; срез подогнать в Blender под готовую иву. Число корней выбрано для генератора."
+  "note": "Вид утверждён пользователем 2026-12-08. Толщина ствола ивы в документах не задана, взята как у сосны; срез подогнать в Blender под готовую иву. Число корней выбрано для генератора.",
+  "layout_en": "Overall 0.85 m across, 0.45 m high. Trunk stump in the centre, about 0.55 m across, its flat cut on top at 0.45 m with the five rings. Five roots spread from the trunk base along the ground, each reaching out to the edge of the footprint: the thickest straight to the front, two to the right (front-right and back-right), one to the back, one to the left. Roots lie on the ground and thin out to flat tips; the trunk stands directly on the ground between them.",
+  "iso_en": "The top cut with its rings is seen from above; the thickest front root and the two right roots are clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "log_fallen_birch",
@@ -796,7 +799,10 @@
    "hit"
   ],
   "variants": "Стадии как у валуна: трещина и откол, потом куски — правкой в Blender.",
-  "note": "Размер выведен из площадки 2 × 2 клетки (3 × 3 м минус отступ); вид — как у `boulder`, отдельного описания нет."
+  "note": "Размер выведен из площадки 2 × 2 клетки (3 × 3 м минус отступ); вид — как у `boulder`, отдельного описания нет.",
+  "layout_en": "Footprint 2.7 m left to right by 2.4 m front to back, 1.7 m high, the wide flat bottom on the ground. Steep almost vertical front face across the full width; steep left and right sides; broad nearly flat top at 1.6–1.7 m over the front two thirds of the depth; the back third is a long slope down to the ground. Lichen: two patches on the flat top (one left of centre, one right of centre), one high on the right side near the top edge, each about 0.45 m across.",
+  "iso_en": "The steep front face, the right side with its lichen patch and the flat top with two lichen patches are all visible; the back slope is hidden.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "rock_outcrop",
@@ -850,7 +856,10 @@
   "points": [
    "hit"
   ],
-  "note": "Размера и вида в документах нет: прочность и выход камня те же, что у большого валуна, поэтому площадка 2 × 2 клетки; слоистая скала — обычный вид выхода породы. Стадии — трещина и откол, как у валуна, в Blender."
+  "note": "Размера и вида в документах нет: прочность и выход камня те же, что у большого валуна, поэтому площадка 2 × 2 клетки; слоистая скала — обычный вид выхода породы. Стадии — трещина и откол, как у валуна, в Blender.",
+  "layout_en": "Footprint 2.7 m left to right by 2.2 m front to back, 1.9 m high at the back, flat bottom on the ground. Four equal layers about 0.45 m thick, stacked and tilted up by 20 degrees towards the back. Each layer is set back from the one below by about 0.45 m, forming four broad steps rising from the front edge (about 0.5 m high) to the top at the back. Broken layer edges show on the front, left and right sides. The back is one steep plain face from the ground to the top.",
+  "iso_en": "The four steps rise away from the viewer, their broken edges seen on the front and right side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "quarry_wall",
@@ -904,7 +913,10 @@
    "bricks"
   ],
   "variants": "Угол — две секции встык под 90°, шов закрыть валуном. Второй вариант — повторная генерация.",
-  "note": "Высота из ТЗ. Длина секции выведена: 3 клетки, 4 секции на сторону 18 м. Жилы руды ставятся у стены отдельно."
+  "note": "Высота из ТЗ. Длина секции выведена: 3 клетки, 4 секции на сторону 18 м. Жилы руды ставятся у стены отдельно.",
+  "layout_en": "Block 4.5 m left to right, 1.5 m front to back, 4 m high, standing on the ground. Front face near-vertical, made of nine large flat facets, three across in each of three rows. One narrow ledge across the full 4.5 m width at 2 m height, sticking out 0.15 m from the face. Flat top at 4 m; flat plain back, left and right sides.",
+  "iso_en": "The whole faceted front with the ledge across it, the plain right side and flat top seen at an angle.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "mine_entrance_blocked",
@@ -959,7 +971,10 @@
    "use"
   ],
   "conflicts": "ТЗ 2.5 говорит об обвале из 3 валунов в проходе к руднику, ТЗ 7.6 — о заваленном входе штольни. Это два места: валуны в проходе — `boulder`, здесь сам вход.",
-  "note": "Размер выведен: секция стены карьера высотой 4 м, проём выше героя. Число кусков выбрано для генератора."
+  "note": "Размер выведен: секция стены карьера высотой 4 м, проём выше героя. Число кусков выбрано для генератора.",
+  "layout_en": "Footprint 4.5 m left to right by 2 m front to back, 4 m high. Rock wall: the back 1.5 m of the depth, full width and height, flat top, plain sides and back. Opening: centred in the front at ground level, 2.25 m wide and 2.2 m high, a dark niche about 1 m deep into the wall. Rock heap: fourteen large angular rocks, biggest at the bottom, filling the opening up to about 1.9 m and spilling forward 0.5 m onto the ground in front of the wall, within the opening width plus 0.3 m each side; a narrow dark gap about 0.3 m high stays between the top rocks and the top edge of the opening.",
+  "iso_en": "The rock heap fills the opening in the middle of the wall, a narrow dark gap visible above it.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "mine_entrance_fixed",
@@ -1021,7 +1036,11 @@
   "points": [
    "use"
   ],
-  "note": "Стена та же, что у заваленного входа; общая глубина меньше, потому что нет осыпи. Крепь собрана только из материалов рецепта: доски, камень, железо."
+  "note": "Стена та же, что у заваленного входа; общая глубина меньше, потому что нет осыпи. Крепь собрана только из материалов рецепта: доски, камень, железо.",
+  "function_en": "The cleared tunnel entrance is shored up with a plank frame so the hero can walk in.",
+  "layout_en": "Footprint 4.5 m left to right by 1.7 m front to back, 4 m high. Rock wall: the back 1.5 m of the depth, full width and height, flat top, plain sides and back. Opening: centred in the front at ground level, 2.25 m wide and 2.2 m high, an empty dark niche about 1 m deep. Plank frame at the opening edge, standing out 0.05 m from the wall: two posts on the ground at the left and right edges of the opening, about 0.22 m thick, and one top beam lying on them across the opening top at 2.2 m. Planks line the niche walls and ceiling behind the frame. Four L-brackets on the frame front: two at the top corners, two at the post bottoms. Three stones on the ground at the foot of each post, outside the opening.",
+  "iso_en": "The clear opening inside the plank frame, the plank lining going back into the dark niche, the brackets and the stones at both posts are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "ledge_ramp",
@@ -1074,7 +1093,11 @@
    "ropes",
    "cross braces"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Число реек и опор выбрано для генератора. Боковые балки — чтобы настил держался на опорах."
+  "note": "Вид утверждён пользователем 2026-12-08. Число реек и опор выбрано для генератора. Боковые балки — чтобы настил держался на опорах.",
+  "function_en": "The hero walks up the ramp from the ground at the front to the 1.5 m high ledge at the back.",
+  "layout_en": "Footprint 3 m left to right by 6 m front to back. Deck 3 m wide: its front end lies on the ground, it rises evenly to 1.5 m at the back end. Eight cross strips on the deck, evenly spaced from the front to the back end, each across the full width. Two long beams under the left and right edges of the deck from the front end to the back end. Three pairs of posts under the beams, standing on the ground: at 2 m from the front (0.5 m high), at 4 m (1 m high) and at the back end (1.5 m high). No posts at the front end; the space under the deck between the posts is open.",
+  "iso_en": "The deck with its strips rises away from the viewer, the right beam and its three posts of growing height clearly seen along the right side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "concrete_block",
@@ -1178,7 +1201,10 @@
    "hit"
   ],
   "note": "Вторая стадия `concrete_block`; лежит на том же месте. Число прутьев выбрано для генератора.",
-  "faces": 600
+  "faces": 600,
+  "layout_en": "Overall 1.6 m left to right, 0.8 m front to back, 0.55 m high. Concrete: the left 0.8 m, lying flat on the ground, its left end flat and straight but crumbled along the top edge, its right face rough and uneven. Cage: the right 0.8 m, four bars coming out of the rough face, two upper at about 0.4 m and two lower near the ground, bent down so their tips rest on the ground at the right end. Three square loops around the four bars, at about 1.05 m, 1.3 m and 1.5 m from the left end.",
+  "iso_en": "The broken concrete half on the left and the bare rusty cage on the right, its loops and bent tips clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_potato_s1",
@@ -1395,7 +1421,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.15 m across, 0.1 m high. Three leaves rise from one point in the centre at ground level: one leaning to the front, one to the back left, one to the back right, with clear gaps between them.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_carrot_ripe",
@@ -1451,7 +1479,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без оранжевой макушки, масштаб 0,65.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.35 m across, 0.4 m high. Orange carrot top in the centre at ground level, about 0.12 m across and 0.08 m high. Seven leaves grow from the middle of its top and arch outwards to all sides at even spacing; the longest arches to the front.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_flax_s1",
@@ -1503,7 +1533,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.15 m across, 0.12 m high. Tallest stem in the centre; four shorter stems (0.09 m) about 0.04 m from it at the front, back, left and right. Two leaves on each side of every stem.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_flax_ripe",
@@ -1560,7 +1592,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: зелёная, масштаб 0,6, без коробочек.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.35 m across at the top, 0.75 m high. Twelve stems start close together in a base about 0.12 m across: the tallest in the centre, eleven around it leaning slightly outwards so the tuft widens upwards. One capsule on each tip, two dry leaves on each stem.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_corn_s1",
@@ -1612,7 +1646,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.2 m across, 0.2 m high. Stalk upright in the centre; four leaves grow from it and arch out to the front, right, back and left, tips reaching the edge of the footprint.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_corn_ripe",
@@ -1669,7 +1705,10 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без початка и метёлки, масштаб 0,55.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.65 m across, 1.8 m high. One stalk upright in the centre. Eight leaves at different heights arching outwards, two to each side (front, right, back, left). Cob on the front of the stalk at 0.8–1.1 m height, tip up; the two front leaves grow from above and below it. Tassel on the top of the stalk.",
+  "iso_en": "The cob on the front of the stalk is clearly visible, not covered by the leaves.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_chamomile_s1",
@@ -1721,7 +1760,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.15 m across, 0.08 m high. Seven leaves from one centre point spread in a low open rosette at even angles, tips slightly raised, the longest to the front.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_chamomile_ripe",
@@ -1777,7 +1818,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без цветков, масштаб 0,65.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.4 m across, 0.4 m high. Rosette of seven leaves on the ground at the bottom. Seven stems from the rosette centre: the tallest straight up with its flower at 0.4 m, six around it leaning outwards evenly to all sides with flowers at about 0.27 m. Flowers about 0.1 m across.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_rapeseed_s1",
@@ -1828,7 +1871,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.2 m across, 0.12 m high. Five leaves from one centre point in a low rosette at even angles, tips raised, the biggest to the front.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_rapeseed_ripe",
@@ -1885,7 +1930,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: зелёная, масштаб 0,65, стручки снять.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.5 m across, 1.1 m high. Stem upright in the centre to 1.1 m. Five branches from the stem at about 0.55 m, leaning up and outwards at even angles. Six pods on the upper half of each branch. Three dry leaves droop from the stem base near the ground: front, back left, back right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_pumpkin_s1",
@@ -1937,7 +1984,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 0.25 m across, 0.15 m high. Short stem in the centre; three leaves on short stalks from its top: front, back left, back right, each about 0.11 m across.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_pumpkin_ripe",
@@ -1995,7 +2044,10 @@
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без тыквы, масштаб 0,65.",
   "conflicts": "У грядки 4 гнезда под культуру (ТЗ 7.3), а урожай тыквы — 1 (Экономика 4). Взято одно растение на всю грядку, в её центре.",
-  "note": "Занимает грядку целиком, 1,5 × 1,5 м. Качание и блеск — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Занимает грядку целиком, 1,5 × 1,5 м. Качание и блеск — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "layout_en": "Overall 1.3 m across, 0.5 m high. Pumpkin in the centre on the ground, about 0.45 m across and 0.4 m high, its stalk on top. Vine lies on the ground in an open ring about 0.9 m across around the pumpkin: it leaves the stalk, runs down behind the pumpkin, goes round both sides and ends in a curled tip at the front. Eight leaves on short stalks from the vine, about 0.25 m high, two at each of the four sides, with gaps; the pumpkin stays visible above them.",
+  "iso_en": "The pumpkin in the middle is fully visible above the ring of leaves.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_pepper_s1",
@@ -2048,7 +2100,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками.",
+  "layout_en": "Overall 0.18 m across, 0.15 m high. Stem upright in the centre; four leaves on short stalks at its top pointing front, right, back and left.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_pepper_ripe",
@@ -2107,7 +2161,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без стручков, масштаб 0,65.",
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Число стручков выбрано для генератора."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Число стручков выбрано для генератора.",
+  "layout_en": "Overall 0.5 m across, 0.6 m high. Stem upright in the centre, splitting at 0.3 m into four branches leaning out to the front, right, back and left. Four leaves on each branch with gaps. Two peppers hang down from each branch, about 0.15 m long, tips pointing down, clear of the ground.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_apple_tree",
@@ -2191,7 +2247,11 @@
    "use"
   ],
   "variants": "Сорвал — растение пусто навсегда (Лут 7): в Blender снять цветки и верх стеблей в отдельный узел и прятать его.",
-  "note": "Размер в документах не задан, взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Голубые цветки — обычная примета льна; на сухой траве окраины их видно лучше золотистых стеблей. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Размер в документах не задан, взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Голубые цветки — обычная примета льна; на сухой траве окраины их видно лучше золотистых стеблей. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "function_en": "The hero picks the wild flax by hand.",
+  "layout_en": "Overall 0.6 m across, 0.7 m high. Twelve stems grow from one point on the ground into a loose uneven tuft at different heights; the tallest reaches 0.7 m just right of the centre; two stems lean far out to the left. One flower on each stem tip, about 0.075 m across, facing up; four leaves along each stem.",
+  "iso_en": "The tuft with its blue flowers at different heights, the two leaning stems at the left clearly seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "wild_chamomile",
@@ -2248,7 +2308,10 @@
    "use"
   ],
   "variants": "Сорвал — растение пусто навсегда (Лут 7): в Blender снять цветки в отдельный узел и прятать его.",
-  "note": "Размер в документах не задан, взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. От грядочной отличается шириной и неровностью. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
+  "note": "Размер в документах не задан, взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. От грядочной отличается шириной и неровностью. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+  "function_en": "The hero picks the chamomile by hand.",
+  "layout_en": "Overall 0.7 m left to right by 0.6 m front to back, 0.45 m high. Three bunches of four stems in a row from left to right, about 0.25 m apart, centres on the ground. The middle bunch is the tallest (0.45 m), the side bunches about 0.35 m. Stems lean outwards to all sides; one flower about 0.12 m across on each tip. Three notched leaves low at the base of each bunch.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "wild_berry_bush",
@@ -2325,7 +2388,10 @@
    "use"
   ],
   "variants": "Сорвал — растение пусто навсегда (Лут 7): колосья в отдельный узел и прятать. Семена сажают дома (Лут 7): стадии — эта же модель в Blender, всходы — одни листья, масштаб 0,4; вторая — без колосьев, масштаб 0,65.",
-  "note": "Вид утверждён пользователем 2026-12-08. Размер взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Если Tripo слепит зелень в комок, переделать её карточками. Число листьев и колосьев выбрано для генератора."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Если Tripo слепит зелень в комок, переделать её карточками. Число листьев и колосьев выбрано для генератора.",
+  "function_en": "The hero picks the sage by hand.",
+  "layout_en": "Overall 0.6 m across, 0.75 m high. Eight leaves from one centre point in a low open clump up to 0.25 m high, two to each side. Five stems from the clump centre: the tallest straight up to 0.75 m, four lower (about 0.55 m) at the front, right, back and left. A violet flower spike on the upper half of each stem.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "wild_moonflower",
@@ -2383,7 +2449,10 @@
    "use"
   ],
   "variants": "Дикий и спелый на грядке — одна модель. Дикий виден только ночью; на грядке растёт только ночью (Лут 7), днём не светится. Стадии 1 и 2 — `crop_moonflower_s1`.",
-  "note": "Вид утверждён пользователем 2026-12-08. Размер взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Если Tripo слепит зелень в комок, переделать её карточками. Число стручков выбрано для генератора. Точное растение — лунник (Lunaria)."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Если Tripo слепит зелень в комок, переделать её карточками. Число стручков выбрано для генератора. Точное растение — лунник (Lunaria).",
+  "function_en": "The hero picks the pods by hand, only at night.",
+  "layout_en": "Overall 0.45 m across, 0.85 m high. One stem straight up from the ground to 0.85 m. Four short side branches on the upper half, at different heights between 0.45 and 0.75 m, to the front, right, back and left. Two disc pods about 0.11 m across on each branch, one disc pod on the stem top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_moonflower_s1",
@@ -2438,7 +2507,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender, масштаб 2. Спелая — `wild_moonflower`.",
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Лист взят у настоящего лунника."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Лист взят у настоящего лунника.",
+  "layout_en": "Overall 0.2 m across, 0.15 m high. Short stem in the centre; four leaves on short stalks from it, pointing front, right, back and left.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_mutant_2_s1",
@@ -2493,7 +2564,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного.",
+  "layout_en": "Overall 0.25 m across, 0.15 m high. Four leaves from one centre point in a low open rosette, pointing front, right, back and left, tips slightly raised.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_mutant_2_ripe",
@@ -2552,7 +2625,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без внутренних листьев, масштаб 0,65. Дикая в теплице Агрокомплекса — спелая стадия.",
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного. Число листьев выбрано для генератора."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного. Число листьев выбрано для генератора.",
+  "layout_en": "Overall 0.65 m across, 0.6 m high. Short stalk in the centre. Four outer leaves from it arch out to the front, right, back and left, up to 0.3 m high, tips reaching the edge. Four inner leaves stand upright around the centre to 0.6 m, each in a gap between two outer leaves (front-right, back-right, back-left, front-left).",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_mutant_3_s1",
@@ -2606,7 +2681,9 @@
    "почва и грядка — `bed`",
    "сорванный урожай — значок и модель ресурса"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного.",
+  "layout_en": "Overall 0.18 m across, 0.15 m high. Three thick stems from one point on the ground, leaning out to the front, back left and back right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "crop_mutant_3_ripe",
@@ -2664,7 +2741,9 @@
    "сорванный урожай — значок и модель ресурса"
   ],
   "variants": "Стадия 2 — эта же модель в Blender: без плодов, масштаб 0,65. Дикая в Институте — спелая стадия.",
-  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` — только для матовых белых стеблей, плоды — `glass`. Листьев в утверждённом виде нет."
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` — только для матовых белых стеблей, плоды — `glass`. Листьев в утверждённом виде нет.",
+  "layout_en": "Overall 0.6 m across, 0.4 m high. Three thick stems from one point on the ground arch up to 0.4 m and out to the front, back left and back right. A fruit about 0.2 m across and 0.2 m long hangs from each stem tip, narrow end up, its bottom just above the ground.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_iron",
@@ -2720,7 +2799,10 @@
    "hit"
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма общая для жил в скале."
+  "note": "Вид утверждён пользователем 2026-12-08. Форма общая для жил в скале.",
+  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
+  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_copper",
@@ -2777,7 +2859,10 @@
    "hit"
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`."
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
+  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge. Four copper chips spaced along the band between the malachite crusts.",
+  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_lead",
@@ -2833,7 +2918,10 @@
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
   "conflicts": "Схема 1 называет жилу свинца, а «Металлы» 3 ни на одной локации её не ставят. Решено: стоит на Угольном разрезе.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`."
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
+  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
+  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_coal",
@@ -2889,7 +2977,10 @@
    "hit"
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать блоки спереди назад.",
-  "note": "Вид утверждён пользователем 2026-12-08. Разрез — место крупных жил (Мир 8), поэтому размер больше обычного."
+  "note": "Вид утверждён пользователем 2026-12-08. Разрез — место крупных жил (Мир 8), поэтому размер больше обычного.",
+  "layout_en": "Footprint 3 m left to right by 2 m front to back, 1.2 m high, flat bottom on the ground. Coal step: from the ground to 1 m, its front, left and right faces built of large angular blocks about 0.6 m across. Light rock layer: about 0.2 m thick, lying flat on top of the coal over the whole footprint, its front edge uneven. Back flat and plain.",
+  "iso_en": "The black block faces on the front and right side under the thin light top layer.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_saltpeter",
@@ -2942,7 +3033,10 @@
    "hit"
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать куски корки.",
-  "note": "Вид утверждён пользователем 2026-12-08. Ставится к любой стене погреба, коровника и теплицы."
+  "note": "Вид утверждён пользователем 2026-12-08. Ставится к любой стене погреба, коровника и теплицы.",
+  "layout_en": "Overall 1.5 m left to right, 0.5 m front to back, about 1 m high. Brick wall about 0.38 m thick standing on the ground, its top edge broken and uneven between 0.85 and 1 m. White crust on the front, about 0.12 m thick, from about 0.2 m above the ground up over the top edge, leaving bare bricks along the bottom and about 0.15 m at each end.",
+  "iso_en": "The white crust over the front, bare bricks at the bottom and at the right end, the broken top seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_quartz",
@@ -2996,7 +3090,10 @@
    "hit"
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать кристаллы.",
-  "note": "Вид утверждён пользователем 2026-12-08. Размер как у `vein_iron`. Кристаллы выглядят полупрозрачными за счёт рисунка, сама модель непрозрачная. Число кристаллов выбрано для генератора. Ключа `stone` нет: он делает породу светлой."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер как у `vein_iron`. Кристаллы выглядят полупрозрачными за счёт рисунка, сама модель непрозрачная. Число кристаллов выбрано для генератора. Ключа `stone` нет: он делает породу светлой.",
+  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock up to about 1.05 m. Crack about 0.4 m wide in the middle of the front, running up and back over the top to its middle. Seven crystals growing from the crack in one bunch: the tallest straight up from the top to 1.6 m, two leaning to the left, two to the right, two leaning out to the front; the side and front crystals 0.4–0.6 m long.",
+  "iso_en": "The crystal bunch in the middle of the rock is fully visible, the two front crystals pointing towards the viewer.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_nickel",
@@ -3051,7 +3148,10 @@
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать куски корки.",
   "conflicts": "Схема 1 и «Металлы» 4 говорят о жилах никеля, «Металлы» 3 — о гальванических цехах завода, где скалы нет. Взята ванна.",
-  "note": "Вид утверждён пользователем 2026-12-08."
+  "note": "Вид утверждён пользователем 2026-12-08.",
+  "layout_en": "Trough 2.5 m left to right, 1 m front to back, 1 m high, its flat bottom on the ground, walls about 0.1 m thick, open at the top, empty. Crust lumps all around the top rim and hanging down the outside of all four walls to about 0.65 m above the ground.",
+  "iso_en": "The crust along the whole rim, the empty inside seen from above, the front and right walls visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_aluminium",
@@ -3106,7 +3206,10 @@
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender скалывать углы и верх.",
   "conflicts": "Схема 1 называет жилы алюминия, а источник в «Металлах» 3 — склады и дроны хаба. Взят тюк.",
-  "note": "Вид утверждён пользователем 2026-12-08. Это плотный куб, его колют киркой, а не куча, которую поддевают."
+  "note": "Вид утверждён пользователем 2026-12-08. Это плотный куб, его колют киркой, а не куча, которую поддевают.",
+  "layout_en": "Block 1.5 m left to right, 1.2 m front to back, 1.1 m high, lying on the ground. Two steel bands, 0.15 m wide, centred 0.375 m from the left end and 0.375 m from the right end, each looping up the front, over the top, down the back and under the bottom.",
+  "iso_en": "Both bands seen on the front and over the top; the right side shows crumpled metal without bands.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_titanium",
@@ -3162,7 +3265,10 @@
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
   "conflicts": "На Заводе боевых машин титан основной металл, но скалы там нет. Жилы стоят в Глубоком руднике ИИ, на заводе титан — ломом и ящиками.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`."
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
+  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
+  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_tungsten",
@@ -3218,7 +3324,10 @@
    "hit"
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`. Ключа `stone` нет: он делает породу серой."
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`. Ключа `stone` нет: он делает породу серой.",
+  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
+  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_neodymium",
@@ -3277,7 +3386,10 @@
   ],
   "variants": "3 стадии, 100, 60 и 30 %: в Blender убирать кольца и платы.",
   "conflicts": "Схема 1 называет жилу неодима, «Металлы» 3–4 — серверы Дата-центра. Взят накопитель.",
-  "note": "Вид утверждён пользователем 2026-12-08. Число колец и плат выбрано для генератора. Золотые контакты — источник золота Дата-центра, см. `vein_gold`."
+  "note": "Вид утверждён пользователем 2026-12-08. Число колец и плат выбрано для генератора. Золотые контакты — источник золота Дата-центра, см. `vein_gold`.",
+  "layout_en": "Cabinet 1.2 m left to right, 0.8 m front to back, 1 m high, standing on the ground. Broken opening in the front, about 0.9 m wide and 0.75 m high, centred, edges bent outward. Inside, near the bottom of the opening: two circuit boards lying flat one above the other, their gold contacts along the front edge. Six rings, about 0.5 m high, standing on the upper board in one row from left to right with even small gaps, flat sides facing left and right.",
+  "iso_en": "The six silver rings and the gold-edged boards are clearly visible through the opening.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "vein_gold",
@@ -3319,7 +3431,7 @@
    "exactly three thick upright cylindrical coils of bare copper winding, one around each column, each with exactly ten thick turns",
    "dull brown tarnish on the lowest three turns of each coil"
   ],
-  "proportions": "width : depth : height = 1.8 : 0.8 : 1.4. Coils fill two thirds of the height and almost touch each other; they are as deep as the whole object, the beams are half as deep. Turns are much thicker than real ones.",
+  "proportions": "width : depth : height = 1.8 : 0.8 : 1.4. Coils fill two thirds of the height and almost touch each other; each coil is slightly oval, a bit deeper front to back than wide, as deep as the whole object; the beams are half as deep. Turns are much thicker than real ones.",
   "views": {
    "front": "three coils side by side between the top beam and the bottom beam",
    "right": "one coil only, seen between the ends of the two beams, the other two hidden behind it",
@@ -3348,7 +3460,10 @@
   ],
   "variants": "Стадии — снимать катушки по одной в Blender.",
   "note": "Размер в документах не задан, взят по настоящему трансформатору подстанции. Второй источник, кабели, — `cable_drum`.",
-  "faces": 2500
+  "faces": 2500,
+  "layout_en": "Overall 1.8 m left to right, 0.8 m front to back, 1.4 m high. Bottom beam lying on the ground from the left end to the right end, about 0.4 m deep, centred front to back. Top beam the same, at 1.2–1.4 m. Three columns join the beams at 0.3 m, 0.9 m and 1.5 m from the left end. Coils around the columns, from about 0.25 m to 1.15 m high, each about 0.56 m left to right and 0.8 m front to back, small gaps between neighbours; they stick out in front of and behind the beams.",
+  "iso_en": "All three coils side by side between the beams, the front and right side of the core visible.",
+  "fix_ru": "Три катушки поперёк 1,8 м не могли быть круглыми и глубиной 0,8 м: катушки сделаны слегка овальными, остальное — раскладка."
  },
  {
   "id": "scrap_sheets_a",
@@ -4136,7 +4251,10 @@
   "points": [
    "hit"
   ],
-  "note": "Картинку делать с `cable_drum` как образцом."
+  "note": "Картинку делать с `cable_drum` как образцом.",
+  "layout_en": "Overall 0.8 m left to right, 1.3 m front to back, 1.3 m high. Two discs 1.3 m across and about 0.1 m thick, standing upright on their rims on the ground, one at the left end and one at the right end, flat faces turned left and right. Core between them, 0.65 m across, centred at 0.65 m height, its planks running left to right. Iron ring in the centre of each outer face.",
+  "iso_en": "The right disc face with its iron ring and the bare core between the two discs are both visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "scrap_trailer",
@@ -4196,7 +4314,10 @@
   ],
   "variants": "3 стадии — правкой в Blender: целый → без бортов → рама с дышлом. В ТЗ только число стадий.",
   "conflicts": "ТЗ 2.3: прицеп раньше стоял в зарослях, теперь на П-1 (ТЗ 2.5). На вид не влияет.",
-  "note": "Цвет в документах не назван, выбран нами."
+  "note": "Цвет в документах не назван, выбран нами.",
+  "layout_en": "Overall 3 m left to right, 1.6 m front to back, 0.9 m high. Box: the left 2 m, about 1.4 m front to back, walls 0.3 m high, empty. Tow bar: from the right end of the box to the right edge, 1 m long, its tip resting on the ground. Axle under the middle of the box, 1 m from the left end, running front to back. One wheel, 0.45 m across, on the front end of the axle just outside the front wall. Back end of the axle bare, resting on the ground. The box tilts: its front edge raised on the wheel, its back bottom edge close to the ground, and it slopes down slightly towards the tow bar tip.",
+  "iso_en": "The front wall with the single wheel, the empty inside of the tilted box and the tow bar on the ground at the right are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "dump_van",
@@ -4647,7 +4768,11 @@
   "points": [
    "use"
   ],
-  "note": "Картинку делать с `gate_junk_road` как образцом. Число досок и заплат выбрано для генератора. Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender."
+  "note": "Картинку делать с `gate_junk_road` как образцом. Число досок и заплат выбрано для генератора. Норма ТЗ 9.1 — 150–300 треугольников, минимум Tripo — 500: до нормы сетку ужимаем в Blender.",
+  "function_en": "A road gate whose missing mesh has been replaced with planks and iron patches; it swings on its left hinges.",
+  "layout_en": "Overall 4.5 m left to right, 0.3 m front to back, 1.8 m high. Posts: 0.3 m square, 1.8 m high, standing on the ground at the left and right ends. Leaf: the pipe frame fills the 3.9 m between the posts, from about 0.1 m above the ground to 1.7 m. Five planks across the front of the leaf from the left pipe to the right pipe, about 0.18 m wide, evenly spaced from bottom to top with equal gaps. Three iron patches about 0.35 m square: on the upper left corner, the lower left corner and the middle of the leaf. Two hinges on the left post at about 0.4 m and 1.4 m.",
+  "iso_en": "The planked front of the leaf with its open gaps and three patches, both posts and the hinges at the left post are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "plot_marker",
@@ -4858,7 +4983,10 @@
    "split firewood"
   ],
   "conflicts": "ТЗ 7.4: все кусочки 0,3 м. По решению пользователя 2026-12-06 чурбак по толщине равен стволу, поэтому он крупнее; в полёте к счётчику игра его уменьшает.",
-  "note": "Вид утверждён пользователем 2026-12-08. Диаметр подогнать в Blender под ствол готовой ивы."
+  "note": "Вид утверждён пользователем 2026-12-08. Диаметр подогнать в Blender под ствол готовой ивы.",
+  "layout_en": "Log 0.7 m long, about 0.55 m across, lying on the ground with its long axis from left to right. Flat cuts on both ends, each with four rings.",
+  "iso_en": "The long bark side and the right end cut with its rings are both visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "pickup_stick",
@@ -4953,7 +5081,10 @@
    "nails",
    "paint",
    "stack of planks"
-  ]
+  ],
+  "layout_en": "Overall 30 cm long left to right, 10 cm wide front to back, 3 cm thick, lying flat on the ground. The sawn end is the left end, cut square across. The broken right end: three large splinters of different length, the longest 5 cm, pointing to the right, all in the plane of the plank. Two grain lines run along the top from end to end.",
+  "iso_en": "The plank lies flat from left to right, its top and front edge visible, the splintered end nearest the camera on the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "pickup_wire",
@@ -5002,7 +5133,10 @@
    "spool",
    "copper wire",
    "rubber insulation"
-  ]
+  ],
+  "layout_en": "Overall 30 cm across, 7 cm high, lying flat on the ground. Five turns of wire stacked loosely in one flat ring, outer diameter 30 cm, open hole in the middle 15 cm across. One short binding wire wraps twice around all five turns at the front of the ring. One loose wire end, about 8 cm long, leaves the ring on the right side and lies on the ground, pointing right.",
+  "iso_en": "A flat ring seen from above at an angle, the hole clearly open, the binding wrap at the front, the loose end at the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "pickup_stone",
@@ -5047,7 +5181,10 @@
    "several stones",
    "crystals",
    "round pebble"
-  ]
+  ],
+  "layout_en": "Overall 30 cm left to right, 25 cm front to back, 20 cm high, resting on its flat bottom on the ground. The largest broken face faces the front and slopes back. The peak is left of the centre at 20 cm high; the other seven faces fall away from it to the ground on all sides.",
+  "iso_en": "One compact stone with sharp broken faces, the large front face lit, the peak left of the centre.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "pickup_scrap",
@@ -5096,7 +5233,10 @@
    "pipes",
    "several pieces"
   ],
-  "note": "В ТЗ один общий кусок лома. Медь и свинец, если понадобятся, — перекраска и другая форма отдельной записью."
+  "note": "В ТЗ один общий кусок лома. Медь и свинец, если понадобятся, — перекраска и другая форма отдельной записью.",
+  "layout_en": "Overall 30 cm left to right, 22 cm front to back, 12 cm high. The sheet is folded once along a line from front to back through the middle, like a low roof: the fold is the top, 12 cm high, the left and right torn edges rest on the ground. The four waves run from front to back, parallel to the fold: two on the left half, two on the right half. One rust patch on each half; bare metal along the fold.",
+  "iso_en": "A low tent-shaped piece of corrugated sheet, the fold on top running from front to back, both halves and their waves visible.",
+  "fix_ru": "Направление волн задано (вдоль сгиба, по две на половину) — было двусмысленно; в остальном только раскладка."
  },
  {
   "id": "res_pile_logs",
@@ -5153,7 +5293,10 @@
   ],
   "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние брёвна в Blender.",
   "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
-  "note": "Толщина бревна — как у чурбака и ствола, около 0,5 м. Число кусков выбрано для генератора."
+  "note": "Толщина бревна — как у чурбака и ствола, около 0,5 м. Число кусков выбрано для генератора.",
+  "layout_en": "Footprint 2.0 m left to right by 1.0 m front to back, 0.95 m high. Every log is 0.5 m thick and 1.0 m long, lying from front to back, the cut ends flush at the front and at the back. Bottom row: four birch logs touching each other, side by side across the full 2.0 m width, lying on the ground. Top row: three pine logs, each lying in the hollow between two bottom logs, their tops at 0.95 m. Nothing else holds the stack.",
+  "iso_en": "Seven round cut ends with rings face the front in a low pyramid of four and three; the long bark sides of the rightmost logs are seen on the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "res_pile_stones",
@@ -5207,7 +5350,10 @@
   ],
   "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние камни в Blender.",
   "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
-  "note": "Число кусков выбрано для генератора."
+  "note": "Число кусков выбрано для генератора.",
+  "layout_en": "Footprint 2.0 m left to right by 1.0 m front to back, 0.9 m high in the middle. Bottom layer: twelve stones about 0.4 m across on the ground, six from left to right in a front row and six in a back row; the biggest, 0.5 m, is at the front left corner. Second layer: seven stones resting on the bottom layer, set in from the edges, over the middle 1.4 m. Top: one stone on the second layer in the middle, its top at 0.9 m. The heap slopes down to the ground on all four sides.",
+  "iso_en": "A wide low heap, the biggest stone clearly at the front left, the single top stone in the middle.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "res_pile_scrap",
@@ -5266,7 +5412,10 @@
   ],
   "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние куски в Blender.",
   "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
-  "note": "Число кусков выбрано для генератора."
+  "note": "Число кусков выбрано для генератора.",
+  "layout_en": "Footprint 2.0 m left to right by 1.0 m front to back, 0.9 m high. Bottom: eight crumpled corrugated sheet pieces, each about 0.8 m across, lying on each other over the whole footprint, up to 0.45 m high. On them in the middle: five pipes 0.25 m thick and 0.8 m long, side by side from left to right, each running from front to back, open ends at the front and back, together 1.25 m wide. On top: three angle bars 1.2 m long lying across the pipes from left to right, spaced 0.25 m apart, the highest point 0.9 m. Nothing sticks out of the footprint.",
+  "iso_en": "Sheets at the bottom, five open pipe ends facing the front, three angle bars across the top, all within one compact heap.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "bed_border",
@@ -5326,7 +5475,10 @@
    "культуры — `crop_*`"
   ],
   "note": "Высота в документах не задана: чуть выше грядки (0,15 м). «Разномастные» показаны разной шириной и остатком краски; голубая облезлая краска уже есть на старом заборе. Колышки — простое крепление углов.",
-  "conflicts": "ТЗ 7.3 и 7.5: и грядка, и бортик 1,5 × 1,5 м, почва прошла бы сквозь доски. Бортик оставлен по ТЗ, почву `bed` внутри него ужать в Blender."
+  "conflicts": "ТЗ 7.3 и 7.5: и грядка, и бортик 1,5 × 1,5 м, почва прошла бы сквозь доски. Бортик оставлен по ТЗ, почву `bed` внутри него ужать в Blender.",
+  "layout_en": "Footprint 1.5 m by 1.5 m, 0.22 m high, standing on the ground. Four walls, each 1.5 m long, 0.22 m high and 4–5 cm thick, standing on edge on the ground and meeting at the four corners in a closed square. Front wall: one plank 0.22 m wide. Right wall: two planks 0.11 m wide, one on the other. Back wall: one fresh plank 0.22 m wide. Left wall: one pale blue painted plank 0.22 m wide. Four square pegs 5 cm thick, one in each inner corner, from the ground to the top of the walls. Inside: open, bare ground, no bottom.",
+  "iso_en": "A square frame seen from above at an angle: the front and right walls in full, the back and left walls seen over the open empty middle.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "deco_rubbish_a",
@@ -5376,7 +5528,10 @@
    "spilled contents",
    "crates"
   ],
-  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать."
+  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать.",
+  "layout_en": "Footprint 1.4 m left to right by 1.0 m front to back, 0.7 m high. Each sack is about 0.45 m thick and 0.85 m long, lying from front to back. Bottom row on the ground: three sacks side by side, left, middle and right, touching. The left and middle sacks have their tied neck at the front end; the right sack's neck sits at its front end but bends to the right side. Top row: two sacks lying in the two hollows between the bottom sacks, tops at 0.7 m; the left one's neck at the front, the right one's neck bent to the right. The torn corner is on the front of the left bottom sack.",
+  "iso_en": "Five sagging sacks in a low two-row heap, the front necks and the right-pointing necks both visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "deco_rubbish_b",
@@ -5427,7 +5582,10 @@
    "paint",
    "contents"
   ],
-  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать. Ящики открыты и пусты, чтобы их не путали с `loot_*`."
+  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать. Ящики открыты и пусты, чтобы их не путали с `loot_*`.",
+  "layout_en": "Footprint 1.4 m left to right by 1.1 m front to back, 0.8 m high. Each crate is about 0.55 m wide, 0.45 m deep and 0.65 m tall. Back left: one crate upside down on the ground, its slatted bottom on top at 0.65 m; four loose slats lie across it from left to right, the highest point 0.8 m. Front right: one crate lying on its side on the ground, its open side facing the front. Front left, in front of the upside-down crate: the third crate crushed into a flat pile of slats and corner posts, about 0.15 m high.",
+  "iso_en": "The open empty inside of the front right crate faces the camera, the flat crushed crate at the front left, the upside-down crate with loose slats behind it.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "deco_rubbish_c",
@@ -5476,7 +5634,10 @@
    "bright colours",
    "plants"
   ],
-  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать. Шины без дисков: колесо с диском — это уже добыча."
+  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать. Шины без дисков: колесо с диском — это уже добыча.",
+  "layout_en": "Footprint 1.4 m left to right by 1.2 m front to back, 0.8 m high. Each tyre is 0.56 m across and 0.27 m thick. Back left: three tyres lying flat on each other on the ground, 0.8 m high. Right of the stack, touching it: one tyre standing on its tread, its round face towards the right, its top leaning to the left against the side of the stack. Front middle: one tyre lying flat on the ground, 0.1 m in front of the stack.",
+  "iso_en": "The stack of three at the back left, the leaning tyre's round face clearly seen on the right, the flat tyre in front.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "deco_rubbish_d",
@@ -5526,7 +5687,10 @@
    "contents",
    "bright colours"
   ],
-  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать."
+  "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать.",
+  "layout_en": "Footprint 1.1 m left to right by 0.9 m front to back, 0.6 m high. Each bucket is about 0.37 m across and 0.4 m tall. Back left: two buckets nested, standing upright on the ground, the inner one sticking out 0.15 m above the outer one, top at about 0.55–0.6 m. Front middle: one bucket lying on its side on the ground, its open mouth facing the front. Right: one bucket standing upside down on the ground, its rusted bottom with the hole on top. Each wire handle hangs down against its own bucket's side.",
+  "iso_en": "The nested pair at the back left is the highest, the open mouth of the lying bucket faces the camera, the upside-down bucket on the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "deco_weathervane",
@@ -5682,7 +5846,11 @@
   "separate": [
    "стена и крепление — постройка"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`.",
+  "layout_en": "Overall 0.8 m left to right, 0.55 m high, the tin 4 cm thick, standing upright in one vertical plane facing the front. Lower half: the ladle silhouette lying horizontally, its round bowl 0.27 m across at the left end, the straight handle running right to a small hook at the right end. Upper half: two chains 0.27 m long, hanging straight up from the top edge of the sign, one above the bowl, one above the handle near its right end; their top ends are free.",
+  "iso_en": "The full ladle silhouette is readable, the two chains rise straight from its top edge.",
+  "camera_en": "Seen almost straight from the front, slightly from the right and slightly from above, so the flat silhouette reads in full.",
+  "fix_ru": "только раскладка; вид почти спереди — плоская вывеска под 45° сплющивается"
  },
  {
   "id": "sign_chemlab",
@@ -5738,7 +5906,11 @@
   "separate": [
    "стена и крепление — постройка"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`.",
+  "layout_en": "Overall 0.5 m wide, 0.85 m high, the tin 3 cm thick, standing upright in one vertical plane facing the front. Lower two thirds: the flask silhouette, flat bottom 0.5 m wide, sides sloping in to a straight neck 0.17 m wide, a slightly wider rim at the top of the neck. Upper third: two chains 0.28 m long, hanging straight up from the left and right ends of the rim; their top ends are free.",
+  "iso_en": "The full flask silhouette is readable, neck up, the two chains rise from the rim.",
+  "camera_en": "Seen almost straight from the front, slightly from the right and slightly from above, so the flat silhouette reads in full.",
+  "fix_ru": "только раскладка; вид почти спереди — плоская вывеска под 45° сплющивается"
  },
  {
   "id": "sign_medbay",
@@ -5828,7 +6000,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: створки отрезать по шву и распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2. Цвет дерева светлый, чтобы шкаф читался в тёмной комнате. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2. Цвет дерева светлый, чтобы шкаф читался в тёмной комнате. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами.",
+  "function_en": "The hero stands in front of the wardrobe and pulls both doors open outward to search inside.",
+  "layout_en": "Overall 1.0 m wide, 0.55 m deep, 1.9 m high. Four square legs 0.1 m high, one under each corner, on the ground. Body from 0.1 m to 1.85 m. Top board 1.85–1.9 m, overhanging the body by 3 cm on every side. Front: two doors, each 0.48 m wide and 1.7 m tall, meeting at the vertical middle line; the left door hinged on its left edge, the right door on its right edge. Knobs: one on each door, 5 cm from the middle line, at 1.0 m height, at the hero's hand level. Peeled patch at the bottom of each door.",
+  "iso_en": "Both closed doors and both knobs at the middle line are clearly seen on the front, the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_nightstand",
@@ -5901,7 +6077,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: ящичек выдвинуть, дверцу открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero bends down, pulls out the drawer and opens the small door to search.",
+  "layout_en": "Overall 0.45 m wide, 0.4 m deep, 0.55 m high. Four square legs 5 cm high, one under each corner. Top board at 0.52–0.55 m, overhanging the body by 2 cm, empty. Front: one drawer across the full width just under the top board, 0.12 m tall, its knob in its centre. Below it, one square door filling the rest of the front, hinged on its right edge, its knob near its left edge at mid height. Peeled patch on the top board.",
+  "iso_en": "The drawer and the door with their two knobs are clearly seen on the front, the empty top board seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_dresser",
@@ -5978,7 +6158,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: ящики выдвинуть на разную длину, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Белая краска — из палитры окраины (Стиль 3.3): в документах цвета нет."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Белая краска — из палитры окраины (Стиль 3.3): в документах цвета нет.",
+  "function_en": "The hero stands in front of the dresser and pulls the three drawers out towards himself to search them.",
+  "layout_en": "Overall 0.95 m wide, 0.45 m deep, 0.85 m high. Four square legs 0.08 m high under the corners. Body from 0.08 m to 0.82 m; top board 0.82–0.85 m, overhanging the body by 2 cm, empty. Front: three equal drawers across the full width, one above another, each about 0.22 m tall, with clear 2 cm gaps between them. Each drawer has two knobs at the left quarter and the right quarter of its width, at its vertical middle.",
+  "iso_en": "Three closed drawers with six knobs in two columns on the front, the empty top and the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_boxes",
@@ -6045,7 +6229,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: клапаны верхней коробки раскрыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Лента обычная коричневая: цветная лента службы доставки — только у посылки курьера `parcel`. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Лента обычная коричневая: цветная лента службы доставки — только у посылки курьера `parcel`. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero opens the flaps of the upper box and searches it.",
+  "layout_en": "Overall 0.6 m wide, 0.5 m deep, 0.75 m high. Lower box on the ground: 0.6 m wide, 0.5 m deep, 0.42 m tall. Upper box standing on it, centred: 0.45 m wide, 0.38 m deep, 0.33 m tall, turned about 10 degrees around the vertical, its corners not overhanging the lower box. On each box one tape strip runs along the middle seam of its top from back to front, then down the upper third of its front. The two crushed corners are the lower front corners of the lower box.",
+  "iso_en": "Two stacked boxes, both tape strips seen running over the top and down the front, the upper box slightly turned.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_locker",
@@ -6120,7 +6308,11 @@
   "decals": "Номера на дверцах — трафаретом.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверцы открыть, внутри простая тёмная пустая полость.",
   "conflicts": "В «Герое» 5.4 рабочий шкафчик — отдельный контейнер, в «Луте» 5 такого типа нет. Взят как бытовой шкаф рабочих мест: лут по таблице бытового, одежда — по «Герою».",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Не путать со шкафчиками зоны подготовки бункера: те — хранилище игрока, партия `06_world`. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Не путать со шкафчиками зоны подготовки бункера: те — хранилище игрока, партия `06_world`. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero stands in front of the locker and opens both narrow doors to search inside.",
+  "layout_en": "Overall 0.8 m wide, 0.5 m deep, 1.85 m high. Dark base 0.08 m high on the ground, set back 2 cm at the front. Cabinet from 0.08 m to 1.85 m, flat top. Front: two doors, each 0.4 m wide, meeting at the middle line; the left door hinged on its left edge, the right on its right edge. Each door: four horizontal vent slots near its top and four near its bottom. Lever handles: one on each door, 5 cm from the middle line, at 1.0 m height. Rust along the lower edge of both doors.",
+  "iso_en": "Both doors with their vent slots and the two handles at the middle line are clearly seen, the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_fridge",
@@ -6195,7 +6387,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: обе дверцы открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Белое на окраине — обычный бытовой цвет (Стиль 3.3). Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Белое на окраине — обычный бытовой цвет (Стиль 3.3). Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero pulls both doors open by their handles; the doors swing to the right.",
+  "layout_en": "Overall 0.6 m wide, 0.65 m deep, 1.75 m high. Graphite base 0.06 m high, set back 3 cm at the front. Body from 0.06 m to 1.75 m, flat top. Front: freezer door at the top, 0.42 m tall; under it, after a 1 cm gap, the large door down to the base. Both doors are hinged on their right edge. Handles: one vertical handle on each door, 4 cm from its left edge — on the freezer door in its lower part, on the large door in its upper part, at 1.0–1.3 m height. The dent is in the middle of the large door, rust along its bottom edge.",
+  "iso_en": "Both doors and their vertical handles near the left edge are clearly seen, the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_kitchen_cupboard",
@@ -6273,7 +6469,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: ящик выдвинуть, дверцы открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Мятный цвет — из палитры окраины (Стиль 3.3). Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Мятный цвет — из палитры окраины (Стиль 3.3). Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero pulls out the drawer and opens the two doors below it to search.",
+  "layout_en": "Overall 0.8 m wide, 0.6 m deep, 0.85 m high. Dark base 0.08 m high, set back 5 cm at the front. Body from 0.08 m to 0.77 m. Countertop 0.77–0.85 m, overhanging the body by 2 cm on the front and sides, empty. Front, just under the countertop: one drawer across the full width, 0.15 m tall, its long bar handle centred. Under the drawer: two doors side by side, each 0.4 m wide, the left hinged on its left edge, the right on its right edge, a short vertical bar handle on each 4 cm from the middle line.",
+  "iso_en": "The drawer and both doors with three bar handles are clearly seen, the empty countertop seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_cellar",
@@ -6343,7 +6543,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — в Blender крышку откинуть назад, под ней тёмная яма.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Люк тайника в руинах — узел `hatch` модели `ruin_annex`, это другая вещь. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Люк тайника в руинах — узел `hatch` модели `ruin_annex`, это другая вещь. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero grips the ring at the front and swings the lid up and back on its back hinges, opening a dark pit.",
+  "layout_en": "Footprint 1.2 m left to right by 1.0 m front to back. Frame: four square beams 0.15 m thick lying on the ground in a rectangle; the front beam 0.2 m high, the back beam 0.3 m high, the left and right beams cut so their tops slope evenly from 0.2 m at the front to 0.3 m at the back. Lid: five planks 0.24 m wide, side by side from left to right, each from the back beam to the front beam, lying on the sloped frame, 4 cm thick. Hinges: two straps from the back edge to the middle of the lid, at 0.3 m and 0.9 m from the left. Ring: 0.2 m across, lying flat in the middle 0.1 m from the front edge, held by a loop.",
+  "iso_en": "The sloping plank lid with the ring at the front and two hinge straps at the back is clearly seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_toolchest",
@@ -6416,7 +6620,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2. Плоская крышка и размер отличают его от `toolbox_old` (крышка домиком), синяя краска — от военных ящиков; цвет выбран мной. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2. Плоская крышка и размер отличают его от `toolbox_old` (крышка домиком), синяя краска — от военных ящиков; цвет выбран мной. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero flips both front latches and swings the lid up and back on its back hinge.",
+  "layout_en": "Overall 1.1 m wide, 0.55 m deep, 0.6 m high. Two skids 5 cm high on the ground, running from front to back, 0.1 m in from the left and right ends. Box on the skids up to 0.48 m. Lid 0.48–0.6 m, its rim overlapping the box by 2 cm all round, hinged along the back edge. Front: two latches across the lid seam at 0.28 m and 0.82 m from the left. Side handles: one folded flat in the middle of the left side, one in the middle of the right side, just under the lid seam.",
+  "iso_en": "The long front with both latches, the flat lid from above and the right side with its handle and skid end are seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_tool_shelf",
@@ -6478,7 +6686,11 @@
    "loot"
   ],
   "variants": "Генерируем пустым. До обыска на полках стоят коробки, после — пусто навсегда.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. У стеллажа нет дверцы: закрытый вид — с коробками, обысканный — пустой. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
+  "note": "Размер выведен: в документах его нет, взят настоящий. У стеллажа нет дверцы: закрытый вид — с коробками, обысканный — пустой. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами.",
+  "function_en": "Before searching, boxes stand on the shelves; the hero takes them down, and afterwards the rack stays empty.",
+  "layout_en": "Overall 1.2 m wide, 0.5 m deep, 1.8 m high. Four L-shaped posts, one at each corner, standing on the ground, 1.8 m tall. Four shelves 1.2 m by 0.5 m, fixed to all four posts at 0.1 m, 0.65 m, 1.2 m and 1.75 m height; each with a folded edge 4 cm high all round. Nothing between the posts on any side.",
+  "iso_en": "The rack is see-through from the front and the right side, all four empty shelves and all four posts visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_tool_bench",
@@ -6555,7 +6767,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: ящики выдвинуть на разную длину, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Без тисков и навеса: это приметы верстака игрока `workbench_*`. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Без тисков и навеса: это приметы верстака игрока `workbench_*`. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами.",
+  "function_en": "The hero stands at the front of the workbench and pulls out the three drawers of the left unit to search them.",
+  "layout_en": "Overall 1.6 m wide, 0.65 m deep, 0.9 m high. Tabletop 0.81–0.9 m, over the whole footprint, empty, oil stain in the middle. Drawer unit: 0.64 m wide, the full depth, from the ground to the tabletop under its left end, flush with its left edge; three equal drawers on its front, each with a horizontal bar handle centred. Two legs under the right end, at the front right and back right corners, from the ground to the tabletop. Low shelf at 0.15 m height, spanning from the right side of the drawer unit to the two legs, full depth.",
+  "iso_en": "The three drawers at the left, the open space with the low shelf and the two right legs are clearly seen under the empty top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_fusebox",
@@ -6628,7 +6844,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверцу открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Вешается на стену или столб. Размер короба 0,6 × 0,25 × 0,75 м. Щиток убежища — часть `yard_pole`. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Вешается на стену или столб. Размер короба 0,6 × 0,25 × 0,75 м. Щиток убежища — часть `yard_pole`. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "Hangs on a wall or pole at chest height; the hero turns the lever lock and swings the door open to the left.",
+  "layout_en": "Overall 0.6 m wide, 0.25 m deep, 1.0 m high including the pipes. Box 0.6 m wide, 0.25 m deep, 0.75 m tall, from 0.125 m to 0.875 m of the overall height; flat back meant to rest against a wall. Door covers the whole front, hinged on its left edge. Lever lock at the right edge of the door at its mid height. Yellow triangle 0.2 m wide in the middle of the door. Pipe stubs 0.125 m long: two up from the top at 0.15 m from the left and right edges, one down from the middle of the bottom.",
+  "iso_en": "The door with the yellow triangle and the lock, the two pipes above and one below are clearly seen; nothing behind the box.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_control_cabinet",
@@ -6707,7 +6927,11 @@
   ],
   "decals": "Трафаретный номер на правой двери (Стиль 4.1).",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: двери открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero opens both tall doors outward to search inside the dead cabinet.",
+  "layout_en": "Overall 1.2 m wide, 0.5 m deep, 1.9 m high. Dark base 0.1 m high on the ground. Cabinet from 0.1 m to 1.9 m, flat top. Front: two doors, each 0.6 m wide, meeting at the middle; left hinged on its left edge, right on its right edge. Left door: four lamps in one row at 1.6 m height, the yellow triangle under them at about 1.3 m. Right door: the rotary switch handle in its middle at about 1.1 m, at the hero's hand height. Oil stain at the bottom of the right door.",
+  "iso_en": "Both doors are clearly seen: lamps and triangle on the left one, the rotary handle on the right one.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_server_rack",
@@ -6777,7 +7001,11 @@
   ],
   "decals": "Маленький логотип корпорации — кольцо с дугой.",
   "variants": "Генерируем нетронутой. Обыскана навсегда (Стиль 6.1) — в Blender средний сервер выдвинуть вперёд, за ним тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Огоньки погасшие; слабый холодный свет, если нужен, — материалом в игре. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Огоньки погасшие; слабый холодный свет, если нужен, — материалом в игре. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero pulls one server unit forward by its handles to search behind it.",
+  "layout_en": "Overall 0.7 m wide, 1.0 m deep, 2.0 m high, standing on the ground. Solid left side, right side, back and top; the front is open inside a narrow frame 4 cm wide. Ten equal units, each about 0.19 m tall and the full inner width, stacked from 0.05 m to 1.95 m, with thin dark gaps between them, their fronts flush with the frame. Each unit: one short vertical handle at its left end and one at its right end.",
+  "iso_en": "The front with all ten units and their handles is clearly seen, the long plain right side recedes back.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_medbox",
@@ -6848,7 +7076,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверцу открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Вешается на стену. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Вешается на стену. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "Hangs on a wall at chest height; the hero opens the door to the left by its latch.",
+  "layout_en": "Overall 0.45 m wide, 0.18 m deep, 0.5 m high, flat back meant to rest against a wall. Door covers the whole front, hinged on its left edge. Green square 0.22 m wide in the middle of the door, white cross centred in it. Latch at the right edge of the door at its mid height. Chips at both lower corners of the door.",
+  "iso_en": "The white door with the green square and white cross is clearly seen, the latch at its right edge; nothing behind the box.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_med_cabinet",
@@ -6933,7 +7165,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: верхние дверцы открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Стекло тёмное и непрозрачное: прозрачность, если нужна, — материалом. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Стекло тёмное и непрозрачное: прозрачность, если нужна, — материалом. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero opens the upper glass doors or the lower solid doors outward to search the shelves inside.",
+  "layout_en": "Overall 0.8 m wide, 0.4 m deep, 1.75 m high. Four short legs 0.1 m high, one under each corner. Cabinet from 0.1 m to 1.75 m, flat top. Lower part, 0.1–0.75 m: two solid doors side by side, each 0.4 m wide. Upper part, 0.75–1.75 m: two glass doors side by side, each 0.4 m wide, a white frame around each dark pane. All left doors hinged on the left edge, all right doors on the right edge; one short vertical handle on each door 4 cm from the middle line, near the seam between upper and lower doors. Green square with white cross in the middle of the lower left door. Crack across the right glass pane.",
+  "iso_en": "All four doors and their handles are clearly seen on the front, the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_container",
@@ -7010,7 +7246,11 @@
   ],
   "decals": "Номер контейнера и название перевозчика — трафаретом.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: двери торца распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2, «Свалка». Цвет выбран мной: синий виден на асфальте и бетоне; другие цвета, кроме красного, — перекраской. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Герой подходит к дверям, а на картинке они на правом боку: в Blender повернуть модель дверями к фасаду (−Y)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Приоритет — по списку прототипа в Стиле 12.2, «Свалка». Цвет выбран мной: синий виден на асфальте и бетоне; другие цвета, кроме красного, — перекраской. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Герой подходит к дверям, а на картинке они на правом боку: в Blender повернуть модель дверями к фасаду (−Y).",
+  "function_en": "The hero walks up to the end doors, lifts the handles of the locking bars and swings both doors open outward.",
+  "layout_en": "Overall 6.1 m long left to right, 2.45 m front to back, 2.6 m high, standing directly on the ground on its corner blocks. Eight corner blocks, one at each corner, about 0.18 m cube, joined by straight rails along all twelve edges. Long front and back walls: about sixteen vertical waves each; left end wall: six waves. Right end: two doors, each 1.2 m wide and the full height between the rails, meeting at the middle; left door hinged at the front edge, right door at the back edge. On each door two vertical locking bars from the bottom rail to the top rail, at about one quarter and three quarters of the door width; the handle on the bar nearer the middle, at 1.1 m height. Top flat with low wide ribs from front to back.",
+  "iso_en": "The long corrugated front wall runs left to right and the right end with both doors, four locking bars and their handles is clearly seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_trailer",
@@ -7084,7 +7324,11 @@
   ],
   "decals": "Название службы доставки на борту — облезлое.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: задние двери распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Герой подходит к дверям, а на картинке они на правом боку: в Blender повернуть модель дверями к фасаду (−Y). Цвет в документах не назван, выбран нами."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Герой подходит к дверям, а на картинке они на правом боку: в Blender повернуть модель дверями к фасаду (−Y). Цвет в документах не назван, выбран нами.",
+  "function_en": "Parked without a truck on its support legs; the hero opens the two rear doors at the right end to search inside.",
+  "layout_en": "Overall 13.6 m long left to right, 2.5 m front to back, 4.0 m high. Box body from 1.0 m to 4.0 m height over the whole length and depth, flat top. Chassis: two steel beams under the box, 0.85–1.0 m high, running the full length, 1.0 m apart from front to back. Wheels: three axles at 10.6 m, 11.85 m and 13.1 m from the left end, one wheel 0.9 m across on each end of each axle — three wheels along the front side, three along the back side — standing on the ground, their tops just under the box. Support legs: two, at 3.4 m from the left end, one under the front beam and one under the back beam, straight down from the beams to flat feet on the ground. Right end: two doors, each 1.25 m wide and 3.0 m tall, meeting in the middle, one vertical locking bar on each.",
+  "iso_en": "The very long plain front wall with three wheels under its right part and one leg under its left part, and the right end with both closed doors.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_pallet",
@@ -7153,7 +7397,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: ленты срезать, верхние коробки раскрыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Поддон без синих торцов: они — примета `pallets`, который разбирают на доски. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Поддон без синих торцов: они — примета `pallets`, который разбирают на доски. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero cuts the straps and opens the top boxes to search them.",
+  "layout_en": "Overall 1.2 m left to right, 0.8 m front to back, 1.2 m high. Pallet 0.15 m high on the ground: three beams from left to right at the front, middle and back, five top boards on them, each running from front to back. Boxes on the pallet: each 0.6 m wide, 0.4 m deep, 0.35 m tall, stacked two wide, two deep, three high, edges flush with the pallet, top at 1.2 m. Two straps 5 cm wide at 0.3 m and 0.9 m from the left, each running up the front, over the top, down the back and under the pallet top boards. Buckles on the straps on the front at 0.65 m height. Crushed corner at the lower front right box.",
+  "iso_en": "The strapped block of twelve boxes on its pallet; both straps and buckles on the front, the plain right side without straps.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_drone_crate",
@@ -7227,7 +7475,11 @@
   ],
   "decals": "Логотип корпорации и наклейка службы доставки.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Вид утверждён пользователем 2026-12-08. Графитовые опоры — почерк корпорации (Стиль 2.3). Цвет линейки доставки — бирюзовый."
+  "note": "Вид утверждён пользователем 2026-12-08. Графитовые опоры — почерк корпорации (Стиль 2.3). Цвет линейки доставки — бирюзовый.",
+  "function_en": "Dropped by a cargo drone gripping the top socket; the hero swings the lid up and back to search it.",
+  "layout_en": "Overall 1.2 m left to right, 0.8 m front to back, 0.8 m high. Two skids on the ground, 6 cm high, running from front to back, 0.15 m in from the left and right ends. Box on the skids up to 0.64 m. Lid 0.64–0.8 m, a thin gap at the seam, hinged along the back edge. Socket 0.4 m square, recessed in the centre of the lid. Rubber guards on all eight corners. Turquoise stripe 0.1 m tall around all four sides at 0.4 m height, below the lid seam.",
+  "iso_en": "The white box with the turquoise stripe on the front and right side, the lid with its square socket seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_mil_weapon",
@@ -7303,7 +7555,11 @@
   ],
   "decals": "Белая трафаретная маркировка подрядчика на передней стенке.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Красного нет даже у поста Надзора: это полезная находка (Каталог 3.9). «Ящик у босса» на 3 слота — тоже военный ящик (Бункеры 6), берётся эта модель. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Красного нет даже у поста Надзора: это полезная находка (Каталог 3.9). «Ящик у босса» на 3 слота — тоже военный ящик (Бункеры 6), берётся эта модель. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero opens the three front latches and lifts the lid back on its rear hinges.",
+  "layout_en": "Overall 1.3 m long left to right, 0.45 m front to back, 0.4 m high, standing on the ground. Body up to 0.27 m; lid 0.27–0.4 m, flat in the middle with sloped edges, hinged on the back. Front: three latches across the lid seam at 0.2 m, 0.65 m and 1.1 m from the left. Back: two hinges at the lid seam at 0.33 m and 0.97 m from the left. Carry handles folded flat in the middle of the left and right short sides. Corner guards on all eight corners.",
+  "iso_en": "The long front with three latches, the sloped-edge lid seen from above and the right handle are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_mil_ammo",
@@ -7378,7 +7634,11 @@
   ],
   "decals": "Белая трафаретная маркировка подрядчика на передней стенке.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть влево, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Взят крупный из настоящих: маленький «цинк» в кадре 20 м не видно. Красного нет даже у поста Надзора: это полезная находка (Каталог 3.9). Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Взят крупный из настоящих: маленький «цинк» в кадре 20 м не видно. Красного нет даже у поста Надзора: это полезная находка (Каталог 3.9). Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero flips the lever latch on the right side and swings the lid up to the left on its side hinge.",
+  "layout_en": "Overall 0.55 m left to right, 0.35 m front to back, 0.45 m high, standing on the ground. Box up to 0.36 m; lid 0.36–0.45 m, its rim overlapping the box. Raised panel in the middle of the front. Carry handle folded flat on the lid, centred, running left to right. Lever latch on the right side, centred front to back, 0.22 m tall, from the lid rim down the box. Wide hinge on the left side at the lid seam.",
+  "iso_en": "The front panel, the handle on the lid and the big lever latch on the right side are clearly seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_mil_2",
@@ -7452,7 +7712,11 @@
   ],
   "decals": "Белая трафаретная маркировка подрядчика.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: обе створки распахнуть, внутри простая тёмная пустая полость.",
-  "note": "Вид утверждён пользователем 2026-12-08. Углы и защёлки — как у `loot_mil_weapon`, чтобы читался тот же подрядчик."
+  "note": "Вид утверждён пользователем 2026-12-08. Углы и защёлки — как у `loot_mil_weapon`, чтобы читался тот же подрядчик.",
+  "function_en": "The hero opens the two latches and swings both front doors outward.",
+  "layout_en": "Overall 0.8 m wide, 0.5 m deep, 1.1 m high, standing on its end directly on the ground. Front: two doors, each 0.4 m wide and the full height, meeting at the middle; left hinged on its left edge, right on its right edge. Two latches across the middle gap at 0.4 m and 0.8 m height. Corner guards on all eight corners. Chamfered vertical and top edges.",
+  "iso_en": "Both doors with two latches on the middle line, corner guards and the plain right side are seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_mil_3",
@@ -7526,7 +7790,11 @@
   ],
   "decals": "Пиксельный камуфляж — рисунком в текстуре.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: половины крышки раздвинуть, внутри простая тёмная пустая полость.",
-  "note": "Вид утверждён пользователем 2026-12-08."
+  "note": "Вид утверждён пользователем 2026-12-08.",
+  "function_en": "The two lid halves slide apart to the left and right to open the box.",
+  "layout_en": "Footprint 1.2 m left to right by 0.8 m front to back, 0.6 m high. Base frame 5 cm high on the ground along the bottom edges. Walls sloping in from the base to 0.48 m height, where the top is 0.9 m by 0.6 m. Lid 0.48–0.6 m: two equal halves, each 0.45 m by 0.6 m, meeting in the middle with a gap running from front to back. Deep seams along all edges between plates.",
+  "iso_en": "The faceted sloping walls on the front and right side, and the two-part lid with its middle gap seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_core",
@@ -7593,7 +7861,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: разрезать по середине высоты, верхнюю половину сдвинуть, внутри тёмная пустая полость, по краю холодная белая линия.",
-  "note": "Вид утверждён пользователем 2026-12-08. Красного нет: это полезная находка (Каталог 3.9)."
+  "note": "Вид утверждён пользователем 2026-12-08. Красного нет: это полезная находка (Каталог 3.9).",
+  "function_en": "The upper half silently slides back to open it.",
+  "layout_en": "Overall 1.0 m left to right, 0.6 m front to back, 0.6 m high, lying on its flat bottom on the ground. Middle part: a long six-sided body with a flat top and flat bottom, 0.6 m deep and 0.6 m high. Towards the left and right ends it tapers evenly to a small flat end face 0.2 m high and 0.2 m deep, centred at 0.3 m height. Both halves the same.",
+  "iso_en": "A long black faceted body tapering to both ends, the top facets catching light.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_safe_code",
@@ -7672,7 +7944,11 @@
   ],
   "decals": "Деления на диске.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверь открыть (после взрывчатки — та же дверь с копотью текстурой), внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Цвет выбран мной. Сейф поста Надзора с первой ключ-картой (Обучение, глава 1) — этот же. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Цвет выбран мной. Сейф поста Надзора с первой ключ-картой (Обучение, глава 1) — этот же. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero turns the dial, then the three-spoke handle, and swings the heavy door open to the left.",
+  "layout_en": "Overall 0.65 m wide, 0.6 m deep, 0.75 m high. Four square feet 5 cm high under the corners. Body from 0.05 m to 0.75 m, flat top. Front: a raised square frame around the door; the door 0.49 m wide, hinged on its left edge with two barrel hinges at its upper and lower quarters. Dial 0.16 m across in the upper middle of the door; three-spoke handle 0.18 m across below it in the middle.",
+  "iso_en": "The thick door with dial, handle and left hinges is clearly seen on the front, the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_safe_office",
@@ -7749,7 +8025,11 @@
   ],
   "decals": "Цифры на кнопках.",
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверь открыть (после взрывчатки — та же дверь с копотью текстурой), внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Без диска и толстой рамы: силуэт высокий, у кодового — куб. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Без диска и толстой рамы: силуэт высокий, у кодового — куб. Точки — как у ящика прежнего хозяина (ТЗ 7.3). Цвет в документах не назван, выбран нами.",
+  "function_en": "The hero enters a code on the keypad and pulls the lever to open the upper door to the left; the lower door opens with a key.",
+  "layout_en": "Overall 0.5 m wide, 0.45 m deep, 1.2 m high. Dark base 0.06 m high on the ground. Cabinet from 0.06 m to 1.2 m, flat top. Upper door from 0.45 m to 1.17 m, lower door from 0.08 m to 0.43 m, a clear gap between them; both hinged on the left edge. Keypad 0.15 m wide near the right edge of the upper door at about 0.85 m height; the lever right under it. Keyhole plate near the right edge of the lower door. Three scratches around the lever.",
+  "iso_en": "Both doors, the keypad with the lever and the keyhole plate on the right are clearly seen on the front.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "loot_stash",
@@ -7821,7 +8101,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Открыт — в Blender доска сдвинута, крышка снята, в горле тёмная пустота. Ночной тайник (Лут 5) — та же модель, только ночью. Как спрятан тайник в бункере, где земли нет, не решено.",
-  "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Блик — эффект, след — декаль. Остальной бидон в земле, его не видно."
+  "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Блик — эффект, след — декаль. Остальной бидон в земле, его не видно.",
+  "function_en": "The hero slides the board with the stone aside and lifts the lid of the buried milk can to reach inside.",
+  "layout_en": "Overall 0.8 m left to right, 0.6 m front to back, 0.3 m high. The can is buried; only its top shows: a round shoulder 0.55 m across at the ground, rising and narrowing to a round neck 0.4 m across, closed by its round lid at 0.16 m height, centred. Plank: 0.8 m long, 0.4 m wide, 4 cm thick, lying flat on the lid from left to right, centred, its ends overhanging the can. Stone: about 0.27 m across, 0.1 m high, lying on the plank just left of the centre.",
+  "iso_en": "The plank with the stone on it, the curved can shoulder visible under it at the front and right.",
+  "fix_ru": "Плечо бидона у земли 0,55 м, горло 0,4 м — иначе вещь не набирала глубину 0,6 м из size_m; в остальном только раскладка."
  },
  {
   "id": "loot_stash_water",
@@ -7890,7 +8174,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку снять, внутри простая тёмная пустая полость.",
-  "note": "Вид утверждён пользователем 2026-12-08. Размер 0,6 × 0,6 × 0,9 м — у бочки, с грузом рядом ширина 1,2 м. Как герой достаёт бочку со дна, документы не говорят."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер 0,6 × 0,6 × 0,9 м — у бочки, с грузом рядом ширина 1,2 м. Как герой достаёт бочку со дна, документы не говорят.",
+  "function_en": "A barrel sunk with a concrete weight; the hero takes off the hooped lid to search it.",
+  "layout_en": "Overall 1.2 m left to right, 0.6 m front to back, 0.9 m high, everything standing on the ground. Barrel: 0.6 m across and 0.9 m tall at the left end, lid with its hoop on top. Concrete block: 0.3 m cube at the right end, 0.3 m from the barrel. Rope: one turn around the barrel at 0.45 m height, one turn around the block, and a short piece between them sagging down to about 0.25 m.",
+  "iso_en": "The blue barrel at the left, the block at the right and the sagging rope between them are all clearly seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "chest_secret",
@@ -7963,7 +8251,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Блеск «звезда в круге» — эффект. Приоритет — как у точек гостей (ТЗ 7.5). Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Блеск «звезда в круге» — эффект. Приоритет — как у точек гостей (ТЗ 7.5). Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero unlocks the front lock and lifts the curved lid back on its rear hinges.",
+  "layout_en": "Overall 1.0 m left to right, 0.55 m front to back, 0.65 m high, standing on the ground. Body up to 0.39 m: three horizontal planks on each side. Lid 0.39–0.65 m, curved from front to back, its planks running left to right, half-round ends flush with the body's left and right sides. Iron bands 0.1 m wide at the left end, the middle and the right end, each up the front, over the lid, down the back to the ground. Lock plate on the middle band on the front, just under the lid seam. Ring handles on the middle of the left and right sides at 0.25 m. Two hinges on the back at the lid seam on the left and right bands.",
+  "iso_en": "The curved lid with its half-round right end, three bands and the front lock plate are clearly seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "chest_small",
@@ -8033,7 +8325,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Плоская крышка — чтобы силуэтом не путать с большим сундуком. Сундучок за спиной кладоискателя — в партии работников. Точки — как у ящика прежнего хозяина (ТЗ 7.3)."
+  "note": "Размер выведен: в документах его нет, взят настоящий. Плоская крышка — чтобы силуэтом не путать с большим сундуком. Сундучок за спиной кладоискателя — в партии работников. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+  "function_en": "The hero opens the front clasp and lifts the flat lid back on its rear hinges.",
+  "layout_en": "Overall 35 cm left to right, 22 cm front to back, 20 cm high, standing on the ground. Body up to 15 cm: two horizontal planks on each side. Lid 15–20 cm, one board overhanging the body by 1 cm on every side; metal guards on its four corners. Clasp in the middle of the front across the lid seam. Two small hinges on the back at the lid seam at the left and right quarters. Algae along the bottom edge.",
+  "iso_en": "The flat lid with corner guards, the clasp on the front and the water-stained lower half are seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "token_crate_small",
@@ -8102,7 +8398,11 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Вид утверждён пользователем 2026-12-08. Полоса жёлто-чёрная; у ящиков других тиров меняется только её цвет, сами цвета не выбраны. Серо-зелёная краска — как у `bunker_blast_door`."
+  "note": "Вид утверждён пользователем 2026-12-08. Полоса жёлто-чёрная; у ящиков других тиров меняется только её цвет, сами цвета не выбраны. Серо-зелёная краска — как у `bunker_blast_door`.",
+  "function_en": "The hero opens the front latch and lifts the lid back on its rear hinge.",
+  "layout_en": "Overall 0.5 m left to right, 0.35 m front to back, 0.3 m high, standing on the ground. Box up to 0.225 m; lid 0.225–0.3 m with a rim overlapping the box, hinged on the back. Carry handle folded flat in the centre of the lid, running left to right. Latch in the middle of the front across the lid seam. Striped band around all four sides from 0.04 m to 0.115 m height.",
+  "iso_en": "The lid with its handle, the front latch and the striped band on the front and right side are seen.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "token_crate_big",
@@ -8176,6 +8476,10 @@
    "loot"
   ],
   "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
-  "note": "Вид утверждён пользователем 2026-12-08. Полоса жёлто-чёрная; у ящиков других тиров меняется только её цвет, сами цвета не выбраны. Штурвал — как у `bunker_blast_door`, уменьшенный."
+  "note": "Вид утверждён пользователем 2026-12-08. Полоса жёлто-чёрная; у ящиков других тиров меняется только её цвет, сами цвета не выбраны. Штурвал — как у `bunker_blast_door`, уменьшенный.",
+  "function_en": "The hero turns the hand wheel on the front to unlock it and lifts the lid back on its rear hinges.",
+  "layout_en": "Overall 0.9 m left to right, 0.6 m front to back, 0.6 m high, standing on the ground. Box up to 0.45 m; lid 0.45–0.6 m with a rim overlapping the box, hinged on the back. Hand wheel 0.24 m across, four spokes, centred on the front just under the lid rim, its hub at about 0.3 m height. Striped band around all four sides from the ground to 0.12 m.",
+  "iso_en": "The hand wheel on the front, the striped base band and the flat lid seen from above.",
+  "fix_ru": "только раскладка"
  }
 ]

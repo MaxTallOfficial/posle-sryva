@@ -50,7 +50,11 @@
    "cloth",
    "rope"
   ],
-  "note": "Модель для значка, склада и окна сборов: на герое всегда виден чехол прикида («Каталог» 3.6)."
+  "note": "Модель для значка, склада и окна сборов: на герое всегда виден чехол прикида («Каталог» 3.6).",
+  "function_en": "A soft sack backpack: the hero carries it on the back by the two rope loops; the tied neck keeps the load inside.",
+  "layout_en": "Overall 0.45 m wide, 0.25 m front to back, 0.55 m tall, standing upright on its own rounded bottom on the ground. The sack fills the whole volume: rounded bulging front, flatter back. The tied neck is the top 11 cm: folds gathered to the centre and wrapped by the thick rope, a short knot on top. The blue patch is centred on the front, about 11 cm square, its centre at mid-height. The two rope loops lie on the flat back, 25 cm apart at the bottom: each leaves the knot at the neck, runs down the back and is tied around one bottom back corner (left and right).",
+  "iso_en": "The front with the blue patch and the right narrow side are seen, the tied neck on top; one rope loop shows along the right back edge, the other is hidden behind the sack.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "pack_dural",
@@ -101,7 +105,11 @@
    "duralumin",
    "cloth"
   ],
-  "note": "Модель для значка, склада и окна сборов: на герое виден чехол прикида («Каталог» 3.6). Число строп не задано: две на мешке и две лямки. Три поперечины — число выбрано нами."
+  "note": "Модель для значка, склада и окна сборов: на герое виден чехол прикида («Каталог» 3.6). Число строп не задано: две на мешке и две лямки. Три поперечины — число выбрано нами.",
+  "function_en": "A hiking pack on an external frame: the bag is strapped to the front of the frame, the hero wears it by the two shoulder straps on the back of the frame.",
+  "layout_en": "Overall 0.5 m wide, 0.3 m front to back, 0.7 m tall, standing upright with the frame feet on the ground. Frame: a flat ladder at the back, two uprights 0.45 m apart rising the full 0.7 m, three crossbars at 5 cm, 35 cm and 62 cm height, one rivet at each of the six joints; the uprights end 6 cm above the top of the bag. Bag: in front of the frame, sitting on the bottom crossbar, about 0.42 m wide, 0.25 m deep, 0.6 m tall, its folded top closure at 0.64 m. Orange straps across the bag at about 0.2 m and 0.45 m height, wrapping the front and both sides and fixed to the uprights. Two orange shoulder straps on the back of the frame, 15 cm apart, from the top crossbar down to the bottom crossbar.",
+  "iso_en": "The dark bag with two orange straps across it fills the front, the light frame uprights rise above it at both sides and the right upright with its rivets is seen edge-on along the back right; the shoulder straps mostly hidden.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "pack_ti",
@@ -151,7 +159,11 @@
    "cloth",
    "titanium"
   ],
-  "note": "Как лежат баулы, в документе не сказано: положены один над другим, чтобы вписаться в заданные 0,55 × 0,35 × 0,8 м. На герое виден чехол прикида («Каталог» 3.6). Число строп не задано: две на баулах и две лямки. Полка снизу — от слова «платформа». Четыре выреза — число выбрано нами."
+  "note": "Как лежат баулы, в документе не сказано: положены один над другим, чтобы вписаться в заданные 0,55 × 0,35 × 0,8 м. На герое виден чехол прикида («Каталог» 3.6). Число строп не задано: две на баулах и две лямки. Полка снизу — от слова «платформа». Четыре выреза — число выбрано нами.",
+  "function_en": "A cargo frame for heavy loads: two duffel bags rest on the bottom shelf and are held by vertical straps; the hero carries it by the shoulder straps on the back of the frame.",
+  "layout_en": "Overall 0.55 m wide, 0.35 m front to back, 0.8 m tall, standing upright. Frame: a flat titanium plate at the back, 0.55 m wide and 0.8 m tall, standing on the ground on its bottom edge; four rounded cut-outs, two above two, in the middle of the plate. Shelf: along the bottom edge, sticking 0.3 m forward, 3 cm off the ground. Bags: two olive cylinders lying left to right in front of the plate, each about 0.5 m long and 0.34 m across; the lower one rests on the shelf, the upper one sits on the lower one, its top at about 0.72 m, so the plate rises 8 cm above it and shows 2-3 cm at both ends. Two vertical orange straps, 25 cm apart, from the top edge of the plate down over the front of both bags to the front edge of the shelf. Two orange shoulder straps on the back of the plate, 15 cm apart.",
+  "iso_en": "Two stacked olive bags with two vertical orange straps on the front, the dark plate rising behind them and showing above and at the sides, the round right ends of the bags and the shelf under them seen from the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "arm_cloth_head",
@@ -2144,7 +2156,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ ⌀ 7 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+  "note": "Размер выведен: настоящий образец ≈ ⌀ 7 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
+  "function_en": "A tin of burn ointment: the hero unscrews the lid and rubs the salve on a burn.",
+  "layout_en": "Overall 10.5 cm across, 4 cm thick, standing on its round edge on the ground with the lid facing the front. The tin box is the back 2 cm of the thickness with a plain flat bottom facing backwards; the screw lid is the front 2 cm, its ribbed rim 1 cm wide all around. The daisy is centred on the lid, about 7 cm across: about ten white petals around a yellow centre 2.5 cm across.",
+  "iso_en": "The round lid with the daisy faces the front, seen slightly from the right and above, its ribbed rim and the narrow edge of the tin visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_antidote",
@@ -2200,7 +2216,11 @@
   "decals": [
    "неразборчивая аптечная надпись на этикетке (текст — у копирайтера)"
   ],
-  "note": "Размер выведен: настоящий образец ≈ ⌀ 3,3 × 10 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Размер выведен: настоящий образец ≈ ⌀ 3,3 × 10 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "function_en": "A pharmacy dropper bottle: the hero squeezes the bulb and drips the antidote.",
+  "layout_en": "Overall 5 cm across and 15 cm tall, standing upright on its flat bottom. Brown glass bottle: the lower 9 cm, rounded shoulders at the top. White dropper on the neck: a ribbed cap 2.5 cm tall and slightly narrower than the bottle, above it a soft bulb 3.5 cm tall, narrower still, with a round top. Label: a blank paper band from 2 cm to 6.5 cm height, wrapping the front half of the bottle, its edges in the middle of the left and right sides.",
+  "iso_en": "The bottle with its label on the front and the white dropper on top; the label edge seen at the middle of the right side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_antistatic",
@@ -2254,7 +2274,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ 5 × 7 × 18 см, ×1,5 («Каталог» 1.5 и 3.7). Полупрозрачный пластик генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender."
+  "note": "Размер выведен: настоящий образец ≈ 5 × 7 × 18 см, ×1,5 («Каталог» 1.5 и 3.7). Полупрозрачный пластик генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender.",
+  "function_en": "A trigger spray bottle: the hero squeezes the trigger and sprays the antistatic liquid from the nozzle.",
+  "layout_en": "Overall 8 cm wide, 10 cm front to back, 27 cm tall, standing upright on its flat bottom. Bottle: 8 x 8 cm, the lower 18 cm, rounded shoulders and a short neck. Blue liquid inside up to 12 cm. Spray head: screwed on the neck, from 18 to 27 cm, as wide as the bottle; the nozzle sticks 2 cm forward from its front at about 24 cm height. Trigger: hangs under the nozzle in front of the neck, from 23 cm down to 17 cm, curved, its lower end 1 cm in front of the bottle shoulder.",
+  "iso_en": "The bottle with the blue liquid level seen through it, the nozzle and the dark trigger at the front clearly visible from the front-right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_tonic",
@@ -2309,7 +2333,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ 9,5 × 3 × 13 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Размер выведен: настоящий образец ≈ 9,5 × 3 × 13 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "function_en": "A flat hip flask: the hero pulls the stopper, which stays tied by the cord, and drinks.",
+  "layout_en": "Overall 14 cm wide, 4.5 cm thick, 20 cm tall, standing upright on its narrow bottom edge, the broad faces to the front and back. Flask body: the lower 16 cm, rounded corners. Neck: 2 cm across, centred on top, 2 cm tall; the cork stopper in it, its wide top 2 cm above the neck. Cord: tied around the stopper top and around the neck, a small slack loop hanging 2 cm to the right of the neck. Yellow label: centred on the front face, about 9 x 9 cm.",
+  "iso_en": "The broad front with the yellow label and the narrow right side are seen, the dark stopper and the cord loop on top at the right of the neck.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_kit",
@@ -2374,7 +2402,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ 20 × 8 × 13 см, ×1,5 («Каталог» 1.5 и 3.7). Место ручки и защёлок не задано: поставлены на верхнее ребро, как у чемоданчика, чтобы знак на крышке был открыт. Высота с ручкой 0,24 м, сам корпус 0,20 м."
+  "note": "Размер выведен: настоящий образец ≈ 20 × 8 × 13 см, ×1,5 («Каталог» 1.5 и 3.7). Место ручки и защёлок не задано: поставлены на верхнее ребро, как у чемоданчика, чтобы знак на крышке был открыт. Высота с ручкой 0,24 м, сам корпус 0,20 м.",
+  "function_en": "A tin first-aid case: the hero carries it by the top handle, flips open the two latches and the front lid folds down on its bottom hinge.",
+  "layout_en": "Overall 30 cm wide, 12 cm front to back, 24 cm tall with the handle, standing upright on its bottom like a small suitcase. Case: 30 x 12 x 20 cm, rounded corners, plain back. Lid: the whole front face, 3 cm deep, hinged along the bottom front edge; its gap line runs along the top edge 3 cm behind the front and down both sides. Green square: on the lid, 13 cm high and 13 cm wide, centred; the white cross inside it. Handle: an arch on top in the middle, 10 cm long, 4 cm high, its feet on the case behind the gap line. Latches: two, on the top edge 4 cm left and right of the handle, each reaching over the gap line from the case onto the lid.",
+  "iso_en": "The green square with the white cross on the front lid, the handle and both dark latches on top, the right side with the lid gap line near its front edge.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_stim",
@@ -2427,7 +2459,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ 14 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Размер выведен: настоящий образец ≈ 14 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "function_en": "An auto-injector: the hero pulls off the cap and presses the pen to the thigh.",
+  "layout_en": "Overall 4 cm thick and 21 cm tall, standing upright on its flat bottom. Body: the lower 16 cm, a thick round tube with rounded edges. Cap: the top 5 cm, slightly wider than the body, its edge overlapping the body. Window: on the front of the body, 7 cm tall and 1 cm wide, from 5 cm to 12 cm height, orange liquid behind it.",
+  "iso_en": "The upright pen with its orange window on the front visible from the front-right, the dark cap on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_army_kit",
@@ -2483,7 +2519,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ 18 × 8 × 10 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Размер выведен: настоящий образец ≈ 18 × 8 × 10 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "function_en": "A soft army first-aid roll: the hero tears the hook-and-loop flap open and unrolls the pouch.",
+  "layout_en": "Overall 27 cm wide, 12 cm front to back, 15 cm tall, lying on the ground on its side, the roll axis running left to right. Roll: plump, with 3-4 thick rolled layers visible at the left and right ends. Flap: almost the full width, starting at the back top edge, going over the top and down the front to 5 cm above the ground; the darker hook-and-loop strip along its lower edge, 2 cm wide. Patch: centred on the flap front, about 7 cm square, green with a light edge and a white cross.",
+  "iso_en": "The front with the flap and the patch, the top where the flap goes over, and the right end with its rolled layers are all visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "med_regen_gel",
@@ -2541,7 +2581,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: настоящий образец ≈ 11 × 3,5 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender. Число прутьев оправы не задано."
+  "note": "Размер выведен: настоящий образец ≈ 11 × 3,5 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender. Число прутьев оправы не задано.",
+  "function_en": "A protected ampoule of gel: the hero breaks the seal and applies the gel to a wound.",
+  "layout_en": "Overall 5.5 cm across and 16 cm tall, standing upright on its bottom cap. End caps: two dark discs 5.5 cm across and 2.7 cm tall, at the bottom and at the top. Glass ampoule: between the caps, 4 cm across, 10.6 cm tall, filled evenly with gel. Frame: four vertical bars 0.7 cm thick at the front-left, front-right, back-left and back-right, standing just outside the glass and joining the two caps.",
+  "iso_en": "The gel-filled glass is seen between the bars from the front and from the right, the two dark caps at the top and bottom.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_baked_potato",
@@ -2648,7 +2692,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 8 × 12 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 8 × 12 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender.",
+  "layout_en": "Overall 12 cm across and 18 cm tall, standing upright on its flat bottom. Glass jar: the lower 15.5 cm, thick walls, rounded shoulders narrowing to a mouth 10.5 cm across. Lid: on the mouth, 2.5 cm tall, 11 cm across, ribbed short edge. Grated carrot: fills the jar from the bottom up to the shoulders, large shreds pressed against the glass all around.",
+  "iso_en": "The jar full of orange carrot shreds with the flat metal lid on top, its top face seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_berry_mors",
@@ -2701,7 +2748,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 6,5 × 22 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender. Тряпица короткая и сложенная, иначе бутылка читается как зажигательная."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 6,5 × 22 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender. Тряпица короткая и сложенная, иначе бутылка читается как зажигательная.",
+  "layout_en": "Overall 10 cm across and 34 cm tall, standing upright on its flat bottom. Bottle body: the lower 25 cm, round shoulders from 21 to 25 cm. Neck: 3 cm across, from 25 to 33 cm, empty clear glass. Cloth stopper: pushed into the neck, a short rounded tuft only 1 cm above it. Violet drink: from the bottom up to the shoulders at 21 cm. Berries: about twelve, each 2 cm across, in the lower 12 cm, pressed against the glass.",
+  "iso_en": "The violet drink with the dark berries in its lower half seen through the glass, the empty neck and the short cloth tuft on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_corn_porridge",
@@ -2757,7 +2807,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Олива — обычный цвет солдатского котелка. Размер выведен: настоящий образец ≈ 17 × 9,5 × 15 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Олива — обычный цвет солдатского котелка. Размер выведен: настоящий образец ≈ 17 × 9,5 × 15 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "function_en": "An army mess tin: the hero carries it by the wire handle, lifts the bowl-lid and eats the porridge from it.",
+  "layout_en": "Overall 25 cm wide, 14 cm front to back, 22 cm tall, standing upright on its flat bottom. Pot: bean-shaped from above, 25 cm left to right, bulging front, hollow curved back; olive, from the ground to 15 cm. Lid: the upper 7 cm, same bean shape, sitting on the pot like an upturned bowl. Handle: a U of thick wire, its two ends fixed to the left and right ends of the pot 1 cm below the lid edge; the U folded down against the bulging front, its lowest point at about 5 cm height in the middle of the front.",
+  "iso_en": "The bulging olive front with the wire handle hanging across it, the light lid on top seen from above showing the bean shape, the right narrow end with one handle end fixed under the lid.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_fish_soup",
@@ -2809,7 +2863,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Цвет эмали в карточке не назван, синий выбран нами. Размер выведен: настоящий образец ≈ ⌀ 7,5 × 24 см, ×1,5 («Каталог» 1.5 и 3.7). Число и места пятен не заданы."
+  "note": "Цвет эмали в карточке не назван, синий выбран нами. Размер выведен: настоящий образец ≈ ⌀ 7,5 × 24 см, ×1,5 («Каталог» 1.5 и 3.7). Число и места пятен не заданы.",
+  "function_en": "A vacuum flask of hot fish soup: the hero unscrews the cup-lid and pours into it.",
+  "layout_en": "Overall 11 cm across and 36 cm tall, standing upright on its flat bottom. Body: a straight blue enamel cylinder, the lower 27 cm. Cup-lid: the upper 9 cm, 10 cm across, upside down on top of the body. Peeled patches, each about 4 cm: one on the front at 14 cm height, one on the right side at 4 cm height, one on the back at 18 cm height; the left side is clean.",
+  "iso_en": "The blue flask with the front patch at mid-height and the right patch near the bottom both visible, the light cup-lid on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_pumpkin_stew",
@@ -2861,7 +2919,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 13 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 13 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "layout_en": "Overall 21 cm across and 20 cm tall, sitting on its round bottom on the ground. Pumpkin body: the lower 15 cm, wide soft ribs all around. Lid: the cut-off top, from 15 to 20 cm with the stem, set back exactly on the body; the cut line around it at 15 cm with a thin band of pale flesh. Stem: in the centre of the lid, 3 cm tall and 2.5 cm thick.",
+  "iso_en": "The ribbed pumpkin with the pale cut line around it and the short stem on the lid, the lid seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_canned",
@@ -2920,7 +2981,11 @@
    "маленький знак корпорации на этикетке: кольцо с дугой-«крышей» внутри",
    "стёртая надпись на этикетке"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 10 × 7,5 см, ×1,5 («Каталог» 1.5 и 3.7). Банка низкая и широкая, чтобы силуэтом не путалась с патронами ammo_scrap и гранатой thr_can_grenade. Ржавчины на ободе документ не даёт, убрана."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 10 × 7,5 см, ×1,5 («Каталог» 1.5 и 3.7). Банка низкая и широкая, чтобы силуэтом не путалась с патронами ammo_scrap и гранатой thr_can_grenade. Ржавчины на ободе документ не даёт, убрана.",
+  "function_en": "A tin can: the hero winds the key along the rim to open the lid.",
+  "layout_en": "Overall 15 cm across and 11 cm tall, standing on its flat bottom. Can: rolled rims 1 cm tall at the bottom and at the top. Label: around the side between the rims, a torn gap about 6 cm wide and 6 cm tall on the right side showing grey tin. Key: lying flat on the top lid, left to right through the centre, 10 cm long: a straight thick rod with an oval finger loop at its left end.",
+  "iso_en": "The low wide can with its label on the front, the torn gap on the right side and the key lying across the top lid all visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_spicy_stew",
@@ -2971,7 +3036,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Яркого акцента документ не даёт. Размер выведен: настоящий образец ≈ ⌀ 13 × 11 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Яркого акцента документ не даёт. Размер выведен: настоящий образец ≈ ⌀ 13 × 11 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "layout_en": "Overall 20 cm across and 17 cm tall, standing on its flat bottom. Pot: bottom 10 cm across on the ground, the belly widening to 20 cm at 11 cm height, then narrowing to a short thick rim 15 cm across at 14 cm height. Lid: slightly domed, on the rim, from 14 to 17 cm with the knob; the knob 3 cm across in its centre.",
+  "iso_en": "The round-bellied pot with its narrow bottom and the domed lid with the knob, seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_pie",
@@ -3024,7 +3092,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Цвет клетки не назван: синий с кремовым, потому что красного у полезных вещей нет. Размер выведен: настоящий образец ≈ ⌀ 16 × 6 см, ×1,5 («Каталог» 1.5 и 3.7)."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Цвет клетки не назван: синий с кремовым, потому что красного у полезных вещей нет. Размер выведен: настоящий образец ≈ ⌀ 16 × 6 см, ×1,5 («Каталог» 1.5 и 3.7).",
+  "layout_en": "Overall 30 cm across and 10 cm tall, lying flat on the ground. Towel: spread under the pie, its edges folded up around the pie side to the height of the crust edge, about 8 cm. Two towel corners folded outwards and lying flat on the ground, one in the middle of the front and one in the middle of the back, each sticking out about 4 cm. Pie: 24 cm across in the middle of the towel; raised darker crust edge all around, its top 10 cm high; smooth golden-brown closed top.",
+  "iso_en": "The whole golden top of the pie seen from above inside the checked towel, the front folded corner lying towards the viewer.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_reservoir_soup",
@@ -3076,7 +3147,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Цвет эмали в карточке не назван, голубой выбран нами. Размер выведен: настоящий образец ≈ ⌀ 11 × 18 см, ×1,5 («Каталог» 1.5 и 3.7). Число и места сколов не заданы."
+  "note": "Цвет эмали в карточке не назван, голубой выбран нами. Размер выведен: настоящий образец ≈ ⌀ 11 × 18 см, ×1,5 («Каталог» 1.5 и 3.7). Число и места сколов не заданы.",
+  "function_en": "A small enamel milk can: the hero carries it by the wire handle and lifts the lid to pour the soup.",
+  "layout_en": "Overall 16 cm across and 27 cm tall, standing on its flat bottom. Can: the lower 20 cm, rounded shoulders from 17 to 20 cm. Neck: 13 cm across, from 20 to 25 cm. Lid: on the neck, 25 to 27 cm with the knob, knob 2 cm across in the centre. Handle: a thick wire U, its ends fixed on the left and right of the neck at 23 cm height, hanging down against the front of the can to about 12 cm height. Chips, about 4 cm each: front at 4 cm height, right side at 11 cm height, back at 15 cm height; none on the left.",
+  "iso_en": "The pale blue can with the wire handle hanging across its front, the front and right chips visible, the lid with its knob on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_mutant_salad",
@@ -3128,7 +3203,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 8,5 см, ×1,5 («Каталог» 1.5 и 3.7). Сине-зелёный оттенок выбран нами: в карточке «яркая зелень неестественного оттенка»."
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 8,5 см, ×1,5 («Каталог» 1.5 и 3.7). Сине-зелёный оттенок выбран нами: в карточке «яркая зелень неестественного оттенка».",
+  "layout_en": "Overall 21 cm across and 13 cm tall. Bowl: on the ground, 21 cm across, 6.5 cm tall, thick rim. Leaves: heaped in the bowl, overhanging the rim slightly, rising to 13 cm in the centre; large oval leaves, about 15 visible from above.",
+  "iso_en": "The light clay bowl with the heap of large teal-green leaves seen from above, its rim visible all around.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_rare_fish",
@@ -3181,7 +3259,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Тонов в карточке нет, выведены из описания посуды. За что привязана рыба, не сказано: взята голова. Размер выведен: настоящий образец ≈ 28 см без петли, ×1,5 («Каталог» 1.5 и 3.7). Рыба — стерлядь, как `res_fish_rare`: вид утверждён пользователем 2026-12-08."
+  "note": "Тонов в карточке нет, выведены из описания посуды. За что привязана рыба, не сказано: взята голова. Размер выведен: настоящий образец ≈ 28 см без петли, ×1,5 («Каталог» 1.5 и 3.7). Рыба — стерлядь, как `res_fish_rare`: вид утверждён пользователем 2026-12-08.",
+  "function_en": "A whole smoked sterlet hung by a twine loop; the hero eats it as a delicacy.",
+  "layout_en": "Overall 16 cm wide, 6 cm thick, 50 cm tall, hanging straight down from the twine loop, the broad side of the fish facing the front. Twine loop: the top 7 cm, its two ends joined above the snout and tied once around the head just behind the gills. Fish: 43 cm long from the snout tip at the top to the tail tips at the bottom; snout 4 cm long; back along the left edge with the row of ten spikes evenly spaced from behind the head to the dorsal fin; belly along the right edge; tail forked, the left half longer.",
+  "iso_en": "The broad side of the fish with the row of spikes along its back on the left and the golden belly on the right, the twine loop above the snout.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "food_night_brew",
@@ -3239,7 +3321,10 @@
   "points": [
    "grip_r"
   ],
-  "note": "Форма фляги и пробка выбраны нами, в карточке только «тёмная фляга». Круглое тело отличает её от плоской med_tonic и термитной гранаты thr_thermite. Размер выведен: настоящий образец ≈ 10 × 6,5 × 14 см, ×1,5 («Каталог» 1.5 и 3.7). Материал фляги не назван: крашеный металл, чтобы генератор не сделал прозрачное стекло. Кольцо на горлышке добавлено нами: это место свечения в погашенном виде."
+  "note": "Форма фляги и пробка выбраны нами, в карточке только «тёмная фляга». Круглое тело отличает её от плоской med_tonic и термитной гранаты thr_thermite. Размер выведен: настоящий образец ≈ 10 × 6,5 × 14 см, ×1,5 («Каталог» 1.5 и 3.7). Материал фляги не назван: крашеный металл, чтобы генератор не сделал прозрачное стекло. Кольцо на горлышке добавлено нами: это место свечения в погашенном виде.",
+  "layout_en": "Overall 15 cm wide, 10 cm front to back, 21 cm tall, standing upright on its small flat bottom. Body: round, 15 cm across from the front, flattened to 10 cm thick, the lower 15 cm. Neck: 3 cm across, from 15 to 19 cm, centred on top. Silvery ring: around the middle of the neck, 2 cm tall. Cork: in the neck, its top 2 cm above the neck.",
+  "iso_en": "The round dark body seen from the front-right, the short neck with the pale silvery ring and the cork on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "bat_lead",
@@ -3360,7 +3445,11 @@
    "маленький знак корпорации: кольцо с дугой-«крышей» внутри"
   ],
   "conflicts": "Точки: 3.7 — grip_r и grip_l, сводная 4.2 — только grip_r. Взяты обе: батарею вставляют двумя руками.",
-  "note": "Размер выведен: батарея грузового дрона ≈ 14 × 8 × 10 см, ×1,5 («Каталог» 1.5). Габарит близок к bat_lead: обе идут в одно гнездо работника."
+  "note": "Размер выведен: батарея грузового дрона ≈ 14 × 8 × 10 см, ×1,5 («Каталог» 1.5). Габарит близок к bat_lead: обе идут в одно гнездо работника.",
+  "function_en": "A removable drone battery: the hero slides it with both hands into the power socket of a machine or a worker.",
+  "layout_en": "Overall 21 cm wide, 12 cm front to back, 15 cm tall, standing on its graphite base on the ground. Graphite base: the lower 3 cm, all around, flush with the white block. White block: from 3 to 15 cm, all edges well rounded, no seams or screws. Charge strip: on the front, centred left to right, 14 cm long and 1.5 cm tall, at 9 cm height, flush with the surface.",
+  "iso_en": "The white rounded block on its graphite base, the charge strip on the front and the plain right side visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "fuel_can",
@@ -3416,7 +3505,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Размер выведен: канистра на 5 л ≈ 24 × 12,5 × 31 см, ×1,5 (3.7: все расходники ×1,5). Старую краску из-под охры не показываем: красного у полезных вещей нет. Рисунок рёбер не задан: крест, как у обычной канистры."
+  "note": "Размер выведен: канистра на 5 л ≈ 24 × 12,5 × 31 см, ×1,5 (3.7: все расходники ×1,5). Старую краску из-под охры не показываем: красного у полезных вещей нет. Рисунок рёбер не задан: крест, как у обычной канистры.",
+  "function_en": "A flat fuel canister: the hero carries it by the top handle and pours fuel through the neck after flipping its cap open.",
+  "layout_en": "Overall 36 cm wide, 19 cm front to back, 46 cm tall, standing upright on its flat bottom, the broad faces to the front and back. Body: 36 x 19 x 38 cm, rounded corners. White stripe: around all four sides, 4.5 cm tall, its top 5 cm below the top of the body. Ribs: on the front and on the back, an X from corner to corner of the area below the stripe, raised 1 cm. Handle: on the top, centred, a low arch 14 cm long left to right, 8 cm high, its two feet on the top. Filler neck: on the top near the right front corner, 4 cm across, 8 cm high, level with the handle, a flip cap closed on it; 4 cm gap between the neck and the right end of the handle.",
+  "iso_en": "The front with the stripe and the X of ribs, the plain right side with the stripe, and on the top the handle in the middle and the neck with its cap at the right corner, all visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "kit_repair",
@@ -3472,7 +3565,11 @@
   "points": [
    "grip_r"
   ],
-  "note": "Какие инструменты и сколько, в документе не сказано: взято три. Размер выведен: настоящий образец ≈ 24 × 12 × 10 см, ×1,5 («Каталог» 1.5 и 3.7). Виды инструментов выбраны нами: ключ, отвёртка, молоток (в анимации герой стучит по вещи)."
+  "note": "Какие инструменты и сколько, в документе не сказано: взято три. Размер выведен: настоящий образец ≈ 24 × 12 × 10 см, ×1,5 («Каталог» 1.5 и 3.7). Виды инструментов выбраны нами: ключ, отвёртка, молоток (в анимации герой стучит по вещи).",
+  "function_en": "A tool roll: the hero unrolls the cloth, takes the wrench, screwdriver and hammer and oils the joints from the oil can.",
+  "layout_en": "Overall 36 cm wide, 18 cm front to back, 15 cm tall. Roll: lying on the ground on its side, 29 cm long left to right from the left end, 12 cm thick, its back edge 2 cm from the back of the footprint; outer cloth edge tucked under. Tools: three handles inside the roll, their working ends sticking 7 cm out of the right end side by side: open-end wrench at the front, screwdriver blade in the middle, hammer head at the back. Oil can: standing on the ground touching the front of the roll, 5 cm from its left end; body 6 cm across and 6 cm tall, cone top, the thin spout rising straight up to 15 cm, a little above the roll.",
+  "iso_en": "The cloth roll lying left to right, the yellow oil can at its front left with the spout rising above it, the three tool ends sticking out of the right end towards the camera.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "kit_hack",
@@ -3541,7 +3638,11 @@
   ],
   "variants": "Одна модель и маска износа: ниже 50% — сколы, ниже 25% — трещина экрана (1.4, 3.8).",
   "conflicts": "3.8: планшет «битый», но экран «трескается ниже 25%» прочности. Взято: побит корпус, крупной трещины экрана в исходном виде нет — она приходит маской износа.",
-  "note": "Провода — два: герой подключает «крокодилы» двумя руками; число в документе не задано. Размер выведен: планшет 7″ ≈ 18,5 × 11 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно. Провода закреплены «крокодилами» за рамку по бокам, чтобы не закрывали экран. Три микросхемы на обороте — чтобы плата узнавалась, число выбрано нами."
+  "note": "Провода — два: герой подключает «крокодилы» двумя руками; число в документе не задано. Размер выведен: планшет 7″ ≈ 18,5 × 11 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно. Провода закреплены «крокодилами» за рамку по бокам, чтобы не закрывали экран. Три микросхемы на обороте — чтобы плата узнавалась, число выбрано нами.",
+  "function_en": "A homemade hacking tablet: the hero clips the two alligator clips onto a lock or terminal and the screen lights up while it hacks.",
+  "layout_en": "Overall 28 cm wide, 6 cm front to back, 28 cm tall, standing upright on the bottom edge of its frame, the screen facing the front. Board and frame: 24 cm wide, 17 cm tall, the board at the back, the light frame strips around its edge with a rivet at each front corner. Tablet: on the front of the board, centred, about 20 x 13 cm, screen taking most of it, chipped corner at the top left. Tape bands: two, vertical, around the tablet and board, 2 cm from the left and right ends of the tablet, beside the screen. Wires: one leaves the left edge of the board at mid-height, loops 2 cm out and its clip bites the left frame strip lower down; the same mirrored on the right. Antenna: a straight rod 11 cm tall on the top strip of the frame, 3 cm from the right end.",
+  "iso_en": "The dull blue screen in the white tablet faces the front, seen at an angle from the right, with the tape bands, both wire loops and clips and the antenna on top at the right visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "card_1",
@@ -3601,7 +3702,11 @@
   "decals": [
    "номер и строки пропуска ГО (текст — у копирайтера)"
   ],
-  "note": "Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5); шнурок — короткой петлёй. Магнитная полоса на обороте, как у настоящих пропусков: место документ не называет. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+  "note": "Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5); шнурок — короткой петлёй. Магнитная полоса на обороте, как у настоящих пропусков: место документ не называет. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
+  "function_en": "A civil-defence access pass: the hero swipes it at the reader of the bunker lobby door.",
+  "layout_en": "Overall 13 cm wide, 1.5 cm thick, 18 cm tall. Card: 13 cm wide, 8 cm tall, standing upright on its long bottom edge on the ground, face to the front. Diagonal band: across the front from the lower left corner to the upper right corner, about 3 cm wide. Hole: 1 cm across, in the middle of the top edge, 1 cm below it. Cord: through the hole, one closed loop rising straight up 10 cm above the top edge, standing stiff. Magnetic strip: on the back, along the bottom edge, 1.5 cm tall.",
+  "iso_en": "The face of the card with the yellow-and-black diagonal band seen at an angle from the right, the cord loop standing straight up above it.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "card_2",
@@ -3658,7 +3763,11 @@
   "decals": [
    "трафаретный номер на жёлтом корпусе"
   ],
-  "note": "Размер выведен: промышленная метка ≈ 9,3 × 6,3 × 2 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно. Четыре витка — число выбрано нами."
+  "note": "Размер выведен: промышленная метка ≈ 9,3 × 6,3 × 2 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно. Четыре витка — число выбрано нами.",
+  "function_en": "A rugged industrial contactless tag: the hero holds it to the reader of a level 2 bunker door.",
+  "layout_en": "Overall 14 cm wide, 3 cm thick, 9.5 cm tall, standing upright on its long bottom edge on the ground, face to the front. Bumper: around the whole edge, 1.7 cm wide, thicker bulges at the four corners. Yellow face: inside the bumper. Window: centred on the front, about 7 x 5 cm, recessed 0.3 cm. Copper coil: behind the window, a rectangular spiral of four thick turns filling it.",
+  "iso_en": "The yellow face with the window and the copper coil seen at an angle from the right, the black bumper edge visible all around and along the right side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "card_3",
@@ -3717,7 +3826,11 @@
   "decals": [
    "трафаретный номер на головке"
   ],
-  "note": "Размер выведен: военный ключ-носитель ≈ 10,5 × 4,3 × 2 см, ×1,5 («Каталог» 1.5). Число зубцов не задано. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+  "note": "Размер выведен: военный ключ-носитель ≈ 10,5 × 4,3 × 2 см, ×1,5 («Каталог» 1.5). Число зубцов не задано. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
+  "function_en": "A military key cassette: the hero pushes its blade into the slot of a level 3 bunker door, the contact teeth close the circuit.",
+  "layout_en": "Overall 6.5 cm wide, 3 cm thick, 16 cm tall, standing upright on the flat end of the blade, broad side to the front. Head: the top 6.5 cm, 6.5 cm wide, 3 cm thick, chamfered corners; the lens 1.2 cm across in the middle of its front. Blade: centred under the head, 3.2 cm wide, 1.2 cm thick, 9.5 cm long down to the ground. Teeth: six squares 1 cm each in one vertical row on the right edge of the blade, evenly spaced from just under the head to the lower end, sticking out 0.4 cm.",
+  "iso_en": "The olive head with its lens and the graphite blade below, the row of six light teeth along the right edge of the blade facing the camera.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "card_4",
@@ -3772,7 +3885,11 @@
   "separate": [
    "холодное белое свечение линий — карта свечения"
   ],
-  "note": "Рисунок и число белых линий не заданы: четыре, симметрично. Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+  "note": "Рисунок и число белых линий не заданы: четыре, симметрично. Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
+  "function_en": "A black glass key plate: the hero lays it on the reader of a level 4 bunker door and its white lines light up.",
+  "layout_en": "Overall 13 cm wide, 1.4 cm thick, 8 cm tall, standing upright on its long bottom edge on the ground, face to the front. Slit: through the centre of the plate, 4.8 cm tall, 1.3 cm at its widest, pointed at both ends. White lines: four, thin, horizontal, flush; two at the left of the slit at 3 cm and 5 cm height, from 1 cm beside the slit to 1 cm from the left edge; the same two at the right.",
+  "iso_en": "The black plate seen at an angle from the right, the pupil slit through its centre and the four white lines on the front clearly visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "key_core",
@@ -3828,7 +3945,11 @@
    "холодное белое свечение линий; вспышка при соединении у входа в Ядро ИИ"
   ],
   "variants": "Две половинки режутся на отдельные узлы в Blender: в луте и на значке лежит одна, у двери их соединяют.",
-  "note": "Размер предложен: настоящего образца нет, взято кольцо ⌀ 12 см, ×1,5 («Каталог» 1.5). Число линий не задано. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+  "note": "Размер предложен: настоящего образца нет, взято кольцо ⌀ 12 см, ×1,5 («Каталог» 1.5). Число линий не задано. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
+  "function_en": "Two halves of a broken glass ring, one from each tier 3 boss; joined at the AI Core door they open it.",
+  "layout_en": "Overall 18 cm across, 3 cm thick, standing upright on the lower edge of the ring, face to the front. Ring: outer diameter 18 cm, band 3.6 cm wide, empty centre 10.8 cm across. Two halves: left and right, each a half-ring; the breaks at the top and at the bottom, each with a few large angular facets and a gap of about 0.5 cm between the halves. White lines: one on the front of each half along the middle of the band, from break to break.",
+  "iso_en": "The full ring seen at an angle from the right, the empty centre, the two narrow gaps at the top and bottom and the white lines on the front visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "core_simple",
@@ -3944,7 +4065,11 @@
   "decals": [
    "трафаретный номер на жёлтом корпусе"
   ],
-  "note": "Размер предложен: у ядра нет настоящего образца, взят модуль ⌀ 10 × 17 см, ×1,5 («Каталог» 1.5). Где именно мерцает, документ не говорит: предложение — щель вокруг разъёма. Восемь штырей — число выбрано нами."
+  "note": "Размер предложен: у ядра нет настоящего образца, взят модуль ⌀ 10 × 17 см, ×1,5 («Каталог» 1.5). Где именно мерцает, документ не говорит: предложение — щель вокруг разъёма. Восемь штырей — число выбрано нами.",
+  "function_en": "A power core: the hero carries it by the top handle and plugs it into a machine or worker socket with the pins at the bottom.",
+  "layout_en": "Overall 15 cm across and 26 cm tall, standing upright on its ring of pins. Connector: the bottom 3.2 cm, a dark collar 10 cm across with eight light pins in a ring under it, their tips on the ground. Cylinder: 15 cm across, from 3.2 to 21 cm height; black bands 4 cm tall at its top and at its bottom ends, yellow between them. Handle: a thick black arch on the flat top, running left to right across the full diameter, 5 cm high, its two ends fixed to the top edge.",
+  "iso_en": "The yellow cylinder with its two black bands, the handle arch on top seen from above, the dark connector collar and pins under it visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "core_bunker",
@@ -3997,7 +4122,11 @@
   "separate": [
    "холодное мерцание в окошке в луте; янтарь в станке и работнике — карта свечения"
   ],
-  "note": "Размер предложен: у ядра нет настоящего образца, взята кассета 13 × 6 × 11 см, ×1,5 («Каталог» 1.5). Число выступов кольца не задано."
+  "note": "Размер предложен: у ядра нет настоящего образца, взята кассета 13 × 6 × 11 см, ×1,5 («Каталог» 1.5). Число выступов кольца не задано.",
+  "function_en": "An armoured core cassette: the hero carries it out of a bunker and slots it into a machine or a worker.",
+  "layout_en": "Overall 20 cm wide, 9 cm front to back, 17 cm tall, standing upright on its flat bottom. Cassette: 20 x 8 x 17 cm, chamfered edges 1.5 cm wide. Locking ring: centred on the front, 12 cm across, raised 1 cm from the front face, four square lugs 2 cm on its outer edge at the top, bottom, left and right. Glass: inside the ring, 8.5 cm across.",
+  "iso_en": "The graphite cassette with the light locking ring and the round glass on its front, the ring sticking out seen from the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "core_boss_1",
@@ -4052,7 +4181,11 @@
    "холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения"
   ],
   "conflicts": "Вступление 3.9: бункер 1-го тира — гражданская оборона; строка ядра: охранная техника, Смотритель. Взята строка: форма щита, цвета охранных машин из «Стиля» 4.1.",
-  "note": "Размер предложен: у ядра нет настоящего образца, взят блок 14 × 7,5 × 17,5 см, ×1,5 («Каталог» 1.5); ядра боссов крупнее остальных. Место мерцания не названо: предложение — стыки граней. Число граней не задано. Семья bunker задаёт только тяжёлую манеру; форма и цвета — от охранной техники."
+  "note": "Размер предложен: у ядра нет настоящего образца, взят блок 14 × 7,5 × 17,5 см, ×1,5 («Каталог» 1.5); ядра боссов крупнее остальных. Место мерцания не названо: предложение — стыки граней. Число граней не задано. Семья bunker задаёт только тяжёлую манеру; форма и цвета — от охранной техники.",
+  "function_en": "The core of the Warden security machine: the hero takes it from the defeated boss and plugs it into a machine or worker.",
+  "layout_en": "Overall 21 cm wide, 11 cm front to back, 26 cm tall, standing upright on its lower point (it leans on nothing; the point is blunt enough, 2 cm wide, to stand on). Outline: flat top 21 cm wide, straight vertical sides down to 14 cm height, then narrowing to the point at the bottom. Graphite body: the back 6 cm of the depth plus a rim 2.6 cm wide around the front. Facets: six white plates inside the rim, three on the left half (upper, middle, lower) and three mirrored on the right, sloping forward to one vertical middle edge that sticks 5 cm in front of the rim.",
+  "iso_en": "The white faceted front with its vertical middle edge and the graphite rim, the right side showing the facets as a wedge in front of the graphite body.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "core_boss_2",
@@ -4108,7 +4241,11 @@
    "холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения",
    "подставка, колпак и кабели — часть станка 5"
   ],
-  "note": "Размер предложен: у ядра нет настоящего образца, взят модуль ⌀ 13 × 22 см, ×1,5 («Каталог» 1.5). Число изоляторов и медь обмотки документ не уточняет: взяты по образцу трансформатора. Под колпаком станка 5 та же форма. Восемь витков и три ребра — число выбрано нами."
+  "note": "Размер предложен: у ядра нет настоящего образца, взят модуль ⌀ 13 × 22 см, ×1,5 («Каталог» 1.5). Число изоляторов и медь обмотки документ не уточняет: взяты по образцу трансформатора. Под колпаком станка 5 та же форма. Восемь витков и три ребра — число выбрано нами.",
+  "function_en": "The core of an industrial boss, like a small transformer: the hero carries it to the level 5 machine and plugs it in.",
+  "layout_en": "Overall 20 cm across and 33 cm tall, standing upright on the lower insulator. From the ground up: lower insulator 6.6 cm tall and 13 cm across with three wide round ribs; dark steel band 1.6 cm, 15 cm across; copper winding 16.5 cm tall and 20 cm across, eight horizontal turns stacked evenly; dark steel band 1.6 cm; upper insulator 6.6 cm, identical to the lower one.",
+  "iso_en": "The upright stack seen from the front-right and above: the ribbed light insulators at both ends, the thick copper winding with eight turns in the middle.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "core_boss_3",
@@ -4160,7 +4297,11 @@
   "separate": [
    "холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения"
   ],
-  "note": "Размер предложен: у ядра нет настоящего образца, взят блок 15 × 15 × 19 см, ×1,5 («Каталог» 1.5). Место мерцания не названо: предложение — швы между плитами."
+  "note": "Размер предложен: у ядра нет настоящего образца, взят блок 15 × 15 × 19 см, ×1,5 («Каталог» 1.5). Место мерцания не названо: предложение — швы между плитами.",
+  "function_en": "The core of a military boss, an armoured octahedron: the hero takes it from the boss and plugs it into a machine or worker.",
+  "layout_en": "Overall 22 cm wide, 22 cm front to back, 29 cm tall, standing on its lower cut-off tip. Octahedron: two square pyramids joined base to base at 14.5 cm height, the four side corners pointing to the front, right, back and left. Plates: eight olive triangles, four above and four below the middle. Seams: dark recessed grooves about 1.8 cm wide along all twelve edges. Tips: flat dark cut-offs 2.9 cm tall at the top and at the bottom; the lower one stands on the ground.",
+  "iso_en": "The diamond shape seen from the front-right and above: the front and right side corners, two upper and two lower plates on each visible side and the dark seams between them.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "core_boss_4",
@@ -4214,7 +4355,11 @@
   "separate": [
    "холодное мерцание линий в луте — карта свечения"
   ],
-  "note": "Размер предложен: у ядра нет настоящего образца, взят шар ⌀ 16 см, ×1,5 («Каталог» 1.5). Цвет линий не назван: белый, как у card_4 и key_core, потому что красного у находок нет. Число трещин не задано."
+  "note": "Размер предложен: у ядра нет настоящего образца, взят шар ⌀ 16 см, ×1,5 («Каталог» 1.5). Цвет линий не назван: белый, как у card_4 и key_core, потому что красного у находок нет. Число трещин не задано.",
+  "function_en": "The core of the AI Core Guardian, a black glass ball: the hero takes it from the last boss.",
+  "layout_en": "Overall a sphere 24 cm across, resting on the ground on its lowest point. Biggest crack: on the front, from the top to the bottom, one main line with a few large branches, staying within the front third of the ball. Smaller cracks: one in the middle of the right side, one in the middle of the back, each about half as long, not touching the others. The left side is clean.",
+  "iso_en": "The black glass ball with the big crack on its front and the smaller one on its right side visible, large clean areas of glass between them.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "bp_scrap_a",
@@ -4424,10 +4569,11 @@
   "parts": [
    "one thick round handwheel of light metal at the front, one round hub and exactly four thick spokes set as an X",
    "one band of yellow and black diagonal stripes all around the wheel rim",
-   "one long straight horizontal dark rack bar behind the wheel, at hub height, large teeth along its top edge, joined to the hub by one short thick axle",
+   "one short thick axle from the hub straight back, ending in one small dark toothed pinion",
+   "one long straight horizontal dark rack bar behind the wheel, large teeth along its top edge, the pinion sitting on these teeth just below hub height",
    "exactly two thick round locking bolts of light metal, one continuing the left end and one the right end of the rack, pointing outwards"
   ],
-  "proportions": "width : depth : height = 55 : 14 : 40. The wheel is 40 in diameter, the full height, and stands on its rim. The rack with both bolts is the full width, a sixth of the height thick. The bolts stick out beyond the wheel equally on the left and right.",
+  "proportions": "width : depth : height = 55 : 14 : 40. The wheel is 40 in diameter, the full height, and stands on its rim. The rack with both bolts is the full width, a sixth of the height thick, its top edge just below the hub. The bolts stick out beyond the wheel equally on the left and right. The pinion is a fifth of the wheel diameter.",
   "tones": [
    "metal wheel and bolts",
    "toothed rack",
@@ -4453,7 +4599,11 @@
    "cast_iron",
    "yellow_paint"
   ],
-  "note": "Число спиц и ригелей не задано: четыре и два. Размер выведен: штурвал ≈ 27 см, ×1,5 («Каталог» 1.5). Штурвал той же формы стоит на плавильне 2, прессе 3, станке 4 и вместо руля багги — держать его узнаваемым. Короткая ось между ступицей и рейкой добавлена, чтобы части держались вместе."
+  "note": "Число спиц и ригелей не задано: четыре и два. Размер выведен: штурвал ≈ 27 см, ×1,5 («Каталог» 1.5). Штурвал той же формы стоит на плавильне 2, прессе 3, станке 4 и вместо руля багги — держать его узнаваемым. Короткая ось между ступицей и рейкой добавлена, чтобы части держались вместе.",
+  "function_en": "The locking mechanism of a pressure door: turning the handwheel turns a pinion that slides the toothed rack left or right and pushes the two bolts out into the door frame.",
+  "layout_en": "Overall 55 cm wide, 14 cm front to back, 40 cm tall, standing on the wheel rim. Wheel: at the front, centred left to right, 40 cm across, hub at 20 cm height, four spokes as an X, striped rim. Axle: from the hub straight back, 6 cm long, ending in a small dark pinion 8 cm across. Rack: behind the wheel, 7 cm tall, its toothed top edge just under the pinion, the pinion meshing with the teeth; the rack runs left to right across the full width. Bolts: round, continuing the rack at both ends, each sticking out about 7 cm beyond the wheel rim on its side.",
+  "iso_en": "The striped wheel with its X of spokes in front, the dark toothed rack behind it running left to right with the light bolts sticking out on both sides, the pinion on the axle meshing with the rack seen from the right.",
+  "fix_ru": "Ось штурвала была просто прикреплена к рейке — вращение не двигало бы ригели. Добавлена малая шестерня на конце оси, которая сцепляется с зубьями рейки; рейка опущена чуть ниже ступицы."
  },
  {
   "id": "part_power",
@@ -4515,7 +4665,11 @@
    "трафаретный номер на корпусе"
   ],
   "conflicts": "2.3, плавильня 3: «белые корпуса модулей»; 3.9 и 3.10 — жёлтый корпус с чёрными полосами. Взят жёлтый: это карточка самого предмета. В плавильне 3 модули тоже стоит делать жёлтыми.",
-  "note": "Клемм взято две, число не задано. Размер выведен: переносной силовой блок ≈ 25 × 15 × 21 см, ×1,5 («Каталог» 1.5)."
+  "note": "Клемм взято две, число не задано. Размер выведен: переносной силовой блок ≈ 25 × 15 × 21 см, ×1,5 («Каталог» 1.5).",
+  "function_en": "A portable power unit: the hero carries it by the two top handles and cables are clamped onto the front terminals.",
+  "layout_en": "Overall 38 cm wide, 22 cm front to back, 32 cm tall, standing on its flat bottom. Housing: 38 x 22 x 27 cm, chamfered edges 2.5 cm. Handles: two black arches on top, 5 cm high, running front to back, 6 cm in from the left and right ends. Terminals: two, in the middle of the front at 15 cm height, 12 cm apart, each 4.5 cm thick and sticking out 4 cm. Indicator: 2 cm lens at the upper right of the front, 4 cm from the right edge and from the top. Stripes: along the bottom of the front only, 7 cm tall.",
+  "iso_en": "The yellow front with the two terminals, the indicator and the striped band, the right side and both handles on top visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "part_milproc",
@@ -4574,7 +4728,11 @@
   "decals": [
    "трафаретный номер на корпусе"
   ],
-  "note": "Число рёбер не задано. Размер выведен: защищённый военный блок ≈ 16 × 12 × 7 см, ×1,5 («Каталог» 1.5)."
+  "note": "Число рёбер не задано. Размер выведен: защищённый военный блок ≈ 16 × 12 × 7 см, ×1,5 («Каталог» 1.5).",
+  "function_en": "A rugged military computer: the hero takes it from military tech and plugs a cable into the front socket at a workshop.",
+  "layout_en": "Overall 24 cm wide, 18 cm front to back, 11 cm tall, lying flat on its bottom. Housing: 24 x 18 x 7.5 cm with wide chamfers. Fins: seven thick graphite plates standing on the top, running front to back along the full depth, 3.5 cm tall, evenly spaced across the width. Socket: on the front at the left, 6 cm across, sticking out 2 cm, centred 4 cm from the left edge at mid-height of the housing. Indicator: small lens on the front at the right, 4 cm from the right edge.",
+  "iso_en": "The seven fins across the top seen from above, the front with the socket at the left and the lens at the right, the plain right side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "parcel",
@@ -4628,7 +4786,11 @@
    "right": "narrow side, end of the turquoise tape folded down in the middle from the top edge, dark rubbed corners",
    "back": "plain cardboard back, dark rubbed corners, the same tape along the middle of the top",
    "left": "narrow side, end of the turquoise tape folded down in the middle from the top edge, dark rubbed corners"
-  }
+  },
+  "function_en": "A sealed courier parcel: the hero picks it up and cuts the tape to open it.",
+  "layout_en": "Overall 36 cm wide, 28 cm front to back, 22 cm tall, standing on its bottom. Box: closed, all eight corners dark and rubbed. Tape: 5.6 cm wide, along the middle of the top from the left edge to the right edge, then folded down the left and right sides to 7 cm below the top edge.",
+  "iso_en": "The top with the turquoise tape across it from left to right, the plain front and the right side with the tape end folded down visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "geode",
@@ -4681,7 +4843,11 @@
    "минералы и предмет коллекции, которые выпадают, — свои модели"
   ],
   "variants": "Целый шар до открытия — сомкнуть половинки в Blender; место раскола остаётся видно.",
-  "note": "Что показывать, целый шар или половинки, документ не уточняет: «расколотый шар с кристаллами внутри» — две половинки. Размер выведен: геода ⌀ 10,5 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+  "note": "Что показывать, целый шар или половинки, документ не уточняет: «расколотый шар с кристаллами внутри» — две половинки. Размер выведен: геода ⌀ 10,5 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
+  "function_en": "A split geode: the hero cracks it open to get minerals and sometimes a collection item.",
+  "layout_en": "Overall 32 cm wide, 10 cm front to back, 16 cm tall. Two halves of one ball 16 cm across, each 8 cm deep, standing on their round edges on the ground side by side, the left half from 0 to 16 cm and the right half from 16 to 32 cm, touching at the middle; their flat split faces both turned to the front. Crust: a dark stone ring about 2.7 cm wide around each hollow. Crystals: about ten in each hollow, pointing forward, their tips up to 2 cm in front of the split face.",
+  "iso_en": "Both hollows full of pale blue crystals face the front, seen at an angle from the right, the dark rounded back of the right half visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "rent_tag",
@@ -4804,7 +4970,11 @@
    "right": "front at the left: front wheel with the flat plain rim, handwheel, seat under the arch, then at the right the engine with the basket above it and the back wheel with five round holes in the rim",
    "back": "empty basket in the middle with the dark engine under it, one back wheel at the left edge and a different one at the right edge, arch rising behind the basket",
    "left": "front at the right: front wheel with the four-spoke rim, handwheel, seat under the arch, then at the left the engine with the basket above it and the back wheel with the deep bowl rim"
-  }
+  },
+  "function_en": "A one-seat scrap buggy: the hero sits in the seat, steers with the bunker door handwheel, the engine behind the seat drives it, and loot goes into the basket on the back.",
+  "layout_en": "Footprint 2.4 m left to right by 4.2 m front to back, the nose to the front. Wheels: 0.8 m across, outside the frame at the four corners, axle centres 0.5 m from the front and from the back; each joined to the frame by its own suspension arm. Frame: low tube floor at 0.4 m from 0.5 m to 3.7 m back, 1.4 m wide; the open arch rising from the floor sides at 1.4 m and 2.4 m back, its top at 2.0 m over the seat. Seat: in the middle at 1.6-2.2 m back, cushion at 0.6 m, back up to 1.2 m. Handwheel: 0.6 m across, centred left to right, its centre 1.1 m high and 1.2 m back, tilted towards the seat, on one tube from the front of the frame. Engine: a block about 0.7 x 0.6 x 0.5 m on the frame floor at 2.6-3.2 m back. Basket: the back quarter, from 3.15 to 4.2 m back, 1.4 m wide, floor at 1.0 m just above the engine, tube sides 0.4 m high, standing on four tube legs to the frame floor.",
+  "iso_en": "The buggy nose to the front-right: the striped handwheel and the seat under the open arch, the engine and the empty basket behind it, the front-right flat disc wheel and the back-right holed wheel clearly visible.",
+  "fix_ru": "только раскладка; корзине даны опоры-трубки до рамы, раскладка колёс и высот под рост 1,75 м"
  },
  {
   "id": "veh_rover",
@@ -4887,7 +5057,11 @@
   ],
   "variants": "Состояние «с экранированием» — veh_rover_shield поверх этой же модели.",
   "conflicts": "3.10: задание «около 7 × 3,5 × 3,2», там же решённые габариты — 4,1 × 7,3 в плане, крыша кабины 3,45 м, силовые модули 4,07 м. Взяты решённые: под них рассчитан проём гаража 2 (не ниже 4,35 м).",
-  "note": "3.10: «отдельное ТЗ на каждую машину — потом». Вид багажника не описан: взят ящик из того же дюраля. Фар, лестниц и дверных ручек в документе нет — не рисуем. Колёса ≈ 1,9 м по образцу шин низкого давления. Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Рама под кузовом добавлена в описание, чтобы рычагам подвески было на чём держаться (в рецепте — 2 каркаса III). Окна в документе не описаны: одно спереди и по одному на боках, чтобы кабина узнавалась."
+  "note": "3.10: «отдельное ТЗ на каждую машину — потом». Вид багажника не описан: взят ящик из того же дюраля. Фар, лестниц и дверных ручек в документе нет — не рисуем. Колёса ≈ 1,9 м по образцу шин низкого давления. Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Рама под кузовом добавлена в описание, чтобы рычагам подвески было на чём держаться (в рецепте — 2 каркаса III). Окна в документе не описаны: одно спереди и по одному на боках, чтобы кабина узнавалась.",
+  "function_en": "A big all-terrain vehicle on low-pressure tyres: the hero drives it from the cab, loot goes into the closed cargo trunk behind, the power units on the roof feed it.",
+  "layout_en": "Footprint 4.1 m left to right by 7.3 m front to back, the cab at the front. Tyres: 1.9 m across and 0.55 m wide, standing outside the body sides at the four corners, axle centres 1.3 m from the front and from the back, hubs at 0.95 m. Chassis frame: under the body at 0.7-0.9 m height along the whole length. Body: 3.0 m wide, centred between the tyres. Cab: the front 3.65 m, from the frame to the flat roof at 3.45 m; wide windscreen on the front, one side window in the upper half of each side. Trunk: the back 3.65 m, joined to the cab, top at 2.7 m, no windows. Suspension: at each wheel one arm from the chassis frame out to the hub and one hydraulic cylinder from the arm up to the body side above the wheel. Power units: four identical boxes in one row left to right on the cab roof, about 0.7 m wide, 1.2 m deep, 0.6 m tall, tops at 4.07 m, 0.1 m gaps between them.",
+  "iso_en": "The vehicle nose to the front-right: the riveted cab with its windscreen and right window, the lower trunk behind it, both right tyres with their arms and cylinders and the four yellow units on the roof all visible.",
+  "fix_ru": "только раскладка; колёса поставлены вне кузова, чтобы шины не врезались в кабину, задана высота рамы и точки крепления гидроцилиндров"
  },
  {
   "id": "veh_rover_shield",
@@ -4992,7 +5166,10 @@
    "back": "same as front",
    "left": "same as right side"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Одна модель на все вещи прикида и на `out_bundle` швейного стола. Размер выведен: сложенная куртка ≈ 30 × 24 × 12 см, настоящий. Бечёвка крест-накрест — выбрано нами."
+  "note": "Вид утверждён пользователем 2026-12-08. Одна модель на все вещи прикида и на `out_bundle` швейного стола. Размер выведен: сложенная куртка ≈ 30 × 24 × 12 см, настоящий. Бечёвка крест-накрест — выбрано нами.",
+  "layout_en": "Overall 30 cm wide, 24 cm front to back, 12 cm tall, lying flat on its bottom. Bundle: soft, rounded corners, a few large folds. Twine: one line around it from left to right along the middle of the depth, one line from front to back along the middle of the width, crossing in the centre of the top; the knot on the crossing with two short ends lying on the top, about 4 cm long.",
+  "iso_en": "The top with the twine cross and the knot seen from above, the long front side and the short right side each with one twine line down its middle.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "old_paint_can",
@@ -5045,7 +5222,11 @@
    "back": "plain tin back, wire handle as one U hanging from the left and right edges down to the middle, no drip",
    "left": "plain tin side, handle end fixed in the middle under the top rim, wire running down to the left along the back, drip not visible"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Цвет потёка задаёт игра по маске, в картинке он белый. Размер выведен: банка на 1 л ≈ ⌀ 11 × 12,5 см, ×1,5 («Каталог» 1.5). Дужка опущена назад, чтобы не закрывать потёк."
+  "note": "Вид утверждён пользователем 2026-12-08. Цвет потёка задаёт игра по маске, в картинке он белый. Размер выведен: банка на 1 л ≈ ⌀ 11 × 12,5 см, ×1,5 («Каталог» 1.5). Дужка опущена назад, чтобы не закрывать потёк.",
+  "function_en": "An old paint can: the hero prises off the lid to get a random rare paint colour.",
+  "layout_en": "Overall 16.5 cm across and 19 cm tall, standing on its flat bottom. Can: rolled rims 1 cm tall at the bottom and at the top. Lid: flat, pressed into the top rim. Handle: a dark wire U, its two ends fixed on the left and right sides 1.5 cm below the top rim, hanging down against the back to about 9.5 cm height. Drip: on the front, centred, 4 cm wide, from the top rim down to about 9 cm height, rounded lower end.",
+  "iso_en": "The front with the white drip and the lid on top visible, the wire handle seen along the back right side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "cloth_scraps",
@@ -5094,7 +5275,11 @@
    "back": "same five layers, one vertical dark thread line in the middle, small knot on top",
    "left": "same as right side"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Пять кусков и их цвета выбраны нами: разноцветные, без красного. Размер выведен: стопка ≈ 16 × 13 × 6 см, ×1,5 («Каталог» 1.5)."
+  "note": "Вид утверждён пользователем 2026-12-08. Пять кусков и их цвета выбраны нами: разноцветные, без красного. Размер выведен: стопка ≈ 16 × 13 × 6 см, ×1,5 («Каталог» 1.5).",
+  "function_en": "Cloth scraps left from unpicking a duplicate outfit; used to sew new ones.",
+  "layout_en": "Overall 24 cm wide, 20 cm front to back, 9 cm tall, lying flat. Stack: five pieces each about 22 x 18 cm and 1.8 cm thick, each shifted 1-2 cm relative to the one below; from the ground up brown, cream, green, ochre, blue. Thread: one loop around the whole stack from front to back in the middle of the width, pressing the stack in a little; a small knot on the top of the blue piece.",
+  "iso_en": "The blue top piece with the thread and knot seen from above, the five coloured layers visible on the front and right sides.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "sewing_pattern",
@@ -5146,6 +5331,10 @@
    "back": "thin long edge: two paper layers, slightly apart at the left end, joined by the rounded fold at the right end, blank top",
    "left": "thin short edge: one smooth rounded fold, blank top"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Одна модель на все выкройки. Контур накладываем в Blender: материал «бумага» в промпте идёт без рисунка. Размер выведен: лист A4, сложенный пополам, ≈ 21 × 15 см, ×1,5 («Каталог» 1.5)."
+  "note": "Вид утверждён пользователем 2026-12-08. Одна модель на все выкройки. Контур накладываем в Blender: материал «бумага» в промпте идёт без рисунка. Размер выведен: лист A4, сложенный пополам, ≈ 21 × 15 см, ×1,5 («Каталог» 1.5).",
+  "function_en": "A folded sewing pattern: the hero unfolds it at the sewing table to make a new outfit.",
+  "layout_en": "Overall 31 cm wide, 22 cm front to back, 2 cm tall, lying flat. Two paper layers of the same size, one on the other; the rounded fold along the whole left edge; along the right edge the two loose edges about 0.5 cm apart. The top is blank.",
+  "iso_en": "The blank top of the folded sheet seen from above, the loose edges on the right and the thin front edge visible.",
+  "fix_ru": "только раскладка"
  }
 ]

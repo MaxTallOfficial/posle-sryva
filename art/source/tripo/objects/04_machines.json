@@ -225,7 +225,11 @@
    "cloth",
    "moss"
   ],
-  "base": "mower"
+  "base": "mower",
+  "function_en": "The mower robot that died years ago: it no longer moves, the hero walks up to its right or left side and searches it, pulling off the half-loose engine cover.",
+  "layout_en": "Overall 0.9 m wide left to right, 1.6 m front to back, 0.9 m tall. Deck: the front 0.8 m of the length, full 0.9 m width, top 0.35 m above the ground, resting on four wheels at its corners (front wheels 0.25 m across, back wheels 0.35 m); the two missing top panels sit right and left of the engine. Engine: on the deck centre, cover top 0.45 m high, its dark grille facing back. Head: on a short neck at the front centre of the deck, 0.45 m wide, top at 0.45 m, tilted down, the bent antenna on it. Blade disc: under the deck 5 cm above the ground, its teeth sticking 0.15 m out past the front edge. Chute: on the left side between the front and back wheel. Grass bag: behind the deck, hanging between the handle tubes from 0.8 to 1.25 m back, bottom 0.1 m above the ground, top below the engine grille. Handle: two tubes rising backwards from the back deck corners to one crossbar 0.9 m high at the very back. Moss patches: one on the engine cover, one on the bag, one on the front of the deck top.",
+  "iso_en": "The head with its blank screen and the blade teeth face the viewer at the front left, the engine with the two missing panels on the deck, the bag and the sloping handle behind; the chute on the far left side is hidden.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "agrodrone",
@@ -330,7 +334,11 @@
    "glass",
    "clean_steel",
    "cable"
-  ]
+  ],
+  "function_en": "A farm sprayer drone that flies over the field; it attacks by aiming its swivel nozzle and spraying chemical, and it lands on its two skids.",
+  "layout_en": "Footprint 2.1 m left to right by 2.1 m front to back including the rotors, 0.9 m tall; it stands on the ground on two skids. Skids: right and left, 0.9 m apart, each 1.3 m long front to back, lying on the ground, each joined to the frame by two short struts. Frame: flat, 0.4 m above the ground, four straight arms running diagonally from the tank to the four corners. Tank: in the centre, 0.7 m wide, bottom 0.2 m above the ground between the skids, top 0.75 m, blue cap on top, blank screen on its front face, grille with cables on its back face. Motors: one on top of each arm end, about 0.7 m from the centre in each direction; rotors: one on each motor at 0.85 m height, 0.65 m across, clear gaps between neighbouring rotors and to the tank. Nozzle: on a swivel under the front of the tank, pointing forward and down, its tip 0.15 m above the ground and 0.15 m ahead of the tank; stains around it.",
+  "iso_en": "The screen, the nozzle and the right skid face the viewer; all four rotors are seen from above around the tank, none hiding the tank.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "courier",
@@ -445,7 +453,11 @@
    "glass",
    "copper",
    "paint"
-  ]
+  ],
+  "function_en": "A delivery robot rolling on four small wheels; it holds out a box with its two short arms and opens the cargo lid on top; the copper contacts on the arms give an electric jab.",
+  "layout_en": "Overall 1.0 m wide left to right with the arms, 0.85 m front to back, 1.7 m tall. Body: one cabinet 0.75 m wide, 0.7 m deep, from 0.17 m to 1.7 m high, standing on four small wheels (0.17 m across), one under each corner; the rubber bumper runs around its bottom edge. Cargo lid: on the top of the body, covering the whole top, its right edge raised 0.1 m, its left edge down; the torn tape hangs from under the raised edge down the upper right side to about 1.3 m. Screen: the upper quarter of the front face, from 1.3 m to 1.65 m; light strip around the body just below it. Arms: one on the right side and one on the left side, each hinged by a short stub at 0.85 m height in the middle of the side, hanging straight down with a 5 cm gap to the body, 0.5 m long, the two copper plates at the lower end 0.35 m above the ground. Grille: in the middle of the back face.",
+  "iso_en": "The blank screen on the front and the right side with its arm and the hanging tape are both visible; the raised right edge of the lid is seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "guard_dog",
@@ -546,7 +558,11 @@
    "right": "head and muzzle at the left edge, torso with the light strip in the middle, violet panel on top, one front and one back leg near",
    "back": "dark grille in the centre of the torso end, violet panel edge above it, two back legs clearly apart, screen hidden",
    "left": "head and muzzle at the right edge, torso with the light strip in the middle, violet panel on top, one front and one back leg near"
-  }
+  },
+  "function_en": "A home guard robot dog: it lowers its head, crouches on its back legs, jumps and bites with its hinged lower jaw, then shakes its head.",
+  "layout_en": "Overall 1.5 m front to back from the muzzle tip to the hips, 0.6 m wide left to right across the feet, 1.0 m tall at the head. Torso: 0.75 m long, 0.2 m wide, its underside 0.65 m above the ground, set in the back half of the length; violet panel along its top from the neck to the hips; one light strip along each side; grille on its back end. Legs: four, one at each torso corner, hip motors sticking out sideways from the torso, legs straight down to rubber feet on the ground, front and back pairs 0.6 m apart along the length, right and left feet 0.5 m apart. Neck: short, rising forward from the front of the torso; head on it, top 1.0 m high, the long narrow muzzle pointing forward to the front tip, the hinged jaw closed under it, the screen across the face above the muzzle.",
+  "iso_en": "The head and muzzle point to the front left, the right side with its light strip and all four legs standing clearly apart are visible, the violet panel seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "security_drone",
@@ -648,7 +664,11 @@
    "glass",
    "clean_steel",
    "cable"
-  ]
+  ],
+  "function_en": "An armed patrol drone that hovers, turns its searchlight on the hero, shoots from the fixed barrel under its body and calls for help; it has no landing legs.",
+  "layout_en": "Footprint 1.6 m left to right by 1.6 m front to back including the rotors, 0.7 m tall; it hovers in the air, the barrel being its lowest point. Body: drop-shaped, 0.8 m wide, 1.2 m long front to back, 0.5 m tall, the round front end facing forward, narrowing to the back; armour plates on its top, right and left with gaps between them. Searchlight: in the centre of the front end, 0.4 m across. Gun barrel: fixed under the centre of the body, 0.6 m long, pointing forward, its muzzle under the searchlight. Arms: four short thick arms from the body to the four corners; one motor and one rotor (0.45 m across) on top of each arm end, each rotor clear of the body and of its neighbours. Grille with cables: at the narrow back end. Light strip: around the body below the armour plates.",
+  "iso_en": "The large searchlight and the barrel under it face the viewer at the front, the body narrows away to the back, all four rotors seen from above, the drone hovering with nothing under it.",
+  "fix_ru": "Явно сказано, что дрон висит в воздухе: посадочных ног нет (запрещены), стоять ему не на чем."
  },
  {
   "id": "transformer_golem",
@@ -746,7 +766,11 @@
    "glass",
    "cable",
    "clean_ceramic"
-  ]
+  ],
+  "function_en": "A slow walking golem built from a substation transformer: it stomps on its short legs, swings its blunt fists, and its shoulder coils charge up to strike an area with current.",
+  "layout_en": "Overall 2.6 m wide left to right with the arms, 1.6 m front to back, 2.8 m tall. Legs: two, right and left, 0.6 m apart, each foot 0.5 m wide and 0.8 m long flat on the ground; legs with the open frame reach 0.7 m. Open frame: on top of the legs, joining them to the torso, two thick cables inside it. Torso: the transformer tank from 0.7 m to 2.1 m high, 1.6 m wide, 1.0 m deep; black stripes around its lower edge; four cooling fins on each side under the shoulders; vent grille in the middle of its back face. Arms: one on each side, joined to the upper side of the torso at 1.9 m, lowered and held 0.2 m away from the fins, fists at 0.9 m, one hydraulic cylinder on each. Coils: two, one on the right and one on the left top corner of the torso, each on one white insulator, 0.55 m across, tops at 2.8 m. Lamp: on one bent rod rising from the torso top between the coils, closer to the right coil, facing front, no higher than the coils.",
+  "iso_en": "The plain yellow front and the right side with its four fins and the right arm held away from them are visible, both coils and the lamp on its rod seen above the torso, both feet flat on the ground.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "forklift",
@@ -853,7 +877,11 @@
    "iron",
    "rubber",
    "glass"
-  ]
+  ],
+  "function_en": "A driverless forklift that rams the hero: it lowers its huge forks and charges forward, wheels spinning.",
+  "layout_en": "Overall 1.7 m wide left to right, 5.0 m front to back, 3.0 m tall. Forks: two, the front 1.6 m of the length, 0.5 m apart, lying flat 0.1 m above the ground, hanging on the bottom of the mast. Mast: right in front of the body, two uprights 0.9 m apart rising to 3.0 m (the highest point), the two chains in the gap, one hydraulic cylinder with hoses along each upright. Body: 3.1 m long behind the mast, 1.7 m wide, top of the lower body at 1.2 m. Tyres: two on each side under the body, front pair 1.0 m across right behind the mast, back pair 0.7 m across under the counterweight. Cabin: on the middle of the body, 1.5 m long, closed by armour plates, roof at 2.6 m; headlamp on the front edge of the roof, seen between the mast uprights; camera on a bent rod on the right side of the roof, its top below 3.0 m. Counterweight: the back 0.9 m of the body, rounded, the engine grille in its back face.",
+  "iso_en": "The forks pointing to the front left and the mast with the headlamp behind its gap are seen first, the armoured cabin with the camera on the right side of the roof and the counterweight behind; both right tyres visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "welding_arm",
@@ -945,7 +973,11 @@
    "right": "torch at the left edge, arm bending up over the cart, long track at the bottom right",
    "back": "engine grille in the centre of the cart, lowest arm link with its cylinder above, one track at each edge, headlamp hidden",
    "left": "torch at the right edge, arm bending up over the cart, long track at the bottom left"
-  }
+  },
+  "function_en": "A welding robot on a tracked cart: it crawls up, swings its long arm forward and down and burns the hero with the torch at close range.",
+  "layout_en": "Overall 1.8 m wide left to right, 3.0 m front to back, 2.4 m tall. Cart: the back 2.0 m of the length, 1.8 m wide, 0.6 m tall, on two crawler tracks (0.35 m wide) along its right and left sides, running its whole length on the ground. Headlamp: on the cart front face, centred under the arm base. Turntable: in the centre of the cart top. Arm: three links; the first rises from the turntable to 1.5 m, its hydraulic cylinder along its back; the second rises forward to the elbow at 2.4 m, about over the cart front edge; the third slopes forward and down to the wrist 0.8 m ahead of the cart. Torch: 0.75 m long on the wrist, pointing forward and down, its tip 0.4 m above the ground in front of the cart. Cable: along the top of the arm from the turntable to the torch. Grille: in the middle of the cart back face.",
+  "iso_en": "The arm rises from the cart and reaches forward over its front edge, the torch hanging in front of the cart at the front left, the right track and the headlamp visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "delivery_drone",
@@ -1010,7 +1042,11 @@
    "right": "lens at the left edge of the frame, one jaw below, front rotor left, back rotor right",
    "back": "plain frame back, clamp below, rotors at both sides, lens hidden",
    "left": "lens at the right edge of the frame, one jaw below, front rotor right, back rotor left"
-  }
+  },
+  "function_en": "A small parcel drone, one of a swarm of dozens; it hovers and dives at the hero, its parcel clamp empty.",
+  "layout_en": "Overall 0.6 m left to right by 0.6 m front to back including the rotors, 0.25 m tall; it hovers, the clamp being its lowest part. Frame: open box 0.2 m wide in the centre, from 0.12 m to 0.25 m high, motor block and two cables inside; camera lens on its front face. Arms: four, straight from the frame to the four corners. Motors: one on top of each arm end; rotors: one on each motor, 0.2 m across, clear of the frame and of each other. Clamp: under the frame, 0.12 m tall, two flat jaws hanging on the right and left, open outward, nothing between them.",
+  "iso_en": "The lens on the front and the open empty clamp under the frame are visible, all four rotors seen from above.",
+  "fix_ru": "Явно сказано, что дрон висит в воздухе: опор нет, нижняя часть — пустой захват."
  },
  {
   "id": "repair_robot",
@@ -1101,7 +1137,11 @@
    "right": "wrench arm near, lamp facing left, plain cabinet side, open frame and two wheels below",
    "back": "plain cabinet back with the grille, back of the lamp above, wrench arm at the left edge, torch arm at the right edge",
    "left": "torch arm near, torch pointing right, lamp facing right, plain cabinet side, open frame and two wheels below"
-  }
+  },
+  "function_en": "A mechanic robot that never attacks: it rolls up to broken machines or a bridge and fixes them with its wrench and welding torch.",
+  "layout_en": "Overall 1.5 m wide left to right with the arms, 1.1 m front to back, 2.0 m tall. Wheels: four, one under each corner of the frame, 0.3 m across, on the ground. Frame: open, 0.75 m wide, 0.6 m deep, from the axles up to 0.5 m, the motor and two cables inside. Cabinet: standing on the frame, 0.75 m wide, 0.6 m deep, from 0.5 m to 1.5 m, the four drawers one above another on its front face, grille on its back face. Arms: one on each upper side of the cabinet at 1.35 m; the right arm bends out to the right, holding the wrench upright, its jaw at about 1.7 m; the left arm bends out to the left and forward, the torch pointing forward 0.3 m ahead of the cabinet front. Lamp: on a short rod rising from the cabinet top centre to 2.0 m, facing front.",
+  "iso_en": "The four drawers on the front and the right side with the wrench arm are visible, the torch arm sticking out forward at the left, the lamp on its rod above, the open frame and wheels under the cabinet.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "security_android",
@@ -1183,7 +1223,11 @@
    "dark_plastic",
    "rubber",
    "glass"
-  ]
+  ],
+  "function_en": "A humanoid security guard: it carries a carbine, shoots from behind cover and shows an aim line before firing.",
+  "layout_en": "Overall 1.5 m wide left to right across the hands, 0.6 m front to back, 2.1 m tall. Legs: two, straight, feet flat on the ground 0.35 m apart, hips at 1.05 m. Torso: from 1.05 m to 1.75 m, shoulders 0.7 m wide at 1.7 m; light strip across the chest front; grille in the middle of the back with the square hatch under it. Head: on top, from 1.8 m to 2.1 m, the visor band across the front. Arms: from the shoulders down and out at 45 degrees, hands open and empty, at about 1.05 m high, 0.75 m out from the body centre each, not touching the body. Armour plates: on the chest, back, shoulders, forearms, thighs and shins, the same on both sides.",
+  "iso_en": "The visor and the chest strip face the viewer at the front, the right side of the body and both spread arms clearly visible, the two legs apart.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "gun_android_security",
@@ -1245,7 +1289,12 @@
    "back": "mirrored front: muzzle to the left, magazine to the left of the grip, stock at the right",
    "left": "look at the rear end: rounded stock, grip below"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами.",
+  "function_en": "The security android's carbine; the android holds it by the pistol grip and the front of the body.",
+  "layout_en": "Overall 0.8 m long, 0.3 m tall, 0.1 m thick. From the back: the stock 0.2 m long, then the white body 0.4 m long, then the barrel end 0.2 m long ending in the muzzle. Grip: under the back part of the body, sloping down and back, with the trigger in its guard in front of it. Magazine: under the body ahead of the grip, about halfway between the grip and the muzzle, straight down, not as deep as the grip.",
+  "iso_en": "The whole carbine is seen from its side: stock, white body with the grip and magazine under it, and the barrel end all clearly separate.",
+  "camera_en": "seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the stock to the left",
+  "fix_ru": "только раскладка; камера сбоку, дулом влево"
  },
  {
   "id": "heavy_exoskeleton",
@@ -1323,7 +1372,11 @@
    "right": "one arm near with its claw, lamp facing left, toes to the left, thick back plate at the right",
    "back": "closed back plate with the grille in the middle, back of the lamp above, one claw at each edge, two separate legs, hollow hidden",
    "left": "one arm near with its claw, lamp facing right, toes to the right, thick back plate at the left"
-  }
+  },
+  "function_en": "An empty load-lifting exoskeleton that walks by itself: slow, it swings its claws in heavy blows; its weak spot is the engine grille on the back.",
+  "layout_en": "Overall 2.4 m wide left to right across the arms, 1.3 m front to back, 2.7 m tall. Legs: two, 0.6 m apart, from flat feet (0.5 m wide, 0.8 m long) on the ground to the hips at 1.35 m, one hydraulic cylinder on the front of each. Torso: from 1.35 m to 2.4 m, 1.3 m wide at the shoulders; the hollow is the middle half of its front, open from the hips to the shoulders, the two straps hanging inside, the thick back plate closing it behind, the grille in the middle of the back plate. Lamp: on a short rod on top of the torso centre, up to 2.7 m, facing front. Arms: one on each shoulder, held 0.25 m away from the torso sides, hanging down, one hydraulic cylinder on each, the claws hanging at knee level about 0.7 m above the ground.",
+  "iso_en": "The empty hollow with the straps faces the viewer, the right arm with its claw and the right leg with its cylinder visible, the lamp on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "assault_android",
@@ -1404,7 +1457,11 @@
    "paint",
    "cast_iron",
    "glass"
-  ]
+  ],
+  "function_en": "A military combat android that walks in groups and fires bursts from its rifle; its weak spot is the grille on its back.",
+  "layout_en": "Overall 1.6 m wide left to right across the hands, 0.8 m front to back, 2.1 m tall. Legs: two, feet flat on the ground 0.4 m apart, hips at 1.0 m. Torso: from 1.0 m to 1.85 m, leaning slightly forward, shoulders 0.85 m wide at 1.8 m, wider than the hips; vent grille in the middle of the back with the square hatch under it. Head: low, sitting between the shoulders, top at 2.1 m, the slit across its front and the three lenses in a row just under it. Arms: from the shoulders down and out at 45 degrees, hands open and empty at about 1.0 m high, 0.8 m out from the body centre each, not touching the body. Armour plates: on the chest, back, shoulders, forearms, thighs and shins, the same on both sides.",
+  "iso_en": "The slit and the three lenses face the viewer, the right side of the forward-leaning body and both spread arms clearly visible, the two legs apart.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "gun_android_assault",
@@ -1466,7 +1523,12 @@
    "back": "mirrored front: muzzle to the left, magazine to the left of the grip, stock at the right",
    "left": "look at the rear end: wedge-shaped stock, grip below"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами.",
+  "function_en": "The assault android's rifle; the android holds it by the pistol grip and the front of the body and fires bursts.",
+  "layout_en": "Overall 0.95 m long, 0.32 m tall, 0.12 m thick. From the back: the wedge-shaped stock 0.24 m long, then the olive body 0.47 m long, then the thick barrel 0.24 m long ending in the muzzle. Grip: under the back part of the body, sloping down and back, with the trigger in its guard in front of it. Magazine: under the body ahead of the grip, halfway between the grip and the muzzle, 0.16 m deep, the biggest part under the body.",
+  "iso_en": "The whole rifle is seen from its side: stock, faceted body with the grip and the large magazine under it, and the barrel all clearly separate.",
+  "camera_en": "seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the stock to the left",
+  "fix_ru": "только раскладка; камера сбоку, дулом влево"
  },
  {
   "id": "spider_turret",
@@ -1582,7 +1644,11 @@
    "paint",
    "cast_iron",
    "glass"
-  ]
+  ],
+  "function_en": "A gun turret on eight spider legs: it takes a position, turns its turret and fires the long barrel from afar after showing an aim line; the hero must get close.",
+  "layout_en": "Footprint 2.8 m left to right across the feet by 3.2 m front to back including the barrel, 1.6 m tall. Hull: in the centre, 1.4 m wide, 1.6 m long, underside 0.5 m above the ground, top at 1.0 m; its centre 1.2 m in front of the back edge; square hatch on its back face. Legs: eight, four on the right side and four on the left side of the hull, joined along its side evenly from front to back; each rises to a knee level with the hull top, then goes down and out to a foot on the ground 1.4 m from the centre line; front feet 1.2 m ahead of the hull centre, back feet 1.2 m behind it. Turret: on a round ring on the hull top centre, 0.8 m long, top at 1.6 m; slit across its front, three lenses in a row under the slit; vent grille in its back face. Barrel: from the turret front at 1.3 m height, 1.6 m long, straight forward, its tip 0.8 m beyond the front feet.",
+  "iso_en": "The long barrel points to the front left past the front feet, the turret with its slit and lenses facing it, all eight legs spread clearly apart around the hull.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "drill_walker",
@@ -1655,7 +1721,11 @@
    "right": "drill pointing to the left edge, boxy body at the right, lamp facing left, one front and one back leg near",
    "back": "engine grille in the centre of the body, legs at both edges, drill hidden",
    "left": "drill pointing to the right edge, boxy body at the left, lamp facing right, one front and one back leg near"
-  }
+  },
+  "function_en": "A heavy mining machine walking on four legs: it spins its huge drill and rams through cover; the bare joints of its legs are its weak spots.",
+  "layout_en": "Overall 2.8 m wide left to right across the feet, 4.6 m front to back, 3.0 m tall. Body: 2.0 m wide, 2.8 m long at the back of the length, underside 1.0 m above the ground, top at 2.5 m; grille in the middle of its back face. Drill: fixed on the body front by its wide end, 1.75 m across, centred at 1.75 m height, tapering straight forward to the tip 1.8 m ahead of the body, its lowest point 0.9 m above the ground. Legs: four, one at each body corner, the hip joint on the body side, the knee joint bent outward, flat feet on the ground 1.2 m from the centre line, front and back feet 2.4 m apart; the front feet are under the back of the drill, not touching it. Lamp: on a short rod on top of the body front edge, up to 3.0 m, facing forward over the drill.",
+  "iso_en": "The drill points to the front left with its three spiral ridges visible, the boxy body behind it, all four legs with their bare joints standing clearly apart.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "assemblage",
@@ -1750,7 +1820,11 @@
    "right": "profile facing left, one arm near, station on the back at the right, antennas in line above it",
    "back": "wide station across the upper back with three antennas, vent grille below it, arms at both edges, slit hidden",
    "left": "profile facing right, one arm near, station on the back at the left, antennas in line above it"
-  }
+  },
+  "function_en": "A heavy command android: it stays behind the others, strengthens nearby machines through the radio station on its back, and must be killed first.",
+  "layout_en": "Overall 2.0 m wide left to right across the hands, 1.2 m front to back with the radio station, 3.4 m tall with the antennas. Legs: two, thick, feet flat on the ground 0.5 m apart, hips at 1.3 m. Torso: from 1.3 m to 2.5 m, shoulders 1.1 m wide; vent grille on the lower back. Head: low, on top between the shoulders, top at 2.7 m, the slit and the three lenses on its front. Arms: from the shoulders down and out at 45 degrees, hands open and empty at about 1.3 m high, 1.0 m out from the body centre each, not touching the body. Radio station: on the upper back, as wide as the chest, 0.4 m deep, from 1.9 m to 2.6 m. Antennas: three in a row from right to left on the station top, rising to 3.4 m, about 0.7 m above the head top.",
+  "iso_en": "The slit and lenses face the viewer, the right side shows the station on the back, the three antennas rising behind the head, both arms spread clearly apart.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "night_hunter",
@@ -1831,7 +1905,11 @@
    "right": "visor facing left, narrow body, knees pointing to the right, toes to the left",
    "back": "plain head back with the visor ends at both edges, grille on the body, two long legs",
    "left": "visor facing right, narrow body, knees pointing to the left, toes to the right"
-  }
+  },
+  "function_en": "A fast night hunter on two ostrich legs: it sweeps a wide pale scanning beam from its visor head and sees the hero's heat.",
+  "layout_en": "Overall 0.8 m wide left to right, 1.2 m front to back, 2.4 m tall. Feet: two, 0.35 m apart, toes pointing forward, flat on the ground. Legs: from the feet up to the hips at 1.45 m, each with the joint halfway bending backwards like an ostrich, so the knees stick out behind the body. Body: narrow, from 1.45 m to 2.05 m, 0.45 m wide, the grille with cables in the middle of its back; no arms. Head: on top from 2.05 m to 2.4 m, the wide visor curved around its front and sides, 0.8 m wide, wider than the body.",
+  "iso_en": "The wide visor faces the viewer at the front, the right side shows both legs with knees bent backwards, the feet with toes forward.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "cleaner",
@@ -1919,7 +1997,11 @@
    "right": "searchlight and one brush at the left edge, long ribbed body, front right leg at the left, back leg at the right",
    "back": "engine grille in the centre of the body, back leg in the middle below it, front legs behind at both sides",
    "left": "searchlight and one brush at the right edge, long ribbed body, front left leg at the right, back leg at the left"
-  }
+  },
+  "function_en": "A giant street-cleaning machine sent at the highest alarm: it walks on three heavy legs, sweeps a red beam from its searchlight and grinds the hero with the two spinning cutter brushes in front.",
+  "layout_en": "Overall 3.6 m wide left to right, 5.0 m front to back, 4.5 m tall. Body: the garbage truck box, 3.0 m wide, 4.3 m long at the back of the length, underside at 2.25 m, rounded top at 4.5 m, ribs on its right and left sides, grille in the middle of its back face. Searchlight: in the centre of the body front face at 3.4 m height, 1.0 m across. Legs: three; two at the front corners of the body, one at the back centre; each goes down from the body underside to a large flat foot on the ground, the front feet 3.6 m apart, the back foot centred under the back end; one hydraulic cylinder on each leg. Brushes: two, right and left, under the front end of the body, each hanging on one short thick vertical shaft from the body underside, 1.4 m across, lying flat, bristle tips 0.3 m above the ground, their centres under the body front edge, reaching 0.7 m ahead of it, in front of the front legs and inside them, with a clear gap to them.",
+  "iso_en": "The searchlight and the two brushes under it face the viewer, the long ribbed right side with the front right leg and the back leg visible, all three feet on the ground.",
+  "fix_ru": "Щёткам добавлены короткие валы от днища: иначе они висели ни на чём."
  },
  {
   "id": "core_machine",
@@ -2079,7 +2161,11 @@
    "right": "shield edge-on at the left edge, bent arm reaching to it, body behind it, visor facing left, toes to the left",
    "back": "open hatch with three coils in the middle of the back, siren above it, fist arm at the right edge, shield behind the body showing at the left",
    "left": "fist arm near, shield edge-on at the right edge with a gap to the body, visor facing right"
-  }
+  },
+  "function_en": "The bunker warden: it blocks hits with the full-height shield, rams with it, and must be hit from behind, where the open hatch with coils is; at half health it sounds the siren and calls drones.",
+  "layout_en": "Overall 2.1 m wide left to right, 1.8 m front to back, 3.0 m tall. Legs: two, feet flat on the ground 0.6 m apart, hips at 1.4 m. Torso: from 1.4 m to 2.6 m, light strip around the waist; open hatch with the three coils in the middle of its back, siren lamp on the back above the hatch. Head: on top, 2.6 m to 3.0 m, the visor across its front. Shield: upright at the front edge of the footprint, 0.6 m in front of the body, 1.4 m wide, shifted to the right so it covers the right half and the centre of the body, from 0.15 m to 2.6 m high (ankles to chin). Right arm: bent forward from the right shoulder, its hand holding the shield from behind. Left arm: lowered and held away from the left side, the fist at 1.3 m.",
+  "iso_en": "The big shield stands in front, covering the centre and the right of the body, the visor head above it, the left fist arm and the left leg showing beside it, the gap between the shield and the body visible from the right.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "warden_drone",
@@ -2139,7 +2225,11 @@
    "right": "plain disc edge with the light strip, searchlight at the left edge",
    "back": "plain disc edge with the light strip, searchlight hidden",
    "left": "plain disc edge with the light strip, searchlight at the right edge"
-  }
+  },
+  "function_en": "A small flying disc that the Warden calls at half health; it hovers, turns its searchlight on the hero and gives a shock on touch.",
+  "layout_en": "Overall a round disc 0.5 m across and 0.18 m tall; it hovers in the air with nothing under it. Top: white, slightly domed. Underside: graphite, flat. Searchlight: set into the front edge of the disc, 0.12 m tall, facing forward. Light strip: around the disc edge at mid height, running from one side of the searchlight all the way around to its other side.",
+  "iso_en": "The domed top is seen from above and the searchlight on the front edge faces the viewer at the front left; the disc hovers.",
+  "fix_ru": "Явно сказано, что диск висит в воздухе: ног и винтов нет."
  },
  {
   "id": "boss_loader",
@@ -2221,7 +2311,11 @@
    "right": "forks pointing to the left edge, one arm near, lamp facing left, two wheels below, counterweight at the right",
    "back": "counterweight with the grille below, torso back with two cables above, arms at both edges",
    "left": "forks pointing to the right edge, one arm near, lamp facing right, two wheels below, counterweight at the left"
-  }
+  },
+  "function_en": "The logistics bunker boss: it rolls on its forklift chassis and rams in a straight line with the forks in place of its hands, held low in front; when it hits a wall it is stunned.",
+  "layout_en": "Overall 3.6 m wide left to right, 4.4 m front to back, 4.0 m tall. Chassis: 2.8 m wide, 2.9 m long at the back of the length, top at 1.6 m; four wheels 1.0 m across, two on each side under it, on the ground; the counterweight forms its back end, the grille in its back face. Torso: standing on the chassis centre, from 1.6 m to 3.7 m, shoulders 2.2 m wide at 3.4 m, closed front, two cables on its back running down into the chassis top. Lamp: on a short rod on the torso top, up to 4.0 m. Arms: one from each shoulder, held 0.4 m away from the torso sides, upper arm down and slightly back, elbow bent, forearm reaching forward and down to the front edge of the chassis. Forks: on each forearm end two flat forks side by side, 1.5 m long, pointing straight forward past the chassis front, lying level 0.5 m above the ground; the right pair and the left pair 1.6 m apart.",
+  "iso_en": "Both pairs of forks point to the front left, held low ahead of the chassis, the torso with the lamp above, the right arm and both right wheels visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_transformer",
@@ -2299,7 +2393,11 @@
    "right": "same tower, headlamp at the left edge of the tank, one cable down the middle, grille hidden",
    "back": "vent grille in the centre of the tank, insulators around it, copper ring on top, headlamp hidden",
    "left": "same tower, headlamp at the right edge of the tank, one cable down the middle, grille hidden"
-  }
+  },
+  "function_en": "The power grid boss: a switched-on transformer tower that sends current through puddles across the arena; it cannot move, its copper ring spins, and the hero wins by smashing the coils at the arena edges.",
+  "layout_en": "Overall 3.0 m left to right by 3.0 m front to back, 5.0 m tall. Base plate: round, 3.0 m across, 0.2 m tall, on the ground. Tank: standing on the centre of the base plate, 1.5 m across, from 0.2 m to 3.95 m high; the stripe band around its bottom; headlamp on its front face at 2.7 m; vent grille on its back face at 2.7 m. Insulators: six, standing on the base plate in a circle 2.6 m across around the tank, 0.3 m clear of it, each 2.5 m tall; none directly in front of the lamp or behind the grille, so both are clearly seen above and between them. Cables: two, from the tank top down its right and left sides to the base plate, close to the tank. Discharge ring: flat, 1.5 m across, at 4.7 m height, on one short axle rising from the tank top centre, four spokes from the axle to the ring.",
+  "iso_en": "The tower stands on its round base plate, the headlamp on the front of the tank visible between the insulators, the copper ring seen from slightly above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_transformer_coil",
@@ -2361,7 +2459,11 @@
    "yellow_paint",
    "cable",
    "clean_ceramic"
-  ]
+  ],
+  "function_en": "A high-voltage coil at the edge of the Transformer's arena; the hero smashes it to beat the boss.",
+  "layout_en": "Overall 1.2 m left to right by 1.2 m front to back, 2.2 m tall. Foot block: square, 1.2 m by 1.2 m, 0.3 m tall, on the ground; the cable end sticks 0.2 m out of the middle of its back face. Insulators: four, one on each corner of the foot block top, 0.45 m tall. Coil: standing on the four insulators, 0.9 m across, from 0.75 m to 2.05 m high, about twelve thick turns. Cap: on the coil top, up to 2.2 m.",
+  "iso_en": "The coil with its thick turns stands on four insulators over the striped foot block; three insulators and the front and right faces of the block are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_strider",
@@ -2445,7 +2547,11 @@
    "right": "hull wedge pointing to the left, plain side of one launcher near, leg below with three joints, toes to the left",
    "back": "vent grille in the centre of the hull, plain launcher back at each side, two separate legs",
    "left": "hull wedge pointing to the right, plain side of one launcher near, leg below with three joints, toes to the right"
-  }
+  },
+  "function_en": "The Arsenal boss: a giant walker that stomps and fires rockets from the two launchers on its hull sides; its weak spots are the exposed leg joints.",
+  "layout_en": "Overall 3.8 m wide left to right, 3.2 m front to back, 5.0 m tall. Legs: two, thick, from the hull underside at 3.0 m down to wide feet flat on the ground, feet 1.6 m apart centre to centre; joints at the hip (3.0 m), knee (1.6 m, bent slightly forward) and ankle (0.4 m). Hull: on top of the legs, from 3.0 m to 5.0 m, 1.9 m wide, leaning forward, its wedge nose pointing forward; the slit across its front and three lenses in a row under it; vent grille in the middle of its back face. Launchers: two, boxy, one fixed on the right side and one on the left side of the hull, each 0.75 m wide, the six openings (two rows of three) on their front faces facing forward.",
+  "iso_en": "The hull nose with the slit and lenses and both launchers with their openings face the viewer at the front left, the right leg with its three bright joints visible, both feet on the ground.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_swarm_core",
@@ -2509,7 +2615,11 @@
    "right": "same as FRONT",
    "back": "same as FRONT",
    "left": "same as FRONT"
-  }
+  },
+  "function_en": "The swarm mother: a closed armoured ball hovering amid a cloud of drones; an EMP opens its petals for a few seconds to expose the light core inside.",
+  "layout_en": "Overall a ball 2.5 m across and 2.5 m tall; it hovers in the air with nothing under it. Petals: eight identical plates, each running from the top point to the bottom point, evenly around the ball, widest at the middle, closed tight with dark seams between them. Sockets: two in each petal, 16 in total, one above and one below the middle, each 0.4 m tall, pointed end up.",
+  "iso_en": "The closed ball hovers, seen slightly from above: the top point where the petals meet and about four petals with their sockets in two rows are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_swarm_heart",
@@ -2559,7 +2669,10 @@
    "back": "same as FRONT",
    "left": "same as FRONT"
   },
-  "note": "Вид утверждён пользователем 2026-12-08. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами."
+  "note": "Вид утверждён пользователем 2026-12-08. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами.",
+  "layout_en": "Overall a solid ball 1.2 m across, about six large flat facets across its visible face, no openings.",
+  "iso_en": "One plain faceted ball, its facets catching the light.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_swarm_drone",
@@ -2613,7 +2726,11 @@
    "right": "wedge pointing to the left edge, lens on top at the left",
    "back": "flat plain back, lens hidden",
    "left": "wedge pointing to the right edge, lens on top at the right"
-  }
+  },
+  "function_en": "One of the swarm's small wedge drones; it flies in a cloud around the mother core and dives at the hero.",
+  "layout_en": "Overall 0.28 m wide left to right, 0.4 m front to back, 0.12 m tall; it hovers with nothing under it. Wedge: pointed at the front, the flat wide back 0.28 m wide and 0.12 m tall, the flat underside level. Lens: on the top face 0.08 m behind the point, 0.07 m across.",
+  "iso_en": "The wedge points to the front left, its top face with the lens seen from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "boss_core_guardian",
@@ -2711,7 +2828,11 @@
    "right": "body edge-on, clamp sticking out at the left, arms edge-on, rotors at the right",
    "back": "top of the body in the centre, plain, four rotors nearest to the viewer, broken stumps below, clamp hidden",
    "left": "body edge-on, clamp sticking out at the right, arms edge-on, rotors at the left"
-  }
+  },
+  "function_en": "A big cargo drone that crashed onto the outskirts: it stands on its edge, belly to the front, and the hero loots the containers and med cabinet dropped next to it.",
+  "layout_en": "Overall 6.0 m wide left to right, 2.2 m front to back, 4.0 m tall. Body: rounded, tipped up on its edge so its belly faces front and its top faces back, 2.4 m across left to right, 2.4 m tall, 1.4 m thick front to back, its lower edge resting on the ground in the centre of the footprint, dented. Broken stumps: four short torn arm ends on the lower half of the body, two on each side, their ends against the ground. Whole arms: four on the upper half, fanned out in the plane of the body: one straight to the left and one straight to the right at 1.2 m height, one up-left and one up-right at 45 degrees; each 1.2 m long. Rotors: one at the end of each whole arm, on the back side (the drone's top), 1.2 m across, stopped; the side rotors reach the left and right edges, the upper ones reach 4.0 m. Clamp: on the belly centre, two thick open jaws right and left, 1.2 m wide, sticking 0.4 m forward; the turquoise panel on the belly above it. Light strip: around the body edge.",
+  "iso_en": "The belly with the empty clamp and the turquoise panel faces the viewer, the four whole arms fan up and out to both sides with their rotors behind them, the broken stumps against the ground below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "cargo_drone_mil_wreck",
@@ -2775,7 +2896,11 @@
    "right": "right tip nearest and raised, swept front edge at the left, flat back edge at the right",
    "back": "two halves rising to both edges, break in the centre, grille just left of the break, slit hidden",
    "left": "left tip nearest and raised, swept front edge at the right, flat back edge at the left"
-  }
+  },
+  "function_en": "A crashed military flying wing broken in half; the hero loots the military crates next to it.",
+  "layout_en": "Overall 7.0 m wide left to right, 3.2 m front to back, 1.5 m tall. Two halves, right and left, each 3.5 m wide, meeting at the break in the centre, where both rest on the ground and are thickest (0.5 m); from the break each half rises outward to its raised tip, the tip underside 1.0 m above the ground and the tip top at 1.5 m. Front edge of each half sweeps backwards from the break to the tip: 3.2 m deep at the break, 1.0 m at the tips; back edge straight. Torn ribs: along the break, between the halves. Slit: in the front edge of the left half, 0.5 m left of the break. Vent grille: in the back edge of the right half, 0.5 m right of the break.",
+  "iso_en": "The flat V of the broken wing with both raised tips, the torn ribs at the break and the slit in the front edge of the left half are visible; the grille on the back edge is hidden.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "convoy_hauler",
@@ -2844,7 +2969,11 @@
    "right": "long platform, three wheels, camera at the left edge",
    "back": "striped back edge with the grille in the centre, camera far at the left, one wheel at each side",
    "left": "long platform, three wheels, camera at the right edge behind the platform"
-  }
+  },
+  "function_en": "A driverless cargo hauler in a convoy moving along its route; it carries one container on its flat top, which the hero loots after the convoy is stopped.",
+  "layout_en": "Overall 2.6 m wide left to right, 6.0 m front to back, 1.8 m tall with the camera. Platform: 2.6 m wide, 6.0 m long, from 0.9 m to 1.2 m high, the stripes along all four edges, top flat and empty. Wheels: six, 0.9 m across, three along each side under the platform edges, front, middle and back, on the ground. Frame: dark, under the platform between the wheels. Headlamp: in the middle of the front edge face. Camera: on a short bent rod rising from the front right corner of the platform to 1.8 m. Grille: in the middle of the back edge face.",
+  "iso_en": "The empty flat top is seen from above, the front edge with the headlamp and the right side with its three wheels visible, the camera at the front right corner.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_woodcutter_1",
@@ -2946,7 +3075,11 @@
    "iron",
    "glass",
    "cable"
-  ]
+  ],
+  "function_en": "A homemade woodcutter worker: a circular saw is fitted into the coupling at the end of its long arm, and it rolls up to a tree and cuts the trunk near the ground; a battery goes into the slot on its back.",
+  "layout_en": "Overall 0.9 m wide left to right, 1.9 m front to back with the arm, 1.5 m tall. Deck: the back half of the length (0.95 m), 0.9 m wide, top at 0.3 m, on four wheels at its corners (front 0.25 m across, back 0.35 m). Pipe frame: standing on the deck centre, 0.6 m wide, 0.6 m deep, from 0.3 m to 1.25 m, four uprights with crossbars at the top and bottom; one loose wire on its right side and one on its left side, each with three tape wraps. Battery slot: fixed between the two back uprights at about 0.8 m. Head: on the frame top centre, from 1.25 m to 1.5 m, the eye on its front. Arm: fixed to the front of the frame at 0.9 m height, reaching straight forward past the deck front, the elbow halfway, its end sloping down so the empty round coupling sits 0.95 m ahead of the deck at 0.6 m height, facing forward.",
+  "iso_en": "The arm reaches to the front left past the deck with the empty coupling at its end, the bare pipe frame with the right wire and tape on the deck, the head and eye on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_woodcutter_2",
@@ -3052,7 +3185,11 @@
    "iron",
    "glass",
    "blue_paint"
-  ]
+  ],
+  "function_en": "The level 2 woodcutter: the same mower chassis and long saw arm, the bare pipe frame now closed with blue painted sheet-metal panels.",
+  "layout_en": "Exactly the same layout as level 1. Overall 0.9 m wide left to right, 1.9 m front to back with the arm, 1.5 m tall. Deck: the back half of the length (0.95 m), 0.9 m wide, top at 0.3 m, on four wheels at its corners (front 0.25 m across, back 0.35 m). Box body: on the deck centre in place of the pipe frame, 0.6 m wide, 0.6 m deep, from 0.3 m to 1.25 m, closed with flat blue panels; battery slot set into its back panel at about 0.8 m. Head: on the body top centre, from 1.25 m to 1.5 m, the eye on its front. Arm: fixed to the front of the body at 0.9 m height, reaching straight forward past the deck front, the elbow halfway, its end sloping down so the empty round coupling sits 0.95 m ahead of the deck at 0.6 m height, facing forward.",
+  "iso_en": "The arm reaches to the front left past the deck with the empty coupling at its end, the closed blue box body on the deck, the head and eye on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_woodcutter_3",
@@ -3162,7 +3299,11 @@
    "right": "arm reaching to the left edge, eye facing left, closed blue box body above the deck at the right, smaller front wheel left, larger back wheel right, bucket near on the body",
    "back": "closed blue box body with the battery slot in its middle, plain back of the head, two larger wheels, arm hidden, bucket at the left, lantern at the right",
    "left": "arm reaching to the right edge, eye facing right, closed blue box body above the deck at the left, smaller front wheel right, larger back wheel left, lantern near on the body"
-  }
+  },
+  "function_en": "The level 3 woodcutter: the same mower chassis and long saw arm in a neat blue body, with a second lantern and a resin bucket for its tar log skill.",
+  "layout_en": "Exactly the same layout as level 2. Overall 0.9 m wide left to right, 1.9 m front to back with the arm, 1.5 m tall. Deck: the back half of the length (0.95 m), 0.9 m wide, top at 0.3 m, on four wheels at its corners (front 0.25 m across, back 0.35 m). Box body: on the deck centre, 0.6 m wide, 0.6 m deep, from 0.3 m to 1.25 m, neat blue panels; battery slot in the middle of its back. Head: on the body top centre, from 1.25 m to 1.5 m, the eye on its front. Arm: fixed to the front of the body at 0.9 m height, reaching straight forward past the deck front, the elbow halfway, the empty round coupling 0.95 m ahead of the deck at 0.6 m height. Lantern: on the middle of the left side of the body at 1.0 m. Bucket: 0.3 m tall, hanging on a hook on the middle of the right side of the body, its bottom 0.6 m above the ground, clear of the right wheels.",
+  "iso_en": "The arm reaches to the front left with the empty coupling, the neat blue body with the resin bucket hanging on its right side clearly visible, the head and eye on top; the lantern on the left side may just show.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_porter_1",
@@ -3258,7 +3399,11 @@
    "rubber",
    "glass",
    "cable"
-  ]
+  ],
+  "function_en": "A homemade porter worker built from a shopping trolley on a wide wheeled base: a cargo platform is laid on the two rails on the basket rim and it carries loads around the shelter; a battery goes into the slot at the back.",
+  "layout_en": "Overall 1.3 m wide left to right, 1.7 m front to back, 1.3 m tall. Undercarriage: welded pipe frame 1.3 m wide, 1.7 m long, from 0.15 m to 0.45 m high, on four wheels 0.43 m across, one at each corner; one loose wire on its right side and one on its left side, each with three tape wraps. Trolley: standing on the undercarriage centre by its own frame, no casters; the basket 0.87 m wide and 1.13 m long, bottom at 0.65 m, rim at 1.25 m; the push handle across the back just below the rim. Rails: two flat rails on the rim, right and left, running its whole length, top at 1.3 m, the highest point. Head: on a short post rising from the front of the undercarriage just in front of the basket, the head top at 1.1 m, below the rim, the eye facing forward. Battery slot: at the back of the undercarriage, under the push handle.",
+  "iso_en": "The head and eye stand in front of the empty wire basket, the right side shows the open pipe undercarriage, the wire with tape and both right wheels, the two rails seen on the rim from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_porter_2",
@@ -3358,7 +3503,11 @@
    "rubber",
    "glass",
    "blue_paint"
-  ]
+  ],
+  "function_en": "The level 2 porter: the same trolley on the same wide base, the bare pipe undercarriage now closed with blue painted sheet-metal panels.",
+  "layout_en": "Exactly the same layout as level 1. Overall 1.3 m wide left to right, 1.7 m front to back, 1.3 m tall. Undercarriage: 1.3 m wide, 1.7 m long, from 0.15 m to 0.45 m high, closed with flat blue panels on all sides, on four wheels 0.43 m across, one at each corner. Trolley: standing on the undercarriage centre by its own frame, no casters; the basket 0.87 m wide and 1.13 m long, bottom at 0.65 m, rim at 1.25 m; the push handle across the back just below the rim. Rails: two flat rails on the rim, right and left, running its whole length, top at 1.3 m, the highest point. Head: on a short post rising from the front of the undercarriage just in front of the basket, the head top at 1.1 m, below the rim. Battery slot: in the back panel of the undercarriage, under the push handle.",
+  "iso_en": "The head and eye stand in front of the empty wire basket, the closed blue undercarriage and both right wheels visible, the two rails seen on the rim from above.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_porter_3",
@@ -3460,7 +3609,11 @@
    "right": "head at the left edge facing left, basket in the middle, push handle at the right edge, closed blue undercarriage with two large wheels, one rail along the rim, rod with the pennant at the right edge",
    "back": "push handle across the basket, battery slot below it in the undercarriage, one large wheel at each side, head hidden behind the basket, rod with the pennant at the left edge, nearest",
    "left": "head at the right edge facing right, basket in the middle, push handle at the left edge, closed blue undercarriage with two large wheels, one rail along the rim, rod with the pennant at the left edge, lantern near on the undercarriage"
-  }
+  },
+  "function_en": "The level 3 porter: the same trolley on a neat blue base, with a second lantern and a tall pennant rod so it is seen from afar.",
+  "layout_en": "Same layout as level 2, slightly longer. Overall 1.3 m wide left to right, 1.8 m front to back, 2.3 m tall with the rod. Undercarriage: 1.3 m wide, 1.8 m long, from 0.15 m to 0.45 m high, neat blue panels, on four wheels 0.46 m across, one at each corner. Trolley: standing on the undercarriage centre by its own frame, no casters; the basket 0.87 m wide and 1.2 m long, bottom at 0.65 m, rim at 1.25 m; the push handle across the back just below the rim. Rails: two flat rails on the rim, right and left, top at 1.31 m. Head: on a short post in front of the basket, head top at 1.1 m, below the rim. Battery slot: in the back of the undercarriage under the push handle. Lantern: on the middle of the left side of the undercarriage. Rod: fixed at the outer back right corner of the undercarriage, rising straight up to 2.3 m, clear of the basket, the small pennant at its top.",
+  "iso_en": "The head in front of the empty basket, the right side of the blue undercarriage with both right wheels, and the tall rod with the pennant rising at the back right corner are all visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_fisher_1",
@@ -3555,7 +3708,11 @@
    "cloth",
    "glass",
    "cable"
-  ]
+  ],
+  "function_en": "A homemade fisherman worker that sits on its box at the shore: it casts with the rod arm on its right and works a net fitted into the coupling of its left arm; a battery goes into the slot on its back.",
+  "layout_en": "Overall 0.9 m wide left to right, 2.4 m front to back with the rod, 2.0 m tall at the rod tip. Box: on the ground at the back of the footprint, 0.7 m wide, 0.8 m deep, 0.4 m tall. Body: the deck chair sitting on the box top, its tube frame from 0.4 m to 1.35 m, 0.6 m wide, leaning slightly back, the striped canvas facing front; one loose wire on its right side and one on its left side, each with three tape wraps; battery slot between the two back tubes at about 0.9 m. Head: on the top of the frame, from 1.35 m to 1.6 m, the eye facing forward. Rod arm: joined to the right side of the frame at 1.0 m, rising forward at a low angle, about 1.9 m long, with the reel near its base, its tip 1.6 m ahead of the body at 2.0 m, no line. Short arm: joined to the left side of the frame at 1.0 m, pointing straight forward 0.4 m, the empty round coupling at its end.",
+  "iso_en": "The striped canvas and the eye face the viewer, the rod rises from the right side far forward to the front left, the short arm with the coupling at the left, the chair sitting on its box.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_fisher_2",
@@ -3654,7 +3811,11 @@
    "cloth",
    "glass",
    "blue_paint"
-  ]
+  ],
+  "function_en": "The level 2 fisherman: the same deck chair on its box with the rod and the net arm, the bare tube frame now closed with blue painted panels at the back and sides.",
+  "layout_en": "Exactly the same layout as level 1. Overall 0.9 m wide left to right, 2.4 m front to back with the rod, 2.0 m tall at the rod tip. Box: on the ground at the back of the footprint, 0.7 m wide, 0.8 m deep, 0.4 m tall. Body: the deck chair sitting on the box top, from 0.4 m to 1.35 m, 0.6 m wide, leaning slightly back, the striped canvas facing front; three blue panels closing its back, right and left sides; battery slot set into the back panel at about 0.9 m. Head: on top, from 1.35 m to 1.6 m, the eye facing forward. Rod arm: joined to the right side at 1.0 m, rising forward at a low angle, about 1.9 m long, the reel near its base, its tip 1.6 m ahead of the body at 2.0 m. Short arm: joined to the left side at 1.0 m, pointing straight forward 0.4 m, the empty coupling at its end.",
+  "iso_en": "The striped canvas and the eye face the viewer, the blue right panel is seen beside it, the rod rises far forward to the front left, the chair sitting on its box.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_fisher_3",
@@ -3755,7 +3916,11 @@
    "cloth",
    "glass",
    "blue_paint"
-  ]
+  ],
+  "function_en": "The level 3 fisherman: the same deck chair on its box with the rod and the net arm in neat blue panels, with a fishing hat and a second lantern.",
+  "layout_en": "Exactly the same layout as level 2. Overall 0.9 m wide left to right, 2.4 m front to back with the rod, 2.0 m tall at the rod tip. Box: on the ground at the back of the footprint, 0.7 m wide, 0.8 m deep, 0.4 m tall. Body: the deck chair sitting on the box top, from 0.4 m to 1.35 m, 0.6 m wide, leaning slightly back, striped canvas facing front, neat blue panels on its back, right and left sides; battery slot in the back panel. Head: on top, from 1.35 m to 1.6 m, the eye facing forward. Hat: on the head, 0.5 m across the brim, top at about 1.75 m, the eye clearly below the brim. Lantern: on the left front edge of the body at 1.2 m. Rod arm: joined to the right side at 1.0 m, rising forward at a low angle, about 1.9 m long, its tip 1.6 m ahead of the body at 2.0 m, above the hat. Short arm: joined to the left side at 1.0 m, pointing straight forward 0.4 m, the empty coupling at its end.",
+  "iso_en": "The striped canvas, the eye under the hat brim and the lantern at the left front edge face the viewer, the rod rises far forward to the front left.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_cook_1",
@@ -3860,7 +4025,11 @@
    "rubber",
    "glass",
    "cable"
-  ]
+  ],
+  "function_en": "A homemade cook worker built from a food processor: it rolls up to the kitchen stove and stirs with the big ladle in its right arm; a battery goes into the slot on its back.",
+  "layout_en": "Overall 1.0 m wide left to right with the arm and ladle, 0.9 m front to back, 1.5 m tall. Wheels: four, 0.15 m across, one under each corner of the frame. Pipe frame: 0.6 m wide, 0.6 m deep, from 0.15 m to 0.45 m; one loose wire on its right side and one on its left side, each with three tape wraps. Body: the food processor standing on the frame, 0.55 m wide, from 0.45 m to 1.15 m, the dial on its front; battery slot in the middle of its back. Head: the lidded pot on the body top, 0.55 m wide, from 1.15 m to 1.5 m, a handle on its right and left, the eye on its front. Arm: joined to the right side of the body at 0.9 m, bent out to the right, its hand 0.3 m from the body holding the ladle upright by its handle; the ladle 0.75 m long, handle end at 0.65 m, bowl at the top level with the pot, not above it.",
+  "iso_en": "The dial and the eye on the pot face the viewer, the right arm with the upright ladle stands clear of the right side of the body, the pipe frame and wheels below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_cook_2",
@@ -3968,7 +4137,11 @@
    "rubber",
    "glass",
    "blue_paint"
-  ]
+  ],
+  "function_en": "The level 2 cook: the same food processor with the pot head and the ladle arm, the bare pipe frame below now a closed blue painted lower body.",
+  "layout_en": "Exactly the same layout as level 1. Overall 1.0 m wide left to right with the arm and ladle, 0.9 m front to back, 1.5 m tall. Wheels: four, 0.15 m across, one under each corner of the lower body. Lower body: 0.6 m wide, 0.6 m deep, from 0.15 m to 0.45 m, closed with flat blue panels. Body: the food processor on it, 0.55 m wide, from 0.45 m to 1.15 m, the dial on its front; battery slot in the middle of its back. Head: the lidded pot, 0.55 m wide, from 1.15 m to 1.5 m, a handle on its right and left, the eye on its front. Arm: joined to the right side of the body at 0.9 m, bent out to the right, its hand 0.3 m from the body holding the ladle upright; the ladle 0.75 m long, its bowl at the top level with the pot.",
+  "iso_en": "The dial and the eye on the pot face the viewer, the right arm with the upright ladle stands clear of the body, the blue lower body and wheels below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_cook_3",
@@ -4079,7 +4252,11 @@
    "right": "arm and upright ladle near, in front of the white body, eye facing left, blue lower body below, two wheels, chef hat on the pot",
    "back": "plain white back with the battery slot in its middle, pot without the eye, blue lower body below, arm with the ladle at the left edge, no dial, chef hat on the pot, lantern at the right",
    "left": "plain white side, eye facing right, blue lower body below, two wheels, arm hidden behind the body, chef hat on the pot, lantern near"
-  }
+  },
+  "function_en": "The level 3 cook: the same food processor with the pot head and the ladle arm on a neat blue lower body, with a chef hat and a second lantern.",
+  "layout_en": "Same layout as level 2 with a hat on top. Overall 1.0 m wide left to right with the arm and ladle, 0.9 m front to back, 1.8 m tall. Wheels: four, 0.15 m across, one under each corner of the lower body. Lower body: 0.6 m wide, 0.6 m deep, from 0.15 m to 0.45 m, neat blue panels; lantern on the middle of its left side. Body: the food processor, 0.55 m wide, from 0.45 m to 1.15 m, the dial on its front; battery slot in the middle of its back. Head: the lidded pot, 0.55 m wide, from 1.15 m to 1.5 m, the eye on its front. Chef hat: standing on the pot lid, from 1.5 m to 1.8 m. Arm: joined to the right side of the body at 0.9 m, bent out to the right, its hand 0.3 m from the body holding the ladle upright; the ladle 0.72 m long, its bowl at the top level with the pot, below the hat.",
+  "iso_en": "The dial, the eye on the pot and the chef hat face the viewer, the right arm with the upright ladle stands clear of the body; the lantern on the left side may just show.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_builder_1",
@@ -4284,7 +4461,11 @@
    "rubber",
    "glass",
    "blue_paint"
-  ]
+  ],
+  "function_en": "The level 2 builder: a small cabinless excavator robot that digs and carries earth with its front bucket at construction sites; the bare pipe frame of level 1 is now a closed blue body.",
+  "layout_en": "Same layout as level 1. Overall 1.3 m wide left to right, 2.4 m front to back with the bucket, 2.0 m tall. Tracks: two, right and left, 0.3 m wide, 0.5 m tall, the back 1.45 m of the length, on the ground with a gap between them. Chassis: on the tracks, 1.3 m wide, from 0.5 m to 0.75 m, the stripes on its front and back edges. Box body: on the chassis centre, 0.75 m wide, 0.75 m deep, from 0.75 m to 1.65 m, closed with flat blue panels; battery slot set into its back panel. Head: on the body top centre, the eye on its front, the hard hat on it, top at 2.0 m. Arm: joined to the front centre of the chassis at 0.7 m, rising forward to the elbow at 1.3 m, then down to the bucket; bucket 0.7 m wide, resting on the ground in front of the tracks, its teeth pointing forward, the front 0.95 m of the length.",
+  "iso_en": "The bucket rests on the ground at the front left with the arm rising over it, the blue box body and the head with its hard hat behind, the right track along the whole side.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_builder_3",
@@ -4390,7 +4571,11 @@
    "right": "bucket at the left edge low, arm bending up to the chassis, closed blue box body above the long track at the right, eye facing left, lantern near on the body, crossed tubes flat against the back at the right",
    "back": "closed blue box body with the battery slot in its middle, back of the hard hat, striped chassis edge, one track at each side, bucket and arm hidden, crossed tubes above the battery slot, lantern at the left",
    "left": "bucket at the right edge low, arm bending up to the chassis, closed blue box body above the long track at the left, eye facing right, crossed tubes flat against the back at the left"
-  }
+  },
+  "function_en": "The level 3 builder: the same small excavator robot in a neat blue body, with a second lantern and crossed blueprint tubes on its back.",
+  "layout_en": "Exactly the same layout as level 2. Overall 1.3 m wide left to right, 2.4 m front to back with the bucket, 2.0 m tall. Tracks: two, right and left, 0.3 m wide, 0.5 m tall, the back 1.45 m of the length. Chassis: on the tracks, 1.3 m wide, from 0.5 m to 0.75 m, stripes on its front and back edges. Body: on the chassis centre, 0.75 m wide, 0.75 m deep, from 0.75 m to 1.65 m, neat blue panels; lantern on the middle of its right side at 1.3 m; battery slot in the middle of its back. Tubes: two, 0.65 m long, strapped flat to the upper back above the battery slot, crossed like an X, their upper ends sticking up behind the body on both sides of the head. Head: on the body top centre, eye on its front, hard hat on it, top at 2.0 m. Arm: joined to the front centre of the chassis at 0.7 m, rising forward to the elbow at 1.3 m, then down to the bucket; bucket 0.7 m wide resting on the ground in front of the tracks.",
+  "iso_en": "The bucket on the ground at the front left, the blue body with the lantern on its right side, the hard hat head and the tube ends rising behind it are all visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_mason_1",
@@ -4483,7 +4668,11 @@
    "right": "gripper arm near pointing left, drum behind it, eye facing left, open pipe box frame above the long track",
    "back": "plain drum back, open pipe box frame with the battery slot below it, gripper arm at the left edge, coupling arm at the right edge",
    "left": "coupling arm near pointing right, drum behind it, eye facing right, open pipe box frame above the long track"
-  }
+  },
+  "function_en": "A homemade stonemason worker built from a concrete mixer on tracks: a rock drill is fitted into the coupling of its left arm and it breaks stone, holding pieces with the gripper of its right arm; a battery goes into the slot at the back.",
+  "layout_en": "Overall 1.5 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long, on the ground with a gap between them. Pipe frame: standing on the tracks, 0.8 m wide, 0.8 m deep, from 0.38 m to 0.76 m; one loose wire on its right side and one on its left, each with three tape wraps; battery slot in the middle of its back. Drum: standing on the frame, wide end down, 0.75 m across, from 0.76 m to 1.52 m, the narrow mouth up. Head: sitting in the drum mouth, from 1.52 m to 1.9 m, the eye on its front. Arms: one on each side of the drum at 1.2 m, held 0.15 m away from it, each 0.75 m long bending forward and slightly down; the left one ends in the empty round coupling, the right one in the two-finger gripper, both ending 0.3 m ahead of the tracks at about 0.9 m height.",
+  "iso_en": "The drum with the head and eye on top faces the viewer, the right arm with its gripper and the left arm with its coupling both reach forward, the bare pipe frame and the right track below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_mason_2",
@@ -4580,7 +4769,11 @@
    "right": "gripper arm near pointing left, drum behind it, eye facing left, closed blue box frame above the long track",
    "back": "plain drum back, closed blue box frame with the battery slot below it, gripper arm at the left edge, coupling arm at the right edge",
    "left": "coupling arm near pointing right, drum behind it, eye facing right, closed blue box frame above the long track"
-  }
+  },
+  "function_en": "The level 2 stonemason: the same mixer drum on tracks with the drill and gripper arms, the bare pipe frame now closed with blue painted panels.",
+  "layout_en": "Exactly the same layout as level 1. Overall 1.5 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long, on the ground with a gap between them. Box frame: standing on the tracks, 0.8 m wide, 0.8 m deep, from 0.38 m to 0.76 m, closed with flat blue panels; battery slot in the middle of its back. Drum: standing on the frame, wide end down, 0.75 m across, from 0.76 m to 1.52 m. Head: sitting in the drum mouth, from 1.52 m to 1.9 m, the eye on its front. Arms: one on each side of the drum at 1.2 m, held 0.15 m away from it, each 0.75 m long bending forward and slightly down; left one with the empty coupling, right one with the gripper, both ending 0.3 m ahead of the tracks at about 0.9 m height.",
+  "iso_en": "The drum with the head and eye faces the viewer, both arms reach forward, the closed blue frame and the right track below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_mason_3",
@@ -4681,7 +4874,11 @@
    "right": "gripper arm near pointing left, drum behind it, eye facing left, neat blue box frame above the long track, quartz jar at the left edge of the frame",
    "back": "plain drum back, neat blue box frame with the battery slot below it, gripper arm at the left edge, coupling arm at the right edge, lantern at the right of the frame",
    "left": "coupling arm near pointing right, drum behind it, eye facing right, neat blue box frame above the long track, quartz jar at the right edge of the frame, lantern near on the frame"
-  }
+  },
+  "function_en": "The level 3 stonemason: the same mixer drum on tracks with the drill and gripper arms on a neat blue frame, with a second lantern and a jar with a quartz crystal.",
+  "layout_en": "Exactly the same layout as level 2. Overall 1.5 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.8 m wide, 0.8 m deep, from 0.38 m to 0.76 m, neat blue panels; the quartz jar, 0.2 m tall, fixed on the middle of its front face; lantern on the middle of its left side; battery slot in the middle of its back. Drum: on the frame, wide end down, 0.75 m across, from 0.76 m to 1.52 m. Head: in the drum mouth, from 1.52 m to 1.9 m, eye on its front. Arms: one on each side of the drum at 1.2 m, held 0.15 m away from it, each 0.75 m long bending forward and slightly down; left one with the empty coupling, right one with the gripper, both ending 0.3 m ahead of the tracks at about 0.9 m height, above the jar.",
+  "iso_en": "The drum with the head, the jar with the crystal on the front of the blue frame and both forward-reaching arms are visible; the lantern on the left side may just show.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_gardener_1",
@@ -4772,7 +4969,11 @@
    "right": "watering can near with its spout to the left, tray behind it, eye facing left at the left end, open pipe low box frame and two near legs below",
    "back": "back wall of the tray, open pipe low box frame with the battery slot below it, watering can at the left edge, coupling arm at the right edge, long legs",
    "left": "coupling arm near pointing right, tray behind it, eye facing right at the right end, open pipe low box frame and two near legs below"
-  }
+  },
+  "function_en": "A homemade gardener worker built from a wheelbarrow tray on four stilts, so it can step over the beds: a tiller is fitted into the coupling of its left arm and it waters with the can in its right hand; a battery goes into the slot at the back.",
+  "layout_en": "Overall 1.3 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Stilts: four, thin and straight, one under each corner of the frame, from small flat feet on the ground up to 0.95 m, feet 0.6 m apart left to right and 0.8 m front to back. Pipe frame: on the stilts, 0.65 m wide, 0.9 m long, from 0.95 m to 1.15 m; one loose wire on its right side and one on its left, each with three tape wraps; battery slot in the middle of its back. Tray: on the frame, open side up, empty, 0.65 m wide, 1.0 m long, from 1.15 m to 1.5 m, sloping front and back walls. Head: on a short post at the front edge of the tray, top at 1.9 m, the eye facing forward. Arms: one on each side of the tray at 1.35 m, held 0.15 m away from it, reaching forward; the left one ends in the empty round coupling 0.3 m ahead of the tray; the right hand holds the watering can level at about 1.2 m, beside the front of the tray, spout pointing forward.",
+  "iso_en": "The head and eye at the front of the tray, the watering can held on the right with its spout forward, the bare pipe frame and all four long stilts standing clearly apart are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_gardener_2",
@@ -4867,7 +5068,11 @@
    "right": "watering can near with its spout to the left, tray behind it, eye facing left at the left end, closed blue low box frame and two near legs below",
    "back": "back wall of the tray, closed blue low box frame with the battery slot below it, watering can at the left edge, coupling arm at the right edge, long legs",
    "left": "coupling arm near pointing right, tray behind it, eye facing right at the right end, closed blue low box frame and two near legs below"
-  }
+  },
+  "function_en": "The level 2 gardener: the same wheelbarrow tray on four stilts with the tiller and watering can arms, the bare pipe frame now closed with blue painted panels that also sheath the tops of the stilts.",
+  "layout_en": "Exactly the same layout as level 1. Overall 1.3 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Stilts: four, one under each corner of the frame, from small flat feet on the ground up to 0.95 m, feet 0.6 m apart left to right and 0.8 m front to back; blue panels sheath the upper third of each, from 0.65 m to 0.95 m. Box frame: on the stilts, 0.65 m wide, 0.9 m long, from 0.95 m to 1.15 m, closed with flat blue panels; battery slot in the middle of its back. Tray: on the frame, open side up, empty, 0.65 m wide, 1.0 m long, from 1.15 m to 1.5 m. Head: on a short post at the front edge of the tray, top at 1.9 m. Arms: one on each side of the tray at 1.35 m, held 0.15 m away; the left one ends in the empty coupling 0.3 m ahead of the tray; the right hand holds the watering can level at about 1.2 m beside the front of the tray, spout forward.",
+  "iso_en": "The head at the front of the tray, the watering can on the right, the blue frame and the four stilts with their blue-sheathed tops standing clearly apart are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_gardener_3",
@@ -4966,7 +5171,11 @@
    "right": "watering can near with its spout to the left, tray behind it, eye facing left at the left end, neat blue low box frame and two near legs below, basket at the right edge behind the tray",
    "back": "back wall of the tray, neat blue low box frame with the battery slot below it, watering can at the left edge, coupling arm at the right edge, long legs, basket in the centre on the tray back, lantern at the right of the frame",
    "left": "coupling arm near pointing right, tray behind it, eye facing right at the right end, neat blue low box frame and two near legs below, basket at the left edge behind the tray, lantern near on the frame"
-  }
+  },
+  "function_en": "The level 3 gardener: the same tray on four stilts with the tiller and watering can arms on a neat blue frame, with a second lantern and a harvest basket on its back.",
+  "layout_en": "Exactly the same layout as level 2, plus the basket at the back. Overall 1.3 m wide left to right with the arms, 1.9 m front to back with the basket, 1.9 m tall. Stilts: four, one under each corner of the frame, from small flat feet on the ground up to 0.95 m, feet 0.6 m apart left to right and 0.8 m front to back; neat blue panels sheath their upper third. Box frame: on the stilts, 0.65 m wide, 0.9 m long, from 0.95 m to 1.15 m, neat blue panels; lantern on the middle of its left side; battery slot in the middle of its back. Tray: on the frame, open side up, empty, 0.65 m wide, 1.0 m long, from 1.15 m to 1.5 m. Basket: empty, 0.3 m deep, hanging on the outside of the tray back wall above the battery slot. Head: on a short post at the front edge of the tray, top at 1.9 m. Arms: one on each side of the tray at 1.35 m, held 0.15 m away; left one with the empty coupling 0.3 m ahead of the tray; the right hand holds the watering can level at about 1.2 m, spout forward.",
+  "iso_en": "The head at the front of the tray, the watering can on the right, the basket hanging at the back of the tray and the four stilts standing clearly apart are visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_scrapper_1",
@@ -5061,7 +5270,11 @@
    "right": "magnet arm near pointing left, plain white side behind it, eye facing left, open pipe box frame above the long track",
    "back": "plain white back, open pipe box frame with the battery slot below it, magnet arm at the left edge, coupling arm at the right edge, door hidden",
    "left": "coupling arm near pointing right, plain white side behind it, eye facing right, open pipe box frame above the long track"
-  }
+  },
+  "function_en": "A homemade scrap-cutting worker built from a washing machine on tracks: a cutter is fitted into the coupling of its left arm and it takes machines apart, lifting the pieces with the magnet on its right arm; a battery goes into the slot at the back.",
+  "layout_en": "Overall 1.6 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long, on the ground with a gap between them. Pipe frame: on the tracks, 0.85 m wide, 0.8 m deep, from 0.38 m to 0.7 m; one loose wire on its right side and one on its left, each with three tape wraps; battery slot in the middle of its back. Washing machine: standing on the frame, 0.8 m wide, 0.7 m deep, from 0.7 m to 1.55 m, the round door (0.53 m across) in the middle of its front. Head: on the machine top centre, from 1.55 m to 1.9 m, the eye on its front. Arms: one on each side of the machine at 1.3 m, held 0.15 m away, reaching forward and slightly down; the left one ends in the empty round coupling, the right one in the magnet disc 0.27 m across facing down; both ends 0.3 m ahead of the machine front at about 1.0 m height.",
+  "iso_en": "The white machine with its round door and the head on top face the viewer, the right arm with the magnet facing down and the left arm with the coupling both reach forward, the bare pipe frame and the right track below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_scrapper_2",
@@ -5160,7 +5373,11 @@
    "right": "magnet arm near pointing left, plain white side behind it, eye facing left, closed blue box frame above the long track",
    "back": "plain white back, closed blue box frame with the battery slot below it, magnet arm at the left edge, coupling arm at the right edge, door hidden",
    "left": "coupling arm near pointing right, plain white side behind it, eye facing right, closed blue box frame above the long track"
-  }
+  },
+  "function_en": "The level 2 scrapper: the same washing machine on tracks with the cutter and magnet arms, the bare pipe frame now closed with blue painted panels.",
+  "layout_en": "Exactly the same layout as level 1. Overall 1.6 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.85 m wide, 0.8 m deep, from 0.38 m to 0.7 m, closed with flat blue panels; battery slot in the middle of its back. Washing machine: on the frame, 0.8 m wide, 0.7 m deep, from 0.7 m to 1.55 m, the round door in the middle of its front. Head: on the machine top centre, from 1.55 m to 1.9 m, eye on its front. Arms: one on each side of the machine at 1.3 m, held 0.15 m away, reaching forward and slightly down; left one with the empty coupling, right one with the magnet disc facing down; both ends 0.3 m ahead of the machine front at about 1.0 m height.",
+  "iso_en": "The white machine with its round door and the head face the viewer, both arms reach forward, the closed blue frame and the right track below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_scrapper_3",
@@ -5263,7 +5480,11 @@
    "right": "magnet arm near pointing left, plain white side behind it, eye facing left, neat blue box frame above the long track, magnifying glass just left of the head",
    "back": "plain white back, neat blue box frame with the battery slot below it, magnet arm at the left edge, coupling arm at the right edge, door hidden, lantern at the right of the frame",
    "left": "coupling arm near pointing right, plain white side behind it, eye facing right, neat blue box frame above the long track, magnifying glass just right of the head, lantern near on the frame"
-  }
+  },
+  "function_en": "The level 3 scrapper: the same washing machine on tracks with the cutter and magnet arms on a neat blue frame, with a second lantern and a magnifying glass before its eye.",
+  "layout_en": "Exactly the same layout as level 2. Overall 1.6 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.85 m wide, 0.8 m deep, from 0.38 m to 0.7 m, neat blue panels; lantern on the middle of its left side; battery slot in the middle of its back. Washing machine: on the frame, 0.8 m wide, 0.7 m deep, from 0.7 m to 1.55 m, the round door in the middle of its front. Head: on the machine top centre, from 1.55 m to 1.9 m, eye on its front. Magnifying glass: 0.15 m across, on a short bracket from the side of the head, 0.1 m in front of the eye. Arms: one on each side of the machine at 1.3 m, held 0.15 m away, reaching forward and slightly down; left one with the empty coupling, right one with the magnet disc facing down; both ends 0.3 m ahead of the machine front at about 1.0 m height.",
+  "iso_en": "The white machine with its round door, the head with the magnifying glass before the eye and both forward-reaching arms are visible; the lantern on the left side may just show.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_smith_1",
@@ -5353,7 +5574,11 @@
    "right": "tongs arm near, round stove behind it, apron at the left edge, eye facing left, open pipe shoulder frame at the top, toes to the left",
    "back": "plain round stove back with the battery slot, open pipe shoulder frame above it, tongs at the left edge, hammer at the right edge, apron hidden",
    "left": "hammer arm near, round stove behind it, apron at the right edge, eye facing right, open pipe shoulder frame at the top, toes to the right"
-  }
+  },
+  "function_en": "A battery-powered forge robot: it holds the hot workpiece with the tongs in one hand and strikes it with the hammer in the other; it walks on its two short legs.",
+  "layout_en": "Overall 1.8 m wide, 1.2 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.48 m tall, 0.5 m apart under the stove, both wide feet flat on the ground, toes forward. Stove: one round potbelly stove 0.72 m wide in the middle, from 0.48 m to 1.43 m high, standing on the legs; its small door in the upper front, the tin apron hanging from just below the door down to 0.55 m. Shoulder frame: around the top of the stove at 1.2-1.43 m, sticking out 0.2 m at each side as the shoulders. Arms: one from each shoulder, held 0.25 m away from the stove, elbows bent, hands at 1.0 m; the left hand grips the hammer handle, hammer head up at about 1.6 m; the right hand grips the tongs, jaws up at about 1.6 m. Head: 0.4 m, sitting straight on the stove top, eye facing forward. Battery slot: middle of the stove back at 1.0 m. Wires: one loose wire along each side of the shoulder frame, taped to the pipes.",
+  "iso_en": "The stove door, apron and eye face forward-left of the camera, the tongs arm on the right side nearest the camera, the raised hammer on the far left still visible above the shoulder, both legs standing on the ground.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_smith_2",
@@ -5447,7 +5672,11 @@
    "right": "tongs arm near, round stove behind it, apron at the left edge, eye facing left, closed blue shoulder frame at the top, toes to the left",
    "back": "plain round stove back with the battery slot, closed blue shoulder frame above it, tongs at the left edge, hammer at the right edge, apron hidden",
    "left": "hammer arm near, round stove behind it, apron at the right edge, eye facing right, closed blue shoulder frame at the top, toes to the right"
-  }
+  },
+  "function_en": "A battery-powered forge robot: it holds the hot workpiece with the tongs in one hand and strikes it with the hammer in the other; it walks on its two short legs.",
+  "layout_en": "Overall 1.8 m wide, 1.2 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.48 m tall, 0.5 m apart under the stove, both wide feet flat on the ground, toes forward. Stove: one round potbelly stove 0.72 m wide in the middle, from 0.48 m to 1.43 m high, standing on the legs; its small door in the upper front, the tin apron hanging from just below the door down to 0.55 m. Shoulder frame: around the top of the stove at 1.2-1.43 m, sticking out 0.2 m at each side as the shoulders. Arms: one from each shoulder, held 0.25 m away from the stove, elbows bent, hands at 1.0 m; the left hand grips the hammer handle, hammer head up at about 1.6 m; the right hand grips the tongs, jaws up at about 1.6 m. Head: 0.4 m, sitting straight on the stove top, eye facing forward. Battery slot: middle of the stove back at 1.0 m. Panels: flat blue panels close the shoulder frame on all sides at 1.2-1.43 m and wrap each leg from the foot to the stove; the stove, door and apron stay uncovered.",
+  "iso_en": "Same pose as level 1: stove, apron and eye face forward, the tongs arm nearest the camera, the hammer raised at the far left, blue panels on the shoulders and legs, the black stove clearly visible between them.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_smith_3",
@@ -5544,7 +5773,11 @@
    "right": "tongs arm near, round stove behind it, apron at the left edge, eye facing left, neat blue shoulder frame at the top, toes to the left",
    "back": "plain round stove back with the battery slot, neat blue shoulder frame above it, tongs at the left edge, hammer at the right edge, apron hidden, lantern at the right shoulder",
    "left": "hammer arm near, round stove behind it, apron at the right edge, eye facing right, neat blue shoulder frame at the top, toes to the right, lantern near on the shoulder"
-  }
+  },
+  "function_en": "A battery-powered forge robot: it holds the hot workpiece with the tongs in one hand and strikes it with the hammer in the other; it walks on its two short legs.",
+  "layout_en": "Overall 1.8 m wide, 1.2 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.48 m tall, 0.5 m apart under the stove, both wide feet flat on the ground, toes forward. Stove: one round potbelly stove 0.72 m wide in the middle, from 0.48 m to 1.43 m high, standing on the legs; its small door in the upper front, the tin apron hanging from just below the door down to 0.55 m. Shoulder frame: around the top of the stove at 1.2-1.43 m, sticking out 0.2 m at each side as the shoulders. Arms: one from each shoulder, held 0.25 m away from the stove, elbows bent, hands at 1.0 m; the left hand grips the hammer handle, hammer head up at about 1.6 m; the right hand grips the tongs, jaws up at about 1.6 m. Head: 0.4 m, sitting straight on the stove top, eye facing forward. Battery slot: middle of the stove back at 1.0 m. Panels: neat blue panels close the shoulder frame on all sides at 1.2-1.43 m and wrap each leg from the foot to the stove. Lantern: one, fixed on the outer side of the left shoulder at 1.35 m. Stamp: the chain hangs from the front of the shoulder frame, the stamp resting on the middle of the apron at about 0.75 m.",
+  "iso_en": "Same pose as levels 1 and 2: stove, apron with the hanging stamp and eye face forward, the tongs arm nearest the camera, the hammer raised at the far left with the lantern on that shoulder.",
+  "fix_ru": "только раскладка; цепочка клейма подвешена к раме плеч (висела ни на чём)"
  },
  {
   "id": "worker_medic_1",
@@ -5627,7 +5860,11 @@
    "right": "plain white cabinet side, one thin arm near at the left part, eye facing left, open pipe low box frame and two wheels below",
    "back": "plain white cabinet back, open pipe low box frame with the battery slot below it, one thin arm at each edge, no sign, no glass",
    "left": "plain white cabinet side, one thin arm near at the right part, eye facing right, open pipe low box frame and two wheels below"
-  }
+  },
+  "function_en": "A battery-powered nurse robot that rolls on four wheels and handles bandages and medicine with its two thin grippers; the glass cabinet is its storage.",
+  "layout_en": "Overall 1.3 m wide, 0.9 m deep, 1.8 m tall. Left and right as seen from the front. Wheels: four, 0.18 m across, one under each corner of the frame, all touching the ground. Frame: low box 0.75 m wide by 0.65 m deep at 0.18-0.36 m, resting on the wheels. Cabinet: 0.65 m wide, 0.45 m deep, from 0.36 m to 1.44 m, standing in the middle of the frame; the glass door fills the upper half of its front, two empty shelves visible behind it; the green sign, 0.33 m square, in the middle of the lower half of the front. Arms: one on each side of the cabinet, fixed 0.1 m behind its front edge at 1.25 m, hanging down and held 0.2 m out to the side, grippers at 0.7 m, just in front of the cabinet front. Head: 0.36 m, on the cabinet top in the middle, eye facing forward. Battery slot: middle of the frame back. Wires: one loose wire along each side of the pipe frame, taped to it.",
+  "iso_en": "The glass door and green sign face forward, the right arm and both right wheels nearest the camera, the head on top, the open pipe frame visible between cabinet and wheels.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_medic_2",
@@ -5713,7 +5950,11 @@
    "right": "plain white cabinet side, one thin arm near at the left part, eye facing left, closed white low box frame and two wheels below",
    "back": "plain white cabinet back, closed white low box frame with the battery slot below it, one thin arm at each edge, no sign, no glass",
    "left": "plain white cabinet side, one thin arm near at the right part, eye facing right, closed white low box frame and two wheels below"
-  }
+  },
+  "function_en": "A battery-powered nurse robot that rolls on four wheels and handles bandages and medicine with its two thin grippers; the glass cabinet is its storage.",
+  "layout_en": "Overall 1.3 m wide, 0.9 m deep, 1.8 m tall. Left and right as seen from the front. Wheels: four, 0.18 m across, one under each corner of the frame, all touching the ground. Frame: low box 0.75 m wide by 0.65 m deep at 0.18-0.36 m, resting on the wheels. Cabinet: 0.65 m wide, 0.45 m deep, from 0.36 m to 1.44 m, standing in the middle of the frame; the glass door fills the upper half of its front, two empty shelves visible behind it; the green sign, 0.33 m square, in the middle of the lower half of the front. Arms: one on each side of the cabinet, fixed 0.1 m behind its front edge at 1.25 m, hanging down and held 0.2 m out to the side, grippers at 0.7 m, just in front of the cabinet front. Head: 0.36 m, on the cabinet top in the middle, eye facing forward. Battery slot: middle of the frame back. The frame sides are closed with flat white panels; wheels stay outside the panels.",
+  "iso_en": "Same as level 1: glass door and green sign facing forward, the right arm nearest the camera, a closed white base on four wheels.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_medic_3",
@@ -5803,7 +6044,11 @@
    "right": "plain white cabinet side, one thin arm near at the left part, eye facing left, neat white low box frame and two wheels below, green pouch with a white cross near, at the right part",
    "back": "plain white cabinet back, neat white low box frame with the battery slot below it, one thin arm at each edge, no sign, no glass, green strap across the cabinet top, pouch edges at both sides",
    "left": "plain white cabinet side, one thin arm near at the right part, eye facing right, neat white low box frame and two wheels below, green pouch with a white cross near, at the left part, lantern at the right edge of the frame"
-  }
+  },
+  "function_en": "A battery-powered nurse robot that rolls on four wheels and handles bandages and medicine with its two thin grippers; the glass cabinet is its storage.",
+  "layout_en": "Overall 1.3 m wide, 0.9 m deep, 1.8 m tall. Left and right as seen from the front. Wheels: four, 0.18 m across, one under each corner of the frame, all touching the ground. Frame: low box 0.75 m wide by 0.65 m deep at 0.18-0.36 m, resting on the wheels. Cabinet: 0.65 m wide, 0.45 m deep, from 0.36 m to 1.44 m, standing in the middle of the frame; the glass door fills the upper half of its front, two empty shelves visible behind it; the green sign, 0.33 m square, in the middle of the lower half of the front. Arms: one on each side of the cabinet, fixed 0.1 m behind its front edge at 1.25 m, hanging down and held 0.2 m out to the side, grippers at 0.7 m, just in front of the cabinet front. Head: 0.36 m, on the cabinet top in the middle, eye facing forward. Battery slot: middle of the frame back. The frame sides are closed with neat white panels. Lantern: one, on the front left corner of the frame at 0.3 m. Saddlebag: its strap lies across the cabinet top just behind the head; one pouch hangs on each cabinet side, in the back half of the side, behind the arm, from 1.44 m down to about 1.05 m, white cross facing outward.",
+  "iso_en": "Same as levels 1 and 2, plus the green pouch with its white cross on the right side behind the right arm and the lantern at the front left corner of the base.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_chemist_1",
@@ -5895,7 +6140,11 @@
    "right": "one arm with a flask near pointing left, can with the coil behind it, eye facing left, steam pipe at the right, open pipe shoulder frame at the top",
    "back": "can back with the coil and the battery slot above it, steam pipe at the left, open pipe shoulder frame above, one flask at each edge",
    "left": "one arm with a flask near pointing right, can with the coil behind it, eye facing right, steam pipe at the left behind the can, open pipe shoulder frame at the top"
-  }
+  },
+  "function_en": "A battery-powered lab robot: it walks on two legs, holds two flasks forward in its hands and brews over the copper coil; coloured steam comes out of the back pipe.",
+  "layout_en": "Overall 1.6 m wide, 1.1 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.63 m tall, 0.35 m apart under the can, feet flat on the ground, toes forward. Can: upright, 0.53 m across, from 0.63 m to 1.39 m, standing on the legs, its narrower neck at the top carrying the head. Coil: exactly four turns wound tight around the can from 0.65 m to 1.0 m. Shoulder frame: around the upper can at 1.15-1.39 m, sticking out 0.2 m at each side. Arms: one from each shoulder, held 0.3 m out to the side, forearms pointing forward, each hand holding one flask upright at 1.1 m, 0.35 m in front of the can. Steam pipe: fixed to the back right of the can, rising from the top of the coil to 1.7 m, open end up, 0.1 m clear of the head. Head: 0.4 m, on the can neck from 1.39 m to 1.9 m, eye facing forward. Battery slot: middle of the can back at 1.05-1.2 m, above the coil. Wires: one loose wire along each side of the shoulder frame, taped to it.",
+  "iso_en": "The can with its coil and the eye face forward, both flasks held out in front, the right arm nearest the camera, the steam pipe rising behind the right shoulder.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_chemist_2",
@@ -5991,7 +6240,11 @@
    "right": "one arm with a flask near pointing left, can with the coil behind it, eye facing left, steam pipe at the right, closed blue shoulder frame at the top",
    "back": "can back with the coil and the battery slot above it, steam pipe at the left, closed blue shoulder frame above, one flask at each edge",
    "left": "one arm with a flask near pointing right, can with the coil behind it, eye facing right, steam pipe at the left behind the can, closed blue shoulder frame at the top"
-  }
+  },
+  "function_en": "A battery-powered lab robot: it walks on two legs, holds two flasks forward in its hands and brews over the copper coil; coloured steam comes out of the back pipe.",
+  "layout_en": "Overall 1.6 m wide, 1.1 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.63 m tall, 0.35 m apart under the can, feet flat on the ground, toes forward. Can: upright, 0.53 m across, from 0.63 m to 1.39 m, standing on the legs, its narrower neck at the top carrying the head. Coil: exactly four turns wound tight around the can from 0.65 m to 1.0 m. Shoulder frame: around the upper can at 1.15-1.39 m, sticking out 0.2 m at each side. Arms: one from each shoulder, held 0.3 m out to the side, forearms pointing forward, each hand holding one flask upright at 1.1 m, 0.35 m in front of the can. Steam pipe: fixed to the back right of the can, rising from the top of the coil to 1.7 m, open end up, 0.1 m clear of the head. Head: 0.4 m, on the can neck from 1.39 m to 1.9 m, eye facing forward. Battery slot: middle of the can back at 1.05-1.2 m, above the coil. Panels: flat blue panels close the shoulder frame on all sides and wrap each leg from the foot to the can; the can and coil stay uncovered.",
+  "iso_en": "Same as level 1: can, coil and eye facing forward, both flasks in front, steam pipe behind the right shoulder, blue shoulders and legs.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_chemist_3",
@@ -6091,7 +6344,11 @@
    "right": "one arm with a flask near pointing left, can with the coil behind it, eye facing left, steam pipe at the right, neat blue shoulder frame at the top, large flask at the right edge behind the shoulders",
    "back": "can back with the coil and the battery slot above it, steam pipe at the left, neat blue shoulder frame above, one flask at each edge, large flask in the centre of the upper back, lantern at the right shoulder",
    "left": "one arm with a flask near pointing right, can with the coil behind it, eye facing right, steam pipe at the left behind the can, neat blue shoulder frame at the top, large flask at the left edge behind the shoulders, lantern near on the shoulder"
-  }
+  },
+  "function_en": "A battery-powered lab robot: it walks on two legs, holds two flasks forward in its hands and brews over the copper coil; coloured steam comes out of the back pipe.",
+  "layout_en": "Overall 1.6 m wide, 1.4 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.63 m tall, 0.35 m apart under the can, feet flat on the ground, toes forward. Can: upright, 0.53 m across, from 0.63 m to 1.39 m, standing on the legs, its narrower neck at the top carrying the head. Coil: exactly four turns wound tight around the can from 0.65 m to 1.0 m. Shoulder frame: around the upper can at 1.15-1.39 m, sticking out 0.2 m at each side. Arms: one from each shoulder, held 0.3 m out to the side, forearms pointing forward, each hand holding one flask upright at 1.1 m, 0.35 m in front of the can. Steam pipe: fixed to the back right of the can, rising from the top of the coil to 1.7 m, open end up, 0.1 m clear of the head. Head: 0.4 m, on the can neck from 1.39 m to 1.9 m, eye facing forward. Battery slot: middle of the can back at 1.05-1.2 m, above the coil. Panels: neat blue panels close the shoulder frame and wrap each leg. Lantern: one, on the outer side of the left shoulder at 1.3 m. Large flask: 0.4 m across, in a steel ring holder fixed to the middle of the can back, its centre at 1.4 m, above the battery slot, sticking out 0.3 m behind, left of the steam pipe with a clear gap.",
+  "iso_en": "Same as levels 1 and 2, plus the large flask showing behind the shoulders next to the steam pipe and the lantern on the left shoulder.",
+  "fix_ru": "только раскладка; большая колба сзади по центру, рядом с трубкой пара без наложения"
  },
  {
   "id": "worker_oreminer_1",
@@ -6186,7 +6443,11 @@
    "right": "arm reaching to the left edge, tub at the right, eye facing left, open pipe low box frame above the long track",
    "back": "back wall of the tub, back of the hard hat above, open pipe low box frame with the battery slot below it, one track at each side, arm hidden",
    "left": "arm reaching to the right edge, tub at the left, eye facing right, open pipe low box frame above the long track"
-  }
+  },
+  "function_en": "A battery-powered tracked mining robot: it drives up to an ore vein, the drill head fixed to the coupling on its forward arm bores the rock, and the broken ore goes into its tub.",
+  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right as seen from the front. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. Wires: one loose wire along each side of the pipe frame, taped to it.",
+  "iso_en": "The arm points forward toward the lower left of the picture, the right track runs nearest the camera, the empty tub behind the arm with the hard-hat head above its front rim.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_oreminer_2",
@@ -6284,7 +6545,11 @@
    "right": "arm reaching to the left edge, tub at the right, eye facing left, closed blue low box frame above the long track",
    "back": "back wall of the tub, back of the hard hat above, closed blue low box frame with the battery slot below it, one track at each side, arm hidden",
    "left": "arm reaching to the right edge, tub at the left, eye facing right, closed blue low box frame above the long track"
-  }
+  },
+  "function_en": "A battery-powered tracked mining robot: it drives up to an ore vein, the drill head fixed to the coupling on its forward arm bores the rock, and the broken ore goes into its tub.",
+  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right as seen from the front. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. The frame sides are closed with flat blue panels; tracks and tub stay uncovered.",
+  "iso_en": "Same as level 1: arm forward, right track nearest the camera, rusty tub on a blue base, hard-hat head at the tub front.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_oreminer_3",
@@ -6386,7 +6651,11 @@
    "right": "arm reaching to the left edge, tub at the right, eye facing left, neat blue low box frame above the long track, ingot mould near on the tub",
    "back": "back wall of the tub, back of the hard hat above, neat blue low box frame with the battery slot below it, one track at each side, arm hidden, ingot mould edge at the left of the tub, lantern at the right of the tub",
    "left": "arm reaching to the right edge, tub at the left, eye facing right, neat blue low box frame above the long track, lantern near on the tub"
-  }
+  },
+  "function_en": "A battery-powered tracked mining robot: it drives up to an ore vein, the drill head fixed to the coupling on its forward arm bores the rock, and the broken ore goes into its tub.",
+  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right as seen from the front. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. The frame sides are closed with neat blue panels. Lantern: one, on the outer left wall of the tub near its front, at 1.1 m. Ingot mould: one, 0.5 m long and 0.3 m tall, hanging flat on the outer right wall of the tub in its middle.",
+  "iso_en": "Same as levels 1 and 2, plus the ingot mould clearly on the near right side of the tub.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_pitman_1",
@@ -6474,7 +6743,11 @@
    "right": "arm reaching to the left edge, yellow cylinder at the right, open pipe shoulder frame at its top, eye facing left",
    "back": "yellow cylinder with the battery slot in its middle, open pipe shoulder frame above it, plain head back, arm hidden",
    "left": "arm reaching to the right edge, yellow cylinder at the left, open pipe shoulder frame at its top, eye facing right"
-  }
+  },
+  "function_en": "A battery-powered narrow robot that rides down the mine shaft in the headframe bucket and breaks rock with the jackhammer fixed to the coupling on its forward arm.",
+  "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right as seen from the front. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. Wires: one loose wire along each side of the pipe frame, taped to it.",
+  "iso_en": "The tall yellow cylinder stands on the ground with the arm reaching forward from its shoulders, the eye looking forward above it.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_pitman_2",
@@ -6565,7 +6838,11 @@
    "right": "arm reaching to the left edge, yellow cylinder at the right, closed blue shoulder frame at its top, eye facing left",
    "back": "yellow cylinder with the battery slot in its middle, closed blue shoulder frame above it, plain head back, arm hidden",
    "left": "arm reaching to the right edge, yellow cylinder at the left, closed blue shoulder frame at its top, eye facing right"
-  }
+  },
+  "function_en": "A battery-powered narrow robot that rides down the mine shaft in the headframe bucket and breaks rock with the jackhammer fixed to the coupling on its forward arm.",
+  "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right as seen from the front. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. The shoulder frame is closed on all sides with flat blue panels.",
+  "iso_en": "Same as level 1, with a blue shoulder block around the top of the yellow cylinder.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_pitman_3",
@@ -6661,7 +6938,11 @@
    "right": "arm reaching to the left edge, yellow cylinder at the right, neat blue shoulder frame at its top, eye facing left, small cage near",
    "back": "yellow cylinder with the battery slot in its middle, neat blue shoulder frame above it, plain head back, arm hidden, small cage at the left, lantern at the right",
    "left": "arm reaching to the right edge, yellow cylinder at the left, neat blue shoulder frame at its top, eye facing right, lantern near"
-  }
+  },
+  "function_en": "A battery-powered narrow robot that rides down the mine shaft in the headframe bucket and breaks rock with the jackhammer fixed to the coupling on its forward arm.",
+  "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right as seen from the front. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. The shoulder frame is closed with neat blue panels. Lantern: one, on the left side of the shoulder frame at 1.0 m. Cage: one, 0.15 m, hanging from the right side of the shoulder frame down to about 0.7 m, its round sensor inside.",
+  "iso_en": "Same as levels 1 and 2, plus the small cage hanging on the near right side of the shoulders.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_seeker_1",
@@ -6756,7 +7037,11 @@
    "right": "arm reaching to the left edge, digging paw under it, round torso at the right, eye facing left, open pipe low box frame, toes to the left",
    "back": "plain round torso back, open pipe low box frame with the battery slot below it, plain head back, two separate legs, arm hidden",
    "left": "arm reaching to the right edge, digging paw under it, round torso at the left, eye facing right, open pipe low box frame, toes to the right"
-  }
+  },
+  "function_en": "A battery-powered treasure hunter robot: it walks on two legs sweeping the ground with the metal detector fixed to its forward arm, then digs the find out with the small paw under its front.",
+  "layout_en": "Overall 0.9 m wide, 1.8 m long front to back, 1.6 m tall. Left and right as seen from the front. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Wires: one loose wire along each side of the pipe frame, taped to it.",
+  "iso_en": "The arm reaches forward, the digging paw clearly visible under it in front of the legs, the cream drum and head behind, both legs on the ground.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_seeker_2",
@@ -6854,7 +7139,11 @@
    "right": "arm reaching to the left edge, digging paw under it, round torso at the right, eye facing left, closed blue low box frame, toes to the left",
    "back": "plain round torso back, closed blue low box frame with the battery slot below it, plain head back, two separate legs, arm hidden",
    "left": "arm reaching to the right edge, digging paw under it, round torso at the left, eye facing right, closed blue low box frame, toes to the right"
-  }
+  },
+  "function_en": "A battery-powered treasure hunter robot: it walks on two legs sweeping the ground with the metal detector fixed to its forward arm, then digs the find out with the small paw under its front.",
+  "layout_en": "Overall 0.9 m wide, 1.8 m long front to back, 1.6 m tall. Left and right as seen from the front. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Panels: flat blue panels close the frame on all sides and wrap each leg from the foot to the frame.",
+  "iso_en": "Same as level 1: arm forward, paw under it, cream drum on a blue base and blue legs.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "worker_seeker_3",
@@ -6956,7 +7245,11 @@
    "right": "arm reaching to the left edge, digging paw under it, round torso at the right, eye facing left, neat blue low box frame, toes to the left, chest at the right edge behind the torso",
    "back": "plain round torso back, neat blue low box frame with the battery slot below it, plain head back, two separate legs, arm hidden, chest in the centre of the torso back, lantern at the right of the torso",
    "left": "arm reaching to the right edge, digging paw under it, round torso at the left, eye facing right, neat blue low box frame, toes to the right, chest at the left edge behind the torso, lantern near on the torso"
-  }
+  },
+  "function_en": "A battery-powered treasure hunter robot: it walks on two legs sweeping the ground with the metal detector fixed to its forward arm, then digs the find out with the small paw under its front.",
+  "layout_en": "Overall 0.9 m wide, 2.1 m long front to back, 1.6 m tall. Left and right as seen from the front. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Panels: neat blue panels close the frame and wrap each leg. Lantern: one, on the left side of the drum at 1.1 m. Chest: one, 0.35 m wide, 0.25 m deep, 0.25 m tall, fixed to the middle of the drum back at 0.9-1.15 m, above the battery slot, sticking out 0.3 m behind.",
+  "iso_en": "Same as levels 1 and 2, plus the small chest showing behind the drum.",
+  "fix_ru": "только раскладка; всё на местах уровня 1"
  },
  {
   "id": "att_saw_1",
@@ -7015,7 +7308,11 @@
   },
   "materials": [
    "iron"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the disc spins on its hub and saws logs and planks.",
+  "layout_en": "Overall 65 cm wide, 20 cm thick front to back, 95 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Disc: 63 cm across, 5 cm thick, upright with its broad side facing front, centred at 63 cm, its top edge at 95 cm. Fork: two prongs from the top of the stub up to the hub, one passing in front of the disc and one behind it, 3 cm clear of the disc faces. Hub: 15 cm across, through the disc centre, as thick as the whole piece (20 cm), with weld seams front and back.",
+  "iso_en": "The round disc face with its teeth seen at an angle, the front prong and hub on it, the stub at the bottom.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_saw_2",
@@ -7076,7 +7373,11 @@
   },
   "materials": [
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the disc spins on its hub and saws logs and planks.",
+  "layout_en": "Overall 65 cm wide, 20 cm thick front to back, 95 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Disc: 63 cm across, 5 cm thick, upright with its broad side facing front, centred at 63 cm, its top edge at 95 cm. Side plates: two flat plates from the top of the stub up to the disc centre, one in front of the disc and one behind it, 3 cm clear of the disc faces. Hub plates: one round plate 18 cm across on the upper end of each side plate, at the disc centre, six bolts in a circle on each.",
+  "iso_en": "The round disc face seen at an angle, the front side plate and bolted hub plate on it, the stub at the bottom.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_saw_3",
@@ -7136,7 +7437,11 @@
   "materials": [
    "titanium",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the disc spins on its hub and saws logs and planks.",
+  "layout_en": "Overall 65 cm wide, 20 cm thick front to back, 95 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Disc: 63 cm across, 5 cm thick, upright with its broad side facing front, centred at 63 cm, its top edge at 95 cm. Five cutouts: evenly around the centre, halfway between the hub and the teeth. Fork: two slim prongs from the top of the stub up to the hub, one in front of the disc and one behind it, one oval cutout in each. Hub: small, 10 cm across, at the disc centre.",
+  "iso_en": "The round disc face with its five cutouts seen at an angle, the front slim prong on it, the stub at the bottom.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_rockdrill_1",
@@ -7194,7 +7499,11 @@
   },
   "materials": [
    "iron"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the bit spins and bores into stone.",
+  "layout_en": "Overall 30 cm across, 1.0 m tall, standing upright, one straight vertical axis. The coupling stub, 12 cm across, is the lowest part, from 0 to 10 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Collar: 30 cm across, 10-25 cm high, weld seams at its top and bottom. Bit: 25 cm across the ridges, from 25 cm to 92 cm, two spiral ridges winding all the way up. Tip: flat chisel 8 cm tall at the very top, 92-100 cm.",
+  "iso_en": "The upright spiral bit with its flat chisel tip, the collar and stub below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_rockdrill_2",
@@ -7254,7 +7563,11 @@
   },
   "materials": [
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the bit spins and bores into stone.",
+  "layout_en": "Overall 30 cm across, 1.0 m tall, standing upright, one straight vertical axis. The coupling stub, 12 cm across, is the lowest part, from 0 to 10 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Flange: 30 cm across, 10-25 cm high, six bolts evenly around its side. Bit: 25 cm across the ridges, from 25 cm to 90 cm, three even spiral ridges. Tip: sharp cone 10 cm tall, 90-100 cm.",
+  "iso_en": "The upright spiral bit with its cone tip, the bolted flange and stub below.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_rockdrill_3",
@@ -7315,7 +7628,11 @@
    "titanium",
    "tungsten",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the bit spins and bores into stone.",
+  "layout_en": "Overall 30 cm across, 1.0 m tall, standing upright, one straight vertical axis. The coupling stub, 12 cm across, is the lowest part, from 0 to 10 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Collar: slim, 25 cm across, 10-25 cm high, four oval cutouts around it. Bit: 22 cm across the ridges, from 25 cm to 88 cm, three thin spiral ridges with a row of oval cutouts along each. Crimped ring at 88 cm; black cone tip 12 cm tall, 88-100 cm.",
+  "iso_en": "The slim upright bit with cut-through ridges, the black cone tip on top, the collar and stub below.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_tiller_1",
@@ -7379,7 +7696,11 @@
   },
   "materials": [
    "iron"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the axle spins and its curved tines dig and loosen the soil of a garden bed.",
+  "layout_en": "Overall 90 cm wide, 45 cm deep, 70 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Axle: horizontal, running left to right across the full 90 cm width at 47 cm high. Tine stars: three, 45 cm across, centred on the axle (reaching from 25 cm to 70 cm high), one at each end and one in the middle, 20 cm gaps between them; all tines curve the same way round. Fork: two prongs from the top of the stub up to the axle, one 6 cm to each side of the middle star.",
+  "iso_en": "The long axle across the picture with three tine stars, the fork and stub below the middle star.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_tiller_2",
@@ -7444,7 +7765,11 @@
   },
   "materials": [
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the axle spins and its curved tines dig and loosen the soil of a garden bed.",
+  "layout_en": "Overall 90 cm wide, 45 cm deep, 70 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Axle: horizontal, running left to right across the full 90 cm width at 47 cm high. Discs: four, 45 cm across with their tines, centred on the axle at 11, 34, 56 and 79 cm from the left end; all tines curve the same way round. Bracket: one flat plate from the top of the stub up to the axle, midway between the two middle discs, four bolts on its front and four on its back.",
+  "iso_en": "The long axle across the picture with four bolted tine discs, the bracket and stub below the middle.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_tiller_3",
@@ -7508,7 +7833,11 @@
   "materials": [
    "titanium",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the axle spins and its curved tines dig and loosen the soil of a garden bed.",
+  "layout_en": "Overall 90 cm wide, 45 cm deep, 70 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Axle: horizontal, running left to right across the full 90 cm width at 47 cm high. Discs: four thin discs, 45 cm across with their tines, centred on the axle at 11, 34, 56 and 79 cm from the left end, four round cutouts in each; all tines curve the same way round. Bracket: one slim plate from the top of the stub up to the axle, midway between the two middle discs, one oval cutout through it.",
+  "iso_en": "The slim axle across the picture with four cut-out tine discs, the bracket and stub below the middle.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_cutter_1",
@@ -7575,7 +7904,11 @@
    "iron",
    "clean_steel",
    "copper"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the motor spins the grinding disc and it cuts through metal scrap.",
+  "layout_en": "Overall 35 cm wide, 25 cm deep, 70 cm tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Motor pipe: upright, 17 cm across, from 12 cm to 53 cm, in the back half of the depth, right above the stub; the copper winding band around it at 25-35 cm. Disc: 35 cm across, 2 cm thick, upright with its broad side facing front, at the front of the piece, centred at 53 cm (35-70 cm high); a short axle runs forward from the top of the pipe into the disc centre. Guard: half-round tin cover over the lower half of the disc, on its front face and around its rim, 2 cm clear of the disc.",
+  "iso_en": "The disc face seen at an angle with its upper half bare and the dented guard over its lower half, the pipe with the copper band behind and below it, the stub at the bottom.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_cutter_2",
@@ -7639,7 +7972,11 @@
    "clean_steel",
    "cable",
    "clean_ceramic"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the torch cuts metal with a plasma arc from its ceramic nozzle; the cable feeds it power from the robot.",
+  "layout_en": "Overall 20 cm wide, 25 cm deep, 70 cm tall, standing upright, one straight vertical axis. Coupling stub: 12 cm across, from 0 to 10 cm, the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Body: 16 cm across, from 10 cm to 47 cm, the joint between its front and back halves running up each side; four bolts in a column on each side along that joint. Ring: 47-52 cm. Nozzle: cone 18 cm tall, 52-70 cm, pointing up. Cable: 5 cm thick, running down the middle of the body back from the ring into the top of the stub.",
+  "iso_en": "The upright torch with its pale nozzle on top, the column of four bolts on the right side and the cable on the back edge visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_cutter_3",
@@ -7701,7 +8038,11 @@
    "tungsten",
    "cable",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the torch cuts metal with a plasma arc from its tungsten tip; the cable feeds it power from the robot.",
+  "layout_en": "Overall 18 cm wide, 22 cm deep, 70 cm tall, standing upright, one straight vertical axis. Coupling stub: 12 cm across, from 0 to 10 cm, the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Body: slim, 13 cm across, from 10 cm to 44 cm, three oval cutouts in a column on each side. Crimped ring: 44-47 cm. Tip: long black tungsten spike, 47-70 cm, pointing up. Cable: thin, down the middle of the body back from the crimped ring into the top of the stub.",
+  "iso_en": "The slim upright torch with its long black tip on top, the cutouts on the right side and the cable on the back edge visible.",
+  "fix_ru": "только раскладка; та же схема, что у тира 2"
  },
  {
   "id": "att_net_1",
@@ -7759,7 +8100,11 @@
   "materials": [
    "iron",
    "copper"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the net scoops fish and floating junk out of the water.",
+  "layout_en": "Overall 80 cm wide, 45 cm deep, 1.2 m tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Hoop: round, 80 cm across, upright with its opening facing front, at the front of the depth, from 40 cm to 120 cm high. Net: fixed all around the hoop, bulging 40 cm straight back as a rounded bag, about six open cells across. Rod: straight, from the top of the stub up to the bottom of the hoop, 12-40 cm, welded to it.",
+  "iso_en": "The open hoop seen at an angle with the copper net bag bulging behind it, the rod and stub below.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_net_2",
@@ -7819,7 +8164,11 @@
   "materials": [
    "duralumin",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the net scoops fish and floating junk out of the water.",
+  "layout_en": "Overall 65 cm wide, 45 cm deep, 1.2 m tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Hoop: oval, 65 cm wide, 80 cm tall, upright with its opening facing front, at the front of the depth, from 40 cm to 120 cm high. Net: fixed all around the hoop, bulging 40 cm straight back, about six open cells across. Bracket: Y-shaped, its stem on the stub, its two arms reaching up to the lower left and lower right of the hoop at about 50 cm, two bolts at each arm end.",
+  "iso_en": "The open oval hoop seen at an angle with the light net bag bulging behind it, the Y bracket and stub below.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_net_3",
@@ -7877,7 +8226,11 @@
   "materials": [
    "titanium",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on a worker's arm, the net scoops fish and floating junk out of the water.",
+  "layout_en": "Overall 65 cm wide, 45 cm deep, 1.2 m tall, standing upright. The coupling stub, 12 cm across, is the lowest part, from 0 to 12 cm; in the game it plugs into the round coupling at the end of a worker robot's arm. Rim: flat wide oval band, 65 cm wide, 80 cm tall, upright with its opening facing front, at the front of the depth, from 40 cm to 120 cm high, eight long cutouts evenly around it. Net: fixed all around the rim, bulging 40 cm straight back, about six open cells across. Bracket: slim, from the top of the stub up to the bottom of the rim, one oval cutout.",
+  "iso_en": "The flat cut-out rim seen at an angle with the dark net bag bulging behind it, the bracket and stub below.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_platform_1",
@@ -7932,7 +8285,11 @@
   },
   "materials": [
    "iron"
-  ]
+  ],
+  "function_en": "Laid on the rails on a porter robot's back, the platform carries crates and loads around the shelter.",
+  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 25 cm tall. Rails: two, running the full 1.7 m length under the deck, 20 cm in from the left and right edges, standing on the ground, 7 cm tall. Deck: 5 cm thick, lying on the rails; three sheets side by side, each about 43 cm wide, the two weld seams running front to back. Rim: 12 cm tall iron strip standing on the deck edge along all four sides.",
+  "iso_en": "Seen from above at an angle: the whole deck surface with its two seams inside the rim, the rail ends showing under the front edge.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_platform_2",
@@ -7990,7 +8347,11 @@
   "materials": [
    "duralumin",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Laid on the rails on a porter robot's back, the platform carries crates and loads around the shelter.",
+  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 45 cm tall. Rails: two, running the full 1.7 m length under the deck, 20 cm in from the left and right edges, standing on the ground, 7 cm tall. Deck: 5 cm thick on the rails, six raised ribs running front to back, evenly spaced. Posts: four, one on each deck corner, rising 33 cm above the deck, two bolts on the outer side of each. Side rails: one along the left and one along the right edge, joining the tops of the front and back posts. Front and back open.",
+  "iso_en": "Seen from above at an angle: the ribbed deck between the two side rails, all four corner posts visible, the open front end nearest.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_platform_3",
@@ -8046,7 +8407,11 @@
   "materials": [
    "titanium",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Laid on the rails on a porter robot's back, the platform carries crates and loads around the shelter.",
+  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 60 cm tall. Rails: two slim rails running the full 1.7 m length under the deck, 20 cm in from the left and right edges, standing on the ground, 6 cm tall. Deck: 4 cm thick on the rails, three rows of four oval cutouts, rows running left to right. Side frames: one standing on the left and one on the right deck edge, the full 1.7 m long, rising 50 cm above the deck, three rectangular openings in each, side by side along the length. Front and back open.",
+  "iso_en": "Seen from above at an angle: the cut-out deck between the two tall side frames, the openings of the right frame clearly visible, the open front end nearest.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_oredrill_1",
@@ -8105,7 +8470,11 @@
    "right": "same as FRONT, round object",
    "back": "same as FRONT",
    "left": "same as FRONT, round object"
-  }
+  },
+  "function_en": "Fixed on the ore miner's forward arm, the cone head spins and its teeth chew into an ore vein.",
+  "layout_en": "Overall 45 cm across, 60 cm tall, standing upright, one vertical axis. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 22 cm across, from 0 to 20 cm. Cone head: its 45 cm wide base sits on the stub at 20 cm, narrowing to a blunt top at 60 cm. Teeth: three rows around the cone at about 25, 37 and 49 cm high, each tooth at least 6 cm, about eight in the lowest row and fewer in the upper rows; one weld seam under each row.",
+  "iso_en": "The squat toothed cone on its short stub, all three rows of teeth readable.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_oredrill_2",
@@ -8166,7 +8535,11 @@
    "right": "same as FRONT, round object",
    "back": "same as FRONT",
    "left": "same as FRONT, round object"
-  }
+  },
+  "function_en": "Fixed on the ore miner's forward arm, the cone head spins and its teeth chew into an ore vein.",
+  "layout_en": "Overall 45 cm across, 60 cm tall, standing upright, one vertical axis. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 22 cm across, from 0 to 20 cm. Cone head: smooth, its 45 cm wide base sits on the stub at 20 cm, narrowing to a top at 60 cm. Teeth: three rows around the cone at about 25, 37 and 49 cm high, eight in the lowest row, fewer above; each tooth a separate insert with one bolt below it.",
+  "iso_en": "The squat light-steel cone with three rows of bolted teeth on its short stub.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_oredrill_3",
@@ -8228,7 +8601,11 @@
    "right": "one petal edge at the left, a gap near the middle, another petal at the right, dark point on top",
    "back": "a gap in the centre, one petal at each side, dark point on top, stub below",
    "left": "one petal edge at the right, a gap near the middle, another petal at the left, dark point on top"
-  }
+  },
+  "function_en": "Fixed on the ore miner's forward arm, the cone head spins and its teeth chew into an ore vein.",
+  "layout_en": "Overall 45 cm across, 60 cm tall, standing upright, one vertical axis. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 22 cm across, from 0 to 20 cm. Cone head: three petals evenly around the axis, joined by a ring at the base on the stub at 20 cm and meeting at the top at 48 cm; gaps half a petal wide between them. Teeth: three on the outer edge of each petal, one above another. Tungsten point: 12 cm tall, 48-60 cm, where the petals meet.",
+  "iso_en": "The three-petal cone with one petal facing the camera, gaps on both sides of it, the black point on top.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_jackhammer_1",
@@ -8288,7 +8665,11 @@
   },
   "materials": [
    "iron"
-  ]
+  ],
+  "function_en": "Fixed on the pitman's forward arm, the body hammers the chisel back and forth and it breaks rock in the mine.",
+  "layout_en": "Overall 30 cm across, 95 cm tall, standing upright, one straight vertical axis. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Body: round pipe 25 cm across, 10-50 cm, weld seams around its top and bottom ends. Collar: 50-57 cm. Chisel: 57-95 cm, 7 cm thick, its flat blunt end at the top.",
+  "iso_en": "The upright pipe body with the thick chisel on top, its flat end seen broad.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "att_jackhammer_2",
@@ -8351,7 +8732,11 @@
   },
   "materials": [
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on the pitman's forward arm, the body hammers the chisel back and forth and it breaks rock in the mine.",
+  "layout_en": "Overall 30 cm across, 95 cm tall, standing upright, one straight vertical axis. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Body: square with wide chamfers, 25 cm across, 10-50 cm; one long tie bolt down the middle of each of its four sides. Flange: round, 30 cm across, 50-57 cm, four bolts, each right above a tie bolt. Chisel: 57-95 cm, pointed.",
+  "iso_en": "The chamfered square body with tie bolts on the two visible sides, the flange and pointed chisel on top.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_jackhammer_3",
@@ -8413,7 +8798,11 @@
    "titanium",
    "tungsten",
    "clean_steel"
-  ]
+  ],
+  "function_en": "Fixed on the pitman's forward arm, the body hammers the chisel back and forth and it breaks rock in the mine.",
+  "layout_en": "Overall 30 cm across, 95 cm tall, standing upright, one straight vertical axis. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Body: slim round, 20 cm across, 10-57 cm, one long oval cutout on each of the front, back, right and left sides. Chisel rod: slim, 57-85 cm, straight out of the body top. Crimped ring at 85 cm; black tungsten cone 85-95 cm.",
+  "iso_en": "The slim cut-out body with the thin chisel rod and black cone on top.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_detector_1",
@@ -8440,7 +8829,7 @@
    "one flat round dark iron dish at the top, broad side to the front",
    "one thick copper wire coil wound in a ring on the front of the dish",
    "one straight dark iron rod from the lower edge of the dish to the stub, one lumpy weld seam where they meet",
-   "one dark wire along the back of the rod, ending at the dish",
+   "one dark wire along the back of the rod, over the lower edge of the dish to the coil",
    "one short round steel coupling stub at the bottom end"
   ],
   "proportions": "height : width : depth = 0.9 : 0.6 : 0.15. Round dish takes the upper two thirds of the height, the rod the rest. Dish thick, rod twice as thick as a real one.",
@@ -8472,7 +8861,11 @@
    "iron",
    "copper",
    "cable"
-  ]
+  ],
+  "function_en": "Fixed on the treasure hunter's forward arm, the dish is swept low over the ground to find buried metal.",
+  "layout_en": "Overall 60 cm wide, 15 cm deep, 90 cm tall, standing upright. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Dish: round, 60 cm across, 5 cm thick, upright with its broad side facing front, 30-90 cm high. Coil: a ring 50 cm across on the dish front. Rod: straight, from the top of the stub to the lower edge of the dish, 10-30 cm, weld seam at the top. Wire: along the back of the rod, over the lower edge of the dish to the coil.",
+  "iso_en": "The dish face seen at an angle with the copper coil ring on it, the rod and stub below.",
+  "fix_ru": "провод доведён до катушки (кончался на тарелке, катушка ни к чему не подключена)"
  },
  {
   "id": "att_detector_2",
@@ -8537,7 +8930,11 @@
   ],
   "uses": [
    "bat_lithium"
-  ]
+  ],
+  "function_en": "Fixed on the treasure hunter's forward arm, the dish is swept low over the ground to find buried metal.",
+  "layout_en": "Overall 60 cm wide, 15 cm deep, 90 cm tall, standing upright. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Dish: round, 60 cm across, 5 cm thick, upright with its broad side facing front, 30-90 cm high, one raised ring on its front. Battery: lying flat on the middle of the dish back. Rod: straight, from the top of the stub to the lower edge of the dish, 10-30 cm, two bolts on its front at the upper end.",
+  "iso_en": "The light dish face with its raised ring seen at an angle, the edge of the white battery showing behind it, the rod and stub below.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "att_detector_3",
@@ -8599,7 +8996,11 @@
    "gold",
    "clean_steel",
    "magnet"
-  ]
+  ],
+  "function_en": "Fixed on the treasure hunter's forward arm, the dish is swept low over the ground to find buried metal.",
+  "layout_en": "Overall 60 cm wide, 15 cm deep, 90 cm tall, standing upright. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Ring: round, 60 cm across, upright with its broad side facing front, 30-90 cm high. Spokes: three, from the ring to its centre: one straight up, one to the lower right, one to the lower left. Magnet ring: 12 cm across at the centre where the spokes meet. Gold plates: three, on the ring front, one at each spoke end. Rod: slim, from the top of the stub to the lower edge of the ring between the two lower spokes, 10-30 cm.",
+  "iso_en": "The open ring seen at an angle with three spokes, the silver magnet in its centre and the gold plates on its front, the rod and stub below.",
+  "fix_ru": "только раскладка; та же схема, что у тира 1"
  },
  {
   "id": "part_frame_1",
@@ -8702,7 +9103,11 @@
   "materials": [
    "clean_steel"
   ],
-  "conflicts": "«Стиль» 6.2: каркас из сварных труб; тир 2 там же и в «Каталоге» 1.3 — на болтах. Взяты болты: так видно поколение."
+  "conflicts": "«Стиль» 6.2: каркас из сварных труб; тир 2 там же и в «Каталоге» 1.3 — на болтах. Взяты болты: так видно поколение.",
+  "function_en": "A chassis part made in the forge and used in robot recipes.",
+  "layout_en": "Overall 60 cm left to right, 80 cm front to back, 50 cm tall, standing on the ground. Tubes: square, 6 cm thick; four uprights at the corners, four tubes forming the bottom rectangle on the ground, four forming the top rectangle at 50 cm. Corner plates: eight, two-bolt L-plates, one at each of the four corners of the left side and four of the right side (the 80 cm long sides). The inside is empty, the ground visible through it.",
+  "iso_en": "The open box frame with its long right side and the four bolted plates on it facing the camera, the empty inside seen through.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "part_frame_3",
@@ -8753,7 +9158,11 @@
   "materials": [
    "duralumin",
    "alloy_steel"
-  ]
+  ],
+  "function_en": "A chassis part made in the forge and used in robot recipes.",
+  "layout_en": "Overall 60 cm left to right, 80 cm front to back, 50 cm tall, standing on the ground. Beams: twelve, 6 cm thick, one rib along each; four uprights at the corners, four forming the bottom rectangle on the ground, four forming the top at 50 cm. Plates: one closing the left side and one the right side (the 80 cm long sides), set between the beams, four rivets near the corners of each. Front, back and top open.",
+  "iso_en": "The frame with the riveted plate of its right side facing the camera, the open top and front showing the empty inside.",
+  "fix_ru": "только раскладка; та же схема, что у Каркаса II"
  },
  {
   "id": "part_drive_1",
@@ -8856,7 +9265,11 @@
    "clean_steel",
    "dark_plastic",
    "cable"
-  ]
+  ],
+  "function_en": "A robot drive motor made in the forge; the shaft turns a robot's legs, wheels or tracks.",
+  "layout_en": "Overall 30 cm left to right, 50 cm front to back, 35 cm tall, lying on its base on the ground, shaft pointing forward. Body: 30 cm wide, 33 cm long, 27 cm tall. Front plate: round, 25 cm across, on the front face, four bolts. Shaft: 5 cm across, from the front plate centre 10 cm forward. Servo box: 12 by 15 cm, 8 cm tall, on the middle of the body top. Wires: six in one bundle from the back centre, 7 cm long.",
+  "iso_en": "The shaft pointing toward the lower left, the bolted front plate and the right side of the body seen, the servo box on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "part_drive_3",
@@ -8910,7 +9323,11 @@
    "alloy_steel",
    "cable",
    "yellow_paint"
-  ]
+  ],
+  "function_en": "A reinforced robot drive motor; the shaft turns a robot's legs, wheels or tracks.",
+  "layout_en": "Overall 35 cm left to right, 50 cm front to back, 35 cm tall, lying on its base on the ground, shaft pointing forward. Body: 27 cm wide, 33 cm long, 35 cm tall; three ribs on its top and three on its left side, running front to back. Shaft: 5 cm across, from the front face centre 10 cm forward. Hydraulic cylinder: 8 cm across, lying along the right side of the body at mid-height, the full body length, its bare rod end at the front. Wires: six in one bundle from the back centre, 7 cm long.",
+  "iso_en": "The shaft pointing toward the lower left, the yellow cylinder along the right side facing the camera, the ribs on top.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "part_drive_neo",
@@ -8965,7 +9382,11 @@
    "magnet",
    "yellow_paint"
   ],
-  "base": "part_drive_3"
+  "base": "part_drive_3",
+  "function_en": "An upgraded drive motor with magnet rings on the shaft; the shaft turns a robot's legs, wheels or tracks.",
+  "layout_en": "Overall 35 cm left to right, 55 cm front to back, 35 cm tall, lying on its base on the ground, shaft pointing forward. Body: as Drive III, 27 cm wide, 33 cm long, 35 cm tall; three ribs on its top and three on its left side. Shaft: 5 cm across, from the front face centre 14 cm forward. Magnet rings: two, 17 cm across, 3 cm thick, on the shaft 3 cm apart, the front one near the shaft end. Hydraulic cylinder: along the right side of the body at mid-height, as on Drive III. Wires: six in one bundle from the back centre, 8 cm long.",
+  "iso_en": "Same view as Drive III: the shaft with its two silver rings pointing toward the lower left, the yellow cylinder on the right side, the ribs on top.",
+  "fix_ru": "только раскладка; всё на местах Привода III"
  },
  {
   "id": "part_control_1",
@@ -9016,7 +9437,11 @@
    "iron",
    "circuit",
    "cable"
-  ]
+  ],
+  "function_en": "A robot's brain board made in the forge; it goes into a worker robot.",
+  "layout_en": "Overall 30 by 30 cm, lying flat on the ground. 12 cm tall. Bottom board: 30 cm square, 2.5 cm thick, lying on the ground. Spacers: four, 5 cm tall, one at each corner. Top board: same size, on the spacers. Chips: two on each board, one on the left half and one on the right half. Wires: on the left edge one blue and one yellow, on the right edge one blue and one yellow, each looping from the bottom board edge up to the top board edge.",
+  "iso_en": "The two stacked boards seen from above at an angle, the chips on the top board, the gap and spacers between the boards visible.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "part_control_2",
@@ -9070,7 +9495,11 @@
    "circuit",
    "crystal",
    "cable"
-  ]
+  ],
+  "function_en": "An upgraded robot brain board with two quartz crystals; it goes into a worker robot.",
+  "layout_en": "Overall 30 by 30 cm, lying flat on the ground, 20 cm tall. Boards: three, 30 cm square, 2.5 cm thick, the bottom one on the ground, stacked with 2.5 cm gaps up to about 13 cm. Spacers: four straight posts through all boards, one at each corner, a bolt on top of each. Chips: two on each board, left and right half. Wires: one blue and one yellow on the left edge, one blue and one yellow on the right edge, linking the board edges. Crystals: two, 7 cm tall, standing on the top board 4 cm in from the front left and front right corners.",
+  "iso_en": "The three-board stack seen from above at an angle, both crystals at the front of the top board, the chips behind them.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "part_control_3",
@@ -9133,7 +9562,11 @@
   "base": "part_control_2",
   "uses": [
    "bat_lithium"
-  ]
+  ],
+  "function_en": "An advanced robot brain board with crystals, its own battery cell and a capacitor; it goes into a worker robot.",
+  "layout_en": "Overall 30 by 30 cm, lying flat on the ground, 26 cm tall. Boards: three, 30 cm square, 2.5 cm thick, the bottom one on the ground, stacked with 2.5 cm gaps up to about 13 cm. Spacers: four straight posts through all boards, one at each corner, a bolt on top of each. Chips: two on each board, left and right half. Wires: one blue and one yellow on the left edge, one blue and one yellow on the right edge, linking the board edges. Crystals: four, 6 cm tall, standing on the top board 4 cm in from each corner. Capacitor: upright, 6 cm across, 13 cm tall, in the middle of the top board between its two chips. Battery: small, 12 cm long, lying on the top board along its back edge between the two back crystals.",
+  "iso_en": "Same stack as Board II seen from above at an angle: the capacitor in the middle of the top board, a crystal at each corner, the white cell along the back.",
+  "fix_ru": "только раскладка; стопка как у Платы II"
  },
  {
   "id": "part_control_gold",
@@ -9196,7 +9629,11 @@
   "base": "part_control_3",
   "uses": [
    "bat_lithium"
-  ]
+  ],
+  "function_en": "A top robot brain board with gold contacts; it goes into a worker robot.",
+  "layout_en": "Overall 30 by 30 cm, lying flat on the ground, 26 cm tall. Boards: three, 30 cm square, 2.5 cm thick, the bottom one on the ground, stacked with 2.5 cm gaps up to about 13 cm. Spacers: four straight posts through all boards, one at each corner, a bolt on top of each. Chips: two on each board, left and right half. Wires: one blue and one yellow on the left edge, one blue and one yellow on the right edge, linking the board edges. Gold strips: one along the front edge of each board, the full 30 cm width. Crystals: four, 6 cm tall, standing on the top board 4 cm in from each corner. Capacitor: upright, 6 cm across, 13 cm tall, in the middle of the top board between its two chips. Battery: small, 12 cm long, lying on the top board along its back edge between the two back crystals.",
+  "iso_en": "Same as Board III, with the three gold strips along the front board edges clearly visible.",
+  "fix_ru": "только раскладка; всё на местах Платы III"
  },
  {
   "id": "part_search_coil",
@@ -9249,7 +9686,11 @@
    "glass",
    "dark_plastic",
    "crystal"
-  ]
+  ],
+  "function_en": "The core of the treasure hunter: a search coil on its power block, used in its recipe.",
+  "layout_en": "Overall 40 by 40 cm, 35 cm tall, standing on the ground. Block: 40 by 40 cm, 17 cm tall, on the ground; the black stripe band on the lower 4 cm of its front only. Lenses: two, 10 cm across, side by side on the front of the block above the stripe band, 6 cm apart. Copper ring: 40 cm across, 8 cm thick, lying flat on the block top, edge to edge with it. Crystals: two, standing on the block top inside the ring, one left and one right of the centre, 10 cm apart, rising to 35 cm.",
+  "iso_en": "The yellow block with both lenses and the stripe band on its front, the copper ring on top and both crystals standing inside it.",
+  "fix_ru": "только раскладка"
  },
  {
   "id": "worker_body_hoist",

@@ -3,7 +3,7 @@ python3 -I art/source/tripo/nano.py   (после remaining.py)
 
 Общее (раскладка 2×2, правила видов, стиль, запреты) вынесено в «Nano Banana/00 Инструкция для Gemini.md».
 С 2026-12-08 — один вид в изометрии (четыре вида Gemini не сводит). В промпте только сама вещь и картинки: 1 — стиль, 2 — прошлая версия или эталон детали."""
-import os, re
+import os, re, json, glob
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 DOCS = os.path.join(ROOT, 'design', 'Промпты моделей')
@@ -12,6 +12,7 @@ OUT = os.path.join(DOCS, 'Nano Banana')
 T = 'art/concept/tripo/'
 BOARD = {'big': T + 'style/board_buildings.png', 'small': T + 'style/board_props.png'}
 
+OBJ = {o['id']: o for f in sorted(glob.glob(os.path.join(ROOT, 'art', 'source', 'tripo', 'objects', '*.json'))) for o in json.load(open(f, encoding='utf-8'))}
 SIZE = {}
 for f in os.listdir(DOCS):
     if re.match(r'0[1-6] .+\.md$', f):
@@ -27,7 +28,7 @@ def kind(sec, i):
     return 'big' if big or sec == '01' else 'small'
 
 
-def short(p, extra):
+def short(p, extra, oid=None):
     """Из полного промпта — только описание вещи."""
     head, _, body = p.partition('No black outlines, no flat cartoon fill.')
     body = body.strip()
@@ -41,7 +42,15 @@ def short(p, extra):
     rest = re.sub(r'What each view shows:\n(FRONT: (.*)\n)?(RIGHT SIDE: (.*)\n)?(?:(?:BACK|LEFT SIDE): .*\n?)*',
                   lambda m: ''.join(f'Seen from the {w}: {t}\n' for w, t in (('front', m[2]), ('right', m[4])) if t), rest + '\n').strip()
     rest = rest.replace(' in the same four views and at the same scale', ' at the same scale').replace('four views', 'view')
-    out = ['Make ONE image: a single isometric render of one 3D game model, seen from the front-right corner and from above, '
+    o = OBJ.get(oid, {})
+    if o.get('layout_en'):
+        # Раскладка в метрах вместо описания четырёх видов: где что стоит, на чём держится, как работает.
+        rest = re.sub(r'\nSeen from the (front|right): .*', '', rest)
+        lay = ([f"How it works: {o['function_en']}"] if o.get('function_en') else []) + [f"Layout (left to right = width, front to back = depth): {o['layout_en']}"] \
+            + ([f"In the picture: {o['iso_en']}"] if o.get('iso_en') else [])
+        rest = rest.replace('\nMaterials:', '\n' + '\n'.join(lay) + '\nMaterials:', 1) if '\nMaterials:' in rest else rest + '\n' + '\n'.join(lay)
+    cam = o.get('camera_en') or 'seen from the front-right corner and from above'
+    out = [f'Make ONE image: a single isometric render of one 3D game model, {cam}, '
            f'the whole object centred on a plain light grey background. The object: {first}']
     if 'seen close up' in head:
         out.append('Small item seen close up: paint it as richly as the axe and the revolver in Image 1: believable weight and thickness, '
@@ -51,9 +60,10 @@ def short(p, extra):
     out.append(rest)
     out.append('Match the painting style of Image 1. Final check: square 1:1 image with ONE view of ONE object; '
                'a render of a 3D game model like Image 1, not a drawing: no outlines, no line art, no pencil or ink lines; no text, no labels, no frames; '
-               'isometric: the front and the right side both visible, top faces visible, camera raised about 30 degrees, no perspective, parallel lines stay parallel; '
+               'isometric: camera raised about 30 degrees, top faces visible, no perspective, parallel lines stay parallel; every part stands where the layout puts it and does its job; '
                'the whole object fits with empty space around it; no ground, no ground line, no shadow, no platform; every leg and support ends at the same level, nothing floats; '
                'exactly the listed parts and counts; muted colours, no orange wood.')
+    if o.get('camera_en'): out[-1] = out[-1].replace('camera raised about 30 degrees, top faces visible', 'camera exactly as described at the start')
     return '\n\n'.join(out).replace(', in the same four views and at the same scale', ', at the same scale, as one isometric view').replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
 
 
@@ -82,13 +92,13 @@ for fn in sorted(f for f in os.listdir(SRC) if re.match(r'0[1-6] .+\.md$', f)):
         if base and not part:
             # Уровень или состояние: картинка 2 — прошлая версия этой вещи (лист четырёх видов), рисуем новую одним видом.
             s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (прошлая версия этой вещи): `{base[1]}`']
-            text = short(p[1], b).replace('Image 3', 'Image 2').replace('The object:', 'Image 2 shows the previous version of this object from four sides. Draw its new version, as one isometric view:')
+            text = short(p[1], b, i).replace('Image 3', 'Image 2').replace('The object:', 'Image 2 shows the previous version of this object. Draw its new version, as one isometric view:')
         elif base:
             s += [f'Картинка 1 (стиль): `{board}`  ', f'Картинка 2 (эталон детали): `{base[1]}`']
-            text = short(p[1], b).replace('Image 3', 'Image 2')
+            text = short(p[1], b, i).replace('Image 3', 'Image 2')
         else:
             s += [f'Картинка 1 (стиль): `{board}`']
-            text = short(p[1], b)
+            text = short(p[1], b, i)
         s += ['', '```text', text, '```', '']
     open(os.path.join(OUT, fn), 'w', encoding='utf-8').write('\n'.join(s))
     print(fn, sum(1 for b in blocks if b.startswith('### ')))

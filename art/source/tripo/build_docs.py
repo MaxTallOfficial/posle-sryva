@@ -152,7 +152,8 @@ FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gu
          'vehicle': 18000, 'machine': 10000, 'boss': 30000, 'prop': 4000, 'nature': 3000}
 REQ = ['id', 'name', 'priority', 'status', 'source', 'kind', 'summary_ru']
 KNOWN = set(REQ) | {'id_new', 'family', 'size_m', 'what_en', 'parts', 'proportions', 'tones', 'wear', 'forbid', 'separate', 'moving', 'points',
-                    'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces', 'uses'}
+                    'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces', 'uses',
+                    'function_en', 'layout_en', 'iso_en', 'camera_en', 'fix_ru'}  # последние — для одного вида в изометрии (nano.py)
 LIMIT = 4000  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
 
 
