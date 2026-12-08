@@ -27,3 +27,5 @@ coverage/
 
 # Снимки из игры для ревью (game/.shots/)
 .shots/
+tools/assets_site/site/
+tools/assets_site/upload/
