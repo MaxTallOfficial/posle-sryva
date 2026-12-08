@@ -1458,16 +1458,18 @@
    "IMPROVED: the roof itself of new thicker planks",
    "IMPROVED: the long saw line at the front in its old place: the block sleepers have become one long solid knee-high foundation of concrete blocks along the whole width",
    "NEW: on the foundation: one long yellow roller conveyor from left to right along the whole width, rollers across it, the same on both sides of the machine, empty",
-   "NEW: centre of the conveyor: one big dark heavy box-shaped saw machine standing over it, closed front and back, one electric motor on its top, one rectangular opening in its left side and the same in its right side where the conveyor passes through",
+   "NEW: centre of the conveyor: one big dark heavy box-shaped saw machine standing over it, closed front and back, one rectangular opening in its left side and the same in its right side where the conveyor passes through",
    "NEW: inside the machine, seen through these openings: exactly five equal round saw blades side by side, edge-on",
+   "IMPROVED: the signal-yellow saw guard of the old levels, now one big signal-yellow hood with a rounded top covering the whole top of the saw machine like a lid, down to one third of its height",
+   "IMPROVED: the old round white enamel electric motor of the old levels, now twice as big, lying on top of the yellow hood, its axis from left to right",
    "NEW: back right corner, in the open, next to the roof: one huge dust cyclone, a light steel cone with the wide end up on three thick legs standing on concrete blocks, one straight vertical pipe on its top",
-   "NEW: one round light steel dust duct from the top of the saw machine, under the roof to the right, into the side of the cyclone cone near its wide top"
+   "NEW: one round light steel dust duct from the top of the yellow hood, under the roof to the right, into the side of the cyclone cone near its wide top"
   ],
-  "proportions": "width : depth : height = 4.2 : 2.7 : 4.5. The cyclone pipe is the highest point, the wide part of the cone rises above the roof. The front edge of the roof is at 0.65 of the height. The machine takes one quarter of the width and is a bit taller than a person. The conveyor is waist high. The roof covers the machine and the left part of the conveyor; only the right end of the conveyor and the cyclone are open from above. No walls.",
+  "proportions": "width : depth : height = 4.2 : 2.7 : 4.5. The cyclone pipe is the highest point, the wide part of the cone rises above the roof. The front edge of the roof is at 0.65 of the height. The machine takes one quarter of the width and is a bit taller than a person; its yellow hood is its upper third, the white motor lies on the hood. The conveyor is waist high. The roof covers the machine and the left part of the conveyor; only the right end of the conveyor and the cyclone are open from above. No walls.",
   "tones": [
    "steel trusses, cyclone, blocks and plank roof",
    "saw machine",
-   "yellow roller conveyor"
+   "yellow roller conveyor and yellow saw hood, white motor"
   ],
   "wear": "working",
   "forbid": [
@@ -1507,7 +1509,7 @@
    "cyclone_puff"
   ],
   "conflicts": "Площадка: 5 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Взято новое, модель с отступом 0,15 м.",
-  "note": "Рецепт виден: 60 досок → крыша; 40 блоков → основание рольганга, тумбы стоек и циклона; 10 стали → фермы, стойки, циклон. Предложение сверх Каталога: сплошное основание из блоков под рольгангом. Материал крыши в строке не назван: доски взяты из рецепта и с прошлого уровня. Электромотор — из Каталога 1.2, правило 6. Можно делать двумя кусками: навес со станком и циклон. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 60 досок → крыша; 40 блоков → основание рольганга, тумбы стоек и циклона; 10 стали → фермы, стойки, циклон. Предложение сверх Каталога: сплошное основание из блоков под рольгангом. Материал крыши в строке не назван: доски взяты из рецепта и с прошлого уровня. Электромотор — из Каталога 1.2, правило 6. Можно делать двумя кусками: навес со станком и циклон. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета лесопилки — пила в сигнально-жёлтом кожухе и белый мотор от стиральной машины: ур. 1 — дугой кожух над диском и мотор на земле, ур. 2 — два больших жёлтых кожуха шкивов и тот же мотор на портале, ур. 3 — жёлтый колпак на весь станок и мотор вдвое больше на нём. Что открывает ур. 3 (очередь 40, ×2): пять пил вместо одной ленты и сквозной рольганг — видно и так.",
   "materials": [
    "clean_steel",
    "cast_iron",
@@ -1516,15 +1518,15 @@
    "yellow_paint"
   ],
   "views": {
-   "front": "yellow conveyor on a block foundation across the full width, dark machine with the motor on top in its centre, plank roof with a steel truss behind it, huge cyclone rising at the right behind the conveyor",
+   "front": "yellow conveyor on a block foundation across the full width, dark machine with the yellow hood and the white motor on top in its centre, plank roof with a steel truss behind it, huge cyclone rising at the right behind the conveyor",
    "right": "conveyor end-on on its foundation at the left with the machine opening and five blade edges behind it, motor on top of the machine, cyclone near the viewer at the right, hiding the roof",
    "back": "cyclone at the left, low edge of the plank roof with a truss on two steel posts taking the rest to the right, machine with the motor on top and conveyor behind them",
    "left": "two steel posts on block pillars and the roof end sloping down to the left in the left half with the cyclone rising behind them, conveyor end-on on its foundation at the right with the machine opening and five blade edges, motor on top of the machine"
   },
-  "function_en": "A log enters the conveyor at the left end, rolls through the saw box where five blades rip it into planks, and the planks roll out to the right end; the duct sucks sawdust from the saw box into the cyclone. The roof shelters the saw box and the left part of the line.",
-  "layout_en": "Footprint 4.2 m left to right by 2.7 m front to back. Foundation: one solid block plinth along the whole width, 0.35 to 1.2 m behind the front edge, 0.5 m high. Conveyor: on the foundation from the left end to the right end, 0.8 m wide, top at 0.95 m, rollers across it. Saw machine: over the conveyor at its middle, 1.9 to 2.95 m from the left end, 0.2 to 1.35 m behind the front edge, 1.85 m tall, motor on top to 2.15 m; openings in its left and right sides where the conveyor passes. Roof: over the left three quarters, from the left end to 3.15 m, and the whole depth, overhanging 0.2 m at the front, back and left; front edge 2.9 m high, back edge 2.5 m. Posts: four steel, at the four corners of the roof, each on a block pillar 0.4 m square and 1.0 m high; front posts 0.1 m behind the front edge, just in front of the foundation. Trusses: one under the front roof edge and one under the back edge, from post to post, clear above the motor. Cyclone: back right corner, 3.3 to 4.2 m from the left end, 1.5 to 2.6 m behind the front edge, outside the roof: three legs on blocks, cone tip at 1.2 m, wide top at 3.5 m, pipe up to 4.5 m. Duct: from the top of the saw box, under the roof to its right edge, then up into the side of the cone near its wide top.",
-  "iso_en": "The plank roof on its trusses covers the saw box and the left part of the yellow conveyor, which runs along the front from end to end; the cyclone stands outside the roof at the back right with the duct from the saw box into it; the saw box is clearly visible under the front roof edge.",
-  "fix_ru": "Навес над задней половиной не накрывал станок — теперь над всей глубиной левых 3/4 (как у лесопилки 2); добавлен воздуховод от пилы в циклон: без него циклон ни с чем не связан."
+  "function_en": "A log enters the conveyor at the left end, rolls through the saw box where five blades rip it into planks, and the planks roll out to the right end; the yellow hood guards the blades and the white motor on it drives them; the duct sucks sawdust from the saw box into the cyclone. The roof shelters the saw box and the left part of the line.",
+  "layout_en": "Footprint 4.2 m left to right by 2.7 m front to back. Foundation: one solid block plinth along the whole width, 0.35 to 1.2 m behind the front edge, 0.5 m high. Conveyor: on the foundation from the left end to the right end, 0.8 m wide, top at 0.95 m, rollers across it. Saw machine: over the conveyor at its middle, 1.9 to 2.95 m from the left end, 0.2 to 1.35 m behind the front edge, 1.85 m tall, its upper part from 1.25 to 1.85 m a signal-yellow hood with a rounded top; the white enamel motor, 0.6 m long and 0.4 m across, lies on the hood, top at 2.25 m; openings in its left and right sides where the conveyor passes. Roof: over the left three quarters, from the left end to 3.15 m, and the whole depth, overhanging 0.2 m at the front, back and left; front edge 2.9 m high, back edge 2.5 m. Posts: four steel, at the four corners of the roof, each on a block pillar 0.4 m square and 1.0 m high; front posts 0.1 m behind the front edge, just in front of the foundation. Trusses: one under the front roof edge and one under the back edge, from post to post, clear above the motor. Cyclone: back right corner, 3.3 to 4.2 m from the left end, 1.5 to 2.6 m behind the front edge, outside the roof: three legs on blocks, cone tip at 1.2 m, wide top at 3.5 m, pipe up to 4.5 m. Duct: from the top of the yellow hood, under the roof to its right edge, then up into the side of the cone near its wide top.",
+  "iso_en": "The plank roof on its trusses covers the saw box and the left part of the yellow conveyor, which runs along the front from end to end; the cyclone stands outside the roof at the back right with the duct from the saw box into it; the saw box with its yellow hood and the white motor on it is clearly visible under the front roof edge.",
+  "fix_ru": "Примета лесопилки на ур. 3 пропадала: мотор без цвета, жёлтое только у рольганга. Добавлены жёлтый колпак на многопильный станок и белый мотор прежних уровней (вдвое больше) на нём; воздуховод теперь от колпака."
  },
  {
   "id": "stonecutter_1",
@@ -1724,20 +1726,21 @@
   "what_en": "Hydraulic stone splitter with a very tall press frame and a roller table, idle and empty",
   "parts": [
    "KEPT: bottom: one wide rectangular floor of large concrete blocks with visible joints under the whole station, one block high",
-   "KEPT: back left corner: one upright matte blue plastic water barrel on its tall stand of four iron bars",
+   "IMPROVED: back left corner: the old upright matte blue plastic water barrel and one more identical one, one behind the other, on one longer tall stand of four iron bars",
    "KEPT: right, on the ground: one empty wooden pallet",
    "IMPROVED: the work table in the old place, left and centre, now a waist-high roller table from left to right, thick steel sides, short steel legs, rollers across it, empty, its right end next to the pallet",
    "IMPROVED: the plank splash fence behind the table, now one tall chip screen of thick vertical planks, taller than a person, left and right of the back column of the frame, plain back",
    "NEW: middle of the table, in place of the bridge: one very tall portal frame of thick light steel standing across the roller table: one column in front of the table, the same column behind it, each on a big knee-high pedestal of concrete blocks, one thick crosshead joining their tops",
    "NEW: top centre: one huge dark hydraulic cylinder standing upright on the crosshead, its thick steel rod coming out under the crosshead, pointing down",
    "NEW: inside the frame, between the columns: two equal heavy steel wedge blades, each as long as the gap between the columns; the upper one on the rod, edge down; the lower one fixed between the rollers, edge up",
-   "NEW: behind the back column, on the floor: one electric pump; exactly two thick blue hydraulic hoses from the top of the cylinder down along the outside of the back column to the pump"
+   "NEW: behind the back column, on the floor: one electric pump; exactly two thick blue hydraulic hoses from the top of the cylinder down along the outside of the back column to the pump",
+   "NEW: one dark water hose from the tops of the barrels to one straight spray pipe fixed under the crosshead along its whole length, between the columns, above the upper wedge"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3.8. The roller table takes the left three quarters of the width, the pallet the right quarter. The frame is one quarter of the width, its crosshead is at 0.75 of the height, the cylinder is the highest point. The barrel top is at 0.6 of the height, the plank screen at half. The gap between the blades is open.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3.8. The roller table takes the left three quarters of the width, the pallet the right quarter. The frame is one quarter of the width, its crosshead is at 0.75 of the height, the cylinder is the highest point. The tops of both barrels are at 0.6 of the height, the plank screen at half. The gap between the blades is open.",
   "tones": [
    "steel frame, blocks and planks",
    "hydraulic cylinder",
-   "blue hydraulic hoses"
+   "blue barrels and blue hydraulic hoses"
   ],
   "wear": "working",
   "forbid": [
@@ -1774,7 +1777,7 @@
    "fx_dust"
   ],
   "conflicts": "Площадка: 4 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Ширина модели 4 м сохранена, глубина с отступом — 2,7 м.",
-  "note": "Рецепт виден: 60 досок → высокий щит сзади; 40 блоков → пол и тумбы рамы; 10 стали → П-рама, клинья, роликовый стол. Предложение сверх Каталога: бочка и поддон остались с ур. 2, щит от осколков и тумбы из блоков: строка ур. 3 досок и блоков не называет. Насос — из Каталога 1.2, правило 6 «виден привод». Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 60 досок → высокий щит сзади; 40 блоков → пол и тумбы рамы; 10 стали → П-рама, клинья, роликовый стол. Предложение сверх Каталога: бочка и поддон остались с ур. 2, щит от осколков и тумбы из блоков: строка ур. 3 досок и блоков не называет. Насос — из Каталога 1.2, правило 6 «виден привод». Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета камнерезки — синяя бочка с водой: ур. 1 — бочка на высокой стойке, ур. 2 — та же бочка и шланг к головке пилы, ур. 3 — две бочки на одной стойке и шланг к трубке-распылителю над клиньями (пыль от раскола). Что открывают ур. 2–3 (очередь 20 и 40, ×1,5 и ×2): портал вместо плиткореза и роликовый стол с прессом — видно и так.",
   "materials": [
    "clean_steel",
    "cast_iron",
@@ -1786,15 +1789,15 @@
    "iron"
   ],
   "views": {
-   "front": "roller table in the left three quarters, one tall column on its block pedestal in its middle in front, crosshead and huge cylinder on top, ends of the blades visible on both sides of the column, plank screen behind, blue barrel above the screen at the left, pallet at the right",
+   "front": "roller table in the left three quarters, one tall column on its block pedestal in its middle in front, crosshead and huge cylinder on top, ends of the blades visible on both sides of the column, plank screen behind, two blue barrels above the screen at the left, hose from them to the crosshead, pallet at the right",
    "right": "pallet near the viewer; behind it the frame as a tall upside-down U: front column at the left, back column at the right, cylinder on top, two blades between the columns one above the other, plank screen edge-on in line with the back column, hoses, pump and barrel stand at the right edge; under the roller table between its legs open space with plain background",
-   "back": "plank screen in the right three quarters with the back column in its middle, two blue hoses going down the column to the pump at its foot, cylinder high above, blue barrel on its stand near at the right end, pallet at the left",
-   "left": "the same upside-down U mirrored: front column at the right, back column at the left, two blades between them, barrel on its stand near at the left edge, pump next to it, pallet hidden; under the roller table between its legs open space with plain background"
+   "back": "plank screen in the right three quarters with the back column in its middle, two blue hoses going down the column to the pump at its foot, cylinder high above, two blue barrels on their stand near at the right end, pallet at the left",
+   "left": "the same upside-down U mirrored: front column at the right, back column at the left, two blades between them, two barrels on their stand near at the left edge, pump next to it, pallet hidden; under the roller table between its legs open space with plain background"
   },
-  "function_en": "A stone block rolls along the roller table into the press frame, the cylinder drives the upper wedge down onto it against the lower wedge and splits it across; the split pieces roll on to the pallet at the right. The pump behind the frame drives the cylinder through the two hoses.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Floor: blocks under the whole footprint, 0.2 m high. Roller table: 0.1 to 3.0 m from the left end, 0.5 to 1.5 m behind the front edge, top at 1.0 m, rollers across it. Press frame: centred 1.5 m from the left end, across the table: front column 0.3 m behind the front edge, back column 1.7 m behind it, each 0.35 m thick on a block pedestal 0.5 m high; crosshead joining their tops at 2.85 m. Cylinder: upright on the middle of the crosshead, top at 3.8 m; rod down to the upper wedge. Wedges: both from the front column to the back column, the lower one between the rollers edge up at table level, the upper one edge down at 1.6 m, open gap between them. Chip screen: 1.95 m behind the front edge, 1.9 m high, from 0.7 m to 1.35 m and from 1.65 m to 3.0 m from the left end. Pump: on the floor right behind the back column. Hoses: two, from the cylinder top down the back of the back column to the pump. Barrel: back left corner on its stand, top at 2.3 m. Pallet: on the floor at 3.1 to 3.95 m, next to the right end of the table. The hero stands in front of the table, left of the front column.",
-  "iso_en": "The tall light steel frame stands across the roller table, front column toward the camera, with the cylinder on top and the open gap between the two wedges clearly visible; the plank screen, barrel and pump behind, the pallet at the right.",
-  "fix_ru": "только раскладка"
+  "function_en": "A stone block rolls along the roller table into the press frame, the cylinder drives the upper wedge down onto it against the lower wedge and splits it across; the split pieces roll on to the pallet at the right. The pump behind the frame drives the cylinder through the two hoses; water from the two blue barrels sprays from the pipe under the crosshead and keeps the stone dust down.",
+  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Floor: blocks under the whole footprint, 0.2 m high. Roller table: 0.1 to 3.0 m from the left end, 0.5 to 1.5 m behind the front edge, top at 1.0 m, rollers across it. Press frame: centred 1.5 m from the left end, across the table: front column 0.3 m behind the front edge, back column 1.7 m behind it, each 0.35 m thick on a block pedestal 0.5 m high; crosshead joining their tops at 2.85 m. Cylinder: upright on the middle of the crosshead, top at 3.8 m; rod down to the upper wedge. Wedges: both from the front column to the back column, the lower one between the rollers edge up at table level, the upper one edge down at 1.6 m, open gap between them. Chip screen: 1.95 m behind the front edge, 1.9 m high, from 0.7 m to 1.35 m and from 1.65 m to 3.0 m from the left end. Pump: on the floor right behind the back column. Hoses: two, from the cylinder top down the back of the back column to the pump. Barrels: two, back left corner, 0 to 0.6 m from the left end, one behind the other from 1.55 to 2.65 m behind the front edge, on one stand, tops at 2.3 m. Spray pipe: under the crosshead from the front column to the back column, at 2.75 m; hose from the barrel tops over the chip screen to it. Pallet: on the floor at 3.1 to 3.95 m, next to the right end of the table. The hero stands in front of the table, left of the front column.",
+  "iso_en": "The tall light steel frame stands across the roller table, front column toward the camera, with the cylinder on top and the open gap between the two wedges clearly visible; the plank screen, the two blue barrels with the hose to the crosshead and the pump behind, the pallet at the right.",
+  "fix_ru": "Бочка на ур. 3 стояла без дела и не росла: стало две бочки и шланг к распылителю под траверсой — вода сбивает пыль при расколе."
  },
  {
   "id": "smelter_1",
@@ -2080,9 +2083,11 @@
    "NEW: left side, behind the left pier: one tall alloy steel post with one thick horizontal swing arm reaching over the lid, its end holding the tops of the three electrodes",
    "NEW: back left, in front of the block wall: one closed steel transformer cabinet, exactly three very thick dark cables from the upper part of its front, passing in front of the canopy edge, up to the swing arm",
    "NEW: back right, in front of the block wall: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two",
-   "NEW: back: one level light riveted duralumin canopy over the cabinet and the rack only, on four steel posts"
+   "NEW: back: one level light riveted duralumin canopy over the cabinet and the rack only, on four steel posts",
+   "IMPROVED: back centre, against the block wall: the old light tin chimney with its small cone cap, now one thick straight light steel stack with the same small cone cap on top, passing up through the canopy, its top clearly below the electrode tops",
+   "NEW: one short thick round elbow duct from the back edge of the vessel lid straight back into the stack, under the canopy"
   ],
-  "proportions": "width : depth : height = 2.7 : 2.7 : 5. The vessel takes half of the width, lid at 0.4 of the height, canopy at 0.5. Electrodes and arm are the highest point and stay open from above. Each electrode is one tenth of the width thick. The shelf is knee high.",
+  "proportions": "width : depth : height = 2.7 : 2.7 : 5. The vessel takes half of the width, lid at 0.4 of the height, canopy at 0.5. Electrodes and arm are the highest point and stay open from above; the stack top is at 0.9 of the height. Each electrode is one tenth of the width thick. The shelf is knee high.",
   "tones": [
    "concrete blocks and duralumin canopy",
    "vessel and electrodes",
@@ -2094,17 +2099,19 @@
    "glow",
    "molten metal",
    "smoke",
-   "chimney",
    "ingots",
    "tower",
    "platform with a ladder",
    "copper rings",
-   "round hatch"
+   "round hatch",
+   "chimney on a barrel",
+   "chimney higher than the electrodes"
   ],
   "separate": [
    "бело-голубые вспышки `arc_glow`, дым",
    "металл при сливе, слитки `out_shelf` — в Blender из `res_titanium`, `res_tungsten`, `res_neodymium` (06)",
-   "сырьё в бадье"
+   "сырьё в бадье",
+   "куча угля рядом — запись `coal_heap` (уголь на слиток и на ур. 3, «Металлы» 6)"
   ],
   "moving": [
    {
@@ -2141,7 +2148,7 @@
    "load"
   ],
   "conflicts": "Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи.",
-  "note": "Рецепт виден: 80 блоков → два быка и задняя стена; 20 легированной стали → котёл, стойка и стрела; 10 дюраля → навес; 20 проводов → три толстых кабеля; 4 силовых модуля → стойка справа сзади. Предложение сверх Каталога: опоры котла и задняя стена сложены из блоков. Акцент Каталога — вспышки дуги, он появляется только в работе. Носок котла — из слов «наклоняется при сливе». Можно делать 2–3 кусками: котёл с электродами, задний ряд под навесом, бадья на рельсах. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 80 блоков → два быка и задняя стена; 20 легированной стали → котёл, стойка и стрела; 10 дюраля → навес; 20 проводов → три толстых кабеля; 4 силовых модуля → стойка справа сзади. Предложение сверх Каталога: опоры котла и задняя стена сложены из блоков. Акцент Каталога — вспышки дуги, он появляется только в работе. Носок котла — из слов «наклоняется при сливе». Можно делать 2–3 кусками: котёл с электродами, задний ряд под навесом, бадья на рельсах. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета плавильни — высокая труба с колпачком и изложница на камне («Каталог» 2.3: приметы — труба и тигель): ур. 1 — жестяная труба на бочке до 3,5 м, ур. 2 — та же труба над башней до 4,5 м, ур. 3 — толстая стальная труба с тем же колпачком и газоотвод от крышки котла (у дуговой печи он настоящий). Труба ниже электродов: «три электрода над котлом» остаются приметой издалека. Что открывает ур. 3 (титан, вольфрам, неодим) — дуговая печь целиком, топливо — куча угля `coal_heap`.",
   "materials": [
    "alloy_steel",
    "cast_iron",
@@ -2155,18 +2162,18 @@
    "iron"
   ],
   "views": {
-   "front": "round dark vessel with the spout between two block piers in the centre, three thick electrodes above it, post with the arm at the left, rails with the bucket at the right, canopy behind, small shelf at the bottom left",
+   "front": "round dark vessel with the spout between two block piers in the centre, three thick electrodes above it, post with the arm at the left, rails with the bucket at the right, canopy behind with the steel stack rising through its middle, small shelf at the bottom left",
    "right": "rails rising from the bottom left to the lid with the bucket at their foot, right block pier and vessel behind them, electrodes above, rack with yellow modules under the canopy at the right, block wall edge-on at the right edge",
-   "back": "plain block wall across the full width, canopy above it, above the canopy the arm with three electrodes, its post at the right",
+   "back": "plain block wall across the full width, canopy above it, the stack with its cone cap rising through the canopy in the middle, above the canopy the arm with three electrodes, its post at the right",
    "left": "block wall edge-on at the left edge, cabinet under the canopy next to it with three cables going up, post and arm in the middle, left block pier with the spout pointing right beyond it, small shelf at the right edge"
   },
   "uses": [
    "part_power"
   ],
-  "function_en": "The skip bucket brings the charge up the rails and tips it into the vessel when the lid swings open; the three electrodes, fed by the cables from the transformer through the swing arm, melt it; the vessel tilts and pours through the spout into the mould.",
-  "layout_en": "Footprint 2.7 m left to right by 2.7 m front to back. Vessel: round, 1.35 m across, centre 1.2 m from the left end and 1.25 m behind the front edge, from 0.6 m to the lid at 2.0 m. Piers: one at its left (0.15 to 0.5 m from the left end) and one at its right (1.9 to 2.25 m), 1.5 m high, holding it. Spout: front of the vessel under the lid; flat stone with the mould under it, front centre, 0.3 m behind the front edge. Shelf: front left corner, knee high. Back wall: blocks along the whole back edge, 0.25 m thick, 1.65 m high. Cabinet: back left, in front of the wall, 0.1 to 0.9 m from the left end, 1.8 m tall. Rack: back right, in front of the wall, 1.6 to 2.6 m from the left end. Canopy: level at 2.5 m, from 1.85 m behind the front edge to the back edge, the whole width, on four posts at its corners. Electrodes: three in a triangle through the lid, up to 4.6 m. Post: 0.15 m from the left end, 1.7 m behind the front edge, just in front of the canopy, up to 4.8 m; swing arm from its top over the lid centre, holding the electrode tops. Cables: three, from the cabinet front, up in front of the canopy edge to the arm. Rails: from the ground at the front right corner steeply up and back, right of the right pier, to the right edge of the lid at 2.1 m; bucket at the foot, winch at the top.",
-  "iso_en": "The squat steel vessel between the two block piers with the three huge electrodes and the swing arm rising high above it, the canopy with the cabinet and yellow modules behind, the rails with the bucket at the right; the electrodes are open from above.",
-  "fix_ru": "только раскладка"
+  "function_en": "The skip bucket brings the charge up the rails and tips it into the vessel when the lid swings open; the three electrodes, fed by the cables from the transformer through the swing arm, melt it; the elbow duct takes the fumes from under the lid into the steel stack; the vessel tilts and pours through the spout into the mould.",
+  "layout_en": "Footprint 2.7 m left to right by 2.7 m front to back. Vessel: round, 1.35 m across, centre 1.2 m from the left end and 1.25 m behind the front edge, from 0.6 m to the lid at 2.0 m. Piers: one at its left (0.15 to 0.5 m from the left end) and one at its right (1.9 to 2.25 m), 1.5 m high, holding it. Spout: front of the vessel under the lid; flat stone with the mould under it, front centre, 0.3 m behind the front edge. Shelf: front left corner, knee high. Back wall: blocks along the whole back edge, 0.25 m thick, 1.65 m high. Cabinet: back left, in front of the wall, 0.1 to 0.9 m from the left end, 1.8 m tall. Rack: back right, in front of the wall, 1.6 to 2.6 m from the left end. Canopy: level at 2.5 m, from 1.85 m behind the front edge to the back edge, the whole width, on four posts at its corners. Stack: back centre, 1.05 to 1.5 m from the left end, against the front of the back wall, 0.45 m across, up through the canopy to 4.4 m, small cone cap on top. Duct: 0.3 m thick, from the back edge of the lid at 1.9 m straight back into the stack. Electrodes: three in a triangle through the lid, up to 4.6 m. Post: 0.15 m from the left end, 1.7 m behind the front edge, just in front of the canopy, up to 4.8 m; swing arm from its top over the lid centre, holding the electrode tops. Cables: three, from the cabinet front, up in front of the canopy edge to the arm. Rails: from the ground at the front right corner steeply up and back, right of the right pier, to the right edge of the lid at 2.1 m; bucket at the foot, winch at the top.",
+  "iso_en": "The squat steel vessel between the two block piers with the three huge electrodes and the swing arm rising high above it, the canopy with the cabinet, the steel stack with its cone cap and the yellow modules behind, the rails with the bucket at the right; the electrodes are open from above.",
+  "fix_ru": "Труба — примета плавильни — на ур. 3 была запрещена и пропадала. Вернул её: толстая стальная труба с прежним колпачком у задней стены сквозь навес, газоотвод от крышки котла. Куча угля добавлена в отдельное: уголь нужен и ур. 3."
  },
  {
   "id": "coal_pit",
@@ -2802,9 +2809,10 @@
    "IMPROVED: the protective wall of concrete blocks along the whole back in its old place, a little lower but twice as thick, with one short lower wing at the left end and one at the right end, each wing from the back to the middle of the depth, plain outside",
    "IMPROVED: the press in its old place in the centre, now a huge floor-standing one: wide dark steel base, one very thick upright dark steel frame on it, shaped like a letter C open to the front, one thick vertical steel ram in it",
    "NEW: top of the press: one very large round light steel turret disc lying flat, exactly four equal thick steel dies hanging under its edge, one every quarter turn",
-   "NEW: right of the press, on the ground: one big open electric motor with a thick visible copper winding, one wide dark belt from it to a large pulley on the right side of the press"
+   "NEW: right of the press, on the ground: one big open electric motor with a thick visible copper winding, one wide dark belt from it to a large pulley on the right side of the press",
+   "NEW: right wing, in front of its front end: one upright iron rack with exactly twelve long bright steel rods standing in it, for the steel cores"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 2.6. The turret disc is the highest point, stands above the wall and is wider than the frame. The back wall is at 0.75 of the height, its wings at half. The press takes one third of the width, the motor is one third larger than real. The bench takes the left quarter of the width. The front right corner is clear.",
+  "proportions": "width : depth : height = 4 : 2.7 : 2.6. The turret disc is the highest point, stands above the wall and is wider than the frame. The back wall is at 0.75 of the height, its wings at half. The press takes one third of the width, the motor is one third larger than real. The bench takes the left quarter of the width. The rod rack is a bit higher than the wing. The front right corner is clear.",
   "tones": [
    "steel turret and blocks",
    "press frame",
@@ -2819,7 +2827,8 @@
    "closed box",
    "hopper",
    "roof",
-   "yellow-black stripes"
+   "yellow-black stripes",
+   "loose rods on the ground"
   ],
   "separate": [
    "упаковки патронов `out_boxes`, 3 ступени",
@@ -2842,7 +2851,7 @@
    "out_boxes"
   ],
   "conflicts": "Строка ур. 2 блоков не называет, а рецепт требует 40 блоков, и правило 2 велит показывать рецепт. Защитная стенка ур. 1 перестроена. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Рецепт виден: 40 блоков → толстая стенка с крыльями; 20 стали → пресс и головка; 10 меди → обмотка мотора. Предложение сверх Каталога: стенка охватывает пресс с трёх сторон, ящички остались с ур. 1. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 40 блоков → толстая стенка с крыльями; 20 стали → пресс и головка; 10 меди → обмотка мотора. Предложение сверх Каталога: стенка охватывает пресс с трёх сторон, ящички остались с ур. 1. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета пресса — защитная стенка из блоков (порох): ур. 1 — стенка сзади, ур. 2 — вдвое толще и с крыльями, ур. 3 — закрытый бокс, ур. 4 — та же толстая стенка за бронешкафом. Тир патронов отличается одним металлом сердечника («Схема» 11), поэтому с ур. 2 у пресса стоит стойка прутков: ур. 2 — светлая сталь, ур. 3 — тёмная легированная сталь, ур. 4 — почти чёрный вольфрам.",
   "materials": [
    "blocks",
    "cast_iron",
@@ -2854,15 +2863,15 @@
    "lead"
   ],
   "views": {
-   "front": "huge dark press in the centre with the wide flat disc on top, copper motor at the right joined by the belt, short bench with four drawers at the left, thick block wall behind across the full width, its lower wings edge-on at both ends",
-   "right": "plain block wing up to half height on the right half of the picture, back wall edge-on and higher at the right edge, press rising behind the wing as a letter C open to the left, disc on top",
+   "front": "huge dark press in the centre with the wide flat disc on top, copper motor at the right joined by the belt, rack of bright steel rods behind it at the right wing, short bench with four drawers at the left, thick block wall behind across the full width, its lower wings edge-on at both ends",
+   "right": "plain block wing up to half height on the right half of the picture, the rod rack edge-on in front of its end, back wall edge-on and higher at the right edge, press rising behind the wing as a letter C open to the left, disc on top",
    "back": "thick plain block wall across the full width, above it only the turret disc with the top of the press, motor and bench hidden",
    "left": "plain block wing up to half height on the left half of the picture, back wall edge-on and higher at the left edge, end of the bench sticking out to the right, press rising behind as a letter C open to the right, disc on top"
   },
-  "function_en": "The motor drives the press through the belt; the turret turns a quarter each cycle, bringing the four dies under the ram in turn. The hero stands in front of the press; cases and bullets come from the drawers on the bench at the left; the wall with wings shields the press on three sides.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Back wall: blocks along the whole back edge, 0.7 m thick, 1.95 m high. Wings: at the left and right ends, 0.5 m thick, 1.3 m high, from the back wall 0.65 m forward. Bench: 0.55 to 1.35 m from the left end, against the back wall, inside the left wing, top at 0.95 m, four drawers on it. Press: base 1.45 to 2.8 m from the left end, 0.9 to 1.9 m behind the front edge; C frame up to 2.3 m, open to the front; turret disc 1.6 m across lying on top at 2.5 m, above the wall. Motor: on the ground right of the press, 2.9 to 3.4 m from the left end, 1.0 to 1.6 m behind the front edge; belt up to the pulley on the right side of the press at 1.2 m. Front right corner clear. The hero stands in front of the press.",
-  "iso_en": "The huge C-frame press with the round turret disc above the thick block wall, the copper motor and belt at its right, the drawer bench at its left, the low wings at both ends.",
-  "fix_ru": "только раскладка"
+  "function_en": "The motor drives the press through the belt; the turret turns a quarter each cycle, bringing the four dies under the ram in turn. The hero stands in front of the press; cases and bullets come from the drawers on the bench at the left, steel for the cores of the steel rounds from the rod rack at the right; the wall with wings shields the press on three sides.",
+  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Back wall: blocks along the whole back edge, 0.7 m thick, 1.95 m high. Wings: at the left and right ends, 0.5 m thick, 1.3 m high, from the back wall 0.65 m forward. Bench: 0.55 to 1.35 m from the left end, against the back wall, inside the left wing, top at 0.95 m, four drawers on it. Press: base 1.45 to 2.8 m from the left end, 0.9 to 1.9 m behind the front edge; C frame up to 2.3 m, open to the front; turret disc 1.6 m across lying on top at 2.5 m, above the wall. Motor: on the ground right of the press, 2.9 to 3.4 m from the left end, 1.0 to 1.6 m behind the front edge; belt up to the pulley on the right side of the press at 1.2 m. Rod rack: 3.5 to 3.95 m from the left end, 1.7 to 2.0 m behind the front edge, against the front end of the right wing, rods up to 1.6 m. Front right corner clear. The hero stands in front of the press.",
+  "iso_en": "The huge C-frame press with the round turret disc above the thick block wall, the copper motor and belt at its right, the drawer bench at its left, the low wings at both ends, the rack of bright steel rods at the right wing.",
+  "fix_ru": "Стальные патроны (что открывает ур. 2) не было видно: добавлена стойка светлых стальных прутков для сердечников у правого крыла."
  },
  {
   "id": "ammo_press_3",
@@ -2893,9 +2902,10 @@
    "NEW: front centre: one massive blast door of dark alloy steel in a thick alloy steel frame, closed, wide yellow-black diagonal stripes along its edges, one very large steel handwheel in its middle",
    "NEW: roof centre: one very wide square alloy steel feed hopper, open and empty",
    "NEW: right side, above the motor: one output tray with a short conveyor belt, empty",
-   "NEW: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, to the left rim of the hopper; at their foot one empty steel loading bucket standing on the rails; at their top one small winch, one steel cable from it down along the rails to the bucket"
+   "NEW: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, to the left rim of the hopper; at their foot one empty steel loading bucket standing on the rails; at their top one small winch, one steel cable from it down along the rails to the bucket",
+   "NEW: front right corner, on the ground, in front of the output tray: one upright iron rack with exactly twelve long dark alloy steel rods standing in it, for the armour-piercing cores"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3. From left to right: the rails take the left 0.3 of the width at the ground, the box 0.55, the tray and the motor the rest. The box roof is at 0.7 of the height, the hopper is the highest point, the top of the rails level with its rim. The door is taller than a person and takes almost half of the box front. The tray is at waist height.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3. From left to right: the rails take the left 0.3 of the width at the ground, the box 0.55, the tray and the motor the rest. The box roof is at 0.7 of the height, the hopper is the highest point, the top of the rails level with its rim. The door is taller than a person and takes almost half of the box front. The tray is at waist height; the rod rack is a bit taller than the tray.",
   "tones": [
    "duralumin",
    "block box and alloy steel",
@@ -2952,7 +2962,7 @@
    "load"
   ],
   "conflicts": "Каталог 4.1 называет узел `hatch`, а «Уточнения договора» ниже говорят, что дверь неподвижна и вращается `hermo_wheel`. Взято второе, оно новее. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Рецепт виден: 40 блоков → стены бокса; 20 легированной стали → дверь с рамой, воронка, рельсы; 10 дюраля → обшивка верха и крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: мотор ур. 2 остался и крутит ленту лотка. Вид загрузки утверждён пользователем 2026-12-08. Какая часть стен обшита дюралем, не задано. Ключа `blocks` нет нарочно: он светлый, а в Каталоге бокс тёмный. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 40 блоков → стены бокса; 20 легированной стали → дверь с рамой, воронка, рельсы; 10 дюраля → обшивка верха и крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: мотор ур. 2 остался и крутит ленту лотка. Вид загрузки утверждён пользователем 2026-12-08. Какая часть стен обшита дюралем, не задано. Ключа `blocks` нет нарочно: он светлый, а в Каталоге бокс тёмный. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета пресса — защитная стенка из блоков: здесь она выросла в закрытый бокс. Бронебойные патроны (что открывает ур. 3) отличаются сердечником из легированной стали («Схема» 11): стойка прутков, как у ур. 2, теперь с тёмными прутками.",
   "materials": [
    "duralumin",
    "alloy_steel",
@@ -2962,15 +2972,15 @@
    "rubber"
   ],
   "views": {
-   "front": "box with the striped door and the very large handwheel in its centre, wide hopper above the middle of the roof, rails slanting from the bottom left up to the hopper with the bucket at their foot, output tray with the copper motor under it at the right",
-   "right": "output tray with the copper motor under it near the viewer, right wall of the box behind, hopper above the roof, door edge-on at the left, rails hidden behind the box",
+   "front": "box with the striped door and the very large handwheel in its centre, wide hopper above the middle of the roof, rails slanting from the bottom left up to the hopper with the bucket at their foot, output tray with the copper motor under it at the right, rack of dark rods in front of them",
+   "right": "output tray with the copper motor under it near the viewer, rod rack at the left of them, right wall of the box behind, hopper above the roof, door edge-on at the left, rails hidden behind the box",
    "back": "plain back wall of the box, hopper above the roof, output tray and motor at the left, rails slanting from the bottom right up to the hopper with the bucket at their foot",
    "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising in front of the plain left wall to the hopper, door edge-on at the right, tray and motor hidden"
   },
-  "function_en": "Raw material is loaded into the skip bucket at the ground at the left, the winch pulls it up the rails and it tips into the roof hopper; inside the closed box the press makes rounds; the motor drives the belt of the output tray, where finished boxes come out at the right. The hero enters through the blast door.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Box: 1.2 to 3.4 m from the left end, 0.9 m behind the front edge to the back edge, roof at 2.1 m; blocks below 1.05 m, riveted duralumin above and on the roof. Blast door: middle of the box front, 1.0 m wide, 1.9 m tall, handwheel at 1.0 m. Hopper: on the roof centre, 1.4 m square, rim at 3.0 m. Rails: 1.8 m behind the front edge, from the ground 0.1 m from the left end steeply up to the right to the left rim of the hopper; bucket at their foot, winch at the top. Tray: on the right wall of the box, 3.4 to 4.0 m from the left end, 1.3 to 2.1 m behind the front edge, at 0.95 m, belt running out of the box. Motor: on the ground under the tray; belt up to the tray roller.",
-  "iso_en": "The dark block-and-duralumin box with the striped blast door facing the camera, the steep rails with the bucket at its left up to the big roof hopper, the output tray and copper motor on its right side.",
-  "fix_ru": "только раскладка"
+  "function_en": "Raw material is loaded into the skip bucket at the ground at the left, the winch pulls it up the rails and it tips into the roof hopper; inside the closed box the press makes rounds; the motor drives the belt of the output tray, where finished boxes come out at the right. Dark alloy steel for the armour-piercing cores stands in the rod rack at the front right. The hero enters through the blast door.",
+  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Box: 1.2 to 3.4 m from the left end, 0.9 m behind the front edge to the back edge, roof at 2.1 m; blocks below 1.05 m, riveted duralumin above and on the roof. Blast door: middle of the box front, 1.0 m wide, 1.9 m tall, handwheel at 1.0 m. Hopper: on the roof centre, 1.4 m square, rim at 3.0 m. Rails: 1.8 m behind the front edge, from the ground 0.1 m from the left end steeply up to the right to the left rim of the hopper; bucket at their foot, winch at the top. Tray: on the right wall of the box, 3.4 to 4.0 m from the left end, 1.3 to 2.1 m behind the front edge, at 0.95 m, belt running out of the box. Motor: on the ground under the tray; belt up to the tray roller. Rod rack: 3.45 to 3.95 m from the left end, 0.3 to 0.8 m behind the front edge, rods up to 1.6 m.",
+  "iso_en": "The dark block-and-duralumin box with the striped blast door facing the camera, the steep rails with the bucket at its left up to the big roof hopper, the output tray and copper motor on its right side, the rack of dark alloy steel rods in front of them.",
+  "fix_ru": "Бронебойных (что открывает ур. 3) не было видно: в правом переднем углу стойка тёмных прутков легированной стали, как стойка стальных у ур. 2."
  },
  {
   "id": "ammo_press_4",
@@ -2995,16 +3005,18 @@
   "what_en": "Military automatic ammunition loading machine with a very wide feeder bowl, idle and empty",
   "parts": [
    "KEPT: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, to the left rim of the bowl; at their foot one empty steel loading bucket standing on the rails; at their top one small winch, one steel cable from it down along the rails to the bucket",
-   "IMPROVED: the closed box in its old place, now one wide armoured cabinet of smooth dark titanium with a bluish-violet sheen and big slanted edges, plain back; right side and left side of it: exactly three equal large weight-saving cut-outs on each",
+   "KEPT: the blast wall of the old box: one thick straight wall of large dark grey concrete blocks with visible joints along the whole back edge, as high as the cabinet top, plain back",
+   "IMPROVED: the closed box in its old place, now one wide armoured cabinet of smooth dark titanium with a bluish-violet sheen and big slanted edges, standing in front of the blast wall; right side and left side of it: exactly three equal large weight-saving cut-outs on each",
    "IMPROVED: bottom: one thick graphite-dark alloy steel plinth all around the cabinet",
    "NEW: top centre of the cabinet, in the old place of the hopper: one very wide round alloy steel feeder bowl with one spiral track inside, empty",
    "NEW: front, from the bowl down to the right: one wide sloping metal chute, empty",
-   "NEW: front left of the cabinet, at eye height: one row of exactly four cold white indicator lamps, unlit"
+   "NEW: front left of the cabinet, at eye height: one row of exactly four cold white indicator lamps, unlit",
+   "NEW: front left corner, on the ground: one upright iron rack with exactly twelve long almost black tungsten rods standing in it, for the tungsten cores"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The rails take the left third of the width at the ground, the cabinet the right two thirds. The cabinet stands at the back edge and takes 0.85 of the depth, its top is at 0.75 of the height. The bowl is the highest point and as wide as the cabinet is deep, the top of the rails level with its rim. The chute ends at waist height at the front right.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The rails take the left third of the width at the ground, the cabinet the right two thirds. The blast wall takes the back 0.15 of the depth and the whole width, as high as the cabinet; the cabinet stands in front of it and takes 0.7 of the depth, its top is at 0.75 of the height. The bowl is the highest point and a bit wider than the cabinet is deep, the top of the rails level with its rim. The chute ends at waist height at the front right.",
   "tones": [
    "bluish-violet highlights on the titanium",
-   "titanium cabinet and alloy steel plinth",
+   "titanium cabinet, alloy steel plinth and dark grey block wall",
    "cold white indicator lamps"
   ],
   "wear": "slight",
@@ -3016,10 +3028,11 @@
    "square hopper",
    "yellow-black stripes",
    "glow",
-   "concrete blocks",
    "rivets",
    "copper motor",
-   "ladder"
+   "ladder",
+   "light concrete blocks",
+   "blocks on the cabinet"
   ],
   "separate": [
    "патроны в жёлобе — узел `rounds`",
@@ -3059,7 +3072,7 @@
    "трафарет оборонного подрядчика на шкафу"
   ],
   "conflicts": "Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Рецепт виден: 20 титанового сплава → шкаф; 10 легированной стали → чаша, цоколь, рельсы. Предложение сверх Каталога: цоколь и чаша из легированной стали. Вид загрузки утверждён пользователем 2026-12-08. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 20 титанового сплава → шкаф; 10 легированной стали → чаша, цоколь, рельсы. Предложение сверх Каталога: цоколь и чаша из легированной стали. Вид загрузки утверждён пользователем 2026-12-08. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета пресса — защитная стенка из блоков: ур. 1 — стенка, ур. 2 — с крыльями, ур. 3 — бокс; на ур. 4 от бокса осталась толстая задняя стена, шкаф стоит перед ней (без неё примета пропадала). Вольфрамовые патроны (что открывает ур. 4) — стойка почти чёрных вольфрамовых прутков, как стальных у ур. 2 и легированных у ур. 3.",
   "materials": [
    "titanium",
    "alloy_steel",
@@ -3067,15 +3080,15 @@
    "glass"
   ],
   "views": {
-   "front": "dark titanium cabinet at the right with the very wide bowl on top, chute sloping from the bowl down to the right, row of four lamps at the left of the cabinet front, rails slanting from the bottom left up to the bowl with the bucket at their foot",
+   "front": "dark titanium cabinet at the right with the very wide bowl on top, chute sloping from the bowl down to the right, row of four lamps at the left of the cabinet front, rails slanting from the bottom left up to the bowl with the bucket at their foot, rack of black rods in front of them, dark block wall behind across the full width",
    "right": "right side of the cabinet with three large cut-outs, bowl on top, chute edge-on at the left, rails hidden behind the cabinet",
-   "back": "plain back of the cabinet at the left, very wide bowl on top, rails slanting from the bottom right up to the bowl with the bucket at their foot, chute hidden",
-   "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising to the bowl in front of the left side of the cabinet with three cut-outs, chute edge-on at the right"
+   "back": "plain dark block wall across the full width, very wide bowl above it at the right, rails rising from the bottom right up to the bowl above the wall",
+   "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising to the bowl in front of the left side of the cabinet with three cut-outs, chute edge-on at the right, block wall edge-on at the left edge, rod rack near the viewer at the right"
   },
-  "function_en": "The skip bucket brings the components up the rails and tips them into the feeder bowl, which vibrates them along its spiral track into the cabinet; finished rounds slide out down the chute to the front right, where the hero takes them.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Cabinet: 1.35 m from the left end to the right end, from 0.4 m behind the front edge to the back edge, top at 2.4 m, on a plinth 0.15 m high all around; three cut-outs in each side wall. Bowl: on the cabinet top in the middle, 2.3 m across, rim at 3.2 m. Rails: in the middle of the depth, from the ground 0.1 m from the left end steeply up to the right to the left rim of the bowl; bucket at their foot, winch at the top. Chute: from the front of the bowl down along the cabinet front to the right, its end at 0.95 m at the front right corner. Lamps: four in a row on the front of the cabinet at 1.6 m, 1.5 to 2.1 m from the left end. The hero stands at the end of the chute.",
-  "iso_en": "The violet-sheened titanium cabinet with the very wide feeder bowl on top, the steep rails with the bucket at its left, the chute running down its front to the right; cut-outs visible on the right side.",
-  "fix_ru": "только раскладка"
+  "function_en": "The skip bucket brings the components up the rails and tips them into the feeder bowl, which vibrates them along its spiral track into the cabinet; finished rounds slide out down the chute to the front right, where the hero takes them. The block wall behind still shields the shelter from the powder; tungsten for the cores stands in the rod rack at the front left.",
+  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Blast wall: dark grey blocks along the whole back edge, 0.4 m thick, 2.4 m high. Cabinet: 1.35 m from the left end to the right end, from 0.4 m behind the front edge to the blast wall at 2.3 m, top at 2.4 m, on a plinth 0.15 m high all around; three cut-outs in each side wall. Bowl: on the cabinet top in the middle, 2.3 m across, overhanging its front and back a little, rim at 3.2 m. Rails: in the middle of the depth, from the ground 0.1 m from the left end steeply up to the right to the left rim of the bowl; bucket at their foot, winch at the top. Chute: from the front of the bowl down along the cabinet front to the right, its end at 0.95 m at the front right corner. Lamps: four in a row on the front of the cabinet at 1.6 m, 1.5 to 2.1 m from the left end. Rod rack: front left corner, 0.2 to 0.8 m from the left end, 0.2 to 0.7 m behind the front edge, rods up to 1.6 m, clear of the rails. The hero stands at the end of the chute.",
+  "iso_en": "The violet-sheened titanium cabinet with the very wide feeder bowl on top, the steep rails with the bucket at its left, the chute running down its front to the right, the dark block wall behind along the whole back, the rack of black rods at the front left; cut-outs visible on the right side.",
+  "fix_ru": "Стенка из блоков (примета пресса) на ур. 4 пропадала: сзади во всю ширину осталась толстая тёмная стена от бокса, шкаф стал мельче на 0,4 м и стоит перед ней. Вольфрамовых патронов не было видно: стойка чёрных вольфрамовых прутков в левом переднем углу."
  },
  {
   "id": "kitchen",
@@ -3548,7 +3561,8 @@
    "IMPROVED: the gantry beam in its old place, now one very thick dark iron crane beam along the whole width, above the middle of the depth, between two thick dark iron posts, one at the left end, one at the right end, in the old places of the gantry supports, each on a waist-high pillar of concrete blocks",
    "NEW: centre of the deck, level with it: one long rectangular inspection pit along the width, dark inside, framed by a wide flat border of concrete blocks",
    "NEW: walls of thick vertical planks on a knee-high base of concrete blocks, up to the roof: one along the whole back, one on the left side from the back corner to the left post; plain outside; front and right side open",
-   "NEW: one straight roof of sun-bleached whitish corrugated metal over the back half only, resting on the back wall and on the tops of the two posts, ending just behind the beam"
+   "NEW: one straight roof of sun-bleached whitish corrugated metal over the back half only, resting on the back wall and on the tops of the two posts, ending just behind the beam",
+   "NEW: on the inner face of the left plank wall: one big board of thick planks with exactly four big robot work attachments hanging on it in one row, each the size of a car wheel: one round saw head, one rock drill with a long bit, one tined cultivator, one cutting head with a large round cutting disc"
   ],
   "proportions": "width : depth : height = 5.5 : 3.9 : 3.8. The pit takes two thirds of the width and one quarter of the depth. Beam at 0.85 of the height and open from above, roof just above it. Hook at half height. Table top at 0.25.",
   "tones": [
@@ -3567,7 +3581,8 @@
    "metal walls",
    "signboard",
    "second hoist",
-   "car"
+   "car",
+   "attachments on the floor"
   ],
   "separate": [
    "корпус будущего работника на крюке (только при сборке)",
@@ -3601,7 +3616,7 @@
    "ready"
   ],
   "conflicts": "Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Рецепт виден: 120 досок → настил и стены; 80 блоков → яма, цоколь стен, тумбы стоек, кромка настила; 40 железа → кран-балка и стойки. Предложение сверх Каталога: цоколь стен, тумбы стоек и кромка настила из блоков. Яма в картинке — тёмный проём в рамке из блоков: глубину делаем в Blender. Какие две стороны закрыты, не сказано: взяты зад и лево, чтобы камера справа-спереди видела яму. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 120 досок → настил и стены; 80 блоков → яма, цоколь стен, тумбы стоек, кромка настила; 40 железа → кран-балка и стойки. Предложение сверх Каталога: цоколь стен, тумбы стоек и кромка настила из блоков. Яма в картинке — тёмный проём в рамке из блоков: глубину делаем в Blender. Какие две стороны закрыты, не сказано: взяты зад и лево, чтобы камера справа-спереди видела яму. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета станка — жёлтая таль на балке и стол с тисками и мягким ящиком для ядра у правого переднего угла: есть на всех уровнях, таль растёт (ручная на П-раме → на тележке по кран-балке → электрическая с пультом → две), ящиков для ядра на ур. 4–5 два. Кого открывает уровень, показывает щит насадок на внутренней стороне левой стены («Работники» 3: насадка — инструмент добытчика): ур. 2 — пила, бур, культиватор, резак (дровосек и каменщик с ур. 1, огородник и разборщик с ур. 2); ур. 3 — плюс сеть и грузовая платформа (рыбак, носильщик); ур. 4 — плюс тяжёлый рудный бур (рудокоп); ур. 5 — плюс отбойный молоток и катушка детектора (шахтёр, кладоискатель). Мастерам (кузнец, медик, химик, повар) насадка не нужна — их на щите нет.",
   "materials": [
    "wood",
    "blocks",
@@ -3616,10 +3631,10 @@
    "back": "plain plank wall on a block base across the full width, roof above it, nothing else visible",
    "left": "plank wall on a block base on the left half up to the left post in the middle, roof above it, open right half, table far behind at the right"
   },
-  "function_en": "The robot is assembled standing over the inspection pit: the hoist on its trolley runs along the crane beam and lifts heavy parts into place, the mechanic works from below in the pit; small parts are fitted at the table at the front right.",
-  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Deck: planks with a block edge, whole footprint, 0.25 m high. Pit: 0.9 to 4.6 m from the left end, 1.45 to 2.45 m behind the front edge, block border around it. Posts: at the left and right ends, 1.95 m behind the front edge, each on a block pillar 1.0 m high, up to 3.2 m. Crane beam: on top of the two posts across the whole width at 3.2 m, right above the pit. Trolley with the hoist: on the beam above the centre; hook at 1.9 m. Walls: planks on a block base 0.5 m high, up to the roof: one along the whole back edge, one at the left end from the back to the left post. Roof: from the back wall forward, its front edge resting on the post tops right behind the beam, at 3.5 m. Table: front right, 3.9 to 5.2 m from the left end, 0.15 to 0.85 m behind the front edge, top at 0.95 m.",
-  "iso_en": "Open front and right side toward the camera: the dark pit across the deck, the thick crane beam over it on two posts with the yellow hoist in the middle, the plank walls at the back and left under the corrugated roof, the table at the front right.",
-  "fix_ru": "только раскладка"
+  "function_en": "The robot is assembled standing over the inspection pit: the hoist on its trolley runs along the crane beam and lifts heavy parts into place, the mechanic works from below in the pit; small parts are fitted at the table at the front right. The attachments for the gatherer robots built here hang on the board on the left wall.",
+  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Deck: planks with a block edge, whole footprint, 0.25 m high. Pit: 0.9 to 4.6 m from the left end, 1.45 to 2.45 m behind the front edge, block border around it. Posts: at the left and right ends, 1.95 m behind the front edge, each on a block pillar 1.0 m high, up to 3.2 m. Crane beam: on top of the two posts across the whole width at 3.2 m, right above the pit. Trolley with the hoist: on the beam above the centre; hook at 1.9 m. Walls: planks on a block base 0.5 m high, up to the roof: one along the whole back edge, one at the left end from the back to the left post. Roof: from the back wall forward, its front edge resting on the post tops right behind the beam, at 3.5 m. Table: front right, 3.9 to 5.2 m from the left end, 0.15 to 0.85 m behind the front edge, top at 0.95 m. Attachment board: on the inner face of the left wall, from 2.1 to 3.7 m behind the front edge, from 0.9 to 2.7 m high, facing right; four attachments in one row at 1.3 to 2.3 m.",
+  "iso_en": "Open front and right side toward the camera: the dark pit across the deck, the thick crane beam over it on two posts with the yellow hoist in the middle, the plank walls at the back and left under the corrugated roof, the table at the front right; the attachment board on the inner face of the left wall faces the camera at an angle.",
+  "fix_ru": "Кого открывает ур. 2 (огородник, разборщик), не было видно: на левой стене внутри — щит насадок: пила, бур, культиватор, резак."
  },
  {
   "id": "assembly_rig_3",
@@ -3654,7 +3669,8 @@
    "NEW: front edge of the roof, centre, facing the front: one long tall blank light painted signboard standing up",
    "NEW: front left corner, on the floor, in the open: one huge jointed industrial robot arm of exactly three segments, peeling yellow paint, exactly four big round dark joint motors, folded, on a dark round swivel pedestal",
    "NEW: back right, by the back wall: one box-shaped dark grey welding machine on a two-wheel cart, two thick dark cables coiled on its top",
-   "NEW: back wall, inside, above the welding machine: one large open metal electric box with exactly five large green circuit boards, one thick cable from it up to the beam"
+   "NEW: back wall, inside, above the welding machine: one large open metal electric box with exactly five large green circuit boards, one thick cable from it up to the beam",
+   "IMPROVED: the attachment board on the inner face of the left wall, now one big light grey metal panel like the walls, with exactly six big robot work attachments hanging on it in two rows of three, each the size of a car wheel: upper row the old round saw head, rock drill with a long bit and tined cultivator; lower row the old cutting head with a large round cutting disc, one folded fishing net on a round steel frame and one small flat cargo platform with a low railing"
   ],
   "proportions": "width : depth : height = 5.5 : 3.9 : 4. The signboard top is the highest point, the roof is at 0.85 and the beam just below it. The folded arm is taller than a person, 0.6 of the height. The pit takes half of the width and one quarter of the depth. Hook at half height. Table top at 0.25. The front half of the floor and the arm are open from above.",
   "tones": [
@@ -3671,7 +3687,8 @@
    "blast door",
    "glass dome",
    "plank walls",
-   "corrugated roof"
+   "corrugated roof",
+   "attachments on the floor"
   ],
   "separate": [
    "корпус будущего работника на крюке (только при сборке)",
@@ -3718,7 +3735,7 @@
    "рисунок вывески мастерской"
   ],
   "conflicts": "Ямы и крыши в строке ур. 3 нет. Без них мастерская выглядела бы беднее ур. 2, поэтому яма осталась, а крыша перестроена (решение 2026-12-08 о преображении). Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Рецепт виден: 120 досок → пол; 80 блоков → яма, цоколь, тумбы; 40 железа → балка и стойки; 10 проводов → кабели сварки, пульта и щитка; 5 плат → пять плат в щитке; 4 сервопривода → четыре сустава манипулятора. Предложение сверх Каталога: яма осталась с ур. 2, крыша перестроена из панелей, вывеска стоит на её кромке. Цвет покраски стен не задан, только «светлый металл». Манипулятор лучше сделать вторым куском: три звена двигаются. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 120 досок → пол; 80 блоков → яма, цоколь, тумбы; 40 железа → балка и стойки; 10 проводов → кабели сварки, пульта и щитка; 5 плат → пять плат в щитке; 4 сервопривода → четыре сустава манипулятора. Предложение сверх Каталога: яма осталась с ур. 2, крыша перестроена из панелей, вывеска стоит на её кромке. Цвет покраски стен не задан, только «светлый металл». Манипулятор лучше сделать вторым куском: три звена двигаются. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета станка — жёлтая таль на балке и стол с тисками и мягким ящиком для ядра у правого переднего угла: есть на всех уровнях, таль растёт (ручная на П-раме → на тележке по кран-балке → электрическая с пультом → две), ящиков для ядра на ур. 4–5 два. Кого открывает уровень, показывает щит насадок на внутренней стороне левой стены («Работники» 3: насадка — инструмент добытчика): ур. 2 — пила, бур, культиватор, резак (дровосек и каменщик с ур. 1, огородник и разборщик с ур. 2); ур. 3 — плюс сеть и грузовая платформа (рыбак, носильщик); ур. 4 — плюс тяжёлый рудный бур (рудокоп); ур. 5 — плюс отбойный молоток и катушка детектора (шахтёр, кладоискатель). Мастерам (кузнец, медик, химик, повар) насадка не нужна — их на щите нет.",
   "materials": [
    "paint",
    "iron",
@@ -3736,10 +3753,10 @@
    "back": "plain panel wall on a block base across the full width, roof edge above it, plain back of the signboard above the middle",
    "left": "panel wall on the left half up to the left post in the middle, roof above it, signboard edge-on above the post, huge yellow arm near the viewer in the open right half"
   },
-  "function_en": "The robot is assembled over the pit under the electric hoist, controlled from the pendant box; the industrial arm at the front left helps lift and hold parts; the welding machine and the circuit box at the back supply power for welding and wiring; small parts are fitted at the table at the front right.",
-  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Floor: planks with a block edge, 0.25 m high. Pit: 1.4 to 4.15 m from the left end, 1.45 to 2.45 m behind the front edge. Posts: at the left and right ends 1.95 m behind the front edge, on block pillars, up to 3.3 m; crane beam on them across the whole width. Hoist: middle of the beam, hook at 2.0 m, pendant box on its cable at 1.3 m. Walls: painted panels on the block base, along the whole back edge and at the left end from the back to the left post. Roof: panels at 3.4 m, from the back wall to right behind the beam. Signboard: standing on the front roof edge, centre, 2.5 m long, top at 4.0 m. Arm: front left corner, pedestal 0.9 m from the left end and 0.8 m behind the front edge, folded, 2.4 m tall. Welder: back right, 4.3 to 5.0 m from the left end, against the back wall. Circuit box: on the back wall above the welder, 1.6 to 2.4 m high, cable up to the beam. Table: front right, 3.9 to 5.2 m, 0.15 to 0.85 m behind the front edge, top at 1.0 m.",
-  "iso_en": "Open front and right side toward the camera: the yellow folded arm at the front left, the pit under the beam with the yellow hoist, the welder and circuit box against the back wall under the panel roof with the blank sign on its front edge, the table at the front right.",
-  "fix_ru": "только раскладка"
+  "function_en": "The robot is assembled over the pit under the electric hoist, controlled from the pendant box; the industrial arm at the front left helps lift and hold parts; the welding machine and the circuit box at the back supply power for welding and wiring; small parts are fitted at the table at the front right. The attachments for the gatherer robots built here hang on the board on the left wall.",
+  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Floor: planks with a block edge, 0.25 m high. Pit: 1.4 to 4.15 m from the left end, 1.45 to 2.45 m behind the front edge. Posts: at the left and right ends 1.95 m behind the front edge, on block pillars, up to 3.3 m; crane beam on them across the whole width. Hoist: middle of the beam, hook at 2.0 m, pendant box on its cable at 1.3 m. Walls: painted panels on the block base, along the whole back edge and at the left end from the back to the left post. Roof: panels at 3.4 m, from the back wall to right behind the beam. Signboard: standing on the front roof edge, centre, 2.5 m long, top at 4.0 m. Arm: front left corner, pedestal 0.9 m from the left end and 0.8 m behind the front edge, folded, 2.4 m tall. Welder: back right, 4.3 to 5.0 m from the left end, against the back wall. Circuit box: on the back wall above the welder, 1.6 to 2.4 m high, cable up to the beam. Table: front right, 3.9 to 5.2 m, 0.15 to 0.85 m behind the front edge, top at 1.0 m. Attachment board: on the inner face of the left wall, from 2.1 to 3.7 m behind the front edge, from 0.9 to 2.7 m high, facing right; two rows of three, at 1.9 to 2.6 m and 0.9 to 1.7 m.",
+  "iso_en": "Open front and right side toward the camera: the yellow folded arm at the front left, the pit under the beam with the yellow hoist, the welder and circuit box against the back wall under the panel roof with the blank sign on its front edge, the table at the front right; the attachment board on the inner face of the left wall faces the camera at an angle.",
+  "fix_ru": "Кого открывает ур. 3 (рыбак, носильщик), не было видно: щит насадок ур. 2 стал металлической панелью, добавлены сеть на раме и грузовая платформа."
  },
  {
   "id": "assembly_rig_4",
@@ -3775,7 +3792,8 @@
    "IMPROVED: the level roof over the back half, now of thick light duralumin sheets with rows of large rivets",
    "IMPROVED: the hoist on the beam, now exactly two identical big yellow electric chain hoists, one in the middle of each bay, each with one chain with large links and one empty hook",
    "NEW: centre, between the two equal bays, along the depth: one very thick steel bunker blast door standing as a fixed partition from the back wall to the front edge of the roof, wide yellow-black diagonal stripes on its front edge and along the edges of both its faces",
-   "NEW: right face of the blast door, middle: one very large handwheel"
+   "NEW: right face of the blast door, middle: one very large handwheel",
+   "IMPROVED: the attachment board on the inner face of the left wall, now one big dark alloy steel plate like the walls, with exactly seven big robot work attachments hanging on it, each the size of a car wheel: upper row the old round saw head, rock drill and tined cultivator; middle row the old cutting head, folded fishing net on its frame and small cargo platform; lower row one new heavy ore drill with a very thick spiral bit, larger than the others"
   ],
   "proportions": "width : depth : height = 5.5 : 3.9 : 4.2. Each bay is half of the width. The roof is the highest point, the blast door is almost as tall and one tenth of the width thick. The arm is at 0.55 of the height. Hooks at half height. Table top at 0.25 of the height. The front half of the floor, the arm and the table are open from above.",
   "tones": [
@@ -3792,7 +3810,8 @@
    "glass dome",
    "solar panel",
    "white plastic panels",
-   "third hoist"
+   "third hoist",
+   "attachments on the floor"
   ],
   "separate": [
    "корпус будущего работника на крюке (только при сборке)",
@@ -3844,7 +3863,7 @@
    "slot_2"
   ],
   "conflicts": "Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Рецепт виден: 120 досок → настил и стол; 80 блоков → рамки ям и цоколь; 40 железа → балка; провода и платы → щиток; 4 сервопривода → суставы манипулятора; 10 легированной стали → стены; 10 дюраля → крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: манипулятор и щиток остались с ур. 3, яма разделена на две. Где стоят два гнезда ядра, не сказано: оба на столе, потому что герой подходит к нему. Первый пролёт — правый. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 120 досок → настил и стол; 80 блоков → рамки ям и цоколь; 40 железа → балка; провода и платы → щиток; 4 сервопривода → суставы манипулятора; 10 легированной стали → стены; 10 дюраля → крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: манипулятор и щиток остались с ур. 3, яма разделена на две. Где стоят два гнезда ядра, не сказано: оба на столе, потому что герой подходит к нему. Первый пролёт — правый. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета станка — жёлтая таль на балке и стол с тисками и мягким ящиком для ядра у правого переднего угла: есть на всех уровнях, таль растёт (ручная на П-раме → на тележке по кран-балке → электрическая с пультом → две), ящиков для ядра на ур. 4–5 два. Кого открывает уровень, показывает щит насадок на внутренней стороне левой стены («Работники» 3: насадка — инструмент добытчика): ур. 2 — пила, бур, культиватор, резак (дровосек и каменщик с ур. 1, огородник и разборщик с ур. 2); ур. 3 — плюс сеть и грузовая платформа (рыбак, носильщик); ур. 4 — плюс тяжёлый рудный бур (рудокоп); ур. 5 — плюс отбойный молоток и катушка детектора (шахтёр, кладоискатель). Мастерам (кузнец, медик, химик, повар) насадка не нужна — их на щите нет.",
   "materials": [
    "alloy_steel",
    "duralumin",
@@ -3864,10 +3883,10 @@
    "back": "plain dark wall on a block base across the full width, roof edge above it",
    "left": "plain dark side wall on a block base on the left half, roof above it, yellow robot arm near the viewer in the open right half"
   },
-  "function_en": "Two robots are assembled side by side, each in its own bay over its own pit under its own hoist; the blast door between the bays is a fixed armoured partition; the arm at the front left helps with heavy parts; cores are fitted at the table at the front right.",
-  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Blast door: partition in the middle, 2.5 to 3.0 m from the left end, from the back edge to 1.85 m behind the front edge, 4.0 m tall; handwheel on its right face at 1.6 m. Bays: left 0 to 2.5 m, right 3.0 to 5.5 m. Pits: one in each bay centre, 1.5 m wide, 1.45 to 2.45 m behind the front edge. Walls: dark steel plates on a block base: along the whole back edge, and at the left and right ends from the back edge 1.95 m forward. Roof: level, top at 4.2 m, from the back edge to 1.85 m behind the front edge. Crane beam: under the front roof edge across the whole width at 3.8 m, resting on the side walls and on the front end of the blast door. Hoists: one above each pit, hooks at 2.1 m. Circuit box: on the back wall of the right bay. Arm: front left corner, in the open, folded, 2.3 m tall. Table: front right, 3.9 to 5.2 m, 0.15 to 0.85 m behind the front edge, top at 1.05 m, vise on its left end, two padded boxes on its right part.",
-  "iso_en": "Two open-front bays toward the camera split by the thick striped blast door with its big handwheel on the right face, the beam with two yellow hoists along the front roof edge, the arm at the front left, the table at the front right.",
-  "fix_ru": "только раскладка (балка опирается на торец гермодвери, иначе она проходила бы сквозь неё)"
+  "function_en": "Two robots are assembled side by side, each in its own bay over its own pit under its own hoist; the blast door between the bays is a fixed armoured partition; the arm at the front left helps with heavy parts; cores are fitted at the table at the front right. The attachments for the gatherer robots built here hang on the board on the left wall.",
+  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Blast door: partition in the middle, 2.5 to 3.0 m from the left end, from the back edge to 1.85 m behind the front edge, 4.0 m tall; handwheel on its right face at 1.6 m. Bays: left 0 to 2.5 m, right 3.0 to 5.5 m. Pits: one in each bay centre, 1.5 m wide, 1.45 to 2.45 m behind the front edge. Walls: dark steel plates on a block base: along the whole back edge, and at the left and right ends from the back edge 1.95 m forward. Roof: level, top at 4.2 m, from the back edge to 1.85 m behind the front edge. Crane beam: under the front roof edge across the whole width at 3.8 m, resting on the side walls and on the front end of the blast door. Hoists: one above each pit, hooks at 2.1 m. Circuit box: on the back wall of the right bay. Arm: front left corner, in the open, folded, 2.3 m tall. Table: front right, 3.9 to 5.2 m, 0.15 to 0.85 m behind the front edge, top at 1.05 m, vise on its left end, two padded boxes on its right part. Attachment board: on the inner face of the left wall, from 2.1 to 3.7 m behind the front edge, from 0.9 to 2.7 m high, facing right; three rows: three at 2.1 to 2.7 m, three at 1.5 to 2.0 m, the ore drill alone at 0.9 to 1.4 m.",
+  "iso_en": "Two open-front bays toward the camera split by the thick striped blast door with its big handwheel on the right face, the beam with two yellow hoists along the front roof edge, the arm at the front left, the table at the front right; the attachment board on the inner face of the left wall faces the camera at an angle.",
+  "fix_ru": "Рудокопа (что открывает ур. 4 вместе со вторым слотом) не было видно: на щите насадок, теперь из тёмной стали, добавлен тяжёлый рудный бур."
  },
  {
   "id": "assembly_rig_5",
@@ -3905,7 +3924,8 @@
    "IMPROVED: the open electric box with exactly five large green circuit boards, now white, on the back wall of the left bay",
    "NEW: roof centre: one big clear glass dome on a low round dark stand; inside it one upright dark steel cylinder core with a thick copper winding and one light ribbed ceramic insulator at each end",
    "NEW: roof, left and right of the dome: exactly two equal large flat dark solar panels, one on each side",
-   "NEW: back wall of the right bay, inside: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two; exactly two thick dark cables from its top up the wall and through the roof to the dome stand"
+   "NEW: back wall of the right bay, inside: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two; exactly two thick dark cables from its top up the wall and through the roof to the dome stand",
+   "IMPROVED: the attachment board on the inner face of the left wall, now one big white plastic panel with rounded edges like the walls, with exactly nine big robot work attachments hanging on it in three rows of three, each the size of a car wheel: upper row the old round saw head, rock drill and tined cultivator; middle row the old cutting head, folded fishing net and small cargo platform; lower row the old heavy ore drill, one new jackhammer with a long chisel and one new round flat search coil on a short pole"
   ],
   "proportions": "width : depth : height = 5.5 : 3.9 : 4.9. The dome is the highest point and one quarter of the width, the roof is at 0.75. The arm is at half height. Hooks at half of the roof height. The front half of the floor, the arm and the table are open from above.",
   "tones": [
@@ -3920,7 +3940,8 @@
    "riveted roof",
    "smoke",
    "screen with a face",
-   "glow"
+   "glow",
+   "attachments on the floor"
   ],
   "separate": [
    "корпуса будущих работников на крюках",
@@ -3973,7 +3994,7 @@
    "slot_2"
   ],
   "conflicts": "Высота: в таблице 4,5 м, в «Уточнениях договора» 2026-12-07 верх колпака 4,92 м. Взято новое. Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи. Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Рецепт виден: 120 досок → настил; 80 блоков → рамки ям; 40 железа → балка; провода → кабели к колпаку; платы → щиток; сервоприводы → суставы манипулятора; дюраль → кромка крыши; гермомеханизмы → гермодверь; легированная сталь → каркас; 4 силовых модуля → стойка; ядро босса → под колпаком. Предложение сверх Каталога: манипулятор, ямы и гермодверь остались с ур. 4: гермомеханизмы входят в цену («то же +…»). Ядро под колпаком — часть модели, форма как у `core_boss_2` (03); янтарным его делает свечение в игре. Колпак в Blender отдельным прозрачным материалом. Лучше 2 куска: станция и колпак с ядром. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 120 досок → настил; 80 блоков → рамки ям; 40 железа → балка; провода → кабели к колпаку; платы → щиток; сервоприводы → суставы манипулятора; дюраль → кромка крыши; гермомеханизмы → гермодверь; легированная сталь → каркас; 4 силовых модуля → стойка; ядро босса → под колпаком. Предложение сверх Каталога: манипулятор, ямы и гермодверь остались с ур. 4: гермомеханизмы входят в цену («то же +…»). Ядро под колпаком — часть модели, форма как у `core_boss_2` (03); янтарным его делает свечение в игре. Колпак в Blender отдельным прозрачным материалом. Лучше 2 куска: станция и колпак с ядром. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета станка — жёлтая таль на балке и стол с тисками и мягким ящиком для ядра у правого переднего угла: есть на всех уровнях, таль растёт (ручная на П-раме → на тележке по кран-балке → электрическая с пультом → две), ящиков для ядра на ур. 4–5 два. Кого открывает уровень, показывает щит насадок на внутренней стороне левой стены («Работники» 3: насадка — инструмент добытчика): ур. 2 — пила, бур, культиватор, резак (дровосек и каменщик с ур. 1, огородник и разборщик с ур. 2); ур. 3 — плюс сеть и грузовая платформа (рыбак, носильщик); ур. 4 — плюс тяжёлый рудный бур (рудокоп); ур. 5 — плюс отбойный молоток и катушка детектора (шахтёр, кладоискатель). Мастерам (кузнец, медик, химик, повар) насадка не нужна — их на щите нет.",
   "materials": [
    "white_plastic",
    "alloy_steel",
@@ -4000,10 +4021,10 @@
   "uses": [
    "part_power"
   ],
-  "function_en": "Two robots are serviced side by side in the two bays under the hoists; the solar panels and the yellow power modules feed the boss core in the glass dome on the roof through the cables; the arm at the front left helps with heavy parts; cores are fitted at the table.",
-  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Blast door: partition in the middle, 2.5 to 3.0 m from the left end, from the back edge to 1.85 m behind the front edge, almost to the roof; handwheel on its right face. Pits: one in each bay centre, 1.45 to 2.45 m behind the front edge. Walls: white panels along the whole back edge and at the left and right ends from the back edge 1.95 m forward. Roof: level, white, top at 3.7 m, from the back edge to 1.85 m behind the front edge, amber strip along its front edge. Crane beam: under the front roof edge across the whole width at 3.4 m, resting on the side walls and on the front end of the blast door; two hoists, one above each pit, hooks at 1.85 m. Dome: on the roof centre, on a low round stand, 1.4 m across, top at 4.9 m, the core upright inside. Solar panels: on the roof, one left and one right of the dome. Circuit box: back wall of the left bay. Rack with four modules: back wall of the right bay; two cables from its top up the wall and through the roof to the dome stand. Arm: front left corner, folded, 2.4 m tall. Table: front right, 3.9 to 5.2 m, 0.15 to 0.85 m behind the front edge.",
-  "iso_en": "Two open-front white bays toward the camera split by the striped blast door, the glass dome with the core and the two solar panels on the roof, the yellow hoists on the beam, the arm at the front left and the table at the front right.",
-  "fix_ru": "только раскладка"
+  "function_en": "Two robots are serviced side by side in the two bays under the hoists; the solar panels and the yellow power modules feed the boss core in the glass dome on the roof through the cables; the arm at the front left helps with heavy parts; cores are fitted at the table. The attachments for the gatherer robots built here hang on the board on the left wall.",
+  "layout_en": "Footprint 5.5 m left to right by 3.9 m front to back. Blast door: partition in the middle, 2.5 to 3.0 m from the left end, from the back edge to 1.85 m behind the front edge, almost to the roof; handwheel on its right face. Pits: one in each bay centre, 1.45 to 2.45 m behind the front edge. Walls: white panels along the whole back edge and at the left and right ends from the back edge 1.95 m forward. Roof: level, white, top at 3.7 m, from the back edge to 1.85 m behind the front edge, amber strip along its front edge. Crane beam: under the front roof edge across the whole width at 3.4 m, resting on the side walls and on the front end of the blast door; two hoists, one above each pit, hooks at 1.85 m. Dome: on the roof centre, on a low round stand, 1.4 m across, top at 4.9 m, the core upright inside. Solar panels: on the roof, one left and one right of the dome. Circuit box: back wall of the left bay. Rack with four modules: back wall of the right bay; two cables from its top up the wall and through the roof to the dome stand. Arm: front left corner, folded, 2.4 m tall. Table: front right, 3.9 to 5.2 m, 0.15 to 0.85 m behind the front edge. Attachment board: on the inner face of the left wall, from 2.1 to 3.7 m behind the front edge, from 0.9 to 2.7 m high, facing right; three rows of three at 2.1 to 2.7 m, 1.5 to 2.0 m and 0.9 to 1.4 m.",
+  "iso_en": "Two open-front white bays toward the camera split by the striped blast door, the glass dome with the core and the two solar panels on the roof, the yellow hoists on the beam, the arm at the front left and the table at the front right; the attachment board on the inner face of the left wall faces the camera at an angle.",
+  "fix_ru": "Шахтёра и кладоискателя (что открывает ур. 5) не было видно: на щите насадок, теперь белом, добавлены отбойный молоток и катушка детектора."
  },
  {
   "id": "garage_1",
@@ -4028,9 +4049,10 @@
    "top: one flat roof of smooth dark grey roofing felt",
    "front of the box, centre: two equal blue steel swing gate leaves, closed, meeting in the middle, plain flat surface",
    "front, on the wall above the middle of the gates: one simple wall lamp with a metal shade, off",
-   "front part, on the ground: one flat thin concrete pad in front of the gates, as wide as the box"
+   "front part, on the ground: one flat thin concrete pad in front of the gates, as wide as the box",
+   "NEW: front, on the pad, right of the gates, against the front wall: one stack of exactly three big knobby off-road tyres lying flat, one on another, no rims"
   ],
-  "proportions": "width : depth : height = 8 : 10 : 3.5. The box takes the back two thirds of the depth and the whole width, the pad the front third. The gates take 0.7 of the front width and 0.8 of the height.",
+  "proportions": "width : depth : height = 8 : 10 : 3.5. The box takes the back two thirds of the depth and the whole width, the pad the front third. The gates take 0.7 of the front width and 0.8 of the height. The tyre stack is waist high.",
   "tones": [
    "concrete block walls",
    "roof",
@@ -4045,7 +4067,8 @@
    "arched roof",
    "glowing lamp",
    "pit in the pad",
-   "tires"
+   "tyres on rims",
+   "scattered car parts"
   ],
   "separate": [
    "внутренность бокса: пол и смотровая яма (тёмная, вдоль глубины) — при закрытых воротах не видна, достраиваем в Blender",
@@ -4069,7 +4092,7 @@
    "veh_slot"
   ],
   "conflicts": "Площадка 8 × 10 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 6 × 7 клеток (9 × 10,5 м); модель входит с отступом.",
-  "note": "Смотровая яма есть в Каталоге, но она внутри бокса: в картинке генератор вырыл бы её на площадке. Доля площадки в глубине не задана.",
+  "note": "Смотровая яма есть в Каталоге, но она внутри бокса: в картинке генератор вырыл бы её на площадке. Доля площадки в глубине не задана. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета гаража — синие ворота с лампой над ними и бетонная площадка перед ними (на ур. 2 — синий короб рулонных ворот, та же лампа и площадка). Что открывает ур. 1 — багги: стопка из трёх шипованных внедорожных шин у ворот; на ур. 2 рядом с проёмом стоит одно огромное колесо низкого давления вездехода.",
   "materials": [
    "blocks",
    "concrete",
@@ -4078,15 +4101,15 @@
    "roofing_felt"
   ],
   "views": {
-   "front": "block wall with two closed blue gate leaves in the centre, lamp above them, thin edge of the roof, concrete pad below across the full width",
-   "right": "long plain block wall on the right two thirds, thin flat pad on the ground at the left third",
+   "front": "block wall with two closed blue gate leaves in the centre, lamp above them, stack of three knobby tyres right of them, thin edge of the roof, concrete pad below across the full width",
+   "right": "long plain block wall on the right two thirds, thin flat pad on the ground at the left third with the tyre stack at the corner of the box",
    "back": "plain block wall across the full width, roof above, no gates, no pad",
    "left": "long plain block wall on the left two thirds, thin flat pad on the ground at the right third"
   },
-  "function_en": "The vehicle is driven over the concrete pad through the two swing gates into the box; the gate leaves open outward over the pad.",
-  "layout_en": "Footprint 8.0 m left to right by 10.0 m front to back. Box: from 3.3 m behind the front edge to the back edge, the whole width, block walls 0.3 m thick, flat felt roof at 3.5 m. Gates: in the middle of the box front, two leaves, together 5.6 m wide and 2.8 m tall, hinged at their outer edges, opening outward. Lamp: on the front wall above the middle of the gates at 3.1 m. Pad: in front of the box, from the front edge to the box, the whole width, 0.1 m thick.",
-  "iso_en": "The long block box with its blue double gates facing the camera, the lamp above them, the pad in front; the flat roof seen from above.",
-  "fix_ru": "только раскладка"
+  "function_en": "The vehicle is driven over the concrete pad through the two swing gates into the box; the gate leaves open outward over the pad. The knobby tyres stacked by the gates are for the buggy built here.",
+  "layout_en": "Footprint 8.0 m left to right by 10.0 m front to back. Box: from 3.3 m behind the front edge to the back edge, the whole width, block walls 0.3 m thick, flat felt roof at 3.5 m. Gates: in the middle of the box front, two leaves, together 5.6 m wide and 2.8 m tall, hinged at their outer edges, opening outward. Lamp: on the front wall above the middle of the gates at 3.1 m. Pad: in front of the box, from the front edge to the box, the whole width, 0.1 m thick. Tyres: on the pad right of the gates, 7.0 to 7.8 m from the left end, 2.4 to 3.2 m behind the front edge, against the front wall, stack 0.8 m across and 0.9 m high, clear of the right gate leaf opening to the front.",
+  "iso_en": "The long block box with its blue double gates facing the camera, the lamp above them, the pad in front with the stack of knobby tyres right of the gates; the flat roof seen from above.",
+  "fix_ru": "Багги (что открывает ур. 1) не было видно: у ворот на площадке стопка из трёх шипованных шин; запрет «tires» снят."
  },
  {
   "id": "garage_2",
@@ -4117,9 +4140,10 @@
    "IMPROVED: the roof, now one huge half-round arched shell of light corrugated duralumin on the block walls, wide even ribs running over the arch from left to right; one thick dark alloy steel arch along its front edge and one along its back edge; front and back ends closed with flat walls of the same metal",
    "IMPROVED: the gateway in the centre of the front, now one much taller rectangular doorway, open and dark inside, in a thick dark alloy steel frame; right above it, under the lamp, one long horizontal box with the rolled-up door, painted the same blue as the old gates",
    "NEW: inside, close behind the front wall, its lower edge level with the top of the doorway: one thick yellow crane beam from left to right, fixed to the shell at both ends, one empty hook raised close to the beam",
-   "NEW: inside, at the back wall, right: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two"
+   "NEW: inside, at the back wall, right: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two",
+   "NEW: front, on the pad, right of the doorway: one huge very wide low-pressure tyre, no rim, standing upright on its tread and leaning against the block wall, its flat side facing the front, as tall as the block wall"
   ],
-  "proportions": "width : depth : height = 8 : 10 : 6. The hangar takes the back 0.85 of the depth, the pad the rest. The block walls are one third of the height, the arch rises from them to the full height. The doorway takes three quarters of the height and 0.6 of the width, tall enough for a very big truck.",
+  "proportions": "width : depth : height = 8 : 10 : 6. The hangar takes the back 0.85 of the depth, the pad the rest. The block walls are one third of the height, the arch rises from them to the full height. The doorway takes three quarters of the height and 0.6 of the width, tall enough for a very big truck. The huge tyre is as tall as the block walls.",
   "tones": [
    "duralumin and concrete blocks",
    "doorway and alloy steel arches",
@@ -4134,7 +4158,9 @@
    "full-height block walls",
    "windows",
    "chimney",
-   "glowing lamp"
+   "glowing lamp",
+   "tyre stack",
+   "tyres on rims"
   ],
   "separate": [
    "полотно рулонных ворот `door_roll`: в покое опущено, плоская деталь в Blender",
@@ -4161,7 +4187,7 @@
    "veh_slot"
   ],
   "conflicts": "Высота проёма: не ниже 4,35 м, в прежней модели было 3,59 м; в пропорциях записано 0,75 высоты, это 4,5 м. Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи. Площадка 8 × 10 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 6 × 7 клеток (9 × 10,5 м); модель входит с отступом.",
-  "note": "Рецепт виден: 60 блоков → нижние стены; 30 легированной стали → арки и рама проёма; 20 дюраля → оболочка; 4 силовых модуля → стойка. Предложение сверх Каталога: арка стоит на стенах из блоков, бетонная площадка, лампа и синий цвет ворот остались с ур. 1. Глубина ангара 8,5 м: вездеход длиной 7,3 м входит. Проём показан открытым: тона Каталога — «тёмный проём» и «жёлтая кран-балка». Кран и стойку лучше сделать вторым куском. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 60 блоков → нижние стены; 30 легированной стали → арки и рама проёма; 20 дюраля → оболочка; 4 силовых модуля → стойка. Предложение сверх Каталога: арка стоит на стенах из блоков, бетонная площадка, лампа и синий цвет ворот остались с ур. 1. Глубина ангара 8,5 м: вездеход длиной 7,3 м входит. Проём показан открытым: тона Каталога — «тёмный проём» и «жёлтая кран-балка». Кран и стойку лучше сделать вторым куском. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета гаража — синие ворота с лампой и бетонная площадка: здесь синий короб рулонных ворот, та же лампа и площадка. Что открывает ур. 2 — вездеход на шинах низкого давления («Каталог» 3.10): огромное колесо у проёма, как стопка шин багги у ур. 1. Экранирование — состояние самого вездехода, отдельной детали нет. Проём 4,5 м — решение «не ниже 4,35 м» не тронуто.",
   "materials": [
    "duralumin",
    "blocks",
@@ -4173,18 +4199,18 @@
    "blue_paint"
   ],
   "views": {
-   "front": "half-round front with a dark steel arch around it, very tall dark doorway in its steel frame in the centre, blue roller box and lamp above it, block walls at both sides, edge of the yellow crane beam and the hook visible inside under the top of the doorway, yellow modules deep inside at the right, pad below",
-   "right": "block wall along the hangar with the long arched shell above it, vertical ribs, straight level top edge, dark steel arch edge at each end, thin pad on the ground at the left",
+   "front": "half-round front with a dark steel arch around it, very tall dark doorway in its steel frame in the centre, blue roller box and lamp above it, block walls at both sides, edge of the yellow crane beam and the hook visible inside under the top of the doorway, yellow modules deep inside at the right, huge tyre leaning on the block wall right of the doorway, pad below",
+   "right": "block wall along the hangar with the long arched shell above it, vertical ribs, straight level top edge, dark steel arch edge at each end, thin pad on the ground at the left with the huge tyre edge-on at the corner",
    "back": "plain closed half-round wall above a block wall, dark steel arch around it, no doorway, no pad",
    "left": "the same as the right side mirrored: block wall, long arched shell with vertical ribs, thin pad on the ground at the right"
   },
   "uses": [
    "part_power"
   ],
-  "function_en": "Big vehicles drive over the pad through the tall doorway into the hangar; the blue roller door rolls down from its box above the doorway; the crane beam inside lifts engines and parts.",
-  "layout_en": "Footprint 8.0 m left to right by 10.0 m front to back. Pad: from the front edge to 1.5 m, the whole width. Hangar: from 1.5 m behind the front edge to the back edge, 8.5 m deep. Block walls: 0.4 m thick, 2.0 m high, along the left, right and back edges and on the front at both sides of the doorway. Arch shell: half-round, springing from the tops of the left and right walls, top at 6.0 m; ribs running over the arch from left to right; one steel arch along the front edge and one along the back edge; front and back ends closed with flat metal walls. Doorway: front centre, 1.6 to 6.4 m from the left end, 4.5 m tall, in a steel frame. Roller door box: right above the doorway, the same width, 4.6 to 5.0 m high. Lamp: on the front wall above the box at 5.3 m. Crane beam: inside, 0.5 m behind the front wall, lower edge at 4.5 m, fixed to the shell at both ends, hook raised under it. Rack: inside at the back wall, right part, 1.8 m tall.",
-  "iso_en": "The huge ribbed half-round hangar on low block walls with its tall dark doorway, blue roller box and lamp facing the camera, the yellow crane beam just visible inside the doorway top.",
-  "fix_ru": "только раскладка"
+  "function_en": "Big vehicles drive over the pad through the tall doorway into the hangar; the blue roller door rolls down from its box above the doorway; the crane beam inside lifts engines and parts. The huge low-pressure tyre by the doorway is for the all-terrain vehicle built here.",
+  "layout_en": "Footprint 8.0 m left to right by 10.0 m front to back. Pad: from the front edge to 1.5 m, the whole width. Hangar: from 1.5 m behind the front edge to the back edge, 8.5 m deep. Block walls: 0.4 m thick, 2.0 m high, along the left, right and back edges and on the front at both sides of the doorway. Arch shell: half-round, springing from the tops of the left and right walls, top at 6.0 m; ribs running over the arch from left to right; one steel arch along the front edge and one along the back edge; front and back ends closed with flat metal walls. Doorway: front centre, 1.6 to 6.4 m from the left end, 4.5 m tall, in a steel frame. Roller door box: right above the doorway, the same width, 4.6 to 5.0 m high. Lamp: on the front wall above the box at 5.3 m. Crane beam: inside, 0.5 m behind the front wall, lower edge at 4.5 m, fixed to the shell at both ends, hook raised under it. Rack: inside at the back wall, right part, 1.8 m tall. Tyre: on the pad right of the doorway, 6.6 to 7.9 m from the left end, 0.8 to 1.5 m behind the front edge, 1.9 m across, leaning against the front block wall.",
+  "iso_en": "The huge ribbed half-round hangar on low block walls with its tall dark doorway, blue roller box and lamp facing the camera, the huge tyre leaning on the wall right of the doorway, the yellow crane beam just visible inside the doorway top.",
+  "fix_ru": "Вездехода (что открывает ур. 2) не было видно: у проёма на площадке огромное колесо низкого давления, прислонённое к стене."
  },
  {
   "id": "ore_incubator_1",
@@ -4377,17 +4403,18 @@
   "parts": [
    "KEPT: bottom: one low rectangular box of concrete blocks with visible joints, now covered by the cylinders",
    "KEPT: back centre: one tall steel rack with exactly ten identical white LITHIUM BATTERIES, five rows of two, facing the front",
+   "IMPROVED: the copper bars of the old baths, now one thick flat copper bus bar along the whole row of cylinders, lying on the box right behind them, one short thick copper strap from it up to the back end of each cylinder",
    "IMPROVED: on the box, in the old place of the baths: the baths are closed now and have become exactly six identical horizontal closed cylinders of smooth dark titanium with a bluish-violet sheen, side by side in one row from left to right, lying along the depth, resting on the waist-high block box",
    "IMPROVED: front end of every cylinder: one round titanium door, closed, held by exactly four equal big steel screw clamps around its edge, one round light glass window in the middle",
    "NEW: behind the cylinders: exactly four equal tall olive painted metal cabinets with vertical radiator ribs on their fronts, two at the left and two at the right of the battery rack, plain back",
    "NEW: front of these cabinets, above the cylinders: exactly four large identical olive ribbed processor blocks, one on each cabinet",
    "NEW: left end and right end of the row of cylinders: one lower olive cabinet at each end, as tall as the cylinders, with one big round cooling fan on its outer side"
   ],
-  "proportions": "width : depth : height = 5 : 4 : 3.5. The back cabinets are the highest point, the battery rack is at two thirds of the height. Cylinders are chest high, the row of doors takes three quarters of the width. Clamps and processor blocks are oversized.",
+  "proportions": "width : depth : height = 5 : 4 : 3.5. The back cabinets are the highest point, the battery rack is at two thirds of the height. Cylinders are chest high, the row of doors takes three quarters of the width. Clamps and processor blocks are oversized. The copper bus bar is one quarter thicker than real.",
   "tones": [
    "bluish-violet highlights on the titanium",
    "titanium cylinders and olive cabinets",
-   "light glass door windows"
+   "copper bus bar, light glass door windows"
   ],
   "wear": "slight",
   "forbid": [
@@ -4458,7 +4485,7 @@
    "crystal_6"
   ],
   "conflicts": "Площадка 5 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 4 × 3 клетки (6 × 4,5 м); модель входит с отступом. У химлаборатории те же 5 × 4 м решили ужать до 3 × 3 клеток — для инкубатора такого решения нет.",
-  "note": "Рецепт виден: 20 титанового сплава → шесть цилиндров с дверцами; 4 военных процессора → четыре блока на шкафах. Предложение сверх Каталога: короб из блоков и стойка батарей остались с ур. 2. В строке «ряд цилиндров», поэтому один ряд; высоту 3,5 м дают шкафы. Внутрь цилиндров при нарезке нужен полый объём: за дверцей видны кристаллы. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 20 титанового сплава → шесть цилиндров с дверцами; 4 военных процессора → четыре блока на шкафах. Предложение сверх Каталога: короб из блоков и стойка батарей остались с ур. 2. В строке «ряд цилиндров», поэтому один ряд; высоту 3,5 м дают шкафы. Внутрь цилиндров при нарезке нужен полый объём: за дверцей видны кристаллы. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета инкубатора — короб из блоков с медными шинами между ваннами и стойкой: на ур. 1 две шины к штангам, на ур. 2 они идут к стойке батарей, на ур. 3 шины пропадали — теперь толстая медная шина вдоль всего ряда автоклавов. Что открывает каждый уровень, видно и так: кварцевые затравки (ур. 1, руды 1-го тира), голубой рассол и литиевые батареи (ур. 2, никель, алюминий, литиевый рассол), титановые автоклавы и военные процессоры (ур. 3); число ванн = числу ячеек.",
   "materials": [
    "titanium",
    "paint",
@@ -4476,10 +4503,10 @@
   "uses": [
    "bat_lithium"
   ],
-  "function_en": "Ore grows inside the six closed autoclaves; the batteries and the processor cabinets behind feed and control them, the fans at the ends cool them; the hero opens a door to collect the crystals.",
-  "layout_en": "Footprint 5.0 m left to right by 4.0 m front to back. Block box: the whole footprint, 0.9 m high. Cylinders: six, each 0.5 m across and 2.4 m long along the depth, lying on the box in a row, from 0.62 to 4.38 m from the left end, 0.3 to 2.7 m behind the front edge, tops at 1.4 m; doors on their front ends, four clamps each. End cabinets: on the box at both ends of the row, 0.05 to 0.6 m and 4.4 to 4.95 m from the left end, 1.4 m high, fan on the outer side. Back row, standing on the box, 2.9 to 3.6 m behind the front edge: battery rack in the middle, 2.1 to 2.9 m from the left end, top at 2.35 m; two cabinets left of it and two right of it, 0.9 m wide each, top at 3.5 m. Processor blocks: one on the front of each cabinet at 1.8 to 2.6 m, above the cylinders.",
-  "iso_en": "Six titanium cylinders lying side by side with their round clamped doors facing the camera, the tall olive cabinets with processor blocks and the white battery rack behind them, a fan cabinet at each end.",
-  "fix_ru": "только раскладка"
+  "function_en": "Ore grows inside the six closed autoclaves; the batteries feed them through the copper bus bar, the processor cabinets behind control them, the fans at the ends cool them; the hero opens a door to collect the crystals.",
+  "layout_en": "Footprint 5.0 m left to right by 4.0 m front to back. Block box: the whole footprint, 0.9 m high. Cylinders: six, each 0.5 m across and 2.4 m long along the depth, lying on the box in a row, from 0.62 to 4.38 m from the left end, 0.3 to 2.7 m behind the front edge, tops at 1.4 m; doors on their front ends, four clamps each. Copper bus bar: on the box right behind the cylinders, 2.7 to 2.9 m behind the front edge, from 0.62 to 4.38 m from the left end; six straps from it to the back ends of the cylinders. End cabinets: on the box at both ends of the row, 0.05 to 0.6 m and 4.4 to 4.95 m from the left end, 1.4 m high, fan on the outer side. Back row, standing on the box, 2.9 to 3.6 m behind the front edge: battery rack in the middle, 2.1 to 2.9 m from the left end, top at 2.35 m; two cabinets left of it and two right of it, 0.9 m wide each, top at 3.5 m. Processor blocks: one on the front of each cabinet at 1.8 to 2.6 m, above the cylinders.",
+  "iso_en": "Six titanium cylinders lying side by side with their round clamped doors facing the camera, the copper bus bar along their back ends, the tall olive cabinets with processor blocks and the white battery rack behind them, a fan cabinet at each end.",
+  "fix_ru": "Медные шины (примета инкубатора) на ур. 3 пропадали: добавлена толстая медная шина за рядом цилиндров с перемычками к каждому."
  },
  {
   "id": "pier",
@@ -4745,14 +4772,15 @@
   "what_en": "Tall steel lattice mine headframe with a winch booth, idle",
   "parts": [
    "KEPT: one yellow metal bucket hanging just above the shaft, empty, now on a steel cable",
-   "KEPT: top centre of the frame: one big iron wheel pulley, its flat side facing the front, now in an open steel bracket",
+   "KEPT: top centre of the frame: one big iron wheel pulley of the same size as before, its flat side facing the front, now in an open steel bracket",
    "IMPROVED: left and centre, instead of the two log letters A: one tall square lattice tower of thick light steel, four legs, exactly three large equal X-braces one above another on each of the four sides, slightly narrower at the top",
    "IMPROVED: inside the tower, on the ground: one square dark shaft opening, now with a steel rim",
    "NEW: right side, next to the tower, instead of the hand windlass: one dark metal booth with a flat roof, plain back, left and right walls, its front open",
    "NEW: inside the booth: one big electric winch with one cable drum, its axis from front to back",
-   "NEW: one steel cable from the winch through the booth roof slanting up over the pulley and down inside the tower to the bucket"
+   "NEW: one steel cable from the winch through the booth roof slanting up over the pulley and down inside the tower to the bucket",
+   "NEW: back right, behind the booth, on the ground: one squat round mine ventilation fan, a short wide steel drum housing lying on its side, axis from left to right, on two low feet, round grille on its right end; one short thick round duct from its left end, bending into the back face of the tower foot near its right corner, toward the shaft"
   ],
-  "proportions": "width : depth : height = 4 : 4 : 7. The tower takes the left 0.6 of the width and the full height. The booth is a bit taller than a person, one third of the height. The pulley is as wide as one third of the tower.",
+  "proportions": "width : depth : height = 4 : 4 : 7. The tower takes the left 0.6 of the width and the full height. The booth is a bit taller than a person, one third of the height. The pulley is half as wide as the top of the tower. The fan is waist high.",
   "tones": [
    "steel lattice",
    "booth",
@@ -4799,7 +4827,7 @@
    "ready"
   ],
   "conflicts": "Площадка 4 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 3 клетки (4,5 × 4,5 м), как у склада; модель входит с отступом.",
-  "note": "Цены у этого уровня нет: копёр растёт с уровнем шахтёра (Каталог 2.6). Предложение сверх Каталога: сохранены шкив и жёлтая бадья. Решётку можно собрать в Blender, если Tripo слепит её в сплошную стенку. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Цены у этого уровня нет: копёр растёт с уровнем шахтёра (Каталог 2.6). Предложение сверх Каталога: сохранены шкив и жёлтая бадья. Решётку можно собрать в Blender, если Tripo слепит её в сплошную стенку. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета копра — шкив наверху и жёлтая бадья над стволом: на всех уровнях, шкив не меньше 1 м и поднимается с башней (5 → 7 → 8 м). Уровень шахтёра — глубина шахты («Металлы» 5): средний пласт с селитрой и золотом. Глубину показывает вентилятор с воздуховодом в ствол: на ур. 2 малый у будки, на ур. 3 крупнее, в обшивке.",
   "materials": [
    "clean_steel",
    "cast_iron",
@@ -4809,13 +4837,13 @@
   "views": {
    "front": "lattice tower at the left with the round pulley on top and the yellow bucket inside at the bottom, dark booth at the right, open, winch drum inside, cable slanting from the booth up to the pulley",
    "right": "plain side wall of the booth near the viewer at the bottom, lattice tower rising behind it, pulley edge-on on top",
-   "back": "plain back of the booth at the left, lattice tower at the right with the bucket inside, pulley on top, cable slanting from the booth up to it",
+   "back": "plain back of the booth at the left with the fan drum and its duct in front of it, lattice tower at the right with the bucket inside, pulley on top, cable slanting from the booth up to it",
    "left": "lattice tower with the bucket inside, pulley edge-on on top, booth hidden behind the tower"
   },
-  "function_en": "The electric winch in the booth winds the cable, which runs up through the lattice over the pulley at the top and lifts the bucket out of the shaft inside the tower.",
-  "layout_en": "Footprint 4.0 m left to right by 4.0 m front to back. Tower: from the left end to 2.4 m, 0.8 to 3.2 m behind the front edge, 2.0 m wide at the top, four legs, three X-braces on each side; top at 6.6 m. Pulley: in an open bracket on the tower top centre, 0.8 m across, flat side to the front, top at 7.0 m. Shaft: on the ground inside the tower, 1.4 m square, steel rim. Booth: right of the tower, 2.7 to 3.9 m from the left end, 1.4 to 2.8 m behind the front edge, flat roof at 2.3 m, front open. Winch: inside the booth, drum axis from front to back. Cable: from the drum up through the booth roof, slanting up to the left between the braces of the tower's right side, over the pulley and down from its left edge to the bucket just above the shaft.",
-  "iso_en": "The tall light steel lattice tower with the pulley on top, the dark booth with the winch at its right, the cable slanting from the booth roof up to the pulley, the yellow bucket visible inside the tower above the shaft.",
-  "fix_ru": "только раскладка"
+  "function_en": "The electric winch in the booth winds the cable, which runs up through the lattice over the pulley at the top and lifts the bucket out of the shaft inside the tower. The deeper shaft needs fresh air: the fan behind the booth blows it down through the duct.",
+  "layout_en": "Footprint 4.0 m left to right by 4.0 m front to back. Tower: from the left end to 2.4 m, 0.8 to 3.2 m behind the front edge, 2.0 m wide at the top, four legs, three X-braces on each side; top at 6.6 m. Pulley: in an open bracket on the tower top centre, flat side to the front, 1.0 m across as on level 1, top at 7.0 m. Shaft: on the ground inside the tower, 1.4 m square, steel rim. Booth: right of the tower, 2.7 to 3.9 m from the left end, 1.4 to 2.8 m behind the front edge, flat roof at 2.3 m, front open. Winch: inside the booth, drum axis from front to back. Cable: from the drum up through the booth roof, slanting up to the left between the braces of the tower's right side, over the pulley and down from its left edge to the bucket just above the shaft. Fan: back right, 2.7 to 3.6 m from the left end, 3.0 to 3.7 m behind the front edge, drum 0.7 m across; duct from its left end at 0.4 m height, bending forward into the back face of the tower 2.0 m from the left end.",
+  "iso_en": "The tall light steel lattice tower with the pulley on top, the dark booth with the winch at its right, the cable slanting from the booth roof up to the pulley, the yellow bucket visible inside the tower above the shaft, the ventilation fan with its duct behind the booth.",
+  "fix_ru": "Шкив (примета) уменьшался с 1,0 до 0,8 м — оставлен 1,0 м. Глубину (что даёт ур. 2) не было видно: за будкой шахтный вентилятор с воздуховодом в ствол."
  },
  {
   "id": "mine_headframe_3",
@@ -4838,16 +4866,17 @@
   "summary_ru": "Та же башня, но обшитая светлым металлом, с тёмной кабиной наверху и янтарным фонарём. Шкив, жёлтая бадья и будка с лебёдкой на прежних местах, внизу проём и рельсы с вагонеткой.",
   "what_en": "Very tall closed mine headframe tower with a dark cabin on top and a mine cart, idle",
   "parts": [
-   "KEPT: very top, above the cabin roof: one big iron wheel pulley in an open steel bracket, its flat side facing the front",
+   "KEPT: very top, above the cabin roof: one big iron wheel pulley of the same size as before in an open steel bracket, its flat side facing the front",
    "KEPT: at the bottom inside the tower: one yellow metal bucket on a steel cable above a square dark shaft opening, seen through the doorway",
    "KEPT: right side, next to the tower: one dark metal winch booth with a flat roof, front open, one big electric winch inside, one steel cable from it through its roof slanting steeply up into the underside of the right part of the cabin",
    "IMPROVED: the square tower in its old place, left and centre, now closed with large plain light metal panels, the same on all four sides, the four thick light steel legs still visible as its corners",
    "NEW: top of the tower: one big dark metal cabin, clearly wider than the tower, flat roof, plain walls",
    "NEW: front edge of the cabin roof, centre: one amber lantern, unlit",
    "NEW: front of the tower, at the bottom, centre: one wide dark doorway",
-   "NEW: front, on the ground: two parallel steel rails straight from the doorway to the front edge; on them one empty steel mine cart with four equal wheels"
+   "NEW: front, on the ground: two parallel steel rails straight from the doorway to the front edge; on them one empty steel mine cart with four equal wheels",
+   "IMPROVED: right side, in front of the booth: the ventilation fan, now bigger, its drum housing clad with the same light metal panels as the tower, axis from left to right, on a low base of concrete blocks, round grille on its right end; one thick round duct from its left end into the right side of the tower"
   ],
-  "proportions": "width : depth : height = 4 : 4 : 8. The tower takes the left 0.6 of the width and stands at the back edge, 0.6 of the depth. The cabin is at 0.75 to 0.9 of the height, the pulley is the highest point. The booth is a bit taller than a person. The doorway is taller than a person. The cart is waist high and narrower than the doorway. The front right corner is clear.",
+  "proportions": "width : depth : height = 4 : 4 : 8. The tower takes the left 0.6 of the width and stands at the back edge, 0.6 of the depth. The cabin is at 0.75 to 0.9 of the height, the pulley is the highest point. The booth is a bit taller than a person. The doorway is taller than a person. The cart is waist high and narrower than the doorway. The fan is waist high, the pulley half as wide as the cabin. The front right corner is clear.",
   "tones": [
    "cladding",
    "cabin",
@@ -4888,7 +4917,7 @@
    "ready"
   ],
   "conflicts": "В строке ур. 3 шкива и бадьи нет, а текст под таблицей и Каталог 4.1 дают `sheave`, `winch` и `bucket` всем трём копрам. Шкив, бадья и будка с лебёдкой сохранены с ур. 2. Площадка 4 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 3 клетки (4,5 × 4,5 м), как у склада; модель входит с отступом.",
-  "note": "Цены у этого уровня нет: копёр растёт с уровнем шахтёра (Каталог 2.6). Предложение сверх Каталога: сохранены шкив, жёлтая бадья и будка с лебёдкой. Лучше 2 куска: башня и вагонетка с рельсами. Материал обшивки и цвет вагонетки не заданы. Проём внизу нужен, чтобы были видны ствол и бадья. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Цены у этого уровня нет: копёр растёт с уровнем шахтёра (Каталог 2.6). Предложение сверх Каталога: сохранены шкив, жёлтая бадья и будка с лебёдкой. Лучше 2 куска: башня и вагонетка с рельсами. Материал обшивки и цвет вагонетки не заданы. Проём внизу нужен, чтобы были видны ствол и бадья. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета копра — шкив наверху и жёлтая бадья над стволом: шкив 1 м на всех уровнях, поднимается с башней. Глубокий пласт (что даёт ур. 3: самородки 3-го тира, геоды) показывают вагонетка с рельсами и выросший вентилятор в обшивке.",
   "materials": [
    "duralumin",
    "cast_iron",
@@ -4898,15 +4927,15 @@
    "glass"
   ],
   "views": {
-   "front": "tall closed tower at the left, wide dark cabin on top with the lantern in the middle of its roof edge and the round pulley above and behind it, doorway at the bottom with the yellow bucket inside, mine cart in front of it, dark open booth with the winch at the right, cable slanting from it up to the pulley",
-   "right": "plain side of the booth near the viewer at the bottom right, plain tower rising behind it, wide cabin on top, pulley edge-on above the cabin roof, lantern at the left edge of the cabin roof, rails with the cart on the ground at the left",
+   "front": "tall closed tower at the left, wide dark cabin on top with the lantern in the middle of its roof edge and the round pulley above and behind it, doorway at the bottom with the yellow bucket inside, mine cart in front of it, dark open booth with the winch at the right, clad fan drum in front of it, cable slanting from it up to the pulley",
+   "right": "plain side of the booth near the viewer at the bottom right, round grille of the fan at its left, plain tower rising behind it, wide cabin on top, pulley edge-on above the cabin roof, lantern at the left edge of the cabin roof, rails with the cart on the ground at the left",
    "back": "plain back of the booth at the left, plain tower at the right, plain cabin on top, round pulley above it, cable slanting from the booth up to it, no doorway",
    "left": "plain tower at the left, wide cabin on top, pulley edge-on above the cabin roof, lantern at the right edge of the cabin roof, rails with the cart on the ground at the right, booth hidden"
   },
-  "function_en": "The winch in the booth lifts the bucket from the shaft through the cabin and over the pulley on top; ore is tipped into the mine cart, which rolls out of the doorway along the rails to the front.",
-  "layout_en": "Footprint 4.0 m left to right by 4.0 m front to back. Tower: from the left end to 2.4 m, from 1.6 m behind the front edge to the back edge, panels between four visible corner legs, up to 6.0 m. Cabin: on the tower top, 3.0 m square, centred on it, from 6.0 to 7.2 m, flat roof. Lantern: front edge of the cabin roof, centre. Pulley: in an open bracket on the cabin roof centre, flat side to the front, top at 8.0 m. Doorway: bottom of the tower front, centre, 1.4 m wide, 2.2 m tall; bucket and shaft visible inside. Rails: two, from the doorway straight to the front edge. Cart: on the rails, 0.5 to 1.3 m behind the front edge, 1.0 m wide, top at 1.0 m. Booth: right of the tower, 2.8 to 3.9 m from the left end, 2.2 to 3.6 m behind the front edge, flat roof at 2.3 m, front open, winch inside. Cable: from the booth roof steeply up into a slot in the underside of the cabin's right overhang, and from the cabin roof to the pulley. Front right corner clear.",
-  "iso_en": "The tall clad tower with the wide dark cabin, lantern and pulley on top, the doorway at its foot with the rails and the cart coming out toward the camera, the winch booth at the right with the cable rising to the cabin.",
-  "fix_ru": "Трос от лебёдки не может идти прямо на шкив над крышей — по пути его перекрывает свес широкой кабины; теперь он входит в низ свеса кабины, а к шкиву идёт сквозь её крышу."
+  "function_en": "The winch in the booth lifts the bucket from the shaft through the cabin and over the pulley on top; ore is tipped into the mine cart, which rolls out of the doorway along the rails to the front. The fan in front of the booth blows fresh air down the deep shaft through its duct.",
+  "layout_en": "Footprint 4.0 m left to right by 4.0 m front to back. Tower: from the left end to 2.4 m, from 1.6 m behind the front edge to the back edge, panels between four visible corner legs, up to 6.0 m. Cabin: on the tower top, 3.0 m square, centred on it, from 6.0 to 7.2 m, flat roof. Lantern: front edge of the cabin roof, centre. Pulley: in an open bracket on the cabin roof centre, flat side to the front, 1.0 m across as on levels 1 and 2, top at 8.0 m. Doorway: bottom of the tower front, centre, 1.4 m wide, 2.2 m tall; bucket and shaft visible inside. Rails: two, from the doorway straight to the front edge. Cart: on the rails, 0.5 to 1.3 m behind the front edge, 1.0 m wide, top at 1.0 m. Booth: right of the tower, 2.8 to 3.9 m from the left end, 2.2 to 3.6 m behind the front edge, flat roof at 2.3 m, front open, winch inside. Cable: from the booth roof steeply up into a slot in the underside of the cabin's right overhang, and from the cabin roof to the pulley. Fan: 2.6 to 3.6 m from the left end, 1.3 to 2.2 m behind the front edge, right in front of the booth, drum 0.9 m across on a block base 0.2 m high; duct from its left end into the right side of the tower at 0.7 m. Front right corner clear.",
+  "iso_en": "The tall clad tower with the wide dark cabin, lantern and pulley on top, the doorway at its foot with the rails and the cart coming out toward the camera, the winch booth at the right with the cable rising to the cabin, the clad ventilation fan in front of the booth.",
+  "fix_ru": "Размер шкива задан 1,0 м, как на ур. 1–2. Вентилятор ур. 2 вырос и обшит панелями, стоит перед будкой; правый передний угол свободен."
  },
  {
   "id": "worker_post",

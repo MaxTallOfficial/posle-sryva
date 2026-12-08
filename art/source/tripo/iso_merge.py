@@ -6,7 +6,7 @@ PATCH: {"id": {"function_en": ..., "layout_en": ..., "iso_en": ..., "camera_en":
 import json, os, sys, glob
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), 'objects'))
-OK = {'function_en', 'layout_en', 'iso_en', 'camera_en', 'parts', 'proportions', 'forbid', 'fix_ru'}
+OK = {'function_en', 'layout_en', 'iso_en', 'camera_en', 'parts', 'proportions', 'forbid', 'fix_ru', 'tones', 'note', 'size_m', 'views', 'separate', 'moving'}
 patch = {}
 for f in sys.argv[1:]:
     for k, v in json.load(open(f, encoding='utf-8')).items():
