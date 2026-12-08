@@ -446,7 +446,7 @@ function media(k){
   el.addEventListener('progress',e=>{bar.firstChild.style.width=e.detail.totalProgress*100+'%';if(e.detail.totalProgress>=1)bar.hidden=true});
   el.addEventListener('error',()=>box.insertAdjacentHTML('beforeend','<p class="mverr">Модель не загрузилась</p>'));
   setTimeout(()=>{if(box.isConnected&&!customElements.get('model-viewer')&&!box.querySelector('.mverr'))box.insertAdjacentHTML('beforeend','<p class="mverr">3D-просмотр не загрузился — проверь связь и открой ещё раз</p>')},15000);
-  info.innerHTML=`${k==='m'?'Готовая':'Сырая из Tripo'}: ${fmt(o.t)} треугольников${x.fc?` · норма <b class="${o.t>x.fc?'over':''}">${fmt(x.fc)}</b>`:''} · ${fmt(o.kb)} КБ${x.probe?' · проба, не в счёт':''}`;
+  {const lim=x.fl||x.fc;info.innerHTML=`${k==='m'?'Готовая':'Сырая из Tripo'}: ${fmt(o.t)} треугольников${lim?` · лимит <b class="${o.t>lim*1.2?'over':''}">${fmt(lim)}</b>`:''} · ${fmt(o.kb)} КБ${x.probe?' · проба, не в счёт':''}${genTxt(x,k)}`}
  }
  else if(k==='v1'){box.innerHTML=`<img class="v1big" src="v1/${esc(x.id)}.webp" alt="">`;info.textContent='Модель 1.0 из Blender: забракована, значок оставлен для истории.'}
  else box.innerHTML=`<div class="nopic"><b>Картинки ещё нет</b>${x.pr?'<span>Промпт ниже — скопируй его в генератор.</span>':''}</div>`;
@@ -467,6 +467,7 @@ async function fillPrompt(x){
 const ACT={'3d':'сделать 3D','redo_img':'переделать картинку','redo_3d':'переделать 3D','ok':'утвердить модель'};
 const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
 function stTag(x){const st=stage(x);if(st==='q')return qTag(x);return `<i class="st st-${st}">${SLAB[st]}</i>`}
+function genTxt(x,k){const g=x.gen;if(!g)return '';const R={image:'из одной картинки',views:'по 4 видам',text:'из текста'},a=[R[g.route]||g.route,(g.family==='hd'?'HD':g.family==='smart_mesh'?'Smart Mesh':g.family)+(g.version?' '+g.version.split('-')[0]:'')];if(g.src==='ledger'){a.push(`${g.credits} кр.`,fmtDate(g.date));return `<br>Tripo: ${a.join(' · ')}. Настройки тогда не записывались; по правилам того дня — v3.5, сетка стандарт, текстура 2K`}a.push('сетка '+(g.geometry==='detailed'?'«Ультра»':'стандарт'),'текстура '+esc(g.texture),'лимит '+fmt(g.faces),g.credits+' кр.',fmtDate(g.date));return `<br>Tripo: ${a.join(' · ')}${k==='m'&&g.blender?`<br>Blender: ${esc(g.blender)}`:''}`}
 function how3d(x){return x.vw===1?'из одной картинки':x.vw===4?'по 4 видам':''}
 function btn3d(x){const h=how3d(x),c=(meta.credits||{}).hd||40,f=x.fl?` · ${x.fl.toLocaleString('ru')} полиг.`:'';return (h?`В 3D: ${h} · ${c} кр.`:`В 3D · ${c} кр.`)+f}
 function actName(a,x){const h=how3d(x);return (ACT[a]||a)+((a==='3d'||a==='redo_3d')&&h?' '+h:'')}

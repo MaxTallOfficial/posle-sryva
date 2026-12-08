@@ -205,6 +205,7 @@ def build():
     scores = json.load(open(os.path.join(TRIPO, 'scores.json'), encoding='utf-8')) if os.path.exists(os.path.join(TRIPO, 'scores.json')) else {}
     ledger = json.load(open(os.path.join(TRIPO, 'ledger.json'), encoding='utf-8')) if os.path.exists(os.path.join(TRIPO, 'ledger.json')) else {}
     brak = json.load(open(os.path.join(TRIPO, 'brak.json'), encoding='utf-8')) if os.path.exists(os.path.join(TRIPO, 'brak.json')) else {}
+    gen = jload(os.path.join(TRIPO, 'gen.json'))  # с какими параметрами сделана модель (gen.py)
     state = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {}
     prev = state.get('items', {})
     icons = sorted(f[:-4] for f in os.listdir(ICONS) if f.endswith('.png') and not f.endswith('_128.png'))
@@ -220,6 +221,7 @@ def build():
         d = os.path.join(CONCEPT, folder)
         it = dict(id=i, n=o.get('name', i), s=o['_sec'], p=o.get('priority', '—'), st=o.get('status', ''), k=o.get('kind', ''),
                   f=root_id(i), d=clip(o.get('summary_ru'), 420), no=clip(o.get('note'), 600), sz=o.get('size_m'), fc=o.get('faces'), fl=face_limit(o))
+        if i in gen: it['gen'] = gen[i]
         s_img = s_mod = ''
         c = os.path.join(d, 'concept.png')
         if os.path.exists(c):

@@ -1,0 +1,222 @@
+{
+ "assembly_rig_1": {
+  "src": "ledger",
+  "task": "01a251c1-5e9c-76b1-baef-a1906f28af77",
+  "route": "image",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-07"
+ },
+ "bat_lead": {
+  "src": "ledger",
+  "task": "01a254b9-a1d0-7544-95d1-aeb06a2b26d9",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "branches_pile": {
+  "src": "ledger",
+  "task": "01a254d0-ccd3-7e18-9f96-070e880394ba",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "campfire": {
+  "src": "ledger",
+  "task": "01a25469-e696-72ce-877d-c13d2f9d9173",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "deadwood_a": {
+  "src": "ledger",
+  "task": "01a254d0-d8a9-7eba-814b-e98ac47be8c1",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "food_baked_potato": {
+  "src": "ledger",
+  "task": "01a254c1-0283-719f-ac18-ed2354d9856c",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "gun_zip_revolver": {
+  "src": "ledger",
+  "task": "01a254c0-f1bc-71d5-9f1b-e1ab73071e2c",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "hero_female": {
+  "src": "ledger",
+  "task": "01a2542b-3d64-749e-ad28-b4552c688c48",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "hero_male": {
+  "src": "ledger",
+  "task": "01a2542b-439b-7dd6-8142-a4b8678578e7",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "log_fallen_pine": {
+  "src": "ledger",
+  "task": "01a254d0-c8ac-7af7-8dc3-d55e7b54e450",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "med_bandage": {
+  "src": "ledger",
+  "task": "01a254c0-fabd-7c1b-8850-39aaad3ca311",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "part_drive_1": {
+  "src": "ledger",
+  "task": "01a254c7-48d4-7d5e-a67b-d0fdeb704129",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "stone_pile": {
+  "src": "ledger",
+  "task": "01a254d0-d2de-71bb-b8f0-634f15bece96",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "storage": {
+  "src": "ledger",
+  "task": "01a2546b-6d21-7302-a40a-7cd5a0059e5d",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "stump_birch": {
+  "src": "ledger",
+  "task": "01a254d0-b5da-7740-8bfe-273975a54fcb",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "stump_pine": {
+  "src": "ledger",
+  "task": "01a254d0-c1b6-7384-8908-8653b2f484c0",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "tool_axe_1": {
+  "src": "ledger",
+  "task": "01a254c0-80bf-7219-b502-4831a4cc63dd",
+  "route": "image",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "tool_axe_rusty": {
+  "src": "ledger",
+  "task": "01a254c0-8926-7897-8c0e-953ab124d145",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "tool_axe_stone": {
+  "src": "ledger",
+  "task": "01a254c0-84ab-75fa-9bea-7ec4072a65fb",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "tool_pick_1": {
+  "src": "ledger",
+  "task": "01a254c0-8d98-7ae1-a9ba-8500f7bfa927",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "tool_pick_stone": {
+  "src": "ledger",
+  "task": "01a254c0-92f9-7d62-af7a-bedbdb003d4a",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "tool_shovel_1": {
+  "src": "ledger",
+  "task": "01a254c0-e668-738f-a433-171964cd1930",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "tool_shovel_wood": {
+  "src": "ledger",
+  "task": "01a254c0-ed46-74f2-96c9-95dafdad5bad",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ },
+ "workbench_1": {
+  "src": "ledger",
+  "task": "01a2540d-83b3-78f7-9273-041f7cc54808",
+  "route": "views",
+  "family": "hd",
+  "credits": 40,
+  "date": "2026-12-08"
+ },
+ "workbench_2": {
+  "task": "01a2572f-7cba-790b-858c-9ddb672f38df",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "2K",
+  "faces": 12000,
+  "credits": 55,
+  "date": "2026-12-09",
+  "blender": "две дыры в столешнице (сверху и снизу) заделаны, на заплатки — дерево с соседних граней"
+ },
+ "wpn_machete": {
+  "src": "ledger",
+  "task": "01a25197-f792-7368-89dd-f87910fa0fd0",
+  "route": "text",
+  "family": "hd",
+  "credits": 25,
+  "date": "2026-12-07"
+ },
+ "wpn_pipe": {
+  "src": "ledger",
+  "task": "01a254c0-f694-7587-95f3-a184841ffcf8",
+  "route": "views",
+  "family": "smart_mesh",
+  "credits": 110,
+  "date": "2026-12-08"
+ }
+}
