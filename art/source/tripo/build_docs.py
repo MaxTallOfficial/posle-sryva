@@ -136,7 +136,7 @@ FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gu
 REQ = ['id', 'name', 'priority', 'status', 'source', 'kind', 'summary_ru']
 KNOWN = set(REQ) | {'id_new', 'family', 'size_m', 'what_en', 'parts', 'proportions', 'tones', 'wear', 'forbid', 'separate', 'moving', 'points',
                     'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces'}
-LIMIT = 3200  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
+LIMIT = 4000  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
 
 
 def body(o):

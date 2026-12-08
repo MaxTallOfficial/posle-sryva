@@ -762,12 +762,12 @@
    "KEPT: one blue painted metal vise on the front right corner of the bench top, jaws empty, screw and handle pointing to the front, nothing sticking out sideways",
    "IMPROVED: the bench top: the same size and place, thicker, of new wide planks with one wide flat iron band along its front and side edges, completely empty",
    "IMPROVED: exactly four supports in the old places: two thicker square timber legs at the front corners, and two thicker round posts at the back, each one whole fresh light log in one straight line from the ground, right behind the rear edge of the bench top, up to the roof; wide iron bands at the bottom of all four and at the top of both posts; each of the four stands on one concrete block instead of a stone",
-   "IMPROVED: one thick new plank beam between the tops of the two posts, two thick plank brackets under the roof",
-   "IMPROVED: the level roof of sun-bleached whitish corrugated metal: the same shape and place, framed all around with thick new planks",
-   "NEW: one massive wall of large light concrete blocks exactly between the two posts, in place of the tool board, from the ground to half of the total height, plain back",
-   "NEW: exactly two long thick empty plank shelves on the front of the wall, one above the other, above the bench top, along the left two thirds of the wall",
-   "NEW: one big old drill press standing on the bench top at the right end, behind the vise: heavy round base, one very thick vertical column, one large drill head reaching forward beyond the roof edge with a spindle pointing down, one large feed handwheel on the right side of the head",
-   "NEW: one unlit light bulb on a short wire hanging from the middle of the beam"
+   "IMPROVED: one thick new plank beam between the tops of the two posts; exactly two diagonal plank brackets, one per post, going from the post forward and up to the roof, seen as diagonals only in the side views",
+   "IMPROVED: the level roof of sun-bleached whitish corrugated metal, same width and rear edge, but clearly SHORTER front to back than in the last picture: it ends above the middle of the bench top; framed all around with thick new honey-brown planks, no dark wood",
+   "NEW: one massive wall of large light concrete blocks exactly between the two posts, in place of the tool board, from the ground to half of the total height, no thicker than the posts, also visible under the bench top, plain back",
+   "NEW: exactly two long thick empty plank shelves on the front of the wall, along its left two thirds: upper shelf along the top edge of the wall, lower shelf halfway between it and the bench top, each as deep as a post is thick",
+   "NEW: one big old drill press standing on the bench top just inside the right post, behind the vise, column at the middle of the depth, under the front roof edge: heavy round base, one very thick vertical column, one large drill head reaching forward beyond the roof edge with a spindle pointing down, one large feed handwheel on the right side of the head",
+   "NEW: one unlit light bulb on a short wire hanging from the middle of the front roof plank, above the bench top"
   ],
   "proportions": "width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height, top of the block wall at half. The drill press is oversized: its top at three quarters of the height, below the roof, its column as thick as a bench leg. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top, the vise and the drill head are open from above.",
   "tones": [
@@ -792,7 +792,8 @@
    "glowing light",
    "gabled roof",
    "square rear legs",
-   "sloped roof"
+   "sloped roof",
+   "diagonal braces between posts and beam"
   ],
   "separate": [
    "заготовка в тисках",
@@ -827,10 +828,10 @@
   "conflicts": "ТЗ 7.5: «лампочка, вторые тиски, полка». Каталог 5.1 №1 это заменил: блочная стенка и сверлильный станок, лампочка в придачу. Площадка: 3 × 2,5 м в Каталоге и ТЗ, 3 × 3 м (2 × 2 клетки) в «Камера и сетка» 2.4. Модель 3 × 2,5 в неё входит; 3 м — по навесу, ему можно выступать, основание уже на 0,2–0,3 м.",
   "note": "Рецепт виден: 30 досок → стол, рама навеса, полки; 20 блоков → стенка и опорные блоки; 10 железа → оковка стола и опор, сверлильный станок. Предложение сверх Каталога: стол и опоры окованы железом, столбы заменены целыми свежими брёвнами, под опорами блоки вместо камней. Щита ур. 1 в строке ур. 2 нет, на его месте стенка с полками. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "views": {
-   "front": "iron-edged bench on two square front legs across the width, vise end-on at the right end, big drill press behind it, two long shelves on the block wall at the left, light bulb in the middle, open air between the wall and the level roof",
-   "right": "narrow end of the bench: one square leg at the left, one thick round post from the ground to the roof at the right, hiding the block wall, no other leg beside it; vise at the left edge, screw pointing left; big drill press in the middle with its handwheel facing the viewer; level roof above the right half only",
-   "back": "two thick round posts from the ground to the roof, plain block wall between them up to half height, top of the drill press above the wall at the left end, light bulb in the middle, roof level",
-   "left": "narrow end of the bench: one thick round post from the ground to the roof at the left, hiding the block wall, one square leg at the right, no other leg beside them; shelf ends in front of the post, drill press far away in the middle, vise far away at the right edge, screw pointing right; level roof above the left half only"
+   "front": "iron-edged bench on two square front legs across the width, vise end-on at the right end, big drill press behind it, two long shelves on the block wall at the left, light bulb below the middle of the front roof edge, block wall also visible under the bench, open air between the wall and the level roof",
+   "right": "narrow end of the bench: one square leg at the left, one thick round post from the ground to the roof at the right, hiding the block wall, no other leg beside it; vise at the left edge, screw pointing left; big drill press in the middle with its handwheel facing the viewer, shelf ends just left of the post, partly behind it; light bulb under the front roof edge; level roof above the right half only",
+   "back": "two thick round posts from the ground to the roof, plain block wall between them up to half height, top of the drill press above the wall at the left end, light bulb hidden, roof level",
+   "left": "narrow end of the bench: one thick round post from the ground to the roof at the left, hiding the block wall, one square leg at the right, no other leg beside them; shelf ends in front of the post, light bulb under the front roof edge, drill press far away in the middle, vise far away at the right edge, screw pointing right; level roof above the left half only"
   },
   "materials": [
    "wood",
