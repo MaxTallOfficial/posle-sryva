@@ -3,7 +3,7 @@
   "id": "terminal",
   "name": "Торговый терминал",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.1, «Торговый терминал»: образец, тона, износ, подвижное",
    "«ТЗ убежища» 4.2 и 7.3: размер 1,8 × 0,8 × 2,2",
@@ -71,8 +71,7 @@
    "маленький знак корпорации: кольцо с дугой-крышей («Стиль» 5.1)"
   ],
   "conflicts": "Площадка: ТЗ 2 × 1,5 м, «Камера и сетка» 2.4 — 3 × 1,5 м. На модель не влияет: её размер задан отдельно.",
-  "question": "Какой цвет у линейки доставки корпорации? Он общий для терминала, посылки и робота-курьера, в Каталоге 2.1 и 5.2 записан как невыбранный. Предложение из Каталога — насыщенный бирюзовый, полосой на дверцах ячеек.",
-  "note": "Описание готово целиком: после ответа поправить цвет в parts и tones и поставить ready. Число ячеек, число и место заплат, место антенны и флажка в документах не заданы.",
+  "note": "Вид утверждён пользователем 2026-12-08. Цвет доставки — бирюзовый. Число ячеек, число и место заплат, место антенны и флажка в документах не заданы.",
   "materials": [
    "white_plastic",
    "dark_plastic",
@@ -157,20 +156,52 @@
   "id_new": true,
   "name": "Бревно-сиденье у костра",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Камера и сетка» 2.4, строка «Костёр (кострище и брёвна-сиденья)»"
   ],
   "family": "salvage",
   "kind": "prop",
-  "size_m": null,
-  "summary_ru": "Бревно, на котором сидят у костра. Упомянуто одной строкой, вида и размера нет.",
-  "what_en": "Log used as a seat",
-  "parts": [
-   "one log used as a seat"
+  "size_m": [
+   1.2,
+   0.35,
+   0.35
   ],
-  "question": "Сколько брёвен-сидений у костра и какие они? Предложение: два одинаковых бревна 1,2 × 0,35 × 0,35 м со стёсанным верхом, по сторонам от кострища, одна модель на оба.",
-  "note": "Вместе с кострищем должны уместиться в 3 × 3 м."
+  "summary_ru": "Бревно со стёсанным верхом, на котором сидят у костра.",
+  "what_en": "Short log with a flat hewn top, used as a seat",
+  "parts": [
+   "one straight thick round log lying on the ground from left to right, plain flat cut left and right ends",
+   "top of the log: one flat hewn seat surface along the whole length"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Вместе с кострищем умещаются в 3 × 3 м. Порода и кора не заданы: бревно гладкое.",
+  "faces": 1000,
+  "wear": "working",
+  "proportions": "width : depth : height = 1.2 : 0.35 : 0.35. The log has the same thickness along its whole length. The flat top is two thirds as wide as the log is thick.",
+  "tones": [
+   "flat hewn top",
+   "round sides of the log",
+   "none, only wood"
+  ],
+  "materials": [
+   "wood"
+  ],
+  "forbid": [
+   "legs",
+   "backrest",
+   "branches",
+   "bark strips",
+   "moss",
+   "axe",
+   "fire",
+   "second log"
+  ],
+  "variants": "Два одинаковых бревна по сторонам от кострища — копии одной модели.",
+  "views": {
+   "front": "long log across the full width, flat top",
+   "right": "round log end facing the viewer, cut flat on top",
+   "back": "the same as the front",
+   "left": "the same as the right side"
+  }
  },
  {
   "id": "storage",
@@ -254,10 +285,11 @@
   }
  },
  {
-  "id": "construction",
-  "name": "Стройка: набор модулей",
+  "id": "construction_scaffold",
+  "id_new": true,
+  "name": "Стройка: секция лесов",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.1, «Стройка»: модуль в одну клетку 1,5 × 1,5 м",
    "«ТЗ убежища» 4.3 и 7.3: леса из досок и жердей, тент, куча материалов",
@@ -265,28 +297,178 @@
    "«Каталог» 1.8: при улучшении леса вокруг старого уровня"
   ],
   "family": "salvage",
-  "kind": "building",
-  "size_m": null,
-  "summary_ru": "Леса из досок и жердей, тент и куча материалов. Набор собирается под любую площадку, при улучшении леса ставятся вокруг старого уровня и не скрывают его.",
-  "what_en": "Construction site kit",
-  "parts": [
-   "scaffolding of pale planks and thin wooden poles",
-   "one tarp cover",
-   "one heap of building materials"
-  ],
+  "kind": "prop",
+  "summary_ru": "Секция лесов из досок и жердей на одну клетку. Секции ставят в ряд и друг на друга, при улучшении — вокруг старого уровня.",
   "wear": "working",
-  "separate": [
-   "пыль `fx_dust`",
-   "строитель — работник, другая партия",
-   "молоток с кольцом прогресса — интерфейс"
+  "size_m": [
+   1.5,
+   1.5,
+   2
+  ],
+  "faces": 2000,
+  "what_en": "One square section of simple wooden scaffolding",
+  "parts": [
+   "exactly four identical straight upright wooden poles, one at each corner",
+   "exactly eight equal horizontal wooden poles joining the uprights: one on each of the four sides near the ground, one on each of the four sides at the top",
+   "top: one flat deck of exactly six equal thick planks side by side, running from left to right, resting on the top poles"
+  ],
+  "proportions": "width : depth : height = 1.5 : 1.5 : 2. The deck is the highest part and covers the whole square. Lower horizontal poles at one fifth of the height. Between them all four sides are open.",
+  "tones": [
+   "deck planks",
+   "shaded poles under the deck",
+   "none, only wood"
+  ],
+  "materials": [
+   "wood"
+  ],
+  "forbid": [
+   "tarp",
+   "ladder",
+   "metal pipes",
+   "wheels",
+   "walls",
+   "railing",
+   "tools",
+   "building materials"
   ],
   "points": [
    "bubble",
    "fx_dust"
   ],
-  "variants": "Каждый модуль — своя картинка и своя генерация. Предлагаемые имена: `construction_scaffold`, `construction_tarp`, `construction_pile`.",
+  "variants": "Одна секция копируется в ряд и вверх под любую площадку.",
+  "views": {
+   "front": "two uprights, one horizontal pole near the ground and one at the top, long edge of the deck above",
+   "right": "two uprights, one horizontal pole near the ground and one at the top, ends of six planks above",
+   "back": "the same as the front",
+   "left": "the same as the right side"
+  },
+  "note": "Вид утверждён пользователем 2026-12-08. Число жердей и досок настила не задано: взято наименьшее, при котором секция держится. Точки `bubble` и `fx_dust` — общие на всю стройку.",
   "conflicts": "Модуль: ТЗ 7.3 и Каталог 4.1 — 1 м, Каталог 2.1 и «Камера и сетка» 2.1 — 1,5 м. Взято новое, 1,5 м.",
-  "question": "Какие модули входят в набор и какой они высоты? Есть только «леса, тент, куча материалов» и 1,5 × 1,5 м. Предложение: три модуля — секция лесов высотой 2 м, которую ставят в ряд и друг на друга; выгоревший серый тент на одну клетку; куча 0,8 м из досок, брёвен и камня."
+  "separate": [
+   "пыль `fx_dust`",
+   "строитель — работник, другая партия",
+   "молоток с кольцом прогресса — интерфейс"
+  ]
+ },
+ {
+  "id": "construction_tarp",
+  "id_new": true,
+  "name": "Стройка: тент",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Каталог» 2.1, «Стройка»: модуль в одну клетку 1,5 × 1,5 м",
+   "«ТЗ убежища» 4.3 и 7.3: леса из досок и жердей, тент, куча материалов",
+   "«Камера и сетка» 2.1 и 2.4: модули по 1 клетке",
+   "«Каталог» 1.8: при улучшении леса вокруг старого уровня"
+  ],
+  "family": "salvage",
+  "kind": "prop",
+  "summary_ru": "Выгоревший серый тент на одну клетку, кладётся поверх секции лесов.",
+  "wear": "working",
+  "size_m": [
+   1.5,
+   1.5,
+   0.15
+  ],
+  "faces": 1000,
+  "what_en": "One square sun-faded grey tarp sheet, spread out flat",
+  "parts": [
+   "one square sheet of thick sun-faded grey tarp, spread out level, sagging slightly in the centre, a few large soft folds, plain straight edges on all four sides"
+  ],
+  "proportions": "width : depth : height = 10 : 10 : 1. All four edges are at the same height, the centre is a little lower.",
+  "tones": [
+   "sun-faded grey cloth",
+   "folds",
+   "none, only grey cloth"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "forbid": [
+   "poles",
+   "ropes",
+   "metal rings",
+   "tent",
+   "holes",
+   "patches",
+   "stripes"
+  ],
+  "views": {
+   "front": "thin wide sheet seen slightly from above, centre sagging",
+   "right": "the same as the front",
+   "back": "the same as the front",
+   "left": "the same as the front"
+  },
+  "note": "Вид утверждён пользователем 2026-12-08. Высота 0,15 м — провис ткани, взята нами. Опор у тента нет: он лежит на `construction_scaffold`.",
+  "conflicts": "Модуль: ТЗ 7.3 и Каталог 4.1 — 1 м, Каталог 2.1 и «Камера и сетка» 2.1 — 1,5 м. Взято новое, 1,5 м.",
+  "separate": [
+   "пыль `fx_dust`",
+   "строитель — работник, другая партия",
+   "молоток с кольцом прогресса — интерфейс"
+  ]
+ },
+ {
+  "id": "construction_pile",
+  "id_new": true,
+  "name": "Стройка: куча материалов",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Каталог» 2.1, «Стройка»: модуль в одну клетку 1,5 × 1,5 м",
+   "«ТЗ убежища» 4.3 и 7.3: леса из досок и жердей, тент, куча материалов",
+   "«Камера и сетка» 2.1 и 2.4: модули по 1 клетке",
+   "«Каталог» 1.8: при улучшении леса вокруг старого уровня"
+  ],
+  "family": "salvage",
+  "kind": "prop",
+  "summary_ru": "Куча из досок, брёвен и камня высотой 0,8 м на одну клетку.",
+  "wear": "working",
+  "size_m": [
+   1.3,
+   1.3,
+   0.8
+  ],
+  "faces": 3000,
+  "what_en": "Heap of building materials: logs, planks and stones",
+  "parts": [
+   "back half: exactly three equal thick logs lying from left to right: two side by side on the ground, one on top between them",
+   "front left, on the ground: one stack of exactly four equal thick planks lying from left to right one on another",
+   "front right, on the ground: one low heap of exactly five large angular stones, touching the planks"
+  ],
+  "proportions": "width : depth : height = 1.3 : 1.3 : 0.8. The top log is the highest point, the logs take the whole width. The planks take 0.6 of the width, the stones the rest. Planks and stones are half as tall as the logs.",
+  "tones": [
+   "planks and log ends",
+   "gaps between the logs",
+   "grey stones"
+  ],
+  "materials": [
+   "wood",
+   "stone"
+  ],
+  "forbid": [
+   "tarp",
+   "scaffolding",
+   "bricks",
+   "concrete blocks",
+   "metal",
+   "sacks",
+   "tools",
+   "pallet"
+  ],
+  "views": {
+   "front": "stack of planks at the left and stones at the right in front, three long logs rising behind them across the full width",
+   "right": "stones near the viewer at the left, ends of three logs at the right, two below and one on top",
+   "back": "three long logs across the full width, planks and stones hidden behind them",
+   "left": "ends of three logs at the left, two below and one on top, ends of four planks near the viewer at the right"
+  },
+  "note": "Вид утверждён пользователем 2026-12-08. Площадь 1,3 × 1,3 м — клетка 1,5 м с отступом 0,1 м («Камера и сетка» 4). Число досок, брёвен и камней не задано.",
+  "conflicts": "Модуль: ТЗ 7.3 и Каталог 4.1 — 1 м, Каталог 2.1 и «Камера и сетка» 2.1 — 1,5 м. Взято новое, 1,5 м.",
+  "separate": [
+   "пыль `fx_dust`",
+   "строитель — работник, другая партия",
+   "молоток с кольцом прогресса — интерфейс"
+  ]
  },
  {
   "id": "bed",
@@ -353,7 +535,7 @@
   "id_new": true,
   "name": "Грядка, посажено",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "not_tripo",
   "source": [
    "«ТЗ убежища» 7.3: состояние «посажено», 4 гнезда",
    "«ТЗ убежища» 6.2, «Грядка»"
@@ -366,13 +548,13 @@
    0.15
   ],
   "faces": 2000,
-  "summary_ru": "Та же грядка сразу после посадки, до первых ростков. Вид в документах не описан.",
+  "summary_ru": "Та же грядка сразу после посадки: комья мельче, на четырёх гнёздах по невысокому холмику.",
   "what_en": "Square garden bed of dark soil just after planting",
   "parts": [
-   "the same square slab of dark soil as the dug bed"
+   "the same square slab of dark soil as the dug bed, clods broken smaller",
+   "top: exactly four equal low soil mounds, one on each crop socket"
   ],
-  "question": "Как выглядит грядка «посажено» до ростков? Предложение: та же земля, комья разбиты мельче, на четырёх гнёздах по невысокому холмику.",
-  "note": "Генерация не нужна: правка `bed` в Blender."
+  "note": "Вид утверждён пользователем 2026-12-08. Генерация не нужна: правка `bed` в Blender, чтобы размер и края совпали."
  },
  {
   "id": "bed_harvested",
@@ -561,7 +743,9 @@
    "«Каталог» 2.2, таблица верстака, строка 2",
    "«Каталог» 2.2: синие тиски на всех уровнях, навес из профлиста",
    "«Каталог» 5.1, №1",
-   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни"
+   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни",
+   "«Схема» 5: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -570,41 +754,41 @@
    2.5,
    2.8
   ],
-  "summary_ru": "К верстаку пристроена стенка из блоков по грудь с полками, справа стоит найденный сверлильный станок, над столом лампочка на проводе. Примета издалека — колонна сверлилки.",
-  "what_en": "Outdoor carpenter workbench under a canopy, upgraded with a low block back wall and an old drill press, idle",
+  "summary_ru": "Тот же верстак, перестроенный крепко: толстый стол, окованный железом, за ним стенка из блоков по грудь с длинными полками, на ней новый высокий навес из профлиста. Справа крупный сверлильный станок, над столом лампочка.",
+  "what_en": "Sturdy carpenter workbench built against a concrete block wall, with a big drill press, under a strong slanted canopy, idle",
   "parts": [
-   "one heavy workbench of thick timber along the width: deep thick top of separate planks, completely empty, on four plain square legs; under the top only the four legs and empty space",
-   "exactly four flat stones, one under each bench leg",
-   "one blue painted metal vise on the front right corner of the bench top, jaws empty",
-   "exactly two identical roof posts standing behind the bench, one at the left end, one at the right end; each post: dark old wood in the lower half, fresh light log in the upper half, joined by one band of thick twisted wire",
-   "one new light plank crossbar between the tops of the two posts",
-   "one flat horizontal corrugated metal roof, sun-bleached whitish, level like a table, resting on the two posts and two short brackets, symmetrical, as wide as the bench",
-   "NEW: one low wall of large concrete blocks standing on the ground exactly between the two posts, in line with them, up to half of the total height; it replaces the tool board; plain back",
-   "NEW: exactly two short empty plank shelves side by side at the same height, fixed to the front of the wall above the bench top, left of the drill press",
-   "NEW: one old drill press standing on the bench top at the right end, behind the vise and under the roof: round base, one thick vertical column, one drill head with a short spindle pointing down, one feed handwheel on the right side of the head",
-   "NEW: one unlit light bulb on a short wire hanging under the middle of the roof, above the bench top"
+   "KEPT: one blue painted metal vise on the front right corner of the bench top, jaws empty",
+   "REBUILT: one heavier workbench in the old place, along the whole width: very thick top of new wide planks with one wide flat iron band along its front and side edges, completely empty; four thick square timber legs, each with a wide iron band at the bottom; under the top only the four legs and empty space",
+   "REBUILT: canopy frame of thick new square timber: two posts standing on top of the block wall, one at the left end, one at the right end, each foot in a large iron shoe; from each post one thick diagonal brace forward to the roof; one thick beam between the tops of the posts",
+   "REBUILT: one roof of the same sun-bleached whitish corrugated metal, one straight slope, high at the front, low at the back, edged with thick planks, as wide as the bench",
+   "NEW: one massive wall of large light concrete blocks right behind the bench, along the whole width, from the ground to half of the total height, two blocks thick, plain back",
+   "NEW: exactly two long thick empty plank shelves on the front of the wall, one above the other, above the bench top, along the left two thirds of the width",
+   "NEW: one big old drill press standing on the bench top at the right end, behind the vise: heavy round base, one very thick vertical column, one large drill head reaching forward beyond the roof edge with a spindle pointing down, one large feed handwheel on the right side of the head",
+   "NEW: one unlit light bulb on a short wire hanging from the middle of the beam"
   ],
-  "proportions": "width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height. Top of the block wall at half of the height. Top of the drill press at three quarters of the height, below the roof. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top and the vise are open from above.",
+  "proportions": "width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height, top of the block wall at half. Front edge of the roof at the full height, back edge at 0.8. The drill press is oversized: its top at three quarters of the height, its column as thick as a bench leg. The roof reaches from the wall forward to the middle of the bench top, so the front half of the top, the vise and the drill head are open from above.",
   "tones": [
    "concrete blocks, bench top and bleached roof",
-   "drill press and old posts",
+   "drill press and iron bands",
    "blue vise"
   ],
   "wear": "working",
   "forbid": [
    "tool board",
    "hanging tools",
+   "old grey posts",
+   "wire bands",
+   "stones under the legs",
    "second vise",
    "side walls",
    "steel bench",
    "drawers",
    "bench grinder",
+   "cabinet",
    "workpiece",
    "items on the shelves",
    "glowing light",
-   "beams, braces or shelf under the bench",
-   "sloped or gabled roof",
-   "blocks under the bench in side views"
+   "gabled roof"
   ],
   "separate": [
    "заготовка в тисках",
@@ -637,20 +821,18 @@
    "lamp"
   ],
   "conflicts": "ТЗ 7.5: «лампочка, вторые тиски, полка». Каталог 5.1 №1 это заменил: блочная стенка и сверлильный станок, лампочка в придачу. Площадка: 3 × 2,5 м в Каталоге и ТЗ, 3 × 3 м (2 × 2 клетки) в «Камера и сетка» 2.4. Модель 3 × 2,5 в неё входит; 3 м — по навесу, ему можно выступать, основание уже на 0,2–0,3 м.",
-  "note": "Щит ур. 1 в строке ур. 2 не назван, на его месте стенка с полками. Навес назван не в строке, а в общем решении о верстаке. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 30 досок → стол, каркас навеса, полки; 20 блоков → стенка во всю ширину; 10 железа → оковка стола и ножек, башмаки столбов, сверлильный станок. Предложение сверх Каталога: столбы стоят на блочной стенке, навес односкатный и выше спереди, стол окован железом. Щита ур. 1 в строке ур. 2 нет, на его месте стенка с полками. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "views": {
-   "front": "whole bench, vise at the right end, drill press behind the vise at the right end, two shelves on the block wall at the left and in the middle, light bulb in the middle under the roof, open air between the wall and the roof",
-   "right": "narrow end of the bench, vise at the left edge of the bench, drill press near and large in the middle with its handwheel facing the viewer, one post at the right hiding the block wall behind it, roof level and above the right half only, no tool board",
-   "back": "two posts, plain block wall between them from the ground to half height, above the wall the top of the drill press at the left end, light bulb in the middle, no shelves visible, roof level",
-   "left": "narrow end of the bench, one post at the left hiding the block wall behind it, one shelf end in front of the post, roof level and above the left half only, drill press far away in the middle, vise far away at the right edge of the bench, no tool board"
+   "front": "thick iron-edged bench across the width, vise at the right end, big drill press behind it, two long shelves on the block wall at the left, light bulb in the middle, two timber posts on the wall, high front edge of the roof",
+   "right": "narrow end of the bench at the left with the vise at its left edge, big drill press behind the vise with its handwheel facing the viewer, end of the thick block wall at the right, timber post on top of it with the brace going up to the left, roof high at the left and low at the right, above the right part only",
+   "back": "massive plain block wall across the full width up to half height, two timber posts on top of it, top of the drill press above the wall at the left end, low edge of the roof above",
+   "left": "end of the thick block wall at the left, timber post on top of it with the brace going up to the right, roof high at the right and low at the left, shelf ends in front of the wall, narrow end of the bench at the right, drill press and vise far away behind"
   },
   "materials": [
    "wood",
    "iron",
-   "stone",
    "blue_paint",
    "corrugated",
-   "wire",
    "blocks",
    "glass"
   ]
@@ -663,7 +845,9 @@
   "source": [
    "«Каталог» 2.2, таблица верстака, строка 3",
    "«Каталог» 2.2, «Точки»: `lamp` с ур. 2; «Решено»: навес — профлист",
-   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни"
+   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни",
+   "«Схема» 5: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -672,29 +856,29 @@
    2.5,
    2.8
   ],
-  "summary_ru": "Слесарная будка, открытая к камере: стальной верстак с ящиками, точило с двумя кругами на тумбе, шкаф для инструментов. Синие тиски крупнее прежних.",
-  "what_en": "Open-front metalwork booth with a steel workbench and a bench grinder, idle",
+  "summary_ru": "Верстак стал будкой, открытой к камере: стена из блоков до крыши, бока зашиты досками, навес на стальных стойках. Внутри стальной верстак с ящиками и шкаф, слева спереди точило с двумя кругами.",
+  "what_en": "Open-front metalwork booth with a welded steel workbench, a tool cabinet and a large bench grinder, idle",
   "parts": [
-   "one blue painted metal vise on the front right corner of the bench top, jaws empty; NEW: it is larger than before",
-   "one low wall of large concrete blocks between the two back posts, right behind the bench, from the ground up to half of the total height; plain front and back",
-   "one light plank crossbar between the tops of the two back posts",
-   "one unlit light bulb on a short wire hanging from the middle of the crossbar",
-   "one straight corrugated metal roof, sun-bleached whitish, symmetrical, as wide as the station, over the back half only",
-   "NEW: exactly four identical square steel roof posts: two behind the bench, one at the left end, one at the right end; two more at the left and right ends at the middle of the depth; they replace the wooden posts and carry the roof",
-   "NEW: two identical plank side walls, left and right, each from the back post to the middle post, from the ground to the roof, plain outside; the front half of both sides is open",
-   "NEW: one metalwork bench instead of the wooden one, at the same height, its right end in the same place, but shorter, taking the right two thirds of the width: welded frame of thick steel with visible weld seams, light steel top, completely empty, exactly three equal graphite steel drawers in a row under the top, facing the front",
+   "KEPT: one roof of sun-bleached whitish corrugated metal, one straight slope, high at the front, low at the back, as wide as the station, over the back half only",
+   "KEPT: one unlit light bulb on a short wire hanging under the middle of the roof",
+   "REBUILT: one blue painted metal vise in the old place, on the front right corner of the bench top, jaws empty, clearly larger than before",
+   "REBUILT: the back wall of large light concrete blocks now goes along the whole width from the ground up to the roof, plain back",
+   "REBUILT: exactly four identical thick square steel roof posts instead of the timber ones: two at the back corners, two at the left and right ends at the middle of the depth",
+   "REBUILT: one metalwork bench instead of the wooden one, same height, along the right two thirds of the width: welded frame of thick steel with visible weld seams, light steel top, completely empty, exactly three equal large graphite steel drawers in a row under the top, facing the front",
+   "NEW: two identical side walls of thick vertical planks, left and right, each from the back post to the middle post, from the ground to the roof, plain outside; the front half of both sides is open",
    "NEW: back left corner, under the roof: one tall closed graphite steel tool cabinet, two doors facing the front",
-   "NEW: front left corner, in the open: one bench grinder on its own steel pedestal, one grey stone wheel at its left and one at its right, each in a round metal guard"
+   "NEW: front left corner, in the open: one large bench grinder on its own thick steel pedestal, one big grey stone wheel at its left and one at its right, each in a round metal guard"
   ],
-  "proportions": "width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height, top of the block wall at half. The cabinet is taller than a person. The roof reaches forward to the middle of the bench top, so the front half of the top, the vise and the grinder are open from above. The grinder is waist high and slightly oversized.",
+  "proportions": "width : depth : height = 3 : 2.5 : 2.8. Bench top at one third of the height. The cabinet is taller than a person. The roof reaches forward to the middle of the bench top, so the front half of the top, the vise and the grinder are open from above. The grinder is chest high and one quarter larger than real.",
   "tones": [
-   "steel bench top",
+   "steel bench top and concrete blocks",
    "graphite drawers and cabinet",
    "large blue vise"
   ],
   "wear": "working",
   "forbid": [
    "wooden bench",
+   "timber posts",
    "drill press",
    "shelves",
    "full front wall",
@@ -731,23 +915,23 @@
    "lamp"
   ],
   "conflicts": "Площадка: 3 × 2,5 м в Каталоге и ТЗ, 3 × 3 м (2 × 2 клетки) в «Камера и сетка» 2.4. Модель 3 × 2,5 в неё входит; 3 м — по навесу, ему можно выступать, основание уже на 0,2–0,3 м.",
-  "note": "Высота ур. 3 в документах не задана (ур. 2 — 2,8 м, ур. 4 — 3,0 м), взято 2,8 м. Блочная стенка и лампочка сохранены с ур. 2, доски — только на боках, как в строке. Стол короче прежнего: слева нужно место шкафу и точилу. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 40 досок → боковые стены; 30 блоков → задняя стена до крыши; 10 стали → верстак, стойки, тумба точила. Предложение сверх Каталога: задняя стена из блоков поднята до крыши. Высота ур. 3 в документах не задана (ур. 2 — 2,8 м, ур. 4 — 3,0 м), взято 2,8 м. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "clean_steel",
+   "paint",
    "iron",
    "blue_paint",
    "corrugated",
    "blocks",
    "wood",
    "stone",
-   "glass",
-   "paint"
+   "glass"
   ],
   "views": {
-   "front": "steel bench with three drawers at the right, large vise at its right corner, grinder at the left with the tall cabinet behind it, block wall behind, roof across the full width",
-   "right": "plank side wall and roof on the right half of the picture, the front half of the bench with the large vise sticking out to the left",
-   "back": "block wall across the full width up to half height, above it the roof on two corner posts, the back of the cabinet above the wall at the right, plank side walls edge-on at both ends",
-   "left": "plank side wall and roof on the left half of the picture, the grinder on its pedestal in the open at the right, the end of the bench with the vise behind it"
+   "front": "steel bench with three drawers at the right, large vise at its right corner, big grinder at the left with the tall cabinet behind it, block wall up to the roof behind, plank side walls edge-on at both ends",
+   "right": "plank side wall with a steel post at each edge on the right half of the picture, roof above it high at the left and low at the right, the front half of the bench with the large vise sticking out to the left",
+   "back": "plain block wall across the full width from the ground to the roof, steel posts at both ends, low edge of the roof above, nothing else visible",
+   "left": "plank side wall with a steel post at each edge on the left half of the picture, roof above it high at the right and low at the left, the big grinder on its pedestal in the open at the right, the end of the bench with the vise behind it"
   }
  },
  {
@@ -760,7 +944,9 @@
    "«Каталог» 1.2: дюраль на заклёпках, тёмная легированная сталь",
    "«Промпт — продолжение моделей»: оболочка ур. 4 — будка",
    "«Каталог» 2.2: в рецепте 30 досок, синие тиски на всех уровнях",
-   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни"
+   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни",
+   "«Схема» 5: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -769,25 +955,23 @@
    2.5,
    3
   ],
-  "summary_ru": "Будка с крышей из клёпаного дюраля. Над левой половиной стола вытяжной зонт с трубой выше крыши, на кронштейне лампа-лупа, стол из тёмной легированной стали.",
-  "what_en": "Open-front workshop booth with an exhaust hood and a dark steel table, idle",
+  "summary_ru": "Будка с ровной крышей из клёпаного дюраля на тёмном каркасе. Над левой половиной стола большой вытяжной зонт с трубой выше крыши, справа лампа-лупа, стол из легированной стали.",
+  "what_en": "Open-front workshop booth with a large exhaust hood, a riveted light metal roof and a dark steel table, idle",
   "parts": [
-   "one blue painted metal vise on the front right corner of the table top, jaws empty",
-   "one low wall of large concrete blocks between the two back posts, right behind the table, from the ground up to half of the total height; plain front and back",
-   "one light plank crossbar between the tops of the two back posts",
-   "one unlit light bulb on a short wire hanging from the middle of the crossbar",
-   "exactly four identical square steel roof posts: two behind the table, one at the left end, one at the right end; two more at the left and right ends at the middle of the depth",
-   "two identical plank side walls, left and right, each from the back post to the middle post, from the ground to the roof, plain outside; the front half of both sides is open",
-   "NEW: one straight roof of light matte duralumin sheets with rows of large rivets instead of the corrugated one, same place and size: symmetrical, as wide as the station, over the back half only, resting on the four posts",
-   "NEW: one work table of dark alloy steel instead of the bench, same height, along the whole width in front of the block wall: thick top, completely empty, four square legs",
-   "NEW: one wide steel exhaust hood under the roof above the left half of the table, a flat pyramid, wide side down",
-   "NEW: one straight round steel pipe from the top of the hood through the left half of the roof and above it, holding the hood",
-   "NEW: one large round magnifier lamp on a two-joint arm, the arm fixed to the back edge of the table top in its right half, lamp off"
+   "KEPT: one large blue painted metal vise on the front right corner of the table top, jaws empty",
+   "KEPT: one back wall of large light concrete blocks along the whole width, plain back",
+   "REBUILT: frame of thick dark alloy steel beams instead of the old posts: two posts at the back corners, two at the left and right ends at the middle of the depth, joined at the top by one beam on each side",
+   "REBUILT: two identical side walls of new wide horizontal planks set into the dark frame, left and right, from the back post to the middle post, from the ground to the roof, plain outside; the front half of both sides is open",
+   "REBUILT: one thick level roof of light matte duralumin sheets with rows of large rivets instead of the slanted corrugated one, over the back half only, its edges bent down all around",
+   "REBUILT: one massive work table of dark alloy steel instead of the bench, same height, along the whole width: very thick top, completely empty, four thick square legs",
+   "NEW: one very wide duralumin exhaust hood under the roof above the left half of the table, a flat pyramid, wide side down, reaching forward beyond the roof edge",
+   "NEW: one thick straight round duralumin pipe from the top of the hood through the left half of the roof and high above it",
+   "NEW: one large round magnifier lamp on a thick two-joint arm fixed to the back edge of the table top in its right half, lamp off"
   ],
-  "proportions": "width : depth : height = 3 : 2.5 : 3. The pipe is the highest point, the roof is at 0.85 of the height. Table top at one third, block wall at half. The magnifier is oversized. The front half of the table top and the vise are open from above.",
+  "proportions": "width : depth : height = 3 : 2.5 : 3. The pipe is the highest point, the roof is at 0.8 of the height. Table top at one third. The hood takes almost half of the width, the pipe is one tenth of the width thick. The magnifier is oversized. The front half of the table top and the vise are open from above.",
   "tones": [
-   "duralumin roof",
-   "alloy steel table",
+   "duralumin roof, hood and pipe",
+   "alloy steel frame and table",
    "blue vise"
   ],
   "wear": "slight",
@@ -830,22 +1014,20 @@
    "lamp"
   ],
   "conflicts": "Площадка: 3 × 2,5 м в Каталоге и ТЗ, 3 × 3 м (2 × 2 клетки) в «Камера и сетка» 2.4. Модель 3 × 2,5 в неё входит; 3 м — по навесу, ему можно выступать, основание уже на 0,2–0,3 м.",
-  "note": "Строка ур. 4 стен не называет: стойки, доски боков, блочная стенка и лампочка сохранены с ур. 3. Шкаф и точило в строке не названы — не рисуем. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 30 досок → боковые стены; 20 легированной стали → каркас и стол; 10 дюраля → крыша, зонт, труба. Предложение сверх Каталога: каркас из легированной стали, доски боков горизонтальные, крыша ровная. Строка ур. 4 стен не называет: они перестроены с ур. 3. Шкафа и точила в ней нет — не рисуем. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "duralumin",
-   "cast_iron",
-   "clean_steel",
+   "alloy_steel",
    "blue_paint",
    "blocks",
    "wood",
-   "glass",
-   "alloy_steel"
+   "glass"
   ],
   "views": {
-   "front": "dark table across the width, vise at its right corner, hood above its left half, magnifier lamp at the right, pipe above the roof at the left",
-   "right": "plank side wall and roof on the right half of the picture, the front half of the table with the vise sticking out to the left, pipe above the roof",
-   "back": "block wall across the full width up to half height, above it the hood at the right, the magnifier lamp at the left, riveted roof, pipe above the roof at the right",
-   "left": "plank side wall and roof on the left half of the picture, pipe above the roof near the viewer, the front half of the table sticking out to the right, vise far away at its right end"
+   "front": "dark table across the width, vise at its right corner, wide hood above its left half, magnifier lamp at the right, level riveted roof, thick pipe above it at the left, block wall behind",
+   "right": "horizontal plank wall in a dark frame on the right half of the picture, level roof above it, the front half of the table with the vise sticking out to the left, pipe above the roof",
+   "back": "plain block wall across the full width, dark posts at both ends, level riveted roof above, thick pipe above the roof at the right",
+   "left": "horizontal plank wall in a dark frame on the left half of the picture, level roof above it, thick pipe above the roof near the viewer, edge of the hood and the front half of the table sticking out to the right, vise far away"
   }
  },
  {
@@ -857,7 +1039,9 @@
    "«Каталог» 2.2, таблица верстака, строка 5 («решено 2026-12-07»: белые панели с янтарной полосой)",
    "«Каталог» 2.2: рецепт — 4 силовых модуля; синие тиски на всех уровнях",
    "«Каталог» 3.9, «Силовой модуль»",
-   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни"
+   "«ТЗ убежища» 4.2 и 7.3: 3 × 2,5 м, площадка одна на все уровни",
+   "«Схема» 5: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "corp",
   "kind": "building",
@@ -866,21 +1050,20 @@
    2.5,
    3.2
   ],
-  "summary_ru": "Будка в белых панелях корпорации с янтарной полосой. Справа медный куб — клетка Фарадея, у задней стены стойка с силовыми модулями, на крыше солнечная панель и янтарный фонарь.",
-  "what_en": "Open-front electronics workshop booth with a copper mesh test cage, idle",
+  "summary_ru": "Будка в белых панелях корпорации с янтарной полосой. Справа медный куб — клетка Фарадея, у задней стены стойка с жёлтыми силовыми модулями и литиевыми батареями, на крыше солнечная панель и янтарный фонарь.",
+  "what_en": "Open-front electronics workshop booth in white panels with a copper mesh test cage, idle",
   "parts": [
-   "exactly four identical square steel roof posts: two behind the table, one at the left end, one at the right end; two more at the left and right ends at the middle of the depth",
-   "NEW: smooth matte white plastic panels: one full-height back wall along the whole width and one left side wall from the back post to the middle post, plain outside; the right side is open",
-   "one straight roof of light matte duralumin sheets with rows of large rivets, symmetrical, as wide as the station, over the back half only, resting on the four posts",
-   "NEW: one thin unlit amber strip along the front edge of the roof",
-   "one work table of dark alloy steel, same height; NEW: it is shorter, along the left two thirds of the width: thick top, completely empty, four square legs",
-   "one blue painted metal vise on the front right corner of the table top, jaws empty; NEW: it moved left together with this corner",
+   "KEPT: one large blue painted metal vise on the front right corner of the table top, jaws empty",
+   "KEPT: one thick level roof of light matte duralumin sheets with rows of large rivets, over the back half only, without the pipe",
+   "REBUILT: smooth matte white plastic panels with rounded edges on the dark alloy steel frame instead of blocks and planks: one full-height back wall along the whole width and one left side wall over the back half of the depth, plain outside; the right side is open, one dark post at its middle",
+   "REBUILT: one massive dark alloy steel table, same height, now shorter, along the left two thirds of the width: very thick top, completely empty, four thick legs; the vise moved left together with its corner",
    "NEW: front right corner of the station, on the ground, in the open: one empty cube cage of copper mesh in a thick copper frame",
-   "NEW: one steel rack against the back wall behind the table, on its upper shelf, above the table top, exactly four identical white power modules in one row, two handles on top of each",
-   "NEW: roof centre: one flat dark solar panel, slightly tilted to the front",
-   "NEW: roof, back right corner: one small amber lantern on a short stand, unlit"
+   "NEW: one steel rack against the back wall behind the table, two shelves above the table top: on the upper one exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, in one row; on the lower one exactly five identical white battery blocks in one row",
+   "NEW: roof: one large flat dark solar panel over most of the roof, tilted to the front",
+   "NEW: one wide unlit amber strip along the front edge of the roof",
+   "NEW: roof, back right corner: one amber lantern on a short stand, unlit"
   ],
-  "proportions": "width : depth : height = 3 : 2.5 : 3.2. The roof is at 0.85 of the height, the lantern is the highest point. The copper cube is one third of the width, as deep and as tall as it is wide. Table top at one third of the height. The front half of the table top, the vise and the cube are open from above.",
+  "proportions": "width : depth : height = 3 : 2.5 : 3.2. The roof is at 0.8 of the height, the lantern is the highest point. The copper cube is one third of the width, as deep and as tall as it is wide. Table top at one third of the height. The front half of the table top, the vise and the cube are open from above.",
   "tones": [
    "white plastic panels and duralumin",
    "alloy steel table and solar panel",
@@ -921,24 +1104,24 @@
    "ready",
    "lamp"
   ],
-  "conflicts": "Силовые модули: строка этой постройки даёт белые корпуса, а Каталог 3.9 — жёлтый корпус с чёрными полосами. Взята строка постройки; форма (две ручки сверху) — из 3.9. Площадка: 3 × 2,5 м в Каталоге и ТЗ, 3 × 3 м (2 × 2 клетки) в «Камера и сетка» 2.4. Модель 3 × 2,5 в неё входит; 3 м — по навесу, ему можно выступать, основание уже на 0,2–0,3 м.",
-  "note": "Медную сетку, если сгенерируется сплошной, заменить в Blender плоскостью с прозрачной текстурой. Стол и тиски в строке ур. 5 не названы: стол — из «тёмной стали» в тонах, тиски — из правила для всех уровней. Правый бок открыт: медный куб — примета издалека. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "conflicts": "Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи. Площадка: 3 × 2,5 м в Каталоге и ТЗ, 3 × 3 м (2 × 2 клетки) в «Камера и сетка» 2.4. Модель 3 × 2,5 в неё входит; 3 м — по навесу, ему можно выступать, основание уже на 0,2–0,3 м.",
+  "note": "Рецепт виден: 20 легированной стали → каркас и стол; 10 дюраля → крыша; 4 силовых модуля → верхняя полка стойки; 5 лития → пять батарей на нижней полке. Предложение сверх Каталога: литий показан белыми батареями, как в Каталоге 3.7. Медную сетку, если сгенерируется сплошной, заменить в Blender плоскостью с прозрачной текстурой. Правый бок открыт: медный куб — примета издалека. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "white_plastic",
    "duralumin",
-   "cast_iron",
+   "alloy_steel",
    "clean_steel",
    "copper",
    "blue_paint",
+   "yellow_paint",
    "glass",
-   "alloy_steel",
    "solar_panel"
   ],
   "views": {
-   "front": "dark table at the left with the vise at its right corner, copper cube at the right, white back wall with a row of four white modules above the table, amber strip on the roof edge, lantern at the top right",
-   "right": "open side: copper cube near at the left, posts and roof on the right half, white back wall edge-on at the right, lantern at the top right",
-   "back": "plain white wall across the full width, solar panel above the roof in the middle, lantern at the top left, copper cube hidden",
-   "left": "white side wall and roof on the left half of the picture, the front half of the table sticking out to the right, copper cube behind it, lantern at the top left"
+   "front": "dark table at the left with the vise at its right corner, copper cube at the right, white back wall with a row of yellow modules above a row of white batteries, amber strip on the roof edge, tilted solar panel on the roof, lantern at the top right",
+   "right": "open side: copper cube near at the left, dark post in the middle, roof on the right half with the tilted solar panel edge-on, white back wall edge-on at the right, lantern at the top right",
+   "back": "plain white wall across the full width, raised back edge of the solar panel above the roof, lantern at the top left, copper cube hidden",
+   "left": "white side wall and roof on the left half of the picture, tilted solar panel edge-on above, the front half of the table sticking out to the right, copper cube behind it, lantern at the top left"
   }
  },
  {
@@ -1120,7 +1303,9 @@
   "source": [
    "«Каталог» 2.3, таблица лесопилки, строка 2",
    "«Каталог» 1.2, правило 6: виден привод; эпоха «Крепко»: электромотор",
-   "«Камера и сетка» 2.4: 3 × 2 клетки"
+   "«Камера и сетка» 2.4: 3 × 2 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -1129,22 +1314,23 @@
    2.7,
    3
   ],
-  "summary_ru": "Ленточная пилорама: рельсы на шпалах из блоков во всю площадку, по ним ходит портал с лентой в двух жёлтых кожухах. Сверху дощатый навес.",
-  "what_en": "Band sawmill on rails under a canopy, idle and empty",
+  "summary_ru": "Ленточная пилорама: рельсы на шпалах из блоков во всю площадку, по ним ходит высокий портал с лентой в двух больших жёлтых кожухах. Дощатый навес стоит на столбах-тумбах из блоков.",
+  "what_en": "Band sawmill with a tall moving portal on long rails under a strong plank canopy, idle and empty",
   "parts": [
-   "exactly four identical wooden roof posts: two at the back corners, two at the left and right ends just behind the rails",
-   "one straight roof of planks on the four posts, as wide as the station, sloping down to the back",
-   "NEW: front half: two parallel dark steel rails from left to right along the whole length",
-   "NEW: exactly six equal sleepers of concrete blocks under the rails, across them, evenly spaced",
-   "NEW: left part of the rails: one dark steel portal, an upside-down U standing across both rails, two small wheels on each rail, one electric motor on its top",
-   "NEW: inside the portal: one band saw blade stretched across the rails from front to back, knee high above the rails, running around two equal pulleys, one at the front end, one at the back end, each pulley in a round yellow cover whose flat sides face left and right",
-   "NEW: right part, between the rails: two identical pairs of steel log clamps fixed to the sleepers, open and empty"
+   "KEPT: one straight plank roof over the back half, as wide as the station, sloping down to the back",
+   "REBUILT: exactly four identical roof supports in the old places, two at the back corners, two at the left and right ends just behind the rails: each one a thick waist-high pillar of concrete blocks with one thick square timber post on top in a large iron shoe",
+   "REBUILT: roof edge of thick double planks, one thick timber beam under its front edge and one under its back edge",
+   "NEW: front half, instead of the saw table: two parallel heavy dark iron rails from left to right along the whole length",
+   "NEW: exactly six equal large sleepers of concrete blocks under the rails, across them, evenly spaced",
+   "NEW: left part of the rails: one tall dark steel portal, an upside-down U standing across both rails, two wheels on each rail, one electric motor on its top",
+   "NEW: inside the portal: one band saw blade stretched across the rails from front to back, knee high above the rails, running around two equal pulleys, one at the front end, one at the back end, each pulley in a very large round yellow cover whose flat sides face left and right",
+   "NEW: right part, between the rails: two identical pairs of big steel log clamps fixed to the sleepers, open and empty"
   ],
-  "proportions": "width : depth : height = 4.2 : 2.7 : 3. The portal is a bit taller than a person, 0.6 of the total height, and takes one fifth of the length. Yellow covers are oversized. The roof covers the back half and reaches forward only to the middle of the rails. All four sides are open, no walls.",
+  "proportions": "width : depth : height = 4.2 : 2.7 : 3. The portal stands in front of the roof edge, is 0.75 of the total height and takes one fifth of the length. Each yellow cover is one quarter of the height. The block pillars are one third of the height. The roof reaches forward only to the middle of the rails. All four sides are open, no walls.",
   "tones": [
    "concrete blocks and plank roof",
    "rails and portal",
-   "yellow pulley covers"
+   "large yellow pulley covers"
   ],
   "wear": "working",
   "forbid": [
@@ -1154,7 +1340,8 @@
    "table saw",
    "round saw blade",
    "roller conveyor",
-   "walls"
+   "walls",
+   "thin wooden posts"
   ],
   "separate": [
    "бревно в зажимах",
@@ -1181,7 +1368,7 @@
    "fx_sawdust"
   ],
   "conflicts": "Площадка: 5 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Взято новое, модель с отступом 0,15 м.",
-  "note": "Портал вырезать вместе с мотором и кожухами. Рельсы под ним должны остаться целыми. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 40 досок → крыша с двойной кромкой, столбы, балки; 20 блоков → тумбы столбов и шпалы; 10 железа → рельсы, башмаки, зажимы. Предложение сверх Каталога: столбы навеса стоят на тумбах из блоков. Портал вырезать вместе с мотором и кожухами. Рельсы под ним должны остаться целыми. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "wood",
    "iron",
@@ -1189,10 +1376,10 @@
    "yellow_paint"
   ],
   "views": {
-   "front": "long rails on six sleepers across the full width, portal at the left with the front yellow cover edge-on, clamps at the right, posts at both ends, roof across the full width",
-   "right": "rail ends in the left half, portal behind them as an upside-down U with two round yellow covers, one at its left, one at its right, the blade between them; two posts in the right half, roof sloping down to the right",
-   "back": "low edge of the roof across the full width, two corner posts, portal at the right, clamps at the left, rails behind",
-   "left": "portal near the viewer in the right half as an upside-down U with two round yellow covers and the blade between them, two posts in the left half, roof sloping down to the left"
+   "front": "long rails on six block sleepers across the full width, tall portal at the left with the front yellow cover edge-on, clamps at the right, block pillars with timber posts at both ends, roof across the full width",
+   "right": "rail ends in the left half, portal behind them as a tall upside-down U with two large round yellow covers, one at its left, one at its right, the blade between them; two block pillars with posts in the right half, roof sloping down to the right",
+   "back": "low edge of the roof across the full width, two block pillars with posts at the corners, portal at the right, clamps at the left, rails behind",
+   "left": "portal near the viewer in the right half as a tall upside-down U with two large round yellow covers and the blade between them, two block pillars with posts in the left half, roof sloping down to the left"
   }
  },
  {
@@ -1204,7 +1391,9 @@
    "«Каталог» 2.3, таблица лесопилки, строка 3",
    "«Каталог» 1.9: навесы станков — выгоревший профлист",
    "«Камера и сетка» 2.4: 3 × 2 клетки",
-   "«Каталог» 1.2, правило 6: виден привод"
+   "«Каталог» 1.2, правило 6: виден привод",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -1213,30 +1402,34 @@
    2.7,
    4.5
   ],
-  "summary_ru": "Цех-навес на сварных стальных фермах. Многопильный станок с жёлтым рольгангом, в дальнем правом углу — конус циклона-пылеуловителя выше крыши.",
-  "what_en": "Open sawmill workshop with a multi-blade saw and a dust cyclone, idle and empty",
+  "summary_ru": "Цех-навес на сварных стальных фермах с дощатой крышей. Вдоль площадки на сплошном основании из блоков стоит многопильный станок с жёлтым рольгангом, в дальнем правом углу циклон-пылеуловитель выше крыши.",
+  "what_en": "Open sawmill workshop with a heavy multi-blade saw on a roller conveyor and a tall dust cyclone, idle and empty",
   "parts": [
-   "back half, left three quarters of the width: one flat roof of sun-bleached corrugated metal on exactly four identical light steel posts, one under each corner of the roof",
-   "under the roof: exactly two equal welded light steel trusses with large triangles, one along its front edge, one along its back edge, joining the posts",
-   "front half: one long waist-high yellow roller conveyor from left to right along the whole width, on short legs, rollers across it, the same on both sides of the machine, empty",
-   "centre of the conveyor: one dark heavy box-shaped saw machine standing over it, closed front and back, one rectangular opening in its left side and the same in its right side where the conveyor passes through",
-   "top of the saw machine, centre: one dark electric motor",
-   "inside the machine, seen through these openings: exactly five equal round saw blades side by side, edge-on",
-   "back right corner, in the open, next to the roof: one dust cyclone, a big light steel cone with the wide end up on three legs, one straight vertical pipe on its top"
+   "KEPT: plank roof over the back half of the station",
+   "KEPT: signal-yellow paint on the moving saw line at the front",
+   "REBUILT: the roof now level, of new thick planks, over the left three quarters of the width, on exactly four thick light steel posts instead of timber, one under each corner, each on a low pillar of concrete blocks",
+   "REBUILT: exactly two equal tall welded light steel trusses with large triangles under the roof, one along its front edge, one along its back edge, joining the posts",
+   "REBUILT: front half, instead of rails and sleepers: one long solid foundation of concrete blocks along the whole width, knee high",
+   "NEW: on the foundation: one long yellow roller conveyor from left to right along the whole width, rollers across it, the same on both sides of the machine, empty",
+   "NEW: centre of the conveyor: one big dark heavy box-shaped saw machine standing over it, closed front and back, one electric motor on its top, one rectangular opening in its left side and the same in its right side where the conveyor passes through",
+   "NEW: inside the machine, seen through these openings: exactly five equal round saw blades side by side, edge-on",
+   "NEW: back right corner, in the open, next to the roof: one huge dust cyclone, a light steel cone with the wide end up on three thick legs standing on concrete blocks, one straight vertical pipe on its top"
   ],
-  "proportions": "width : depth : height = 4.2 : 2.7 : 4.5. The cyclone pipe is the highest point, the wide part of the cone rises above the roof. The roof is at 0.65 of the height. The machine takes one quarter of the width and is a bit taller than a person. Conveyor and machine stand in front of the roof edge and are open from above. No walls.",
+  "proportions": "width : depth : height = 4.2 : 2.7 : 4.5. The cyclone pipe is the highest point, the wide part of the cone rises above the roof. The roof is at 0.65 of the height. The machine takes one quarter of the width and is a bit taller than a person. The conveyor is waist high. Conveyor and machine stand in front of the roof edge and are open from above. No walls.",
   "tones": [
-   "steel posts, trusses and cyclone",
+   "steel trusses, cyclone, blocks and plank roof",
    "saw machine",
    "yellow roller conveyor"
   ],
   "wear": "working",
   "forbid": [
    "log",
-   "planks",
+   "stacks of planks",
    "sawdust cloud",
    "rails on the floor",
    "portal",
+   "round yellow covers",
+   "corrugated roof",
    "closed walls",
    "smoke"
   ],
@@ -1266,19 +1459,19 @@
    "cyclone_puff"
   ],
   "conflicts": "Площадка: 5 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Взято новое, модель с отступом 0,15 м.",
-  "note": "Материал крыши в строке не назван, взят из общего правила о навесах. Можно делать двумя кусками: навес со станком и циклон. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Электромотор в строке не назван: взят из Каталога 1.2, правило 6 «виден привод».",
-  "base": null,
+  "note": "Рецепт виден: 60 досок → крыша; 40 блоков → основание рольганга, тумбы стоек и циклона; 10 стали → фермы, стойки, циклон. Предложение сверх Каталога: сплошное основание из блоков под рольгангом. Материал крыши в строке не назван: доски взяты из рецепта и с прошлого уровня. Электромотор — из Каталога 1.2, правило 6. Можно делать двумя кусками: навес со станком и циклон. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "clean_steel",
    "cast_iron",
-   "corrugated",
+   "wood",
+   "blocks",
    "yellow_paint"
   ],
   "views": {
-   "front": "yellow conveyor across the full width, dark machine in its centre with a closed front and the motor on top, roof with a truss behind it, cyclone rising at the right behind the conveyor",
-   "right": "conveyor end-on at the left with the machine opening and five blade edges behind it, motor on top of the machine, cyclone near the viewer at the right, hiding the roof",
-   "back": "cyclone at the left, roof with a truss on two posts taking the rest to the right, machine with the motor on top and conveyor behind them",
-   "left": "two posts and the roof end in the left half with the cyclone rising behind them, conveyor end-on at the right with the machine opening and five blade edges, motor on top of the machine"
+   "front": "yellow conveyor on a block foundation across the full width, dark machine with the motor on top in its centre, plank roof with a steel truss behind it, huge cyclone rising at the right behind the conveyor",
+   "right": "conveyor end-on on its foundation at the left with the machine opening and five blade edges behind it, motor on top of the machine, cyclone near the viewer at the right, hiding the roof",
+   "back": "cyclone at the left, level plank roof with a truss on two steel posts taking the rest to the right, machine with the motor on top and conveyor behind them",
+   "left": "two steel posts and the roof end in the left half with the cyclone rising behind them, conveyor end-on on its foundation at the right with the machine opening and five blade edges, motor on top of the machine"
   }
  },
  {
@@ -1369,7 +1562,9 @@
   "source": [
    "«Каталог» 2.3, таблица камнерезки, строка 2",
    "«Каталог» 1.2, правило 6: виден привод",
-   "«Камера и сетка» 2.4: 3 × 2 клетки"
+   "«Камера и сетка» 2.4: 3 × 2 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -1378,20 +1573,21 @@
    2.7,
    3.2
   ],
-  "summary_ru": "Мостовая пила: тёмный портал на двух опорах над столом, диск ездит по мосту. Пол из блоков, шланг воды от синей бочки.",
-  "what_en": "Bridge saw for cutting stone slabs, idle and empty",
+  "summary_ru": "Мостовая пила: высокий тёмный портал на двух опорах над столом, диск ездит по мосту. Пол из блоков, стол с дощатым верхом, сзади дощатый щит от брызг; синяя бочка осталась на своей стойке.",
+  "what_en": "Large bridge saw for cutting stone slabs on a block floor, idle and empty",
   "parts": [
-   "bottom: one low rectangular floor of concrete blocks with visible joints",
-   "two identical dark steel supports standing on the floor, one at the left end, one at the right end; each is an upright frame of two legs, one in front, one behind, joined at the top",
-   "top: one thick dark steel bridge beam from left to right, resting on the two supports, above the middle of the depth",
-   "middle of the bridge: one saw head hanging from the beam, with an electric motor, and one large round disc on the front of the head, its flat side facing the front, its lower edge just above the table",
-   "centre, under the bridge: one flat steel cutting table along the width on four legs, empty",
-   "back left corner of the floor: one upright matte blue plastic water barrel",
-   "one dark water hose from the top of the barrel up to the back of the saw head"
+   "KEPT: back left corner: one upright matte blue plastic water barrel on its tall stand of four iron bars",
+   "REBUILT: one longer cutting table instead of the old frame, along the width in the centre: thick iron frame on four legs, flat top of thick planks, empty",
+   "NEW: bottom: one wide rectangular floor of large concrete blocks with visible joints under the whole station, one block high",
+   "NEW: two identical massive dark iron supports standing on the floor, one at the left end, one at the right end, in the front two thirds of the depth; each is an upright frame of two thick legs, one in front, one behind, joined at the top",
+   "NEW: top: one very thick dark iron bridge beam from left to right, resting on the two supports, straight above the table",
+   "NEW: middle of the bridge: one big saw head hanging from the beam, with an electric motor, and one very large round disc on the front of the head, its flat side facing the front, its lower edge just above the table",
+   "NEW: behind the table, between the supports: one splash fence of thick vertical planks, chest high, plain back",
+   "NEW: one dark water hose from the top of the barrel to the back of the saw head"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The bridge is the highest part and spans almost the whole width. Table at one quarter of the height, two thirds of the width. The disc is one quarter larger than real.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The bridge is the highest part and spans almost the whole width, clearly above the barrel. The barrel top is at 0.7 of the height. Table at 0.3 of the height, two thirds of the width. The disc is one third of the height wide.",
   "tones": [
-   "concrete block floor",
+   "concrete block floor and planks",
    "bridge and supports",
    "blue plastic barrel"
   ],
@@ -1400,10 +1596,12 @@
    "stone slab",
    "finished blocks",
    "roof",
-   "walls",
+   "full-height walls",
    "hydraulic cylinder",
    "roller table",
-   "water splashes"
+   "water splashes",
+   "pallet",
+   "disc in the table"
   ],
   "separate": [
    "плита и камень `stone_in`",
@@ -1431,19 +1629,19 @@
    "fx_water"
   ],
   "conflicts": "Площадка: 4 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Ширина модели 4 м сохранена, глубина с отступом — 2,7 м.",
-  "note": "Шланг при нарезке отдать подвижной головке или сделать в Blender гибким. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Рецепт виден: 40 досок → верх стола и щит от брызг; 20 блоков → пол; 10 железа → портал, мост, рама стола. Предложение сверх Каталога: дощатый верх стола и щит от брызг: строка ур. 2 досок не называет. Шланг при нарезке отдать подвижной головке или сделать в Blender гибким. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "blocks",
    "iron",
+   "wood",
    "rubber",
    "plastic"
   ],
   "views": {
-   "front": "wide portal: one support at each end, beam on top, saw head with the round disc in the middle, table under it, blue barrel behind at the left",
-   "right": "right support as a frame of two legs, behind it the table end, disc edge-on at the left of the beam, barrel at the right",
-   "back": "the same wide portal, back of the saw head in the middle, blue barrel near at the right, hose from it to the head",
-   "left": "left support as a frame of two legs, barrel near at the left, hose going up, disc edge-on at the right of the beam"
+   "front": "wide tall portal: one support at each end, thick beam on top, saw head with the very large round disc in the middle, plank-topped table under it, plank fence behind, blue barrel on its stand behind at the left",
+   "right": "right support as a frame of two thick legs in the left two thirds, table end behind it, disc edge-on at the left of the beam, barrel on its stand far behind at the right",
+   "back": "the same wide portal, plank fence across the middle, back of the saw head above it, blue barrel on its stand near at the right, hose from it to the head",
+   "left": "left support as a frame of two thick legs in the right two thirds, barrel on its stand near at the left, hose going to the head, disc edge-on at the right of the beam"
   }
  },
  {
@@ -1454,7 +1652,9 @@
   "source": [
    "«Каталог» 2.3, таблица камнерезки, строка 3",
    "«Каталог» 1.2, правило 6: виден привод",
-   "«Камера и сетка» 2.4: 3 × 2 клетки"
+   "«Камера и сетка» 2.4: 3 × 2 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "industrial",
   "kind": "building",
@@ -1463,19 +1663,20 @@
    2.7,
    3.8
   ],
-  "summary_ru": "Гидравлический камнекол: высокая стальная П-рама с гидроцилиндром сверху и ножами-клиньями внизу, сквозь неё идёт роликовый стол.",
-  "what_en": "Hydraulic stone splitter with a tall press frame, idle and empty",
+  "summary_ru": "Гидравлический камнекол: высокая П-рама из светлой стали на тумбах из блоков, сверху гидроцилиндр, внизу ножи-клинья, сквозь раму идёт роликовый стол. Сзади высокий дощатый щит от осколков.",
+  "what_en": "Hydraulic stone splitter with a very tall press frame and a roller table, idle and empty",
   "parts": [
-   "centre: one tall portal frame of thick light steel standing across the roller table: one column in front of the table, the same column behind it, one thick crosshead joining their tops",
-   "top centre: one big dark hydraulic cylinder standing upright on the crosshead, its short steel rod coming out under the crosshead, pointing down",
-   "inside the frame, between the columns: two equal heavy steel wedge blades, each as long as the gap between the columns; the upper one on the rod, edge down; the lower one fixed between the rollers, edge up",
-   "one waist-high roller table from left to right through the frame along the whole width, on short steel legs, rollers across it, the same on both sides of the frame, empty",
-   "behind the back column, on the ground: one small electric pump",
-   "exactly two thick blue hydraulic hoses from the top of the cylinder down along the outside of the back column to the pump"
+   "KEPT: bottom: one wide rectangular floor of large concrete blocks with visible joints under the whole station, one block high",
+   "REBUILT: instead of the low splash fence: one tall chip screen of thick vertical planks in line with the back column of the frame, one half to the left of it, one half to the right, taller than a person, plain back",
+   "REBUILT: instead of the cutting table: one waist-high roller table from left to right through the frame along the whole width, thick steel sides, short steel legs, rollers across it, the same on both sides of the frame, empty",
+   "NEW: centre, instead of the bridge: one very tall portal frame of thick light steel standing across the roller table: one column in front of the table, the same column behind it, each on a big knee-high pedestal of concrete blocks, one thick crosshead joining their tops",
+   "NEW: top centre: one huge dark hydraulic cylinder standing upright on the crosshead, its thick steel rod coming out under the crosshead, pointing down",
+   "NEW: inside the frame, between the columns: two equal heavy steel wedge blades, each as long as the gap between the columns; the upper one on the rod, edge down; the lower one fixed between the rollers, edge up",
+   "NEW: behind the back column, on the floor: one electric pump; exactly two thick blue hydraulic hoses from the top of the cylinder down along the outside of the back column to the pump"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3.8. The frame takes one quarter of the width, its crosshead is at 0.75 of the height, the cylinder is the highest point. Each column is as wide as one tenth of the width. The gap between the blades is open.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3.8. The frame takes one quarter of the width, its crosshead is at 0.75 of the height, the cylinder is the highest point. The plank screen is at half of the height. Each column is as wide as one tenth of the width. The gap between the blades is open.",
   "tones": [
-   "steel frame",
+   "steel frame, blocks and planks",
    "hydraulic cylinder",
    "blue hydraulic hoses"
   ],
@@ -1484,9 +1685,10 @@
    "stone",
    "finished blocks",
    "round saw disc",
+   "bridge beam",
    "water barrel",
    "roof",
-   "walls",
+   "side walls",
    "yellow-black stripes"
   ],
   "separate": [
@@ -1514,20 +1716,20 @@
    "fx_dust"
   ],
   "conflicts": "Площадка: 4 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Ширина модели 4 м сохранена, глубина с отступом — 2,7 м.",
-  "note": "Насос, к которому идут шланги, в строке не назван: взят из правила «у каждой постройки виден привод». Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Рецепт виден: 60 досок → высокий щит сзади; 40 блоков → пол и тумбы рамы; 10 стали → П-рама, клинья, роликовый стол. Предложение сверх Каталога: щит от осколков и тумбы из блоков: строка ур. 3 досок и блоков не называет. Насос — из Каталога 1.2, правило 6 «виден привод». Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "clean_steel",
    "cast_iron",
+   "blocks",
+   "wood",
    "blue_paint",
-   "rubber",
-   "iron"
+   "rubber"
   ],
   "views": {
-   "front": "roller table across the full width, one tall column in its centre in front of it, crosshead and cylinder on top, ends of the blades just visible on both sides of the column",
-   "right": "the frame as a tall upside-down U: front column at the left, back column at the right, cylinder on top, two blades between the columns one above the other, roller table end-on in the middle, hoses and pump at the right edge",
-   "back": "roller table across the full width, back column in the centre with two blue hoses going down it, pump in front of its foot",
-   "left": "the same upside-down U mirrored: front column at the right, back column at the left, two blades between them, hoses and pump at the left edge"
+   "front": "roller table across the full width, one tall column on its block pedestal in the centre in front of it, crosshead and huge cylinder on top, ends of the blades visible on both sides of the column, plank screen behind at the left and right",
+   "right": "the frame as a tall upside-down U: front column at the left, back column at the right, cylinder on top, two blades between the columns one above the other, roller table end-on in the middle, plank screen edge-on in line with the back column, hoses and pump at the right edge",
+   "back": "tall plank screen across the full width with the back column in its centre, two blue hoses going down the column to the pump at its foot, crosshead and cylinder high above",
+   "left": "the same upside-down U mirrored: front column at the right, back column at the left, two blades between them, plank screen edge-on in line with the back column, hoses and pump at the left edge"
   }
  },
  {
@@ -1629,7 +1831,9 @@
    "«Каталог» 2.3, таблица плавильни, строка 2, и «Точки»",
    "«Каталог» 4.1, «Уточнения договора…»: загрузка бадьёй от земли (решение пользователя), узлы `skip` и `skip_bucket`",
    "«Промпт — продолжение моделей», вариант (б): бадья у земли, лебёдка поднимает её к люку",
-   "«Камера и сетка» 2.4: 2 × 2 клетки"
+   "«Камера и сетка» 2.4: 2 × 2 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -1638,23 +1842,22 @@
    2.7,
    4.5
   ],
-  "summary_ru": "Вагранка: толстая башня из блоков в железных обручах, сбоку площадка с лестницей. Загрузочная дверца — гермолюк со штурвалом и жёлто-чёрным ободом. Сырьё поднимает от земли бадья.",
-  "what_en": "Cupola furnace tower with a bunker hatch and a loading bucket hoist, cold and empty",
+  "summary_ru": "Печь выросла в вагранку: толстая башня из блоков в железных обручах, на ней прежняя жестяная труба. Сбоку площадка с лестницей и гермолюк со штурвалом, по кругу медные трубы, сырьё поднимает бадья.",
+  "what_en": "Thick cupola furnace tower of concrete blocks with a bunker hatch and a loading bucket hoist, cold and empty",
   "parts": [
-   "left and centre: one thick round furnace tower of concrete blocks, straight sides, open dark top, exactly four equal dark iron hoops around it, evenly spaced",
-   "right side of the tower, at half height: one round steel bunker hatch, closed, one large handwheel on it, rim with yellow-black diagonal stripes",
-   "right side, under the hatch: one narrow dark steel platform fixed to the tower, standing on two steel legs, reaching from the hatch to the back",
-   "back end of the platform: one straight steel ladder down to the ground",
-   "right side: two parallel straight steel rails from the ground at the front right corner, steeply up to the front end of the platform",
-   "at the foot of the rails: one empty steel loading bucket standing on the rails",
-   "front end of the platform, at the top of the rails: one small winch, one cable from it down to the bucket",
-   "front of the tower, at the bottom: one small dark tap hole with one short sloping pouring trough under it, empty",
-   "exactly two equal rings of copper air pipe around the lower part of the tower, one above the other, above the tap hole",
-   "front left corner, on the ground: one small empty wooden shelf"
+   "KEPT: top centre of the furnace: one straight light tin chimney with a small cone cap",
+   "KEPT: front left, on the ground, under the pouring trough: one flat stone with one empty iron ingot mould on it",
+   "REBUILT: left and centre, instead of the barrel: one very thick round furnace tower of large light concrete blocks, straight sides, flat top, exactly four equal wide dark iron hoops around it, evenly spaced",
+   "REBUILT: front left corner, on the ground: one small empty wooden shelf",
+   "NEW: right side of the tower: one large round steel bunker hatch, closed, one big handwheel on it, wide rim with yellow-black diagonal stripes",
+   "NEW: right side, under the hatch: one dark iron platform fixed to the tower, standing on two iron legs, reaching from the hatch to the back; at its back end one straight iron ladder down to the ground",
+   "NEW: right side: two parallel straight iron rails from the ground at the front right corner, steeply up to the front end of the platform; at their foot one empty steel loading bucket standing on the rails; at their top one small winch, one steel cable from it down to the bucket",
+   "NEW: front of the tower, at the bottom: one dark tap hole with one sloping pouring trough under it, empty",
+   "NEW: exactly two thick rings of copper air pipe around the lower part of the tower, one above the other, above the tap hole"
   ],
-  "proportions": "width : depth : height = 2.7 : 2.7 : 4.5. The tower takes the left 0.6 of the width and the full height. Platform at 0.4 of the height, hatch centre at 0.55. The shelf is knee high. The handwheel is one quarter larger than real.",
+  "proportions": "width : depth : height = 2.7 : 2.7 : 4.5. The tower takes the left 0.6 of the width and 0.8 of the height, the chimney the rest of the height. Platform at 0.4 of the height, hatch centre at 0.55. The shelf is knee high. Handwheel and copper rings are one quarter larger than real.",
   "tones": [
-   "concrete blocks",
+   "concrete blocks and tin chimney",
    "iron hoops and platform",
    "yellow-black hatch rim and copper pipes"
   ],
@@ -1666,7 +1869,11 @@
    "coal",
    "ingots",
    "electrodes",
-   "bellows"
+   "bellows",
+   "tripod",
+   "crucible",
+   "vacuum cleaner",
+   "bare barrel"
   ],
   "separate": [
    "рыжий металл из летки, отсвет, дым",
@@ -1700,22 +1907,21 @@
    "load"
   ],
   "conflicts": "В строке ур. 2 загрузка через люк с площадки. Решение 2026-12-07 добавило бадью от земли: люк и площадка остались, бадья опрокидывается у люка.",
-  "note": "Куча угля названа в образце, но это сырьё, по правилу покоя она вынесена. Бадью с рельсами можно сделать вторым куском. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Число колец поддува не задано: в Каталоге «медные трубы», взято два.",
-  "base": null,
+  "note": "Рецепт виден: 60 блоков → башня; 30 железа → обручи, площадка, лестница, рельсы; 10 меди → два кольца поддува; 4 гермомеханизма → гермолюк со штурвалом. Предложение сверх Каталога: жестяная труба и изложница остались с ур. 1. Куча угля — отдельная запись `coal_heap`. Число колец поддува не задано. Бадью с рельсами можно сделать вторым куском. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "blocks",
    "iron",
    "yellow_paint",
    "copper",
    "clean_steel",
-   "wood",
-   "rope"
+   "stone",
+   "wood"
   ],
   "views": {
-   "front": "thick tower at the left, trough at its bottom, two copper rings above, small shelf at the bottom left; at the right the rails seen from their foot with the bucket, platform and edge-on hatch above",
-   "right": "tower behind, striped round hatch with the handwheel in the middle, platform under it to the right, ladder at the right edge, rails rising from the bottom left up to the platform, bucket at their foot at the left",
-   "back": "tower at the right, plain, with hoops and two copper rings; platform with the ladder at the left",
-   "left": "plain round tower with four hoops and two copper rings, trough sticking out at the right, small shelf near the viewer at the right; hatch, platform and rails hidden"
+   "front": "very thick tower at the left with the chimney on top, trough at its bottom with the mould on the flat stone under it, two copper rings above, small shelf at the bottom left; at the right the rails seen from their foot with the bucket, platform and edge-on hatch above",
+   "right": "tower behind with the chimney on top, striped round hatch with the handwheel in the middle, platform under it to the right, ladder at the right edge, rails rising from the bottom left up to the platform, bucket at their foot at the left",
+   "back": "tower at the right, plain, with four hoops, two copper rings and the chimney on top; platform with the ladder at the left",
+   "left": "plain round tower with four hoops, two copper rings and the chimney on top, trough and mould sticking out at the right, small shelf near the viewer at the right; hatch, platform and rails hidden"
   }
  },
  {
@@ -1723,19 +1929,49 @@
   "id_new": true,
   "name": "Куча угля у вагранки",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.3, таблица плавильни, строка 2: «куча угля»"
   ],
-  "family": "salvage",
+  "family": "nature",
   "kind": "prop",
-  "summary_ru": "Куча угля рядом с вагранкой. Размер и форма в документах не заданы.",
-  "what_en": "Heap of black coal",
+  "summary_ru": "Низкая куча угля из крупных кусков рядом с вагранкой.",
+  "what_en": "Low heap of large lumps of black coal",
   "parts": [
-   "one heap of black coal"
+   "one low heap of about twenty large angular lumps of black coal, large flat broken faces, resting on each other, the same on all four sides"
   ],
-  "question": "Какого размера куча угля у вагранки? Предложение: низкая куча 0,9 × 0,7 × 0,4 м из крупных кусков, как у `res_coal`.",
-  "note": "Сырьё, поэтому отдельно от `smelter_2`."
+  "note": "Вид утверждён пользователем 2026-12-08. Сырьё, поэтому отдельно от `smelter_2`. Куски — как у `res_coal` (06). Число кусков не задано.",
+  "size_m": [
+   0.9,
+   0.7,
+   0.4
+  ],
+  "wear": "none",
+  "faces": 2000,
+  "proportions": "width : depth : height = 0.9 : 0.7 : 0.4. Highest in the centre, sloping down to all sides. Each lump is about one fifth of the width.",
+  "tones": [
+   "cool highlights on the broken faces",
+   "black coal",
+   "none, only coal"
+  ],
+  "materials": [
+   "coal"
+  ],
+  "forbid": [
+   "fire",
+   "glow",
+   "sack",
+   "shovel",
+   "bucket",
+   "coal dust",
+   "small crumbs"
+  ],
+  "views": {
+   "front": "wide low heap, highest in the middle",
+   "right": "the same heap, slightly narrower",
+   "back": "the same wide low heap from behind",
+   "left": "the same heap, slightly narrower"
+  }
  },
  {
   "id": "smelter_3",
@@ -1747,7 +1983,9 @@
    "«Каталог» 2.3, рецепт: 4 силовых модуля",
    "«Каталог» 4.1, «Уточнения договора…»: загрузка бадьёй от земли (решение пользователя), узлы `skip` и `skip_bucket`; крышку при загрузке не поднимать",
    "«Промпт — продолжение моделей», вариант (б): бадья у земли, лебёдка поднимает её к люку",
-   "«Камера и сетка» 2.4: 2 × 2 клетки"
+   "«Камера и сетка» 2.4: 2 × 2 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "industrial",
   "kind": "building",
@@ -1756,24 +1994,24 @@
    2.7,
    5
   ],
-  "summary_ru": "Дуговая печь: приземистый круглый котёл с крышкой, сквозь неё торчат три графитовых электрода на поворотной стреле. Кабели к шкафу трансформатора, стойка силовых модулей, дюралевый навес, бадья от земли.",
-  "what_en": "Small electric arc furnace with three electrodes, cold and switched off",
+  "summary_ru": "Дуговая печь: вместо башни приземистый котёл из легированной стали между двумя быками из блоков, сквозь крышку торчат три графитовых электрода. Сзади под дюралевым навесом трансформатор и жёлтые силовые модули, справа прежняя бадья.",
+  "what_en": "Electric arc furnace with three huge electrodes, cold and switched off",
   "parts": [
-   "front centre: one squat round dark steel furnace vessel standing between two equal steel supports, one at its left, one at its right; flat round closed lid; one short pouring spout at the front under the lid",
-   "exactly three equal thick dark graphite electrodes standing upright through the lid, in a triangle",
-   "left side, behind the left support: one tall steel post with one horizontal swing arm reaching over the lid, its end holding the tops of the three electrodes",
-   "back left: one closed steel transformer cabinet, exactly three thick dark cables from the upper part of its front, passing in front of the canopy edge, up to the swing arm",
-   "back right: one steel rack with exactly four identical white power modules, two rows of two, two handles on top of each",
-   "back: one flat light duralumin canopy over the cabinet and the rack only, on four thin steel posts",
-   "right side: two parallel straight steep steel rails from the ground at the front right corner up to the right edge of the lid, leaning on the right support",
-   "at the foot of the rails: one empty steel loading bucket; at their top: one small winch, one cable from it down to the bucket",
-   "front left corner, on the ground: one small empty wooden shelf"
+   "KEPT: right side: two parallel straight steep rails from the ground at the front right corner, now up to the right edge of the furnace lid; at their foot one empty steel loading bucket; at their top one small winch, one steel cable from it down to the bucket",
+   "KEPT: front left corner, on the ground: one small empty wooden shelf",
+   "REBUILT: the block tower is gone; from its blocks: two equal massive piers of large concrete blocks at the front centre, one at the left and one at the right of the vessel, and one thick block wall along the whole back, one third of the height, plain back",
+   "NEW: between the piers: one big squat round furnace vessel of dark alloy steel hanging on them, flat round closed lid, one short pouring spout at the front under the lid",
+   "NEW: exactly three equal very thick dark graphite electrodes standing upright through the lid, in a triangle",
+   "NEW: left side, behind the left pier: one tall alloy steel post with one thick horizontal swing arm reaching over the lid, its end holding the tops of the three electrodes",
+   "NEW: back left, in front of the block wall: one closed steel transformer cabinet, exactly three very thick dark cables from the upper part of its front, passing in front of the canopy edge, up to the swing arm",
+   "NEW: back right, in front of the block wall: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two",
+   "NEW: back: one level light riveted duralumin canopy over the cabinet and the rack only, on four steel posts"
   ],
-  "proportions": "width : depth : height = 2.7 : 2.7 : 5. The vessel takes 0.6 of the width, lid at 0.4 of the height, canopy at 0.5. Electrodes and arm are the highest point and stay open from above. The shelf is knee high.",
+  "proportions": "width : depth : height = 2.7 : 2.7 : 5. The vessel takes half of the width, lid at 0.4 of the height, canopy at 0.5. Electrodes and arm are the highest point and stay open from above. Each electrode is one tenth of the width thick. The shelf is knee high.",
   "tones": [
-   "duralumin canopy and white modules",
+   "concrete blocks and duralumin canopy",
    "vessel and electrodes",
-   "none, the arc is off"
+   "yellow power modules, the arc is off"
   ],
   "wear": "slight",
   "forbid": [
@@ -1783,7 +2021,10 @@
    "smoke",
    "chimney",
    "ingots",
-   "tower"
+   "tower",
+   "platform with a ladder",
+   "copper rings",
+   "round hatch"
   ],
   "separate": [
    "бело-голубые вспышки `arc_glow`, дым",
@@ -1824,23 +2065,23 @@
    "skip_high",
    "load"
   ],
-  "conflicts": "Силовые модули: строка этой постройки даёт белые корпуса, а Каталог 3.9 — жёлтый корпус с чёрными полосами. Взята строка постройки; форма (две ручки сверху) — из 3.9.",
-  "note": "Акцент Каталога — вспышки дуги, он появляется только в работе. Деталей много: можно делать 2–3 кусками — котёл с электродами, задний ряд под навесом, бадья на рельсах. Навес только сзади, потому что примета издалека — электроды. Носок котла — из слов «наклоняется при сливе». Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "conflicts": "Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи.",
+  "note": "Рецепт виден: 80 блоков → два быка и задняя стена; 20 легированной стали → котёл, стойка и стрела; 10 дюраля → навес; 20 проводов → три толстых кабеля; 4 силовых модуля → стойка справа сзади. Предложение сверх Каталога: опоры котла и задняя стена сложены из блоков. Акцент Каталога — вспышки дуги, он появляется только в работе. Носок котла — из слов «наклоняется при сливе». Можно делать 2–3 кусками: котёл с электродами, задний ряд под навесом, бадья на рельсах. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
+   "alloy_steel",
    "cast_iron",
+   "blocks",
    "clean_steel",
    "duralumin",
-   "white_plastic",
-   "rubber",
-   "wood",
-   "rope"
+   "yellow_paint",
+   "cable",
+   "wood"
   ],
   "views": {
-   "front": "round vessel with the spout in the centre, three electrodes above it, post with the arm at the left, rails with the bucket at the right, canopy behind, small shelf at the bottom left",
-   "right": "rails rising from the bottom left to the lid with the bucket at their foot, vessel behind them, electrodes above, rack with white modules under the canopy at the right",
-   "back": "canopy across the width, back of the rack at the left, back of the cabinet at the right, above them the arm with three electrodes, its post at the right",
-   "left": "cabinet under the canopy at the left with three cables going up, post and arm in the middle, vessel with the spout pointing right, small shelf at the right edge"
+   "front": "round dark vessel with the spout between two block piers in the centre, three thick electrodes above it, post with the arm at the left, rails with the bucket at the right, canopy behind, small shelf at the bottom left",
+   "right": "rails rising from the bottom left to the lid with the bucket at their foot, right block pier and vessel behind them, electrodes above, rack with yellow modules under the canopy at the right, block wall edge-on at the right edge",
+   "back": "plain block wall across the full width, canopy above it, above the canopy the arm with three electrodes, its post at the right",
+   "left": "block wall edge-on at the left edge, cabinet under the canopy next to it with three cables going up, post and arm in the middle, left block pier with the spout pointing right beyond it, small shelf at the right edge"
   }
  },
  {
@@ -1898,7 +2139,7 @@
    "vent_glow",
    "out_sacks"
   ],
-  "conflicts": "Площадка 3 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 2 × 2 клетки (3 × 3 м); модель входит с отступом.",
+  "conflicts": "Площадка 3 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 2 × 2 клетки (3 × 3 м); модель входит с отступом. Места мало: `coal_pit` — 2,7 × 2,7 м на площадке 3 × 3 м, а поленница глубиной 0,4 м ставится у правого края. Вместе по ширине 3,1 м: даже если сдвинуть яму к левому краю, поленница выйдет за площадку на 0,1 м или зайдёт под правый щит. Яму не уменьшаем (решение 2026-12-08), место подобрать в Blender. Мешки `coal_sack` помещаются в углах площадки: яма круглая.",
   "note": "Поленница и мешки названы в образце, но это сырьё и готовое, поэтому вынесены. Акцент Каталога — белый дым, в покое его нет. Подвижного узла в документах нет, работу показывает дым. Число щитов не задано.",
   "materials": [
    "stone",
@@ -1917,38 +2158,103 @@
   "id_new": true,
   "name": "Поленница у угольной ямы",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.3, «Угольная яма»: «рядом поленница», «светлая поленница», герой загружает у неё"
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Светлая поленница рядом с угольной ямой. Размер и порода не заданы.",
-  "what_en": "Stack of light firewood",
+  "summary_ru": "Ряд светлых колотых поленьев у правого края угольной ямы.",
+  "what_en": "Single row of stacked split firewood",
   "parts": [
-   "one stack of light firewood"
+   "one free-standing stack of thick light split logs, all of the same length, every log lying from front to back",
+   "exactly four layers one on another, from bottom to top: seven, six, five and four logs, each log resting in the gap between two logs below",
+   "front and back: flat cut ends of all the logs"
   ],
-  "question": "Какого размера поленница и где она стоит? Яма занимает почти всю площадку 3 × 3 м. Предложение: ряд колотых поленьев 1,2 × 0,4 × 0,7 м у правого края ямы.",
-  "note": "Яма `coal_pit` занимает 2,7 × 2,7 м: для поленницы и мешков её, возможно, придётся уменьшить."
+  "note": "Вид утверждён пользователем 2026-12-08. Стоит у правого края `coal_pit` длинной стороной вдоль глубины. Порода и число поленьев не заданы.",
+  "size_m": [
+   1.2,
+   0.4,
+   0.7
+  ],
+  "wear": "working",
+  "faces": 2500,
+  "proportions": "width : depth : height = 1.2 : 0.4 : 0.7. The bottom layer takes the whole width, the stack gets narrower to the top. Every log is as long as the stack is deep.",
+  "tones": [
+   "fresh split faces and cut ends",
+   "gaps between the logs",
+   "none, only wood"
+  ],
+  "materials": [
+   "wood"
+  ],
+  "forbid": [
+   "posts",
+   "roof",
+   "rope",
+   "axe",
+   "chopping block",
+   "leaves",
+   "round whole logs",
+   "planks"
+  ],
+  "views": {
+   "front": "cut ends of all the logs in four layers, wide at the bottom, narrower at the top",
+   "right": "narrow end of the stack, logs seen from the side, one above another in four steps",
+   "back": "the same as the front: cut ends of all the logs",
+   "left": "the same as the right side"
+  },
+  "conflicts": "Места мало: `coal_pit` — 2,7 × 2,7 м на площадке 3 × 3 м, а поленница глубиной 0,4 м ставится у правого края. Вместе по ширине 3,1 м: даже если сдвинуть яму к левому краю, поленница выйдет за площадку на 0,1 м или зайдёт под правый щит. Яму не уменьшаем (решение 2026-12-08), место подобрать в Blender."
  },
  {
   "id": "coal_sack",
   "id_new": true,
   "name": "Мешок угля",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.3, «Угольная яма»: «белые полипропиленовые мешки», 3 ступени готового"
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Белый полипропиленовый мешок угля у края ямы. Размер и завязка не заданы.",
-  "what_en": "White woven plastic sack full of coal",
+  "summary_ru": "Стоячий белый полипропиленовый мешок с открытым верхом, виден чёрный уголь.",
+  "what_en": "Open white woven plastic sack full of coal, standing upright",
   "parts": [
-   "one full white polypropylene sack of coal"
+   "one full bulging white polypropylene sack standing upright, flat bottom, plain on all four sides, its top open",
+   "top, inside the opening: large black lumps of coal, filling the sack up to its edge"
   ],
-  "question": "Какой мешок угля: размер, открыт или завязан? Предложение: стоячий мешок 0,45 × 0,35 × 0,7 м, верх открыт, виден чёрный уголь.",
-  "note": "Одна модель, ступени `out_sacks` — копиями."
+  "note": "Вид утверждён пользователем 2026-12-08. Одна модель, ступени `out_sacks` — копиями.",
+  "size_m": [
+   0.45,
+   0.35,
+   0.7
+  ],
+  "wear": "working",
+  "faces": 2000,
+  "proportions": "width : depth : height = 0.45 : 0.35 : 0.7. The opening is almost as wide as the sack. The coal rises slightly above the edge.",
+  "tones": [
+   "white sack",
+   "black coal",
+   "none, only white and black"
+  ],
+  "materials": [
+   "cloth",
+   "coal"
+  ],
+  "forbid": [
+   "print",
+   "rope",
+   "tied top",
+   "coal on the ground",
+   "shovel",
+   "second sack"
+  ],
+  "views": {
+   "front": "full white sack, black coal in the open top",
+   "right": "the same sack, slightly narrower",
+   "back": "the same as the front",
+   "left": "the same as the right side"
+  }
  },
  {
   "id": "loom_1",
@@ -2052,7 +2358,9 @@
    "«Каталог» 2.3, таблица ткацкого станка, строка 2",
    "«Каталог» 4.1: `rollers`, `batan`",
    "«Камера и сетка» 2.4: 2 × 2 клетки",
-   "«Каталог» 1.2, правило 6: виден привод"
+   "«Каталог» 1.2, правило 6: виден привод",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -2061,30 +2369,33 @@
    2.5,
    2.4
   ],
-  "summary_ru": "Механический ткацкий станок на стальной станине и пропиточная линия: чёрная ванна с золотистым маслом, три вала, сушильная рама.",
-  "what_en": "Mechanical loom with a cloth oiling line, idle, no cloth",
+  "summary_ru": "Механический ткацкий станок на стальной станине с прежними яркими нитями, к нему справа пристроена пропиточная линия: чёрная ванна с золотистым маслом, три вала, высокая сушильная рама. Всё стоит на дощатом помосте.",
+  "what_en": "Mechanical steel loom with a cloth oiling line on a plank platform, idle, no cloth",
   "parts": [
-   "left half: one mechanical loom: one box-shaped frame of thick light steel, one swinging horizontal steel batten beam across its middle",
-   "left side of the loom frame: one electric motor on a bracket, one dark belt from it to the batten crank",
-   "right half, front: one long shallow black bath along the width on four short legs, filled with golden oil",
-   "above the bath: exactly three equal thick steel rollers side by side in one horizontal row from left to right, their axes from front to back, held by one steel side bar in front and one behind, both bars standing on the bath",
-   "right half, back: one tall light steel drying frame: two uprights and exactly three horizontal bars from left to right, empty"
+   "KEPT: on the loom: one flat sheet of stretched warp threads from the back beam to the front beam, wide bright yellow and blue stripes running from back to front",
+   "KEPT: front right corner: one empty wicker basket",
+   "REBUILT: left half: one low heavy loom frame of thick light steel instead of the tall wooden one, box-shaped, one swinging steel batten beam across its middle, one electric motor on a bracket on its left side with one dark belt to the batten crank",
+   "REBUILT: instead of bare ground and awning: one low platform of thick new planks under the whole station",
+   "NEW: right half, middle of the depth: one long deep black steel bath along the width on four short legs, filled with golden oil",
+   "NEW: above the bath: exactly three equal very thick steel rollers side by side in one horizontal row from left to right, their axes from front to back, held by one steel side bar in front and one behind, both bars standing on the bath",
+   "NEW: right half, back: one tall drying frame of thick timber: two uprights and exactly three horizontal bars from left to right, empty"
   ],
-  "proportions": "width : depth : height = 2.7 : 2.5 : 2.4. The drying frame is the highest point. The loom is half of the height. The bath is knee high, the rollers are at waist height and continue the line of the loom to the right. Rollers are one quarter thicker than real.",
+  "proportions": "width : depth : height = 2.7 : 2.5 : 2.4. The drying frame is the highest point and takes half of the width. The loom is half of the height, threads at waist height. The bath is knee high, the rollers are at waist height and continue the line of the loom to the right. Rollers are one quarter thicker than real. The platform is as high as one step.",
   "tones": [
-   "steel frames and rollers",
+   "steel loom, rollers and planks",
    "black bath",
    "golden oil in the bath"
   ],
   "wear": "working",
   "forbid": [
-   "cloth",
+   "finished cloth",
    "black rolls",
-   "wooden loom",
+   "tall wooden loom frame",
    "awning",
-   "basket",
-   "coloured threads",
-   "oil drops"
+   "awning posts",
+   "heddle frames",
+   "oil drops",
+   "flax in the basket"
   ],
   "separate": [
    "ткань на валах и раме",
@@ -2111,18 +2422,20 @@
    "out_rolls"
   ],
   "conflicts": "Площадка: 3 × 2,5 м в Каталоге, 3 × 3 м в «Камера и сетка» 2.4. Модель 2,7 × 2,5 входит в новую.",
-  "note": "Масло в ванне оставлено в модели: оно названо в образце и в акценте, 5 масла входят в рецепт постройки. «Герой» говорит о корзине для обоих уровней, в строке ур. 2 её нет — не рисуем. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Электромотор в строке не назван: взят из Каталога 1.2, правило 6 «виден привод».",
-  "base": null,
+  "note": "Рецепт виден: 40 досок → помост и сушильная рама; 10 стали → станина, валы; 5 масла → масло в ванне. Предложение сверх Каталога: дощатый помост, сушильная рама из бруса, нити основы остались с ур. 1. Корзина — из строки «Герой»: лён кладут в неё на обоих уровнях. Электромотор — из Каталога 1.2, правило 6. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "clean_steel",
    "cast_iron",
-   "rubber"
+   "wood",
+   "cloth",
+   "rubber",
+   "rope"
   ],
   "views": {
-   "front": "loom at the left with the motor at its left side, black bath at the right with a row of three round roller ends above it, tall drying frame with three bars behind the bath",
-   "right": "narrow end of the bath at the left with one roller above it, drying frame edge-on as a thin upright at the right, loom behind",
-   "back": "drying frame with three bars at the left, bath and rollers behind it, loom at the right with the motor at its right side",
-   "left": "side of the loom near the viewer with the motor and the belt on it, drying frame edge-on rising behind it at the left, bath hidden behind the loom"
+   "front": "low steel loom with striped threads at the left, motor at its left side, black bath at the right with a row of three thick round roller ends above it, basket in front of it at the right, tall timber drying frame behind the bath, plank platform below",
+   "right": "basket at the left near the viewer, narrow end of the bath in the middle with one roller above it, timber drying frame edge-on as one upright at the right, loom behind",
+   "back": "tall timber drying frame with three bars at the left, bath and rollers behind it, loom with striped threads at the right with the motor at its right side",
+   "left": "side of the steel loom near the viewer with the motor and the belt on it, drying frame edge-on rising behind it at the left, bath hidden behind the loom"
   }
  },
  {
@@ -2211,38 +2524,74 @@
   "id_new": true,
   "name": "Мешок рапса",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.3, «Маслобойня»: «мешки рапса», «светлая рама и мешки», герой высыпает мешок в короб"
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Светлый мешок рапса у маслобойни. Размер, ткань и число не заданы.",
-  "what_en": "Light sack of rapeseed",
+  "summary_ru": "Светлый холщовый мешок рапса, завязанный верёвкой.",
+  "what_en": "Full light canvas sack tied with rope, standing upright",
   "parts": [
-   "one full light sack of rapeseed"
+   "one full bulging light canvas sack standing upright, flat bottom, plain on all four sides, closed",
+   "top: the cloth gathered into one short neck, tied with one thick rope"
   ],
-  "question": "Какие мешки рапса и сколько их? Предложение: два одинаковых светлых холщовых мешка 0,45 × 0,35 × 0,7 м, завязанных верёвкой, одна модель на оба.",
-  "note": "Сырьё, поэтому отдельно от `oil_press`."
+  "note": "Вид утверждён пользователем 2026-12-08. Сырьё, поэтому отдельно от `oil_press`.",
+  "size_m": [
+   0.45,
+   0.35,
+   0.7
+  ],
+  "wear": "working",
+  "faces": 2000,
+  "proportions": "width : depth : height = 0.45 : 0.35 : 0.7. The tied neck takes the top fifth of the height and is one third as wide as the sack.",
+  "tones": [
+   "canvas",
+   "folds under the rope",
+   "brown rope"
+  ],
+  "materials": [
+   "cloth",
+   "rope"
+  ],
+  "forbid": [
+   "print",
+   "open top",
+   "seeds",
+   "patches",
+   "handles",
+   "second sack"
+  ],
+  "variants": "Два одинаковых мешка у маслобойни — копии одной модели.",
+  "views": {
+   "front": "full sack, rope around the neck at the top",
+   "right": "the same sack, slightly narrower",
+   "back": "the same as the front",
+   "left": "the same as the right side"
+  }
  },
  {
   "id": "oil_bottle",
   "id_new": true,
   "name": "Бутыль масла",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "not_tripo",
   "source": [
    "«Каталог» 2.3, «Маслобойня»: «золотистое масло в стеклянных бутылях», 3 ступени на полке"
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Стеклянная бутыль с золотистым маслом. Размер и форма не заданы.",
+  "summary_ru": "Стеклянная бутыль с золотистым маслом: та же форма, что `res_oil`, увеличенная до 0,45 м.",
   "what_en": "Glass bottle of golden oil",
   "parts": [
    "one glass bottle filled with golden oil"
   ],
-  "question": "Бутыль на полке маслобойни — та же, что значок `res_oil`, или своя? Предложение: та же форма, увеличенная до 0,45 м, без новой генерации.",
-  "note": "Одна модель, ступени `out_bottles` — копиями."
+  "note": "Вид утверждён пользователем 2026-12-08. Новой генерации нет: берём модель `res_oil` (06) и увеличиваем до высоты 0,45 м. Ступени `out_bottles` — копиями.",
+  "size_m": [
+   0.2,
+   0.2,
+   0.45
+  ]
  },
  {
   "id": "ammo_press_1",
@@ -2326,7 +2675,9 @@
   "status": "ready",
   "source": [
    "«Каталог» 2.3, таблица патронного пресса, строка 2",
-   "«Каталог» 1.2, правило 2 «рецепт виден»: в рецепте 40 блоков"
+   "«Каталог» 1.2, правило 2 «рецепт виден»: в рецепте 40 блоков",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -2335,15 +2686,16 @@
    2.7,
    2.6
   ],
-  "summary_ru": "Револьверный пресс: стальная станина, сверху поворотная головка на 4 матрицы, рядом электромотор с медной обмоткой на ремне.",
-  "what_en": "Electric turret press for making ammunition, idle and empty",
+  "summary_ru": "Револьверный пресс стоит на полу: стальная станина, сверху широкая поворотная головка на 4 матрицы, справа электромотор с медной обмоткой на ремне. Защитная стенка из блоков стала толще и охватила пресс с трёх сторон.",
+  "what_en": "Big electric turret press for making ammunition inside a low thick protective wall, idle and empty",
   "parts": [
-   "centre, on the ground: one heavy floor-standing press: wide dark steel base, one thick upright dark steel frame on it, shaped like a letter C open to the front",
-   "top of the press: one large round light steel turret disc lying flat, exactly four equal short steel dies hanging under its edge, one every quarter turn",
-   "right of the press, on the ground: one open electric motor with a visible copper winding, one wide dark belt from it to a pulley on the right side of the press",
-   "back, along the whole width: one low protective wall of concrete blocks with visible joints, plain back"
+   "KEPT: left: one short wooden workbench with exactly four equal small open wooden drawers side by side on its top, the two left ones with large brass cartridge cases, the two right ones with large dull grey bullets",
+   "REBUILT: one lower but twice as thick protective wall of large concrete blocks around three sides: along the whole back, and one short wing at the left end and one at the right end, each wing from the back to the middle of the depth, plain outside",
+   "NEW: centre, on the ground, instead of the hand press: one huge floor-standing press: wide dark steel base, one very thick upright dark steel frame on it, shaped like a letter C open to the front",
+   "NEW: top of the press: one very large round light steel turret disc lying flat, exactly four equal thick steel dies hanging under its edge, one every quarter turn",
+   "NEW: right of the press, on the ground: one big open electric motor with a thick visible copper winding, one wide dark belt from it to a large pulley on the right side of the press"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 2.6. The turret disc is the highest point, stands above the wall and is wider than the frame. The wall is half as tall as the press. The press takes one third of the width, the motor is one quarter larger than real. The front right corner is clear.",
+  "proportions": "width : depth : height = 4 : 2.7 : 2.6. The turret disc is the highest point, stands high above the wall and is wider than the frame. The wall is half as tall as the press. The press takes one third of the width, the motor is one third larger than real. The bench takes the left quarter of the width. The front right corner is clear.",
   "tones": [
    "steel turret and blocks",
    "press frame",
@@ -2352,7 +2704,8 @@
   "wear": "working",
   "forbid": [
    "long hand lever",
-   "cartridges",
+   "O-shaped press",
+   "loose cartridges",
    "ammo boxes",
    "closed box",
    "hopper",
@@ -2379,33 +2732,37 @@
    "ready",
    "out_boxes"
   ],
-  "conflicts": "Строка ур. 2 блоков не называет, а рецепт требует 40 блоков, и правило 2 велит показывать рецепт. Оставлена защитная стенка, как на ур. 1. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "conflicts": "Строка ур. 2 блоков не называет, а рецепт требует 40 блоков, и правило 2 велит показывать рецепт. Защитная стенка ур. 1 перестроена. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
+  "note": "Рецепт виден: 40 блоков → толстая стенка с крыльями; 20 стали → пресс и головка; 10 меди → обмотка мотора. Предложение сверх Каталога: стенка охватывает пресс с трёх сторон, ящички остались с ур. 1. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "blocks",
    "cast_iron",
    "clean_steel",
    "copper",
-   "rubber"
+   "rubber",
+   "wood",
+   "brass",
+   "lead"
   ],
   "views": {
-   "front": "dark press in the centre with the wide flat disc on top, copper motor at the right joined by the belt, low block wall behind across the full width",
-   "right": "motor near the viewer, behind it the press as a letter C open to the left, disc on top, low wall edge-on at the right",
-   "back": "low block wall across the full width, above it the upper half of the press with the disc, motor hidden",
-   "left": "press as a letter C open to the right, disc on top, low wall edge-on at the left, motor hidden behind the press"
+   "front": "huge dark press in the centre with the wide flat disc on top, copper motor at the right joined by the belt, short bench with four drawers at the left, thick low block wall behind, its wings edge-on at both ends",
+   "right": "plain block wing on the right half of the picture up to half height, press rising behind it as a letter C open to the left, disc on top",
+   "back": "thick low block wall across the full width, above it the upper half of the press with the disc, motor and bench hidden",
+   "left": "plain block wing on the left half of the picture up to half height, end of the bench sticking out to the right, press rising behind as a letter C open to the right, disc on top"
   }
  },
  {
   "id": "ammo_press_3",
   "name": "Патронный пресс, уровень 3",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.3, таблица патронного пресса, строка 3",
    "«Каталог» 1.2: дюраль на заклёпках",
    "«Каталог» 4.1, «Уточнения договора…»: дверь неподвижна, `hermo_wheel`, `belt`",
-   "Решение пользователя 2026-12-07 о загрузке у земли — только в памяти проекта"
+   "Решение пользователя 2026-12-07 о загрузке у земли, вид утверждён 2026-12-08: бадья на рельсах с лебёдкой, как у плавилен 2 и 3",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "bunker",
   "kind": "building",
@@ -2414,20 +2771,21 @@
    2.7,
    3
   ],
-  "summary_ru": "Закрытый бокс из блоков, обшитый дюралем, с гермодверью и штурвалом. На крыше воронка подачи, сбоку лоток выдачи с лентой.",
-  "what_en": "Closed ammunition making bunker box with a blast door and a roof hopper, idle and empty",
+  "summary_ru": "Стенка выросла в закрытый бокс из блоков, обшитый дюралем, с гермодверью и штурвалом. На крыше воронка подачи, справа лоток с лентой от прежнего мотора, слева бадья на рельсах поднимает сырьё от земли.",
+  "what_en": "Closed ammunition making bunker box with a heavy blast door and a big roof hopper, idle and empty",
   "parts": [
-   "one closed box building of dark concrete blocks with visible joints, plain back and left side",
-   "upper half of all four walls and the roof: light duralumin sheets with rows of large rivets",
-   "front centre: one heavy steel blast door, closed, yellow-black diagonal stripes along its edges",
-   "middle of the door: one large handwheel",
-   "roof centre: one wide square steel feed hopper, open and empty",
-   "right side: one output tray with a short conveyor belt, empty"
+   "KEPT: right side, on the ground: one big open electric motor with a thick visible copper winding, now with one dark belt up to the conveyor of the output tray",
+   "REBUILT: the low protective wall has grown into one closed box building of large dark grey concrete blocks with visible joints, plain back and left side",
+   "REBUILT: upper half of all four walls and the roof: light duralumin sheets with rows of large rivets",
+   "NEW: front centre: one massive blast door of dark alloy steel in a thick alloy steel frame, closed, wide yellow-black diagonal stripes along its edges, one very large steel handwheel in its middle",
+   "NEW: roof centre: one very wide square alloy steel feed hopper, open and empty",
+   "NEW: right side, above the motor: one output tray with a short conveyor belt, empty",
+   "NEW: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, to the left rim of the hopper; at their foot one empty steel loading bucket standing on the rails; at their top one small winch, one steel cable from it down along the rails to the bucket"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3. The box takes most of the footprint, its roof is at 0.7 of the height, the hopper is the highest point. The door is taller than a person. The tray is at waist height.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3. From left to right: the rails take the left 0.3 of the width at the ground, the box 0.55, the tray and the motor the rest. The box roof is at 0.7 of the height, the hopper is the highest point, the top of the rails level with its rim. The door is taller than a person and takes almost half of the box front. The tray is at waist height.",
   "tones": [
    "duralumin",
-   "block box",
+   "block box and alloy steel",
    "yellow-black stripes on the door"
   ],
   "wear": "slight",
@@ -2437,13 +2795,17 @@
    "windows",
    "open door",
    "hand lever",
+   "turret disc",
+   "workbench",
    "glowing lights",
-   "vibrating bowl"
+   "vibrating bowl",
+   "ladder"
   ],
   "separate": [
    "упаковки патронов `out_boxes`, 3 ступени",
    "патроны на ленте",
-   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender"
+   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender",
+   "сырьё в бадье"
   ],
   "moving": [
    {
@@ -2457,35 +2819,53 @@
    {
     "node": "hermo_wheel",
     "what": "штурвал вращается, дверь неподвижна"
+   },
+   {
+    "node": "skip",
+    "what": "каретка с бадьёй едет по прямой от `skip_low` к `skip_high`"
+   },
+   {
+    "node": "skip_bucket",
+    "what": "бадья опрокидывается на 0…100°"
    }
   ],
   "points": [
    "use",
    "bubble",
    "ready",
-   "out_boxes"
+   "out_boxes",
+   "skip_low",
+   "skip_high",
+   "load"
   ],
   "conflicts": "Каталог 4.1 называет узел `hatch`, а «Уточнения договора» ниже говорят, что дверь неподвижна и вращается `hermo_wheel`. Взято второе, оно новее. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "question": "Вы решили 2026-12-07 загружать прессы 3–4 от земли, но в Каталог это не записано и вид не описан. Предложение: бадья на наклонных рельсах с лебёдкой у левой стены, как у плавилен 2 и 3, поднимает сырьё к воронке на крыше. Подходит?",
-  "note": "После ответа добавить бадью в parts, узлы `skip` и `skip_bucket` и точки `skip_low`, `skip_high`, `load`; остальное готово. Какая часть стен обшита дюралем, не задано.",
-  "base": null,
+  "note": "Рецепт виден: 40 блоков → стены бокса; 20 легированной стали → дверь с рамой, воронка, рельсы; 10 дюраля → обшивка верха и крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: мотор ур. 2 остался и крутит ленту лотка. Вид загрузки утверждён пользователем 2026-12-08. Какая часть стен обшита дюралем, не задано. Ключа `blocks` нет нарочно: он светлый, а в Каталоге бокс тёмный. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
-   "blocks",
    "duralumin",
+   "alloy_steel",
    "clean_steel",
    "yellow_paint",
+   "copper",
    "rubber"
-  ]
+  ],
+  "views": {
+   "front": "box with the striped door and the very large handwheel in its centre, wide hopper above the middle of the roof, rails slanting from the bottom left up to the hopper with the bucket at their foot, output tray with the copper motor under it at the right",
+   "right": "output tray with the copper motor under it near the viewer, right wall of the box behind, hopper above the roof, door edge-on at the left, rails hidden behind the box",
+   "back": "plain back wall of the box, hopper above the roof, output tray and motor at the left, rails slanting from the bottom right up to the hopper with the bucket at their foot",
+   "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising in front of the plain left wall to the hopper, door edge-on at the right, tray and motor hidden"
+  }
  },
  {
   "id": "ammo_press_4",
   "name": "Патронный пресс, уровень 4",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 2.3, таблица патронного пресса, строка 4",
    "«Каталог» 4.1: `bowl`, `chute`; «Уточнения договора…»: `rounds` внутри `chute`",
-   "Решение пользователя 2026-12-07 о загрузке у земли — только в памяти проекта"
+   "Решение пользователя 2026-12-07 о загрузке у земли, вид утверждён 2026-12-08: бадья на рельсах с лебёдкой, как у плавилен 2 и 3",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "military",
   "kind": "building",
@@ -2494,20 +2874,20 @@
    2.7,
    3.2
   ],
-  "summary_ru": "Военный автомат снаряжения: бронированный титановый шкаф с вырезами облегчения. Сверху широкая чаша вибробункера со спиральной дорожкой.",
-  "what_en": "Military automatic ammunition loading machine, idle and empty",
+  "summary_ru": "Военный автомат снаряжения на месте бокса: бронированный титановый шкаф с вырезами облегчения, сверху очень широкая чаша вибробункера со спиральной дорожкой. Слева прежняя бадья на рельсах.",
+  "what_en": "Military automatic ammunition loading machine with a very wide feeder bowl, idle and empty",
   "parts": [
-   "one wide armoured cabinet of dark titanium with a bluish-violet sheen, plain back",
-   "right side and left side of the cabinet: exactly three equal large weight-saving cut-outs on each",
-   "bottom: one graphite plinth all around",
-   "top centre: one very wide round feeder bowl with one spiral track inside, empty",
-   "front, from the bowl down to the right: one sloping metal chute, empty",
-   "front left, at eye height: one row of exactly four small cold white indicator lamps, unlit"
+   "KEPT: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, to the left rim of the bowl; at their foot one empty steel loading bucket standing on the rails; at their top one small winch, one steel cable from it down along the rails to the bucket",
+   "REBUILT: instead of the block box: one wide armoured cabinet of smooth dark titanium with a bluish-violet sheen and big slanted edges, plain back; right side and left side of it: exactly three equal large weight-saving cut-outs on each",
+   "REBUILT: bottom: one thick graphite-dark alloy steel plinth all around the cabinet",
+   "NEW: top centre of the cabinet, instead of the hopper: one very wide round alloy steel feeder bowl with one spiral track inside, empty",
+   "NEW: front, from the bowl down to the right: one wide sloping metal chute, empty",
+   "NEW: front left of the cabinet, at eye height: one row of exactly four cold white indicator lamps, unlit"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The cabinet is at 0.75 of the height, the bowl is the highest point and as wide as the cabinet is deep. The chute ends at waist height at the front right.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The rails take the left third of the width at the ground, the cabinet the right two thirds. The cabinet stands at the back edge and takes 0.85 of the depth, its top is at 0.75 of the height. The bowl is the highest point and as wide as the cabinet is deep, the top of the rails level with its rim. The chute ends at waist height at the front right.",
   "tones": [
    "bluish-violet highlights on the titanium",
-   "titanium cabinet and graphite plinth",
+   "titanium cabinet and alloy steel plinth",
    "cold white indicator lamps"
   ],
   "wear": "slight",
@@ -2516,15 +2896,20 @@
    "ammo boxes",
    "blast door",
    "handwheel",
+   "square hopper",
    "yellow-black stripes",
    "glow",
-   "concrete blocks"
+   "concrete blocks",
+   "rivets",
+   "copper motor",
+   "ladder"
   ],
   "separate": [
    "патроны в жёлобе — узел `rounds`",
    "упаковки патронов `out_boxes`, 3 ступени",
    "свет индикации",
-   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender"
+   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender",
+   "сырьё в бадье"
   ],
   "moving": [
    {
@@ -2534,21 +2919,42 @@
    {
     "node": "chute",
     "what": "жёлоб, внутри узел `rounds` со сдвигом 0…0,2 м"
+   },
+   {
+    "node": "skip",
+    "what": "каретка с бадьёй едет по прямой от `skip_low` к `skip_high`"
+   },
+   {
+    "node": "skip_bucket",
+    "what": "бадья опрокидывается на 0…100°"
    }
   ],
   "points": [
    "use",
    "bubble",
    "ready",
-   "out_boxes"
+   "out_boxes",
+   "skip_low",
+   "skip_high",
+   "load"
   ],
   "decals": [
    "трафарет оборонного подрядчика на шкафу"
   ],
   "conflicts": "Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "question": "Вы решили 2026-12-07 загружать прессы 3–4 от земли, но в Каталог это не записано и вид не описан. Предложение: бадья на наклонных рельсах с лебёдкой у левой стенки шкафа поднимает сырьё к чаше, как у плавилен 2 и 3. Подходит?",
-  "note": "После ответа добавить бадью в parts, узлы `skip` и `skip_bucket` и точки `skip_low`, `skip_high`, `load`; остальное готово. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null
+  "note": "Рецепт виден: 20 титанового сплава → шкаф; 10 легированной стали → чаша, цоколь, рельсы. Предложение сверх Каталога: цоколь и чаша из легированной стали. Вид загрузки утверждён пользователем 2026-12-08. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "materials": [
+   "titanium",
+   "alloy_steel",
+   "clean_steel",
+   "glass"
+  ],
+  "views": {
+   "front": "dark titanium cabinet at the right with the very wide bowl on top, chute sloping from the bowl down to the right, row of four lamps at the left of the cabinet front, rails slanting from the bottom left up to the bowl with the bucket at their foot",
+   "right": "right side of the cabinet with three large cut-outs, bowl on top, chute edge-on at the left, rails hidden behind the cabinet",
+   "back": "plain back of the cabinet at the left, very wide bowl on top, rails slanting from the bottom right up to the bowl with the bucket at their foot, chute hidden",
+   "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising to the bowl in front of the left side of the cabinet with three cut-outs, chute edge-on at the right"
+  }
  },
  {
   "id": "kitchen",
@@ -2989,7 +3395,9 @@
    "«Каталог» 2.5, таблица станка, строка 2",
    "«Каталог» 2.5, «Герой»: стол у правого переднего угла, ядро кладут в `core_socket` — на всех уровнях",
    "«Каталог» 1.9: навесы станков — выгоревший профлист",
-   "«Камера и сетка» 2.4: 4 × 3 клетки"
+   "«Камера и сетка» 2.4: 4 × 3 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "salvage",
   "kind": "building",
@@ -2998,17 +3406,15 @@
    3.9,
    3.8
   ],
-  "summary_ru": "Полузакрытый бокс: смотровая яма, обложенная блоками, над ней вдоль длинной стороны кран-балка с жёлтой талью на тележке, дощатые стенки с двух сторон и навес.",
-  "what_en": "Half-open robot assembly bay with an inspection pit and an overhead crane beam, idle and empty",
+  "summary_ru": "Рама под открытым небом стала полузакрытым боксом: смотровая яма, обложенная блоками, над ней вдоль длинной стороны кран-балка с жёлтой талью на тележке, дощатые стены на цоколе из блоков и навес.",
+  "what_en": "Half-open robot assembly bay with plank walls, an inspection pit and a long overhead crane beam, idle and empty",
   "parts": [
-   "low rectangular deck of thick separate light planks",
-   "one wooden work table near the front right corner of the deck, long side along the front edge, one metal vise on its left end",
-   "one open box with soft dark padding on the right end of the table, empty",
-   "one yellow manual chain hoist in the middle of the beam, one chain with large links, one empty hook; NEW: the hoist hangs on a small four-wheel trolley that sits on the beam",
+   "KEPT: one wooden work table near the front right corner, long side along the front edge, one metal vise on its left end, one open empty box with soft dark padding on its right end",
+   "KEPT: one yellow manual chain hoist above the centre, one chain with large links, one empty hook; it now hangs on a four-wheel trolley that sits on the beam",
+   "REBUILT: one low rectangular deck of new thick planks with an edge of concrete blocks all around",
+   "REBUILT: instead of the A-shaped gantry: one very thick dark iron crane beam along the whole width, above the middle of the depth, between two thick dark iron posts, one at the left end, one at the right end, each on a waist-high pillar of concrete blocks",
    "NEW: centre of the deck, level with it: one long rectangular inspection pit along the width, dark inside, framed by a wide flat border of concrete blocks",
-   "NEW: two identical dark steel posts, one at the left end, one at the right end, middle of the depth",
-   "NEW: instead of the gantry: one long dark steel crane beam fixed between the two posts, along the whole width, straight above the pit",
-   "NEW: plank walls from the ground to the roof: one along the whole back, one on the left side from the back corner to the left post; plain outside; front and right side open",
+   "NEW: walls of thick vertical planks on a knee-high base of concrete blocks, up to the roof: one along the whole back, one on the left side from the back corner to the left post; plain outside; front and right side open",
    "NEW: one straight roof of sun-bleached whitish corrugated metal over the back half only, resting on the back wall and on the tops of the two posts, ending just behind the beam"
   ],
   "proportions": "width : depth : height = 5.5 : 3.9 : 3.8. The pit takes two thirds of the width and one quarter of the depth. Beam at 0.85 of the height and open from above, roof just above it. Hook at half height. Table top at 0.25.",
@@ -3062,7 +3468,7 @@
    "ready"
   ],
   "conflicts": "Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Яма в картинке — тёмный проём в рамке из блоков: глубину делаем в Blender. Какие две стороны закрыты, не сказано: взяты зад и лево, чтобы камера справа-спереди видела яму. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "note": "Рецепт виден: 120 досок → настил и стены; 80 блоков → яма, цоколь стен, тумбы стоек, кромка настила; 40 железа → кран-балка и стойки. Предложение сверх Каталога: цоколь стен, тумбы стоек и кромка настила из блоков. Яма в картинке — тёмный проём в рамке из блоков: глубину делаем в Blender. Какие две стороны закрыты, не сказано: взяты зад и лево, чтобы камера справа-спереди видела яму. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "wood",
    "blocks",
@@ -3072,10 +3478,10 @@
    "cloth"
   ],
   "views": {
-   "front": "long beam between two posts across the full width, yellow hoist in the middle, pit with the block border below it, plank wall behind, table at the right in front with the vise at its left end and the padded box at its right end",
-   "right": "open side: right post in the middle, roof from it to the right, back wall edge-on at the right, narrow end of the table with the padded box at the left",
-   "back": "plain plank wall across the full width, roof above it, nothing else visible",
-   "left": "plank wall on the left half up to the left post in the middle, roof above it, open right half, table far behind at the right"
+   "front": "long thick beam between two posts on block pillars across the full width, yellow hoist in the middle, pit with the block border below it, plank wall on its block base behind, table at the right in front with the vise at its left end and the padded box at its right end",
+   "right": "open side: right post on its block pillar in the middle, roof from it to the right, back wall edge-on at the right, narrow end of the table with the padded box at the left",
+   "back": "plain plank wall on a block base across the full width, roof above it, nothing else visible",
+   "left": "plank wall on a block base on the left half up to the left post in the middle, roof above it, open right half, table far behind at the right"
   }
  },
  {
@@ -3087,7 +3493,9 @@
    "«Каталог» 2.5, таблица станка, строка 3",
    "«Каталог» 2.5, «Герой»: стол у правого переднего угла, ядро кладут в `core_socket` — на всех уровнях",
    "«Каталог» 4.1, «Уточнения договора…»: `arm_2`",
-   "«Камера и сетка» 2.4: 4 × 3 клетки"
+   "«Камера и сетка» 2.4: 4 × 3 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -3096,26 +3504,26 @@
    3.9,
    4
   ],
-  "summary_ru": "Мастерская с металлическими стенами и вывеской: электрическая таль с пультом, найденный жёлтый промышленный манипулятор на поворотной тумбе, сварочный аппарат на тележке, щиток с платами.",
-  "what_en": "Robot assembly workshop with an industrial robot arm and an electric hoist, idle and empty",
+  "summary_ru": "Мастерская с крашеными металлическими стенами и вывеской. Слева спереди большой жёлтый промышленный манипулятор, на балке электрическая таль с пультом, сзади сварочный аппарат и щиток с пятью платами.",
+  "what_en": "Robot assembly workshop with painted metal walls and a big industrial robot arm, idle and empty",
   "parts": [
-   "low rectangular deck of thick separate light planks",
-   "one wooden work table near the front right corner of the deck, long side along the front edge, one metal vise on its left end",
-   "one open box with soft dark padding on the right end of the table, empty",
-   "two identical dark steel posts, one at the left end, one at the right end, middle of the depth",
-   "one long dark steel crane beam fixed between the two posts, along the whole width",
-   "NEW: walls of light grey painted bolted metal panels: one along the whole back, one on the left side from the back corner to the left post; plain outside; front and right side open, no roof",
-   "NEW: top edge of the back wall, centre, facing the front: one long blank light painted signboard standing up above the wall",
-   "NEW: middle of the beam: one dark grey electric chain hoist, one chain with large links, one empty hook, one small push-button box hanging beside it on its own cable",
-   "NEW: left of the hook, on the floor: one big jointed industrial robot arm of exactly three segments, peeling yellow paint, folded, on a dark round swivel pedestal",
-   "NEW: back right, on the floor: one box-shaped dark grey welding machine on a small two-wheel cart, two thick dark cables coiled on its top",
-   "NEW: back wall, inside, right part, above the welding machine: one open metal electric box, exactly three large green circuit boards in it"
+   "KEPT: one wooden work table near the front right corner, long side along the front edge, one metal vise on its left end, one open empty box with soft dark padding on its right end",
+   "KEPT: centre: one long rectangular inspection pit along the width, dark inside, framed by a wide flat border of concrete blocks",
+   "KEPT: one very thick dark iron crane beam along the whole width, above the middle of the depth, between two thick dark iron posts on pillars of concrete blocks",
+   "REBUILT: floor around the pit: new thick planks with an edge of concrete blocks",
+   "REBUILT: walls of light grey painted bolted metal panels instead of planks, on the block base: one along the whole back, one on the left side from the back corner to the left post; plain outside; front and right side open",
+   "REBUILT: one level roof of the same light grey metal panels instead of corrugated sheet, over the back half only, behind the beam",
+   "REBUILT: middle of the beam: one big dark grey electric chain hoist instead of the yellow one, one chain with large links, one empty hook, one push-button box hanging beside it on its own cable",
+   "NEW: front edge of the roof, centre, facing the front: one long tall blank light painted signboard standing up",
+   "NEW: front left corner, on the floor, in the open: one huge jointed industrial robot arm of exactly three segments, peeling yellow paint, exactly four big round dark joint motors, folded, on a dark round swivel pedestal",
+   "NEW: back right, by the back wall: one box-shaped dark grey welding machine on a two-wheel cart, two thick dark cables coiled on its top",
+   "NEW: back wall, inside, above the welding machine: one large open metal electric box with exactly five large green circuit boards, one thick cable from it up to the beam"
   ],
-  "proportions": "width : depth : height = 5.5 : 3.9 : 4. The signboard top is the highest point, walls and posts are at 0.85. The folded arm is taller than a person, 0.55 of the height. Hook at half height. Table top at 0.25. The whole floor is open from above.",
+  "proportions": "width : depth : height = 5.5 : 3.9 : 4. The signboard top is the highest point, the roof is at 0.85 and the beam just below it. The folded arm is taller than a person, 0.6 of the height. The pit takes half of the width and one quarter of the depth. Hook at half height. Table top at 0.25. The front half of the floor and the arm are open from above.",
   "tones": [
-   "painted metal walls",
+   "painted metal walls and roof",
    "pedestal, beam and cables",
-   "yellow robot arm"
+   "big yellow robot arm"
   ],
   "wear": "working",
   "forbid": [
@@ -3123,11 +3531,11 @@
    "glowing core",
    "sparks",
    "second hoist",
+   "yellow hoist",
    "blast door",
    "glass dome",
    "plank walls",
-   "roof",
-   "pit"
+   "corrugated roof"
   ],
   "separate": [
    "корпус будущего работника на крюке (только при сборке)",
@@ -3173,23 +3581,24 @@
   "decals": [
    "рисунок вывески мастерской"
   ],
-  "conflicts": "Навес есть на ур. 2, крыша на ур. 4, а в строке ур. 3 крыши нет — не рисуем. Яма ур. 2 в строке ур. 3 тоже не названа. Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Цвет покраски стен не задан, только «светлый металл». Манипулятор лучше сделать вторым куском: три звена двигаются. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "conflicts": "Ямы и крыши в строке ур. 3 нет. Без них мастерская выглядела бы беднее ур. 2, поэтому яма осталась, а крыша перестроена (решение 2026-12-08 о преображении). Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
+  "note": "Рецепт виден: 120 досок → пол; 80 блоков → яма, цоколь, тумбы; 40 железа → балка и стойки; 10 проводов → кабели сварки, пульта и щитка; 5 плат → пять плат в щитке; 4 сервопривода → четыре сустава манипулятора. Предложение сверх Каталога: яма осталась с ур. 2, крыша перестроена из панелей, вывеска стоит на её кромке. Цвет покраски стен не задан, только «светлый металл». Манипулятор лучше сделать вторым куском: три звена двигаются. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "paint",
    "iron",
+   "blocks",
+   "wood",
    "yellow_paint",
    "dark_plastic",
-   "rubber",
-   "wood",
+   "cable",
    "cloth",
    "circuit"
   ],
   "views": {
-   "front": "beam between two posts across the full width, hoist with the hook in the middle, yellow robot arm left of it, welding machine and electric box at the right by the back wall, signboard above the wall, table at the right in front",
-   "right": "open side: right post in the middle, narrow end of the table at the left, welding machine near at the right, back wall edge-on at the right edge, yellow arm far behind",
-   "back": "plain panel wall across the full width, plain back of the signboard above its middle, nothing else visible",
-   "left": "panel wall on the left half up to the left post in the middle, open right half with the yellow arm partly visible, table far behind at the right, signboard edge-on at the top left"
+   "front": "huge yellow robot arm at the left in front, table at the right in front, pit between and behind them, beam between two posts across the full width, dark hoist with the hook in the middle, welding machine and electric box at the right by the back wall, signboard above the roof edge",
+   "right": "open side: right post in the middle, roof from it to the right, signboard edge-on above the post, narrow end of the table at the left, welding machine near at the right, back wall edge-on at the right edge, yellow arm far behind at the left",
+   "back": "plain panel wall on a block base across the full width, roof edge above it, plain back of the signboard above the middle",
+   "left": "panel wall on the left half up to the left post in the middle, roof above it, signboard edge-on above the post, huge yellow arm near the viewer in the open right half"
   }
  },
  {
@@ -3202,7 +3611,9 @@
    "«Каталог» 2.5, «Герой»: стол у правого переднего угла, ядро кладут в `core_socket` — на всех уровнях",
    "«Каталог» 2.5: оба пролёта в той же площадке по 3 м",
    "«Каталог» 1.2: дюраль на заклёпках",
-   "«Камера и сетка» 2.4: 4 × 3 клетки"
+   "«Камера и сетка» 2.4: 4 × 3 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "bunker",
   "kind": "building",
@@ -3211,23 +3622,23 @@
    3.9,
    4.2
   ],
-  "summary_ru": "Двойной бокс на два слота. Между пролётами вместо стенки стоит гермодверь бункера со штурвалом и жёлто-чёрной разметкой, сверху крыша из клёпаного дюраля.",
-  "what_en": "Double robot assembly bay divided by a bunker blast door, idle and empty",
+  "summary_ru": "Двойной бокс на два слота. Между пролётами стоит гермодверь бункера со штурвалом и жёлто-чёрной разметкой, стены из тёмной стали, сверху крыша из клёпаного дюраля, на балке две тали.",
+  "what_en": "Double robot assembly bay divided by a huge bunker blast door, idle and empty",
   "parts": [
-   "two equal open-front bays side by side, left and right, flat empty floor",
-   "dark steel walls: one along the whole back, one along the left side, one along the right side, each side wall covers the back two thirds of the depth; plain outside",
-   "centre, between the bays, along the depth: one thick steel bunker blast door standing as a fixed partition from the back wall to the front edge of the roof, yellow-black diagonal stripes on its front edge and along the edges of both its faces",
-   "right face of the blast door, middle: one large handwheel",
-   "one flat roof of light duralumin sheets with rows of large rivets, resting on the walls and the partition, over the back two thirds only",
-   "one thick dark steel beam under the front edge of the roof, along the whole width, from the left wall to the right wall",
-   "exactly two identical dark grey chain hoists hanging from this beam, one in the middle of each bay, each with one chain with large links and one empty hook",
-   "one wooden work table near the front right corner, long side along the front edge, one metal vise on its left end",
-   "on the right part of the table: exactly two identical open empty boxes with soft dark padding, side by side, one small unlit amber lamp on the front of each"
+   "KEPT: one very thick dark iron crane beam along the whole width, now under the front edge of the roof",
+   "KEPT: back wall of the right bay, inside: one large open metal electric box with exactly five large green circuit boards, one thick cable from it up to the beam",
+   "REBUILT: one wooden work table near the front right corner, long side along the front edge, one metal vise on its left end, on its right part exactly two identical open empty boxes with soft dark padding, side by side, one small unlit amber lamp on the front of each",
+   "REBUILT: floor without a pit: one deck of thick planks in each bay, framed by a wide border of concrete blocks",
+   "REBUILT: walls of dark alloy steel plates instead of light panels, on a knee-high base of concrete blocks: one along the whole back, one along the left side, one along the right side, each side wall covers the back two thirds of the depth; plain outside",
+   "REBUILT: one thick level roof of light duralumin sheets with rows of large rivets, resting on the walls, over the back two thirds only",
+   "REBUILT: exactly two identical dark grey electric chain hoists on the beam instead of one, one in the middle of each bay, each with a big round motor, one chain with large links and one empty hook",
+   "NEW: centre, between the two equal bays, along the depth: one very thick steel bunker blast door standing as a fixed partition from the back wall to the front edge of the roof, wide yellow-black diagonal stripes on its front edge and along the edges of both its faces",
+   "NEW: right face of the blast door, middle: one very large handwheel"
   ],
-  "proportions": "width : depth : height = 5.5 : 3.9 : 4.2. Each bay is half of the width. The roof is the highest point, the blast door is almost as tall. Hooks at half height. Table top at 0.25 of the height. The front third of the floor and the table are open from above. The handwheel is one quarter larger than real.",
+  "proportions": "width : depth : height = 5.5 : 3.9 : 4.2. Each bay is half of the width. The roof is the highest point, the blast door is almost as tall and one tenth of the width thick. Hooks at half height. Table top at 0.25 of the height. The front third of the floor and the table are open from above.",
   "tones": [
    "duralumin roof",
-   "walls",
+   "alloy steel walls",
    "yellow-black stripes, two small amber lamps"
   ],
   "wear": "slight",
@@ -3236,6 +3647,8 @@
    "glowing core",
    "robotic arm",
    "welding machine",
+   "signboard",
+   "pit",
    "glass dome",
    "solar panel",
    "white plastic panels",
@@ -3279,21 +3692,25 @@
    "slot_2"
   ],
   "conflicts": "Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Где стоят два гнезда ядра, не сказано: оба на столе, потому что герой подходит к нему. Какой пролёт первый, тоже не сказано: взят правый. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Рецепт виден: 120 досок → настил и стол; 80 блоков → рамка пола и цоколь; 40 железа → балка; провода и платы → щиток; 4 сервопривода → моторы двух талей; 10 легированной стали → стены; 10 дюраля → крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: щиток остался с ур. 3, пол из досок в рамке из блоков. Где стоят два гнезда ядра, не сказано: оба на столе, потому что герой подходит к нему. Первый пролёт — правый. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
-   "cast_iron",
+   "alloy_steel",
    "duralumin",
+   "iron",
    "clean_steel",
    "yellow_paint",
+   "blocks",
    "wood",
-   "cloth"
+   "cloth",
+   "cable",
+   "circuit",
+   "dark_plastic"
   ],
   "views": {
-   "front": "two open bays, striped front edge of the blast door in the centre, one hook in the middle of each bay, table with two padded boxes at the right in front, roof edge across the full width",
-   "right": "plain dark side wall on the right two thirds, roof above it, narrow end of the table in the open at the left",
-   "back": "plain dark wall across the full width, thin roof edge above it",
-   "left": "plain dark side wall on the left two thirds, roof above it, open floor at the right, table far behind at the right"
+   "front": "two open bays, thick striped front edge of the blast door in the centre, one hook in the middle of each bay, electric box on the back wall at the right, table with two padded boxes at the right in front, riveted roof edge across the full width",
+   "right": "plain dark side wall on a block base on the right two thirds, roof above it, narrow end of the table in the open at the left",
+   "back": "plain dark wall on a block base across the full width, roof edge above it",
+   "left": "plain dark side wall on a block base on the left two thirds, roof above it, open floor at the right, table far behind at the right"
   }
  },
  {
@@ -3307,7 +3724,9 @@
    "«Каталог» 2.5, «Герой»: стол у правого переднего угла, ядро кладут в `core_socket` — на всех уровнях",
    "«Каталог» 3.9: ядро босса 2 — цилиндр с обмоткой и изоляторами; силовой модуль",
    "«Каталог» 4.1, «Уточнения договора…»: верх колпака 4,92 м",
-   "«Камера и сетка» 2.4: 4 × 3 клетки"
+   "«Камера и сетка» 2.4: 4 × 3 клетки",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "corp",
   "kind": "building",
@@ -3316,33 +3735,32 @@
    3.9,
    4.9
   ],
-  "summary_ru": "Двойной бокс в белых панелях сервисного стенда Опекуна с янтарной полосой. Над центром крыши стеклянный колпак с ядром босса, к нему идут кабели от стойки силовых модулей, на крыше солнечные панели.",
-  "what_en": "Double robot service station with a glass dome and a core on the roof, idle and empty",
+  "summary_ru": "Двойной бокс в белых панелях сервисного стенда Опекуна с янтарной полосой. Над центром крыши большой стеклянный колпак с ядром босса, к нему идут кабели от стойки жёлтых силовых модулей, по бокам солнечные панели.",
+  "what_en": "Double robot service station in white panels with a big glass dome and a core on the roof, idle and empty",
   "parts": [
-   "two equal open-front bays side by side, left and right, flat empty floor",
-   "NEW: smooth matte white plastic panels on a dark steel frame: one wall along the whole back, one along the left side, one along the right side, each side wall covers the back two thirds of the depth; plain outside",
-   "NEW: one flat white plastic roof resting on the walls, over the back two thirds only, one thin unlit amber strip along its front edge",
-   "one thick dark steel beam under the front edge of the roof, along the whole width, from the left wall to the right wall",
-   "exactly two identical dark grey chain hoists hanging from this beam, one in the middle of each bay, each with one chain with large links and one empty hook",
-   "NEW: roof centre: one clear glass dome on a low round dark stand; inside it one upright dark steel cylinder core with one thick copper winding around its middle and one light ribbed ceramic insulator at each end",
-   "NEW: roof, left and right of the dome: exactly two equal flat dark solar panels, one on each side",
-   "NEW: back wall, inside, centre: one steel rack with exactly four identical yellow power modules with black stripes, two rows of two, two handles on top of each",
-   "NEW: exactly two thick dark cables from the top of the rack up the back wall, through the roof, to the dome stand",
-   "one wooden work table near the front right corner, long side along the front edge, one metal vise on its left end",
-   "on the right part of the table: exactly two identical open empty boxes with soft dark padding, side by side, one small unlit amber lamp on the front of each"
+   "KEPT: between the two equal open-front bays: one very thick steel bunker blast door standing as a fixed partition, wide yellow-black diagonal stripes on its front edge, one very large handwheel on its right face",
+   "KEPT: one very thick dark iron crane beam along the whole width under the front edge of the roof, exactly two identical dark grey electric chain hoists on it, one in the middle of each bay, each with one chain with large links and one empty hook",
+   "KEPT: one wooden work table near the front right corner, long side along the front edge, one metal vise on its left end, on its right part exactly two identical open empty boxes with soft dark padding, side by side, one small unlit amber lamp on the front of each",
+   "REBUILT: walls of smooth matte white plastic panels with rounded edges on a dark alloy steel frame: one along the whole back, one along the left side, one along the right side, each side wall covers the back two thirds of the depth; plain outside",
+   "REBUILT: one thick level white plastic roof with rounded corners and a duralumin rim, over the back two thirds only, one wide unlit amber strip along its front edge",
+   "REBUILT: floor: one deck of thick planks in each bay, framed by a wide border of concrete blocks",
+   "REBUILT: back wall of the left bay, inside: one white electric box, open, with exactly five large green circuit boards",
+   "NEW: roof centre: one big clear glass dome on a low round dark stand; inside it one upright dark steel cylinder core with one thick copper winding around its middle and one light ribbed ceramic insulator at each end",
+   "NEW: roof, left and right of the dome: exactly two equal large flat dark solar panels, one on each side",
+   "NEW: back wall of the right bay, inside: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two; exactly two thick dark cables from its top up the wall and through the roof to the dome stand"
   ],
   "proportions": "width : depth : height = 5.5 : 3.9 : 4.9. The dome is the highest point and one quarter of the width, the roof is at 0.75. Hooks at half of the roof height. The front third of the floor and the table are open from above.",
   "tones": [
    "white plastic panels",
-   "steel frame, solar panels",
+   "alloy steel frame, solar panels",
    "copper winding of the core under the dome"
   ],
   "wear": "slight",
   "forbid": [
    "robot body",
    "robotic arm",
-   "blast door",
-   "partition between the bays",
+   "dark steel walls",
+   "riveted roof",
    "plank walls",
    "rusty metal",
    "smoke",
@@ -3371,6 +3789,10 @@
    {
     "node": "hook_2",
     "what": "крюк левого пролёта; имя по образцу `hook`"
+   },
+   {
+    "node": "hermo_wheel",
+    "what": "штурвал гермодвери проворачивается, как на ур. 4"
    }
   ],
   "points": [
@@ -3383,25 +3805,29 @@
    "core_socket_2",
    "slot_2"
   ],
-  "conflicts": "Высота: в таблице 4,5 м, в «Уточнениях договора» 2026-12-07 верх колпака 4,92 м. Взято новое. Силовые модули: цвет в строке не назван, взят жёлтый корпус с чёрными полосами из Каталога 3.9. У верстака 5 и плавильни 3 тот же модуль назван белым. Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
-  "note": "Ядро под колпаком — часть модели: рецепт виден всегда. Колпак в Blender отдельным прозрачным материалом. Лучше 2 куска: станция и колпак с ядром. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Ядро — та же форма, что `core_boss_2` (03); янтарным его делает свечение в игре. Гермодверь-перегородка ур. 4 в строке ур. 5 не названа — не рисуем.",
+  "conflicts": "Высота: в таблице 4,5 м, в «Уточнениях договора» 2026-12-07 верх колпака 4,92 м. Взято новое. Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи. Площадка: ТЗ 6 × 5 м, Каталог и «Камера и сетка» 2.4 — 6 × 4,5 м (4 × 3 клетки). Взято новое, модель чуть меньше площадки.",
+  "note": "Рецепт виден: 120 досок → настил; 80 блоков → рамка пола; 40 железа → балка; провода → кабели к колпаку; платы → щиток; сервоприводы → моторы талей; дюраль → кромка крыши; гермомеханизмы → гермодверь; легированная сталь → каркас; 4 силовых модуля → стойка; ядро босса → под колпаком. Предложение сверх Каталога: гермодверь осталась с ур. 4: гермомеханизмы входят в цену («то же +…»). Ядро под колпаком — часть модели, форма как у `core_boss_2` (03); янтарным его делает свечение в игре. Колпак в Blender отдельным прозрачным материалом. Лучше 2 куска: станция и колпак с ядром. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "white_plastic",
-   "cast_iron",
+   "alloy_steel",
+   "iron",
+   "duralumin",
    "glass",
    "yellow_paint",
    "copper",
    "clean_steel",
-   "rubber",
+   "cable",
    "wood",
+   "blocks",
    "cloth",
    "solar_panel",
-   "clean_ceramic"
+   "clean_ceramic",
+   "circuit"
   ],
   "views": {
-   "front": "two open bays without a partition, one hook in the middle of each, yellow modules at the back in the centre, table with two padded boxes at the right in front, dome in the middle of the roof with one solar panel on each side",
+   "front": "two open white bays with the striped edge of the blast door between them, one hook in the middle of each, yellow modules on the back wall at the right, electric box on the back wall at the left, table with two padded boxes at the right in front, big dome in the middle of the roof with one solar panel on each side",
    "right": "plain white side wall on the right two thirds, one solar panel and the dome behind it on the roof, narrow end of the table in the open at the left",
-   "back": "plain white wall across the full width, dome in the middle of the roof with one solar panel on each side",
+   "back": "plain white wall across the full width, big dome in the middle of the roof with one solar panel on each side",
    "left": "plain white side wall on the left two thirds, one solar panel and the dome behind it on the roof, open floor at the right, table far behind at the right"
   }
  },
@@ -3493,7 +3919,9 @@
    "«Каталог» 2.5, таблица гаража, строка 2; площадка 8 × 10 м",
    "«Каталог» 2.5, рецепт: 4 силовых модуля",
    "«Каталог» 3.9, «Силовой модуль»",
-   "«Каталог» 4.1, «Уточнения договора…»: `door_roll`, `crane_hook` в покое поднят"
+   "«Каталог» 4.1, «Уточнения договора…»: `door_roll`, `crane_hook` в покое поднят",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -3502,32 +3930,34 @@
    10,
    6
   ],
-  "summary_ru": "Арочный ангар из гофрированного дюраля с высоким проёмом рулонных ворот. Внутри жёлтая кран-балка и стойка силовых модулей.",
-  "what_en": "Arched corrugated metal hangar with a tall open doorway, empty inside",
+  "summary_ru": "Гараж вырос в арочный ангар из гофрированного дюраля на стенах из блоков. Высокий проём рулонных ворот в раме из легированной стали, внутри жёлтая кран-балка и стойка силовых модулей.",
+  "what_en": "Large arched corrugated metal hangar on low block walls with a very tall open doorway, empty inside",
   "parts": [
-   "one long half-round arched hangar shell of light corrugated duralumin, wide even ribs running over the arch from the left ground to the right ground",
-   "back: one flat closed half-round wall of the same corrugated metal, plain",
-   "front: one flat half-round wall of the same metal with one large rectangular doorway in the centre, open and dark inside",
-   "front, on the wall right above the doorway: one long horizontal box with the rolled-up door",
-   "inside, close behind the front wall, its lower edge level with the top of the doorway: one yellow crane beam from left to right, fixed to the shell at both ends, one empty hook raised close to the beam",
-   "inside, at the back wall, right: one steel rack with exactly four identical yellow power modules with black stripes, two rows of two"
+   "KEPT: front, on the ground: one flat thin concrete pad in front of the doorway, as wide as the hangar, now shorter",
+   "KEPT: front, on the wall above the middle of the doorway: one simple wall lamp with a metal shade, off",
+   "REBUILT: left and right walls of concrete blocks with visible joints, now low, thick and longer, carrying the arch; the same low block wall along the back and at both sides of the doorway",
+   "REBUILT: instead of the flat roof: one huge half-round arched shell of light corrugated duralumin on the block walls, wide even ribs running over the arch from left to right; one thick dark alloy steel arch along its front edge and one along its back edge",
+   "REBUILT: front and back above the block walls: flat half-round walls of the same corrugated metal, the back one plain and closed",
+   "REBUILT: instead of the blue swing gates: one very tall rectangular doorway in the centre of the front, open and dark inside, in a thick dark alloy steel frame, one long horizontal box with the rolled-up door right above it, under the lamp",
+   "NEW: inside, close behind the front wall, its lower edge level with the top of the doorway: one thick yellow crane beam from left to right, fixed to the shell at both ends, one empty hook raised close to the beam",
+   "NEW: inside, at the back wall, right: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two"
   ],
-  "proportions": "width : depth : height = 8 : 10 : 6. The arch reaches the ground at both sides, no separate roof. The doorway takes three quarters of the height and 0.6 of the width, tall enough for a very big truck.",
+  "proportions": "width : depth : height = 8 : 10 : 6. The hangar takes the back 0.85 of the depth, the pad the rest. The block walls are one fifth of the height, the arch rises from them to the full height. The doorway takes three quarters of the height and 0.6 of the width, tall enough for a very big truck.",
   "tones": [
-   "duralumin",
-   "doorway",
+   "duralumin and concrete blocks",
+   "doorway and alloy steel arches",
    "yellow crane beam"
   ],
   "wear": "slight",
   "forbid": [
    "vehicle",
    "airplane",
-   "block walls",
    "flat roof",
-   "swing gates",
+   "blue swing gates",
+   "full-height block walls",
    "windows",
    "chimney",
-   "concrete pad"
+   "glowing lamp"
   ],
   "separate": [
    "полотно рулонных ворот `door_roll`: в покое опущено, плоская деталь в Blender",
@@ -3553,20 +3983,22 @@
    "ready",
    "veh_slot"
   ],
-  "conflicts": "Высота проёма: не ниже 4,35 м, в прежней модели было 3,59 м; в пропорциях записано 0,75 высоты, это 4,5 м. Силовые модули: цвет в строке не назван, взят жёлтый корпус с чёрными полосами из Каталога 3.9. У верстака 5 и плавильни 3 тот же модуль назван белым. Площадка 8 × 10 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 6 × 7 клеток (9 × 10,5 м); модель входит с отступом.",
-  "note": "Проём показан открытым: тона Каталога — «тёмный проём» и «жёлтая кран-балка», с закрытыми воротами их не видно. Кран и стойку лучше сделать вторым куском.",
-  "base": null,
+  "conflicts": "Высота проёма: не ниже 4,35 м, в прежней модели было 3,59 м; в пропорциях записано 0,75 высоты, это 4,5 м. Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи. Площадка 8 × 10 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 6 × 7 клеток (9 × 10,5 м); модель входит с отступом.",
+  "note": "Рецепт виден: 60 блоков → нижние стены; 30 легированной стали → арки и рама проёма; 20 дюраля → оболочка; 4 силовых модуля → стойка. Предложение сверх Каталога: арка стоит на низких стенах из блоков, бетонная площадка и лампа остались с ур. 1. Глубина ангара 8,5 м: вездеход длиной 7,3 м входит. Проём показан открытым: тона Каталога — «тёмный проём» и «жёлтая кран-балка». Кран и стойку лучше сделать вторым куском. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "duralumin",
+   "blocks",
+   "concrete",
+   "alloy_steel",
    "yellow_paint",
    "clean_steel",
-   "cast_iron"
+   "paint"
   ],
   "views": {
-   "front": "half-round front wall with the large dark doorway in the centre, roller box above it, lower edge of the yellow crane beam and the hook just visible inside under the top of the doorway, yellow modules deep inside at the right",
-   "right": "long plain arched shell with vertical ribs, straight level top edge, no openings",
-   "back": "plain closed half-round wall, no doorway",
-   "left": "the same as the right side: long plain arched shell with vertical ribs"
+   "front": "half-round front with a dark steel arch around it, very tall dark doorway in its steel frame in the centre, roller box and lamp above it, low block walls at both sides, edge of the yellow crane beam and the hook visible inside under the top of the doorway, yellow modules deep inside at the right, pad below",
+   "right": "low block wall along the hangar with the long arched shell above it, vertical ribs, straight level top edge, dark steel arch edge at each end, thin pad on the ground at the left",
+   "back": "plain closed half-round wall above a low block wall, dark steel arch around it, no doorway, no pad",
+   "left": "the same as the right side mirrored: low block wall, long arched shell with vertical ribs, thin pad on the ground at the right"
   }
  },
  {
@@ -3651,7 +4083,9 @@
   "source": [
    "«Каталог» 2.6, «Рудный инкубатор»: образец — гальваническая ванна и теплица, число ванн равно числу ячеек",
    "«Каталог» 2.6, таблица инкубатора, строка 2",
-   "«Каталог» 3.7, «Литиевая батарея»: белый блок"
+   "«Каталог» 3.7, «Литиевая батарея»: белый блок",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -3660,16 +4094,18 @@
    4,
    3.5
   ],
-  "summary_ru": "Прозрачный купол на геодезическом дюралевом каркасе. Под ним четыре тёмные ванны с голубым рассолом и стойка литиевых батарей.",
-  "what_en": "Geodesic dome greenhouse over four baths of light blue brine, for growing ore, idle",
+  "summary_ru": "Теплица стала прозрачным куполом на геодезическом дюралевом каркасе. К двум прежним ваннам добавились ещё две, во всех голубой рассол; медные шины ведут к большой стойке литиевых батарей.",
+  "what_en": "Large geodesic dome greenhouse over four baths of light blue brine, for growing ore, idle",
   "parts": [
-   "one oval dome frame of thick light duralumin tubes joined into large triangles, standing on the ground, the same on all four sides",
-   "clear plain panels in all the triangles, except one wide doorway-sized opening without panels at the front centre",
-   "inside, on the ground: exactly four identical dark rectangular baths in two rows of two, left and right, front and back",
-   "every bath is full to the rim: flat calm surface of light blue brine, one steel rod lying across the rim from left to right",
-   "inside, at the back centre: one steel rack with exactly six identical white battery blocks, three rows of two"
+   "KEPT: exactly two identical dark rectangular alloy steel baths on the ground, one at the front left, one at the front right, now shorter",
+   "KEPT: between the left and right baths, along the depth: two parallel flat copper bars, now leading to the battery rack",
+   "REBUILT: instead of the film tunnel and the block box: one big oval dome frame of very thick light duralumin tubes joined into large triangles, standing on the ground, the same on all four sides",
+   "REBUILT: instead of film: clear plain panels in all the triangles, except one wide doorway-sized opening without panels at the front centre",
+   "NEW: exactly two more identical baths right behind the old ones, so there are exactly four, two rows of two",
+   "NEW: all four baths are full to the rim: flat calm surface of light blue brine, one steel rod lying across the rim from left to right",
+   "NEW: inside, at the back centre: one large steel rack with exactly ten identical white battery blocks, five rows of two"
   ],
-  "proportions": "width : depth : height = 5 : 4 : 3.5. The dome takes the whole footprint. Baths are waist high, each one quarter of the width. The tubes are thick, only a few large triangles.",
+  "proportions": "width : depth : height = 5 : 4 : 3.5. The dome takes the whole footprint and the full height. Baths are waist high, each one quarter of the width. The battery rack is taller than a person. The tubes are thick, only a few large triangles.",
   "tones": [
    "duralumin frame",
    "baths",
@@ -3682,6 +4118,7 @@
    "glow",
    "bubbles",
    "arched film tunnel",
+   "steel hoops",
    "concrete blocks",
    "fifth bath"
   ],
@@ -3704,20 +4141,20 @@
    "crystal_4"
   ],
   "conflicts": "Площадка 5 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 4 × 3 клетки (6 × 4,5 м); модель входит с отступом. У химлаборатории те же 5 × 4 м решили ужать до 3 × 3 клеток — для инкубатора такого решения нет.",
-  "note": "Чем закрыт каркас, не сказано: прозрачное — из слов «образец собран из теплицы». Штанги — из общего образца: металл нарастает на электродах. Проём спереди — чтобы герой видел ванны. Прозрачные панели и рассол сделать в Blender своими материалами. Лучше 2 куска: ванны со стойкой и купол. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Рецепт виден: 20 дюраля → каркас купола; 10 лития → десять батарей в стойке. Предложение сверх Каталога: две ванны и медные шины остались с ур. 1. Чем закрыт каркас, не сказано: прозрачное — из слов «образец собран из теплицы». Проём спереди — чтобы герой видел ванны. Прозрачные панели и рассол сделать в Blender своими материалами. Лучше 2 куска: ванны со стойкой и купол. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "duralumin",
    "glass",
-   "cast_iron",
+   "alloy_steel",
    "clean_steel",
+   "copper",
    "white_plastic"
   ],
   "views": {
-   "front": "whole dome, opening in the centre at the bottom, through it and the clear panels two front baths with blue brine, left and right, battery rack behind between them",
-   "right": "dome closed with panels, two baths behind them one at the left and one at the right, rack at the right edge inside",
-   "back": "dome closed with panels, back of the battery rack in the middle, one bath on each side of it",
-   "left": "dome closed with panels, two baths behind them, rack at the left edge inside"
+   "front": "whole dome, opening in the centre at the bottom, through it and the clear panels two front baths with blue brine, left and right, copper bars between them leading to the tall battery rack behind",
+   "right": "dome closed with panels, two baths behind them one at the left and one at the right, battery rack at the right edge inside",
+   "back": "dome closed with panels, back of the tall battery rack in the middle, one bath on each side of it",
+   "left": "dome closed with panels, two baths behind them, battery rack at the left edge inside"
   }
  },
  {
@@ -3729,7 +4166,9 @@
    "«Каталог» 2.6, «Рудный инкубатор»: образец — гальваническая ванна и теплица, число ванн равно числу ячеек",
    "«Каталог» 2.6, таблица инкубатора, строка 3; рецепт — 4 военных процессора",
    "«Каталог» 3.9, «Военный процессор»: оливковый блок с рёбрами",
-   "«Каталог» 4.1, «Уточнения договора…»: `door_1…6`, `fan_w`, `fan_e`"
+   "«Каталог» 4.1, «Уточнения договора…»: `door_1…6`, `fan_w`, `fan_e`",
+   "«Схема» 4: цена этого уровня",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "military",
   "kind": "building",
@@ -3738,16 +4177,17 @@
    4,
    3.5
   ],
-  "summary_ru": "Шесть автоклавов в ряд: лежащие титановые цилиндры с круглыми дверцами на струбцинах. Вокруг оливковые шкафы с рёбрами радиаторов и военными процессорами.",
-  "what_en": "Row of six horizontal autoclaves with military cabinets around, for growing ore, idle",
+  "summary_ru": "Купола нет: ванны стали шестью закрытыми автоклавами — титановыми цилиндрами с круглыми дверцами на струбцинах. За ними высокие оливковые шкафы с военными процессорами, посередине прежняя стойка батарей.",
+  "what_en": "Row of six large horizontal titanium autoclaves with tall military cabinets, for growing ore, idle",
   "parts": [
-   "front: exactly six identical horizontal closed cylinders of smooth dark titanium, dark grey metal with a bluish-violet sheen, side by side in one row from left to right, lying along the depth, on one waist-high dark steel frame",
-   "front end of every cylinder: one round titanium door, closed, held by exactly four equal steel screw clamps around its edge, one small round light glass window in the middle",
-   "behind the cylinders, along the whole width: one row of exactly four equal tall olive painted metal cabinets with vertical radiator ribs on their fronts, plain back",
-   "front of these cabinets, above the cylinders: exactly four identical olive ribbed processor blocks, one on each cabinet",
-   "left end and right end of the row of cylinders: one lower olive cabinet at each end, as tall as the cylinders, with one big round cooling fan on its outer side"
+   "KEPT: back centre: one tall steel rack with exactly ten identical white battery blocks, five rows of two, facing the front",
+   "REBUILT: front, instead of the open baths: exactly six identical horizontal closed cylinders of smooth dark titanium with a bluish-violet sheen, side by side in one row from left to right, lying along the depth, on one waist-high dark steel frame",
+   "REBUILT: front end of every cylinder: one round titanium door, closed, held by exactly four equal big steel screw clamps around its edge, one round light glass window in the middle",
+   "NEW: behind the cylinders, instead of the dome: exactly four equal tall olive painted metal cabinets with vertical radiator ribs on their fronts, two at the left and two at the right of the battery rack, plain back",
+   "NEW: front of these cabinets, above the cylinders: exactly four large identical olive ribbed processor blocks, one on each cabinet",
+   "NEW: left end and right end of the row of cylinders: one lower olive cabinet at each end, as tall as the cylinders, with one big round cooling fan on its outer side"
   ],
-  "proportions": "width : depth : height = 5 : 4 : 3.5. The back cabinets are the highest point. Cylinders are chest high, the row of doors takes three quarters of the width. Clamps are oversized.",
+  "proportions": "width : depth : height = 5 : 4 : 3.5. The back cabinets are the highest point, the battery rack is at two thirds of the height. Cylinders are chest high, the row of doors takes three quarters of the width. Clamps and processor blocks are oversized.",
   "tones": [
    "bluish-violet highlights on the titanium",
    "titanium cylinders and olive cabinets",
@@ -3757,8 +4197,10 @@
   "forbid": [
    "plants",
    "dome",
+   "duralumin tubes",
    "glowing windows",
    "open baths",
+   "blue brine",
    "seventh cylinder",
    "weapons",
    "yellow-black stripes"
@@ -3820,19 +4262,19 @@
    "crystal_6"
   ],
   "conflicts": "Площадка 5 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 4 × 3 клетки (6 × 4,5 м); модель входит с отступом. У химлаборатории те же 5 × 4 м решили ужать до 3 × 3 клеток — для инкубатора такого решения нет.",
-  "note": "В строке «ряд цилиндров», поэтому один ряд; высоту 3,5 м дают шкафы. Внутрь цилиндров при нарезке нужен полый объём: за дверцей видны кристаллы. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Рецепт виден: 20 титанового сплава → шесть цилиндров с дверцами; 4 военных процессора → четыре блока на шкафах. Предложение сверх Каталога: стойка батарей осталась с ур. 2. В строке «ряд цилиндров», поэтому один ряд; высоту 3,5 м дают шкафы. Внутрь цилиндров при нарезке нужен полый объём: за дверцей видны кристаллы. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
+   "titanium",
    "paint",
    "glass",
    "cast_iron",
    "clean_steel",
-   "titanium"
+   "white_plastic"
   ],
   "views": {
-   "front": "row of six round doors across three quarters of the width, one lower olive cabinet at each end, four tall olive cabinets with processor blocks above and behind",
+   "front": "row of six round doors across three quarters of the width, one lower olive cabinet at each end, behind and above them two tall olive cabinets with processor blocks at the left, the white battery rack in the centre, two more tall cabinets at the right",
    "right": "lower olive cabinet with the big round fan at the left, side of one tall cabinet at the right, cylinders hidden",
-   "back": "plain flat backs of four tall olive cabinets across the full width, cylinders hidden",
+   "back": "plain flat backs of four tall olive cabinets, two at each side, lower back of the battery rack between them, cylinders hidden",
    "left": "lower olive cabinet with the big round fan at the right, side of one tall cabinet at the left, cylinders hidden"
   }
  },
@@ -4074,7 +4516,8 @@
   "status": "ready",
   "source": [
    "«Каталог» 2.6, таблица копра, строка 2; «Шкив крутится, бадья ходит вверх-вниз»",
-   "«Каталог» 4.1, «Уточнения договора…»: узел `rope`"
+   "«Каталог» 4.1, «Уточнения договора…»: узел `rope`",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -4083,16 +4526,16 @@
    4,
    7
   ],
-  "summary_ru": "Стальной решётчатый копёр со шкивом наверху. Рядом тёмная будка с электролебёдкой, жёлтая бадья на канате.",
-  "what_en": "Steel lattice mine headframe with a winch booth, idle",
+  "summary_ru": "Деревянный копёр сменила высокая решётчатая башня из светлой стали. Шкив и жёлтая бадья остались, вместо ручного ворота — электролебёдка в тёмной будке.",
+  "what_en": "Tall steel lattice mine headframe with a winch booth, idle",
   "parts": [
-   "left and centre: one square lattice tower of light steel, four legs, exactly three large equal X-braces one above another on each of the four sides, slightly narrower at the top",
-   "top of the tower: one big iron wheel pulley in an open steel bracket, its flat side facing the front",
-   "inside the tower, on the ground: one square dark shaft opening with a low steel rim",
-   "right side, next to the tower: one small dark metal booth with a flat roof, plain back, left and right walls, its front open",
-   "inside the booth: one electric winch with one cable drum, its axis from front to back",
-   "one steel cable from the winch through the booth roof slanting up over the pulley and down inside the tower to the bucket",
-   "inside the tower: one yellow metal bucket hanging on the cable just above the shaft, empty"
+   "KEPT: one yellow metal bucket hanging just above the shaft, empty, now on a steel cable",
+   "KEPT: top centre of the frame: one big iron wheel pulley, its flat side facing the front, now in an open steel bracket",
+   "REBUILT: left and centre, instead of the two log letters A: one tall square lattice tower of thick light steel, four legs, exactly three large equal X-braces one above another on each of the four sides, slightly narrower at the top",
+   "REBUILT: inside the tower, on the ground: one square dark shaft opening, now with a steel rim",
+   "NEW: right side, next to the tower, instead of the hand windlass: one dark metal booth with a flat roof, plain back, left and right walls, its front open",
+   "NEW: inside the booth: one big electric winch with one cable drum, its axis from front to back",
+   "NEW: one steel cable from the winch through the booth roof slanting up over the pulley and down inside the tower to the bucket"
   ],
   "proportions": "width : depth : height = 4 : 4 : 7. The tower takes the left 0.6 of the width and the full height. The booth is a bit taller than a person, one third of the height. The pulley is as wide as one third of the tower.",
   "tones": [
@@ -4103,6 +4546,8 @@
   "wear": "working",
   "forbid": [
    "wooden logs",
+   "rope",
+   "crank handle",
    "closed tower walls",
    "cabin on top",
    "mine cart",
@@ -4139,14 +4584,12 @@
    "ready"
   ],
   "conflicts": "Площадка 4 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 3 клетки (4,5 × 4,5 м), как у склада; модель входит с отступом.",
-  "note": "Решётку можно собрать в Blender, если Tripo слепит её в сплошную стенку. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Цены у этого уровня нет: копёр растёт с уровнем шахтёра (Каталог 2.6). Предложение сверх Каталога: сохранены шкив и жёлтая бадья. Решётку можно собрать в Blender, если Tripo слепит её в сплошную стенку. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "clean_steel",
    "cast_iron",
    "yellow_paint",
-   "iron",
-   "rope"
+   "iron"
   ],
   "views": {
    "front": "lattice tower at the left with the round pulley on top and the yellow bucket inside at the bottom, dark booth at the right, open, winch drum inside, cable slanting from the booth up to the pulley",
@@ -4163,7 +4606,8 @@
   "source": [
    "«Каталог» 2.6, таблица копра, строка 3; «Шкив крутится, бадья ходит вверх-вниз»",
    "«Каталог» 4.1: `sheave`, `winch`, `bucket` у всех трёх",
-   "«Интерфейс и уведомления» 5.3, значок шахты: «башенка с колесом»"
+   "«Интерфейс и уведомления» 5.3, значок шахты: «башенка с колесом»",
+   "Решение пользователя 2026-12-08: новый уровень — преображение (ПРАВИЛА, п. 4)"
   ],
   "family": "repaired",
   "kind": "building",
@@ -4172,16 +4616,16 @@
    4,
    8
   ],
-  "summary_ru": "Закрытая обшитая башня-копёр с тёмной кабиной наверху и янтарным фонарём. У подножия вагонетка на рельсах.",
-  "what_en": "Tall closed mine headframe tower with a cabin on top, idle",
+  "summary_ru": "Копёр стал закрытой обшитой башней с тёмной кабиной наверху, шкивом над ней и янтарным фонарём. Внизу широкий проём к стволу с прежней жёлтой бадьёй, от него рельсы с вагонеткой.",
+  "what_en": "Very tall closed mine headframe tower with a dark cabin on top and a mine cart, idle",
   "parts": [
-   "back and centre: one tall square tower clad in large plain light metal panels, the same on all four sides",
-   "top of the tower: one dark metal cabin, slightly wider than the tower, flat roof, plain walls",
-   "roof of the cabin, centre: one big iron wheel pulley in an open steel bracket, its flat side facing the right side",
-   "front edge of the cabin roof, centre: one amber lantern, unlit",
-   "front of the tower, at the bottom, centre: one wide dark doorway; inside it one steel bucket on a cable above a square dark shaft opening",
-   "front, on the ground: two short parallel steel rails straight from the doorway to the front edge",
-   "on the front part of the rails: one empty steel mine cart with four equal wheels"
+   "KEPT: very top, above the cabin roof: one big iron wheel pulley in an open steel bracket, its flat side facing the front",
+   "KEPT: at the bottom inside the tower: one yellow metal bucket on a steel cable above a square dark shaft opening, seen through the doorway",
+   "REBUILT: back and centre, instead of the open lattice: one tall wide square tower closed with large plain light metal panels, the same on all four sides, one thick light steel corner post at each edge",
+   "NEW: top of the tower: one big dark metal cabin, clearly wider than the tower, flat roof, plain walls",
+   "NEW: front edge of the cabin roof, centre: one amber lantern, unlit",
+   "NEW: front of the tower, at the bottom, centre: one wide dark doorway",
+   "NEW: front, on the ground: two parallel steel rails straight from the doorway to the front edge; on them one empty steel mine cart with four equal wheels"
   ],
   "proportions": "width : depth : height = 4 : 4 : 8. The tower takes 0.6 of the width and of the depth and stands at the back edge. The cabin is at 0.75 to 0.9 of the height, the pulley is the highest point. The doorway is taller than a person. The cart is waist high and narrower than the doorway.",
   "tones": [
@@ -4225,21 +4669,20 @@
    "ready"
   ],
   "conflicts": "В строке ур. 3 шкива и бадьи нет, а текст под таблицей и Каталог 4.1 дают `sheave`, `winch` и `bucket` всем трём копрам. Шкив и бадья нарисованы, лебёдка внутри башни. Площадка 4 × 4 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 3 клетки (4,5 × 4,5 м), как у склада; модель входит с отступом.",
-  "note": "Лучше 2 куска: башня и вагонетка с рельсами. Материал обшивки и цвет вагонетки и бадьи не заданы. Проём внизу нужен, чтобы были видны ствол и бадья. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
-  "base": null,
+  "note": "Цены у этого уровня нет: копёр растёт с уровнем шахтёра (Каталог 2.6). Предложение сверх Каталога: сохранены шкив и жёлтая бадья. Лучше 2 куска: башня и вагонетка с рельсами. Материал обшивки и цвет вагонетки не заданы. Проём внизу нужен, чтобы были видны ствол и бадья. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
   "materials": [
    "duralumin",
    "cast_iron",
    "iron",
    "clean_steel",
-   "glass",
-   "rope"
+   "yellow_paint",
+   "glass"
   ],
   "views": {
-   "front": "tall tower in the centre, dark cabin on top with the lantern in the middle of its roof edge and the pulley edge-on behind it, doorway at the bottom, mine cart in front of it",
-   "right": "plain tower at the right, round pulley on the cabin roof, lantern at the left edge of the cabin roof, rails with the cart on the ground at the left",
-   "back": "plain tower in the centre, plain cabin on top, pulley edge-on above it, no doorway",
-   "left": "plain tower at the left, round pulley on the cabin roof, lantern at the right edge of the cabin roof, rails with the cart on the ground at the right"
+   "front": "tall closed tower in the centre, wide dark cabin on top with the lantern in the middle of its roof edge and the round pulley above and behind it, doorway at the bottom with the yellow bucket inside, mine cart in front of it",
+   "right": "plain tower at the right, wide cabin on top, pulley edge-on above the cabin roof, lantern at the left edge of the cabin roof, rails with the cart on the ground at the left",
+   "back": "plain tower in the centre, plain cabin on top, round pulley above it, no doorway",
+   "left": "plain tower at the left, wide cabin on top, pulley edge-on above the cabin roof, lantern at the right edge of the cabin roof, rails with the cart on the ground at the right"
   }
  },
  {

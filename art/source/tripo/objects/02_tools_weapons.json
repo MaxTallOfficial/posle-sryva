@@ -1466,23 +1466,55 @@
   "id_new": true,
   "name": "Поплавок удочки, тир 2",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "source": [
    "«Каталог» 3.1, таблица «Вид», строка «Удочка, 2»: заводской поплавок, оранжевый",
    "«Каталог» 4.2: назван только один `bobber`"
   ],
   "family": "oldworld",
   "kind": "small",
-  "summary_ru": "Заводской оранжевый поплавок для телескопической удочки. Форма в документах не описана.",
-  "what_en": "Factory-made fishing float",
+  "summary_ru": "Заводской поплавок телескопической удочки: гладкое пластиковое веретено, верх оранжевый, низ белый, сверху короткая тонкая антенна.",
+  "what_en": "Factory-made plastic fishing float, spindle-shaped, standing upright",
   "parts": [
-   "one factory-made fishing float, orange"
+   "one smooth round plastic spindle body, widest in the middle, narrowing evenly to the top and to the bottom, the same from all sides: upper half orange, lower half white, one clean level border between them",
+   "one short thin straight orange plastic antenna standing upright on the top end of the body"
   ],
   "separate": [
    "леска — рисует игра"
   ],
-  "question": "Какой формы заводской поплавок второй удочки? В карточке только «заводской» и «оранжевый». Предлагаю гладкое пластиковое веретено: оранжевый верх, белый низ, короткая тонкая антенна сверху.",
-  "note": "У самодельного поплавка (пробка с пером) другая форма, поэтому это отдельный объект."
+  "note": "Вид утверждён пользователем 2026-12-08. У самодельного поплавка (пробка с пером) другая форма, поэтому это отдельный объект. Размер не задан: поплавок ≈ 2,7 × 13 см, ×1,5 («Каталог» 1.5).",
+  "size_m": [
+   0.04,
+   0.04,
+   0.2
+  ],
+  "wear": "working",
+  "proportions": "total height is five times the greatest width. The body is the lower four fifths of the height, the antenna is the upper fifth.",
+  "tones": [
+   "white lower half",
+   "soft grey shading on the lower half",
+   "orange upper half and antenna"
+  ],
+  "forbid": [
+   "cork",
+   "feather",
+   "ball shape",
+   "metal nut",
+   "fishing hook",
+   "fishing line",
+   "stripes",
+   "rings",
+   "water"
+  ],
+  "materials": [
+   "plastic"
+  ],
+  "views": {
+   "front": "spindle body, orange above and white below, short thin antenna on top",
+   "right": "same as front",
+   "back": "same as front",
+   "left": "same as front"
+  }
  },
  {
   "id": "tool_cutter_1",

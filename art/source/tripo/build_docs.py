@@ -54,6 +54,7 @@ MATERIALS = {
     'cloth': 'CLOTH: thick matte fabric in large simple folds, visible chunky seams, no fine weave.',
     'leather': 'LEATHER: matte warm brown, thick edges, large simple creases.',
     'rope': 'ROPE: thick, few large clear turns.',
+    'plant_coloured': 'COLOURED PLANT: living matte leaves, stems and fruit in the colours listed above, thick simple shapes, soft lighter edges, one clear middle vein, no plastic shine.',
     'cable': 'CABLES: thick smooth insulated electric cables, matte, dark unless another colour is listed, few simple bends.',
     'wire': 'WIRE: smooth thick metal wire, dark warm grey, a few clear turns with a twisted knot, not rope.',
     'ceramic': 'CERAMIC AND ENAMEL: smooth matte surface, one soft highlight, a few large chips.',
@@ -90,7 +91,14 @@ REF = ('The two attached pictures, an axe and a repair station, are STYLE REFERE
 
 
 # Уровни и состояния одной вещи (решение пользователя 2026-12-08): последней, после двух референсов стиля, прикладывается картинка прошлого уровня.
-UP = ('The LAST attached picture is the previous version of this same object. Draw its next version, in the same four views and at the same scale. '
+# Решение пользователя 2026-12-08: новый уровень — тот же станок, который стал заметно лучше: не одна добавленная деталь, но и не другой станок.
+UP = ('The LAST attached picture is the previous level of this same station. Draw the SAME station after a good upgrade, in the same four views and at the same scale: it became better, it was not replaced by another one. '
+      'Keep its layout, its general shape and the parts marked KEPT in their old places, so that it is recognised at once. '
+      'Parts marked IMPROVED are the same parts in the same places, made stronger and neater, as described. Parts marked NEW are added, large and clearly visible. '
+      'The upgrade must be obvious at a glance. Parts of the last picture that are not in the list are gone.')
+
+# Работники и состояния: меняется только то, что перечислено.
+UP_SAME = ('The LAST attached picture is the previous version of this same object. Draw its next version, in the same four views and at the same scale. '
       'Every part of the list below that already exists in the last picture stays exactly the same: shape, place, size, colour. '
       'Parts of the last picture that are not in the list are gone. Parts of the list that are not in the last picture are added, made by the same hands.')
 
@@ -171,7 +179,7 @@ def prompt_image(o):
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
             'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
             'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
-            + (f'{GROW if o["id"].startswith("crop_") else UP}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
+            + (f'{GROW if o["id"].startswith("crop_") else UP if o["kind"] == "building" and re.search(r"_[2-9]$", o["id"]) else UP_SAME}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
             f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 

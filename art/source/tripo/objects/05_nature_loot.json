@@ -360,7 +360,7 @@
   "id": "stump_willow",
   "name": "Пень ивы",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«ТЗ убежища» 2.3: пень после любого дерева",
@@ -369,12 +369,52 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Пень срубленной ивы у пруда. Кора ивы в документах не описана.",
-  "parts": [],
-  "question": "Какая кора у ивы? Предлагаю серо-бурую с глубокими продольными бороздами; форма пня — как у берёзы и сосны, срез по толщине ствола.",
+  "size_m": [
+   0.85,
+   0.85,
+   0.45
+  ],
+  "faces": 600,
+  "summary_ru": "Пень ивы: серо-бурая кора с глубокими продольными бороздами, светлый срез с кольцами, корни.",
+  "what_en": "Willow tree stump left after felling, a low round trunk with roots",
+  "parts": [
+   "one short thick round trunk stump with a flat, nearly horizontal cut on top, bare fresh wood",
+   "exactly five wide growth rings on the top cut, one inside another",
+   "thick grey-brown willow bark all around the trunk with deep long grooves running along it; bark ends at the cut in a raised rim",
+   "exactly five thick roots at the bottom, growing out of the trunk and flattening at the tips: the thickest one to the front, two to the right side, one to the back, one to the left side, covered with the same bark"
+  ],
+  "proportions": "width : depth : height = 0.85 : 0.85 : 0.45. The cut is two thirds of the full width.",
+  "views": {
+   "front": "thickest root points at the viewer, two roots overlap at the right edge, one root at the left edge, cut with rings visible on top",
+   "right": "two roots point at the viewer, the thickest root at the left edge, the back root at the right edge",
+   "back": "the thinner back root points at the viewer, two overlapping roots at the left edge, one root at the right edge, thickest root hidden",
+   "left": "one root points at the viewer, the back root at the left edge, the thickest root at the right edge"
+  },
+  "materials": [
+   "wood",
+   "bark"
+  ],
+  "tones": [
+   "honey-brown fresh cut",
+   "deep bark grooves",
+   "grey-brown bark"
+  ],
+  "wear": "none",
+  "forbid": [
+   "white bark",
+   "bark plates",
+   "leaves",
+   "mushrooms",
+   "moss",
+   "axe"
+  ],
+  "separate": [
+   "ямка после корчевания — декаль"
+  ],
   "points": [
    "hit"
-  ]
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Толщина ствола ивы в документах не задана, взята как у сосны; срез подогнать в Blender под готовую иву. Число корней выбрано для генератора."
  },
  {
   "id": "log_fallen_birch",
@@ -987,18 +1027,54 @@
   "id": "ledge_ramp",
   "name": "Пандус на уступ",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«ТЗ убежища» 7.6",
    "«ТЗ убежища» 2.5: строитель бесплатно ставит пандус на уступ, станок 5",
    "«ТЗ убежища» 3.2: уступ 1,5 м по X 24"
   ],
-  "family": "repaired",
+  "family": "salvage",
   "kind": "structure",
-  "summary_ru": "Въезд на уступ высотой 1,5 м к каменистому склону. Из чего он сделан, документы не говорят.",
-  "parts": [],
-  "question": "Из чего пандус на уступ: доски или каменная насыпь? Предлагаю пологий дощатый настил с поперечными рейками на брусчатых опорах, 3 × 6 × 1,5 м, чтобы въезжал и шахтёр."
+  "size_m": [
+   3,
+   6,
+   1.5
+  ],
+  "faces": 3000,
+  "summary_ru": "Пологий дощатый настил с поперечными рейками на брусчатых опорах. Въезд с передней стороны, верх сзади, у уступа.",
+  "what_en": "Long gentle wooden ramp leading up to a ledge",
+  "parts": [
+   "one straight sloping deck of wide planks lying across from left to right, starting on the ground at the front and rising to the full height at the back",
+   "exactly eight narrow wooden cross strips on top of the deck from left to right, evenly spaced from front to back",
+   "exactly three pairs of square upright timber posts under the deck, one post of each pair at the left edge and one at the right edge: at one third of the length, at two thirds and at the back end",
+   "exactly two long timber beams under the deck from front to back, left and right, resting on the posts"
+  ],
+  "proportions": "width : depth : height = 3 : 6 : 1.5. The slope is even. Each pair of posts is taller than the one before it. Strips are as thick as one plank.",
+  "views": {
+   "front": "the deck rises away from the viewer with eight cross strips, the low end near the viewer, no posts in front",
+   "right": "long low triangle: the ground end at the left, the high end at the right, three posts under the beam",
+   "back": "the high end: two tall posts at the edges, the deck edge on top, open space between them",
+   "left": "long low triangle: the high end at the left, the ground end at the right, three posts under the beam"
+  },
+  "materials": [
+   "wood"
+  ],
+  "tones": [
+   "plank deck top",
+   "shade under the deck",
+   "cross strips, a deeper brown"
+  ],
+  "wear": "working",
+  "forbid": [
+   "railings",
+   "stairs",
+   "stones",
+   "wheels",
+   "ropes",
+   "cross braces"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Число реек и опор выбрано для генератора. Боковые балки — чтобы настил держался на опорах."
  },
  {
   "id": "concrete_block",
@@ -1922,10 +1998,10 @@
   "note": "Занимает грядку целиком, 1,5 × 1,5 м. Качание и блеск — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить."
  },
  {
-  "id": "crop_pepper",
-  "name": "Перец",
+  "id": "crop_pepper_s1",
+  "name": "Перец, стадия 1: всходы",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Экономика» 4, таблица культур, строка «Перец»: блюда с бонусом к урону",
@@ -1934,10 +2010,104 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Кустик перца на грядке. Сорт и цвет плодов в документах не названы.",
-  "parts": [],
-  "variants": "Стадии как у остальных культур: всходы, куст без плодов, созрел.",
-  "question": "Какой перец растёт на грядке: острый стручковый или сладкий болгарский? Предлагаю острый, с длинными оранжевыми стручками: он идёт в «Острое рагу», а красный в убежище запрещён."
+  "size_m": [
+   0.18,
+   0.18,
+   0.15
+  ],
+  "faces": 800,
+  "summary_ru": "Росток перца: короткий стебель и четыре листа.",
+  "what_en": "Young chilli pepper seedling",
+  "parts": [
+   "one short upright green stem in the centre",
+   "exactly four pointed oval green leaves on short stalks at the top of the stem: front, right, back, left"
+  ],
+  "proportions": "width : depth : height = 0.18 : 0.18 : 0.15. Leaves are half as long as the plant is wide.",
+  "views": {
+   "front": "four leaves: the front one points at the viewer, one at the left edge, one at the right edge",
+   "right": "four leaves: the right one points at the viewer, the front one at the left edge, the back one at the right edge",
+   "back": "four leaves: the back one points at the viewer, the right one at the left edge, the left one at the right edge",
+   "left": "four leaves: the left one points at the viewer, the back one at the left edge, the front one at the right edge"
+  },
+  "materials": [
+   "plant"
+  ],
+  "tones": [
+   "green leaf tops",
+   "green leaf undersides",
+   "pale green stem"
+  ],
+  "wear": "none",
+  "forbid": [
+   "flowers",
+   "peppers",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками."
+ },
+ {
+  "id": "crop_pepper_ripe",
+  "name": "Перец: урожай созрел",
+  "priority": "—",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Экономика» 4, таблица культур, строка «Перец»: блюда с бонусом к урону",
+   "«Схема» 15: «Острое рагу» — 2 перца",
+   "«Каталог» 1.9: красного нет у полезных вещей"
+  ],
+  "family": "nature",
+  "kind": "nature",
+  "size_m": [
+   0.5,
+   0.5,
+   0.6
+  ],
+  "faces": 2000,
+  "base": "crop_pepper_s1",
+  "summary_ru": "Кустик острого перца с длинными оранжевыми стручками.",
+  "what_en": "Ripe chilli pepper plant with long orange pods",
+  "parts": [
+   "one thick upright green stem in the centre, splitting at half height into exactly four green branches: front, right, back, left",
+   "exactly four large pointed oval green leaves on each branch, with clear gaps between them",
+   "exactly eight long narrow pointed orange peppers hanging down, two from each branch, each on a short green cap"
+  ],
+  "proportions": "width : depth : height = 0.5 : 0.5 : 0.6. Each pepper is one quarter of the plant height, larger than real. The plant has grown since the last picture: draw it large, filling its cell.",
+  "views": {
+   "front": "four branches with leaves: the front one points at the viewer, one at the left edge, one at the right edge, two orange peppers hang from each",
+   "right": "four branches with leaves: the right one points at the viewer, the front one at the left edge, the back one at the right edge, two orange peppers hang from each",
+   "back": "four branches with leaves: the back one points at the viewer, the right one at the left edge, the left one at the right edge, two orange peppers hang from each",
+   "left": "four branches with leaves: the left one points at the viewer, the back one at the left edge, the front one at the right edge, two orange peppers hang from each"
+  },
+  "materials": [
+   "plant",
+   "food"
+  ],
+  "tones": [
+   "green leaves",
+   "green stems and gaps",
+   "bright orange peppers"
+  ],
+  "wear": "none",
+  "forbid": [
+   "red colour",
+   "round bell peppers",
+   "flowers",
+   "soil",
+   "pot",
+   "round solid bush shape"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "variants": "Стадия 2 — эта же модель в Blender: без стручков, масштаб 0,65.",
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Число стручков выбрано для генератора."
  },
  {
   "id": "crop_apple_tree",
@@ -2104,7 +2274,7 @@
   "id": "wild_herbs",
   "name": "Лекарственные травы",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Лут» 7, строка «Лекарственные травы»",
@@ -2112,18 +2282,56 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Растение Агрокомплекса для медика 2-го уровня. Какое именно, документы не говорят.",
-  "parts": [],
+  "size_m": [
+   0.6,
+   0.6,
+   0.75
+  ],
+  "faces": 2000,
+  "summary_ru": "Шалфей: широкие серо-зелёные листья и высокие фиолетовые колосья цветков.",
+  "what_en": "Wild sage plant in bloom",
+  "parts": [
+   "exactly eight wide oval grey-green leaves growing from one point into a low open clump: two to the front, two to the right, two to the back, two to the left",
+   "exactly five tall upright green stems from the centre of the clump: the tallest in the middle, four lower ones at the front, right, back and left",
+   "one long thick violet flower spike on the upper half of each stem, made of large simple rounded blossoms in rings"
+  ],
+  "proportions": "width : depth : height = 0.6 : 0.6 : 0.75. Leaves take the lower third of the height. Spikes are about twice thicker than real.",
+  "views": {
+   "front": "leaves low at the bottom, the tallest violet spike in the middle, lower spikes around it",
+   "right": "the same plant: the tallest spike in the middle, lower spikes around it, leaves at the bottom",
+   "back": "the same plant: the tallest spike in the middle, lower spikes around it, leaves at the bottom",
+   "left": "the same plant: the tallest spike in the middle, lower spikes around it, leaves at the bottom"
+  },
+  "materials": [
+   "plant"
+  ],
+  "tones": [
+   "grey-green leaves",
+   "green stems and gaps",
+   "violet flower spikes"
+  ],
+  "wear": "none",
+  "forbid": [
+   "white flowers",
+   "blue flowers",
+   "dried bunch",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "лекарственные травы — ресурс"
+  ],
   "points": [
    "use"
   ],
-  "question": "Какое растение показываем как «лекарственные травы»? Предлагаю шалфей: широкие серо-зелёные листья и высокие фиолетовые колосья цветков, его не спутать ни с ромашкой, ни со льном."
+  "variants": "Сорвал — растение пусто навсегда (Лут 7): колосья в отдельный узел и прятать. Семена сажают дома (Лут 7): стадии — эта же модель в Blender, всходы — одни листья, масштаб 0,4; вторая — без колосьев, масштаб 0,65.",
+  "note": "Вид утверждён пользователем 2026-12-08. Размер взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Если Tripo слепит зелень в комок, переделать её карточками. Число листьев и колосьев выбрано для генератора."
  },
  {
   "id": "wild_moonflower",
   "name": "Лунник",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Лут» 7, строка «Лунник»: только ночью",
@@ -2132,22 +2340,111 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Мутантное растение, которое собирают только ночью; семена можно посадить дома.",
-  "parts": [],
+  "size_m": [
+   0.45,
+   0.45,
+   0.85
+  ],
+  "faces": 2000,
+  "summary_ru": "Лунник: высокий стебель с плоскими круглыми серебристыми стручками, похожими на луны.",
+  "what_en": "Honesty plant (Lunaria) with flat round silver seed pods",
+  "parts": [
+   "one tall straight upright straw-brown stem",
+   "exactly four short straw-brown side branches on the upper half of the stem, at different heights: front, right, back, left",
+   "exactly nine flat round silver-white seed pods, thin discs with a raised rim: two on each side branch, one on the top of the stem"
+  ],
+  "proportions": "width : depth : height = 0.45 : 0.45 : 0.85. Each pod is one quarter of the plant width, larger than real. Pods fill the upper half of the plant.",
+  "views": {
+   "front": "four branches with silver pods: the front one points at the viewer, one at the left edge, one at the right edge, one pod on the very top",
+   "right": "four branches with silver pods: the right one points at the viewer, the front one at the left edge, the back one at the right edge, one pod on the very top",
+   "back": "four branches with silver pods: the back one points at the viewer, the right one at the left edge, the left one at the right edge, one pod on the very top",
+   "left": "four branches with silver pods: the left one points at the viewer, the back one at the left edge, the front one at the right edge, one pod on the very top"
+  },
+  "materials": [
+   "dry_plant"
+  ],
+  "tones": [
+   "silver-white pods",
+   "straw-brown stem",
+   "cool light rim of the pods"
+  ],
+  "wear": "none",
+  "forbid": [
+   "green leaves",
+   "flowers",
+   "glow",
+   "soil",
+   "pot"
+  ],
   "separate": [
-   "ночное свечение — материалом в игре"
+   "ночное свечение стручков холодным белым — материалом в игре"
   ],
   "points": [
    "use"
   ],
-  "variants": "Дикий и выращенный на грядке — одна модель. Днём растения нет (дикое) или оно закрыто (на грядке).",
-  "question": "Как выглядит лунник? Предлагаю настоящее растение лунник: высокий стебель с плоскими круглыми серебристыми стручками, похожими на луны; ночью они светятся холодным белым."
+  "variants": "Дикий и спелый на грядке — одна модель. Дикий виден только ночью; на грядке растёт только ночью (Лут 7), днём не светится. Стадии 1 и 2 — `crop_moonflower_s1`.",
+  "note": "Вид утверждён пользователем 2026-12-08. Размер взят по настоящему растению и чуть увеличен, чтобы читалось с 20 м. Если Tripo слепит зелень в комок, переделать её карточками. Число стручков выбрано для генератора. Точное растение — лунник (Lunaria)."
  },
  {
-  "id": "crop_mutant_2",
-  "name": "Мутантная культура, 2-й тир",
+  "id": "crop_moonflower_s1",
+  "name": "Лунник, стадия 1: всходы",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Лут» 7, строка «Лунник»: только ночью",
+   "«Мир» 11: мутантные растения, например лунник",
+   "«Схема» 14, 15: регенерирующий гель, ночной отвар"
+  ],
+  "family": "nature",
+  "kind": "nature",
+  "size_m": [
+   0.2,
+   0.2,
+   0.15
+  ],
+  "faces": 800,
+  "summary_ru": "Росток лунника на грядке.",
+  "what_en": "Young honesty plant (Lunaria) seedling",
+  "parts": [
+   "one short upright green stem",
+   "exactly four wide heart-shaped green leaves with large blunt teeth, on short stalks from the stem: front, right, back, left"
+  ],
+  "proportions": "width : depth : height = 0.2 : 0.2 : 0.15. Each leaf is almost half of the plant width.",
+  "views": {
+   "front": "four leaves: the front one points at the viewer, one at the left edge, one at the right edge",
+   "right": "four leaves: the right one points at the viewer, the front one at the left edge, the back one at the right edge",
+   "back": "four leaves: the back one points at the viewer, the right one at the left edge, the left one at the right edge",
+   "left": "four leaves: the left one points at the viewer, the back one at the left edge, the front one at the right edge"
+  },
+  "materials": [
+   "plant"
+  ],
+  "tones": [
+   "green leaf tops",
+   "green leaf undersides",
+   "pale green stem"
+  ],
+  "wear": "none",
+  "forbid": [
+   "seed pods",
+   "flowers",
+   "glow",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "variants": "Стадия 2 — эта же модель в Blender, масштаб 2. Спелая — `wild_moonflower`.",
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Лист взят у настоящего лунника."
+ },
+ {
+  "id": "crop_mutant_2_s1",
+  "name": "Мутантная культура 2-го тира, стадия 1: всходы",
+  "priority": "—",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Экономика» 4, таблица культур, строка «Мутантные культуры»",
@@ -2156,16 +2453,112 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Культура из теплиц Агрокомплекса. Известно только, что её зелень яркая и неестественного оттенка.",
-  "parts": [],
-  "variants": "Стадии на грядке как у остальных культур; дикая в теплице — спелая стадия.",
-  "question": "Что это за растение? Предлагаю листовую капусту-переростка высотой 0,6 м: толстые волнистые листья ядовито-бирюзового цвета с фиолетовыми жилками."
+  "size_m": [
+   0.25,
+   0.25,
+   0.15
+  ],
+  "faces": 800,
+  "summary_ru": "Росток мутантной капусты: несколько толстых волнистых листьев.",
+  "what_en": "Young seedling of an unnatural leafy cabbage",
+  "parts": [
+   "exactly four thick wavy-edged leaves growing from one point into a low open rosette: front, right, back, left; toxic turquoise colour",
+   "one thick violet middle vein with two side veins on each leaf"
+  ],
+  "proportions": "width : depth : height = 0.25 : 0.25 : 0.15. Each leaf is half as wide as it is long.",
+  "views": {
+   "front": "four leaves: the front one points at the viewer, one at the left edge, one at the right edge",
+   "right": "four leaves: the right one points at the viewer, the front one at the left edge, the back one at the right edge",
+   "back": "four leaves: the back one points at the viewer, the right one at the left edge, the left one at the right edge",
+   "left": "four leaves: the left one points at the viewer, the back one at the left edge, the front one at the right edge"
+  },
+  "materials": [
+   "plant_coloured"
+  ],
+  "tones": [
+   "toxic turquoise leaves",
+   "deep turquoise centre",
+   "violet veins"
+  ],
+  "wear": "none",
+  "forbid": [
+   "green leaves",
+   "flowers",
+   "fruit",
+   "glow",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного."
  },
  {
-  "id": "crop_mutant_3",
-  "name": "Мутантная культура, 3-й тир",
+  "id": "crop_mutant_2_ripe",
+  "name": "Мутантная культура 2-го тира: урожай созрел",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Экономика» 4, таблица культур, строка «Мутантные культуры»",
+   "«Лут» 7, строка «Мутантные культуры»: Агрокомплекс",
+   "«Каталог» 3.7, «Салат из мутантной зелени»: яркая зелень неестественного оттенка"
+  ],
+  "family": "nature",
+  "kind": "nature",
+  "size_m": [
+   0.65,
+   0.65,
+   0.6
+  ],
+  "faces": 2000,
+  "base": "crop_mutant_2_s1",
+  "summary_ru": "Листовая капуста-переросток: толстые волнистые листья ядовито-бирюзового цвета с фиолетовыми жилками.",
+  "what_en": "Overgrown leafy cabbage of unnatural colour, ripe",
+  "parts": [
+   "one short thick turquoise stalk in the centre",
+   "exactly four large thick wavy-edged outer leaves growing from the stalk and arching outwards: front, right, back, left; toxic turquoise colour",
+   "exactly four equal upright inner leaves of the same kind around the centre, standing in the gaps between the outer ones",
+   "one thick violet middle vein with four side veins on each leaf"
+  ],
+  "proportions": "width : depth : height = 0.65 : 0.65 : 0.6. The inner leaves are the full height, the outer ones half of it. Leaves are about twice thicker than real. The plant has grown since the last picture: draw it large, filling its cell.",
+  "views": {
+   "front": "four outer leaves: the front one points at the viewer, one at the left edge, one at the right edge, upright inner leaves above them",
+   "right": "four outer leaves: the right one points at the viewer, the front one at the left edge, the back one at the right edge, upright inner leaves above them",
+   "back": "four outer leaves: the back one points at the viewer, the right one at the left edge, the left one at the right edge, upright inner leaves above them",
+   "left": "four outer leaves: the left one points at the viewer, the back one at the left edge, the front one at the right edge, upright inner leaves above them"
+  },
+  "materials": [
+   "plant_coloured"
+  ],
+  "tones": [
+   "toxic turquoise leaves",
+   "deep turquoise gaps",
+   "violet veins"
+  ],
+  "wear": "none",
+  "forbid": [
+   "closed cabbage head",
+   "green leaves",
+   "flowers",
+   "glow",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "variants": "Стадия 2 — эта же модель в Blender: без внутренних листьев, масштаб 0,65. Дикая в теплице Агрокомплекса — спелая стадия.",
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного. Число листьев выбрано для генератора."
+ },
+ {
+  "id": "crop_mutant_3_s1",
+  "name": "Мутантная культура 3-го тира, стадия 1: всходы",
+  "priority": "—",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Экономика» 4, таблица культур, строка «Мутантные культуры»",
@@ -2174,16 +2567,110 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Культура из лабораторий Научного института. Вид не описан.",
-  "parts": [],
-  "variants": "Стадии на грядке как у остальных культур.",
-  "question": "Что это за растение? Предлагаю низкий куст с тремя крупными полупрозрачными синими плодами-каплями на толстых белых стеблях: форма не похожа ни на одну обычную культуру."
+  "size_m": [
+   0.18,
+   0.18,
+   0.15
+  ],
+  "faces": 800,
+  "summary_ru": "Росток: три толстых белых стебля без плодов.",
+  "what_en": "Young sprout of an unnatural plant: three thick white stems",
+  "parts": [
+   "exactly three short thick smooth white stems growing from one point and leaning outwards: one to the front, one to the back left, one to the back right; rounded tips"
+  ],
+  "proportions": "width : depth : height = 0.18 : 0.18 : 0.15. Each stem is one quarter as thick as it is long.",
+  "views": {
+   "front": "one stem leans at the viewer, two stems behind it lean to the left edge and the right edge",
+   "right": "the front stem leans to the left edge, the two others overlap and lean to the right",
+   "back": "two stems lean to the left edge and the right edge, the front stem hidden behind them",
+   "left": "the front stem leans to the right edge, the two others overlap and lean to the left"
+  },
+  "materials": [
+   "plant_coloured"
+  ],
+  "tones": [
+   "white stems",
+   "cool grey shade at the base",
+   "pale blue stem tips"
+  ],
+  "wear": "none",
+  "forbid": [
+   "leaves",
+   "fruit",
+   "flowers",
+   "glow",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` только ради матовой поверхности с цветом из списка: `plant` требует зелёного."
+ },
+ {
+  "id": "crop_mutant_3_ripe",
+  "name": "Мутантная культура 3-го тира: урожай созрел",
+  "priority": "—",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Экономика» 4, таблица культур, строка «Мутантные культуры»",
+   "«Лут» 7, строка «Мутантные культуры»: Институт",
+   "«Схема» 14, 15: регенерирующий гель, деликатес из редкой рыбы"
+  ],
+  "family": "nature",
+  "kind": "nature",
+  "size_m": [
+   0.6,
+   0.6,
+   0.4
+  ],
+  "faces": 2000,
+  "base": "crop_mutant_3_s1",
+  "summary_ru": "Низкий куст: три крупных полупрозрачных синих плода-капли на толстых белых стеблях.",
+  "what_en": "Low unnatural plant with three large blue drop-shaped fruits, ripe",
+  "parts": [
+   "exactly three thick smooth white stems growing from one point and arching outwards: one to the front, one to the back left, one to the back right",
+   "one large smooth drop-shaped blue fruit hanging from the tip of each stem, narrow end up, half-clear"
+  ],
+  "proportions": "width : depth : height = 0.6 : 0.6 : 0.4. Each fruit is one third of the plant width and half of its height; it hangs just above the ground. The plant has grown since the last picture: draw it large, filling its cell.",
+  "views": {
+   "front": "one stem leans at the viewer, two stems behind it lean to the left edge and the right edge, a blue fruit hangs from each tip",
+   "right": "the front stem leans to the left edge, the two others overlap and lean to the right, a blue fruit hangs from each tip",
+   "back": "two stems lean to the left edge and the right edge, the front stem hidden behind them, a blue fruit hangs from each tip",
+   "left": "the front stem leans to the right edge, the two others overlap and lean to the left, a blue fruit hangs from each tip"
+  },
+  "materials": [
+   "plant_coloured",
+   "glass"
+  ],
+  "tones": [
+   "white stems",
+   "deep blue lower side of the fruits",
+   "blue fruits"
+  ],
+  "wear": "none",
+  "forbid": [
+   "leaves",
+   "fourth fruit",
+   "flowers",
+   "glow",
+   "soil",
+   "pot"
+  ],
+  "separate": [
+   "почва и грядка — `bed`",
+   "сорванный урожай — значок и модель ресурса"
+  ],
+  "variants": "Стадия 2 — эта же модель в Blender: без плодов, масштаб 0,65. Дикая в Институте — спелая стадия.",
+  "note": "Вид утверждён пользователем 2026-12-08. Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и блеск спелого — в шейдере. Размер взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, переделать её карточками. Материал `plastic` — только для матовых белых стеблей, плоды — `glass`. Листьев в утверждённом виде нет."
  },
  {
   "id": "vein_iron",
   "name": "Жила железной руды",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«ТЗ убежища» 7.6: жилы железной и медной руды со стадиями",
@@ -2193,20 +2680,53 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Жила в старом руднике убежища, на Угольном разрезе и Механическом заводе. Размер и вид в документах не заданы.",
-  "parts": [],
+  "size_m": [
+   2.7,
+   1.8,
+   1.6
+  ],
+  "faces": 2000,
+  "summary_ru": "Серый скальный выступ, наискось через него толстая выпуклая полоса ржаво-бурой руды со стальным блеском на сколах.",
+  "what_en": "Rock outcrop with a thick vein of iron ore",
+  "parts": [
+   "one solid grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: rust-brown, with large flat broken faces of dark shiny steel-grey"
+  ],
+  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+  "views": {
+   "front": "the band crosses the whole front from the lower left to the upper right",
+   "right": "plain rock side, the band in profile at the upper left edge and on top",
+   "back": "plain rock, only the end of the band at the top edge, at the upper left",
+   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
+  },
+  "materials": [
+   "stone"
+  ],
+  "tones": [
+   "grey rock faces",
+   "steel-grey broken ore faces",
+   "rust-brown ore"
+  ],
+  "wear": "none",
+  "forbid": [
+   "green ore",
+   "crystals",
+   "loose stones",
+   "grass",
+   "glow",
+   "pickaxe"
+  ],
   "points": [
    "hit"
   ],
-  "variants": "Предложение: 3 стадии, 100, 60 и 30 %, — полоса руды выбирается, скала проседает. В документе сказано только «со стадиями».",
-  "question": "Как выглядит любая жила? Предлагаю серый скальный выступ 2,7 × 1,8 × 1,6 м, через который наискось идёт толстая выпуклая полоса руды; у железа полоса ржаво-бурая с тёмным стальным блеском на сколах.",
-  "note": "Ответ задаёт форму всех остальных жил: у них своя порода, свой цвет и свои куски руды."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+  "note": "Вид утверждён пользователем 2026-12-08. Форма общая для жил в скале."
  },
  {
   "id": "vein_copper",
   "name": "Жила медной руды",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«ТЗ убежища» 7.6",
@@ -2216,19 +2736,54 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Отдельная жила в старом руднике, беднее железной.",
-  "parts": [],
+  "size_m": [
+   2.7,
+   1.8,
+   1.6
+  ],
+  "faces": 2000,
+  "summary_ru": "Такой же выступ, полоса — зелёные округлые корки малахита с рыжими медными сколами.",
+  "what_en": "Rock outcrop with a thick vein of copper ore",
+  "parts": [
+   "one solid grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: rounded green malachite crusts, with exactly four large orange-brown copper chips between them"
+  ],
+  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+  "views": {
+   "front": "the band crosses the whole front from the lower left to the upper right",
+   "right": "plain rock side, the band in profile at the upper left edge and on top",
+   "back": "plain rock, only the end of the band at the top edge, at the upper left",
+   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
+  },
+  "materials": [
+   "stone",
+   "copper"
+  ],
+  "tones": [
+   "grey rock faces",
+   "shaded gaps in the ore",
+   "green malachite"
+  ],
+  "wear": "none",
+  "forbid": [
+   "rust-brown ore",
+   "crystals",
+   "loose stones",
+   "grass",
+   "glow",
+   "pickaxe"
+  ],
   "points": [
    "hit"
   ],
-  "question": "Какого цвета медная руда? Предлагаю зелёные округлые корки малахита с рыжими медными сколами: так её не спутать с железной.",
-  "note": "Форма жилы общая, см. вопрос у `vein_iron`."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`."
  },
  {
   "id": "vein_lead",
   "name": "Жила свинцовой руды",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 1-й тир",
@@ -2236,19 +2791,55 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Руда 1-го тира. На локациях свинец в основном из лома, руда есть в шахте.",
-  "parts": [],
+  "size_m": [
+   2.7,
+   1.8,
+   1.6
+  ],
+  "faces": 2000,
+  "summary_ru": "Светлая порода с полосой серебристо-серых кубических кристаллов.",
+  "what_en": "Rock outcrop with a thick vein of lead ore",
+  "parts": [
+   "one solid light grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: large tightly packed cubic crystals, opaque, silver-grey, with flat metallic faces"
+  ],
+  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+  "views": {
+   "front": "the band crosses the whole front from the lower left to the upper right",
+   "right": "plain rock side, the band in profile at the upper left edge and on top",
+   "back": "plain rock, only the end of the band at the top edge, at the upper left",
+   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
+  },
+  "materials": [
+   "stone"
+  ],
+  "tones": [
+   "grey rock",
+   "gaps between the cubes",
+   "silver-grey cubes"
+  ],
+  "wear": "none",
+  "forbid": [
+   "rust-brown ore",
+   "green ore",
+   "pointed crystals",
+   "loose stones",
+   "grass",
+   "glow",
+   "pickaxe"
+  ],
   "points": [
    "hit"
   ],
-  "conflicts": "Схема 1 называет жилу свинца, а «Металлы» 3 ни на одной локации её не ставят: только лом свинца и «попутно свинец».",
-  "question": "На какой локации стоит жила свинца? Предлагаю Угольный разрез; вид — серебристо-серые кубические кристаллы в светлой породе."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+  "conflicts": "Схема 1 называет жилу свинца, а «Металлы» 3 ни на одной локации её не ставят. Решено: стоит на Угольном разрезе.",
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`."
  },
  {
   "id": "vein_coal",
   "name": "Угольная жила",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 1-й тир",
@@ -2257,19 +2848,54 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Каменный уголь Угольного разреза; по «Миру» жилы там крупные.",
-  "parts": [],
+  "size_m": [
+   3,
+   2,
+   1.2
+  ],
+  "faces": 2000,
+  "summary_ru": "Угольный пласт: низкая чёрная ступень из крупных блестящих блоков под тонким слоем светлой породы.",
+  "what_en": "Low step of a coal seam under a thin layer of light rock",
+  "parts": [
+   "one low wide step of black coal, made of large tightly packed angular blocks with flat shiny faces, visible on the front, left side and right side",
+   "one thin flat layer of light rock lying on top of the coal, covering it completely, with an uneven front edge",
+   "flat plain back, flat bottom"
+  ],
+  "proportions": "width : depth : height = 3 : 2 : 1.2. The rock layer is one sixth of the height, the coal takes the rest. Coal blocks are about one fifth of the width.",
+  "views": {
+   "front": "a wide wall of black coal blocks, the thin light layer above it",
+   "right": "shorter wall of coal blocks, the thin light layer above it",
+   "back": "flat plain back: black below, the thin light layer above",
+   "left": "shorter wall of coal blocks, the thin light layer above it"
+  },
+  "materials": [
+   "coal",
+   "stone"
+  ],
+  "tones": [
+   "rock layer",
+   "black coal",
+   "cool highlights on the coal faces"
+  ],
+  "wear": "none",
+  "forbid": [
+   "loose lumps",
+   "slanting ore band",
+   "grass",
+   "glow",
+   "pickaxe"
+  ],
   "points": [
    "hit"
   ],
-  "question": "Уголь — такая же полоса в скале или сплошной пласт? Предлагаю пласт: низкая чёрная ступень 3 × 2 × 1,2 м из крупных блестящих блоков под тонким слоем светлой породы.",
-  "note": "Разрез — место крупных жил, поэтому размер больше обычного."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать блоки спереди назад.",
+  "note": "Вид утверждён пользователем 2026-12-08. Разрез — место крупных жил (Мир 8), поэтому размер больше обычного."
  },
  {
   "id": "vein_saltpeter",
   "name": "Наросты селитры",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 1-й тир",
@@ -2277,18 +2903,52 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Особый источник: не жила в скале, а белые наросты в погребах и коровниках Заброшенного посёлка.",
-  "parts": [],
+  "size_m": [
+   1.5,
+   0.5,
+   1
+  ],
+  "faces": 2000,
+  "summary_ru": "Кусок старой кирпичной стены по пояс, покрытый толстой белой бугристой коркой селитры.",
+  "what_en": "Waist-high piece of old brick wall covered with white saltpeter crust",
+  "parts": [
+   "one straight low piece of old brown brick wall, broken uneven top edge, plain flat back",
+   "one thick white crust of large rounded bumps on the front, covering most of the bricks and hanging over the top edge; bare bricks visible along the bottom and at both ends"
+  ],
+  "proportions": "width : depth : height = 1.5 : 0.5 : 1. The crust covers three quarters of the front and is as thick as one quarter of the depth.",
+  "views": {
+   "front": "white bumpy crust over most of the wall, bare bricks along the bottom and at both ends",
+   "right": "narrow brick end of the wall, the crust sticks out at the left edge",
+   "back": "plain brick wall, a little crust along the top edge",
+   "left": "narrow brick end of the wall, the crust sticks out at the right edge"
+  },
+  "materials": [
+   "brick"
+  ],
+  "tones": [
+   "white crust",
+   "brown bricks",
+   "cool shade between the bumps"
+  ],
+  "wear": "none",
+  "forbid": [
+   "snow",
+   "crystals",
+   "plants",
+   "mould",
+   "whole building"
+  ],
   "points": [
    "hit"
   ],
-  "question": "На чём растёт селитра: на стене или на земле? Предлагаю кусок старой кирпичной стены по пояс, 1,5 × 0,5 × 1 м, покрытый толстой белой бугристой коркой: его можно ставить к любой стене погреба и теплицы."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать куски корки.",
+  "note": "Вид утверждён пользователем 2026-12-08. Ставится к любой стене погреба, коровника и теплицы."
  },
  {
   "id": "vein_quartz",
   "name": "Жила кварца",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 1-й тир",
@@ -2296,59 +2956,163 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Минерал для прицелов и электроники, попутный на Угольном разрезе.",
-  "parts": [],
+  "size_m": [
+   2.7,
+   1.8,
+   1.6
+  ],
+  "faces": 2000,
+  "summary_ru": "Пучок крупных белых гранёных кристаллов из трещины в тёмной породе.",
+  "what_en": "Dark rock outcrop with a cluster of large white quartz crystals",
+  "parts": [
+   "one solid matte dark grey rock outcrop with big flat facets, a plain back and a flat bottom",
+   "one wide crack in the middle of the front and top of the rock",
+   "exactly seven thick six-sided pointed milky white crystals growing out of the crack in one bunch: the tallest in the middle pointing up, two to the left, two to the right, two to the front"
+  ],
+  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The rock is two thirds of the height, the crystals rise above it. The tallest crystal is half of the full height.",
+  "views": {
+   "front": "the crystal bunch in the middle, two crystals point at the viewer, two lean to each side",
+   "right": "the two front crystals lean to the left, the tallest stands up, the right ones point at the viewer",
+   "back": "plain dark rock, the tallest crystal and the side ones above it",
+   "left": "the two front crystals lean to the right, the tallest stands up, the left ones point at the viewer"
+  },
+  "materials": [
+   "crystal"
+  ],
+  "tones": [
+   "milky white crystals",
+   "grey rock",
+   "cool light crystal edges"
+  ],
+  "wear": "none",
+  "forbid": [
+   "glow",
+   "coloured crystals",
+   "slanting ore band",
+   "loose stones",
+   "grass"
+  ],
   "points": [
    "hit"
   ],
-  "question": "Как показать кварц? Предлагаю крупные полупрозрачные белые гранёные кристаллы пучком из трещины в тёмной породе; непрозрачные, без свечения.",
-  "note": "Форма жилы общая, см. вопрос у `vein_iron`."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать кристаллы.",
+  "note": "Вид утверждён пользователем 2026-12-08. Размер как у `vein_iron`. Кристаллы выглядят полупрозрачными за счёт рисунка, сама модель непрозрачная. Число кристаллов выбрано для генератора. Ключа `stone` нет: он делает породу светлой."
  },
  {
   "id": "vein_nickel",
   "name": "Жила никеля",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 2-й тир",
    "«Металлы» 3: Механический завод (гальванические цеха); Энергостанция, попутно"
   ],
-  "family": "nature",
-  "kind": "nature",
-  "summary_ru": "Металл среднего пояса, берётся стальной киркой.",
-  "parts": [],
+  "family": "industrial",
+  "kind": "prop",
+  "size_m": [
+   2.5,
+   1,
+   1
+  ],
+  "faces": 2500,
+  "summary_ru": "Гальваническая ванна: длинное стальное корыто с толстой бугристой серебристо-жёлтой коркой никеля по краям.",
+  "what_en": "Old long steel plating tank with thick nickel crust on its edges",
+  "parts": [
+   "one long deep rectangular steel trough standing on the ground, open at the top, empty, plain flat walls",
+   "one thick bumpy crust of silvery-yellow metal all around the upper rim, hanging down over the walls in large rounded lumps on all four sides"
+  ],
+  "proportions": "width : depth : height = 2.5 : 1 : 1. The crust covers the upper third of the walls. The trough walls are thick.",
+  "views": {
+   "front": "long steel wall, the crust along the whole rim",
+   "right": "short steel wall, the crust along the rim",
+   "back": "long steel wall, the crust along the whole rim",
+   "left": "short steel wall, the crust along the rim"
+  },
+  "materials": [
+   "iron"
+  ],
+  "tones": [
+   "silvery-yellow crust",
+   "empty inside",
+   "steel walls with rust"
+  ],
+  "wear": "abandoned",
+  "forbid": [
+   "liquid",
+   "pipes",
+   "cables",
+   "legs",
+   "rock",
+   "glow"
+  ],
   "points": [
    "hit"
   ],
-  "conflicts": "Схема 1 и «Металлы» 4 говорят о жилах никеля, «Металлы» 3 — о гальванических цехах завода, где скалы нет.",
-  "question": "Никель на заводе — жила в скале или гальваническая ванна? Предлагаю ванну: длинное стальное корыто 2,5 × 1 × 1 м с толстой бугристой серебристо-жёлтой коркой никеля по краям."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать куски корки.",
+  "conflicts": "Схема 1 и «Металлы» 4 говорят о жилах никеля, «Металлы» 3 — о гальванических цехах завода, где скалы нет. Взята ванна.",
+  "note": "Вид утверждён пользователем 2026-12-08."
  },
  {
   "id": "vein_aluminium",
   "name": "Жила алюминия",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 2-й тир",
    "«Металлы» 3: Логистический хаб (склады, дроны-доставщики)"
   ],
-  "family": "nature",
-  "kind": "nature",
-  "summary_ru": "Металл среднего пояса, берётся стальной киркой. На хабе нет скал, только склады.",
-  "parts": [],
+  "family": "industrial",
+  "kind": "prop",
+  "size_m": [
+   1.5,
+   1.2,
+   1.1
+  ],
+  "faces": 2500,
+  "summary_ru": "Плотный спрессованный тюк светлого алюминиевого лома, перетянутый стальной лентой.",
+  "what_en": "Dense pressed bale of aluminium scrap",
+  "parts": [
+   "one solid rectangular block of tightly pressed crumpled aluminium sheets, all six sides flat with large shallow folds",
+   "exactly two flat steel bands around the block, at the left quarter and the right quarter, each going up the front, over the top, down the back and under the bottom"
+  ],
+  "proportions": "width : depth : height = 1.5 : 1.2 : 1.1. Bands are as wide as one tenth of the width. Folds are large, about six on each side.",
+  "views": {
+   "front": "crumpled light metal, two vertical bands at the left and right quarters",
+   "right": "crumpled light metal, no bands",
+   "back": "crumpled light metal, two vertical bands",
+   "left": "crumpled light metal, no bands"
+  },
+  "materials": [
+   "duralumin",
+   "iron"
+  ],
+  "tones": [
+   "silver-grey aluminium",
+   "deep folds",
+   "steel bands"
+  ],
+  "wear": "abandoned",
+  "forbid": [
+   "loose heap",
+   "cans",
+   "pallet",
+   "wheels",
+   "paint"
+  ],
   "points": [
    "hit"
   ],
-  "conflicts": "Схема 1 называет жилы алюминия, а единственный источник в «Металлах» 3 — склады и дроны хаба.",
-  "question": "Что такое «жила алюминия» на складе? Предлагаю спрессованный тюк алюминиевого лома 1,5 × 1,2 × 1,1 м, светлый, перетянутый стальной лентой; это не куча, которую поддевают, а плотный куб, его колют."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender скалывать углы и верх.",
+  "conflicts": "Схема 1 называет жилы алюминия, а источник в «Металлах» 3 — склады и дроны хаба. Взят тюк.",
+  "note": "Вид утверждён пользователем 2026-12-08. Это плотный куб, его колют киркой, а не куча, которую поддевают."
  },
  {
   "id": "vein_titanium",
   "name": "Жила титана",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 3-й тир",
@@ -2356,20 +3120,55 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Металл глубокого пояса, берётся киркой из легированной стали.",
-  "parts": [],
+  "size_m": [
+   2.7,
+   1.8,
+   1.6
+  ],
+  "faces": 2000,
+  "summary_ru": "Чёрная полоса руды с гранёными сколами и сине-фиолетовым отливом.",
+  "what_en": "Rock outcrop with a thick vein of titanium ore",
+  "parts": [
+   "one solid grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: black, with large flat faceted broken faces and a soft blue-violet sheen"
+  ],
+  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+  "views": {
+   "front": "the band crosses the whole front from the lower left to the upper right",
+   "right": "plain rock side, the band in profile at the upper left edge and on top",
+   "back": "plain rock, only the end of the band at the top edge, at the upper left",
+   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
+  },
+  "materials": [
+   "stone"
+  ],
+  "tones": [
+   "grey rock faces",
+   "black ore",
+   "blue-violet sheen on the ore facets"
+  ],
+  "wear": "none",
+  "forbid": [
+   "rust",
+   "pointed crystals",
+   "coal lumps",
+   "loose stones",
+   "grass",
+   "glow",
+   "pickaxe"
+  ],
   "points": [
    "hit"
   ],
-  "conflicts": "На Заводе боевых машин титан основной металл, но скалы там нет. Предложение: жилы ставить в руднике, на заводе титан давать ломом и ящиками.",
-  "question": "Какого цвета титановая руда? Предлагаю чёрную полосу с гранёными сколами и сине-фиолетовым отливом, как у титановых вещей 3-го тира.",
-  "note": "Форма жилы общая, см. вопрос у `vein_iron`."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+  "conflicts": "На Заводе боевых машин титан основной металл, но скалы там нет. Жилы стоят в Глубоком руднике ИИ, на заводе титан — ломом и ящиками.",
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`."
  },
  {
   "id": "vein_tungsten",
   "name": "Жила вольфрама",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 3-й тир",
@@ -2377,51 +3176,124 @@
   ],
   "family": "nature",
   "kind": "nature",
-  "summary_ru": "Самая твёрдая руда, основной металл Глубокого рудника.",
-  "parts": [],
+  "size_m": [
+   2.7,
+   1.8,
+   1.6
+  ],
+  "faces": 2000,
+  "summary_ru": "Матовые почти чёрные толстые пластины руды в белой породе.",
+  "what_en": "White rock outcrop with a thick vein of tungsten ore",
+  "parts": [
+   "one solid matte white rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: thick flat near-black matte plates standing side by side"
+  ],
+  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+  "views": {
+   "front": "the band crosses the whole front from the lower left to the upper right",
+   "right": "plain rock side, the band in profile at the upper left edge and on top",
+   "back": "plain rock, only the end of the band at the top edge, at the upper left",
+   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
+  },
+  "materials": [
+   "tungsten"
+  ],
+  "tones": [
+   "matte white rock",
+   "near-black ore plates",
+   "dull grey plate edges"
+  ],
+  "wear": "none",
+  "forbid": [
+   "grey rock",
+   "shine",
+   "pointed crystals",
+   "gold",
+   "loose stones",
+   "grass",
+   "glow",
+   "pickaxe"
+  ],
   "points": [
    "hit"
   ],
-  "question": "Какого вида вольфрамовая руда? Предлагаю матовые почти чёрные толстые пластины в белой породе: вольфрам в Каталоге тоже матовый почти чёрный.",
-  "note": "Форма жилы общая, см. вопрос у `vein_iron`."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`. Ключа `stone` нет: он делает породу серой."
  },
  {
   "id": "vein_neodymium",
   "name": "Жила неодима",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Схема» 1, «Жилы и кирка», 3-й тир",
    "«Металлы» 3, 4: Дата-центр, серверы из неодима и золота"
   ],
-  "family": "nature",
-  "kind": "nature",
-  "summary_ru": "Металл для магнитов, основной на Дата-центре. Скал там нет, только серверные залы.",
-  "parts": [],
+  "family": "corp",
+  "kind": "prop",
+  "size_m": [
+   1.2,
+   0.8,
+   1
+  ],
+  "faces": 2500,
+  "summary_ru": "Сломанный накопитель Дата-центра: низкий чёрный шкаф, в проломе блестящие серебряные кольца-магниты и платы с золотыми контактами.",
+  "what_en": "Broken low data storage cabinet with ring magnets inside",
+  "parts": [
+   "one low wide black metal cabinet with soft rounded edges, plain left side, right side, back and top",
+   "one large broken opening with bent edges in the front, showing the dark inside",
+   "exactly six thick shiny silver rings standing upright in one row from left to right inside the opening, flat sides facing left and right",
+   "exactly two flat dark circuit boards lying one above the other under the rings, each with one row of wide gold contacts along its front edge"
+  ],
+  "proportions": "width : depth : height = 1.2 : 0.8 : 1. The opening takes three quarters of the front. Rings are half as high as the cabinet.",
+  "views": {
+   "front": "the broken opening with six silver rings, two boards with gold contacts below them",
+   "right": "plain black side, bent metal edge in profile at the left edge",
+   "back": "plain black back",
+   "left": "plain black side, bent metal edge in profile at the right edge"
+  },
+  "materials": [
+   "paint",
+   "magnet",
+   "circuit",
+   "gold"
+  ],
+  "tones": [
+   "silver rings",
+   "black cabinet",
+   "gold contacts"
+  ],
+  "wear": "ruin",
+  "forbid": [
+   "glowing lights",
+   "screen",
+   "cables",
+   "rock",
+   "logo"
+  ],
   "points": [
    "hit"
   ],
-  "conflicts": "Схема 1 называет жилу неодима, «Металлы» 3–4 — серверы Дата-центра.",
-  "question": "Неодим на Дата-центре — жила или техника? Предлагаю сломанный накопитель: низкий чёрный шкаф 1,2 × 0,8 × 1 м, из которого киркой выбивают блестящие серебряные кольца-магниты."
+  "variants": "3 стадии, 100, 60 и 30 %: в Blender убирать кольца и платы.",
+  "conflicts": "Схема 1 называет жилу неодима, «Металлы» 3–4 — серверы Дата-центра. Взят накопитель.",
+  "note": "Вид утверждён пользователем 2026-12-08. Число колец и плат выбрано для генератора. Золотые контакты — источник золота Дата-центра, см. `vein_gold`."
  },
  {
   "id": "vein_gold",
   "name": "Жила золота",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "not_tripo",
   "id_new": true,
   "source": [
    "«Металлы» 2, 3: Дата-центр — основное, Глубокий рудник ИИ — попутно"
   ],
-  "family": "nature",
   "kind": "nature",
   "summary_ru": "Основной металл Дата-центра вместе с неодимом, попутный в Глубоком руднике ИИ.",
-  "parts": [],
   "points": [
    "hit"
   ],
-  "question": "Откуда берут золото на Дата-центре? Предлагаю из того же накопителя, что неодим: золотые контакты на платах; в руднике — тонкий прожилок в вольфрамовой жиле."
+  "note": "Вид утверждён пользователем 2026-12-08. Отдельная модель не нужна. На Дата-центре золото — контакты на платах `vein_neodymium`; в Глубоком руднике — тонкий золотой прожилок, его дорисуем в Blender на `vein_tungsten`."
  },
  {
   "id": "transformer_coils",
@@ -3316,10 +4188,10 @@
   "note": "Цвет в документах не назван, выбран нами."
  },
  {
-  "id": "dump_cars",
-  "name": "Остовы автомобилей Свалки, 3 вида",
+  "id": "dump_van",
+  "name": "Остов Свалки: грузовой фургон",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Стиль» 12.2, строка «Свалка»: остовы автомобилей ×3",
@@ -3327,16 +4199,126 @@
   ],
   "family": "oldworld",
   "kind": "prop",
-  "summary_ru": "Три разных автомобильных остова для Свалки техники. Какие это машины, документы не говорят.",
-  "parts": [],
-  "question": "Какие три машины лежат на Свалке? Предлагаю легковушку `scrap_car` из убежища, грузовой фургон без дверей и округлый электромобиль корпорации с вынутой батареей; две новые опишу после ответа.",
-  "note": "После ответа — две отдельные записи, стадии как у `scrap_car`. Приоритет — по списку прототипа в Стиле 12.2."
+  "size_m": [
+   5,
+   2,
+   2.3
+  ],
+  "faces": 2500,
+  "summary_ru": "Остов грузового фургона без дверей: высокий кузов, короткий капот, пустые проёмы.",
+  "what_en": "Rusty wreck of an ordinary cargo van without doors, standing sideways, hood pointing right",
+  "parts": [
+   "one tall long boxy van body lying low on the ground: high flat roof, solid plain walls on the rear two thirds, short closed sloping hood on the right, plain nose with two empty round headlight holes",
+   "exactly two empty cab door openings without doors, behind the hood: one on the front side, one on the back side",
+   "one wide tall empty rear opening without doors, filling the left end; empty dark cargo space inside",
+   "one empty windscreen opening without glass",
+   "exactly four empty wheel arches without wheels: two on the front side, two on the back side",
+   "even orange-brown rust over most of the body, only a few large remains of faded white paint on the roof and walls"
+  ],
+  "proportions": "width : depth : height = 5 : 2 : 2.3. The hood is one sixth of the length and half of the height. The cab opening is one fifth of the length.",
+  "views": {
+   "front": "the van from its side: hood at the right, one empty door opening behind it, long solid wall to the left, two empty wheel arches",
+   "right": "the nose of the van: short hood, two empty headlight holes, empty windscreen opening above",
+   "back": "the other side: hood at the left, one empty door opening, long solid wall to the right, two empty wheel arches",
+   "left": "the rear: one tall empty opening, dark empty inside"
+  },
+  "materials": [
+   "paint",
+   "iron"
+  ],
+  "tones": [
+   "orange-brown rusty body",
+   "empty openings and inside",
+   "remains of faded white paint"
+  ],
+  "wear": "ruin",
+  "forbid": [
+   "doors",
+   "wheels",
+   "glass",
+   "cargo",
+   "seats",
+   "logo",
+   "grass"
+  ],
+  "separate": [
+   "трава вокруг — карточками"
+  ],
+  "points": [
+   "hit"
+  ],
+  "variants": "Стадии как у `scrap_car`, в Blender: снять капот (под ним пустая тёмная полость) → срезать крышу и стены → рама: `scrap_truckcab_s4`, вытянутая по длине.",
+  "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Размер выведен по настоящему фургону. Колёс и стёкол нет, остатки краски белые — как у `scrap_truckcab`. Третий остов Свалки — готовый `scrap_car`."
  },
  {
-  "id": "dump_piles",
-  "name": "Кучи лома Свалки, 3 вида",
+  "id": "dump_ev",
+  "name": "Остов Свалки: электромобиль корпорации",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Стиль» 12.2, строка «Свалка»: остовы автомобилей ×3",
+   "«Стиль» 2.3: «Руина» — остовы, свалка; электромобили, зарядки"
+  ],
+  "family": "corp",
+  "kind": "prop",
+  "size_m": [
+   4,
+   1.8,
+   1.5
+  ],
+  "faces": 2500,
+  "summary_ru": "Остов округлого электромобиля корпорации: вместо батареи под полом сквозная пустая ниша.",
+  "what_en": "Wreck of a small rounded electric car with its floor battery removed, standing sideways, nose pointing right",
+  "parts": [
+   "one smooth rounded one-volume car body of sun-yellowed white plastic, short closed hood on the right, rounded closed tail on the left, plain nose without grille",
+   "exactly two closed doors: one on the front side, one on the back side, flush with the body",
+   "empty window openings without glass: windscreen, rear window, one in each door; dark empty inside",
+   "exactly four empty wheel arches without wheels: two on the front side, two on the back side; graphite plastic trim around each",
+   "one long low empty rectangular battery slot under the floor between the wheel arches, open on the front side and the back side, see-through; the body rests on the ground on its nose end and tail end"
+  ],
+  "proportions": "width : depth : height = 4 : 1.8 : 1.5. The battery slot is half of the length and one sixth of the height.",
+  "views": {
+   "front": "the car from its side: nose at the right, one door, two empty wheel arches, the empty slot between them at the bottom",
+   "right": "the rounded plain nose, empty windscreen opening above",
+   "back": "the other side: nose at the left, one door, two empty wheel arches, the empty slot at the bottom",
+   "left": "the rounded tail, empty rear window opening above"
+  },
+  "materials": [
+   "white_plastic",
+   "dark_plastic"
+  ],
+  "tones": [
+   "yellowed white plastic",
+   "empty windows and battery slot",
+   "graphite wheel arch trim"
+  ],
+  "wear": "abandoned",
+  "forbid": [
+   "wheels",
+   "glass",
+   "battery",
+   "rust on the plastic",
+   "glowing lights",
+   "face",
+   "logo",
+   "grass"
+  ],
+  "separate": [
+   "трава вокруг — карточками"
+  ],
+  "points": [
+   "hit"
+  ],
+  "decals": "Маленький логотип корпорации — кольцо с дугой.",
+  "variants": "Стадии как у `scrap_car`, в Blender: снять капот и двери (внутри пустая тёмная полость) → срезать крышу → рама: `scrap_car_s4` без кирпичей и листа пола.",
+  "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Размер — как у `scrap_car`; колёс и стёкол нет, как у него. Белый пластик и графит — почерк корпорации (Стиль 2.3), пластик не ржавеет."
+ },
+ {
+  "id": "dump_wheels",
+  "name": "Куча Свалки: гора колёс",
+  "priority": "P0",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Стиль» 12.2, строка «Свалка»: кучи лома ×3",
@@ -3344,10 +4326,49 @@
   ],
   "family": "oldworld",
   "kind": "prop",
-  "summary_ru": "Кучи лома на Свалке техники. Вид не описан, известно только, что там железо, медь, свинец и колёса.",
-  "parts": [],
-  "question": "Какие три кучи лома стоят на Свалке? Предлагаю `scrap_sheets_a…c`, `scrap_appliances` и новую гору старых колёс с дисками, 3 × 2,5 × 1,5 м: она же источник колёс для багги.",
-  "note": "Приоритет — по списку прототипа в Стиле 12.2."
+  "size_m": [
+   3,
+   2.5,
+   1.5
+  ],
+  "faces": 2500,
+  "summary_ru": "Гора старых колёс с дисками, источник колёс для багги.",
+  "what_en": "Big heap of old car wheels with steel rims",
+  "parts": [
+   "bottom layer: exactly nine equal car wheels lying flat on the ground, side by side",
+   "second layer: exactly five more equal wheels lying on them, slightly tilted",
+   "top: exactly two more wheels lying tilted on each other in the middle",
+   "one wheel standing on its tread at the front right, leaning against the heap, its rim facing the front",
+   "every wheel: one thick worn tyre with large tread blocks on one rusty steel rim with five round bolt holes"
+  ],
+  "proportions": "width : depth : height = 3 : 2.5 : 1.5. Highest in the middle. Each wheel is one quarter of the width across and two fifths as thick as it is wide.",
+  "views": {
+   "front": "wide heap, the standing wheel at the right shows its rim",
+   "right": "narrower heap, the standing wheel edge-on at the left edge",
+   "back": "wide heap, flat and tilted wheels only, the standing wheel hidden",
+   "left": "narrower heap, flat and tilted wheels only, the standing wheel hidden"
+  },
+  "materials": [
+   "rubber",
+   "iron"
+  ],
+  "tones": [
+   "dusty tyre tops",
+   "gaps between the wheels",
+   "rusty steel rims"
+  ],
+  "wear": "ruin",
+  "forbid": [
+   "tyres without rims",
+   "whole car",
+   "plants",
+   "scrap sheets"
+  ],
+  "points": [
+   "hit"
+  ],
+  "variants": "Стадии 60 и 30 % — в Blender снимать верхние колёса.",
+  "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Остальные две кучи Свалки — готовые `scrap_sheets_a…c` и `scrap_appliances`. Колесо — как `part_wheel`. Число колёс выбрано для генератора. От мусора `deco_rubbish_c` отличают диски."
  },
  {
   "id": "fence_picket",
@@ -3780,7 +4801,7 @@
   "id": "pickup_log_willow",
   "name": "Чурбак ивовый",
   "priority": "P1",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«ТЗ убежища» 2.3: пень после любого дерева",
@@ -3789,9 +4810,44 @@
   ],
   "family": "nature",
   "kind": "small",
-  "summary_ru": "Короткое ивовое бревно, толщиной равно стволу. Кора ивы в документах не описана.",
-  "parts": [],
-  "question": "Какая кора у ивового чурбака? Предлагаю ту же, что у `stump_willow`: серо-бурую с глубокими продольными бороздами, торцы светлые с кольцами."
+  "size_m": [
+   0.7,
+   0.55,
+   0.55
+  ],
+  "summary_ru": "Короткое ивовое бревно: серо-бурая бороздчатая кора, светлые торцы с кольцами.",
+  "what_en": "Short willow log lying on its side",
+  "parts": [
+   "one short thick round log lying from left to right",
+   "thick grey-brown willow bark all around the log with deep long grooves running along it",
+   "one clean flat cut without bark on the left end and one on the right end, each with exactly four growth rings"
+  ],
+  "proportions": "width : depth : height = 0.7 : 0.55 : 0.55. Short and thick: length is only 1.3 times the diameter.",
+  "views": {
+   "front": "long side of the log, long bark grooves, the cuts edge-on at both ends",
+   "right": "the round flat cut with four rings faces the viewer",
+   "back": "long side of the log, long bark grooves",
+   "left": "the round flat cut with four rings faces the viewer"
+  },
+  "materials": [
+   "wood",
+   "bark"
+  ],
+  "tones": [
+   "honey-brown cuts",
+   "deep bark grooves",
+   "grey-brown bark"
+  ],
+  "wear": "none",
+  "forbid": [
+   "white bark",
+   "bark plates",
+   "branches",
+   "moss",
+   "split firewood"
+  ],
+  "conflicts": "ТЗ 7.4: все кусочки 0,3 м. По решению пользователя 2026-12-06 чурбак по толщине равен стволу, поэтому он крупнее; в полёте к счётчику игра его уменьшает.",
+  "note": "Вид утверждён пользователем 2026-12-08. Диаметр подогнать в Blender под ствол готовой ивы."
  },
  {
   "id": "pickup_stick",
@@ -4562,10 +5618,10 @@
   "note": "Плоская плитка на земле: материал и простые бруски, отдельная генерация не нужна."
  },
  {
-  "id": "workshop_signs",
-  "name": "Вывески мастерских",
+  "id": "sign_kitchen",
+  "name": "Вывеска кухни: половник",
   "priority": "P2",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«ТЗ убежища» 7.6, «Уют»",
@@ -4574,9 +5630,119 @@
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Вывески, по которым мастерские узнают издалека. Описана только подкова кузницы, она часть её модели.",
-  "parts": [],
-  "question": "Какие вывески у остальных мастерских? Предлагаю жестяные силуэты на цепях, как подкова у кузницы: половник — кухня, белый крест на зелёном — медпункт, колба — химлаборатория."
+  "size_m": [
+   0.8,
+   0.06,
+   0.55
+  ],
+  "faces": 1000,
+  "summary_ru": "Жестяной силуэт половника на цепях.",
+  "what_en": "Flat tin shop sign hanging on two short chains",
+  "parts": [
+   "one flat silhouette of a soup ladle cut from one sheet of tin, lying horizontally: round bowl at the left, long straight handle to the right with a small hook at its end",
+   "exactly two short vertical chains of thick iron links fixed to the top of the sign, one at the left, one at the right, hanging straight, free at the top"
+  ],
+  "proportions": "width : depth : height = 0.8 : 0.06 : 0.55. The ladle is the lower half of the height, the chains the upper half. The bowl is one third of the width. The tin is thick, about one twentieth of the width.",
+  "views": {
+   "front": "the ladle silhouette, two chains above it",
+   "right": "very narrow: the thin edge of the tin and one chain above it",
+   "back": "the ladle from behind: bowl at the right, handle to the left, two chains above it",
+   "left": "very narrow: the thin edge of the tin and one chain above it"
+  },
+  "materials": [
+   "clean_steel",
+   "iron"
+  ],
+  "tones": [
+   "tin",
+   "iron chains",
+   "worn bright edges of the tin"
+  ],
+  "wear": "working",
+  "forbid": [
+   "wall",
+   "pole",
+   "wooden board",
+   "lamp",
+   "horseshoe",
+   "real deep ladle",
+   "food"
+  ],
+  "separate": [
+   "стена и крепление — постройка"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`."
+ },
+ {
+  "id": "sign_chemlab",
+  "name": "Вывеска химлаборатории: колба",
+  "priority": "P2",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«ТЗ убежища» 7.6, «Уют»",
+   "«Стиль» 6.1: мастерские с вывесками",
+   "«Каталог» 2.4, «Кузница»: вывеска-подкова из жести на цепях"
+  ],
+  "family": "salvage",
+  "kind": "prop",
+  "size_m": [
+   0.5,
+   0.06,
+   0.85
+  ],
+  "faces": 1000,
+  "summary_ru": "Жестяной силуэт колбы на цепях.",
+  "what_en": "Flat tin shop sign hanging on two short chains",
+  "parts": [
+   "one flat silhouette of a conical laboratory flask cut from one sheet of tin: wide flat bottom, sloping sides, short straight neck with a wider rim",
+   "exactly two short vertical chains of thick iron links fixed to the flask rim, one at its left end, one at its right end, hanging straight, free at the top"
+  ],
+  "proportions": "width : depth : height = 0.5 : 0.06 : 0.85. The flask is two thirds of the height, the chains one third. The neck is one third of the width. The tin is thick, about one twentieth of the width.",
+  "views": {
+   "front": "the flask silhouette, neck up, two chains above it",
+   "right": "very narrow: the thin edge of the tin and one chain above it",
+   "back": "the same flask silhouette from behind, two chains above it",
+   "left": "very narrow: the thin edge of the tin and one chain above it"
+  },
+  "materials": [
+   "clean_steel",
+   "iron"
+  ],
+  "tones": [
+   "tin",
+   "iron chains",
+   "worn bright edges of the tin"
+  ],
+  "wear": "working",
+  "forbid": [
+   "wall",
+   "pole",
+   "wooden board",
+   "lamp",
+   "horseshoe",
+   "glass",
+   "liquid"
+  ],
+  "separate": [
+   "стена и крепление — постройка"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`."
+ },
+ {
+  "id": "sign_medbay",
+  "name": "Вывеска медпункта: белый крест на зелёном",
+  "priority": "P2",
+  "status": "not_tripo",
+  "id_new": true,
+  "source": [
+   "«ТЗ убежища» 7.6, «Уют»",
+   "«Стиль» 6.1: мастерские с вывесками",
+   "«Каталог» 2.4, «Кузница»: вывеска-подкова из жести на цепях"
+  ],
+  "kind": "prop",
+  "summary_ru": "Жестяной знак медпункта на цепях: белый крест на зелёном.",
+  "note": "Вид утверждён пользователем 2026-12-08. Отдельная генерация не нужна: зелёная табличка с белым крестом уже есть в `medbay`. В Blender взять её и подвесить на цепи от `sign_kitchen`."
  },
  {
   "id": "loot_wardrobe",
@@ -5982,7 +7148,7 @@
   "id": "loot_drone_crate",
   "name": "Ящик упавшего грузового дрона",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Герой» 5.4, строка «Ящик упавшего дрона»: одежда службы доставки",
@@ -5992,19 +7158,65 @@
   ],
   "family": "corp",
   "kind": "prop",
-  "summary_ru": "Контейнер службы доставки корпорации с места падения дрона. Почерк известен: белый матовый пластик, графитовые опоры, один насыщенный акцент. Форма и цвет акцента не заданы.",
+  "size_m": [
+   1.2,
+   0.8,
+   0.8
+  ],
+  "summary_ru": "Белый короб службы доставки: гнездо захвата на крышке, чёрные резиновые углы, бирюзовая полоса по кругу.",
+  "what_en": "Closed white delivery container dropped by a cargo drone",
   "parts": [
-   "matte warm-white plastic body with soft rounded edges",
-   "dark graphite supports"
+   "one rectangular matte warm-white plastic box with soft rounded edges",
+   "one closed flat lid of the same plastic, a clear thin gap around it",
+   "one square recessed graphite socket in the centre of the lid, for a drone gripper",
+   "one thick black rubber guard on each of the eight corners",
+   "one saturated turquoise stripe around the box at half height, on all four sides",
+   "exactly two low graphite skids under the box from front to back, one at the left, one at the right"
+  ],
+  "proportions": "width : depth : height = 1.2 : 0.8 : 0.8. The lid is one fifth of the height. The socket is one third of the lid width. The stripe is one eighth of the height.",
+  "views": {
+   "front": "white box, turquoise stripe, rubber corners, two skid ends below",
+   "right": "shorter side, turquoise stripe, rubber corners, one long skid below",
+   "back": "the same as the front",
+   "left": "shorter side, turquoise stripe, rubber corners, one long skid below"
+  },
+  "materials": [
+   "white_plastic",
+   "dark_plastic",
+   "rubber",
+   "plastic"
+  ],
+  "tones": [
+   "warm-white plastic",
+   "black rubber corners and graphite",
+   "turquoise stripe"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "drone",
+   "propellers",
+   "screen",
+   "face",
+   "glow",
+   "logo",
+   "open lid"
   ],
   "separate": [
    "содержимое: находки вылетают из точки `loot`"
+  ],
+  "moving": [
+   {
+    "node": "lid",
+    "what": "крышка откидывается назад"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "question": "Как выглядит ящик дрона и какого цвета линейка доставки? Предлагаю белый короб 1,2 × 0,8 × 0,8 м с гнездом для захвата на крышке, чёрными резиновыми углами и бирюзовой полосой по кругу, как у терминала."
+  "decals": "Логотип корпорации и наклейка службы доставки.",
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
+  "note": "Вид утверждён пользователем 2026-12-08. Графитовые опоры — почерк корпорации (Стиль 2.3). Цвет линейки доставки — бирюзовый."
  },
  {
   "id": "loot_mil_weapon",
@@ -6161,7 +7373,7 @@
   "id": "loot_mil_2",
   "name": "Военный ящик среднего пояса",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Лут» 5, «Военный ящик» (оружейные и патронные ящики)",
@@ -6170,24 +7382,72 @@
   ],
   "family": "military",
   "kind": "prop",
-  "summary_ru": "По правилу «тир — новая вещь» военный ящик среднего пояса и бункеров 2-го тира должен отличаться формой. Какой — не описано.",
+  "size_m": [
+   0.8,
+   0.5,
+   1.1
+  ],
+  "summary_ru": "Высокий стальной оливковый кофр на торце, спереди две створки.",
+  "what_en": "Tall military steel trunk standing on its end, closed",
   "parts": [
-   "olive green and dark metal body"
+   "one tall upright rectangular steel case, olive green, wide chamfered edges",
+   "exactly two tall closed olive doors on the front, meeting in the middle",
+   "exactly two dark metal latches across the middle gap, one above the other",
+   "one faceted dark metal guard on each of the eight corners",
+   "flat plain back, left side, right side and top"
+  ],
+  "proportions": "width : depth : height = 0.8 : 0.5 : 1.1. Each door is half of the front. Latches and guards are larger than real.",
+  "views": {
+   "front": "two tall doors, two latches on the middle line, corner guards",
+   "right": "plain narrow side, corner guards, latches in profile at the left edge",
+   "back": "plain back, corner guards",
+   "left": "plain narrow side, corner guards, latches in profile at the right edge"
+  },
+  "materials": [
+   "paint",
+   "cast_iron",
+   "clean_steel"
+  ],
+  "tones": [
+   "olive green top and doors",
+   "metal guards and latches",
+   "bare steel on the rubbed edges"
+  ],
+  "wear": "working",
+  "forbid": [
+   "wood",
+   "red colour",
+   "wheels",
+   "weapons",
+   "open doors",
+   "camouflage pattern"
   ],
   "separate": [
    "содержимое: находки вылетают из точки `loot`"
+  ],
+  "moving": [
+   {
+    "node": "door_l",
+    "what": "левая створка"
+   },
+   {
+    "node": "door_r",
+    "what": "правая створка"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "question": "Как выглядит военный ящик среднего пояса? Предлагаю высокий стальной кофр 0,8 × 0,5 × 1,1 м, который стоит на торце и открывается двумя створками."
+  "decals": "Белая трафаретная маркировка подрядчика.",
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: обе створки распахнуть, внутри простая тёмная пустая полость.",
+  "note": "Вид утверждён пользователем 2026-12-08. Углы и защёлки — как у `loot_mil_weapon`, чтобы читался тот же подрядчик."
  },
  {
   "id": "loot_mil_3",
   "name": "Военный ящик глубокого пояса",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Лут» 5, «Военный ящик» (оружейные и патронные ящики)",
@@ -6196,25 +7456,72 @@
   ],
   "family": "military",
   "kind": "prop",
-  "summary_ru": "Ящик Завода боевых машин, Арсенала и бункеров 3-го тира. Почерк подрядчика известен, форма ящика — нет.",
+  "size_m": [
+   1.2,
+   0.8,
+   0.6
+  ],
+  "summary_ru": "Низкий гранёный бронекороб из толстых оливковых плит, крышка раздвигается на две половины.",
+  "what_en": "Low faceted armoured military box, closed",
   "parts": [
-   "thick olive armour plates with visible seams, dark metal"
+   "one low box of thick olive armour plates: front, back, left and right walls sloping inwards towards the top",
+   "deep visible seams between the plates along all edges",
+   "one flat thick lid on top made of exactly two equal olive halves, left and right, meeting in the middle with a clear gap from front to back",
+   "one dark metal base frame along the bottom"
+  ],
+  "proportions": "width : depth : height = 1.2 : 0.8 : 0.6. The top is three quarters as wide and as deep as the bottom. The lid is one fifth of the height. Plates are very thick.",
+  "views": {
+   "front": "wide sloping wall, the lid above with the gap in the middle",
+   "right": "shorter sloping wall, the edge of one lid half above",
+   "back": "the same as the front",
+   "left": "shorter sloping wall, the edge of one lid half above"
+  },
+  "materials": [
+   "paint",
+   "cast_iron"
+  ],
+  "tones": [
+   "olive green top",
+   "seams and dark metal base",
+   "rubbed light plate edges"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "wood",
+   "red colour",
+   "handles",
+   "hinges",
+   "latches",
+   "screen",
+   "weapons",
+   "open lid"
   ],
   "separate": [
    "содержимое: находки вылетают из точки `loot`"
+  ],
+  "moving": [
+   {
+    "node": "lid_l",
+    "what": "левая половина крышки уезжает влево"
+   },
+   {
+    "node": "lid_r",
+    "what": "правая половина крышки уезжает вправо"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
   "decals": "Пиксельный камуфляж — рисунком в текстуре.",
-  "question": "Каким сделать ящик глубокого пояса? Предлагаю низкий гранёный бронекороб 1,2 × 0,8 × 0,6 м со скошенными стенками из толстых оливковых плит, крышка раздвигается на две половины."
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: половины крышки раздвинуть, внутри простая тёмная пустая полость.",
+  "note": "Вид утверждён пользователем 2026-12-08."
  },
  {
   "id": "loot_core",
   "name": "Ящик Ядра ИИ",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Герой» 5.4, строка «Ящики Ядра ИИ»: финальный бункер",
@@ -6224,18 +7531,58 @@
   ],
   "family": "overseer",
   "kind": "prop",
-  "summary_ru": "Ящики финального бункера с особыми вещами центра. Известен только почерк: гладкое чёрное стекло без швов.",
+  "size_m": [
+   1,
+   0.6,
+   0.6
+  ],
+  "summary_ru": "Гладкий чёрный вытянутый многогранник без ручек и петель.",
+  "what_en": "Smooth black elongated polyhedron container, closed",
   "parts": [
-   "seamless smooth black glass-metal body"
+   "one seamless solid elongated polyhedron lying flat from left to right: a six-sided long body, flat top and bottom, tapering at the left and right ends to small flat faces; smooth black glass-metal on all sides"
+  ],
+  "proportions": "width : depth : height = 1 : 0.6 : 0.6. The end faces are one third of the full height. Left and right halves are equal, front and back are equal.",
+  "views": {
+   "front": "long black faceted shape, tapering at both ends",
+   "right": "the small flat end face in the middle, sloping facets around it",
+   "back": "the same as the front",
+   "left": "the small flat end face in the middle, sloping facets around it"
+  },
+  "materials": [
+   "overseer_glass"
+  ],
+  "tones": [
+   "cool broad highlight on the top facet",
+   "black body",
+   "cold grey light on the edges"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "handles",
+   "hinges",
+   "seams",
+   "bolts",
+   "red colour",
+   "glowing lines",
+   "legs",
+   "screen"
   ],
   "separate": [
-   "содержимое: находки вылетают из точки `loot`"
+   "содержимое: находки вылетают из точки `loot`",
+   "холодная белая линия по краю — материалом, видна при открывании"
+  ],
+  "moving": [
+   {
+    "node": "top",
+    "what": "верхняя половина беззвучно сдвигается назад"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "question": "Как выглядит ящик, который сделал Надзор? Предлагаю гладкий чёрный вытянутый многогранник 1 × 0,6 × 0,6 м без ручек и петель; при обыске верхняя половина беззвучно сдвигается, по краю холодная белая линия."
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: разрезать по середине высоты, верхнюю половину сдвинуть, внутри тёмная пустая полость, по краю холодная белая линия.",
+  "note": "Вид утверждён пользователем 2026-12-08. Красного нет: это полезная находка (Каталог 3.9)."
  },
  {
   "id": "loot_safe_code",
@@ -6397,7 +7744,7 @@
   "id": "loot_stash",
   "name": "Тайник выживших",
   "priority": "P0",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Лут» 5, «Тайник» (спрятан: блик, след, подсказка в записке)",
@@ -6406,24 +7753,70 @@
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Заначка выживших, спрятанная от чужих глаз. В чём она лежит и чем прикрыта, документы не говорят.",
-  "parts": [],
+  "size_m": [
+   0.8,
+   0.6,
+   0.3
+  ],
+  "faces": 1500,
+  "summary_ru": "Горло врытого молочного бидона, прикрытое доской с камнем.",
+  "what_en": "Hidden stash: the neck of a buried milk can covered by a board with a stone on it",
+  "parts": [
+   "one round neck and shoulder of an old steel milk can standing in the centre, cut flat at the bottom, closed with its round lid",
+   "one wide old plank lying flat on the lid from left to right, covering it",
+   "one flat rounded stone lying on the plank, slightly left of the centre"
+  ],
+  "proportions": "width : depth : height = 0.8 : 0.6 : 0.3. The can neck is half of the height and half of the width, the plank is as long as the full width and two thirds as deep as the whole object. The stone is one third of the width.",
+  "views": {
+   "front": "the plank from edge to edge on the can neck, the stone left of the centre",
+   "right": "the plank end, the can neck below it, the stone on top",
+   "back": "the plank from edge to edge, the stone right of the centre",
+   "left": "the plank end, the can neck below it, the stone on top near the viewer"
+  },
+  "materials": [
+   "iron",
+   "old_wood",
+   "stone"
+  ],
+  "tones": [
+   "weathered plank top",
+   "can neck and shade under the plank",
+   "grey stone"
+  ],
+  "wear": "abandoned",
+  "forbid": [
+   "whole milk can",
+   "soil",
+   "grass",
+   "chest",
+   "rope",
+   "milk"
+  ],
   "separate": [
    "содержимое: находки вылетают из точки `loot`"
+  ],
+  "moving": [
+   {
+    "node": "board",
+    "what": "доска с камнем сдвигается вбок"
+   },
+   {
+    "node": "lid",
+    "what": "крышка бидона снимается"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "variants": "Ночной тайник (Лут 5) — та же модель, появляется только ночью. В бункерах тайник тот же по луту; землёй там его не засыпать, нужен другой способ спрятать.",
-  "question": "Что такое тайник на вид? Предлагаю старый молочный бидон, врытый в землю по горло и прикрытый доской с камнем сверху, 0,8 × 0,6 × 0,3 м над землёй; открытый — доска сдвинута, крышка бидона снята.",
-  "note": "Приоритет — по списку прототипа в Стиле 12.2. Блик — эффект, след — декаль."
+  "variants": "Генерируем закрытым. Открыт — в Blender доска сдвинута, крышка снята, в горле тёмная пустота. Ночной тайник (Лут 5) — та же модель, только ночью. Как спрятан тайник в бункере, где земли нет, не решено.",
+  "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Блик — эффект, след — декаль. Остальной бидон в земле, его не видно."
  },
  {
   "id": "loot_stash_water",
   "name": "Подводный тайник",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Лут» 4: Водохранилище, 4 под водой",
@@ -6431,16 +7824,62 @@
   ],
   "family": "salvage",
   "kind": "prop",
-  "summary_ru": "Тайник на дне Водохранилища. Чем он держится под водой и как до него добраться, не описано.",
-  "parts": [],
+  "size_m": [
+   1.2,
+   0.6,
+   0.9
+  ],
+  "summary_ru": "Герметичная синяя пластиковая бочка с обручем на крышке, привязанная верёвкой к бетонному грузу.",
+  "what_en": "Sealed blue plastic barrel tied with a rope to a concrete weight",
+  "parts": [
+   "one upright round blue plastic barrel at the left, smooth walls",
+   "one closed flat round lid on the barrel, held by one thick steel hoop around its edge",
+   "one plain square concrete block standing on the ground at the right",
+   "one thick rope tied once around the middle of the barrel and once around the concrete block, one short sagging piece between them"
+  ],
+  "proportions": "width : depth : height = 1.2 : 0.6 : 0.9. The barrel is half of the width and the full height. The block is one quarter of the width and one third of the height.",
+  "views": {
+   "front": "barrel at the left, concrete block at the right, the rope sags between them",
+   "right": "the concrete block near the viewer, the barrel behind it",
+   "back": "barrel at the right, concrete block at the left, the rope between them",
+   "left": "the barrel near the viewer, the block hidden behind it"
+  },
+  "materials": [
+   "plastic",
+   "clean_steel",
+   "concrete",
+   "rope"
+  ],
+  "tones": [
+   "concrete and hoop",
+   "shaded lower barrel",
+   "blue plastic"
+  ],
+  "wear": "working",
+  "forbid": [
+   "water",
+   "buoy",
+   "seaweed",
+   "handles",
+   "text label",
+   "open lid"
+  ],
   "separate": [
-   "содержимое: находки вылетают из точки `loot`"
+   "содержимое: находки вылетают из точки `loot`",
+   "белый буёк на воде — простой шар в Blender"
+  ],
+  "moving": [
+   {
+    "node": "lid",
+    "what": "крышка с обручем снимается"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "question": "Как выглядит подводный тайник? Предлагаю герметичную синюю пластиковую бочку с обручем на крышке, 0,6 × 0,6 × 0,9 м, привязанную верёвкой к бетонному грузу; на воде над ней — белый буёк."
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку снять, внутри простая тёмная пустая полость.",
+  "note": "Вид утверждён пользователем 2026-12-08. Размер 0,6 × 0,6 × 0,9 м — у бочки, с грузом рядом ширина 1,2 м. Как герой достаёт бочку со дна, документы не говорят."
  },
  {
   "id": "chest_secret",
@@ -6589,7 +8028,7 @@
   "id": "token_crate_small",
   "name": "Малый ящик за жетоны",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Бункеры» 7: терминал жетонов, строки 108–113",
@@ -6597,22 +8036,68 @@
   ],
   "family": "bunker",
   "kind": "prop",
-  "summary_ru": "Ящик на 2 находки, который выдаёт терминал жетонов. Вид не описан.",
-  "parts": [],
+  "size_m": [
+   0.5,
+   0.35,
+   0.3
+  ],
+  "faces": 1500,
+  "summary_ru": "Стальной ящичек гражданской обороны с ручкой сверху и жёлто-чёрной косой полосой.",
+  "what_en": "Small steel civil defence box, closed",
+  "parts": [
+   "one small rectangular thick steel box, grey-green paint",
+   "one closed flat steel lid with a thick rim, same paint",
+   "one folding steel carry handle in the centre of the lid, lying flat from left to right",
+   "one steel latch in the middle of the front, joining lid and box",
+   "one wide band of yellow and black diagonal stripes around the lower half of the box, on all four sides"
+  ],
+  "proportions": "width : depth : height = 0.5 : 0.35 : 0.3. The lid is one quarter of the height, the striped band one quarter. Latch and handle are larger than real.",
+  "views": {
+   "front": "latch in the middle, striped band below it",
+   "right": "short side, striped band, the latch in profile at the left edge",
+   "back": "plain back, striped band",
+   "left": "short side, striped band, the latch in profile at the right edge"
+  },
+  "materials": [
+   "paint",
+   "yellow_paint",
+   "clean_steel"
+  ],
+  "tones": [
+   "grey-green lid top",
+   "black stripes and lid gap",
+   "yellow stripes"
+  ],
+  "wear": "working",
+  "forbid": [
+   "hand wheel",
+   "red colour",
+   "wood",
+   "screen",
+   "open lid",
+   "tokens"
+  ],
   "separate": [
    "содержимое: находки вылетают из точки `loot`"
+  ],
+  "moving": [
+   {
+    "node": "lid",
+    "what": "крышка откидывается назад"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "question": "Как выглядит малый ящик за жетоны? Предлагаю стальной ящичек гражданской обороны с ручкой сверху и жёлто-чёрной косой полосой, 0,5 × 0,35 × 0,3 м; один вид на все тиры, меняется только цвет полосы."
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
+  "note": "Вид утверждён пользователем 2026-12-08. Полоса жёлто-чёрная; у ящиков других тиров меняется только её цвет, сами цвета не выбраны. Серо-зелёная краска — как у `bunker_blast_door`."
  },
  {
   "id": "token_crate_big",
   "name": "Большой ящик за жетоны",
   "priority": "—",
-  "status": "needs_decision",
+  "status": "ready",
   "id_new": true,
   "source": [
    "«Бункеры» 7: терминал жетонов, строки 108–113",
@@ -6621,15 +8106,65 @@
   ],
   "family": "bunker",
   "kind": "prop",
-  "summary_ru": "Ящик на 5 находок и одну деталь бункера. Вид не описан.",
-  "parts": [],
+  "size_m": [
+   0.9,
+   0.6,
+   0.6
+  ],
+  "faces": 2500,
+  "summary_ru": "Тяжёлый стальной короб с маленьким штурвалом гермодвери вместо защёлки и той же жёлто-чёрной полосой.",
+  "what_en": "Heavy steel civil defence box with a small hand wheel lock, closed",
+  "parts": [
+   "one heavy rectangular thick steel box, grey-green paint, wide chamfered edges",
+   "one closed flat steel lid with a thick rim, same paint",
+   "one small round steel hand wheel with exactly four thick spokes in the middle of the front, just under the lid rim",
+   "one wide band of yellow and black diagonal stripes around the bottom of the box, on all four sides"
+  ],
+  "proportions": "width : depth : height = 0.9 : 0.6 : 0.6. The lid is one quarter of the height, the striped band one fifth. The hand wheel is two fifths of the height across.",
+  "views": {
+   "front": "hand wheel in the middle, striped band below it",
+   "right": "short side, striped band, the hand wheel in profile at the left edge",
+   "back": "plain back, striped band",
+   "left": "short side, striped band, the hand wheel in profile at the right edge"
+  },
+  "materials": [
+   "paint",
+   "yellow_paint",
+   "clean_steel"
+  ],
+  "tones": [
+   "grey-green lid top",
+   "black stripes and lid gap",
+   "yellow stripes"
+  ],
+  "wear": "working",
+  "forbid": [
+   "latch",
+   "carry handle",
+   "red colour",
+   "wood",
+   "screen",
+   "open lid",
+   "tokens"
+  ],
   "separate": [
    "содержимое: находки вылетают из точки `loot`"
+  ],
+  "moving": [
+   {
+    "node": "wheel",
+    "what": "штурвал крутится"
+   },
+   {
+    "node": "lid",
+    "what": "крышка откидывается назад"
+   }
   ],
   "points": [
    "use",
    "loot"
   ],
-  "question": "Как отличить большой ящик за жетоны от малого? Предлагаю тяжёлый стальной короб 0,9 × 0,6 × 0,6 м с маленьким штурвалом гермодвери вместо защёлки и той же жёлто-чёрной полосой: сразу видно, что внутри деталь бункера."
+  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: крышку откинуть назад, внутри простая тёмная пустая полость.",
+  "note": "Вид утверждён пользователем 2026-12-08. Полоса жёлто-чёрная; у ящиков других тиров меняется только её цвет, сами цвета не выбраны. Штурвал — как у `bunker_blast_door`, уменьшенный."
  }
 ]
