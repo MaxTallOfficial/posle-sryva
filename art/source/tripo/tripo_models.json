@@ -472,5 +472,271 @@
   ],
   "status": "ok",
   "note": ""
+ },
+ {
+  "model_id": "01a256c6-276d-7408-9989-48fa12b6bb98",
+  "created": "2026-12-08T17:49:16",
+  "task": "image_to_model",
+  "task_id": "01a256c4-dcba-7daf-a0a8-7adbb227cc20",
+  "version": "v3.5-20261108",
+  "size": 1146524,
+  "item": "workbench_2",
+  "files": [
+   "workbench_2/raw_iso_2026-12-09.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a256dd-5859-7823-a9ac-309783f88739",
+  "created": "2026-12-08T18:14:36",
+  "task": "multiview_to_model",
+  "task_id": "01a256da-2188-7b3a-8a66-9a9922428150",
+  "version": "v3.5-20261108",
+  "size": 1094900,
+  "item": "workbench_2",
+  "files": [
+   "workbench_2/raw_sheet_eye_2026-12-09.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25704-61dd-739e-8ff4-3ba0b82faf20",
+  "created": "2026-12-08T18:57:14",
+  "task": "multiview_to_model",
+  "task_id": "01a25702-cb07-72a9-ac4e-c878a06fe13e",
+  "version": "v3.5-20261108",
+  "size": 1121180,
+  "item": "workbench_2",
+  "files": [
+   "workbench_2/raw_sheet_30_2026-12-09.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25725-9197-72fa-9156-f01d5acf0b28",
+  "created": "2026-12-08T19:33:29",
+  "task": "image_to_model",
+  "task_id": "01a25724-0927-7bc0-ba9f-4631444f8370",
+  "version": "v3.5-20261108",
+  "size": 990624,
+  "item": "workbench_2",
+  "files": [
+   "workbench_2/raw_iso_std_2026-12-09.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25732-03b7-70d5-9d2c-b1c922cacfb2",
+  "created": "2026-12-08T19:47:05",
+  "task": "image_to_model",
+  "task_id": "01a2572f-7cba-790b-858c-9ddb672f38df",
+  "version": "v3.5-20261108",
+  "size": 970340,
+  "item": "workbench_2",
+  "files": [
+   "workbench_2/raw_tripo_ultra_2026-12-09.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25799-b7ef-7b63-9753-4c862db7aecc",
+  "created": "2026-12-08T21:40:21",
+  "task": "multiview_to_model",
+  "task_id": "01a25798-9c0e-7c34-8aea-d0fb3a686976",
+  "version": "v3.5-20261108",
+  "size": 541012,
+  "item": "campfire_seat",
+  "files": [
+   "campfire_seat/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25799-ce51-77d9-9c54-907130f159c1",
+  "created": "2026-12-08T21:40:27",
+  "task": "multiview_to_model",
+  "task_id": "01a25798-93c9-7e47-a9ed-de276686118e",
+  "version": "v3.5-20261108",
+  "size": 574952,
+  "item": "bed",
+  "files": [
+   "bed/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a25799-f70e-7de1-8f29-cfb712da9bc5",
+  "created": "2026-12-08T21:40:37",
+  "task": "multiview_to_model",
+  "task_id": "01a25798-f63e-76c7-9706-ab01ed9d2220",
+  "version": "v3.5-20261108",
+  "size": 669060,
+  "item": "deadwood_b",
+  "files": [
+   "deadwood_b/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579a-3d6c-709f-b7c0-ff2724523f38",
+  "created": "2026-12-08T21:40:55",
+  "task": "multiview_to_model",
+  "task_id": "01a25798-ee02-7f31-84e7-a80ebe6c04fd",
+  "version": "v3.5-20261108",
+  "size": 408244,
+  "item": "construction_tarp",
+  "files": [
+   "construction_tarp/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579a-4ace-7980-97c5-263c2eaabfa9",
+  "created": "2026-12-08T21:40:59",
+  "task": "multiview_to_model",
+  "task_id": "01a25798-e408-70d5-809e-83d7532cc95e",
+  "version": "v3.5-20261108",
+  "size": 781644,
+  "item": "construction_scaffold",
+  "files": [
+   "construction_scaffold/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579a-4ee7-70f0-9a76-d0a624938304",
+  "created": "2026-12-08T21:41:00",
+  "task": "multiview_to_model",
+  "task_id": "01a25798-dd51-7961-af5e-5725ab479a98",
+  "version": "v3.5-20261108",
+  "size": 699856,
+  "item": "construction_pile",
+  "files": [
+   "construction_pile/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-78c5-7cf8-955a-4ab3451e424d",
+  "created": "2026-12-08T21:42:16",
+  "task": "multiview_to_model",
+  "task_id": "01a2579a-9541-7082-b18a-88e286e8dc7c",
+  "version": "v3.5-20261108",
+  "size": 741688,
+  "item": "yard_pole",
+  "files": [
+   "yard_pole/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-98b8-73f6-bdc4-8dfe30675bc2",
+  "created": "2026-12-08T21:42:24",
+  "task": "image_to_model",
+  "task_id": "01a2579a-9969-74c3-9106-0e0223b146e6",
+  "version": "v3.5-20261108",
+  "size": 464876,
+  "item": "coal_heap",
+  "files": [
+   "coal_heap/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-a83a-7ed8-9a97-0ab124b31d83",
+  "created": "2026-12-08T21:42:28",
+  "task": "image_to_model",
+  "task_id": "01a2579a-a4ce-75f8-b725-ecd7b0fbc0dc",
+  "version": "v3.5-20261108",
+  "size": 461876,
+  "item": "rapeseed_sack",
+  "files": [
+   "rapeseed_sack/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-acc7-7118-afbe-174a666e4fa5",
+  "created": "2026-12-08T21:42:29",
+  "task": "image_to_model",
+  "task_id": "01a2579a-9cd9-7ddf-9da0-71b98eef5586",
+  "version": "v3.5-20261108",
+  "size": 619940,
+  "item": "coal_sack",
+  "files": [
+   "coal_sack/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-b842-7dc4-8830-0923bcc7222d",
+  "created": "2026-12-08T21:42:32",
+  "task": "multiview_to_model",
+  "task_id": "01a2579a-823b-79a4-adb8-13e724a6f8df",
+  "version": "v3.5-20261108",
+  "size": 825748,
+  "item": "fence_old_a",
+  "files": [
+   "fence_old_a/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-c4eb-7db6-8051-03c4293c106f",
+  "created": "2026-12-08T21:42:36",
+  "task": "multiview_to_model",
+  "task_id": "01a2579a-8951-7d2c-8798-17262be2b559",
+  "version": "v3.5-20261108",
+  "size": 828272,
+  "item": "fence_old_b",
+  "files": [
+   "fence_old_b/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579b-dd92-72d4-a1fb-2cac96569f1a",
+  "created": "2026-12-08T21:42:42",
+  "task": "image_to_model",
+  "task_id": "01a2579a-a116-7d1e-ad1e-60b2ad5b1933",
+  "version": "v3.5-20261108",
+  "size": 707708,
+  "item": "firewood_stack",
+  "files": [
+   "firewood_stack/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a2579c-292c-76e2-889c-6fbf0f3a45af",
+  "created": "2026-12-08T21:43:01",
+  "task": "multiview_to_model",
+  "task_id": "01a2579a-90bd-71cd-abbe-a5eefcd19443",
+  "version": "v3.5-20261108",
+  "size": 807744,
+  "item": "pallets",
+  "files": [
+   "pallets/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
  }
 ]

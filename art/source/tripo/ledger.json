@@ -1,6 +1,6 @@
 {
- "balance": 3680,
- "spent": 2465,
+ "balance": 3075,
+ "spent": 3225,
  "hd": 40,
  "smart": 110,
  "items": {
@@ -109,6 +109,66 @@
    "tasks": 1
   },
   "deadwood_a": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "workbench_2": {
+   "credits": 200,
+   "tasks": 5
+  },
+  "bed": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "campfire_seat": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "construction_pile": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "construction_scaffold": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "construction_tarp": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "deadwood_b": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "fence_old_a": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "fence_old_b": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "pallets": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "yard_pole": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "coal_heap": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "coal_sack": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "firewood_stack": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "rapeseed_sack": {
    "credits": 40,
    "tasks": 1
   }
@@ -706,6 +766,177 @@
    "family": "hd",
    "credits": 40,
    "item": "deadwood_a",
+   "rejected": false
+  },
+  {
+   "task_id": "01a256c4-dcba-7daf-a0a8-7adbb227cc20",
+   "created": "2026-12-08T17:47",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "workbench_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a256da-2188-7b3a-8a66-9a9922428150",
+   "created": "2026-12-08T18:11",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "workbench_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25702-cb07-72a9-ac4e-c878a06fe13e",
+   "created": "2026-12-08T18:55",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "workbench_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25724-0927-7bc0-ba9f-4631444f8370",
+   "created": "2026-12-08T19:31",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "workbench_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2572f-7cba-790b-858c-9ddb672f38df",
+   "created": "2026-12-08T19:44",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "workbench_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25798-93c9-7e47-a9ed-de276686118e",
+   "created": "2026-12-08T21:39",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "bed",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25798-9c0e-7c34-8aea-d0fb3a686976",
+   "created": "2026-12-08T21:39",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "campfire_seat",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25798-dd51-7961-af5e-5725ab479a98",
+   "created": "2026-12-08T21:39",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "construction_pile",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25798-e408-70d5-809e-83d7532cc95e",
+   "created": "2026-12-08T21:39",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "construction_scaffold",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25798-ee02-7f31-84e7-a80ebe6c04fd",
+   "created": "2026-12-08T21:39",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "construction_tarp",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25798-f63e-76c7-9706-ab01ed9d2220",
+   "created": "2026-12-08T21:39",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "deadwood_b",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-823b-79a4-adb8-13e724a6f8df",
+   "created": "2026-12-08T21:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "fence_old_a",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-8951-7d2c-8798-17262be2b559",
+   "created": "2026-12-08T21:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "fence_old_b",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-90bd-71cd-abbe-a5eefcd19443",
+   "created": "2026-12-08T21:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "pallets",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-9541-7082-b18a-88e286e8dc7c",
+   "created": "2026-12-08T21:41",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "yard_pole",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-9969-74c3-9106-0e0223b146e6",
+   "created": "2026-12-08T21:41",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "coal_heap",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-9cd9-7ddf-9da0-71b98eef5586",
+   "created": "2026-12-08T21:41",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "coal_sack",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-a116-7d1e-ad1e-60b2ad5b1933",
+   "created": "2026-12-08T21:41",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "firewood_stack",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2579a-a4ce-75f8-b725-ecd7b0fbc0dc",
+   "created": "2026-12-08T21:41",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "rapeseed_sack",
    "rejected": false
   }
  ],
