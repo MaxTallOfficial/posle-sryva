@@ -738,5 +738,215 @@
   ],
   "status": "ok",
   "note": ""
+ },
+ {
+  "model_id": "01a257af-f22a-794c-a7cd-8d3f156239f1",
+  "created": "2026-12-08T22:04:38",
+  "task": "image_to_model",
+  "task_id": "01a257ae-ed2c-7e70-ab9b-b971d773619a",
+  "version": "v3.5-20261108",
+  "size": 871400,
+  "item": "sewing_table",
+  "files": [
+   "sewing_table/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257af-fdb2-7032-b8de-ab7a12206fee",
+  "created": "2026-12-08T22:04:41",
+  "task": "image_to_model",
+  "task_id": "01a257ae-f146-74e2-b930-8349361e7bcd",
+  "version": "Nexus-v2.0-20260801",
+  "size": 1769756,
+  "item": "sawmill_2",
+  "files": [
+   "sawmill_2/raw.fbx"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b0-114d-7ac4-a9b9-65b991262a5f",
+  "created": "2026-12-08T22:04:46",
+  "task": "multiview_to_model",
+  "task_id": "01a257ae-daa3-7350-8f82-27831a9ee14d",
+  "version": "v3.5-20261108",
+  "size": 732764,
+  "item": "terminal",
+  "files": [
+   "terminal/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b0-482c-7d62-8513-fd803f07130b",
+  "created": "2026-12-08T22:05:00",
+  "task": "multiview_to_model",
+  "task_id": "01a257ae-d4db-7c03-b39c-babcc496cab7",
+  "version": "v3.5-20261108",
+  "size": 963204,
+  "item": "kitchen",
+  "files": [
+   "kitchen/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b0-536d-77a2-bd95-5cc6f32de5eb",
+  "created": "2026-12-08T22:05:03",
+  "task": "multiview_to_model",
+  "task_id": "01a257ae-e130-7f0a-ae81-f6e8b78a5007",
+  "version": "v3.5-20261108",
+  "size": 795032,
+  "item": "ruin_annex",
+  "files": [
+   "ruin_annex/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b0-68b8-76ad-b390-7bdb21705da7",
+  "created": "2026-12-08T22:05:08",
+  "task": "multiview_to_model",
+  "task_id": "01a257ae-e680-790a-a490-091ff0b164d5",
+  "version": "v3.5-20261108",
+  "size": 619020,
+  "item": "toolbox_old",
+  "files": [
+   "toolbox_old/raw_whole.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b0-7659-732d-b873-451fd642b3c4",
+  "created": "2026-12-08T22:05:12",
+  "task": "multiview_to_model",
+  "task_id": "01a257ae-ccbd-71b1-aecf-95ecf1287832",
+  "version": "v3.5-20261108",
+  "size": 1117280,
+  "item": "forge",
+  "files": [
+   "forge/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b4-1bb2-78b5-a52f-855a189d870e",
+  "created": "2026-12-08T22:09:11",
+  "task": "segment_model",
+  "task_id": "01a257b3-7701-7661-854e-a6e7da952693",
+  "version": "v3.5-20261108",
+  "size": 780712,
+  "item": "toolbox_old",
+  "files": [
+   "toolbox_old/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b5-8e78-74c8-a1d7-69ad5edcef96",
+  "created": "2026-12-08T22:10:46",
+  "task": "multiview_to_model",
+  "task_id": "01a257b3-4007-7c59-a36c-ed1976e48201",
+  "version": "v3.5-20261108",
+  "size": 2262372,
+  "item": "stonecutter_1",
+  "files": [
+   "stonecutter_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b5-ac3c-7230-b411-9666f3c9baf1",
+  "created": "2026-12-08T22:10:53",
+  "task": "complete_model",
+  "task_id": "01a257b4-dddb-7529-91d9-a3eeb9b9d917",
+  "version": "v3.5-20261108",
+  "size": 455572,
+  "item": "toolbox_old",
+  "files": [
+   "toolbox_old/raw_compl.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b6-3f84-79a0-8452-61b56a675359",
+  "created": "2026-12-08T22:11:31",
+  "task": "multiview_to_model",
+  "task_id": "01a257b3-33a2-7155-b443-4e387fd4b994",
+  "version": "v3.5-20261108",
+  "size": 2406660,
+  "item": "workbench_0",
+  "files": [
+   "workbench_0/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b6-40a7-7b25-9867-f6e2ffdd2b90",
+  "created": "2026-12-08T22:11:31",
+  "task": "multiview_to_model",
+  "task_id": "01a257b3-45d7-7d40-8ef5-f28becd47380",
+  "version": "v3.5-20261108",
+  "size": 2321288,
+  "item": "smelter_1",
+  "files": [
+   "smelter_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b6-71cf-75a9-90fc-2840af99df8b",
+  "created": "2026-12-08T22:11:44",
+  "task": "multiview_to_model",
+  "task_id": "01a257b3-39c9-7cec-ad87-7e2f06abd38f",
+  "version": "v3.5-20261108",
+  "size": 2483904,
+  "item": "sawmill_1",
+  "files": [
+   "sawmill_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b6-ce25-7e8f-af23-1a416c5240e2",
+  "created": "2026-12-08T22:12:07",
+  "task": "multiview_to_model",
+  "task_id": "01a257b3-4bf0-7b19-bddc-affd49ecd4b0",
+  "version": "v3.5-20261108",
+  "size": 2720380,
+  "item": "loom_1",
+  "files": [
+   "loom_1/raw.glb"
+  ],
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "model_id": "01a257b9-b424-77fc-a906-e0af72af549e",
+  "created": "2026-12-08T22:15:17",
+  "task": "complete_model",
+  "task_id": "01a257b8-cac1-7d18-87aa-211e866c8733",
+  "version": "v3.5-20261108",
+  "size": 656404,
+  "item": "workbench_0",
+  "files": [
+   "workbench_0/raw_compl.glb"
+  ],
+  "status": "ok",
+  "note": ""
  }
 ]

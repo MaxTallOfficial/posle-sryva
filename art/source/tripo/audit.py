@@ -23,7 +23,7 @@ CTX = ssl.create_default_context(cafile='/etc/ssl/cert.pem')
 
 def local_sizes():
     out = {}
-    for p in glob.glob(os.path.join(CONCEPT, '**', '*.glb'), recursive=True):
+    for p in [q for e in ('glb', 'fbx') for q in glob.glob(os.path.join(CONCEPT, '**', '*.' + e), recursive=True)]:
         with open(p, 'rb') as f:
             head = f.read(200)
         m = re.search(rb'size (\d+)', head) if head.startswith(b'version https://git-lfs') else None

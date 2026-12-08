@@ -1,6 +1,6 @@
 {
- "balance": 3075,
- "spent": 3225,
+ "balance": 2350,
+ "spent": 3950,
  "hd": 40,
  "smart": 110,
  "items": {
@@ -170,6 +170,54 @@
   },
   "rapeseed_sack": {
    "credits": 40,
+   "tasks": 1
+  },
+  "forge": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "kitchen": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "terminal": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "ruin_annex": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "toolbox_old": {
+   "credits": 80,
+   "tasks": 3
+  },
+  "sewing_table": {
+   "credits": 40,
+   "tasks": 1
+  },
+  "sawmill_2": {
+   "credits": 120,
+   "tasks": 1
+  },
+  "workbench_0": {
+   "credits": 65,
+   "tasks": 2
+  },
+  "sawmill_1": {
+   "credits": 65,
+   "tasks": 1
+  },
+  "stonecutter_1": {
+   "credits": 65,
+   "tasks": 1
+  },
+  "smelter_1": {
+   "credits": 65,
+   "tasks": 1
+  },
+  "loom_1": {
+   "credits": 65,
    "tasks": 1
   }
  },
@@ -937,6 +985,141 @@
    "family": "hd",
    "credits": 40,
    "item": "rapeseed_sack",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-ccbd-71b1-aecf-95ecf1287832",
+   "created": "2026-12-08T22:03",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "forge",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-d4db-7c03-b39c-babcc496cab7",
+   "created": "2026-12-08T22:03",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "kitchen",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-daa3-7350-8f82-27831a9ee14d",
+   "created": "2026-12-08T22:03",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "terminal",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-e130-7f0a-ae81-f6e8b78a5007",
+   "created": "2026-12-08T22:03",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "ruin_annex",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-e680-790a-a490-091ff0b164d5",
+   "created": "2026-12-08T22:03",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "toolbox_old",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-ed2c-7e70-ab9b-b971d773619a",
+   "created": "2026-12-08T22:03",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "sewing_table",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257ae-f146-74e2-b930-8349361e7bcd",
+   "created": "2026-12-08T22:03",
+   "type": "image_to_model",
+   "family": "smart_mesh",
+   "credits": 120,
+   "item": "sawmill_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b3-33a2-7155-b443-4e387fd4b994",
+   "created": "2026-12-08T22:08",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "workbench_0",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b3-39c9-7cec-ad87-7e2f06abd38f",
+   "created": "2026-12-08T22:08",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "sawmill_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b3-4007-7c59-a36c-ed1976e48201",
+   "created": "2026-12-08T22:08",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "stonecutter_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b3-45d7-7d40-8ef5-f28becd47380",
+   "created": "2026-12-08T22:08",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "smelter_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b3-4bf0-7b19-bddc-affd49ecd4b0",
+   "created": "2026-12-08T22:08",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "loom_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b3-7701-7661-854e-a6e7da952693",
+   "created": "2026-12-08T22:08",
+   "type": "segment_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "toolbox_old",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b4-dddb-7529-91d9-a3eeb9b9d917",
+   "created": "2026-12-08T22:10",
+   "type": "complete_model",
+   "family": "hd",
+   "credits": 0,
+   "item": "toolbox_old",
+   "rejected": false
+  },
+  {
+   "task_id": "01a257b8-cac1-7d18-87aa-211e866c8733",
+   "created": "2026-12-08T22:14",
+   "type": "complete_model",
+   "family": "hd",
+   "credits": 0,
+   "item": "workbench_0",
    "rejected": false
   }
  ],

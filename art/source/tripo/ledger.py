@@ -18,11 +18,16 @@ OUT = os.path.join(HERE, 'ledger.json')
 HD, SMART = 40, 110
 
 
+GEN = {g['task']: g for g in json.load(open(os.path.join(HERE, 'gen.json'), encoding='utf-8')).values() if isinstance(g, dict) and g.get('task')}
+
+
 def price(t):
     tt, fam, ver = t['task_type'], t.get('model_family', ''), t.get('model_version', '')
+    g = GEN.get(t['task_id'], {})  # настройки, которых нет в списке задач: «Ультра» +15, текстура 4K +10 (станки, 2026-12-09)
+    extra = (15 if g.get('geometry') == 'detailed' else 0) + (10 if g.get('texture') == '4K' else 0)
     if tt in ('image_to_model', 'multiview_to_model', 'text_to_model'):
-        if fam == 'smart_mesh': return SMART
-        if ver.startswith('v3.5'): return HD
+        if fam == 'smart_mesh': return SMART + extra
+        if ver.startswith('v3.5'): return HD + extra
         return 25  # HD v3.1 и старше: 15 + текстура 10
     return {'segment_model': 40, 'rig_model': 20, 'text_to_motion': 20, 'retarget_model': 10,
             'complete_model': 0, 'import_model': 0, 'export_model': 0}.get(tt, 0)
