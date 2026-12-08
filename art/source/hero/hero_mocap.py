@@ -11,7 +11,9 @@ Z = None
 # mir — зеркало (в замахах Tripo ведущая рука левая); up — насколько распрямить корпус (0…1); hd — поднять голову, градусы
 K = lambda src, *p: [(t, src, f) for t, f in p]
 CLIPS = {
-    'idle': dict(auto=('idle', 90, 150), loop=True),
+    # стойка — из середины записи (кадры 225–400): стопы на ширине плеч, вес уходит на правую ногу и обратно, голова оглядывается.
+    # Начало записи (стопы вместе, голова вниз, за 3 с почти ни одного движения) давало стойку «смирно». open — руки не по швам; up и hd — спина ровнее и взгляд вперёд, а не в землю (камера смотрит сверху под 45°)
+    'idle': dict(auto=('idle', 120, 150, 225, 400), loop=True, open=7, up=.4, hd=5),
     'walk': dict(auto=('walk', 24, 45), loop=True, gait=True),
     'run': dict(auto=('run', 15, 30), loop=True, gait=3.6, up=.35),
     'chop_side': None,
@@ -74,11 +76,11 @@ class Mocap:
             S = np.diag([-1., 1, 1]); o = [self.jx[b[:-1] + dict(L='R', R='L')[b[-1]]] if b[-2] == '.' else i for i, b in enumerate(self.bn)]; A = S @ A[o] @ S; h = h * V(-1, 1, 1)
         return orth(A), h
 
-    def cycle(self, src, a, b):
-        """пара самых похожих кадров на расстоянии a…b — период шага или спокойный кусок стойки"""
-        R, P = Z[src + '/R'].astype(float), Z[src + '/P']; best = (9e9, 0, 0); v = np.gradient(R, axis=0)
-        for i in range(1, len(R) - a - 1):
-            for n in range(a, min(b, len(R) - i - 2) + 1):
+    def cycle(self, src, a, b, lo=1, hi=None):
+        """пара самых похожих кадров на расстоянии a…b — период шага или спокойный кусок стойки; оба кадра внутри lo…hi записи"""
+        R, P = Z[src + '/R'].astype(float), Z[src + '/P']; best = (9e9, 0, 0); v = np.gradient(R, axis=0); hi = min(hi or len(R), len(R) - 2)
+        for i in range(lo, hi - a + 1):
+            for n in range(a, min(b, hi - i) + 1):
                 e = ((R[i] - R[i + n]) ** 2).sum() + 4 * ((v[i] - v[i + n]) ** 2).sum() + 20 * (P[i, 0, 2] - P[i + n, 0, 2]) ** 2
                 if src == 'idle': e += 2 * (np.ptp(P[i:i + n, 0, :2], 0) ** 2).sum() * 50
                 if e < best[0]: best = (e, i, i + n)
@@ -162,6 +164,12 @@ class Mocap:
                 for s in 'LR':
                     for b in ('shoulder', 'upper_arm', 'forearm', 'hand'): D[f'{b}.{s}'] = D['chest']
                 for b, d in D.items(): R[i, self.jx[b]] = d @ R[i, self.jx[b]]
+        if c.get('open'):      # руки не по швам: плечо отводим в сторону на open градусов, предплечье и кисть идут следом
+            for i in range(n):
+                fw = R[i, self.jx['chest']] @ V(0, -1, 0)
+                for s, k in (('L', 1), ('R', -1)):
+                    D = rot(fw, k * c['open'])
+                    for b in ('upper_arm', 'forearm', 'hand'): R[i, self.jx[f'{b}.{s}']] = D @ R[i, self.jx[f'{b}.{s}']]
         # корпус смотрит вперёд: по середине клипа у петель, по первому кадру у разовых; замах — по месту удара
         yaw = lambda Q: np.degrees(np.arctan2(*((lambda v: (v[0], -v[1]))(-Q[:, 1]))))
         B = [self.fk(R[i], H[i]) for i in range(n)]; pt = lambda i, b, x: B[i][1][ix[b]] + B[i][0][ix[b]] @ (x - g.h[ix[b]]); grip = lambda i, s: pt(i, 'hand.' + s, J['grip'] * V(1 if s == 'L' else -1, 1, 1))
