@@ -228,6 +228,7 @@ def build():
                 webp(src, os.path.join(SITE, 'img', 't', i + '.webp'), 480)
                 webp(src, os.path.join(SITE, 'img', 'b', i + '.webp'), 1600, 82)
                 it['im'] = 1
+                it['iv'] = s_img[:8]  # метка картинки в адресе: браузер не держит старую из кэша
                 if s_img not in vk:
                     vk[s_img] = views(src)  # 4 — лист 2 × 2, 1 — один вид в изометрии; от этого путь в Tripo (ПРАВИЛА.md)
                 it['vw'] = vk[s_img]

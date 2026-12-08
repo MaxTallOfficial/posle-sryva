@@ -314,18 +314,18 @@ const saveF=()=>{try{localStorage.setItem(LS,JSON.stringify(F))}catch(e){}};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)};
 
 async function getJSON(u,onp){
- const r=await fetch(u);if(!r.ok)throw new Error(u+': '+r.status);
+ const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u+': '+r.status);
  if(!onp||!r.body)return r.json();
  const rd=r.body.getReader(),ch=[];let n=0;
  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onp(n)}
  return JSON.parse(await new Blob(ch).text());
 }
-const thumb=y=>y.im?`<img src="img/t/${esc(y.id)}.webp" loading="lazy" alt="">`:y.v1?`<img class="old" src="v1/${esc(y.id)}.webp" loading="lazy" alt="">`:'';
+const thumb=y=>y.im?`<img src="img/t/${esc(y.id)}.webp?v=${y.iv||''}" loading="lazy" alt="">`:y.v1?`<img class="old" src="v1/${esc(y.id)}.webp" loading="lazy" alt="">`:'';
 const pendBrak=x=>{const v=verdicts.get(vkey(x.id,'concept.png'));return v&&v.verdict==='brak'?v:null};
 
 function card(x){
  const pend=x.im&&pendBrak(x);
- const pic=x.im?`<img src="img/t/${esc(x.id)}.webp" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
+ const pic=x.im?`<img src="img/t/${esc(x.id)}.webp?v=${x.iv||''}" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
  const sc=x.sc?`<i class="sc ${tier(x.sc.style)}" title="Стиль ${x.sc.style} из 10${x.sc.old?', балл от прежней картинки':''}">${x.sc.style}${x.sc.old?'?':''}</i>`:'';
  return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.vw===1?'<i class="mk v">1 вид</i>':''}${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
 }
@@ -436,7 +436,7 @@ function media(k){
  curM=k;const x=cur,box=$('#mbox'),info=$('#minfo');
  pane.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));
  info.textContent='';
- if(k==='im')box.innerHTML=`<button class="zoom" data-lb="img/b/${esc(x.id)}.webp" data-cap="${esc(x.n)}" aria-label="Открыть крупно"><img src="img/b/${esc(x.id)}.webp" alt="${esc(x.n)}"></button>`;
+ if(k==='im')box.innerHTML=`<button class="zoom" data-lb="img/b/${esc(x.id)}.webp?v=${x.iv||''}" data-cap="${esc(x.n)}" aria-label="Открыть крупно"><img src="img/b/${esc(x.id)}.webp?v=${x.iv||''}" alt="${esc(x.n)}"></button>`;
  else if(k==='m'||k==='r'){
   const o=x[k],u=G[x.id+(k==='r'?'.raw':'')];
   if(!u||!/^(\/_blob\/|https:\/\/)/.test(u)){box.innerHTML='<div class="nopic"><b>Модель ещё не загружена</b><span>Появится после следующего обновления сайта.</span></div>';brakBox();return}
@@ -459,7 +459,7 @@ async function fillPrompt(x){
   if(cur!==x||!el.isConnected)return;
   if(!p){el.textContent='Промпта нет.';return}
   el.className='';
-  el.innerHTML=`${p.a.length?`<div class="att"><span class="mute">Приложить:</span>${p.a.map(([l,i])=>{const y=byId.get(i);return `<button class="atb"${y?` data-open="${esc(i)}"`:''}>${y&&y.im?`<img src="img/t/${esc(i)}.webp" alt="">`:''}<span>${esc(l)}<small>${esc(i)}</small></span></button>`}).join('')}</div>`:''}<div class="prm"><button class="btn" data-act="copy">Копировать</button><pre id="ptext"></pre></div>`;
+  el.innerHTML=`${p.a.length?`<div class="att"><span class="mute">Приложить:</span>${p.a.map(([l,i])=>{const y=byId.get(i);return `<button class="atb"${y?` data-open="${esc(i)}"`:''}>${y&&y.im?`<img src="img/t/${esc(i)}.webp?v=${(byId.get(i)||{}).iv||''}" alt="">`:''}<span>${esc(l)}<small>${esc(i)}</small></span></button>`}).join('')}</div>`:''}<div class="prm"><button class="btn" data-act="copy">Копировать</button><pre id="ptext"></pre></div>`;
   $('#ptext').textContent=p.p;
  }catch(e){el.textContent='Промпты не загрузились.'}
 }
@@ -499,7 +499,7 @@ function renderQueue(){
  $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(n3*hd)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
   (order.map(st=>{const vs=all.filter(v=>v.status===st).sort((a,b)=>(a.at<b.at?1:-1));if(!vs.length)return '';
    return `<h3 class="qh">${QST[st][0].toUpperCase()+QST[st].slice(1)} — ${vs.length}</h3>`+vs.map(v=>{const x=byId.get(v.id)||{id:v.id,n:v.name||v.id};
-    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
+    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp?v=${v.iv||""}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
 }
 function renderBrak(){
  const n=data.reduce((a,x)=>a+(x.bk?x.bk.length:0),0);
@@ -508,7 +508,7 @@ function renderBrak(){
  const pv=[...verdicts.entries()];
  $('#pend').innerHTML=pv.length?`<div class="pendbox"><h3>Ждут обновления сайта — ${pv.length}</h3><p class="mute" style="margin:0 0 6px">Их применит Claude: скажи «обработай очередь».</p>${pv.map(([k,v])=>`<div class="prow"><b>${v.verdict==='brak'?'В брак':'Вернуть'}:</b> <button class="lnk" data-open="${esc(v.id)}">${esc(v.name||v.id)}</button>${v.file!=='concept.png'?' · '+esc(v.file):''}${v.reason?' — '+esc(v.reason):''} · <button class="lnk" data-act="undo" data-k="${esc(k)}">отменить</button></div>`).join('')}</div>`:'';
  const gs=data.filter(x=>x.bk&&x.bk.some(b=>bsrc==='all'||b.o===bsrc));
- $('#blist').innerHTML=gs.map(x=>`<div class="bgp"><button class="bgh" data-open="${esc(x.id)}">${x.im?`<img src="img/t/${esc(x.id)}.webp" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.id)} · ${x.im?'сейчас есть картинка':'сейчас картинки нет'}</small></span></button><div class="bgr">${x.bk.filter(b=>bsrc==='all'||b.o===bsrc).map(b=>bkFig(x,b)).join('')}</div></div>`).join('')||'<p class="mute">Здесь пусто.</p>';
+ $('#blist').innerHTML=gs.map(x=>`<div class="bgp"><button class="bgh" data-open="${esc(x.id)}">${x.im?`<img src="img/t/${esc(x.id)}.webp?v=${x.iv||''}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.id)} · ${x.im?'сейчас есть картинка':'сейчас картинки нет'}</small></span></button><div class="bgr">${x.bk.filter(b=>bsrc==='all'||b.o===bsrc).map(b=>bkFig(x,b)).join('')}</div></div>`).join('')||'<p class="mute">Здесь пусто.</p>';
  $('#nbrak').textContent=n+(pv.length?' +'+pv.length:'');
 }
 function renderV1(){$('#v1g').innerHTML=(meta.v1||[]).map(i=>`<button class="ic" data-v1="${esc(i)}"><img src="v1/${esc(i)}.webp" loading="lazy" alt="">${esc(i)}</button>`).join('')}
