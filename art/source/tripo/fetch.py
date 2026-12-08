@@ -2,8 +2,9 @@
 поэтому её не нужно вставлять в команду и она не попадает в вывод.
 
 python3 -I fetch.py ID OUT        — последняя ссылка, которую Tripo вернул для этого id
+Картинка с сайта Tripo Studio: ID — её uuid из адреса, сначала прочитать src картинки инструментом браузера.
 """
-import glob, json, os, subprocess, sys
+import glob, json, os, re, subprocess, sys
 
 LOGS = os.path.expanduser('~/.claude/projects/-Users-maxtall-Farm')
 
@@ -17,6 +18,15 @@ def find(ident):
                 url = scan(json.loads(line), ident) or url
         if url:
             return url
+
+
+def find_page(ident):
+    """Картинка, сделанная на сайте Tripo Studio: ссылка — из ответа браузера с src картинки."""
+    rx = re.compile(r'https://tripo-data[\w.-]*\.tripo3d\.com/tripo-studio/[^"\\\s?]*' + re.escape(ident) + r'[^"\\\s]*')
+    for f in sorted(glob.glob(f'{LOGS}/*.jsonl'), key=os.path.getmtime, reverse=True)[:10]:
+        m = [u for line in open(f, encoding='utf-8', errors='ignore') if ident in line for u in rx.findall(line) if 'Signature=' in u]
+        if m:
+            return m[-1]
 
 
 def scan(o, ident):
@@ -40,7 +50,7 @@ def scan(o, ident):
 
 if __name__ == '__main__':
     ident, out = sys.argv[1:3]
-    url = find(ident)
+    url = find(ident) or find_page(ident)
     if not url or not url.startswith('https://') or '.tripo3d.com/' not in url:
         sys.exit(f'нет ссылки Tripo для {ident}: сначала вызвать tripo_get_model_asset')
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)

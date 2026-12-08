@@ -1,0 +1,35 @@
+Turnaround sheet of ONE object for 3D modeling. Square image, highest resolution, 2 x 2 grid of equal cells: top-left FRONT, top-right RIGHT SIDE (the side on the viewer's right in the front view), bottom-left BACK, bottom-right LEFT SIDE. The same object in every cell: identical parts, shape, colours and wear, same scale; it only turns by 90 degrees. Orthographic, each side seen straight on, camera raised about 25 degrees so the top faces are visible. Each view is whole and centered in its cell with empty space around it. Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. Sides that are not described stay plain: nothing new appears on the back or on the sides.
+
+The two attached pictures, an axe and a repair station, are STYLE REFERENCES ONLY. The new object must look as if the same artist painted it for the same game: the same wood, metal, stone and paint, the same colours, soft light, light chamfered edges, thickness of parts and amount of detail. Do not copy the objects themselves: no axe, no gantry, no hoist, unless they are listed below.
+
+Outdoor carpenter workbench under a repaired canopy, idle.
+Exactly these parts, nothing else:
+1. one heavy workbench of thick timber along the width: thick top of separate planks, completely empty, four square legs
+2. exactly four flat stones, one under each bench leg
+3. one blue painted metal vise on the front right corner of the bench top, jaws empty
+4. exactly two identical roof posts standing behind the bench, one at the left end, one at the right end; each post: dark old wood in the lower half, fresh light log in the upper half, joined by one band of thick twisted wire
+5. one new light plank crossbar between the tops of the two posts
+6. one upright plank tool board between the two posts above the bench top; on its front exactly three tools: hammer at the left, hand saw in the middle, wrench at the right; its back is plain planks
+7. one straight corrugated metal roof, sun-bleached whitish, resting on the two posts, symmetrical, as wide as the bench
+Proportions: width : depth : height = 3 : 2.5 : 2.6. Bench top at one third of the height. The roof reaches from the posts forward to the middle of the bench top, so the front half of the top and the vise are open from above.
+Colours: light bench top, fresh logs and bleached roof; dark old posts and shade under the roof; only accent blue vise.
+Made by hand from scrap: uneven cuts, rough honest joints, nothing factory-perfect. Worn but in use: rubbed light edges, slightly darker near the ground. Style: simplified stylized game asset, hand-painted, readable when small on a phone screen. Big clean shapes, every part a separate raised volume, wide chamfered edges that catch light. Strong value contrast: light top faces, clearly darker sides, deep shading where parts meet. Matte materials, soft painted variation. Not cartoon, not photorealistic.
+Must NOT have: walls, concrete blocks, drill press, light bulb, drawers, workpiece, items on the bench.
+View rules, check every cell against them:
+- It is one rigid object on a turntable. The camera never moves: same height, same distance, no perspective.
+- BACK is the FRONT mirrored left to right: what is at the left end in FRONT is at the right end in BACK.
+- In RIGHT SIDE the front of the object points to the LEFT edge of the picture. In LEFT SIDE the front points to the RIGHT edge.
+- FRONT and BACK have the same width. RIGHT SIDE and LEFT SIDE have the same width, equal to the depth of the object.
+- Every part keeps its height above the ground, its size and its count in all four views. A part hidden behind another part is simply not visible, it is never moved to be seen.
+What each view shows:
+FRONT: whole bench, vise at the right end, tool board with three tools between the posts, roof across the full width
+RIGHT SIDE: narrow end of the bench, vise near at the left edge of the bench, one post at the right, tool board edge-on as a thin line, short roof above the right half only
+BACK: two posts, plain back of the tool board between them, bench behind it, no tools visible, vise hidden or just peeking at the left end
+LEFT SIDE: narrow end of the bench, one post at the left, tool board edge-on as a thin line, short roof above the left half only, vise far away at the right edge of the bench
+Materials:
+WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. Never grey, never bleached, no stains.
+IRON AND STEEL: warm grey-brown, light #9C806F, middle #685850, dark #3C322D; smooth faces, light worn edges, a few large soft orange-brown rust patches #8E6349. Never black.
+STONE: warm grey, light #BCA592, middle #9B8472, dark #776457; big clean facets, no small cracks.
+BLUE PAINT: muted workshop blue with darker blue shading and light rubbed edges, one flat colour.
+CORRUGATED SHEET: sun-faded whitish warm grey with wide even ribs, light ridges and darker grooves, a few large soft rust patches at the edges.
+Never add: text, letters, numbers, logo, ground, base, shadow, people, extra objects, tiny clutter, scratches noise, speckles, low poly, cartoon, photorealistic.

@@ -20,11 +20,52 @@ FAMILY = {
     'overseer': 'Not made by humans: seamless, smooth, no bolts, no panel gaps.',
     'oldworld': 'Ordinary pre-war everyday object, recognisable at a glance.',
     'nature': 'Natural object with believable shapes.'}
-WEAR = {'slight': 'Slightly worn: rubbed edges.', 'working': 'Worn but in use: a few large stains, dirt at the bottom.',
+WEAR = {'slight': 'Almost new: lightly rubbed edges.', 'working': 'Worn but in use: rubbed light edges, slightly darker near the ground.',
         'abandoned': 'Left outdoors for six years: sun-faded top, dull worn surfaces, dirt at the bottom.',
         'ruin': 'Ruined by six years outdoors: rust, broken edges.', 'none': ''}
-STYLE = ('Style: stylized hand-painted game asset, big clean shapes, every part a separate raised volume, wide chamfered edges catching light. '
-         'Strong contrast: light top faces, darker sides, deep shading where parts meet. Matte materials, few large wear patches. Not cartoon, not photorealistic.')
+# Слова стиля — из промптов, по которым вышли утверждённые картинки станка и топора. Не пересказывать своими словами.
+STYLE = ('Style: simplified stylized game asset, hand-painted, readable when small on a phone screen. Big clean shapes, every part a separate raised volume, '
+         'wide chamfered edges that catch light. Strong value contrast: light top faces, clearly darker sides, deep shading where parts meet. '
+         'Matte materials, soft painted variation. Not cartoon, not photorealistic.')
+# Словарь материалов: одно описание на всю игру, цвета сняты с утверждённой картинки станка (2026-12-08).
+# Подставляется, если материал назван в parts или tones. Новый материал добавлять сюда, а не описывать в объекте.
+MATERIALS = [
+    (r'wood|plank|board|timber|log\b|plywood', 'WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. Never grey, never bleached, no stains.'),
+    (r'iron|steel|metal|pipe|weld|chain|spring|rail\b|vise|hammer|wrench', 'IRON AND STEEL: warm grey-brown, light #9C806F, middle #685850, dark #3C322D; smooth faces, light worn edges, a few large soft orange-brown rust patches #8E6349. Never black.'),
+    (r'stone|rock|boulder|cobble', 'STONE: warm grey, light #BCA592, middle #9B8472, dark #776457; big clean facets, no small cracks.'),
+    (r'yellow', 'YELLOW PAINT: warm ochre yellow #D9922E with brown shading #9A6224, no chips. Not lemon.'),
+    (r'blue', 'BLUE PAINT: muted workshop blue with darker blue shading and light rubbed edges, one flat colour.'),
+    (r'corrugated|sheet metal|metal sheet|profiled', 'CORRUGATED SHEET: sun-faded whitish warm grey with wide even ribs, light ridges and darker grooves, a few large soft rust patches at the edges.'),
+    (r'copper', 'COPPER: warm orange-brown with soft light edges.')]
+# К каждой генерации приложены две утверждённые картинки: станок и топор (решение пользователя 2026-12-08).
+REF = ('The two attached pictures, an axe and a repair station, are STYLE REFERENCES ONLY. The new object must look as if the same artist painted it for the same game: '
+       'the same wood, metal, stone and paint, the same colours, soft light, light chamfered edges, thickness of parts and amount of detail. '
+       'Do not copy the objects themselves: no axe, no gantry, no hoist, unless they are listed below.')
+
+
+# Уровни и состояния одной вещи (решение пользователя 2026-12-08): последней, после двух референсов стиля, прикладывается картинка прошлого уровня.
+UP = ('The LAST attached picture is the previous version of this same object. Draw its next version, in the same four views and at the same scale. '
+      'Every part of the list below that already exists in the last picture stays exactly the same: shape, place, size, colour. '
+      'Parts of the last picture that are not in the list are gone. Parts of the list that are not in the last picture are added, made by the same hands.')
+
+
+def base_of(o):
+    """От какой картинки рисуем: явное поле base (null — с нуля) или прошлый уровень у построек и работников."""
+    if 'base' in o: return o['base']
+    m = re.fullmatch(r'(.+_)([2-9])', o['id'])
+    return m[1] + str(int(m[2]) - 1) if m and (o['kind'] == 'building' or o['id'].startswith('worker_')) else None
+
+
+def wood(t):
+    """«Светлое дерево» документов — медовое, как на утверждённой картинке: слово pale давало серые доски."""
+    return re.sub(r'\bpale (?=(?:\w+ )?(?:plank|log|wood|timber|board|crossbar|top\b|pole|beam|handle|stock))', 'light honey-brown ', t)
+
+
+def materials(o):
+    t = ' '.join([o['what_en'], *o['parts'], *o['tones']]).lower()
+    return '\n'.join(d for r, d in MATERIALS if re.search(r, t))
+
+
 # Одна картинка — четыре вида 2 × 2 (решение пользователя 2026-12-08). «Правый бок» — правый для зрителя, который смотрит на перед.
 ISO = ('Orthographic, each side seen straight on, camera raised about 25 degrees so the top faces are visible.')
 HAND = ('Orthographic, camera level. The object stands upright as on a turntable, working end up, handle down; '
@@ -37,8 +78,8 @@ FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gu
          'vehicle': 18000, 'machine': 10000, 'boss': 30000, 'prop': 4000, 'nature': 3000}
 REQ = ['id', 'name', 'priority', 'status', 'source', 'kind', 'summary_ru']
 KNOWN = set(REQ) | {'id_new', 'family', 'size_m', 'what_en', 'parts', 'proportions', 'tones', 'wear', 'forbid', 'separate', 'moving', 'points',
-                    'decals', 'variants', 'conflicts', 'question', 'note', 'faces'}
-LIMIT = 2000
+                    'decals', 'base', 'views', 'variants', 'conflicts', 'question', 'note', 'faces'}
+LIMIT = 2800  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
 
 
 def body(o):
@@ -57,6 +98,20 @@ def prompt_text(o):
     return s
 
 
+# Правила ракурсов (2026-12-08): без них генератор рисует на виде сзади второй перед и путает стороны.
+TURN = ('View rules, check every cell against them:\n'
+        '- It is one rigid object on a turntable. The camera never moves: same height, same distance, no perspective.\n'
+        '- BACK is the FRONT mirrored left to right: what is at the left end in FRONT is at the right end in BACK.\n'
+        '- In RIGHT SIDE the front of the object points to the LEFT edge of the picture. In LEFT SIDE the front points to the RIGHT edge.\n'
+        '- FRONT and BACK have the same width. RIGHT SIDE and LEFT SIDE have the same width, equal to the depth of the object.\n'
+        '- Every part keeps its height above the ground, its size and its count in all four views. A part hidden behind another part is simply not visible, it is never moved to be seen.')
+
+
+def views(o):
+    v = o.get('views')
+    return TURN + ('\nWhat each view shows:\n' + '\n'.join(f'{n}: {v[k]}' for k, n in (('front', 'FRONT'), ('right', 'RIGHT SIDE'), ('back', 'BACK'), ('left', 'LEFT SIDE'))) if v else '')
+
+
 def prompt_image(o):
     return ('Turnaround sheet of ONE object for 3D modeling. Square image, highest resolution, 2 x 2 grid of equal cells: '
             'top-left FRONT, top-right RIGHT SIDE (the side on the viewer\'s right in the front view), bottom-left BACK, bottom-right LEFT SIDE. '
@@ -64,7 +119,8 @@ def prompt_image(o):
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
             'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
             'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
-            f'{prompt_text(o)}\nNever add: {NEG}.')
+            + (f'{UP}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
+            f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 
 def has_image(o):
@@ -109,7 +165,7 @@ def md(o):
     if o.get('points'): s.append('- **Точки:** ' + ', '.join(f'`{p}`' for p in o['points']))
     s.append('- **Источник:** ' + '; '.join(o['source']))
     if o['status'] == 'ready':
-        s += ['', f"Картинка: {'есть' if has_image(o) else 'нужна'}. Промпт копировать целиком, файл назвать `{o['id']}.png`.", '', '```text', prompt_image(o), '```']
+        s += ['', f"Картинка: {'есть' if has_image(o) else 'нужна'}. Референсы стиля: станок и топор." + (f" Последней приложить картинку `{base_of(o)}`." if base_of(o) else ''), '', '```text', prompt_image(o), '```']
     return '\n'.join(s) + '\n'
 
 

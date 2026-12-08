@@ -7,22 +7,38 @@ import os, sys
 from PIL import Image, ImageChops
 
 CELLS = {'front': (0, 0), 'left': (1, 0), 'back': (0, 1), 'right': (1, 1)}
+N = 1024
 
 
-def box(im, bg):
-    d = ImageChops.difference(im, Image.new('RGB', im.size, bg)).convert('L').point(lambda v: 255 if v > 22 else 0)
-    return d.getbbox()
+def gap(line, n):
+    """Самая широкая пустая полоса рядом с серединой: виды не обязаны стоять ровно в половинах картинки."""
+    best, start = None, None
+    for i in range(int(n * .3), int(n * .7) + 1):
+        if not line[i]:
+            start = i if start is None else start
+            if best is None or i - start > best[1] - best[0]: best = (start, i)
+        else: start = None
+    return best and (best[0] + best[1]) // 2
 
 
 def main():
     src, out = sys.argv[1:3]
     im = Image.open(src).convert('RGB'); w, h = im.size; os.makedirs(out, exist_ok=True)
-    bg = im.getpixel((4, 4)); cells, boxes = {}, {}
-    for n, (x, y) in CELLS.items():
-        c = im.crop((x * w // 2, y * h // 2, (x + 1) * w // 2, (y + 1) * h // 2)); b = box(c, bg)
+    sm = im.resize((N, N), Image.BILINEAR); bg = sm.getpixel((3, 3))
+    m = ImageChops.difference(sm, Image.new('RGB', sm.size, bg)).convert('L').point(lambda v: 255 if v > 22 else 0)
+    cols = lambda box: [c.getbbox() is not None for c in (m.crop((x, box[0], x + 1, box[1])) for x in range(N))]
+    y = gap([m.crop((0, i, N, i + 1)).getbbox() is not None for i in range(N)], N)
+    if not y: sys.exit('нет пустой полосы между верхним и нижним рядом: виды налезают друг на друга')
+    cells, boxes = {}, {}
+    for n, (cx, cy) in CELLS.items():
+        r = (0, y) if cy == 0 else (y, N); x = gap(cols(r), N)
+        if not x: sys.exit(f'нет пустой полосы между видами в ряду {cy + 1}')
+        q = (0, r[0], x, r[1]) if cx == 0 else (x, r[0], N, r[1]); b = m.crop(q).getbbox()
         if not b: sys.exit(f'пустая клетка {n}')
-        if min(b[0], b[1], c.width - b[2], c.height - b[3]) < 3: print(f'ВНИМАНИЕ: {n} касается края клетки, вид мог обрезаться')
-        cells[n], boxes[n] = c, b
+        b = (q[0] + b[0] - 2, q[1] + b[1] - 2, q[0] + b[2] + 2, q[1] + b[3] + 2)
+        if min(b[0], b[1], N - b[2], N - b[3]) < 1: print(f'ВНИМАНИЕ: {n} касается края картинки, вид мог обрезаться')
+        k = w / N; b = tuple(int(v * k) for v in b); cells[n] = im; boxes[n] = b
+    bg = im.getpixel((8, 8))
     # Один квадрат на все виды: масштаб у них общий
     side = int(max(max(b[2] - b[0], b[3] - b[1]) for b in boxes.values()) * 1.12)
     for n, c in cells.items():

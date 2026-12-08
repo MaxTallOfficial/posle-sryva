@@ -1,0 +1,1847 @@
+[
+ {
+  "id": "pack_cloth", "name": "Тканевый рюкзак", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.6, таблица «Рюкзаки», строка «Тканевый, +5»", "«Каталог» 1.3: тир 1", "«Схема» 12: 6 ткани, верстак 2"],
+  "family": "salvage", "kind": "pack", "size_m": [0.45, 0.25, 0.55],
+  "summary_ru": "Мешок-«сидор»: туго набитый мешок из небелёной ткани, горловина стянута верёвкой, та же верёвка служит лямками. Примета — синяя заплатка.",
+  "what_en": "Simple old drawstring sack backpack, full and tied shut, standing upright",
+  "parts": [
+   "one soft full sack of pale unbleached coarse cloth, rounded, a few large folds all around",
+   "sack neck at the top gathered in folds and tied shut with one thick dark rope",
+   "the same dark rope on the back: exactly two shoulder loops from the neck to the two bottom corners",
+   "one square blue cloth patch on the front, sewn with large dark stitches"
+  ],
+  "proportions": "width : depth : height = 4.5 : 2.5 : 5.5. The tied neck is the top fifth of the height. The rope is thumb-thick. The patch is a quarter of the sack width.",
+  "tones": ["unbleached cloth", "rope and stitches", "blue patch"],
+  "wear": "working",
+  "forbid": ["metal frame", "buckles", "zippers", "pockets", "top flap", "bedroll", "leather"],
+  "note": "Модель для значка, склада и окна сборов: на герое всегда виден чехол прикида («Каталог» 3.6)."
+ },
+ {
+  "id": "pack_dural", "name": "Рюкзак с дюралем", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.6, таблица «Рюкзаки», строка «С дюралем, +10»", "«Каталог» 1.3, тир 2+: дюраль светлый матовый на заклёпках", "«Схема» 12: 4 ткани, 4 дюраля, кузнец 2"],
+  "family": "salvage", "kind": "pack", "size_m": [0.5, 0.3, 0.7],
+  "summary_ru": "Туристский рюкзак на внешней дюралевой раме: светлая клёпаная рама, тёмный брезентовый мешок, оранжевые стропы. Силуэт — рама выступает над мешком.",
+  "what_en": "Old hiking backpack on an external metal frame, full, standing upright",
+  "parts": [
+   "one external frame of pale matte duralumin on the back: two tall uprights, left and right, joined by crossbars, large round rivets at the joints",
+   "one large full bag of dark canvas on the front of the frame, closed at the top",
+   "exactly two wide orange webbing straps around the bag, running across the front and both sides to the frame",
+   "exactly two orange shoulder straps on the back"
+  ],
+  "proportions": "width : depth : height = 5 : 3 : 7. The frame is as tall as the whole pack and rises a little above the bag. Frame bars are thumb-thick, straps are wide and flat.",
+  "tones": ["pale duralumin frame", "canvas bag", "orange straps"],
+  "wear": "slight",
+  "forbid": ["cut-outs in the frame", "two separate bags", "bedroll", "side pockets", "bottles or tools hanging outside"],
+  "note": "Модель для значка, склада и окна сборов: на герое виден чехол прикида («Каталог» 3.6). Число строп не задано: две на мешке и две лямки."
+ },
+ {
+  "id": "pack_ti", "name": "Рюкзак с титаном", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.6, таблица «Рюкзаки», строка «С титаном, +15»", "«Каталог» 1.3, тир 3: облегчённая форма с вырезами, тёмный титан с сине-фиолетовым отливом", "«Схема» 12: 4 ткани, 4 титанового сплава, кузнец 3"],
+  "family": "salvage", "kind": "pack", "size_m": [0.55, 0.35, 0.8],
+  "summary_ru": "Грузовая рама-платформа из тёмного титана с крупными вырезами, на ней два оливковых баула под оранжевыми стропами. Самый высокий рюкзак.",
+  "what_en": "Heavy cargo pack frame for hauling loads on the back, with two duffel bags strapped to it, standing upright",
+  "parts": [
+   "one flat platform frame of dark titanium with a blue-violet sheen on the back, large rounded cut-outs through it, one short shelf at the bottom",
+   "exactly two full olive cloth duffel bags on the front of the frame, lying across it, one above the other",
+   "exactly two orange webbing straps running vertically over the front of both bags, left and right",
+   "exactly two orange shoulder straps on the back"
+  ],
+  "proportions": "width : depth : height = 5.5 : 3.5 : 8. The frame rises a little above the upper bag and shows at both sides. Each bag takes a bit less than half of the height.",
+  "tones": ["olive duffel bags", "titanium frame", "orange straps"],
+  "wear": "slight",
+  "forbid": ["pale aluminium tubes", "one single bag", "camouflage pattern", "bedroll"],
+  "note": "Как лежат баулы, в документе не сказано: положены один над другим, чтобы вписаться в заданные 0,55 × 0,35 × 0,8 м. На герое виден чехол прикида («Каталог» 3.6). Число строп не задано: две на баулах и две лямки. Полка снизу — от слова «платформа»."
+ },
+ {
+  "id": "arm_cloth_head", "name": "Тканевый комплект: шлем", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Тканевый, 1»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 6 ткани; шлем и ботинки — по половине"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Стёганый подшлемник-капюшон с толстым валиком по краю.",
+  "what_en": "Quilted padded arming hood for the head, empty, standing upright, face opening to the front",
+  "parts": [
+   "one soft close hood of pale unbleached cloth, quilted in wide vertical channels with dark stitching, covering the top, sides and back",
+   "one thick padded roll along the whole face opening on the front",
+   "one small blue cloth patch on the right side"
+  ],
+  "proportions": "Slightly larger than a human head. The padded roll is an eighth of the width thick. Quilt channels are wide, about six from side to side.",
+  "tones": ["unbleached cloth", "stitching", "blue patch"],
+  "wear": "working",
+  "forbid": ["metal", "cape", "fur", "person", "head inside", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Заплатка в строке одна на комплект; повторена на каждой вещи, потому что их носят порознь."
+ },
+ {
+  "id": "arm_cloth_body", "name": "Тканевый комплект: корпус", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Тканевый, 1»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 6 ткани; шлем и ботинки — по половине"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Стёганый жилет-ватник с толстыми валиками на плечах.",
+  "what_en": "Sleeveless quilted padded vest, empty, as if worn",
+  "parts": [
+   "one thick sleeveless vest of pale unbleached cloth, quilted in wide vertical channels with dark stitching on the front, sides and back",
+   "exactly two thick padded rolls, one on top of each shoulder",
+   "one square blue cloth patch on the front at the left"
+  ],
+  "proportions": "Covers the body from the neck to the hips. Each shoulder roll is as thick as a forearm and gives wide round shoulders.",
+  "tones": ["unbleached cloth", "stitching", "blue patch"],
+  "wear": "working",
+  "forbid": ["metal plates", "collar", "pockets", "person", "mannequin", "sleeves", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Заплатка в строке одна на комплект; повторена на каждой вещи, потому что их носят порознь."
+ },
+ {
+  "id": "arm_cloth_feet", "name": "Тканевый комплект: ботинки", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Тканевый, 1»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 6 ткани; шлем и ботинки — по половине"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Стёганые сапоги-бурки с прошитыми голенищами.",
+  "what_en": "Pair of quilted cloth winter boots, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching soft boots of pale unbleached cloth, left and right",
+   "both shafts quilted all around in about six wide vertical channels each, dark stitching",
+   "one small blue cloth patch on the front of the right boot"
+  ],
+  "proportions": "The shafts reach the middle of the shin. Rounded toes.",
+  "tones": ["unbleached cloth", "stitching", "blue patch"],
+  "wear": "working",
+  "forbid": ["metal", "laces", "heels", "fur", "person", "legs inside", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Заплатка в строке одна на комплект; повторена на каждой вещи, потому что их носят порознь."
+ },
+ {
+  "id": "arm_iron_head", "name": "Железный комплект: шлем", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Железный, 1»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 8 железа, 2 ткани; шлем и ботинки — по половине"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Строительная каска, обшитая железными полосами на заклёпках, с гребнем по темени.",
+  "what_en": "Yellow construction hard hat armoured with riveted iron strips, empty",
+  "parts": [
+   "one yellow plastic construction hard hat with a short brim at the front",
+   "dark iron strips riveted over the hat: one around the rim and one down each side, left and right, yellow showing between them",
+   "one raised iron crest along the top from front to back",
+   "about four large round rivets on each strip, on the front and both sides"
+  ],
+  "proportions": "Slightly larger than a human head. The crest is a tenth of the height. Strips are as wide as two fingers.",
+  "tones": ["rubbed edges of the iron", "iron strips", "yellow hat"],
+  "wear": "working",
+  "forbid": ["visor", "horns", "lamp", "person", "head inside", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_iron_body", "name": "Железный комплект: корпус", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Железный, 1»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 8 железа, 2 ткани; шлем и ботинки — по половине"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Нагрудник из стальной бочки: видны рёбра бочки и остаток краски; наплечники из половинок трубы, всё на ремнях.",
+  "what_en": "Breastplate cut from a steel oil drum, with shoulder guards, empty, as if worn",
+  "parts": [
+   "one curved breastplate of dark iron cut from a steel drum on the front, exactly two horizontal drum ribs across it",
+   "one wide band of pale old drum paint across the front, between the ribs",
+   "exactly two shoulder guards made of half pipes, one on each shoulder",
+   "exactly four straps: two over the shoulders, two from the sides around the back"
+  ],
+  "proportions": "Covers the chest and belly. Shoulder guards are short, they end at the top of the arm.",
+  "tones": ["pale old paint", "iron", "plain cloth straps"],
+  "wear": "working",
+  "forbid": ["back plate", "letters", "spikes", "person", "mannequin", "sleeves", "trousers"],
+  "decals": ["остаток надписи на краске бочки"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Спину документ не описывает: там только ремни. Число ремней не задано. Материал ремней — ткань из рецепта."
+ },
+ {
+  "id": "arm_iron_feet", "name": "Железный комплект: ботинки", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Железный, 1»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 8 железа, 2 ткани; шлем и ботинки — по половине"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Рабочие ботинки с железными щитками на голенях из половинок трубы.",
+  "what_en": "Pair of work boots with iron shin guards, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching sturdy work boots, left and right",
+   "exactly two shin guards of dark iron half pipe, one on the front of each shin",
+   "one strap around the back of each shin holding the guard"
+  ],
+  "proportions": "The shin guards reach just below the knee and are twice as tall as the boots.",
+  "tones": ["rubbed iron edges", "iron guards and boots", "plain cloth straps"],
+  "wear": "working",
+  "forbid": ["spikes", "steel toe caps", "person", "legs inside", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_steel_head", "name": "Стальной комплект: шлем", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Стальной, 2»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 8 стали, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Сварочная маска из стального листа, щиток поднят — голова получается коробчатой.",
+  "what_en": "Boxy welding helmet of light sheet steel with the face shield flipped up, empty",
+  "parts": [
+   "one boxy helmet shell of light sheet steel with straight bevelled edges, covering the top, sides and back",
+   "one large rectangular face shield at the top front, flipped up above the forehead, one narrow dark window in it",
+   "exactly two large hinge bolts, one on the right side and one on the left side",
+   "one turquoise strap around the back"
+  ],
+  "proportions": "The raised shield stands above the front and makes the outline square. Slightly larger than a human head.",
+  "tones": ["steel", "window", "turquoise strap"],
+  "wear": "working",
+  "forbid": ["lowered shield", "round dome", "flames", "person", "head inside", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_steel_body", "name": "Стальной комплект: корпус", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Стальной, 2»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 8 стали, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Бронежилет из стальных пластин внахлёст на брезентовом жилете, со стальным воротником.",
+  "what_en": "Sleeveless armour vest of overlapping steel plates, empty, as if worn",
+  "parts": [
+   "one sleeveless vest of dark canvas, seen on the sides and between the plates",
+   "wide overlapping horizontal plates of light steel: exactly four rows on the front and four on the back",
+   "one standing steel collar around the neck, open at the front",
+   "exactly two turquoise straps on each side, right and left, joining front and back"
+  ],
+  "proportions": "Covers the body from the neck to the hips. The collar is as high as half of the neck.",
+  "tones": ["steel plates", "canvas", "turquoise straps"],
+  "wear": "working",
+  "forbid": ["shoulder guards", "fish-scale armour", "pockets", "person", "mannequin", "sleeves", "trousers"],
+  "decals": ["клеймо кузнеца на пластине (тир 2, 1.3)"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Число рядов и ремней не задано."
+ },
+ {
+  "id": "arm_steel_feet", "name": "Стальной комплект: ботинки", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Стальной, 2»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 8 стали, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Ботинки со стальными носами и щитками на болтах.",
+  "what_en": "Pair of boots with steel toe caps and bolted shin plates, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching dark boots, left and right",
+   "exactly two light steel toe caps, one on each toe",
+   "exactly two flat light steel shin plates, one on the front of each boot, fixed with two large bolts",
+   "one turquoise strap around each shin"
+  ],
+  "proportions": "The shin plates reach the middle of the shin.",
+  "tones": ["steel", "boots", "turquoise straps"],
+  "wear": "working",
+  "forbid": ["half-pipe guards", "spikes", "person", "legs inside", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_alloy_head", "name": "Легированный комплект: шлем", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Легированный, 2+»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 8 легированной стали, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Шлем сапёра: большой купол с синим щитком и широким воротником-горжетом.",
+  "what_en": "Bomb disposal helmet with a face shield and a wide neck collar, empty",
+  "parts": [
+   "one big smooth dome of dark alloy steel covering the top, sides and back, straw and blue heat tint along its edges",
+   "one large curved blue face shield covering the whole front",
+   "one wide graphite collar around the bottom of the helmet, spreading over the neck"
+  ],
+  "proportions": "The dome is a third wider than a human head. The collar is wider than the dome.",
+  "tones": ["straw and blue heat-tinted edges of dark steel", "graphite", "blue face shield"],
+  "wear": "slight",
+  "forbid": ["open face", "crest", "antenna", "person", "head inside", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "conflicts": "Горжет назван и у шлема, и у корпуса (3.6). Взято: у шлема широкий воротник, у корпуса жёсткий горжет под ним; вместе проверить на пересечение.",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_alloy_body", "name": "Легированный комплект: корпус", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Легированный, 2+»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 8 легированной стали, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Массивный горжет и толстый нагрудник — самые широкие плечи в игре; видно, что тяжело.",
+  "what_en": "Very heavy bomb-suit style breastplate with a massive neck guard, empty, as if worn",
+  "parts": [
+   "one very thick breastplate of dark alloy steel on the front, straw and blue heat tint along its edges",
+   "one massive raised neck guard around the neck, resting on the shoulders",
+   "exactly two very wide short shoulder plates, one on each shoulder",
+   "one graphite vest under the plates, seen on the sides and back"
+  ],
+  "proportions": "The widest shoulders of all armour: one and a half times the normal shoulder width. Plates are as thick as three fingers.",
+  "tones": ["straw and blue heat-tinted edges of dark steel", "graphite", "blue heat tint"],
+  "wear": "slight",
+  "forbid": ["light thin plates", "pouches", "spikes", "person", "mannequin", "sleeves", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Плечи не должны выходить за силуэт героя так, чтобы мешать читать бой («Герой» 4.4)."
+ },
+ {
+  "id": "arm_alloy_feet", "name": "Легированный комплект: ботинки", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Легированный, 2+»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 8 легированной стали, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Тяжёлые ботинки с наголенниками.",
+  "what_en": "Pair of heavy armoured boots with greaves, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching massive graphite boots with thick soles, left and right",
+   "exactly two thick greaves of dark alloy steel, one on the front of each shin, straw and blue heat tint along the edges"
+  ],
+  "proportions": "The greaves reach just below the knee. The boots look oversized and heavy.",
+  "tones": ["straw and blue heat-tinted edges of dark steel", "graphite boots", "blue heat tint"],
+  "wear": "slight",
+  "forbid": ["bolts", "laces", "person", "legs inside", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_dural_head", "name": "Дюралевый комплект: шлем", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Дюралевый, 2+»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 6 дюраля, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Мотокроссовый шлем с длинным козырьком: козырёк хорошо виден сверху.",
+  "what_en": "Motocross helmet with a long peak, empty",
+  "parts": [
+   "one motocross helmet shell of pale matte duralumin, covering the top, sides and back, protruding chin bar at the front",
+   "one long flat peak at the top front",
+   "one open eye port on the front, dark inside",
+   "about five large round rivets along the lower edge on the right and left sides",
+   "one orange webbing strap at the bottom"
+  ],
+  "proportions": "The peak sticks out forward by half of the helmet depth.",
+  "tones": ["pale matte duralumin", "eye opening", "orange strap"],
+  "wear": "slight",
+  "forbid": ["goggles", "stickers", "stripes", "person", "head inside", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_dural_body", "name": "Дюралевый комплект: корпус", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Дюралевый, 2+»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 6 дюраля, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Лёгкий панцирь из клёпаных дюралевых щитков с вентиляцией; на поясе и груди подсумки — это и есть +2 ячейки.",
+  "what_en": "Light motocross-style chest armour of riveted duralumin shields with pouches, empty, as if worn",
+  "parts": [
+   "separate rounded shields of pale matte duralumin with large round rivets: one on the chest, one on the belly, one on the back, one short one on each shoulder",
+   "exactly three large ventilation slots in the chest shield, on the front",
+   "exactly four dark pouches: two on the chest, two on the belt at the front",
+   "orange webbing straps joining the shields on both sides and one orange belt"
+  ],
+  "proportions": "Light and narrow, the gaps between the shields are visible. Each pouch is as big as a fist.",
+  "tones": ["pale matte duralumin", "pouches", "orange webbing"],
+  "wear": "slight",
+  "forbid": ["heavy plates", "neck guard", "camouflage", "person", "mannequin", "sleeves", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Число щитков и подсумков не задано."
+ },
+ {
+  "id": "arm_dural_feet", "name": "Дюралевый комплект: ботинки", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Дюралевый, 2+»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 6 дюраля, 2 ткани; шлем и ботинки — по половине"],
+  "family": "repaired", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Мотоботы с дюралевыми щитками.",
+  "what_en": "Pair of motocross boots with duralumin shields, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching tall dark motocross boots, left and right",
+   "exactly two pale matte duralumin shields with large round rivets, one on the front of each shin",
+   "one orange strap around each shin"
+  ],
+  "proportions": "The boots reach just below the knee, the shield is two thirds of the boot height.",
+  "tones": ["pale matte duralumin", "boots", "orange straps"],
+  "wear": "slight",
+  "forbid": ["laces", "stickers", "person", "legs inside", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_ti_head", "name": "Титановый комплект: шлем", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Титановый, 3»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 6 титанового сплава, 2 бронепластины, 2 ткани; шлем и ботинки — по половине"],
+  "family": "military", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Тактический шлем с вырезами и забралом из линзы военной машины.",
+  "what_en": "Tactical helmet with cut-outs and a visor made from the lens of a military machine, empty",
+  "parts": [
+   "one angular tactical helmet of dark titanium with a blue-violet sheen, covering the top, sides and back",
+   "exactly two large cut-outs, one on the right side and one on the left side",
+   "one thick curved dark glass visor on the front, cut from a big machine lens"
+  ],
+  "proportions": "Slightly larger than a human head. The visor covers the upper half of the face.",
+  "tones": ["blue-violet sheen on titanium edges", "titanium", "cold pale reflection on the visor"],
+  "wear": "slight",
+  "forbid": ["glow", "red lens", "night vision goggles", "fabric cover", "person", "head inside", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Число вырезов не задано."
+ },
+ {
+  "id": "arm_ti_body", "name": "Титановый комплект: корпус", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Титановый, 3»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 6 титанового сплава, 2 бронепластины, 2 ткани; шлем и ботинки — по половине"],
+  "family": "military", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Бронепластины военных машин с остатками пиксельного камуфляжа, переклёпанные на титановый каркас с вырезами.",
+  "what_en": "Body armour made of military machine plates riveted to a titanium frame, empty, as if worn",
+  "parts": [
+   "one light frame of dark titanium with a blue-violet sheen and large cut-outs, seen on the sides and shoulders",
+   "exactly two big angular olive armour plates riveted to the frame: one on the front and one on the back",
+   "one worn patch of pixel camouflage in two olive shades on each plate, front and back, large squares",
+   "exactly four large round rivets on each plate, one at each corner"
+  ],
+  "proportions": "Covers the chest, belly and back. The plates do not touch each other, the frame shows between them.",
+  "tones": ["olive plates", "titanium frame", "cold pale sheen on the edges"],
+  "wear": "slight",
+  "forbid": ["pouches", "spikes", "red marks", "person", "mannequin", "sleeves", "trousers"],
+  "decals": ["остатки трафаретных надписей на пластинах"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Пластин две — по рецепту: 2 бронепластины."
+ },
+ {
+  "id": "arm_ti_feet", "name": "Титановый комплект: ботинки", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Титановый, 3»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 6 титанового сплава, 2 бронепластины, 2 ткани; шлем и ботинки — по половине"],
+  "family": "military", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Ботинки с титановыми щитками.",
+  "what_en": "Pair of boots with titanium shin shields, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching dark boots, left and right",
+   "exactly two dark titanium shields with a blue-violet sheen and one cut-out each, one on the front of each shin"
+  ],
+  "proportions": "The shields reach the middle of the shin.",
+  "tones": ["blue-violet sheen on titanium edges", "boots", "cold pale sheen on the edges"],
+  "wear": "slight",
+  "forbid": ["steel toe caps", "camouflage", "person", "legs inside", "trousers"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_core_head", "name": "Из сплава ядра комплект: шлем", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Из сплава ядра, 4»", "«Герой» 4.2: шлем вместо головного убора", "«Схема» 12: корпус — 6 сплава ядра, 1 ядро босса 4-го тира, 2 ткани; шлем и ботинки — по половине"],
+  "family": "overseer", "kind": "pack", "size_m": null, "faces": 1200,
+  "summary_ru": "Гладкий яйцевидный шлем из чёрного стекла-металла; спереди янтарная щель-дуга — знак Опекуна.",
+  "what_en": "Smooth egg-shaped helmet of black glass-like metal, empty",
+  "parts": [
+   "one seamless egg-shaped closed helmet of polished black glass-like metal, plain sides and back",
+   "one thin amber arc-shaped slit on the front at eye height, curved upwards like a low sunrise, not glowing"
+  ],
+  "proportions": "Slightly larger than a human head. The arc is two thirds of the helmet width.",
+  "tones": ["pale reflections on black glass", "black glass-metal", "amber arc"],
+  "wear": "slight",
+  "forbid": ["glow", "full ring", "pupil slit", "red", "eyes", "rivets on the shell", "person", "head inside", "mannequin"],
+  "separate": ["янтарное свечение линий — карта свечения, если его разрешат"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "conflicts": "«Каталог» 1.9 и 3.6 дают броне 4-го тира янтарные линии, а «Модель героя — требования» 2 запрещают герою светящиеся части и янтарный свет. Взято: линии есть, нарисованы погашенными; светить ли им в игре — решить с героем.",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "arm_core_body", "name": "Из сплава ядра комплект: корпус", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Из сплава ядра, 4»", "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны", "«Схема» 12: корпус — 6 сплава ядра, 1 ядро босса 4-го тира, 2 ткани; шлем и ботинки — по половине"],
+  "family": "overseer", "kind": "pack", "size_m": null, "faces": 2500,
+  "summary_ru": "Плавные бесшовные сегменты чёрного стекла-металла; поверх — ремни и заклёпки выживших.",
+  "what_en": "Smooth body armour of flowing black glass-like segments held by rough straps, empty, as if worn",
+  "parts": [
+   "large smooth seamless segments of polished black glass-like metal: one on the chest, one on the belly, one on the back, one short one on each shoulder",
+   "exactly two thin amber lines down the chest, left and right, not glowing",
+   "exactly two rough cloth straps across the front and back, over the segments",
+   "exactly one large round rivet at each strap end, on the right and left sides"
+  ],
+  "proportions": "Covers the body from the neck to the hips, close to the body.",
+  "tones": ["pale reflections on black glass", "black glass-metal", "thin amber lines"],
+  "wear": "slight",
+  "forbid": ["glow", "red lines", "ring sign", "person", "mannequin", "sleeves", "trousers"],
+  "separate": ["янтарное свечение линий — карта свечения, если его разрешат"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "conflicts": "«Каталог» 1.9 и 3.6 дают броне 4-го тира янтарные линии, а «Модель героя — требования» 2 запрещают герою светящиеся части и янтарный свет. Взято: линии есть, нарисованы погашенными; светить ли им в игре — решить с героем.",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Число сегментов, линий и ремней не задано."
+ },
+ {
+  "id": "arm_core_feet", "name": "Из сплава ядра комплект: ботинки", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица брони, строка «Из сплава ядра, 4»", "«Герой» 4.2: ботинки брони вместо обуви", "«Схема» 12: корпус — 6 сплава ядра, 1 ядро босса 4-го тира, 2 ткани; шлем и ботинки — по половине"],
+  "family": "overseer", "kind": "pack", "size_m": null, "faces": 800,
+  "summary_ru": "Бесшовные сапоги из чёрного стекла-металла с ремнями.",
+  "what_en": "Pair of seamless black glass-like boots with straps, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching seamless tall boots of polished black glass-like metal, left and right",
+   "exactly two rough cloth straps around each boot",
+   "one thin amber line down the front of each boot, not glowing"
+  ],
+  "proportions": "The boots reach just below the knee.",
+  "tones": ["pale reflections on black glass", "black glass-metal", "thin amber line"],
+  "wear": "slight",
+  "forbid": ["glow", "laces", "heels", "person", "legs inside", "trousers"],
+  "separate": ["янтарное свечение линий — карта свечения, если его разрешат"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Износ — маской по порогам прочности («Каталог» 1.4).",
+  "conflicts": "«Каталог» 1.9 и 3.6 дают броне 4-го тира янтарные линии, а «Модель героя — требования» 2 запрещают герою светящиеся части и янтарный свет. Взято: линии есть, нарисованы погашенными; светить ли им в игре — решить с героем.",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия."
+ },
+ {
+  "id": "mod_shield", "name": "Доработка брони: экранирование", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица «Доработки», строка «Экранирование»", "«Каталог» 4.2: 2 накладки на каждый корпус", "«Схема» 12: 6 проводов, 2 меди"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 600,
+  "summary_ru": "Накладка на корпус: медная плетёная сетка по воротнику и плечам.",
+  "what_en": "Overlay of braided copper mesh for the collar and shoulders of body armour, empty, as if worn",
+  "parts": [
+   "one wide band of coarse braided copper mesh around the collar",
+   "exactly two pieces of the same mesh, one over each shoulder, joined to the collar"
+  ],
+  "proportions": "Follows the shoulders and chest of the armour, stands off it by a finger. Back stays open below the shoulders.",
+  "tones": ["bright rubbed copper strands", "gaps of the braid", "copper"],
+  "wear": "working",
+  "forbid": ["chainmail rings", "antenna", "glow", "armour plates", "person", "mannequin", "sleeves"],
+  "variants": "Одна доработка на корпус; посадка своя на каждый из 7 корпусов брони. Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Надёжнее построить в Blender по готовому корпусу, чем генерировать отдельно: накладка повторяет его форму."
+ },
+ {
+  "id": "mod_insul", "name": "Доработка брони: изоляция", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица «Доработки», строка «Изоляция»", "«Каталог» 4.2: 2 накладки на каждый корпус", "«Схема» 12: 4 прорезиненной ткани"],
+  "family": "salvage", "kind": "pack", "size_m": null, "faces": 600,
+  "summary_ru": "Накладка на корпус: чёрные прорезиненные накладки на плечах и груди.",
+  "what_en": "Overlay of black rubberised pads for the shoulders and chest of body armour, empty, as if worn",
+  "parts": [
+   "exactly two thick black rubberised fabric pads, one over each shoulder",
+   "exactly two thick black rubberised fabric pads on the chest, left and right"
+  ],
+  "proportions": "Follows the shoulders and chest of the armour, stands off it by a finger. Back stays open below the shoulders.",
+  "tones": ["pale shine on the rubber edges", "black rubber", "none, all black"],
+  "wear": "working",
+  "forbid": ["metal", "copper", "tyre tread", "armour plates", "person", "mannequin", "sleeves"],
+  "variants": "Одна доработка на корпус; посадка своя на каждый из 7 корпусов брони. Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Надёжнее построить в Blender по готовому корпусу, чем генерировать отдельно: накладка повторяет его форму."
+ },
+ {
+  "id": "pack_skin_canvas", "name": "Чехол рюкзака по умолчанию", "priority": "P0", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица «Рюкзаки», строка «Чехол по умолчанию»", "«Герой» 3.1 и 4.1: рюкзак путника, слот «Рюкзак»", "«Модель героя — требования» 0 и 5: свои back_tool и back_gun, фонарь на правой лямке"],
+  "family": "oldworld", "kind": "pack", "size_m": [0.45, 0.28, 0.6],
+  "summary_ru": "Брезентовый рюкзак путника из заставки: клапан, два боковых кармана, скатка сверху. Его видно на герое всегда, какой бы рюкзак ни был надет.",
+  "what_en": "Old canvas travel backpack with a bedroll on top, full, standing upright",
+  "parts": [
+   "one softly rounded backpack body of light canvas, plain back",
+   "one large canvas flap over the top and the upper half of the front",
+   "exactly two outer pockets, one on the right side and one on the left side",
+   "one rolled bedroll lying across the top, from left to right",
+   "exactly two dark straps down the front closing the flap, also holding the bedroll",
+   "exactly two dark shoulder straps on the back"
+  ],
+  "proportions": "width : depth : height = 45 : 28 : 60. The bedroll is the top fifth and as wide as the body. Side pockets are the lower half of the height.",
+  "tones": ["canvas", "straps", "plain neutral flap, coloured later"],
+  "wear": "working",
+  "forbid": ["metal frame", "orange straps", "patches", "key charm", "tools", "person"],
+  "separate": ["нашивки за зачистку и брелок — прикид", "фонарь tool_lantern на правой лямке"],
+  "points": ["back_tool", "back_gun"],
+  "variants": "Цветовая зона — маской (клапан, предложение): цвет выбирает игрок. Та же модель лежит рюкзаком павшего («Герой» 4.4).",
+  "note": "Число ремней на клапане не задано. Сажает на героя отдельная сессия."
+ },
+ {
+  "id": "cloth_cloak_hood", "name": "Плащ с капюшоном", "priority": "P0", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Плащ с капюшоном»", "«Герой» 3.6: набор «Дорожный»", "«Герой» 4.4: не выходить за силуэт", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Плащ путника из заставки: широкий капюшон и полы до колен.",
+  "what_en": "Hooded travel cloak-coat, empty, as if worn with arms slightly apart",
+  "parts": [
+   "one long coat with sleeves, closed at the front, hem at the knees",
+   "one wide soft hood lowered, lying around the neck and on the upper back",
+   "one small neat sewn patch in a slightly different shade on the front at the lower right"
+  ],
+  "proportions": "The hem is at knee height. The cloak is not wider than the shoulders at the bottom. The lowered hood is as wide as the shoulders.",
+  "tones": ["neutral light fabric", "deep folds and seams", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["huge flared cape", "belt", "fur", "glow", "person", "mannequin"],
+  "separate": ["капли дождя"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2). Капюшон поднят — для заставки; делается правкой в Blender.",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены. Единственный верх, которому можно быть толще 3 см («Модель героя — требования» 6)."
+ },
+ {
+  "id": "cloth_cargo_pants", "name": "Штаны с карманами", "priority": "P0", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Штаны с карманами»", "«Герой» 3.6: набор «Дорожный»", "«Герой» 5.2: выкройка, 3 ткани", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Штаны с большими накладными карманами на бёдрах.",
+  "what_en": "Cargo trousers, empty, standing as if worn",
+  "parts": [
+   "one pair of straight trousers down to the ankles, plain back",
+   "exactly two large patch pockets, one on the outer right thigh and one on the outer left thigh",
+   "one small neat sewn patch in a slightly different shade on the front of the left knee"
+  ],
+  "proportions": "Each pocket is a third of the thigh length and clearly sticks out.",
+  "tones": ["neutral light fabric", "seams and pocket shadows", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["belt", "boots", "camouflage", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_boots", "name": "Ботинки", "priority": "P0", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Ботинки»", "«Герой» 3.6: набор «Дорожный»", "«Герой» 9: обувь у всех одна", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Обычные крепкие ботинки; в прототипе обувь у всех одна.",
+  "what_en": "Pair of plain sturdy ankle boots, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching plain ankle boots with thick soles, left and right"
+  ],
+  "proportions": "The boots end just above the ankle.",
+  "tones": ["neutral light uppers", "soles", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["metal parts", "tall shafts", "legs inside", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). В документах только название: вид — по обычному образцу, детали решает сессия одежды. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_overalls", "name": "Комбинезон", "priority": "P0", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Комбинезон»", "«Герой» 3.6: набор «Рабочий»", "«Герой» 4.1: занимает верх и низ", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Рабочий комбинезон с лямками и нагрудным карманом; занимает верх и низ сразу.",
+  "what_en": "Bib overalls, empty, standing as if worn",
+  "parts": [
+   "one pair of bib overalls: trousers down to the ankles and a bib on the front of the chest",
+   "exactly two wide shoulder straps from the back to the top corners of the bib",
+   "one large pocket in the middle of the bib, on the front",
+   "one small neat sewn patch in a slightly different shade on the front of the right knee"
+  ],
+  "proportions": "The bib covers the chest. The straps are as wide as three fingers.",
+  "tones": ["neutral light fabric", "seams", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["shirt", "sleeves", "boots", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Верх не толще 3 см от тела («Модель героя — требования» 6). Что под комбинезоном (рубашка на концепте), документы не говорят. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_cap", "name": "Кепка", "priority": "P0", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Кепка»", "«Герой» 3.6: набор «Рабочий»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Кепка с козырьком — главное, что видно сверху.",
+  "what_en": "Simple cloth cap with a visor, empty",
+  "parts": [
+   "one rounded cloth cap crown, plain on the sides and back",
+   "one large curved visor at the front"
+  ],
+  "proportions": "The visor is as long as half of the crown depth.",
+  "tones": ["neutral light fabric", "underside of the visor", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["badge", "logo", "mesh", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_work_boots", "name": "Рабочие ботинки", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Рабочие ботинки»", "«Герой» 3.6: набор «Рабочий»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Тяжёлые рабочие ботинки.",
+  "what_en": "Pair of heavy work boots, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching heavy ankle work boots with very thick soles and wide toes, left and right"
+  ],
+  "proportions": "Heavier and wider than plain boots. They end just above the ankle.",
+  "tones": ["neutral light uppers", "soles", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["metal plates", "legs inside", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). В документах только название: вид — по обычному образцу, детали решает сессия одежды. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_hoodie", "name": "Толстовка с капюшоном", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Толстовка с капюшоном»", "«Герой» 3.6: набор «Городской»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Толстовка, капюшон лежит на спине.",
+  "what_en": "Hooded sweatshirt, empty, as if worn with arms slightly apart",
+  "parts": [
+   "one thick sweatshirt with long sleeves, plain front",
+   "one large soft hood lowered on the upper back",
+   "one small neat sewn patch in a slightly different shade on the right elbow"
+  ],
+  "proportions": "The hem is at the hips. The hood covers the upper third of the back.",
+  "tones": ["neutral light fabric", "folds and cuffs", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["raised hood", "print", "zipper", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Верх не толще 3 см от тела («Модель героя — требования» 6). На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_jeans", "name": "Джинсы", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Джинсы»", "«Герой» 3.6: набор «Городской»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Обычные прямые джинсы.",
+  "what_en": "Plain straight jeans, empty, standing as if worn",
+  "parts": [
+   "one pair of plain straight denim jeans down to the ankles, plain back",
+   "one small neat sewn patch in a slightly different shade on the front of the right knee"
+  ],
+  "proportions": "Straight legs, ordinary fit.",
+  "tones": ["neutral light denim", "seams", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["large thigh pockets", "belt", "holes", "shoes", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). В документах только название: вид — по обычному образцу, детали решает сессия одежды. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_sneakers", "name": "Кеды", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Кеды»", "«Герой» 3.6: набор «Городской»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Обычные кеды.",
+  "what_en": "Pair of plain canvas sneakers, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching canvas sneakers with flat rubber soles and rubber toe caps, left and right"
+  ],
+  "proportions": "Flat thin soles. They end at the ankle.",
+  "tones": ["neutral light canvas", "darker lining", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["logo", "stripes", "legs inside", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). В документах только название: вид — по обычному образцу, детали решает сессия одежды. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_knit_hat", "name": "Вязаная шапка", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Вязаная шапка»", "«Герой» 3.6: набор «Тёплый»", "«Герой» 5.2: выкройка, 2 ткани", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Вязаная шапка с помпоном.",
+  "what_en": "Knitted winter hat with a pom-pom, empty",
+  "parts": [
+   "one close knitted hat with large simple ribs all around",
+   "one big round pom-pom in the centre of the top"
+  ],
+  "proportions": "The pom-pom is a third of the hat width.",
+  "tones": ["neutral light wool", "grooves between the ribs", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["ear flaps", "pattern", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_sweater", "name": "Свитер", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Свитер»", "«Герой» 3.6: набор «Тёплый»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Свитер с толстым воротом.",
+  "what_en": "Warm knitted sweater with a thick collar, empty, as if worn with arms slightly apart",
+  "parts": [
+   "one knitted sweater with long sleeves, large simple knit on the front and back",
+   "one very thick rolled collar around the neck",
+   "one small neat sewn patch in a slightly different shade on the left elbow"
+  ],
+  "proportions": "The hem is at the hips. The collar is as thick as a wrist and hides the whole neck.",
+  "tones": ["neutral light wool", "grooves of the knit", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["print", "logo", "buttons", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Верх не толще 3 см от тела («Модель героя — требования» 6). На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_pants", "name": "Штаны", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Штаны»", "«Герой» 3.6: набор «Тёплый»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Простые тёплые штаны без больших карманов.",
+  "what_en": "Plain warm trousers, empty, standing as if worn",
+  "parts": [
+   "one pair of plain straight trousers down to the ankles, plain back",
+   "one small neat sewn patch in a slightly different shade on the front of the left knee"
+  ],
+  "proportions": "Straight legs, ordinary fit.",
+  "tones": ["neutral light fabric", "seams", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["large thigh pockets", "denim", "belt", "boots", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). В документах только название: вид — по обычному образцу, детали решает сессия одежды. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_tall_boots", "name": "Сапоги", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Сапоги»", "«Герой» 3.6: набор «Тёплый»", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Высокие сапоги.",
+  "what_en": "Pair of plain tall boots, standing side by side, toes to the front",
+  "parts": [
+   "exactly two matching plain tall boots with smooth shafts, left and right"
+  ],
+  "proportions": "The shafts reach just below the knee.",
+  "tones": ["neutral light shafts", "soles", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["laces", "metal parts", "legs inside", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). В документах только название: вид — по обычному образцу, детали решает сессия одежды. На концепте сетов (`art/concept/clothes`) у другой сессии есть детали сверх документов; сюда они не внесены."
+ },
+ {
+  "id": "cloth_bandana", "name": "Бандана", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Бандана»", "«Герой» 5.2: выкройка, 1 ткань", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Платок на голове с узлом на затылке.",
+  "what_en": "Bandana tied over the top of the head, empty, keeping its shape",
+  "parts": [
+   "one thin cloth folded over the top of the head, plain front",
+   "one knot with two short loose ends at the back"
+  ],
+  "proportions": "Covers the head down to the forehead. The knot is oversized, a quarter of the width.",
+  "tones": ["neutral light fabric", "folds", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["skull print", "face mask", "pattern", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3)."
+ },
+ {
+  "id": "cloth_work_jacket", "name": "Рабочая куртка", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Рабочая куртка»", "«Герой» 5.2: выкройка, 4 ткани, 1 железо; железо — на пуговицы и молнии", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Куртка с широкими плечами и накладками на них.",
+  "what_en": "Heavy work jacket with shoulder patches, empty, as if worn with arms slightly apart",
+  "parts": [
+   "one straight work jacket with long sleeves and a turn-down collar, closed at the front",
+   "exactly two large reinforcing patches, one on each shoulder",
+   "one row of large metal buttons down the front"
+  ],
+  "proportions": "The hem is at the hips. Shoulders are wide and square. The patches cover the whole top of the shoulders.",
+  "tones": ["neutral light fabric", "seams", "second neutral shade on the shoulder patches"],
+  "wear": "working",
+  "forbid": ["reflective stripes", "hood", "armour", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Верх не толще 3 см от тела («Модель героя — требования» 6)."
+ },
+ {
+  "id": "cloth_raincoat", "name": "Дождевик", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Дождевик»", "«Герой» 5.2: выкройка, 4 ткани, 1 масло — пропитка", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "oldworld", "kind": "pack", "size_m": null,
+  "summary_ru": "Дождевик с глянцевым капюшоном-конусом.",
+  "what_en": "Oiled cloth raincoat with a pointed hood, empty, as if worn with arms slightly apart",
+  "parts": [
+   "one straight smooth raincoat with long sleeves, closed at the front",
+   "one glossy cone-shaped pointed hood, raised, opening to the front"
+  ],
+  "proportions": "The hood rises to a point above the head. The hem is above the knees.",
+  "tones": ["neutral light glossy cloth", "folds and inside of the hood", "none, all neutral"],
+  "wear": "working",
+  "forbid": ["wide flared cape", "buttons of another colour", "umbrella", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Верх не толще 3 см от тела («Модель героя — требования» 6). Длина не задана: выше колен, чтобы не путать с плащом."
+ },
+ {
+  "id": "cloth_warden_visor", "name": "Визор Смотрителя", "priority": "P1", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Визор Смотрителя»", "«Герой» 5.1 и 5.3: вещь за первую победу, не дарится", "«Стиль» 4.1: у охранных машин визор, графит и белый", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "salvage", "kind": "pack", "size_m": null,
+  "summary_ru": "Обломок визора босса на ремне: знак первой победы над Смотрителем.",
+  "what_en": "Broken piece of a security robot visor worn on a head strap, empty",
+  "parts": [
+   "one curved broken piece of thick dark glossy visor on the front, jagged broken edge on the left",
+   "one plain strap from the right and left ends of the visor around the back"
+  ],
+  "proportions": "Wide enough to cover both eyes. The strap is as wide as two fingers.",
+  "tones": ["pale reflection on the visor", "visor and graphite edge", "none, cold pale reflection only"],
+  "wear": "working",
+  "forbid": ["glow", "red light", "whole helmet", "robot head", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "conflicts": "«Каталог» 3.6 даёт слот «лицо или голова», «Герой» 9 — вещь за Смотрителя без слота. Решить при посадке на героя.",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Слот — лицо или голова, документ не выбрал."
+ },
+ {
+  "id": "cloth_patch_poncho", "name": "Лоскутное пончо", "priority": "P2", "status": "after_hero",
+  "source": ["«Каталог» 3.6, таблица одежды, строка «Лоскутное пончо»", "«Герой» 5.2: редкая выкройка, 10 лоскутов, 2 ткани", "«Герой» 4.4: не выходить за силуэт", "«Каталог» 1.4: одежда немного выцвела и залатана"],
+  "family": "salvage", "kind": "pack", "size_m": null,
+  "summary_ru": "Пончо, сшитое из разноцветных лоскутов.",
+  "what_en": "Patchwork poncho, empty, as if worn",
+  "parts": [
+   "one simple sleeveless poncho with a neck opening, the same on the front and back",
+   "exactly ten large cloth pieces of different muted colours sewn together with thick stitches, five on the front and five on the back"
+  ],
+  "proportions": "The hem is at the hips, not wider than the elbows.",
+  "tones": ["cream and pale yellow pieces", "blue and brown pieces, stitches", "one bright teal piece on the front"],
+  "wear": "working",
+  "forbid": ["red pieces", "fringe", "hood", "huge wide cape", "person", "mannequin"],
+  "variants": "Две посадки — на девушку и на мужчину («Герой» 3.2).",
+  "note": "Размер задаёт тело героя: рост 1,75 м, голова ≈ 0,29 м, плечи ≈ 0,5 м («Модель героя — требования» 1); сажает на скелет отдельная сессия. Модель нейтральная по цвету, с маской 1–2 зон: красит игра («Каталог» 3.6, «Герой» 4.3). Исключение из «нейтрального цвета»: примета — разноцветные лоскуты; красного среди них нет. Сами цвета документ не называет. Лоскутов десять — по рецепту."
+ },
+ {
+  "id": "med_bandage", "name": "Бинт", "priority": "P0", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Бинт ×2»", "«Каталог» 1.9 и «Стиль» 6.2: белый крест на зелёном", "«Схема» 14: 1 ткань, верстак 1 или медик 1"],
+  "family": "salvage", "kind": "medfood", "size_m": [0.11, 0.075, 0.075],
+  "summary_ru": "Рулон небелёного льняного бинта, перевязанный тёмной ниткой; на обёртке зелёная метка с белым крестом.",
+  "what_en": "One tightly rolled linen bandage lying on its side, seen along its length",
+  "parts": [
+   "one thick roll of unbleached linen gauze, the wound spiral visible on the right and left ends",
+   "one plain light wrapper band around the middle of the roll",
+   "one green square mark with a simple white cross on the front of the wrapper",
+   "one dark thread tied around the wrapper, small knot on top"
+  ],
+  "proportions": "The roll is about one and a half times longer than its diameter. The wrapper covers the middle half of the length. The green mark is as wide as half the diameter.",
+  "tones": ["unbleached linen and wrapper", "thread", "green mark with a white cross"],
+  "wear": "working",
+  "forbid": ["red cross", "green cross on white", "blood", "loose unrolled end", "plastic packaging", "metal clips"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает зелёный крест на белом; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 7 × 5 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "med_burn_salve", "name": "Мазь от ожогов", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Мазь от ожогов»", "«Схема» 14: 2 ромашки, 1 масло"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.105, 0.04, 0.105],
+  "summary_ru": "Плоская круглая жестяная баночка с откручивающейся крышкой; на крышке нарисована ромашка.",
+  "what_en": "Small flat round tin of ointment with a screw lid, closed, standing on its edge with the lid facing the viewer",
+  "parts": [
+   "one shallow round tin box of light bare metal, plain flat bottom at the back",
+   "one flat light metal screw lid on the front, with a darker ribbed rim all around",
+   "one large painted daisy in the middle of the lid on the front: white petals and a big yellow centre"
+  ],
+  "proportions": "width equals height, depth is 40 percent of them. The lid is the front half of the depth. The daisy fills two thirds of the lid.",
+  "tones": ["tin", "rim", "yellow daisy centre"],
+  "wear": "working",
+  "forbid": ["cross", "open lid", "visible ointment", "handle", "glass"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo.",
+  "note": "Размер выведен: настоящий образец ≈ ⌀ 7 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "med_antidote", "name": "Антидот", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Антидот»", "«Схема» 14: 2 ромашки, 1 химикаты, медик 1"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.05, 0.05, 0.15],
+  "summary_ru": "Аптечный пузырёк тёмного янтарного стекла с белой пипеткой вместо крышки и светлой этикеткой.",
+  "what_en": "Small pharmacy dropper bottle of dark brown glass, closed",
+  "parts": [
+   "one round dark amber-brown glass bottle with rounded shoulders, the lower part",
+   "one white dropper cap with a white rubber bulb on top of the bottle",
+   "one blank light paper label on the front of the bottle, reaching halfway around the right and left sides"
+  ],
+  "proportions": "total height is three times the diameter. The glass bottle is the lower 60 percent, the white dropper is the upper 40 percent. The label covers half of the bottle height.",
+  "tones": ["label", "brown glass", "white dropper"],
+  "wear": "slight",
+  "forbid": ["cross", "cork", "glow", "skull sign", "liquid outside the bottle"],
+  "points": ["grip_r"],
+  "decals": ["неразборчивая аптечная надпись на этикетке (текст — у копирайтера)"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает на этикетке зелёный крест, в карточке креста нет; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ ⌀ 3,3 × 10 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "med_antistatic", "name": "Антистатик", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Антистатик»", "«Каталог» 3.7: анимация «брызнуть»", "«Схема» 14: 1 масло, 1 ткань, 1 кварц"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.08, 0.1, 0.27],
+  "summary_ru": "Пульверизатор с курком от бытового средства: светлый пластиковый флакон, тёмный курок, внутри просвечивает голубая жидкость.",
+  "what_en": "Household trigger spray bottle, standing upright, nozzle facing the viewer",
+  "parts": [
+   "one light translucent plastic bottle with rounded shoulders, the lower part, blank on all sides",
+   "light blue liquid in the lower two thirds of the bottle, seen through the plastic on all sides",
+   "one light plastic spray head on top, one short nozzle pointing to the front",
+   "one dark curved trigger at the front, under the nozzle"
+  ],
+  "proportions": "width : depth : height = 8 : 10 : 27. The bottle is the lower two thirds, the spray head with the trigger is the upper third. The trigger is thick and oversized.",
+  "tones": ["plastic bottle", "trigger", "light blue liquid"],
+  "wear": "slight",
+  "forbid": ["push pump dispenser", "spray mist", "hose", "cross", "blue stripe"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает дозатор-помпу, в карточке — пульверизатор с курком; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 5 × 7 × 18 см, ×1,5 («Каталог» 1.5 и 3.7). Полупрозрачный пластик генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender."
+ },
+ {
+  "id": "med_tonic", "name": "Бодрящий состав", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Бодрящий состав»", "«Схема» 14: 2 ромашки, 1 кукуруза, медик 1"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.14, 0.045, 0.2],
+  "summary_ru": "Плоская металлическая фляжка с тёмной пробкой на верёвочке и жёлтой этикеткой.",
+  "what_en": "Flat metal hip flask with a stopper, standing upright, closed",
+  "parts": [
+   "one flat light metal flask with rounded corners and one short neck at the top",
+   "one dark stopper in the neck, on top",
+   "one thin cord tying the stopper to the neck, on the right side",
+   "one blank yellow paper label on the front"
+  ],
+  "proportions": "width : depth : height = 14 : 4.5 : 20. The neck with the stopper is the top fifth. The label covers half of the front face.",
+  "tones": ["metal", "stopper", "yellow label"],
+  "wear": "working",
+  "forbid": ["glass", "screw cap", "sun picture", "leather cover", "strap"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает стеклянную фляжку; в карточке металл; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 9,5 × 3 × 13 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "med_kit", "name": "Аптечка", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Аптечка»", "«Каталог» 1.9, 5.1 №11 и «Стиль» 6.2: белый крест на зелёном", "«Каталог» 4.2: узел lid", "«Схема» 14: 2 бинта, 1 ромашка, 1 медикаменты"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.3, 0.12, 0.2],
+  "summary_ru": "Жестяная коробка с ручкой и защёлками; на крышке крупный белый крест на зелёном поле.",
+  "what_en": "Old tin first-aid case standing upright like a small suitcase, closed",
+  "parts": [
+   "one rectangular case of light tin with rounded corners, plain back",
+   "one flat hinged lid forming the whole front face, a clear gap line around it on the top and on both sides",
+   "one large green field with a simple white cross in the middle of the front",
+   "one carrying handle in the middle of the top",
+   "exactly two dark latches on the top, left and right of the handle"
+  ],
+  "proportions": "width : depth : height = 3 : 1.2 : 2 without the handle. The lid is the front quarter of the depth. The green field covers half of the front. Handle and latches are thick and oversized.",
+  "tones": ["tin", "latches", "green field with a white cross"],
+  "wear": "working",
+  "forbid": ["red cross", "green cross on white", "open lid", "visible medicine", "straps"],
+  "separate": ["содержимое (бинт, ромашка) — не показываем: крышка закрыта"],
+  "moving": [{"node": "lid", "what": "крышка открывается на время лечения, 3 с"}],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает зелёный крест на белом; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 20 × 8 × 13 см, ×1,5 («Каталог» 1.5 и 3.7). Место ручки и защёлок не задано: поставлены на верхнее ребро, как у чемоданчика, чтобы знак на крышке был открыт."
+ },
+ {
+  "id": "med_stim", "name": "Стимулятор", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Стимулятор»", "«Схема» 14: 1 медикаменты, 2 перца, 1 лекарственные травы, медик 2"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.04, 0.04, 0.21],
+  "summary_ru": "Шприц-тюбик, как армейский автоинъектор: светлый корпус, тёмный колпачок, в окошке оранжевая жидкость.",
+  "what_en": "Single-use auto-injector pen standing upright, cap on",
+  "parts": [
+   "one thick straight light body with rounded edges, plain back and sides",
+   "one dark protective cap covering the top end",
+   "one long narrow window on the front of the body showing orange liquid"
+  ],
+  "proportions": "height is five times the thickness. The cap is the top quarter. The window is a third of the height, in the middle of the front.",
+  "tones": ["body", "cap", "orange liquid in the window"],
+  "wear": "slight",
+  "forbid": ["exposed needle", "plunger", "orange band around the body", "cross", "glow"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает оранжевое кольцо вместо окошка; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 14 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "med_army_kit", "name": "Армейская аптечка", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Армейская аптечка»", "«Стиль» 6.2: белый крест на зелёном", "«Схема» 14: 2 аптечки, 1 медикаменты, 2 лекарственные травы, медик 2"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.27, 0.12, 0.15],
+  "summary_ru": "Оливковый подсумок-скатка на липучке с нашивкой «белый крест на зелёном». Мягкая, в отличие от жестяной аптечки.",
+  "what_en": "Army medical pouch, a thick fabric roll, rolled up and closed",
+  "parts": [
+   "one thick roll-up pouch of olive fabric, plump, the rolled layers visible on the right and left ends, plain back",
+   "one wide olive fabric flap from the top down over the front, closed with one hook-and-loop strip along its lower edge",
+   "one patch in the middle of the flap on the front: green square with a light edge and a simple white cross"
+  ],
+  "proportions": "width : depth : height = 27 : 12 : 15. The flap covers two thirds of the front. The patch is a third of the pouch width.",
+  "tones": ["edge and white cross of the patch", "olive fabric", "green square of the patch"],
+  "wear": "slight",
+  "forbid": ["red cross", "metal buckles", "leather straps", "hard box", "camouflage", "carrying handle"],
+  "separate": ["развёрнутый подсумок — если понадобится анимации"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает ремни с пряжками; в карточке липучка; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 18 × 8 × 10 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "med_regen_gel", "name": "Регенерирующий гель", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Медицина», строка «Регенерирующий гель»", "«Схема» 14: 2 мутантные культуры 3-го тира, 1 лунник, 2 медикаменты высшего класса, медик 3"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.055, 0.055, 0.16],
+  "summary_ru": "Стеклянная ампула в металлической оправе с тёмными концами; внутри серебристо-голубой гель, он слабо светится в игре.",
+  "what_en": "Sealed glass ampoule held in a protective metal frame, standing upright",
+  "parts": [
+   "one thick cylindrical glass ampoule in the centre",
+   "one even fill of pale silvery-blue gel inside the ampoule, from bottom to top, not glowing",
+   "one light metal frame around the glass: exactly four thick vertical bars, one at each corner, so the gel is open to view from the front, back, right and left sides",
+   "exactly two dark end caps, one at the top and one at the bottom"
+  ],
+  "proportions": "height is three times the thickness. Each end cap is a sixth of the height. The glass shows between the bars on at least half of its surface.",
+  "tones": ["metal frame", "end caps", "silvery-blue gel"],
+  "wear": "slight",
+  "forbid": ["green gel", "glow", "halo", "needle", "cross", "bubbles"],
+  "separate": ["слабое серебристо-голубое свечение геля — карта свечения в игре"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает яркий зелёный гель; в карточке серебристо-голубой; взята карточка «Каталога».",
+  "note": "Размер выведен: настоящий образец ≈ 11 × 3,5 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender. Число прутьев оправы не задано."
+ },
+ {
+  "id": "food_baked_potato", "name": "Печёный картофель", "priority": "P0", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Печёный картофель»", "«Схема» 15: 2 картофеля"],
+  "family": "nature", "kind": "medfood", "size_m": [0.24, 0.2, 0.11],
+  "summary_ru": "Две печёные картофелины в листе лопуха, перевязанном травинкой.",
+  "what_en": "Two baked potatoes wrapped in one large green leaf",
+  "parts": [
+   "exactly two whole baked potatoes side by side, left and right, golden-brown skin with a few darker baked spots",
+   "one large green burdock leaf with thick veins wrapped around them from below on all sides, open on top so both potatoes show",
+   "one long blade of grass tied around the middle of the bundle, one simple knot on top"
+  ],
+  "proportions": "width : depth : height = 24 : 20 : 11. Each potato is about 15 long and 10 wide. The leaf covers the lower half of the potatoes.",
+  "tones": ["golden-brown skin", "baked spots and leaf folds", "green leaf"],
+  "wear": "none",
+  "forbid": ["plate", "foil", "salt", "butter", "cut potatoes", "steam", "string"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает картофелины на листе с солью; в карточке они завёрнуты и перевязаны; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ картофелина 10 × 7 × 6 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_carrot_salad", "name": "Морковный салат", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Морковный салат»", "«Схема» 15: 2 моркови"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.12, 0.12, 0.18],
+  "summary_ru": "Стеклянная банка с завинчивающейся крышкой, полная оранжевой морковной стружки.",
+  "what_en": "Glass preserving jar full of grated carrot, closed",
+  "parts": [
+   "one round clear glass jar with thick walls and rounded shoulders, the same from all sides",
+   "one flat light metal screw lid on top, closed",
+   "one dense fill of bright orange grated carrot in large shreds in the whole jar, seen through the glass on all sides"
+  ],
+  "proportions": "height is one and a half times the diameter. The lid is a seventh of the height and almost as wide as the jar.",
+  "tones": ["metal lid", "shadows between the shreds", "orange carrot"],
+  "wear": "slight",
+  "forbid": ["paper label", "twine", "cloth cover", "wire clamp", "spoon"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает бечёвку на горлышке; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 8 × 12 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender."
+ },
+ {
+  "id": "food_berry_mors", "name": "Ягодный морс", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Ягодный морс»", "«Схема» 15: 5 ягод"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.1, 0.1, 0.34],
+  "summary_ru": "Стеклянная бутылка, заткнутая тряпицей; внутри видны тёмные ягоды.",
+  "what_en": "Glass bottle of homemade berry drink, stopped with a piece of cloth",
+  "parts": [
+   "one clear glass bottle with round shoulders and one narrow neck at the top",
+   "one small light cloth folded tight and pushed into the neck on top as a stopper, only a short end showing",
+   "one even fill of deep violet drink in the bottle up to the shoulders",
+   "about twelve large whole round dark berries in the lower half of the drink, seen through the glass on all sides"
+  ],
+  "proportions": "total height is 3.4 times the diameter. The neck is a quarter of the height. Berries are oversized, each about a fifth of the bottle width.",
+  "tones": ["cloth stopper", "berries", "violet drink"],
+  "wear": "slight",
+  "forbid": ["cork", "paper label", "burning or hanging rag", "fuse", "wicker cover"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает пробку и этикетку; в карточке тряпица; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 6,5 × 22 см, ×1,5 («Каталог» 1.5 и 3.7). Стекло генератор даёт непрозрачным: содержимое рисуем видимым, прозрачность — материалом в Blender. Тряпица короткая и сложенная, иначе бутылка читается как зажигательная."
+ },
+ {
+  "id": "food_corn_porridge", "name": "Кукурузная каша", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Кукурузная каша»", "«Схема» 15: 2 кукурузы, 1 картофель"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.25, 0.14, 0.22],
+  "summary_ru": "Солдатский котелок с крышкой-миской: высокий, в плане фасолиной, закрыт.",
+  "what_en": "Old army mess tin, a tall metal pot with a deep bowl-lid, closed",
+  "parts": [
+   "one tall metal pot, bean-shaped when seen from above, faded olive paint, bulging front and hollow back",
+   "one deep lid of bare light aluminium on top, closed; the lid is also a bowl",
+   "one dark steel wire carrying handle, fixed on the right and left sides, folded down over the front"
+  ],
+  "proportions": "width : depth : height = 25 : 14 : 22. The lid is the upper third of the height. The handle is thick enough to read.",
+  "tones": ["bare aluminium lid", "steel handle and shade under the lid", "faded olive paint"],
+  "wear": "slight",
+  "forbid": ["round cooking pot", "open lid", "visible porridge", "spoon", "fire", "steam"],
+  "separate": ["каша и открытая крышка — только если понадобятся анимации «съесть»"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает круглую кастрюльку с открытой крышкой и кашей; в карточке солдатский котелок с крышкой-миской; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Олива — обычный цвет солдатского котелка. Размер выведен: настоящий образец ≈ 17 × 9,5 × 15 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_fish_soup", "name": "Уха", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Уха»", "«План моделей», «Потом»: лист E — синий цвет термоса", "«Схема» 15: 2 рыбы с пруда, 1 картофель"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.11, 0.11, 0.36],
+  "summary_ru": "Высокий термос с облезлой эмалью и крышкой-стаканом.",
+  "what_en": "Old vacuum flask with peeling enamel, standing upright, closed",
+  "parts": [
+   "one tall cylindrical flask body covered with blue enamel on all sides",
+   "exactly three large peeled patches in the enamel showing dark metal: on the front, on the right side near the bottom, on the back",
+   "one light metal cup-lid on top"
+  ],
+  "proportions": "total height is 3.3 times the diameter. The cup-lid is the upper quarter of the height and slightly narrower than the body.",
+  "tones": ["metal cup-lid", "bare metal patches", "blue enamel"],
+  "wear": "slight",
+  "forbid": ["fish sticker", "handle", "strap", "spout", "steam"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает наклейку с рыбой и ручку у стакана; в карточке их нет; взята карточка «Каталога».",
+  "note": "Цвет эмали в карточке не назван, синий взят с листа E. Размер выведен: настоящий образец ≈ ⌀ 7,5 × 24 см, ×1,5 («Каталог» 1.5 и 3.7). Число и места пятен не заданы."
+ },
+ {
+  "id": "food_pumpkin_stew", "name": "Тыквенная похлёбка", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Тыквенная похлёбка»", "«Схема» 15: 1 тыква, 1 морковь"],
+  "family": "nature", "kind": "medfood", "size_m": [0.21, 0.21, 0.2],
+  "summary_ru": "Маленькая выдолбленная тыква вместо горшка, закрытая собственной верхушкой.",
+  "what_en": "Small hollowed pumpkin used as a soup pot, covered with its own cut-off top",
+  "parts": [
+   "one small round orange pumpkin with wide soft ribs all around",
+   "its cut-off top set back on as a lid, a clear cut line with pale flesh all around",
+   "one short dry stem in the centre of the lid, on top"
+  ],
+  "proportions": "width equals depth, height slightly less. The lid is the upper quarter of the pumpkin. The stem is a seventh of the height.",
+  "tones": ["pale flesh at the cut line", "grooves between the ribs and the stem", "orange skin"],
+  "wear": "none",
+  "forbid": ["carved face", "lantern", "open lid", "visible soup", "spoon", "leaves"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает открытую тыкву с похлёбкой, крышка рядом; в покое крышка на месте; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 13 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_canned", "name": "Консервы", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Консервы»", "«Стиль» 2.3 и 5.1: тёплый белый корпорации, знак — кольцо с дугой", "«Схема» 6: консервы из шкафов и кладовок"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.15, 0.15, 0.11],
+  "summary_ru": "Широкая жестяная банка с облезлой этикеткой корпорации; на крышке ключ-открывашка.",
+  "what_en": "Wide low tin can of food, unopened",
+  "parts": [
+   "one wide low round tin can with thick rolled rims at the top and bottom, a few rust spots on the top rim",
+   "one faded warm-white paper label around the can, blank, one large torn gap on the right side showing grey metal",
+   "one simple metal winding key for opening the can, lying flat on the top"
+  ],
+  "proportions": "diameter to height = 1.4 : 1. The label covers the side between the rims. The key is two thirds of the can wide, thick and oversized.",
+  "tones": ["warm-white label", "grey tin", "rust spots on the rim"],
+  "wear": "abandoned",
+  "forbid": ["pull ring", "open lid", "visible food", "tall narrow can", "cartridges", "fuse", "wire"],
+  "points": ["grip_r"],
+  "decals": ["маленький знак корпорации на этикетке: кольцо с дугой-«крышей» внутри", "стёртая надпись на этикетке"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает кольцо-открывашку; в карточке ключ; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 10 × 7,5 см, ×1,5 («Каталог» 1.5 и 3.7). Банка низкая и широкая, чтобы силуэтом не путалась с патронами ammo_scrap и гранатой thr_can_grenade."
+ },
+ {
+  "id": "food_spicy_stew", "name": "Острое рагу", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Острое рагу»", "«Схема» 15: 2 перца, 2 картофеля, 1 морковь"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.2, 0.2, 0.17],
+  "summary_ru": "Маленький пузатый чугунок с крышкой — деревенский горшок из печи.",
+  "what_en": "Small traditional Russian cast-iron stove pot with a lid, closed",
+  "parts": [
+   "one small round-bellied black cast-iron pot: wide shoulders, narrow flat bottom, short thick rim, no handles, the same from all sides",
+   "one black cast-iron lid on top with one small knob in the centre"
+  ],
+  "proportions": "width equals depth, height is 85 percent of the width. The widest place is at two thirds of the height, the bottom is half as wide. The lid with the knob is the upper fifth.",
+  "tones": ["rubbed light-grey edges", "black cast iron", "none, bare iron only"],
+  "wear": "slight",
+  "forbid": ["side handles", "legs", "bail handle", "pepper on the lid", "visible stew", "steam"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает кастрюлю с ушками и оранжевым перцем на крышке; в карточке только чугунок с крышкой; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Яркого акцента документ не даёт. Размер выведен: настоящий образец ≈ ⌀ 13 × 11 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_pie", "name": "Сытный пирог", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Сытный пирог»", "«Схема» 15: 1 тыква, 2 кукурузы, 2 яблока"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.3, 0.3, 0.1],
+  "summary_ru": "Круглый домашний пирог, завёрнутый снизу в клетчатое полотенце.",
+  "what_en": "Whole round homemade pie in a checked kitchen towel",
+  "parts": [
+   "one whole round pie with a thick golden-brown closed crust and a raised edge, seen from the top",
+   "one towel with large blue and cream checks wrapped around the pie from below on all sides, one folded corner at the front and one at the back, the top of the pie open to view"
+  ],
+  "proportions": "width : depth : height = 3 : 3 : 1. The pie is 80 percent of the total width. Towel checks are large, about six across the towel.",
+  "tones": ["golden crust and cream checks", "darker baked edge", "blue checks"],
+  "wear": "none",
+  "forbid": ["berries", "lattice crust", "cut slice", "baking tin", "plate", "steam", "red checks"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает решётчатый пирог с ягодами; ягод в рецепте нет; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Цвет клетки не назван: синий с кремовым, потому что красного у полезных вещей нет. Размер выведен: настоящий образец ≈ ⌀ 16 × 6 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_reservoir_soup", "name": "Рыбный суп с водохранилища", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Рыбный суп с водохранилища»", "«План моделей», «Потом»: лист E — голубая эмаль, тёмный ободок, сколы", "«Схема» 15: 2 рыбы среднего пояса, 1 перец"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.16, 0.16, 0.27],
+  "summary_ru": "Эмалированный бидончик с крышкой и проволочной дужкой, с крупными сколами эмали.",
+  "what_en": "Small enamel milk can with a lid and a wire handle, closed",
+  "parts": [
+   "one small cylindrical can of pale blue enamel with a slightly narrower neck",
+   "one round enamel lid on top, closed, one small grip in its centre",
+   "one thick dark wire carrying handle fixed on the right and left sides of the neck, hanging down over the front",
+   "exactly two dark blue lines around the rim of the lid and around the neck",
+   "exactly three large enamel chips showing dark steel: on the front near the bottom, on the right side, on the back"
+  ],
+  "proportions": "total height is 1.7 times the diameter. Neck with lid is the upper quarter.",
+  "tones": ["pale blue enamel", "steel chips and wire handle", "dark blue rim line"],
+  "wear": "slight",
+  "forbid": ["fish picture", "wooden grip", "spout", "steam", "visible soup"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo.",
+  "note": "Цвет эмали в карточке не назван, голубой взят с листа E. Размер выведен: настоящий образец ≈ ⌀ 11 × 18 см, ×1,5 («Каталог» 1.5 и 3.7). Число и места сколов не заданы."
+ },
+ {
+  "id": "food_mutant_salad", "name": "Салат из мутантной зелени", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Салат из мутантной зелени»", "«План моделей», «Потом»: лист E — сине-зелёный оттенок", "«Схема» 15: 2 мутантные культуры 2-го тира, 1 морковь"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.21, 0.21, 0.13],
+  "summary_ru": "Плошка с горкой яркой зелени неестественного сине-зелёного оттенка.",
+  "what_en": "Shallow clay bowl heaped with fresh leafy salad of an unnatural colour",
+  "parts": [
+   "one shallow plain light clay bowl with a thick rim, at the bottom",
+   "one heap of large fresh leaves in an unnatural bright teal-green colour, filling the bowl and rising in the centre"
+  ],
+  "proportions": "width : depth : height = 21 : 21 : 13. The bowl is the lower half of the height, the leaves rise above the rim by the same amount. Leaves are large, about ten in view.",
+  "tones": ["clay bowl", "deep shadows between the leaves", "bright teal-green leaves"],
+  "wear": "none",
+  "forbid": ["woven basket", "grass-green leaves", "glow", "tentacles", "fork", "meat"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает плетёную миску; в карточке плошка, то есть глиняная миска; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 8,5 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_rare_fish", "name": "Деликатес из редкой рыбы", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Деликатес из редкой рыбы»", "«Схема» 15: 1 редкая рыба, 1 мутантная культура 3-го тира"],
+  "family": "nature", "kind": "medfood", "size_m": [0.16, 0.06, 0.5],
+  "summary_ru": "Целая копчёная рыбина, подвешенная на бечёвке.",
+  "what_en": "One whole smoked fish hanging straight down from a loop of twine",
+  "parts": [
+   "one large whole smoked fish with golden-brown skin, head at the top and tail at the bottom, all fins on; front and back show its broad sides",
+   "one short loop of thick pale twine tied around the head, at the top"
+  ],
+  "proportions": "width : depth : height = 16 : 6 : 50. The fish is the lower 85 percent of the height, the twine loop is the rest. The body is thick, scales are large and few.",
+  "tones": ["golden belly and pale twine", "brown back and fins", "golden-brown smoked sheen"],
+  "wear": "none",
+  "forbid": ["metal hook", "plate", "fishing rod", "cut fish", "smoke"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает рыбу на крючке; в карточке бечёвка; взята карточка «Каталога».",
+  "note": "Тонов в карточке нет, выведены из описания посуды. За что привязана рыба, не сказано: взята голова. Размер выведен: настоящий образец ≈ 28 см без петли, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "food_night_brew", "name": "Ночной отвар", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Еда», строка «Ночной отвар»", "«План моделей», «Потом»: лист E — круглая фляга с пробкой", "«Схема» 15: 2 лунника, 1 яблоко"],
+  "family": "oldworld", "kind": "medfood", "size_m": [0.15, 0.1, 0.21],
+  "summary_ru": "Тёмная круглая фляга; по горлышку идёт серебристое кольцо, которое ночью слабо светится.",
+  "what_en": "Dark round canteen-like flask with a short neck, standing upright, closed",
+  "parts": [
+   "one near-black flask with a round flattened body and a small flat bottom, plain front and back",
+   "one narrow pale silvery ring around the short neck, not glowing",
+   "one cork stopper in the neck, on top"
+  ],
+  "proportions": "width : depth : height = 15 : 10 : 21. The round body is the lower 70 percent. The silvery ring is half as high as the neck.",
+  "tones": ["cork stopper", "near-black flask", "pale silvery neck ring"],
+  "wear": "slight",
+  "forbid": ["glow", "halo", "leather strap", "label", "engraving", "metal cap", "transparent glass body"],
+  "separate": ["слабое серебристое свечение по горлышку — карта свечения в игре"],
+  "points": ["grip_r"],
+  "conflicts": "«План моделей», «Потом»: переделка лекарств и еды отложена (2026-12-06); новее решение 2026-12-08 — все модели через Tripo. Лист E из «Плана моделей» показывает кожаный ремешок; в карточке его нет; взята карточка «Каталога».",
+  "note": "Форма фляги и пробка — с листа E, в карточке только «тёмная фляга». Круглое тело отличает её от плоской med_tonic и термитной гранаты thr_thermite. Размер выведен: настоящий образец ≈ 10 × 6,5 × 14 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "bat_lead", "name": "Обычная батарея", "priority": "P0", "status": "ready",
+  "source": ["«Каталог» 3.7, «Батареи, топливо, ремонт», строка «Обычная батарея»", "«Схема» 18: 10 культур, 1 свинец, 1 медь"],
+  "family": "oldworld", "kind": "small", "size_m": [0.23, 0.13, 0.2],
+  "summary_ru": "Свинцово-кислотный аккумулятор от мотоцикла: тёмный корпус, светлая крышка, ручка-ремешок и две медные клеммы.",
+  "what_en": "Small lead-acid motorcycle battery with a strap handle",
+  "parts": [
+   "one dark rectangular plastic battery case, plain on all four sides",
+   "one light flat plastic cover on top",
+   "exactly two thick copper terminals on top of the cover, one at the left end and one at the right end",
+   "one dark flexible strap handle across the top, between the terminals"
+  ],
+  "proportions": "width : depth : height = 23 : 13 : 20 with the strap. Case with cover is 80 percent of the height. Terminals are oversized, each a sixth of the width.",
+  "tones": ["cover", "case", "copper terminals"],
+  "wear": "working",
+  "forbid": ["cables", "clamps", "red or blue terminal caps", "screen", "charge strip", "household AA shape"],
+  "points": ["grip_r", "grip_l"],
+  "decals": ["стёртая этикетка со знаками «+» и «−»"],
+  "note": "Размер выведен: мотоциклетный аккумулятор ≈ 15 × 8,7 × 10,5 см, ×1,5 («Каталог» 1.5), плюс ремешок. Должна входить в гнёзда bat_1…6 ящика снабжения."
+ },
+ {
+  "id": "bat_lithium", "name": "Литиевая батарея", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Батареи, топливо, ремонт», строка «Литиевая батарея»", "«Стиль» 2.3: тёплый белый и графит корпорации", "«Схема» 18: 10 культур, 1 литий, 1 медь, химик 2"],
+  "family": "corp", "kind": "small", "size_m": [0.21, 0.12, 0.15],
+  "summary_ru": "Гладкий белый блок из дрона корпорации с графитовым низом и узкой полоской заряда.",
+  "what_en": "Smooth removable battery pack of a modern delivery drone",
+  "parts": [
+   "one smooth rounded block of matte warm-white plastic, no visible screws, plain sides and back",
+   "one graphite base part along the bottom, all around",
+   "one narrow pale charge strip on the front, horizontal, switched off"
+  ],
+  "proportions": "width : depth : height = 21 : 12 : 15. The graphite base is the lower fifth. The strip is two thirds of the width long and as high as a tenth of the block.",
+  "tones": ["warm-white plastic", "graphite base", "pale cold-white strip"],
+  "wear": "slight",
+  "forbid": ["copper terminals", "strap handle", "cables", "glow", "screen with a face"],
+  "separate": ["свечение полоски заряда (холодный белый) — карта свечения"],
+  "points": ["grip_r", "grip_l"],
+  "decals": ["маленький знак корпорации: кольцо с дугой-«крышей» внутри"],
+  "conflicts": "Точки: 3.7 — grip_r и grip_l, сводная 4.2 — только grip_r. Взяты обе: батарею вставляют двумя руками.",
+  "note": "Размер выведен: батарея грузового дрона ≈ 14 × 8 × 10 см, ×1,5 («Каталог» 1.5). Габарит близок к bat_lead: обе идут в одно гнездо работника."
+ },
+ {
+  "id": "fuel_can", "name": "Канистра топлива", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Батареи, топливо, ремонт», строка «Канистра топлива»", "«Каталог» 5.1 №11: канистра — охра, не красная", "«Схема» 16: 2 масла, 1 уголь, химик 1"],
+  "family": "repaired", "kind": "small", "size_m": [0.36, 0.19, 0.46],
+  "summary_ru": "Плоская жестяная канистра, перекрашенная в охру: тёмные рёбра жёсткости, белая полоса, горлышко с откидной крышкой.",
+  "what_en": "Classic flat sheet-metal fuel canister, standing upright, closed",
+  "parts": [
+   "one flat rectangular sheet-metal canister with rounded corners, painted ochre",
+   "exactly two large pressed ribs crossing as an X on the front and the same on the back, dark in the grooves",
+   "one metal carrying handle in the middle of the top",
+   "one short filler neck at the top right corner with one hinged flip cap, closed",
+   "one wide white painted stripe around the canister near the top"
+  ],
+  "proportions": "width : depth : height = 36 : 19 : 46. Handle and neck are the top sixth. The white stripe is a tenth of the height, in the upper third. Ribs and handle are thick.",
+  "tones": ["ochre paint", "ribs", "white stripe"],
+  "wear": "working",
+  "forbid": ["red paint", "plastic jerrycan", "hose", "spout", "fuel drips", "olive paint"],
+  "points": ["grip_r"],
+  "note": "Размер выведен: канистра на 5 л ≈ 24 × 12,5 × 31 см, ×1,5 (3.7: все расходники ×1,5). Старую краску из-под охры не показываем: красного у полезных вещей нет. Рисунок рёбер не задан: крест, как у обычной канистры."
+ },
+ {
+  "id": "kit_repair", "name": "Ремонтный набор", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.7, «Батареи, топливо, ремонт», строка «Ремонтный набор»", "«Схема» 17: 2 стали, 1 масло, 1 ткань, верстак 3"],
+  "family": "salvage", "kind": "small", "size_m": [0.36, 0.18, 0.15],
+  "summary_ru": "Тканевая скатка с инструментами и жёлтая маслёнка.",
+  "what_en": "Rolled-up cloth tool roll with a small oil can",
+  "parts": [
+   "one thick tool roll of light cloth, rolled up, lying on its side, plain back",
+   "exactly three dark steel hand tools inside the roll, only their ends stick out of the right end",
+   "one small yellow oil can with one thin spout, standing close against the front of the roll at the left"
+  ],
+  "proportions": "width : depth : height = 36 : 18 : 15. Tool ends stick out by a fifth of the width. The oil can body is half as high as the roll, its spout reaches the top of the roll.",
+  "tones": ["cloth", "steel tools", "yellow oil can"],
+  "wear": "working",
+  "forbid": ["unrolled cloth", "metal toolbox", "oil puddle", "loose bolts", "power tools"],
+  "separate": ["раскатанная скатка — состояние для анимации ремонта (5 с), делается в Blender"],
+  "points": ["grip_r"],
+  "note": "Какие инструменты и сколько, в документе не сказано: взято три. Размер выведен: настоящий образец ≈ 24 × 12 × 10 см, ×1,5 («Каталог» 1.5 и 3.7)."
+ },
+ {
+  "id": "kit_hack", "name": "Набор взломщика", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.8, строка «Набор взломщика»", "«Каталог» 1.4: износ по порогам 50% и 25%", "«Схема» 5: 3 платы, 6 проводов, 1 конденсатор, 1 литий, 2 дюраля, верстак 4", "«Стиль» 2.3: белый пластик и чёрное стекло корпорации"],
+  "family": "salvage", "kind": "small", "size_m": [0.28, 0.06, 0.28],
+  "summary_ru": "Битый планшет корпорации, примотанный к плате, в дюралевой рамке на заклёпках: провода с «крокодилами» и антенна.",
+  "what_en": "Homemade hacking device built from an old tablet computer, standing upright with the screen facing the viewer, switched off",
+  "parts": [
+   "one battered tablet in the centre: rounded warm-white plastic case, one chipped corner at the top left, dull blue unlit screen on the front",
+   "one larger dark circuit board behind the tablet, forming the back and showing along the edges",
+   "exactly two bands of dark tape wound around the tablet and the board, left and right",
+   "one frame of pale matte duralumin strips around the edges, one large round rivet at each corner on the front",
+   "exactly two thick wires from the bottom edge, short, each ending in one large alligator clip",
+   "one short straight antenna on top at the right"
+  ],
+  "proportions": "The body is 28 wide, 17 high and 6 deep; the antenna adds 11 to the height. The screen is two thirds of the front. Wires are folded up close to the front of the body.",
+  "tones": ["white case and pale duralumin", "circuit board", "dull blue screen"],
+  "wear": "working",
+  "forbid": ["glowing screen", "text on the screen", "keyboard", "laptop", "weapon grip", "big screen cracks"],
+  "separate": ["голубое свечение экрана и бегущие строки — во время взлома"],
+  "points": ["grip_r"],
+  "decals": ["маленький знак корпорации на корпусе планшета: кольцо с дугой-«крышей» внутри"],
+  "variants": "Одна модель и маска износа: ниже 50% — сколы, ниже 25% — трещина экрана (1.4, 3.8).",
+  "conflicts": "3.8: планшет «битый», но экран «трескается ниже 25%» прочности. Взято: побит корпус, крупной трещины экрана в исходном виде нет — она приходит маской износа.",
+  "note": "Провода — два: герой подключает «крокодилы» двумя руками; число в документе не задано. Размер выведен: планшет 7″ ≈ 18,5 × 11 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "card_1", "name": "Ключ-карта 1-го тира", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ключ-карта 1-го тира»", "«Каталог» 3.9, вступление: форма от производителя, бункер 1-го тира — гражданская оборона", "«Лут» 9"],
+  "family": "bunker", "kind": "small", "size_m": [0.13, 0.015, 0.18],
+  "summary_ru": "Пропуск гражданской обороны: светлая пластиковая карта с жёлто-чёрной диагональной полосой и магнитной полосой, на шнурке.",
+  "what_en": "Plastic access pass card hanging upright on a short cord, face to the viewer",
+  "parts": [
+   "one flat rectangular card of light plastic with rounded corners, long side horizontal, blank",
+   "one wide diagonal band with yellow and black stripes across the front",
+   "one dark magnetic strip along the bottom edge on the back",
+   "one round hole in the middle of the top edge",
+   "one cord through the hole, one short closed loop above the top edge"
+  ],
+  "proportions": "The card is 13 wide and 8 high, the cord loop above adds 10. The card is thicker than a real one, a fifth of its height at most. The diagonal band is a quarter of the card width.",
+  "tones": ["plastic", "magnetic strip", "yellow of the striped band"],
+  "wear": "working",
+  "forbid": ["photo", "chip", "metal", "window", "badge clip", "second card"],
+  "separate": ["считыватель у гермодвери лобби — модель бункера"],
+  "decals": ["номер и строки пропуска ГО (текст — у копирайтера)"],
+  "note": "Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5); шнурок — короткой петлёй. Магнитная полоса на обороте, как у настоящих пропусков: место документ не называет. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "card_2", "name": "Ключ-карта 2-го тира", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ключ-карта 2-го тира»", "«Каталог» 3.9, вступление: средний пояс — промышленный концерн", "«Стиль» 4.1: промышленные — жёлтая краска"],
+  "family": "industrial", "kind": "small", "size_m": [0.14, 0.03, 0.095],
+  "summary_ru": "Промышленная бирка-пропуск: толстая жёлтая карта в чёрном резиновом бампере, в окошке видна медная катушка.",
+  "what_en": "Thick industrial contactless access tag, standing upright with its face to the viewer",
+  "parts": [
+   "one thick rectangular card with a yellow body, long side horizontal, plain yellow back",
+   "one black rubber bumper all around the edge, thicker at the four corners",
+   "one clear window in the middle of the front",
+   "one flat copper wire coil behind the window, a rectangular spiral of thick turns"
+  ],
+  "proportions": "width : depth : height = 14 : 3 : 9.5. The bumper is an eighth of the width on each side. The window is half of the front.",
+  "tones": ["yellow body", "black bumper", "copper coil"],
+  "wear": "working",
+  "forbid": ["cord", "diagonal stripes", "screen", "buttons", "antenna", "metal teeth"],
+  "decals": ["трафаретный номер на жёлтом корпусе"],
+  "note": "Размер выведен: промышленная метка ≈ 9,3 × 6,3 × 2 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "card_3", "name": "Ключ-карта 3-го тира", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ключ-карта 3-го тира»", "«Каталог» 3.9, вступление: глубокий пояс — оборонный подрядчик", "«Стиль» 4.1: военные — олива и тёмный металл"],
+  "family": "military", "kind": "small", "size_m": [0.065, 0.03, 0.16],
+  "summary_ru": "Военный ключ-кассета в форме крупного ключа: оливковая головка, графитовое жало с контактной гребёнкой, индикатор.",
+  "what_en": "Military electronic key cassette shaped like one big key, standing upright, broad side to the viewer",
+  "parts": [
+   "one wide angular olive head at the top, the part held by fingers",
+   "one long flat graphite blade going down from the head to the bottom",
+   "exactly six large metal contact teeth in a row along the right edge of the blade",
+   "one small round pale indicator lens on the front of the head, switched off"
+  ],
+  "proportions": "width : depth : height = 6.5 : 3 : 16. The head is the upper 40 percent and twice as wide as the blade.",
+  "tones": ["olive head", "graphite blade", "pale cold-white indicator lens"],
+  "wear": "slight",
+  "forbid": ["old door key shape with a ring", "cord", "screen", "glow", "camouflage", "red light"],
+  "separate": ["холодный свет индикатора — карта свечения"],
+  "decals": ["трафаретный номер на головке"],
+  "note": "Размер выведен: военный ключ-носитель ≈ 10,5 × 4,3 × 2 см, ×1,5 («Каталог» 1.5). Число зубцов не задано. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "card_4", "name": "Ключ-карта 4-го тира", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ключ-карта 4-го тира»", "«Каталог» 3.9, вступление: центр — Надзор; красного нет даже у вещей Надзора", "«Стиль» 5.1: кольцо со щелью-зрачком"],
+  "family": "overseer", "kind": "small", "size_m": [0.13, 0.014, 0.08],
+  "summary_ru": "Пластина чёрного стекла с прорезью-зрачком посередине и тонкими белыми линиями.",
+  "what_en": "Smooth flat plate of black glass used as an access key, standing upright with its face to the viewer",
+  "parts": [
+   "one thin rectangular plate of polished black glass, long side horizontal, perfectly even edges, plain back",
+   "one narrow vertical slit cut right through the centre of the plate, pointed at the top and bottom like a cat pupil",
+   "exactly four straight thin white lines on the front, two on the left and two on the right of the slit, flush with the glass, not glowing"
+  ],
+  "proportions": "width : depth : height = 13 : 1.4 : 8. The slit is 60 percent of the height, its widest place is a tenth of the plate width.",
+  "tones": ["white lines", "black glass", "cold white reflection on the glass"],
+  "wear": "slight",
+  "forbid": ["red lines", "glow", "ring", "screen", "rubber", "metal frame", "cord", "hole for a cord"],
+  "separate": ["холодное белое свечение линий — карта свечения"],
+  "note": "Рисунок и число белых линий не заданы: четыре, симметрично. Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "key_core", "name": "Ключи ядра (2)", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ключи ядра (2)»", "«Каталог» 4.2: ключи ядра — 2 половинки одной модели", "«Стиль» 5.1: кольцо знака Надзора", "«Бункеры» 6: свой ключ у каждого из двух боссов 3-го тира"],
+  "family": "overseer", "kind": "small", "size_m": [0.18, 0.03, 0.18],
+  "summary_ru": "Кольцо со знака Надзора из чёрного стекла, расколотое надвое: каждый босс 3-го тира даёт свою половинку.",
+  "what_en": "Flat ring of black glass broken into two matching halves, standing upright, face to the viewer, the halves almost touching",
+  "parts": [
+   "exactly two half-rings of polished black glass, one on the left and one on the right, together one full circle",
+   "matching broken glass surfaces at the top and at the bottom, one narrow gap at each break",
+   "one thin white line along the middle of each half-ring on the front, flush with the glass, not glowing"
+  ],
+  "proportions": "width equals height, depth is a sixth of them. The band of the ring is a fifth of the diameter wide. The centre is empty. The gaps are narrower than the depth.",
+  "tones": ["white lines", "black glass", "cold white reflection on the glass"],
+  "wear": "slight",
+  "forbid": ["pupil slit or anything in the centre", "red lines", "glow", "metal", "key teeth", "third piece", "shards"],
+  "separate": ["холодное белое свечение линий; вспышка при соединении у входа в Ядро ИИ"],
+  "variants": "Две половинки режутся на отдельные узлы в Blender: в луте и на значке лежит одна, у двери их соединяют.",
+  "note": "Размер предложен: настоящего образца нет, взято кольцо ⌀ 12 см, ×1,5 («Каталог» 1.5). Число линий не задано. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "core_simple", "name": "Простое ядро", "priority": "P0", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Простое ядро»", "«Стиль» 2.3: тёплый белый, чёрное стекло, точечная рожица; 5.1: знак корпорации"],
+  "family": "corp", "kind": "small", "size_m": [0.12, 0.05, 0.12],
+  "summary_ru": "Шайба «мозга» бытовой машины корпорации: белый пластик, сверху чёрное стекло с остатками точечной рожицы.",
+  "what_en": "Puck-shaped electronic module of a home robot, like a small smart speaker, standing on its edge with the glass facing the viewer",
+  "parts": [
+   "one low round body of matte warm-white plastic with soft rounded edges, plain white back",
+   "one round panel of smooth black glass on the front, blank and dark"
+  ],
+  "proportions": "width equals height, depth is 40 percent of them. The black glass is 80 percent of the diameter, slightly recessed.",
+  "tones": ["warm-white plastic", "black glass", "cold white reflection on the glass"],
+  "wear": "abandoned",
+  "forbid": ["glow", "face on the glass", "battery", "wires", "legs", "buttons", "ring of light"],
+  "separate": ["холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения"],
+  "decals": ["остатки точечной светодиодной рожицы на стекле, часть точек выгорела", "маленький знак корпорации на белом корпусе: кольцо с дугой-«крышей» внутри"],
+  "note": "Размер предложен: у ядра нет настоящего образца, взята шайба ⌀ 8 × 3,3 см, ×1,5 («Каталог» 1.5). Ложится в гнездо core_socket станка. Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "core_zone", "name": "Ядро зоны", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ядро зоны»", "«Каталог» 3.9, вступление: средний пояс — промышленный концерн", "«Стиль» 4.1: жёлтая краска с чёрными полосами"],
+  "family": "industrial", "kind": "small", "size_m": [0.15, 0.15, 0.26],
+  "summary_ru": "Промышленный модуль-цилиндр в жёлто-чёрном корпусе: сверху ручка, снизу многоконтактный разъём.",
+  "what_en": "Industrial plug-in cylinder module with a carrying handle, standing upright",
+  "parts": [
+   "one thick cylinder with a yellow painted metal housing, the same from all sides",
+   "exactly two wide black bands around the cylinder, one near the top and one near the bottom",
+   "one sturdy black handle on top, running left to right",
+   "one round multi-pin connector on the bottom, large pale metal pins pointing down"
+  ],
+  "proportions": "total height is 1.7 times the diameter. The handle is the top fifth, the connector is the bottom eighth. Each black band is a sixth of the height.",
+  "tones": ["yellow housing", "black bands and handle", "pale cold metal pins"],
+  "wear": "working",
+  "forbid": ["glow", "glass dome", "cables", "fire extinguisher look", "wheels", "copper winding"],
+  "separate": ["холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения"],
+  "decals": ["трафаретный номер на жёлтом корпусе"],
+  "note": "Размер предложен: у ядра нет настоящего образца, взят модуль ⌀ 10 × 17 см, ×1,5 («Каталог» 1.5). Где именно мерцает, документ не говорит: предложение — щель вокруг разъёма."
+ },
+ {
+  "id": "core_bunker", "name": "Ядро бункера", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ядро бункера»"],
+  "family": "bunker", "kind": "small", "size_m": [0.2, 0.09, 0.17],
+  "summary_ru": "Бронированная графитовая кассета с круглым стеклянным окошком и запорным кольцом, как у гермодвери.",
+  "what_en": "Small armoured cassette with a round porthole window, standing upright",
+  "parts": [
+   "one thick rectangular graphite-coloured steel cassette with wide chamfered edges, plain sides and back",
+   "one round glass window in the middle of the front, dark and unlit",
+   "one heavy locking ring of light metal around the window on the front, exactly four large lugs like on a pressure door"
+  ],
+  "proportions": "width : depth : height = 20 : 9 : 17. The locking ring is 70 percent of the cassette height, the glass inside it is half of the height.",
+  "tones": ["metal ring", "graphite cassette", "pale cold glass"],
+  "wear": "working",
+  "forbid": ["glow", "handwheel with spokes", "yellow stripes", "handle", "cables", "screen"],
+  "separate": ["холодное мерцание в окошке в луте; янтарь в станке и работнике — карта свечения"],
+  "note": "Размер предложен: у ядра нет настоящего образца, взята кассета 13 × 6 × 11 см, ×1,5 («Каталог» 1.5). Число выступов кольца не задано."
+ },
+ {
+  "id": "core_boss_1", "name": "Ядро босса 1-го тира", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ядро босса, 1–4-й тир», п. 1", "«Стиль» 4.1: охранные машины — графит и белый", "«Вылазки» 14: Смотритель, щит спереди"],
+  "family": "bunker", "kind": "small", "size_m": [0.21, 0.11, 0.26],
+  "summary_ru": "Гранёный блок в форме щита — ядро Смотрителя, охранной машины: белые и графитовые грани.",
+  "what_en": "Thick faceted block shaped like a small heraldic shield, standing upright",
+  "parts": [
+   "one solid shield-shaped block: flat top, straight sides, pointed bottom",
+   "exactly six large flat white armour facets on the front, three on the left half and three on the right half, rising to a vertical middle edge",
+   "one graphite body behind them: rim around the front, plain sides and flat plain back"
+  ],
+  "proportions": "width : depth : height = 21 : 11 : 26. The graphite rim is an eighth of the width. The middle edge is the foremost line.",
+  "tones": ["white facets", "graphite body", "cold white edges between the facets"],
+  "wear": "working",
+  "forbid": ["glow", "coat of arms", "cross", "sword", "handle of a real shield", "screen", "round shape"],
+  "separate": ["холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения"],
+  "conflicts": "Вступление 3.9: бункер 1-го тира — гражданская оборона; строка ядра: охранная техника, Смотритель. Взята строка: форма щита, цвета охранных машин из «Стиля» 4.1.",
+  "note": "Размер предложен: у ядра нет настоящего образца, взят блок 14 × 7,5 × 17,5 см, ×1,5 («Каталог» 1.5); ядра боссов крупнее остальных. Место мерцания не названо: предложение — стыки граней. Число граней не задано."
+ },
+ {
+  "id": "core_boss_2", "name": "Ядро босса 2-го тира", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ядро босса, 1–4-й тир», п. 2", "«Каталог» 2.5, станок 5: ядро стоит под стеклянным колпаком", "«Вылазки» 14: Грузчик, Трансформатор"],
+  "family": "industrial", "kind": "small", "size_m": [0.2, 0.2, 0.33],
+  "summary_ru": "Цилиндр с толстой обмоткой и ребристыми изоляторами на концах — ядро промышленных боссов, похоже на маленький трансформатор.",
+  "what_en": "Heavy electrical coil module like a small transformer core, standing upright",
+  "parts": [
+   "one dark steel cylinder in the centre",
+   "one thick copper winding around the middle of the cylinder, about eight large clean turns",
+   "exactly two light ceramic ribbed insulators, one on the top end and one on the bottom end"
+  ],
+  "proportions": "height is 1.65 times the diameter. The winding is the middle half of the height. Each insulator is a fifth of the height and narrower than the winding.",
+  "tones": ["ceramic insulators", "steel cylinder", "copper winding"],
+  "wear": "working",
+  "forbid": ["glow", "sparks", "glass dome", "cables", "yellow housing with a handle", "stand"],
+  "separate": ["холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения", "подставка, колпак и кабели — часть станка 5"],
+  "note": "Размер предложен: у ядра нет настоящего образца, взят модуль ⌀ 13 × 22 см, ×1,5 («Каталог» 1.5). Число изоляторов и медь обмотки документ не уточняет: взяты по образцу трансформатора. Под колпаком станка 5 та же форма."
+ },
+ {
+  "id": "core_boss_3", "name": "Ядро босса 3-го тира", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ядро босса, 1–4-й тир», п. 3", "«Стиль» 4.1: военные — олива и тёмный металл, броневые плиты с видимыми швами"],
+  "family": "military", "kind": "small", "size_m": [0.22, 0.22, 0.29],
+  "summary_ru": "Угловатый бронированный октаэдр в оливе — ядро военных боссов.",
+  "what_en": "Armoured octahedron, two square pyramids joined base to base, standing on its lower point",
+  "parts": [
+   "one solid octahedron covered with exactly eight flat triangular olive armour plates: four upper and four lower, one upper and one lower edge facing the front",
+   "one wide recessed dark gunmetal seam along every edge between two plates",
+   "exactly two flat cut-off tips of dark metal, one at the top and one at the bottom"
+  ],
+  "proportions": "height is 1.3 times the width. Each tip is a tenth of the height. The seams are a twelfth of the width.",
+  "tones": ["olive plates", "gunmetal seams and tips", "cold pale light edge on the plates"],
+  "wear": "slight",
+  "forbid": ["glow", "crystal look", "smooth ball", "stand", "camouflage", "stencil marks"],
+  "separate": ["холодное белое мерцание в луте; янтарный свет в станке и работнике — карта свечения"],
+  "note": "Размер предложен: у ядра нет настоящего образца, взят блок 15 × 15 × 19 см, ×1,5 («Каталог» 1.5). Место мерцания не названо: предложение — швы между плитами."
+ },
+ {
+  "id": "core_boss_4", "name": "Ядро босса 4-го тира", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Ядро босса, 1–4-й тир», п. 4", "«Каталог» 3.9, вступление: красного нет даже у вещей Надзора", "«Стиль» 4.1: созданные Надзором — чёрное стекло, без швов"],
+  "family": "overseer", "kind": "small", "size_m": [0.24, 0.24, 0.24],
+  "summary_ru": "Шар чёрного стекла, по которому разбегаются светлые трещины-линии, — ядро Стража ядра.",
+  "what_en": "Perfectly round ball of black glass with crack-like lines",
+  "parts": [
+   "one perfect sphere of polished black glass, plain left side",
+   "exactly three large branching crack lines, thin and pale, flush with the glass, not glowing: the biggest on the front, one on the right side, one on the back"
+  ],
+  "proportions": "width, depth and height are equal. The biggest crack reaches from the top to the bottom of the front; large areas of glass stay clean.",
+  "tones": ["pale cold-white crack lines", "black glass", "cold white reflection on the glass"],
+  "wear": "slight",
+  "forbid": ["glow", "red lines", "amber lines", "stand", "broken pieces", "pupil", "crystal ball base", "metal ring"],
+  "separate": ["холодное мерцание линий в луте — карта свечения"],
+  "note": "Размер предложен: у ядра нет настоящего образца, взят шар ⌀ 16 см, ×1,5 («Каталог» 1.5). Цвет линий не назван: белый, как у card_4 и key_core, потому что красного у находок нет. Число трещин не задано."
+ },
+ {
+  "id": "bp_scrap_a", "id_new": true, "name": "Обрывок чертежа, форма 1: верхняя левая четверть", "priority": "P0", "status": "not_tripo",
+  "source": ["«Каталог» 3.9, строка «Обрывок чертежа»: 4 формы — четыре четверти листа", "«Каталог» 4.2: bp_scrap, 4 варианта формы", "«Работники» 5: чертёж из 4 обрывков, обрывок привязан к месту"],
+  "family": "oldworld", "kind": "small", "size_m": [0.16, 0.22, 0.004],
+  "summary_ru": "Рваный кусок синьки, верхняя левая четверть листа: синяя бумага с белыми линиями чертежа, в углу штамп места. Четыре формы складываются в целый лист.",
+  "what_en": "Torn upper left quarter of an old blueprint sheet, lying flat",
+  "parts": [
+   "one flat piece of blue paper, two straight outer edges and two torn inner edges",
+   "one large simple technical drawing in white lines on the front, plain back"
+  ],
+  "proportions": "The piece is a quarter of a sheet, 16 wide and 22 deep. Torn edges fit the neighbouring quarters.",
+  "tones": ["white lines", "blue paper", "stamp in the colour of the place"],
+  "wear": "abandoned",
+  "decals": ["белые линии чертежа: рисунок продолжается на соседних четвертях", "штамп места в наружном углу; цвет штампа — по месту, красного нет"],
+  "variants": "Цвет и рисунок штампа меняются текстурой по месту: окраина, средний пояс, бункеры 1–3-го тира, боссы 2–3-го тира («Работники» 5).",
+  "note": "Не для Tripo: это плоский лист. Плоскость с рваным краем и текстурой в Blender точнее — четыре края должны сходиться в один лист. В «Каталоге» имя одно, bp_scrap; суффикс формы добавлен. Размер выведен: четверть листа A4 ≈ 10,5 × 15 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "bp_scrap_b", "id_new": true, "name": "Обрывок чертежа, форма 2: верхняя правая четверть", "priority": "P0", "status": "not_tripo",
+  "source": ["«Каталог» 3.9, строка «Обрывок чертежа»: 4 формы — четыре четверти листа", "«Каталог» 4.2: bp_scrap, 4 варианта формы", "«Работники» 5: чертёж из 4 обрывков, обрывок привязан к месту"],
+  "family": "oldworld", "kind": "small", "size_m": [0.16, 0.22, 0.004],
+  "summary_ru": "Рваный кусок синьки, верхняя правая четверть листа: синяя бумага с белыми линиями чертежа, в углу штамп места. Четыре формы складываются в целый лист.",
+  "what_en": "Torn upper right quarter of an old blueprint sheet, lying flat",
+  "parts": [
+   "one flat piece of blue paper, two straight outer edges and two torn inner edges",
+   "one large simple technical drawing in white lines on the front, plain back"
+  ],
+  "proportions": "The piece is a quarter of a sheet, 16 wide and 22 deep. Torn edges fit the neighbouring quarters.",
+  "tones": ["white lines", "blue paper", "stamp in the colour of the place"],
+  "wear": "abandoned",
+  "decals": ["белые линии чертежа: рисунок продолжается на соседних четвертях", "штамп места в наружном углу; цвет штампа — по месту, красного нет"],
+  "variants": "Цвет и рисунок штампа меняются текстурой по месту: окраина, средний пояс, бункеры 1–3-го тира, боссы 2–3-го тира («Работники» 5).",
+  "note": "Не для Tripo: это плоский лист. Плоскость с рваным краем и текстурой в Blender точнее — четыре края должны сходиться в один лист. В «Каталоге» имя одно, bp_scrap; суффикс формы добавлен. Размер выведен: четверть листа A4 ≈ 10,5 × 15 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "bp_scrap_c", "id_new": true, "name": "Обрывок чертежа, форма 3: нижняя левая четверть", "priority": "P0", "status": "not_tripo",
+  "source": ["«Каталог» 3.9, строка «Обрывок чертежа»: 4 формы — четыре четверти листа", "«Каталог» 4.2: bp_scrap, 4 варианта формы", "«Работники» 5: чертёж из 4 обрывков, обрывок привязан к месту"],
+  "family": "oldworld", "kind": "small", "size_m": [0.16, 0.22, 0.004],
+  "summary_ru": "Рваный кусок синьки, нижняя левая четверть листа: синяя бумага с белыми линиями чертежа, в углу штамп места. Четыре формы складываются в целый лист.",
+  "what_en": "Torn lower left quarter of an old blueprint sheet, lying flat",
+  "parts": [
+   "one flat piece of blue paper, two straight outer edges and two torn inner edges",
+   "one large simple technical drawing in white lines on the front, plain back"
+  ],
+  "proportions": "The piece is a quarter of a sheet, 16 wide and 22 deep. Torn edges fit the neighbouring quarters.",
+  "tones": ["white lines", "blue paper", "stamp in the colour of the place"],
+  "wear": "abandoned",
+  "decals": ["белые линии чертежа: рисунок продолжается на соседних четвертях", "штамп места в наружном углу; цвет штампа — по месту, красного нет"],
+  "variants": "Цвет и рисунок штампа меняются текстурой по месту: окраина, средний пояс, бункеры 1–3-го тира, боссы 2–3-го тира («Работники» 5).",
+  "note": "Не для Tripo: это плоский лист. Плоскость с рваным краем и текстурой в Blender точнее — четыре края должны сходиться в один лист. В «Каталоге» имя одно, bp_scrap; суффикс формы добавлен. Размер выведен: четверть листа A4 ≈ 10,5 × 15 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "bp_scrap_d", "id_new": true, "name": "Обрывок чертежа, форма 4: нижняя правая четверть", "priority": "P0", "status": "not_tripo",
+  "source": ["«Каталог» 3.9, строка «Обрывок чертежа»: 4 формы — четыре четверти листа", "«Каталог» 4.2: bp_scrap, 4 варианта формы", "«Работники» 5: чертёж из 4 обрывков, обрывок привязан к месту"],
+  "family": "oldworld", "kind": "small", "size_m": [0.16, 0.22, 0.004],
+  "summary_ru": "Рваный кусок синьки, нижняя правая четверть листа: синяя бумага с белыми линиями чертежа, в углу штамп места. Четыре формы складываются в целый лист.",
+  "what_en": "Torn lower right quarter of an old blueprint sheet, lying flat",
+  "parts": [
+   "one flat piece of blue paper, two straight outer edges and two torn inner edges",
+   "one large simple technical drawing in white lines on the front, plain back"
+  ],
+  "proportions": "The piece is a quarter of a sheet, 16 wide and 22 deep. Torn edges fit the neighbouring quarters.",
+  "tones": ["white lines", "blue paper", "stamp in the colour of the place"],
+  "wear": "abandoned",
+  "decals": ["белые линии чертежа: рисунок продолжается на соседних четвертях", "штамп места в наружном углу; цвет штампа — по месту, красного нет"],
+  "variants": "Цвет и рисунок штампа меняются текстурой по месту: окраина, средний пояс, бункеры 1–3-го тира, боссы 2–3-го тира («Работники» 5).",
+  "note": "Не для Tripo: это плоский лист. Плоскость с рваным краем и текстурой в Blender точнее — четыре края должны сходиться в один лист. В «Каталоге» имя одно, bp_scrap; суффикс формы добавлен. Размер выведен: четверть листа A4 ≈ 10,5 × 15 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "note", "name": "Записка", "priority": "P0", "status": "not_tripo",
+  "source": ["«Каталог» 3.9, строка «Записка»", "«ТЗ убежища» 2.4: первая записка в тайнике шага 4 и в ящике прежнего хозяина"],
+  "family": "oldworld", "kind": "small", "size_m": [0.25, 0.16, 0.02],
+  "summary_ru": "Сложенный тетрадный лист в синюю клетку, исписанный от руки.",
+  "what_en": "Folded sheet of squared notebook paper with handwriting, lying flat",
+  "parts": [
+   "one light sheet of squared school notebook paper folded in half, slightly open, handwriting on the front"
+  ],
+  "proportions": "The folded sheet is 25 wide and 16 deep, the upper half is lifted a little along the fold.",
+  "tones": ["paper", "handwritten lines", "blue squares"],
+  "wear": "slight",
+  "decals": ["синяя клетка и строки от руки; читаемый текст показывает окно игры"],
+  "note": "Не для Tripo: две плоскости со сгибом и текстурой клетки и почерка; буквы и ровную клетку генератор не умеет. Размер выведен: тетрадный лист 17 × 20,5 см, сложенный пополам, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "part_hermo", "name": "Гермомеханизм", "priority": "P1", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Гермомеханизм»", "«Каталог» 3.10, багги: жёлто-чёрный штурвал", "«Каталог» 1.2, «Трофейное»: жёлто-чёрная разметка ГО", "«Схема» 6"],
+  "family": "bunker", "kind": "small", "size_m": [0.55, 0.14, 0.4],
+  "summary_ru": "Штурвал-кремальера гермодвери: колесо, тёмная зубчатая рейка и запорные ригели. Примета — жёлто-чёрная разметка на ободе.",
+  "what_en": "Locking mechanism removed from a bunker pressure door: a handwheel with a toothed rack and bolts, standing upright",
+  "parts": [
+   "one thick round handwheel of light metal at the front, one round hub and four thick spokes",
+   "one band of yellow and black diagonal stripes all around the wheel rim",
+   "one long horizontal dark toothed rack behind the wheel, at hub height, large teeth along its top edge",
+   "exactly two thick round locking bolts of light metal, one at the left end and one at the right end of the rack, pointing outwards"
+  ],
+  "proportions": "width : depth : height = 55 : 14 : 40. The wheel is the full height and three quarters of the width. The bolts stick out beyond the wheel on the left and right.",
+  "tones": ["metal wheel and bolts", "toothed rack", "yellow stripes on the rim"],
+  "wear": "working",
+  "forbid": ["door", "door frame", "wall", "chain", "red paint", "pipe valve body"],
+  "note": "Число спиц и ригелей не задано: четыре и два. Размер выведен: штурвал ≈ 27 см, ×1,5 («Каталог» 1.5). Штурвал той же формы стоит на плавильне 2, прессе 3, станке 4 и вместо руля багги — держать его узнаваемым."
+ },
+ {
+  "id": "part_power", "name": "Силовой модуль", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Силовой модуль»", "«Каталог» 3.10, вездеход: жёлтые силовые модули на крыше", "«Схема» 6"],
+  "family": "industrial", "kind": "small", "size_m": [0.38, 0.22, 0.32],
+  "summary_ru": "Промышленный силовой блок в жёлтом корпусе с чёрными полосами: две ручки сверху, толстые клеммы, индикатор.",
+  "what_en": "Heavy industrial power unit, a portable box with handles and thick terminals",
+  "parts": [
+   "one boxy yellow metal housing with wide chamfered edges, plain sides and back",
+   "one band of black diagonal stripes along the lower part of the front",
+   "exactly two black handles on top, one at the left and one at the right",
+   "exactly two very thick metal terminals on the front, side by side in the middle",
+   "one small round pale indicator lens on the front at the upper right, switched off"
+  ],
+  "proportions": "width : depth : height = 38 : 22 : 32. Handles are the top sixth of the height. Each terminal is an eighth of the width thick. The stripes are the lower quarter of the front.",
+  "tones": ["yellow housing", "black stripes and handles", "pale cold-white indicator"],
+  "wear": "working",
+  "forbid": ["cables", "screen", "glow", "wheels", "white housing", "fan grille"],
+  "separate": ["холодный белый свет индикатора — карта свечения; кабели и стойка — часть построек"],
+  "decals": ["трафаретный номер на корпусе"],
+  "conflicts": "2.3, плавильня 3: «белые корпуса модулей»; 3.9 и 3.10 — жёлтый корпус с чёрными полосами. Взят жёлтый: это карточка самого предмета. В плавильне 3 модули тоже стоит делать жёлтыми.",
+  "note": "Клемм взято две, число не задано. Размер выведен: переносной силовой блок ≈ 25 × 15 × 21 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "part_milproc", "name": "Военный процессор", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Военный процессор»", "«Каталог» 3.3, рельсовая винтовка: бронированный блок военного процессора", "«Схема» 6"],
+  "family": "military", "kind": "small", "size_m": [0.24, 0.18, 0.11],
+  "summary_ru": "Оливковый бронированный блок с крупными рёбрами радиатора сверху и разъёмом спереди.",
+  "what_en": "Rugged military computer unit, an armoured box with cooling fins, lying flat",
+  "parts": [
+   "one low angular olive armoured housing with wide chamfers, plain sides and back",
+   "exactly seven thick graphite cooling fins covering the top, running front to back",
+   "one round heavy graphite connector socket on the front at the left",
+   "one small pale indicator lens on the front at the right, switched off"
+  ],
+  "proportions": "width : depth : height = 24 : 18 : 11. The fins are the upper third of the height. The socket is a quarter of the front wide.",
+  "tones": ["olive housing", "graphite fins and socket", "pale cold-white indicator"],
+  "wear": "slight",
+  "forbid": ["bare circuit board", "computer chip with legs", "fan", "cables", "screen", "glow", "camouflage"],
+  "separate": ["холодный огонёк индикатора — карта свечения"],
+  "decals": ["трафаретный номер на корпусе"],
+  "note": "Число рёбер не задано. Размер выведен: защищённый военный блок ≈ 16 × 12 × 7 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "parcel", "name": "Посылка курьера", "priority": "P1", "status": "needs_decision",
+  "source": ["«Каталог» 3.9, строка «Посылка курьера»", "«Каталог» 2.1, терминал, и 5.2: цвет линейки доставки не выбран, предложение — насыщенный бирюзовый", "«Лут» 6: посылка — две находки из бытового шкафа"],
+  "family": "oldworld", "kind": "small", "size_m": [0.36, 0.28, 0.22],
+  "summary_ru": "Картонная коробка с потемневшими углами, заклеенная фирменной лентой службы доставки.",
+  "question": "Какого цвета линейка доставки корпорации: лента посылки, дверцы терминала, робот-курьер? Предложение «Каталога» 2.1 — насыщенный бирюзовый; в описании стоит он.",
+  "what_en": "Closed cardboard delivery parcel sealed with wide coloured tape",
+  "parts": [
+   "one closed rectangular box of light brown cardboard, plain front and back",
+   "all eight corners dark and rubbed, the top front right corner slightly crushed",
+   "one wide strip of saturated teal tape along the middle of the top from left to right, folded down over the right and left sides, blank"
+  ],
+  "proportions": "width : depth : height = 36 : 28 : 22. The tape is a fifth of the depth wide.",
+  "tones": ["cardboard", "corners", "saturated teal tape"],
+  "wear": "working",
+  "forbid": ["open flaps", "string", "paper label", "barcode", "gift bow", "fragile signs", "wooden crate"],
+  "decals": ["знак корпорации на ленте, повтором: кольцо с дугой-«крышей» внутри"],
+  "note": "Размер выведен: коробка ≈ 24 × 19 × 15 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "geode", "name": "Геода", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.9, строка «Геода»", "«Металлы» 5: каменный сундучок, 3–5 случайных минералов"],
+  "family": "nature", "kind": "small", "size_m": [0.32, 0.1, 0.16],
+  "summary_ru": "Расколотый каменный шар: тёмная корка, внутри светлые кристаллы с голубым отливом.",
+  "what_en": "Round stone geode split into two halves standing side by side, the hollow crystal sides facing the viewer",
+  "parts": [
+   "exactly two halves of one rough dark stone ball, one on the left and one on the right, plain rough stone on the back",
+   "large pale crystals with a light blue tint lining the hollow front of both halves, about ten in each"
+  ],
+  "proportions": "Each half is 16 wide, 16 high and 8 deep, crystals add 2 to the front. The stone crust is a sixth of the width thick.",
+  "tones": ["pale crystals", "stone crust", "light blue tint of the crystals"],
+  "wear": "none",
+  "forbid": ["glow", "purple crystals", "coloured mixed minerals", "gold", "polished stone", "stand"],
+  "separate": ["минералы и предмет коллекции, которые выпадают, — свои модели"],
+  "variants": "Целый шар до открытия — сомкнуть половинки в Blender; место раскола остаётся видно.",
+  "note": "Что показывать, целый шар или половинки, документ не уточняет: «расколотый шар с кристаллами внутри» — две половинки. Размер выведен: геода ⌀ 10,5 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно."
+ },
+ {
+  "id": "rent_tag", "name": "Бирка проката", "priority": "P2", "status": "not_tripo",
+  "source": ["«Каталог» 1.7, «Арендованная вещь»", "«Каталог» 4.2: общая мелочь, одна модель", "«Герой» 7.2: 6 цветов игрока", "«Бункеры» 10"],
+  "family": "salvage", "kind": "small", "size_m": [0.04, 0.01, 0.12], "faces": 200,
+  "summary_ru": "Маленькая бирка-ленточка цвета хозяина вещи: висит на арендованном оружии или инструменте.",
+  "what_en": "Small plain cloth ribbon tag hanging down",
+  "parts": [
+   "one short strip of plain white cloth ribbon, the same on the front and back"
+  ],
+  "proportions": "The ribbon is three times longer than wide.",
+  "tones": ["white ribbon", "fold shadows", "colour of the owner, added by the game"],
+  "wear": "slight",
+  "variants": "Одна модель на все вещи; цвет задаёт игра: жёлтый, голубой, салатовый, сиреневый, розовый, белый.",
+  "conflicts": "Цвета игроков: «Герой» 7.2 — шесть, «Стиль» 6.3 — четыре (голубой, салатовый, фиолетовый, белый). На модель не влияет: лента белая, красит игра.",
+  "note": "Не для Tripo: плоская лента в десяток треугольников, белая под окраску, быстрее и точнее в Blender. Крепится в гнездо tag предмета (1.6). Размер предложен: полоска 2,7 × 8 см, ×1,5 («Каталог» 1.5)."
+ },
+ {
+  "id": "veh_buggy", "name": "Багги", "priority": "P2", "status": "needs_decision",
+  "source": ["«Каталог» 3.10, строка «Багги»", "«Каталог» 4.2: колёса, руль, подвеска, trunk", "«Каталог» 1.5: машины ×1,4–1,5", "«Схема» 16: 20 стали, 2 каркаса II, 2 привода II, 4 колеса, 4 гермомеханизма", "«Вылазки» 8: багажник на 10 ячеек"],
+  "family": "salvage", "kind": "vehicle", "size_m": [2.4, 4.2, 2.0],
+  "summary_ru": "Самодельный багги из стальных труб на четырёх разных колёсах со свалки. Примета — вместо руля жёлто-чёрный штурвал гермодвери; сзади багажник-корзина.",
+  "question": "Рисовать ли у багги мотор? Рама открытая, сзади будет видно пустое место, а в карточке мотора нет (как и фар). Предложение: открытый мотор за сиденьем, под багажником-корзиной; фар, крыши и кузовных панелей нет.",
+  "what_en": "Homemade off-road buggy built from steel tubes, empty and parked, front wheels straight",
+  "parts": [
+   "one open frame welded from thick bent tubes of light steel, rising over the seat in the middle",
+   "exactly four mismatched wheels from different scrapped vehicles, one at each corner: four different dark tyres and four different rims",
+   "exactly four open suspension arms, one between the frame and each wheel",
+   "one steering wheel in front of the seat made from a round bunker door handwheel with yellow and black stripes",
+   "one plain dark seat in the centre, facing the front",
+   "one open basket trunk at the back, empty"
+  ],
+  "proportions": "width : length : height = 2.4 : 4.2 : 2. Low and wide, wheels stand outside the frame at the four corners, wheel diameter about 40 percent of the height. The handwheel is oversized, a quarter of the width. The basket is the back quarter of the length.",
+  "tones": ["steel frame", "tyres and seat", "yellow-black handwheel"],
+  "wear": "working",
+  "forbid": ["closed body", "doors", "windshield", "matching wheels", "normal car steering wheel", "weapons", "cargo", "driver"],
+  "separate": ["добыча в корзине, пыль, дым — в игре", "канистра — fuel_can"],
+  "moving": [{"node": "wheel_fl, wheel_fr, wheel_rl, wheel_rr", "what": "колёса вращаются, передние поворачивают"}, {"node": "steering", "what": "штурвал-руль"}],
+  "points": ["trunk", "seat"],
+  "conflicts": "«Каталог» 3.10 даёт 4,2 × 2,4 × 2 как длину × ширину × высоту; здесь порядок ширина × глубина × высота.",
+  "note": "3.10: «отдельное ТЗ на каждую машину — потом, здесь только образ». Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Сиденье одно: в документе одна точка seat."
+ },
+ {
+  "id": "veh_rover", "name": "Вездеход", "priority": "P2", "status": "ready",
+  "source": ["«Каталог» 3.10, строка «Вездеход»", "«Каталог» 2.5, гараж 2: высоты вездехода", "«Каталог» 1.2–1.3: дюраль светлый матовый на заклёпках", "«Каталог» 3.9: силовой модуль — жёлтый корпус, чёрные полосы", "«Схема» 16: 30 легированной стали, 20 дюраля, 6 гидравлики, 4 силовых модуля"],
+  "family": "salvage", "kind": "vehicle", "size_m": [4.1, 7.3, 4.07],
+  "summary_ru": "Вездеход на шинах низкого давления: четыре огромных толстых колеса, коробчатая кабина из клёпаного дюраля, гидравлика подвески напоказ. Издалека — жёлтые силовые модули на крыше.",
+  "what_en": "Large all-terrain vehicle on four giant low-pressure tyres, empty and parked, front wheels straight",
+  "parts": [
+   "exactly four huge fat black low-pressure tyres, one at each corner",
+   "one boxy cab at the front, pale matte duralumin sheets with large round rivets, flat dark windows on the front, right and left sides",
+   "one boxy cargo trunk of the same duralumin at the back, behind the cab, plain sides",
+   "open suspension at each of the four wheels: one dark steel arm and one thick hydraulic cylinder, seen from the right and left sides",
+   "exactly four yellow power units with black stripes in a row across the top of the cab, each a simple box"
+  ],
+  "proportions": "width : length : height = 4.1 : 7.3 : 4.1. The cab roof is at 85 percent of the total height, the yellow units are the rest. Wheel diameter is a bit more than half of the cab roof height, tyres very wide. Cab and trunk are each half of the length, the trunk is lower.",
+  "tones": ["pale duralumin", "black tyres and dark steel arms", "yellow power units"],
+  "wear": "slight",
+  "forbid": ["tracks", "six wheels", "copper mesh cage", "masts", "rings", "camouflage", "weapons", "cargo", "driver"],
+  "separate": ["экранирование — veh_rover_shield", "добыча в багажнике, пыль, свет индикаторов"],
+  "moving": [{"node": "wheel_fl, wheel_fr, wheel_rl, wheel_rr", "what": "колёса вращаются, передние поворачивают"}, {"node": "arm_fl, arm_fr, arm_rl, arm_rr", "what": "подвеска ходит на гидроцилиндрах"}],
+  "points": ["trunk", "seat"],
+  "variants": "Состояние «с экранированием» — veh_rover_shield поверх этой же модели.",
+  "conflicts": "3.10: задание «около 7 × 3,5 × 3,2», там же решённые габариты — 4,1 × 7,3 в плане, крыша кабины 3,45 м, силовые модули 4,07 м. Взяты решённые: под них рассчитан проём гаража 2 (не ниже 4,35 м).",
+  "note": "3.10: «отдельное ТЗ на каждую машину — потом». Вид багажника не описан: взят ящик из того же дюраля. Фар, лестниц и дверных ручек в документе нет — не рисуем. Колёса ≈ 1,9 м по образцу шин низкого давления. Узлы колёс и руля «Каталог» называет словами; латинские имена предложены."
+ },
+ {
+  "id": "veh_rover_shield", "id_new": true, "name": "Экранирование вездехода", "priority": "P2", "status": "not_tripo",
+  "source": ["«Каталог» 3.10, строка «Экранирование вездехода» и размеры в строке «Вездеход»", "«Каталог» 4.2: + 1 состояние", "«Схема» 16: 10 титанового сплава, 6 неодимовых магнитов, 4 золота, 2 военных процессора"],
+  "family": "salvage", "kind": "vehicle", "size_m": [4.1, 7.3, 4.24], "faces": 3600,
+  "summary_ru": "Состояние вездехода: поверх кабины медная сетка-клетка, по бокам мачты с серебристыми неодимовыми кольцами, золотые контакты.",
+  "what_en": "Shielding kit added on top of the same all-terrain vehicle",
+  "parts": [
+   "one cage of copper mesh around the whole cab, on the front, back, both sides and the top, following its boxy shape",
+   "exactly two folding masts on top of the cab, one at the left and one at the right, folded back",
+   "exactly six shiny silver magnet rings on the masts, three on each",
+   "exactly four gold contacts, one at each lower corner of the cage"
+  ],
+  "proportions": "With masts folded the vehicle is 4.24 high, with masts raised 5.1. The cage stands slightly off the cab on all sides and covers the roof with the power units.",
+  "tones": ["silver rings and pale duralumin under the cage", "gaps of the mesh", "copper mesh with gold contacts"],
+  "wear": "slight",
+  "forbid": ["new cab", "second roof", "tracks", "red lights", "satellite dish"],
+  "separate": ["сам вездеход — veh_rover, не меняется"],
+  "moving": [{"node": "mast_l, mast_r", "what": "мачты складываются и поднимаются"}],
+  "conflicts": "Высоты из 3.10: со сложенными мачтами 4,24 м, с поднятыми 5,1 м. В гараж 2 (проём не ниже 4,35 м) вездеход въезжает только со сложенными.",
+  "note": "Не для Tripo: клетка должна точно сесть на готовую кабину, а сетку генератор сделает сплошной коркой. В Blender: оболочка по кабине с текстурой сетки и прозрачностью, кольца и мачты — простыми телами. Число мачт не задано, взято две; колец шесть и контактов четыре — по рецепту. Имена узлов предложены. Бюджет — разница решённых 19 638 и 16 046 треугольников («Каталог» 1.5)."
+ }
+]
