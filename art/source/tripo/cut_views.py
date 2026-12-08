@@ -44,7 +44,7 @@ def main():
     for n, c in cells.items():
         b = boxes[n]; q = Image.new('RGB', (side, side), bg); o = c.crop(b)
         q.paste(o, ((side - o.width) // 2, (side - o.height) // 2))
-        q.resize((1024, 1024), Image.LANCZOS).save(f'{out}/{n}.png')
+        q.resize((min(side, 2048),) * 2, Image.LANCZOS).save(f'{out}/{n}.png')
         print(n, 'ширина', b[2] - b[0], 'высота', b[3] - b[1], 'точек')
     hs = [boxes[n][3] - boxes[n][1] for n in boxes]
     if max(hs) > 1.12 * min(hs): print('ВНИМАНИЕ: высота видов расходится больше чем на 12 %: масштаб в клетках разный')
