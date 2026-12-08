@@ -168,6 +168,17 @@
   "credits": 110,
   "date": "2026-12-08"
  },
+ "forge": {
+  "task": "01a257ae-ccbd-71b1-aecf-95ecf1287832",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 12000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
  "gun_zip_revolver": {
   "src": "ledger",
   "task": "01a254c0-f1bc-71d5-9f1b-e1ab73071e2c",
@@ -191,6 +202,17 @@
   "family": "hd",
   "credits": 40,
   "date": "2026-12-08"
+ },
+ "kitchen": {
+  "task": "01a257ae-d4db-7c03-b39c-babcc496cab7",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-09"
  },
  "log_fallen_pine": {
   "src": "ledger",
@@ -238,6 +260,40 @@
   "credits": 40,
   "date": "2026-12-09"
  },
+ "ruin_annex": {
+  "task": "01a257ae-e130-7f0a-ae81-f6e8b78a5007",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "sawmill_2": {
+  "task": "01a257ae-f146-74e2-b930-8349361e7bcd",
+  "route": "image",
+  "family": "smart_mesh",
+  "version": "Nexus-v2.0-20260801",
+  "geometry": "standard",
+  "texture": "4K",
+  "faces": 10000,
+  "credits": 120,
+  "date": "2026-12-09",
+  "blender": "Smart Mesh отдаёт FBX с квадратами (10 913 граней, 18 826 треугольников): переведён в glb без изменений; поворот, размер по длине 4,2 м, низ на земле"
+ },
+ "sewing_table": {
+  "task": "01a257ae-ed2c-7e70-ab9b-b971d773619a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
  "stone_pile": {
   "src": "ledger",
   "task": "01a254d0-d2de-71bb-b8f0-634f15bece96",
@@ -269,6 +325,17 @@
   "family": "hd",
   "credits": 40,
   "date": "2026-12-08"
+ },
+ "terminal": {
+  "task": "01a257ae-daa3-7350-8f82-27831a9ee14d",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 5000,
+  "credits": 40,
+  "date": "2026-12-09"
  },
  "tool_axe_1": {
   "src": "ledger",
@@ -325,6 +392,18 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "toolbox_old": {
+  "task": "01a257ae-e680-790a-a490-091ff0b164d5",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 80,
+  "date": "2026-12-09",
+  "blender": "по слову пользователя — разбиение на части в Tripo (простое, +40 кр.): корпус и крышка отдельно; дополнение частей пробовал, оно заделало верх корпуса — не взято (raw_compl.glb, целая модель — raw_whole.glb). Сборка art/source/toolbox_old/build_toolbox_old.py: Body (корпус с петлями) и Lid (крышка с застёжкой), начало Lid на оси петель — открывается поворотом вокруг X; материалы двусторонние, изнутри та же жесть; 0,9 × 0,37 × 0,42 м, 3206 треугольников"
  },
  "workbench_1": {
   "src": "ledger",

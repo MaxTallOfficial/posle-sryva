@@ -33,5 +33,16 @@
  "coal_heap": {"rot": -90, "size": ["x", 0.9]},
  "coal_sack": {"rot": -90, "size": ["z", 0.7]},
  "firewood_stack": {"rot": 0, "size": ["x", 1.2]},
- "rapeseed_sack": {"rot": -90, "size": ["z", 0.7]}
+ "rapeseed_sack": {"rot": -90, "size": ["z", 0.7]},
+ "forge": {"rot": -90, "size": ["x", 4.2]},
+ "kitchen": {"rot": -90, "size": ["x", 4.0]},
+ "terminal": {"rot": -90, "size": ["z", 2.2]},
+ "ruin_annex": {"rot": -90, "size": ["x", 7.2]},
+ "sewing_table": {"rot": -90, "size": ["x", 2.5]},
+ "sawmill_2": {"rot": 0, "size": ["x", 4.2]},
+ "workbench_0": {"rot": -90, "size": ["x", 3.0]},
+ "sawmill_1": {"rot": -90, "size": ["x", 4.2]},
+ "stonecutter_1": {"rot": -90, "size": ["x", 4.0]},
+ "smelter_1": {"rot": -90, "size": ["x", 2.7]},
+ "loom_1": {"rot": -90, "size": ["x", 2.7]}
 }
