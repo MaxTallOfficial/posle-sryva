@@ -1,20 +1,32 @@
-"""Сырая модель Tripo → игровая: поворот, масштаб по ширине, опорная точка снизу по центру, точки, GLB.
-art/source/lib/brun.sh art/source/tripo/finish.py ID СЫРАЯ.glb ВЫХОД.glb ШИРИНА_М ПОВОРОТ_ГРАДУСЫ ['{"точка": [x, y, z], …}' в метрах, перед смотрит в −Y]"""
-import bpy, json, math, sys
+"""Сырая модель Tripo → игровая: поворот, размер, начало координат, точки, GLB. Настройки вещей — finish.json.
+art/source/lib/brun.sh art/source/tripo/finish.py ID…     raw.glb → <id>.glb в art/concept/tripo/<id>/"""
+import bpy, json, math, os, sys
 from mathutils import Matrix, Vector
-ident, src, out, w, rot, *pts = sys.argv[sys.argv.index('--') + 1:]
-bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=src); bpy.context.view_layer.update()
-ms = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('Icosphere')]
-W = {o: o.matrix_world.copy() for o in ms}; R = Matrix.Rotation(math.radians(float(rot)), 4, 'Z')
-for o in ms: o.parent = None; o.matrix_world = Matrix(); o.data.transform(R @ W[o])
-P = [v.co for o in ms for v in o.data.vertices]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
-k = float(w) / (hi.x - lo.x); c = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-for o in ms: o.data.transform(Matrix.Scale(k, 4) @ Matrix.Translation(-c))
-for o in list(bpy.context.scene.objects):
-    if o not in ms: bpy.data.objects.remove(o)
-root = bpy.data.objects.new(ident, None); bpy.context.scene.collection.objects.link(root)
-for i, o in enumerate(ms): o.name = 'Body' if len(ms) == 1 else f'Body_{i}'; o.parent = root
-for n, p in (json.loads(pts[0]) if pts else {}).items():
-    e = bpy.data.objects.new(n, None); bpy.context.scene.collection.objects.link(e); e.parent = root; e.location = p
-bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_image_format='AUTO')
-print('FINISHED', ident, [round(v * k, 3) for v in hi - lo])
+H = os.path.dirname(os.path.abspath(__file__)); T = os.path.abspath(H + '/../../concept/tripo'); CFG = json.load(open(H + '/finish.json'))
+for ident in sys.argv[sys.argv.index('--') + 1:]:
+    c = CFG[ident]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{T}/{ident}/raw.glb'); bpy.context.view_layer.update()
+    ms = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('Icosphere')]
+    W = {o: o.matrix_world.copy() for o in ms}; R = Matrix.Rotation(math.radians(c['rot']), 4, 'Z')
+    for o in ms: o.parent = None; o.matrix_world = Matrix(); o.data.transform(R @ W[o])
+    V = lambda: [v.co.copy() for o in ms for v in o.data.vertices]
+    def box(P): return Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])
+    lo, hi = box(V()); a, m = c['size']; i = 'xyz'.index(a); k = m / (hi[i] - lo[i])
+    for o in ms: o.data.transform(Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))))
+    P = V(); lo, hi = box(P); pts = {n: Vector(p) for n, p in c.get('xyz', {}).items()}
+    E = [(o.data.vertices[e.vertices[0]].co.copy(), o.data.vertices[e.vertices[1]].co.copy()) for o in ms for e in o.data.edges]
+    for n, s in c.get('points', {}).items():
+        if s == 'min_y': pts[n] = min(P, key=lambda p: p.y)
+        elif s == 'max_z': pts[n] = max(P, key=lambda p: p.z)
+        else:  # центр сечения на этой высоте
+            z = hi.z * s; Q = [p.lerp(q, (z - p.z) / (q.z - p.z)) for p, q in E if (p.z - z) * (q.z - z) < 0]; l, h = box(Q); pts[n] = (l + h) / 2
+    if c.get('origin'):
+        s = pts[c['origin']].copy()
+        for o in ms: o.data.transform(Matrix.Translation(-s))
+        pts = {n: p - s for n, p in pts.items()}
+    for o in list(bpy.context.scene.objects):
+        if o not in ms: bpy.data.objects.remove(o)
+    link = bpy.context.scene.collection.objects.link; root = bpy.data.objects.new(ident, None); link(root)
+    for j, o in enumerate(ms): o.name = 'Body' if len(ms) == 1 else f'Body_{j}'; o.parent = root
+    for n, p in pts.items(): e = bpy.data.objects.new(n, None); link(e); e.parent = root; e.location = p
+    bpy.ops.export_scene.gltf(filepath=f'{T}/{ident}/{ident}.glb', export_format='GLB', export_yup=True, export_image_format='AUTO')
+    print('FINISHED', ident, [round(v, 3) for v in hi - lo], {n: [round(v, 3) for v in p] for n, p in pts.items()})

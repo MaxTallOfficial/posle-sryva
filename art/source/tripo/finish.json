@@ -1,0 +1,15 @@
+{
+ "_": "rot: -90 ставит перед картинки в −Y; 180 — то, что на картинке смотрит вправо (лезвие, клюв, ствол). size: [ось после поворота, метры]. points: доля высоты (центр сечения) или min_y/max_z — крайняя точка. origin: точка начала координат, без неё — низ по центру.",
+ "bat_lead": {"rot": -90, "size": ["x", 0.23], "xyz": {"grip_r": [-0.115, 0, 0.08], "grip_l": [0.115, 0, 0.08]}},
+ "tool_axe_1": {"rot": 180, "size": ["z", 0.8], "points": {"grip_r": 0.45, "grip_l": 0.1, "blade": "min_y", "stow": 0.6}, "origin": "grip_r"},
+ "tool_axe_stone": {"rot": 180, "size": ["z", 0.7], "points": {"grip_r": 0.38, "grip_l": 0.1, "blade": "min_y", "stow": 0.6}, "origin": "grip_r"},
+ "tool_axe_rusty": {"rot": 180, "size": ["z", 0.72], "points": {"grip_r": 0.45, "grip_l": 0.1, "blade": "min_y", "stow": 0.6}, "origin": "grip_r"},
+ "tool_pick_1": {"rot": 180, "size": ["z", 0.9], "points": {"grip_r": 0.45, "grip_l": 0.1, "tip": "min_y", "stow": 0.6}, "origin": "grip_r"},
+ "tool_pick_stone": {"rot": 180, "size": ["z", 0.8], "points": {"grip_r": 0.45, "grip_l": 0.12, "tip": "min_y", "stow": 0.6}, "origin": "grip_r"},
+ "tool_shovel_1": {"rot": -90, "size": ["z", 1.3], "points": {"grip_r": 0.03, "grip_l": 0.4, "blade": "max_z", "step": 0.64, "stow": 0.5}, "origin": "grip_r"},
+ "tool_shovel_wood": {"rot": -90, "size": ["z", 1.2], "points": {"grip_r": 0.05, "grip_l": 0.28, "blade": "max_z", "step": 0.37, "stow": 0.5}, "origin": "grip_r"},
+ "wpn_pipe": {"rot": 180, "size": ["z", 0.75], "points": {"grip_r": 0.18, "head": "min_y", "stow": 0.5}, "origin": "grip_r"},
+ "gun_zip_revolver": {"rot": 180, "size": ["y", 0.32], "points": {"grip_r": 0.25, "muzzle": "min_y", "stow": 0.6}, "origin": "grip_r"},
+ "med_bandage": {"rot": -90, "size": ["x", 0.11], "points": {"grip_r": 0.5}},
+ "food_baked_potato": {"rot": -90, "size": ["x", 0.24], "points": {"grip_r": 0.1}}
+}
