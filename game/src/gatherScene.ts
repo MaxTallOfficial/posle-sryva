@@ -26,7 +26,7 @@ import type { Placeable, Placer } from './place';
 import type { Opened } from './saveStore';
 import {
   NODES, TOOLS, entries, gatherByHand, hit, isBroken, isDepleted, makeTool, pickTool, touchNode,
-  type Node, type NodeDef, type NodeId, type Tool, type ToolId, type Yield,
+  type Node, type NodeDef, type NodeId, type ResourceId, type Tool, type ToolId, type Yield,
 } from './sim/index.ts';
 import type { GainHud } from './ui/gain';
 
@@ -206,6 +206,20 @@ export class GatherScene {
     if (stand) hero.walkTo(stand.at, arrive, stand.face);
     else hero.approach(this.d.placer.rectOf(view.item), arrive);
     return true;
+  }
+
+  /** Ближайшая к герою точка, с которой идёт этот ресурс; null — во дворе такой не осталось */
+  nearest(res: ResourceId): string | null {
+    const p = this.d.hero.position;
+    let best: { id: string; d: number } | null = null;
+    for (const [id, v] of this.views) {
+      const node = this.d.save.shelter.nodes.get(v.point.id);
+      const def: NodeDef = NODES[node?.def ?? v.point.def];
+      if (!(res in def.yield)) continue;
+      const d = Vector3.DistanceSquared(v.holder.position, p);
+      if (!best || d < best.d) best = { id, d };
+    }
+    return best?.id ?? null;
   }
 
   /** Игрок занялся другим: работа прервана, сделанное остаётся */

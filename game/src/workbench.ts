@@ -132,6 +132,21 @@ export class Workbench {
     this.repairT = 0;
   }
 
+  /** Починен без облака (верстак уже был починен, когда открыли игру) */
+  fix() {
+    this.repairT = -1;
+    this.level = 1;
+    this.applyLevel();
+  }
+
+  /** Верстак 2 и выше — другая модель (stations.ts): уровни 0 и 1 прячутся, ящик остаётся. */
+  hidden = false;
+  setHidden(on: boolean) {
+    this.hidden = on;
+    if (on) this.crafting = false;
+    this.applyLevel();
+  }
+
   /** Вернуть в разруху (для проверки): верстак сломан, ящик закрыт. */
   breakDown() {
     this.repairT = -1;
@@ -238,8 +253,8 @@ export class Workbench {
   }
 
   private applyLevel() {
-    this.lv[0].setEnabled(this.level === 0);
-    this.lv[1].setEnabled(this.level === 1);
+    this.lv[0].setEnabled(!this.hidden && this.level === 0);
+    this.lv[1].setEnabled(!this.hidden && this.level === 1);
     this.lv[1].node.get('workpiece')?.setEnabled(this.crafting);
   }
 }

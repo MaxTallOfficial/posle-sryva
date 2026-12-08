@@ -6,10 +6,14 @@ import {
   Storage,
   advance,
   build,
+  canBuild,
+  canEnqueue,
   collect,
   endTutorial,
   enqueue,
   makeBase,
+  queueSize,
+  schedule,
   status,
   type Base,
   type BuildingId,
@@ -208,4 +212,33 @@ test('состояние после JSON продолжает работать �
   assert.deepEqual(base, a.base)
   assert.deepEqual(storage.snapshot(), a.storage.snapshot())
   assert.equal(base.tools.length, 2)
+})
+
+test('проверки без списания дают те же причины, что и действия', () => {
+  const base = baseWith({ sawmill: 1 })
+  const store = new Storage({ res_logs: 4 })
+  assert.deepEqual(canEnqueue(base, store, 'res_planks', 3, T0), { ok: false, reason: 'no_resources' })
+  assert.deepEqual(canEnqueue(base, store, 'res_planks', 2, T0), { ok: true })
+  assert.equal(store.count('res_logs'), 4)
+  assert.deepEqual(canEnqueue(base, store, 'res_blocks', 1, T0), { ok: false, reason: 'not_built' })
+  assert.deepEqual(canEnqueue(base, rich(), 'res_planks', 11, T0), { ok: false, reason: 'queue_full' })
+
+  const c = canBuild(base, rich(), 'sawmill', T0)
+  assert.ok(c.ok && c.level === 2 && c.def.cost.res_iron === 10)
+  assert.deepEqual(canBuild(base, store, 'sawmill', T0), { ok: false, reason: 'no_resources' })
+  assert.deepEqual(canBuild(base, rich(), 'forge', T0), { ok: false, reason: 'requires' })
+  assert.deepEqual(canBuild(makeBase(true), rich(), 'stonecutter', T0), { ok: false, reason: 'after_tutorial' })
+  assert.equal(queueSize(base, 'sawmill'), 10)
+  assert.equal(queueSize(base, 'storage'), 0)
+})
+
+test('расписание очереди: вещи одна за другой, первая с начала работы', () => {
+  const base = baseWith({ sawmill: 1 })
+  enqueue(base, rich(), 'res_planks', 3, T0)
+  const at = T0 + 2 * MIN
+  const s = schedule(base, 'sawmill', at)
+  assert.deepEqual(s.map((x) => [x.startsAt - T0, x.endsAt - T0]), [[0, 5 * MIN], [5 * MIN, 10 * MIN], [10 * MIN, 15 * MIN]])
+  // первая готова — в расписании остаются две
+  assert.equal(schedule(base, 'sawmill', T0 + 6 * MIN).length, 2)
+  assert.deepEqual(schedule(base, 'smelter', at), [])
 })

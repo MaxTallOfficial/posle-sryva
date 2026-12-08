@@ -188,7 +188,8 @@ function feedGroup(st: HudState, h: HudHandlers, onToggle: (open: boolean) => vo
     const rest = s.feed.length - ready.length;
     const head = ready[ready.length - 1] ?? s.feed[0]; // значок последнего готового, как в макете
     slipBtn.setAttribute('aria-label', `Записи: готово ${ready.length}, ещё ${rest}. Раскрыть ленту`);
-    slipBtn.innerHTML = `${head ? icon(head.icon, 28) : ''}<span class="j-slip-txt"><b>Готово ${ready.length}</b><span>ещё ${rest} ▴</span></span>`;
+    const headPic = head?.img ? `<img class="j-pic" src="${head.img}" alt="" width="28" height="28">` : head ? icon(head.icon, 28) : '';
+    slipBtn.innerHTML = `${headPic}<span class="j-slip-txt"><b>Готово ${ready.length}</b><span>ещё ${rest} ▴</span></span>`;
     take.setAttribute('aria-label', `Забрать всё готовое: ${ready.length}`);
     take.disabled = ready.length === 0;
     takeAll.innerHTML = `${icon('collect', 24)}<b>Забрать всё</b><span class="j-count">${ready.length}</span>`;
@@ -203,7 +204,8 @@ function feedGroup(st: HudState, h: HudHandlers, onToggle: (open: boolean) => vo
         const right = !e.right ? '' : e.right.kind === 'hand'
           ? `<span class="j-hand">${esc(e.right.text)}</span>`
           : `<span class="j-timer">${icon('clock', 16, false)}${esc(e.right.text)}</span>`;
-        btn.innerHTML = `${icon(e.icon, 28)}<span class="j-rec-col"><b>${esc(e.title)}</b><span>${sub}</span></span>${right}`;
+        const pic = e.img ? `<img class="j-pic" src="${e.img}" alt="" width="28" height="28">` : icon(e.icon, 28);
+        btn.innerHTML = `${pic}<span class="j-rec-col"><b>${esc(e.title)}</b><span>${sub}</span></span>${right}`;
         btn.setAttribute('aria-label', `${e.label}. Показать на дворе`);
         btn.onclick = () => h.entry(e);
         return wrap;

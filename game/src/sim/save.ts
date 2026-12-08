@@ -18,10 +18,19 @@ export interface Shelter {
    */
   nodes: Map<string, Node>
   credits: number
+  /** Где стоят переносимые объекты (верстак, ящик, постройки): левая нижняя клетка и поворот. Нет — место по умолчанию. */
+  places: Map<string, Place>
+}
+
+export interface Place {
+  i: number
+  j: number
+  /** Поворот по 90°: 0–3. */
+  rot: number
 }
 
 export function makeShelter(): Shelter {
-  return { storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS }
+  return { storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map() }
 }
 
 /** Точка по номеру; при первом обращении — целая. */
@@ -38,6 +47,7 @@ export function serializeShelter(s: Shelter): string {
     storage: s.storage.snapshot(),
     base: s.base,
     nodes: Object.fromEntries(s.nodes),
+    places: Object.fromEntries(s.places),
   })
 }
 
@@ -57,6 +67,8 @@ export function parseShelter(text: string, now: number): ParseResult {
       storage: new Storage(readYield(raw.storage, 'склад')),
       base: readBase(raw.base),
       nodes: new Map(Object.entries(obj(raw.nodes, 'точки')).map(([id, n]) => [id, readNode(n, `точка ${id}`)])),
+      // поля нет в записях до 2026-12-08: объекты стоят по умолчанию
+      places: new Map(Object.entries(raw.places === undefined ? {} : obj(raw.places, 'места')).map(([id, p]) => [id, readPlace(p, `место ${id}`)])),
     }
     advance(shelter.base, now)
     return { ok: true, shelter }
@@ -120,6 +132,13 @@ function readNode(v: unknown, what: string): Node {
     progress: num(r.progress, what),
     given: readYield(r.given, what),
   }
+}
+
+function readPlace(v: unknown, what: string): Place {
+  const r = obj(v, what)
+  const cell = (x: unknown) => (Number.isSafeInteger(x) ? (x as number) : fail(what))
+  const rot = cell(r.rot)
+  return { i: cell(r.i), j: cell(r.j), rot: rot >= 0 && rot <= 3 ? rot : fail(what) }
 }
 
 function readTool(v: unknown): Tool {

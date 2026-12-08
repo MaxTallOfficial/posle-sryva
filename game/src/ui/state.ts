@@ -15,6 +15,10 @@ export interface FeedEntry {
   right?: FeedRight;
   /** полная фраза для экранного диктора */
   label: string;
+  /** миниатюра предмета вместо значка (art/export/icons) */
+  img?: string;
+  /** чья запись: постройка, из которой забирать */
+  building?: string;
 }
 
 export interface HudState {

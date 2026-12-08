@@ -43,6 +43,10 @@ import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './
 import { GatherScene, devToolsFrom } from './gatherScene';
 import { openSave } from './saveStore';
 import { createGainHud } from './ui/gain';
+import { Stations } from './stations';
+import { createCraftWindow, type CraftWindow } from './ui/craft';
+import { createBuildBar, type BuildBar } from './ui/build';
+import { endTutorial, type BuildingId } from './sim/index.ts';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -69,6 +73,9 @@ function setBuild(on: boolean) {
   building = on;
   placer.setBuild(on);
   iso.setBuildMode(on);
+  if (on) craft?.close();
+  if (stations) stations.building = on;
+  buildBar?.show(on);
 }
 
 // ---------- свет: солнце спереди-слева и небо ----------
@@ -351,15 +358,36 @@ async function load() {
   // ---------- добыча и сохранение ----------
   const save = openSave(() => localStorage, Date.now());
   hud.set({ credits: save.shelter.credits });
+  const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
     scene, placer, outline, shadows, toonify, hero, save,
     model: () => heroModel,
     hold: holdItem,
-    hud: createGainHud(hud.root),
+    hud: gain,
     devTools: devToolsFrom(location.search),
   });
+
+  // ---------- постройки, окно производства, стройка ----------
+  const st = Stations.create({
+    scene, placer, outline, shadows, toonify, hero, save, gain, gather, canvas, bench,
+    model: () => heroModel,
+    camera: iso,
+    layer: hud.root,
+    open: (id) => craft?.open(id),
+  });
+  stations = st;
+  craft = createCraftWindow(hud.root, st);
+  buildBar = createBuildBar(hud.root, st, { done: () => setBuild(false), rotate: () => placer.rotate() });
+  st.onFeed = (feed) => hud.set({ feed });
+  st.onChange = () => {
+    craft?.refresh();
+    buildBar?.refresh();
+  };
 }
 let gather: GatherScene | null = null;
+let stations: Stations | null = null;
+let craft: CraftWindow | null = null;
+let buildBar: BuildBar | null = null;
 
 // ---------- тап и клик по сцене ----------
 // По земле — идти туда. По постройке или точке добычи — подойти и встать лицом (хук interact для будущих действий).
@@ -373,8 +401,9 @@ function interact(id: string) {
 }
 iso.onTap = (x, y) => {
   if (!hero || building || placer.carrying) return;
+  craft?.close();
   const item = placer.itemAt(x, y);
-  if (item && gather?.tap(item.id)) return;
+  if (item && (gather?.tap(item.id) || stations?.tap(item.id))) return;
   gather?.cancel();
   if (item) {
     hero.approach(placer.rectOf(item), () => interact(item.id));
@@ -394,6 +423,10 @@ scene.onBeforeRenderObservable.add(() => {
 const hud = createHud(canvas, {
   // закладка «Строить» — режим стройки: сетка, подсветка занятых клеток, масштаб до 36 м
   tab: (name) => (name === 'Строить' ? setBuild(!building) : console.log('[hud] закладка:', name)),
+  collectAll: () => stations?.collectAll(),
+  entry: (e) => {
+    if (e.building) craft?.open(e.building as BuildingId);
+  },
 });
 let night = false;
 function toggleNight() {
@@ -418,12 +451,9 @@ window.addEventListener('keydown', (e) => {
   // G — режим стройки (сетка); Esc — выйти из него
   if (e.code === 'KeyG') setBuild(!building);
   if (e.code === 'Escape' && building) setBuild(false);
-  // R — в стройке и при переносе повернуть объект на 90°; иначе починить или снова сломать верстак.
-  // C — крафт у тисков, B — крышка ящика
-  if (e.code === 'KeyR') {
-    if (building || placer.busy) placer.rotate();
-    else benchStep(bench?.level === 1 ? 'break' : 'repair');
-  }
+  // R — в стройке и при переносе повернуть объект на 90°; B — крышка ящика.
+  // Верстак чинится и работает через окно (очередь в sim/), отдельных клавиш больше нет
+  if (e.code === 'KeyR' && (building || placer.busy)) placer.rotate();
   // H — другой герой, T — следующий предмет, Y — следующая анимация
   if (e.code === 'KeyH') void setHero(heroId === 'female' ? 'male' : 'female');
   if (e.code === 'KeyT') void holdItem(...TEST_ITEMS[(testItem = (testItem + 1) % TEST_ITEMS.length)]);
@@ -432,7 +462,6 @@ window.addEventListener('keydown', (e) => {
     const n = names[(names.indexOf(heroModel.playing ?? 'run') + 1) % names.length];
     heroModel.play(n, { repeat: 3 });
   }
-  if (e.code === 'KeyC') bench?.setCraft(!bench.crafting);
   if (e.code === 'KeyB') bench?.setToolbox(!bench.boxOpen);
   // 1–5: состояния косилки (покой, заметил, злится, ЭМИ, остов)
   const n = Number(e.key);
@@ -447,22 +476,25 @@ function setMowerState(s: MowerState) {
   mower?.setState(s);
   stateBtn.textContent = STATE_LABEL[s];
 }
-const benchBtn = document.getElementById('bench')!;
-// шаг 2 обучения по порядку: открыть ящик хозяина → починить верстак → крафт; «Сломать» — вернуть разруху
-type BenchAction = 'box' | 'repair' | 'craft' | 'stop' | 'break';
-function benchStep(action: BenchAction) {
-  if (!bench) return;
-  if (action === 'box') bench.setToolbox(true);
-  if (action === 'repair') bench.repair();
-  if (action === 'craft') bench.setCraft(true);
-  if (action === 'stop') bench.setCraft(false);
-  if (action === 'break') bench.breakDown();
-  const next: Record<BenchAction, BenchAction> = { box: 'repair', repair: 'craft', craft: 'stop', stop: 'break', break: 'box' };
-  const label: Record<BenchAction, string> = { box: 'Открыть ящик', repair: 'Починить', craft: 'Крафт', stop: 'Стоп', break: 'Сломать' };
-  benchBtn.dataset.next = next[action];
-  benchBtn.textContent = label[next[action]];
-}
-benchBtn.addEventListener('click', () => benchStep((benchBtn.dataset.next ?? 'box') as BenchAction));
+// отладка убежища: конец обучения (таймеры настоящие, стройки с временем), ресурсы, начать заново
+document.getElementById('tutorialEnd')!.addEventListener('click', () => {
+  if (!stations) return;
+  endTutorial(stations.base, Date.now());
+  stations.commit();
+});
+document.getElementById('rich')!.addEventListener('click', () => {
+  if (!stations) return;
+  stations.storage.addAll({
+    res_logs: 100, res_planks: 100, res_sticks: 20, res_wire: 20, res_stone: 100, res_blocks: 50, res_iron: 50,
+    res_scrap_iron: 60, res_scrap_copper: 30, res_scrap_lead: 15, res_copper: 20, res_flax: 15, res_cloth: 5,
+  });
+  stations.commit();
+});
+document.getElementById('reset')!.addEventListener('click', () => {
+  if (!confirm('Начать убежище заново? Сохранение пропадёт.')) return;
+  localStorage.removeItem('shelter');
+  location.reload();
+});
 stateBtn.addEventListener('click', () => {
   const i = MOWER_STATES.indexOf(mower?.state ?? 'idle');
   setMowerState(MOWER_STATES[(i + 1) % MOWER_STATES.length]);
@@ -499,12 +531,14 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, benchStep, hud, setHero, holdItem, toolsHeroUrl, toolsUrl, itemsP0Url });
+Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, hud, setHero, holdItem, toolsHeroUrl, toolsUrl, itemsP0Url });
 Object.defineProperty(window, 'mower', { get: () => mower });
 Object.defineProperty(window, 'bench', { get: () => bench });
 Object.defineProperty(window, 'hero', { get: () => hero });
 Object.defineProperty(window, 'heroModel', { get: () => heroModel });
 Object.defineProperty(window, 'gather', { get: () => gather });
+Object.defineProperty(window, 'stations', { get: () => stations });
+Object.defineProperty(window, 'craft', { get: () => craft });
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {

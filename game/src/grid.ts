@@ -48,6 +48,17 @@ export function cellsOf(o: Cell, w: number, d: number, r: Rot): Cell[] {
   return out;
 }
 
+/**
+ * Зона подхода — ряд клеток перед фасадом (Камера и сетка 2.3, правило 5). Фасад смотрит в +z держателя;
+ * поворот rotY(r) уводит его на −x при r = 1, на −z при r = 2, на +x при r = 3.
+ */
+export function frontCells(o: Cell, w: number, d: number, r: Rot): Cell[] {
+  const [di, dj] = ([[0, 1], [-1, 0], [0, -1], [1, 0]] as const)[r];
+  const own = cellsOf(o, w, d, r);
+  const mine = new Set(own.map(key));
+  return own.map((c) => ({ i: c.i + di, j: c.j + dj })).filter((c) => !mine.has(key(c)));
+}
+
 const key = (c: Cell) => c.i + ',' + c.j;
 
 /** Карта занятости: клетка → кто стоит */
@@ -145,6 +156,9 @@ void main() {
     float hatch = step(0.5, fract((vW.x + vW.y) / cell * 4.0));
     col = vec3(0.93, 0.33, 0.27);
     a = 0.22 + hatch * 0.30 + border * 0.5;
+  } else if (kind > 2.5) {
+    col = vec3(0.97, 0.94, 0.82);
+    a = 0.10 + border * 0.75;
   } else {
     float hatch = step(0.5, fract((vW.x - vW.y) / cell * 4.0));
     col = vec3(0.18, 0.16, 0.14);
@@ -181,7 +195,7 @@ export class GridView {
     this.plane.isPickable = false;
     this.plane.alphaIndex = 10;
 
-    this.cellMats = [0, 1, 2].map((k) => {
+    this.cellMats = [0, 1, 2, 3].map((k) => {
       const m = new ShaderMaterial('isoCell' + k, scene, { vertex: 'isoGrid', fragment: 'isoCell' }, {
         attributes: ['position'],
         uniforms: ['world', 'viewProjection', 'cell', 'kind', 'alpha'],
@@ -215,11 +229,11 @@ export class GridView {
     this.plane.setEnabled(this.hint > 0 || this.buildK > 0.01);
   }
 
-  /** Подсветить клетки: kind 0 — свободно, 1 — занято, 2 — занято (фон стройки). Вызывать между begin и end */
+  /** Подсветить клетки: kind 0 — свободно, 1 — занято, 2 — занято (фон стройки), 3 — клетка подхода. Вызывать между begin и end */
   begin() {
     this.used = 0;
   }
-  mark(cells: Cell[], kind: 0 | 1 | 2) {
+  mark(cells: Cell[], kind: 0 | 1 | 2 | 3) {
     for (const c of cells) {
       let m = this.pool[this.used];
       if (!m) {

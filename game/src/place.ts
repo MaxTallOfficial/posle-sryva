@@ -8,6 +8,7 @@ import {
   CELL,
   Occupancy,
   cellsOf,
+  frontCells,
   originCenter,
   rotY,
   snapOrigin,
@@ -30,6 +31,8 @@ export interface Placeable {
   yaw?: number;
   /** что мешает ходить, м; нет — вся площадка, пусто — объект проходим (валежник) */
   solid?: { x0: number; z0: number; x1: number; z1: number }[];
+  /** перед фасадом нужна свободная клетка подхода (постройки) */
+  front?: boolean;
 }
 
 const HOLD_MS = 350;
@@ -65,8 +68,9 @@ export class Placer {
   }
 
   /** Поставить объект на сетку (позиция и поворот округляются до клеток) */
-  add(p: Omit<Placeable, 'origin'> & { at: Vector3 }) {
-    const item: Placeable = { ...p, origin: snapOrigin(p.at.x, p.at.z, p.w, p.d, p.rot) };
+  add(p: Omit<Placeable, 'origin'> & { at: Vector3; origin?: Cell }) {
+    const { at, ...rest } = p;
+    const item: Placeable = { ...rest, origin: p.origin ?? snapOrigin(at.x, at.z, p.w, p.d, p.rot) };
     this.items.push(item);
     this.apply(item, item.origin, item.rot, 0);
     this.occ.occupy(item.id, this.cells(item));
@@ -80,6 +84,37 @@ export class Placer {
     this.items.splice(i, 1);
     this.occ.release(p.id);
     if (this.selected === p) this.select(null);
+  }
+
+  /** Переставить объект без проверки (место из сохранения) */
+  moveTo(p: Placeable, origin: Cell, rot: Rot) {
+    this.occ.release(p.id);
+    p.origin = origin;
+    p.rot = rot;
+    this.apply(p, origin, rot, 0);
+    this.occ.occupy(p.id, this.cells(p));
+  }
+
+  /**
+   * Встанет ли объект сюда: свои клетки свободны, клетка подхода перед фасадом не занята,
+   * и сам он не ложится на чужую клетку подхода.
+   */
+  fits(p: Placeable, o: Cell = p.origin, r: Rot = p.rot) {
+    return this.blocked(p, o, r).length === 0;
+  }
+
+  /** Клетки, которые мешают поставить объект: чужие под ним, занятые перед его фасадом, чужие зоны подхода */
+  blocked(p: Placeable, o: Cell = p.origin, r: Rot = p.rot): Cell[] {
+    const own = cellsOf(o, p.w, p.d, r);
+    const other = (c: Cell) => { const w = this.occ.who(c); return !!w && w !== p.id; };
+    const out = own.filter(other);
+    if (p.front) out.push(...frontCells(o, p.w, p.d, r).filter(other));
+    const mine = new Set(own.map((c) => c.i + ',' + c.j));
+    for (const q of this.items) {
+      if (q === p || !q.front) continue;
+      for (const c of frontCells(q.origin, q.w, q.d, q.rot)) if (mine.has(c.i + ',' + c.j)) out.push(c);
+    }
+    return out;
   }
 
   /** что-то в руке или выбрано — R поворачивает его */
@@ -106,7 +141,7 @@ export class Placer {
       return;
     }
     // стоит на месте: поворачиваем, только если повёрнутый влезает
-    if (!this.occ.free(cellsOf(o, p.w, p.d, r), p.id)) {
+    if (!this.fits(p, o, r)) {
       this.flash = { p, o, r, t: 0.6 };
       return;
     }
@@ -216,7 +251,7 @@ export class Placer {
     if (this.hold && e.pointerId === this.hold.pointer) this.cancelHold();
     if (!this.carry || e.pointerId !== this.carry.pointer) return;
     const p = this.carry.p;
-    if (this.occ.free(this.cells(p), p.id)) {
+    if (this.fits(p)) {
       this.occ.release(p.id);
       this.occ.occupy(p.id, this.cells(p));
       this.onChange?.(p);
@@ -234,6 +269,11 @@ export class Placer {
   private cancelHold() {
     if (this.hold) window.clearTimeout(this.hold.timer);
     this.hold = null;
+  }
+
+  /** Выбрать объект (кнопка поворота над ним) или снять выбор */
+  focus(p: Placeable | null) {
+    this.select(p);
   }
 
   private select(p: Placeable | null) {
@@ -260,13 +300,24 @@ export class Placer {
       const busy = cells.filter((c) => { const w = this.occ.who(c); return w && w !== p.id; });
       this.grid.mark(free, 0);
       this.grid.mark(busy, 1);
+      // клетка подхода и чужие зоны подхода под объектом
+      if (p.front) {
+        const front = frontCells(p.origin, p.w, p.d, p.rot);
+        const bad = new Set(this.blocked(p).map((c) => c.i + ',' + c.j));
+        this.grid.mark(front.filter((c) => !bad.has(c.i + ',' + c.j)), 3);
+      }
+      const theirs = this.blocked(p).filter((c) => !this.occ.who(c));
+      this.grid.mark(theirs, 1);
     } else if (this.selected && this.build) {
-      this.grid.mark(this.cells(this.selected), 0);
+      const p = this.selected;
+      const bad = new Set(this.blocked(p).map((c) => c.i + ',' + c.j));
+      const own = this.cells(p);
+      this.grid.mark(own.filter((c) => !bad.has(c.i + ',' + c.j)), 0);
+      this.grid.mark(this.blocked(p), 1);
+      if (p.front) this.grid.mark(frontCells(p.origin, p.w, p.d, p.rot).filter((c) => !bad.has(c.i + ',' + c.j)), 3);
     }
     if (this.flash) {
-      this.grid.mark(cellsOf(this.flash.o, this.flash.p.w, this.flash.p.d, this.flash.r).filter((c) => {
-        const w = this.occ.who(c); return w && w !== this.flash!.p.id;
-      }), 1);
+      this.grid.mark(this.blocked(this.flash.p, this.flash.o, this.flash.r), 1);
       this.flash.t -= dt;
       if (this.flash.t <= 0) this.flash = null;
     }

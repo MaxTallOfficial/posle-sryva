@@ -1,0 +1,798 @@
+// Постройки убежища в сцене: модель по уровню, леса на время стройки, жетоны над постройками, работа станка,
+// сбор готового, новая постройка из каталога. Правила и числа — sim/craft.ts, здесь только показ.
+// ТЗ убежища 4, 6.3, 10 (п. 7–8); Интерфейс и уведомления 6.1 (жетоны); Камера и сетка 2.3–2.4 (клетки, зона подхода).
+//
+// Договор моделей (art/export/<постройка>[_<уровень>].glb, art/source/tripo/objects/01_buildings.json):
+// узлы называются «<файл>.<узел>»; пустышки use (где встаёт герой), bubble (жетон), ready (сигнал «готово»);
+// подвижное — отдельными узлами со своей точкой поворота (MOTION ниже). Фасад смотрит в +z держателя.
+// Леса — art/export/construction.glb: секция construction_scaffold на клетку, тент construction_tarp, куча construction_pile.
+import {
+  LoadAssetContainerAsync,
+  Matrix,
+  Quaternion,
+  TransformNode,
+  Vector3,
+  type AbstractMesh,
+  type AssetContainer,
+  type ParticleSystem,
+  type Scene,
+  type ShadowGenerator,
+} from '@babylonjs/core';
+import constructionUrl from '../../art/export/construction.glb?url';
+import type { IsoCamera } from './camera';
+import { dustCloud } from './fx';
+import type { GatherScene } from './gatherScene';
+import { CELL, snapOrigin, type Cell, type Rot } from './grid';
+import type { Hero } from './hero';
+import type { HeroModel } from './heroModel';
+import type { Outline } from './outline';
+import type { Placeable, Placer } from './place';
+import type { Opened } from './saveStore';
+import {
+  BUILDINGS, RECIPES, advance, build, canBuild, collect, entries, enqueue, schedule,
+  type Base, type BuildCheck, type BuildResult, type BuildingId, type EnqueueResult, type RecipeId, type ResourceId,
+} from './sim/index.ts';
+import { BUILDING_NAME, ITEM_NAME, duration } from './strings';
+import type { GainHud } from './ui/gain';
+import type { FeedEntry } from './ui/state';
+import type { Workbench } from './workbench';
+
+// ---------- данные ----------
+const MODELS = import.meta.glob<string>(
+  '../../art/export/{storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
+  { query: '?url', import: 'default', eager: true },
+);
+const ICONS = import.meta.glob<string>(
+  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,workbench_*}_128.png',
+  { query: '?url', import: 'default', eager: true },
+);
+/** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
+export const iconUrl = (name: string) => ICONS[`../../art/export/icons/${name}_128.png`];
+
+/** Модель уровня: файл с номером, без номера или ближайший уровень ниже, у которого модель есть */
+function modelUrl(id: BuildingId, level: number): string | undefined {
+  for (let l = level; l >= 1; l--) {
+    const u = MODELS[`../../art/export/${id}_${l}.glb`];
+    if (u) return u;
+  }
+  return MODELS[`../../art/export/${id}.glb`];
+}
+
+/** Значок постройки: значок уровня или без номера */
+export function buildingIcon(id: BuildingId, level: number): string | undefined {
+  return iconUrl(`${id}_${Math.max(level, 1)}`) ?? iconUrl(id) ?? (id === 'workbench' ? iconUrl(`workbench_${level}`) : undefined);
+}
+
+/** Площадка в клетках по Камере и сетке 2.4 */
+export const CELLS: Record<BuildingId, [number, number]> = {
+  workbench: [2, 2],
+  storage: [3, 3],
+  sawmill: [3, 2],
+  stonecutter: [3, 2],
+  smelter: [2, 2],
+  loom: [2, 2],
+  kitchen: [3, 2],
+  assembly_rig: [4, 3],
+  forge: [3, 3],
+};
+
+/** Движение рабочих частей, пока идёт очередь (имена узлов — из описаний моделей) */
+type Motion =
+  | { kind: 'spin'; speed: number }
+  | { kind: 'rock'; deg: number; hz: number }
+  | { kind: 'hop'; m: number; hz: number }
+  | { kind: 'shake'; m: number }
+  | { kind: 'squash'; k: number; hz: number }
+  | { kind: 'slide'; m: number; hz: number };
+const MOTION: Record<string, Motion> = {
+  saw_disc: { kind: 'spin', speed: 14 },
+  disc: { kind: 'spin', speed: 14 },
+  drill_spindle: { kind: 'spin', speed: 16 },
+  cloth_roller: { kind: 'spin', speed: 1.2 },
+  crucible: { kind: 'rock', deg: 4, hz: 0.8 },
+  batan: { kind: 'rock', deg: 10, hz: 1.4 },
+  drill_lever: { kind: 'rock', deg: 12, hz: 0.5 },
+  pot_lid: { kind: 'hop', m: 0.02, hz: 3 },
+  heddles: { kind: 'hop', m: 0.03, hz: 1.4 },
+  hook: { kind: 'hop', m: 0.1, hz: 0.25 },
+  blower: { kind: 'shake', m: 0.004 },
+  bellows: { kind: 'squash', k: 0.12, hz: 0.8 },
+  shuttle: { kind: 'slide', m: 0.25, hz: 1.4 },
+  log_feed: { kind: 'slide', m: 0.05, hz: 0.2 },
+};
+
+const OUTLINE_ID = 40; // номера контура построек: 40, 41, …
+const DUST = 1.4; // с — облако, когда постройка встала
+const SWAP_AT = 0.6; // с — под облаком меняется модель
+
+// ---------- состояние в сцене ----------
+interface Part {
+  node: TransformNode;
+  m: Motion;
+  axis: Vector3;
+  pos: Vector3;
+  rot: Quaternion;
+  scale: Vector3;
+  phase: number;
+}
+
+interface View {
+  id: BuildingId;
+  item: Placeable;
+  /** уровень, модель которого стоит (0 — ничего) */
+  shown: number;
+  loading: number;
+  root: TransformNode | null;
+  meshes: AbstractMesh[];
+  points: Map<string, TransformNode>;
+  parts: Part[];
+  scaffold: { root: TransformNode; meshes: AbstractMesh[] } | null;
+  dust: ParticleSystem | null;
+  dustT: number;
+  /** новая постройка ещё не поставлена: её двигают и подтверждают */
+  ghost: boolean;
+  jeton: HTMLButtonElement;
+  jetonKey: string;
+  t: number;
+}
+
+export interface StationDeps {
+  scene: Scene;
+  placer: Placer;
+  outline: Outline;
+  shadows: ShadowGenerator;
+  toonify(meshes: AbstractMesh[]): void;
+  hero: Hero;
+  model(): HeroModel | null;
+  bench: Workbench;
+  save: Opened;
+  gain: GainHud;
+  camera: IsoCamera;
+  canvas: HTMLCanvasElement;
+  gather: GatherScene;
+  /** слой интерфейса (масштаб --s) */
+  layer: HTMLElement;
+  /** открыть окно постройки */
+  open(id: BuildingId): void;
+}
+
+export class Stations {
+  private views = new Map<BuildingId, View>();
+  private scaffoldBox: Promise<AssetContainer> | null = null;
+  private jetons: HTMLDivElement;
+  private ghost: View | null = null;
+  private feedKey = '';
+  private scale = 1;
+  /** лента HUD изменилась */
+  onFeed: ((feed: FeedEntry[]) => void) | null = null;
+  /** что-то изменилось в постройках — окно перерисуется */
+  onChange: (() => void) | null = null;
+  /** режим стройки: жетоны только у строек */
+  building = false;
+
+  private constructor(private d: StationDeps) {
+    this.jetons = document.createElement('div');
+    this.jetons.className = 'st-jetons';
+    d.layer.append(this.jetons);
+  }
+
+  static create(deps: StationDeps) {
+    const s = new Stations(deps);
+    const { placer, bench, save } = deps;
+    // верстак и ящик уже стоят на сетке (main.ts): ставим их туда, где их оставили
+    for (const id of ['workbench', 'toolbox']) {
+      const item = placer.items.find((p) => p.id === id);
+      const place = save.shelter.places.get(id);
+      if (item && place) placer.moveTo(item, { i: place.i, j: place.j }, place.rot as Rot);
+    }
+    const benchItem = placer.items.find((p) => p.id === 'workbench')!;
+    benchItem.front = true;
+    s.views.set('workbench', s.makeView('workbench', benchItem));
+    // верстак уже починен: без облака
+    if (save.shelter.base.buildings.workbench) bench.fix();
+    placer.onChange = (p) => s.moved(p);
+    deps.scene.onBeforeRenderObservable.add(() => s.update(Math.min(deps.scene.getEngine().getDeltaTime() / 1000, 0.1)));
+    s.sync(true);
+    return s;
+  }
+
+  // ---------- что видит окно ----------
+  get base(): Base {
+    return this.d.save.shelter.base;
+  }
+  get storage() {
+    return this.d.save.shelter.storage;
+  }
+  now() {
+    return Date.now();
+  }
+
+  /** Тап по объекту сетки; false — это не постройка */
+  tap(itemId: string): boolean {
+    const view = [...this.views.values()].find((v) => v.item.id === itemId);
+    if (!view || view.ghost) return false;
+    this.d.gather.cancel();
+    this.goTo(view);
+    this.d.open(view.id);
+    return true;
+  }
+
+  /** Поставить вещь в очередь постройки; у верстака герой работает руками, если стоит рядом */
+  enqueue(recipe: RecipeId, count: number): EnqueueResult {
+    const r = enqueue(this.base, this.storage, recipe, count, this.now());
+    if (r.ok) {
+      const v = this.views.get(RECIPES[recipe].building);
+      const use = v && this.point(v, 'use');
+      const model = this.d.model();
+      if (use && model && Vector3.Distance(use, this.d.hero.position) < 1.6) model.play('work_loop', { repeat: 2 });
+      this.changed();
+    }
+    return r;
+  }
+
+  /** Забрать готовое из постройки: ресурсы — на склад, инструменты — герою */
+  collect(id: BuildingId) {
+    const taken = collect(this.base, this.storage, id, this.now());
+    for (const [recipe, n] of Object.entries(taken) as [RecipeId, number][]) {
+      const g = RECIPES[recipe].gives;
+      if ('tool' in g) this.d.gain.say(n > 1 ? `${ITEM_NAME[g.tool]} ×${n} — у героя` : `${ITEM_NAME[g.tool]} — у героя`, g.tool);
+      else for (const [res, k] of entries(g.items)) this.d.gain.gain(res, k * n, this.storage.count(res));
+    }
+    if (Object.keys(taken).length) this.changed();
+  }
+
+  /** Забрать всё готовое во всех постройках (лента HUD) */
+  collectAll() {
+    for (const id of Object.keys(this.base.buildings) as BuildingId[]) this.collect(id);
+  }
+
+  /** Починить, улучшить или построить уже поставленную постройку на месте */
+  upgrade(id: BuildingId): BuildResult {
+    const r = build(this.base, this.storage, id, this.now());
+    if (r.ok) this.changed();
+    return r;
+  }
+
+  check(id: BuildingId): BuildCheck {
+    return canBuild(this.base, this.storage, id, this.now());
+  }
+
+  /** Пойти за ресурсом: ближайшая точка во дворе; false — таких точек не осталось */
+  fetch(res: ResourceId): boolean {
+    const id = this.d.gather.nearest(res);
+    if (!id) return false;
+    this.d.camera.resume();
+    return this.d.gather.tap(id);
+  }
+
+  // ---------- новая постройка ----------
+  /** Поставить новую постройку: модель встаёт на свободное место у центра кадра, её двигают и подтверждают */
+  async place(id: BuildingId): Promise<boolean> {
+    this.cancelPlace();
+    const [w, d] = CELLS[id];
+    const origin = this.freeSpot(w, d);
+    if (!origin) return false;
+    const holder = new TransformNode('st.' + id, this.d.scene);
+    const item = this.d.placer.add({ id: 'st.' + id, node: holder, w, d, rot: 0, movable: true, front: true, at: Vector3.Zero(), origin });
+    const view = this.makeView(id, item);
+    view.ghost = true;
+    this.views.set(id, view);
+    this.ghost = view;
+    this.d.placer.focus(item);
+    await this.show(view, 1);
+    this.changed();
+    return true;
+  }
+
+  get placing(): { id: BuildingId; fits: boolean } | null {
+    const g = this.ghost;
+    return g ? { id: g.id, fits: this.d.placer.fits(g.item) } : null;
+  }
+
+  /** Подтвердить место: ресурсы списаны, начата стройка (в обучении — сразу готово) */
+  confirmPlace(): BuildResult | { ok: false; reason: 'no_room' } {
+    const g = this.ghost;
+    if (!g) return { ok: false, reason: 'no_room' };
+    if (!this.d.placer.fits(g.item)) return { ok: false, reason: 'no_room' };
+    const r = build(this.base, this.storage, g.id, this.now());
+    if (!r.ok) return r;
+    g.ghost = false;
+    this.ghost = null;
+    this.d.placer.focus(null);
+    this.remember(g.item);
+    // до конца стройки — только леса
+    if (!this.base.buildings[g.id]) this.clearModel(g);
+    else this.puff(g);
+    this.changed();
+    return r;
+  }
+
+  cancelPlace() {
+    const g = this.ghost;
+    if (!g) return;
+    this.ghost = null;
+    this.d.placer.focus(null);
+    this.d.placer.remove(g.item);
+    this.clearModel(g);
+    g.jeton.remove();
+    g.item.node.dispose();
+    this.views.delete(g.id);
+    this.changed();
+  }
+
+  /** Есть ли постройка в сцене (стоит, строится или ставится) */
+  has(id: BuildingId) {
+    return this.views.has(id);
+  }
+
+  // ---------- кадр ----------
+  private update(dt: number) {
+    this.sync(false);
+    const now = this.now();
+    this.scale = Number(getComputedStyle(this.d.layer).getPropertyValue('--s')) || 1;
+    for (const v of this.views.values()) {
+      v.t += dt;
+      const b = this.base.buildings[v.id];
+      const working = !!b && b.queue.length > 0 && !v.ghost;
+      if (v.id === 'workbench' && v.shown <= 1) this.d.bench.setCraft(working);
+      for (const p of v.parts) animate(p, working, v.t, dt);
+      if (v.dust) {
+        v.dustT += dt;
+        v.dust.emitRate = v.dustT < DUST - 0.5 ? 480 : 0;
+        if (v.dustT > SWAP_AT && v.loading === 0 && v.shown !== this.levelOf(v)) void this.show(v, this.levelOf(v));
+        if (v.dustT > DUST + 2) {
+          v.dust.dispose();
+          v.dust = null;
+        }
+      }
+      this.jeton(v, now);
+    }
+    this.feed(now);
+  }
+
+  /** Постройки из сохранения — в сцене; уровни и леса — как в данных */
+  private sync(first: boolean) {
+    const base = this.base;
+    advance(base, this.now());
+    const ids = new Set([...Object.keys(base.buildings), ...(base.construction ? [base.construction.building] : [])] as BuildingId[]);
+    for (const id of ids) if (!this.views.has(id)) this.spawn(id);
+    for (const v of this.views.values()) {
+      if (v.ghost) continue;
+      const level = this.levelOf(v);
+      if (level !== v.shown && v.loading === 0 && !v.dust) {
+        // встала новая или улучшенная: облако, модель меняется под ним
+        if (first || v.id === 'workbench' && level <= 1) void this.show(v, level);
+        else this.puff(v);
+      }
+      const building = base.construction?.building === v.id;
+      if (building && !v.scaffold) void this.raiseScaffold(v);
+      if (!building && v.scaffold) this.dropScaffold(v);
+    }
+  }
+
+  private levelOf(v: View) {
+    return this.base.buildings[v.id]?.level ?? 0;
+  }
+
+  private spawn(id: BuildingId) {
+    const [w, d] = CELLS[id];
+    const saved = this.d.save.shelter.places.get('st.' + id);
+    const origin = saved ? { i: saved.i, j: saved.j } : this.freeSpot(w, d);
+    if (!origin) {
+      console.warn('[stations] нет места для', id);
+      return;
+    }
+    const holder = new TransformNode('st.' + id, this.d.scene);
+    const item = this.d.placer.add({
+      id: 'st.' + id, node: holder, w, d, rot: (saved?.rot ?? 0) as Rot, movable: true, front: true, at: Vector3.Zero(), origin,
+    });
+    if (!saved) this.remember(item);
+    this.views.set(id, this.makeView(id, item));
+  }
+
+  private makeView(id: BuildingId, item: Placeable): View {
+    const jeton = document.createElement('button');
+    jeton.type = 'button';
+    jeton.className = 'st-jeton';
+    jeton.hidden = true;
+    jeton.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.jetons.append(jeton);
+    const v: View = {
+      id, item, shown: 0, loading: 0, root: null, meshes: [], points: new Map(), parts: [], scaffold: null,
+      dust: null, dustT: 0, ghost: false, jeton, jetonKey: '', t: Math.random() * 10,
+    };
+    jeton.addEventListener('click', () => this.jetonTap(v));
+    return v;
+  }
+
+  /** Поставить модель уровня level (0 — убрать). Верстак 0–1 рисует Workbench */
+  private async show(v: View, level: number) {
+    if (v.id === 'workbench') {
+      const bench = this.d.bench;
+      bench.setHidden(level >= 2);
+      if (level <= 1) {
+        this.clearModel(v);
+        v.shown = level;
+        if (level === 1 && bench.level === 0) bench.repair();
+        if (level === 0 && bench.level === 1) bench.breakDown();
+        this.points(v);
+        return;
+      }
+    }
+    const url = level > 0 ? modelUrl(v.id, level) : undefined;
+    if (!url) {
+      this.clearModel(v);
+      v.shown = level;
+      return;
+    }
+    v.loading = level;
+    try {
+      const box = await LoadAssetContainerAsync(url, this.d.scene, { pluginExtension: '.glb' });
+      if (v.item.node.isDisposed()) {
+        box.dispose();
+        return;
+      }
+      this.d.toonify(box.meshes);
+      box.addAllToScene();
+      this.clearModel(v);
+      const root = box.meshes[0] as AbstractMesh;
+      const axes = new TransformNode(v.item.id + '.model', this.d.scene);
+      axes.parent = v.item.node;
+      root.parent = axes;
+      v.root = axes;
+      v.meshes = root.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
+      const id = OUTLINE_ID + [...this.views.keys()].indexOf(v.id);
+      for (const m of v.meshes) {
+        m.receiveShadows = true;
+        this.d.shadows.addShadowCaster(m, false);
+      }
+      const isDetail = (m: AbstractMesh) => m.name.endsWith('.Details') || m.parent?.name.endsWith('.Details') === true;
+      this.d.outline.add(v.meshes.filter((m) => !isDetail(m)), id);
+      this.d.outline.add(v.meshes.filter(isDetail), id, true);
+      v.shown = level;
+      this.points(v);
+      v.parts = makeParts(v.points);
+    } catch (e) {
+      console.error('[stations] не загрузилась модель', v.id, level, e);
+      v.shown = level; // не пробуем заново каждый кадр
+    } finally {
+      v.loading = 0;
+    }
+  }
+
+  /** Пустышки по короткому имени: use, bubble, ready и подвижные узлы */
+  private points(v: View) {
+    v.points.clear();
+    const root = v.root ?? (v.id === 'workbench' ? v.item.node : null);
+    if (!root) return;
+    for (const n of root.getChildTransformNodes(false)) {
+      const short = n.name.includes('.') ? n.name.slice(n.name.lastIndexOf('.') + 1) : n.name;
+      if (!v.points.has(short)) v.points.set(short, n);
+    }
+  }
+
+  private clearModel(v: View) {
+    if (!v.root) return;
+    this.d.outline.remove(v.meshes);
+    for (const m of v.meshes) this.d.shadows.removeShadowCaster(m, false);
+    v.root.dispose(false, true);
+    v.root = null;
+    v.meshes = [];
+    v.parts = [];
+    v.points.clear();
+    v.shown = 0;
+  }
+
+  private point(v: View, name: string): Vector3 | null {
+    if (v.id === 'workbench' && v.shown <= 1) return this.d.bench.point(name);
+    const n = v.points.get(name);
+    if (!n) return null;
+    n.computeWorldMatrix(true);
+    return n.getAbsolutePosition().clone();
+  }
+
+  /** Облако пыли по площадке; модель меняется под ним */
+  private puff(v: View) {
+    if (v.id === 'workbench' && this.levelOf(v) <= 1) {
+      void this.show(v, this.levelOf(v));
+      return;
+    }
+    const r = this.d.placer.rectOf(v.item);
+    const hx = (r.x1 - r.x0) / 2, hz = (r.z1 - r.z0) / 2;
+    v.dust?.dispose();
+    v.dust = dustCloud(v.item.id + '.dust', this.d.scene, {
+      capacity: 200, size: [1.2, 2.2], life: [0.8, 1.4],
+      min: new Vector3(-hx, 0, -hz), max: new Vector3(hx, 2, hz),
+    });
+    (v.dust.emitter as Vector3).set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
+    v.dustT = 0;
+  }
+
+  // ---------- леса ----------
+  private async raiseScaffold(v: View) {
+    v.scaffold = { root: new TransformNode(v.item.id + '.scaffold', this.d.scene), meshes: [] };
+    const sc = v.scaffold;
+    sc.root.parent = v.item.node;
+    this.scaffoldBox ??= LoadAssetContainerAsync(constructionUrl, this.d.scene, { pluginExtension: '.glb' }).then((b) => {
+      this.d.toonify(b.meshes);
+      return b;
+    });
+    const box = await this.scaffoldBox;
+    if (v.scaffold !== sc) return; // стройка кончилась, пока грузились
+    const top = box.rootNodes[0] as TransformNode;
+    const proto = (name: string) => top.getChildTransformNodes(true).find((n) => n.name === name);
+    const put = (name: string, x: number, y: number, z: number) => {
+      const p = proto(name);
+      if (!p) return;
+      const axes = new TransformNode(sc.root.name + '.' + name, this.d.scene);
+      axes.parent = sc.root;
+      axes.position.set(x, y, z);
+      axes.rotationQuaternion = top.rotationQuaternion?.clone() ?? null;
+      axes.scaling.copyFrom(top.scaling);
+      p.instantiateHierarchy(axes, { doNotInstantiate: true }, (src, copy) => { copy.name = src.name; });
+    };
+    // секции по краю площадки; у новой постройки посередине куча материалов, у улучшения — старая постройка
+    const [w, d] = CELLS[v.id];
+    const fresh = !this.base.buildings[v.id];
+    for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) {
+      const x = (a + 0.5 - w / 2) * CELL, z = (b + 0.5 - d / 2) * CELL;
+      const edge = a === 0 || a === w - 1 || b === 0 || b === d - 1;
+      if (edge) put('construction_scaffold', x, 0, z);
+      else if (fresh) put('construction_pile', x, 0, z);
+      // тент на передних углах — читается как «стройка» издалека
+      if (edge && b === d - 1 && (a === 0 || a === w - 1)) put('construction_tarp', x, 2, z);
+    }
+    if (fresh && (w < 3 || d < 3)) put('construction_pile', 0, 0, 0);
+    sc.meshes = sc.root.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
+    for (const m of sc.meshes) {
+      m.receiveShadows = true;
+      this.d.shadows.addShadowCaster(m, false);
+    }
+    this.d.outline.add(sc.meshes, OUTLINE_ID + 30);
+  }
+
+  private dropScaffold(v: View) {
+    const sc = v.scaffold!;
+    v.scaffold = null;
+    this.d.outline.remove(sc.meshes);
+    for (const m of sc.meshes) this.d.shadows.removeShadowCaster(m, false);
+    sc.root.dispose(false, false);
+  }
+
+  // ---------- сетка ----------
+  private moved(p: Placeable) {
+    const v = [...this.views.values()].find((x) => x.item === p);
+    if (v?.ghost) return; // место новой постройки запоминается при подтверждении
+    if (p.id === 'workbench' || p.id === 'toolbox' || v) this.remember(p);
+  }
+
+  private remember(p: Placeable) {
+    this.d.save.shelter.places.set(p.id, { i: p.origin.i, j: p.origin.j, rot: p.rot });
+    this.d.save.save();
+  }
+
+  /** Свободная площадка у центра кадра: спираль по клеткам */
+  private freeSpot(w: number, d: number): Cell | null {
+    const c = this.d.camera.cam.target;
+    const o = snapOrigin(c.x, c.z, w, d, 0);
+    const probe: Placeable = { id: '?', node: null as unknown as TransformNode, w, d, rot: 0, origin: o, movable: true, front: true };
+    for (let r = 0; r < 16; r++) {
+      for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
+        if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue;
+        const at = { i: o.i + a, j: o.j + b };
+        if (this.d.placer.fits(probe, at, 0)) return at;
+      }
+    }
+    return null;
+  }
+
+  // ---------- жетоны ----------
+  private jeton(v: View, now: number) {
+    const el = v.jeton;
+    const b = this.base.buildings[v.id];
+    const c = this.base.construction?.building === v.id ? this.base.construction : null;
+    let kind: 'ready' | 'work' | 'build' | 'idle' | null = null;
+    let html = '';
+    let label = '';
+    let at: Vector3 | null = null;
+    const name = BUILDING_NAME[v.id];
+    if (v.ghost || this.d.bench.dusty && v.id === 'workbench') kind = null;
+    else if (c) {
+      const k = Math.min(1, (now - c.startedAt) / Math.max(1, c.endsAt - c.startedAt));
+      kind = 'build';
+      html = `${ring(k)}<b>${duration(c.endsAt - now)}</b>`;
+      label = `${name}: стройка, ${duration(c.endsAt - now)}`;
+      at = this.point(v, 'bubble');
+    } else if (this.building) kind = null;
+    else if (b && Object.keys(b.ready).length) {
+      const [recipe] = Object.keys(b.ready) as RecipeId[];
+      kind = 'ready';
+      html = `${img(recipe)}${CHECK}`;
+      label = `${name}: готово, ${ITEM_NAME[recipe]}. Забрать`;
+      at = this.point(v, 'ready') ?? this.point(v, 'bubble');
+    } else if (b && b.queue.length) {
+      const [s] = schedule(this.base, v.id, now);
+      kind = 'work';
+      html = `${img(s.recipe)}<b>${duration(s.endsAt - now)}</b>`;
+      label = `${name}: ${ITEM_NAME[s.recipe]}, ${duration(s.endsAt - now)}`;
+      at = this.point(v, 'bubble');
+    } else if (b && BUILDINGS[v.id][b.level - 1].queue > 0) {
+      kind = 'idle';
+      html = MOON;
+      label = `${name}: очередь пуста`;
+      at = this.point(v, 'bubble');
+    }
+    if (!kind) {
+      el.hidden = true;
+      return;
+    }
+    at ??= v.item.node.position.add(new Vector3(0, 2.6, 0));
+    const key = kind + html;
+    if (key !== v.jetonKey) {
+      v.jetonKey = key;
+      el.className = `st-jeton ${kind}`;
+      el.innerHTML = html;
+      el.setAttribute('aria-label', label);
+    }
+    const s = this.project(at);
+    el.hidden = !s;
+    if (s) el.style.transform = `translate(${s.x}px, ${s.y}px) scale(${this.scale})`;
+  }
+
+  private jetonTap(v: View) {
+    const b = this.base.buildings[v.id];
+    if (b && Object.keys(b.ready).length && !this.building) this.collect(v.id);
+    else if (b) {
+      this.goTo(v);
+      this.d.open(v.id);
+    }
+  }
+
+  /** Точка мира → CSS-пиксели слоя; null — за краем экрана */
+  private project(p: Vector3) {
+    const eng = this.d.scene.getEngine();
+    const w = eng.getRenderWidth(), h = eng.getRenderHeight();
+    const s = Vector3.Project(p, Matrix.Identity(), this.d.scene.getTransformMatrix(), this.d.camera.cam.viewport.toGlobal(w, h));
+    if (s.x < -40 || s.y < -40 || s.x > w + 40 || s.y > h + 40) return null;
+    const k = this.d.canvas.clientWidth / w;
+    return { x: s.x * k, y: s.y * k };
+  }
+
+  private goTo(v: View) {
+    const use = this.point(v, 'use');
+    const center = v.item.node.position.clone();
+    if (use && this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(new Vector3(use.x, 0, use.z), undefined, center);
+    else this.d.hero.approach(this.d.placer.rectOf(v.item));
+  }
+
+  // ---------- лента HUD ----------
+  private feed(now: number) {
+    const out: FeedEntry[] = [];
+    const c = this.base.construction;
+    if (c) {
+      const name = BUILDING_NAME[c.building];
+      out.push({
+        id: 'build', icon: 'build', img: buildingIcon(c.building, c.level), title: name, sub: c.level > 1 ? `улучшение до ур. ${c.level}` : 'стройка',
+        right: { kind: 'timer', text: duration(c.endsAt - now) }, label: `${name}: стройка, ${duration(c.endsAt - now)}`,
+      });
+    }
+    for (const [id, b] of Object.entries(this.base.buildings) as [BuildingId, NonNullable<Base['buildings'][BuildingId]>][]) {
+      const name = BUILDING_NAME[id].toLowerCase();
+      const [s] = b.queue.length ? schedule(this.base, id, now) : [];
+      if (s) {
+        out.push({
+          id: id + '.work', icon: 'clock', img: iconUrl(s.recipe), title: ITEM_NAME[s.recipe], sub: name,
+          right: { kind: 'timer', text: duration(s.endsAt - now) }, label: `${BUILDING_NAME[id]}: ${ITEM_NAME[s.recipe]}, ${duration(s.endsAt - now)}`,
+        });
+      }
+      for (const [recipe, n] of Object.entries(b.ready) as [RecipeId, number][]) {
+        out.push({
+          id: `${id}.ready.${recipe}`, icon: 'ready', img: iconUrl(recipe), title: n > 1 ? `${ITEM_NAME[recipe]} ×${n}` : ITEM_NAME[recipe],
+          sub: 'готово', ready: true, label: `${BUILDING_NAME[id]}: ${ITEM_NAME[recipe]} готово`, building: id,
+        });
+      }
+    }
+    const key = JSON.stringify(out);
+    if (key === this.feedKey) return;
+    this.feedKey = key;
+    this.onFeed?.(out);
+    this.onChange?.();
+  }
+
+  /** Состояние поменяли снаружи (отладка): записать и перерисовать */
+  commit() {
+    this.changed();
+  }
+
+  private changed() {
+    this.d.save.save();
+    this.feedKey = '';
+    this.onChange?.();
+  }
+}
+
+// ---------- жетоны: разметка ----------
+function img(name: string) {
+  const u = iconUrl(name);
+  return u ? `<img src="${u}" alt="">` : `<i class="st-noicon">${ITEM_NAME[name as RecipeId]?.slice(0, 1) ?? '?'}</i>`;
+}
+const CHECK = '<svg class="st-check" width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-ready"/></svg>';
+const MOON = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-moon"/></svg>';
+/** Кольцо прогресса вокруг молотка стройки */
+function ring(k: number) {
+  const r = 9, c = 2 * Math.PI * r;
+  return `<svg class="st-ring" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">` +
+    `<circle cx="12" cy="12" r="${r}" fill="none" stroke="#D8C9A6" stroke-width="3"/>` +
+    `<circle cx="12" cy="12" r="${r}" fill="none" stroke="#231C15" stroke-width="3" stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)"/>` +
+    `<svg x="5" y="5" width="14" height="14" viewBox="0 0 48 48"><use href="#j-build"/></svg></svg>`;
+}
+
+// ---------- работа: движение частей ----------
+function makeParts(points: Map<string, TransformNode>): Part[] {
+  const out: Part[] = [];
+  for (const [name, node] of points) {
+    const m = MOTION[name];
+    if (!m) continue;
+    const axis = partAxis(node, m);
+    if (!axis) continue;
+    out.push({
+      node, m, axis,
+      pos: node.position.clone(),
+      rot: (node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation)).clone(),
+      scale: node.scaling.clone(),
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+  return out;
+}
+
+/** Ось движения по форме узла: диск крутится вокруг самой тонкой стороны, качается — вокруг длинной */
+function partAxis(node: TransformNode, m: Motion): Vector3 | null {
+  const mesh = node as AbstractMesh;
+  if (!('getBoundingInfo' in mesh) || mesh.getTotalVertices() === 0) return m.kind === 'spin' ? Vector3.Up() : Vector3.Right();
+  const bb = mesh.getBoundingInfo().boundingBox;
+  const e = bb.extendSize;
+  // точка поворота не у самой детали (узел без своей опоры) — вращать нельзя, только сдвигать
+  if ((m.kind === 'spin' || m.kind === 'rock') && bb.center.length() > 0.35 * Math.max(e.x, e.y, e.z) * 2) return null;
+  const ax = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+  const len = [e.x, e.y, e.z];
+  const order = [0, 1, 2].sort((a, b) => len[a] - len[b]);
+  if (m.kind === 'spin') return ax[order[0]];
+  if (m.kind === 'slide') return ax[order[2]];
+  return ax[order[2]];
+}
+
+function animate(p: Part, on: boolean, t: number, dt: number) {
+  const { node, m } = p;
+  if (!on) {
+    // остановились — части плавно в покой (диск докручивается)
+    node.position.copyFrom(Vector3.Lerp(node.position, p.pos, Math.min(1, dt * 6)));
+    node.scaling.copyFrom(Vector3.Lerp(node.scaling, p.scale, Math.min(1, dt * 6)));
+    if (m.kind !== 'spin' && node.rotationQuaternion) Quaternion.SlerpToRef(node.rotationQuaternion, p.rot, Math.min(1, dt * 6), node.rotationQuaternion);
+    return;
+  }
+  const w = 2 * Math.PI;
+  const ph = p.phase;
+  switch (m.kind) {
+    case 'spin':
+      p.phase += m.speed * dt;
+      node.rotationQuaternion = p.rot.multiply(Quaternion.RotationAxis(p.axis, p.phase));
+      break;
+    case 'rock':
+      node.rotationQuaternion = p.rot.multiply(Quaternion.RotationAxis(p.axis, Math.sin(t * w * m.hz + ph) * (m.deg * Math.PI) / 180));
+      break;
+    case 'hop':
+      node.position.copyFrom(p.pos.add(new Vector3(0, Math.abs(Math.sin(t * Math.PI * m.hz + ph)) * m.m, 0)));
+      break;
+    case 'shake':
+      node.position.copyFrom(p.pos.add(new Vector3((Math.random() - 0.5) * m.m, (Math.random() - 0.5) * m.m, (Math.random() - 0.5) * m.m)));
+      break;
+    case 'squash':
+      node.scaling.copyFrom(p.scale.multiply(new Vector3(1, 1 + Math.sin(t * w * m.hz + ph) * m.k, 1)));
+      break;
+    case 'slide':
+      node.position.copyFrom(p.pos.add(p.axis.scale(Math.sin(t * w * m.hz + ph) * m.m)));
+      break;
+  }
+}
+

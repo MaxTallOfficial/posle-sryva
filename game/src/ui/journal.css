@@ -238,3 +238,4 @@ body:not(.started) .jh { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .j-rec { animation: none; }
 }
+.jh .j-pic { display: block; flex: none; width: 28px; height: 28px; object-fit: contain; }

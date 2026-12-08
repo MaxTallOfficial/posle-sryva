@@ -83,20 +83,63 @@ export function endTutorial(base: Base, now: number): void {
 
 export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'queue_full' | 'no_resources' }
 
-/** Ставит count вещей в очередь нужной постройки — все или ни одной. Сырьё списывается сразу. */
-export function enqueue(base: Base, storage: Storage, recipe: RecipeId, count: number, now: number): EnqueueResult {
+/** Можно ли поставить count вещей в очередь — без списания. Для окна: та же причина, что даст enqueue. */
+export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count: number, now: number): EnqueueResult {
   if (!Number.isInteger(count) || count < 1) throw new RangeError(`Количество должно быть целым и больше нуля: ${count}`)
   advance(base, now)
   const r: RecipeDef = RECIPES[recipe]
   const b = base.buildings[r.building]
   if (!b) return { ok: false, reason: 'not_built' }
   if (b.queue.length + count > levelDef(r.building, b.level).queue) return { ok: false, reason: 'queue_full' }
-  const cost: Yield = {}
-  for (const [id, n] of entries(r.cost)) cost[id] = n * count
-  if (!storage.take(cost)) return { ok: false, reason: 'no_resources' }
+  if (!storage.hasAll(times(r.cost, count))) return { ok: false, reason: 'no_resources' }
+  return { ok: true }
+}
+
+/** Ставит count вещей в очередь нужной постройки — все или ни одной. Сырьё списывается сразу. */
+export function enqueue(base: Base, storage: Storage, recipe: RecipeId, count: number, now: number): EnqueueResult {
+  const check = canEnqueue(base, storage, recipe, count, now)
+  if (!check.ok) return check
+  const r: RecipeDef = RECIPES[recipe]
+  const b = base.buildings[r.building]!
+  storage.take(times(r.cost, count))
   for (let i = 0; i < count; i++) b.queue.push(recipe)
   b.headEndsAt ??= now + itemMs(base, r.building, b, b.queue[0], now)
   return { ok: true }
+}
+
+function times(cost: Yield, count: number): Yield {
+  const out: Yield = {}
+  for (const [id, n] of entries(cost)) out[id] = n * count
+  return out
+}
+
+/** Сколько мест в очереди у постройки сейчас; 0 — не построена или ничего не делает. */
+export function queueSize(base: Base, id: BuildingId): number {
+  const b = base.buildings[id]
+  return b ? levelDef(id, b.level).queue : 0
+}
+
+export interface Slot {
+  recipe: RecipeId
+  startsAt: number
+  endsAt: number
+}
+
+/** Очередь по времени: когда начнётся и кончится каждая вещь. Ничего не меняет, кроме досчёта до now. */
+export function schedule(base: Base, id: BuildingId, now: number): Slot[] {
+  advance(base, now)
+  const b = base.buildings[id]
+  if (!b || b.headEndsAt === null) return []
+  const out: Slot[] = []
+  let end = b.headEndsAt
+  b.queue.forEach((recipe, i) => {
+    if (i > 0) end += itemMs(base, id, b, recipe, end)
+    out.push({ recipe, startsAt: 0, endsAt: end })
+  })
+  // первая: длительность по скорости сейчас (улучшение посреди вещи сдвигает только полосу, не время конца)
+  out[0].startsAt = Math.min(now, out[0].endsAt - itemMs(base, id, b, out[0].recipe, now))
+  for (let i = 1; i < out.length; i++) out[i].startsAt = out[i - 1].endsAt
+  return out
 }
 
 /** Забирает всё готовое: ресурсы — на склад, инструменты — герою. Возвращает, сколько чего забрано. */
@@ -120,16 +163,27 @@ export type BuildResult =
   | { ok: true; endsAt: number }
   | { ok: false; reason: 'max_level' | 'after_tutorial' | 'requires' | 'builder_busy' | 'no_resources' }
 
-/** Строит постройку или улучшает её на один уровень. Во время улучшения она работает на старом уровне. */
-export function build(base: Base, storage: Storage, id: BuildingId, now: number): BuildResult {
+export type BuildCheck = { ok: true; level: number; def: LevelDef } | Extract<BuildResult, { ok: false }>
+
+/** Можно ли строить или улучшать — без списания. Цену и время следующего уровня даёт def. */
+export function canBuild(base: Base, storage: Storage, id: BuildingId, now: number): BuildCheck {
   advance(base, now)
-  if (base.construction) return { ok: false, reason: 'builder_busy' }
   const level = (base.buildings[id]?.level ?? 0) + 1
+  if (base.construction) return { ok: false, reason: 'builder_busy' }
   const d: LevelDef | undefined = levelDef(id, level)
   if (!d) return { ok: false, reason: 'max_level' }
   if (base.tutorial && !d.tutorial) return { ok: false, reason: 'after_tutorial' }
   if (d.requires && (base.buildings[d.requires.building]?.level ?? 0) < d.requires.level) return { ok: false, reason: 'requires' }
-  if (!storage.take(d.cost)) return { ok: false, reason: 'no_resources' }
+  if (!storage.hasAll(d.cost)) return { ok: false, reason: 'no_resources' }
+  return { ok: true, level, def: d }
+}
+
+/** Строит постройку или улучшает её на один уровень. Во время улучшения она работает на старом уровне. */
+export function build(base: Base, storage: Storage, id: BuildingId, now: number): BuildResult {
+  const check = canBuild(base, storage, id, now)
+  if (!check.ok) return check
+  const { level, def: d } = check
+  storage.take(d.cost)
   if (base.tutorial) {
     finish(base, id, level)
     return { ok: true, endsAt: now }

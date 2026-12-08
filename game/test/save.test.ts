@@ -185,3 +185,17 @@ test('хранилище закрыто — игра идёт без сохра�
   assert.equal(o.shelter.credits, 100)
   assert.equal(o.save(), false)
 })
+
+test('места объектов на сетке переживают запись; старая запись без мест читается', () => {
+  const s = makeShelter()
+  s.places.set('workbench', { i: -3, j: 2, rot: 1 })
+  assert.deepEqual(reload(s).places.get('workbench'), { i: -3, j: 2, rot: 1 })
+  const old = JSON.parse(serializeShelter(makeShelter()))
+  delete old.places
+  const r = parseShelter(JSON.stringify(old), T0)
+  assert.ok(r.ok)
+  assert.equal(r.shelter.places.size, 0)
+  for (const bad of [{ i: 0.5, j: 0, rot: 0 }, { i: 0, j: 0, rot: 4 }, { i: 0, j: 0 }]) {
+    assert.equal(parseShelter(spoiled(s, 'places.workbench', bad), T0).ok, false)
+  }
+})
