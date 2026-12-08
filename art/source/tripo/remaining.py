@@ -27,6 +27,9 @@ def items(text):
                    prompt=p[1] if p else None, base=base[1] if base else None, desc=desc.strip())
 
 
+OLD = {f[:-4] for f in os.listdir(os.path.join(ROOT, 'art', 'export')) if f.endswith('.glb')}
+
+
 def has(i): return os.path.exists(os.path.join(ROOT, 'art', 'concept', 'tripo', i, 'concept.png'))
 
 
@@ -48,12 +51,13 @@ for fn in sorted(f for f in os.listdir(DOCS) if re.match(r'0[1-6] .+\.md$', f)):
     done = [o for o in allo if has(o['id'])]
     left = [o for o in ready if not has(o['id']) and o['prompt']]
     redo = [o for o in allo if o['id'] in REDO and o['prompt']]
-    main = [o for o in left if not is_stage(o)]
+    main = [o for o in left if not is_stage(o) and o['id'] not in OLD]
+    old = [o for o in left if not is_stage(o) and o['id'] in OLD]
     stages = [o for o in left if is_stage(o)]
     other = [o for o in allo if o['status'] != 'можно генерировать' and not has(o['id'])]
-    summary.append((fn[:2], title, len(allo), len(done), len(main), len(stages), len(other)))
+    summary.append((fn[:2], title, len(allo), len(done), len(old), len(main), len(stages), len(other)))
     s = [f'# Осталось: {title}', '',
-         f'Всего записей {len(allo)}, картинки уже есть у {len(done)}. Здесь {len(main)} вещей к генерации и {len(stages)} состояний в конце. '
+         f'Всего записей {len(allo)}, картинки уже есть у {len(done)}. Здесь {len(main)} вещей к генерации; ещё {len(old)} уже сделаны раньше в Blender и {len(stages)} состояний — отдельными разделами в конце. '
          'Сделанные вещи сюда не попадают: их список — `design/Промпты моделей/Сделанные картинки.md`.', '',
          'К каждому промпту приложить две картинки-образца: `art/concept/tripo/style/board_buildings.png` и `board_props.png` (первая и вторая). '
          'Где написано «третьей приложить» — ещё и эту картинку, последней. Формат 1:1, одна картинка за раз.', '',
@@ -77,6 +81,16 @@ for fn in sorted(f for f in os.listdir(DOCS) if re.match(r'0[1-6] .+\.md$', f)):
             if o['base']:
                 s += [f"Третьей приложить: `art/concept/tripo/{o['base']}/concept.png`" + ('' if has(o['base']) else ' (её ещё нет: сначала нарисовать эту вещь)'), '']
             s += ['```text', o['prompt'], '```', '']
+    if old:
+        s += [f'## Уже сделаны раньше в Blender — {len(old)}', '',
+              'У этих вещей есть готовая модель `art/export/ID.glb` (старая, сделана скриптами в Blender). Картинки нет. '
+              'Генерировать, только если старую модель решено заменить.', '']
+        for o in old:
+            n += 1
+            s += [f"### {n}. `{o['id']}` — {o['name']}", '', o['desc'], '', f"Старая модель: `art/export/{o['id']}.glb`", '',
+                  f"Сохранить как: `art/concept/tripo/{o['id']}/concept.png`", '']
+            if o['base']: s += [f"Третьей приложить: `art/concept/tripo/{o['base']}/concept.png`", '']
+            s += ['```text', o['prompt'], '```', '']
     if stages:
         s += [f'## Состояния уже нарисованных вещей — {len(stages)}', '',
               'Та же вещь в другом виде (разобрана, пустая, починена). Генерировать, только если решено, что нужна отдельная картинка; иначе — в Blender из готовой модели.', '']
@@ -90,8 +104,8 @@ for fn in sorted(f for f in os.listdir(DOCS) if re.match(r'0[1-6] .+\.md$', f)):
         s += [f"- `{o['id']}` {o['name']} — {o['status']}" for o in other] + ['']
     open(os.path.join(OUT, fn), 'w', encoding='utf-8').write('\n'.join(s))
 
-t = ['| Раздел | Всего | Картинки есть | К генерации | Состояния | Пока не генерировать |', '|---|---|---|---|---|---|']
-t += [f'| [{n} {ti}]({(n + " " + ti).replace(" ", "%20")}.md) | {a} | {d} | {m} | {st} | {o} |' for n, ti, a, d, m, st, o in summary]
+t = ['| Раздел | Всего | Картинка есть | Старая модель Blender, картинки нет | К генерации | Состояния | Пока не генерировать |', '|---|---|---|---|---|---|---|']
+t += [f'| [{n} {ti}]({(n + " " + ti).replace(" ", "%20")}.md) | {a} | {d} | {ol} | {m} | {st} | {o} |' for n, ti, a, d, ol, m, st, o in summary]
 head = open(os.path.join(OUT, '00 Сводка.md'), encoding='utf-8').read().split('<!-- таблица -->')
 open(os.path.join(OUT, '00 Сводка.md'), 'w', encoding='utf-8').write(head[0] + '<!-- таблица -->\n' + '\n'.join(t) + '\n<!-- таблица -->' + head[2])
 print('\n'.join(t))
