@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 01:16",
+"at": "2026-12-09 01:59",
 "files": {
-"data.json": "d1928f3c0e923f62",
-"glb.json": "5aa9bcd11b3739b8",
+"data.json": "4f5da0504bf77716",
+"glb.json": "fcc51d54db6e7a9c",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -88,7 +88,7 @@
 "img/b/toolbox_old.webp": "6e8a6b17a5d12ca4",
 "img/b/workbench_0.webp": "f86bfd4ae06bc217",
 "img/b/workbench_1.webp": "986c83b6cef0899d",
-"img/b/workbench_2.webp": "4c8c7e9a7b9829ab",
+"img/b/workbench_2.webp": "93a3267a61b9d4fe",
 "img/b/worker_builder_1.webp": "0567811fa25a69db",
 "img/b/wpn_pipe.webp": "98d70038b4b6a586",
 "img/b/yard_pole.webp": "eee1f0c858f9020a",
@@ -243,12 +243,12 @@
 "img/t/toolbox_old.webp": "173f020b1cf9d4dd",
 "img/t/workbench_0.webp": "3e38d7451d071f50",
 "img/t/workbench_1.webp": "ee752fcc04f219c1",
-"img/t/workbench_2.webp": "5255f9071a3c18d2",
+"img/t/workbench_2.webp": "bcc947ce24130073",
 "img/t/worker_builder_1.webp": "6c6f363b8965579c",
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "61e6daf356098633",
-"meta.json": "82e7ddcc7bf15b0b",
+"meta.json": "b76b01369f72158f",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1167,7 +1167,7 @@
 "wild_moonflower": "|",
 "workbench_0": "9690c7f76a63d675|",
 "workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
-"workbench_2": "3c163408dddcb87e|8e76dee906f00a68b9e3.glb",
+"workbench_2": "effad35ea8a5e7c0|8209cff77a2fb9f25685.glb1b3a1fc70fb01a5e4c79.glb",
 "workbench_3": "|",
 "workbench_4": "|",
 "workbench_5": "|",
@@ -1226,5 +1226,5 @@
 "yard_pole": "bcf8b3d0e893b93f|"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796753794-ce9d"
+"version": "1796756378-e441"
 }
