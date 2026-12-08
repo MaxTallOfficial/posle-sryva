@@ -174,6 +174,10 @@ def prompts():
     return out
 
 
+def jload(p):
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
 def root_id(i):
     return re.sub(r'(_s\d+|_\d+|_[a-f]|_lit|_wreck|_ripe|_planted|_harvested|_empty|_full|_broken|_open|_fixed)$', '', i)
 
@@ -192,6 +196,8 @@ def build():
     recs = records()
     byid = {o['id']: o for o in recs}
     rd, pr = redo(), prompts()
+    rd.update(jload(os.path.join(TRIPO, 'redo.json')))  # «переделать картинку» с сайта
+    approved = jload(os.path.join(TRIPO, 'approved.json'))  # «утвердить модель» с сайта
     scores = json.load(open(os.path.join(TRIPO, 'scores.json'), encoding='utf-8')) if os.path.exists(os.path.join(TRIPO, 'scores.json')) else {}
     ledger = json.load(open(os.path.join(TRIPO, 'ledger.json'), encoding='utf-8')) if os.path.exists(os.path.join(TRIPO, 'ledger.json')) else {}
     brak = json.load(open(os.path.join(TRIPO, 'brak.json'), encoding='utf-8')) if os.path.exists(os.path.join(TRIPO, 'brak.json')) else {}
@@ -251,6 +257,8 @@ def build():
                 it['bk'] = bk
         if i in rd:
             it['redo'] = rd[i]
+        if i in approved:
+            it['ok'] = approved[i].get('date') or 1
         if i in scores:
             sc = scores[i]
             it['sc'] = {k: sc.get(k) for k in ('style', 'spec', 'render', 'forms', 'values', 'palette', 'surface', 'presentation', 'missing', 'extra', 'reason')}

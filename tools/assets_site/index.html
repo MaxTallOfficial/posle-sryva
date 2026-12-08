@@ -210,6 +210,15 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
 .ic img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--card);border:1px solid var(--line);border-radius:4px}
 .ic:hover img{border-color:var(--ink)}
 
+.qact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.go{background:var(--good);border-color:var(--good);color:var(--card)}
+.qnote{border-radius:6px;padding:8px 12px;margin:12px 0 0;font-size:15px;border:1px solid var(--line);background:var(--card)}
+.qnote.new,.qnote.work{border-color:var(--ochre);background:color-mix(in srgb,var(--ochre) 12%,var(--card))}
+.qnote.fail{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 12%,var(--card))}
+.mk.q{border:1px solid var(--ochre);color:var(--ochre)}
+.qh{margin:22px 0 6px;font-size:18px}
+.qrow{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
+.qrow .bgh{margin:0}
 #lb{width:min(1400px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:0;border-radius:8px;background:#0d0f0e;color:#e9e4d8}
 #lb::backdrop{background:#000c}
 #lb figure{margin:0}#lb img{display:block;width:100%;max-height:86dvh;object-fit:contain}
@@ -233,7 +242,7 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
  <div class="plates" id="plates"></div>
 </header>
 <nav class="tabs band" id="tabs" aria-label="Разделы сайта">
- <a href="#all" data-t="all">Вещи</a><a href="#brak" data-t="brak">Брак <b id="nbrak"></b></a><a href="#v1" data-t="v1">История 1.0 <b id="nv1"></b></a>
+ <a href="#all" data-t="all">Вещи</a><a href="#brak" data-t="brak">Брак <b id="nbrak"></b></a><a href="#queue" data-t="queue">Очередь <b id="nq"></b></a><a href="#v1" data-t="v1">История 1.0 <b id="nv1"></b></a>
 </nav>
 <main>
  <section id="v-all">
@@ -262,6 +271,11 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
   <div class="chips" id="bsrc" style="margin-bottom:8px"></div>
   <div id="blist"></div>
  </section>
+ <section id="v-queue" class="band" hidden>
+  <div class="vh"><h2>Очередь для Claude</h2><p>Здесь всё, что ты решил по вещам: сделать 3D, переделать картинку или 3D, утвердить модель. Claude берёт очередь в работу, когда ты пишешь ему «обработай очередь»: генерирует в Tripo, дорабатывает в Blender, отправляет на GitHub и меняет статус здесь.</p></div>
+  <p class="dbn" id="dbq" hidden></p>
+  <div id="qlist"></div>
+ </section>
  <section id="v-v1" class="band" hidden>
   <div class="vh"><h2>История 1.0</h2><p>Модели первой версии, собранные в Blender. Их забраковали и перешли на Tripo; значки оставлены для сравнения. Значок с той же вещью в плане открывает её карточку.</p></div>
   <div class="v1g" id="v1g"></div>
@@ -288,7 +302,7 @@ const ihash=id=>'item-'+id.replace(/_/g,'-');
 const vkey=(id,f)=>id+'__'+(f==='concept.png'?'concept':f.replace(/^brak\//,'').replace(/\.[^.]+$/,'').replace(/\W/g,'_'));
 const nowStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const pane=$('#pane'),lb=$('#lb');
-let data=[],meta={sections:[]},G={},byId=new Map(),verdicts=new Map(),db=null,dbMsg='',lastTab='all',cur=null,curM='',v1done=false,bsrc='all',P=null;
+let data=[],meta={sections:[]},G={},queue=new Map(),byId=new Map(),verdicts=new Map(),db=null,dbMsg='',lastTab='all',cur=null,curM='',v1done=false,bsrc='all',P=null;
 const LS='pslv-assets-f1',F0={q:'',sec:'0',pri:'all',stat:'all',low:false,nw:false,sort:'sec'};
 let F={...F0};
 try{Object.assign(F,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
@@ -309,7 +323,7 @@ function card(x){
  const pend=x.im&&pendBrak(x);
  const pic=x.im?`<img src="img/t/${esc(x.id)}.webp" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
  const sc=x.sc?`<i class="sc ${tier(x.sc.style)}" title="Стиль ${x.sc.style} из 10${x.sc.old?', балл от прежней картинки':''}">${x.sc.style}${x.sc.old?'?':''}</i>`:'';
- return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks"><i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.v1?'<i class="mk v">1.0</i>':''}${x.redo?'<i class="mk bad">переделать</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
+ return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks"><i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.v1?'<i class="mk v">1.0</i>':''}${x.redo?'<i class="mk bad">переделать</i>':''}${x.probe?'<i class="mk v">проба</i>':''}${x.ok?'<i class="mk on">утверждено</i>':''}${qTag(x)}</span></span></button>`;
 }
 function base(x){
  if(F.sec!=='0'&&x.s!==+F.sec)return false;
@@ -380,7 +394,7 @@ function brakBox(){
 }
 function paintPane(){
  if(!pane.open||!cur)return;
- brakBox();
+ brakBox();qBox();
  const pk=$('#pk');if(pk)pk.innerHTML=cur.bk.map(b=>bkFig(cur,b)).join('');
 }
 function openItem(id){
@@ -392,7 +406,7 @@ function openItem(id){
  const facts=[['Приоритет',x.p],['Статус',ST[x.st]||x.st],['Вид',KIND[x.k]||x.k],['Размер',sz],['Норма треугольников',x.fc?fmt(x.fc):''],['Кредиты Tripo',x.cr?fmt(x.cr)+' кр.':'']].filter(f=>f[1]);
  pane.innerHTML=`<div class="pin"><header class="ph"><div><h2>${esc(x.n)}</h2><p>${esc(x.id)} · ${esc(meta.sections[x.s-1])}</p></div><button class="x" data-act="close" aria-label="Закрыть">✕</button></header><div class="pb">
  ${ms.length>1?`<div class="seg">${ms.map(([k,l])=>`<button data-act="media" data-m="${k}">${l}</button>`).join('')}</div>`:''}
- <div class="mbox" id="mbox"></div><div class="minfo" id="minfo"></div><div id="pbk"></div>
+ <div class="mbox" id="mbox"></div><div class="minfo" id="minfo"></div><div id="pq"></div><div id="pbk"></div>
  ${x.redo?`<p class="warn"><b>На переделку:</b> ${esc(x.redo)}</p>`:''}
  <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
  ${x.d?`<p>${esc(x.d)}</p>`:''}${x.no?`<p class="note">${esc(x.no)}</p>`:''}
@@ -446,6 +460,37 @@ async function fillPrompt(x){
  }catch(e){el.textContent='Промпты не загрузились.'}
 }
 
+const ACT={'3d':'сделать 3D','redo_img':'переделать картинку','redo_3d':'переделать 3D','ok':'утвердить модель'};
+const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
+function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="mk q${v.status==='fail'?' bad':''}">${v.status==='work'?'в работе':v.status==='fail'?'не вышло':'в очереди'}</i>`}
+function qBox(){
+ const x=cur,el=$('#pq');if(!el)return;
+ const v=queue.get(x.id),hd=(meta.credits||{}).hd||40;
+ if(v&&v.status!=='done'&&v.status!=='fail'){el.innerHTML=`<p class="qnote ${v.status}"><b>${esc(ACT[v.action]||v.action)}</b> — ${esc(QST[v.status]||v.status)}${v.note?': '+esc(v.note):''}${v.msg?`<br><span class="mute">${esc(v.msg)}</span>`:''}${v.status==='new'?` · <button class="lnk" data-act="qundo" data-id="${esc(x.id)}">отменить</button>`:''}</p>`;return}
+ let h=v?`<p class="qnote ${v.status}"><b>${esc(ACT[v.action]||v.action)}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
+ const b=[];
+ if(x.st==='ready'&&x.im&&!has3(x))b.push(`<button class="btn go" data-act="q" data-a="3d">В 3D · ${hd} кр.</button>`);
+ if(x.im)b.push('<button class="btn" data-act="qform" data-a="redo_img">Переделать картинку</button>');
+ if(has3(x)&&!x.ok)b.push('<button class="btn go" data-act="q" data-a="ok">Утвердить модель</button>');
+ if(has3(x))b.push(`<button class="btn" data-act="qform" data-a="redo_3d">Переделать 3D</button>`);
+ if(x.ok)h+=`<p class="qnote done"><b>Модель утверждена</b>${x.ok!==1?' '+esc(fmtDate(x.ok)):''}</p>`;
+ el.innerHTML=h+(b.length?`<div class="qact">${b.join('')}</div><form class="bk-form" id="qf" hidden><input name="r" maxlength="300" placeholder="Что поправить" aria-label="Что поправить"><input type="hidden" name="a"><button class="btn go" type="submit">Отправить</button><button class="btn" type="button" data-act="qcancel">Отмена</button></form>`:'');
+}
+async function setQ(x,action,note){
+ if(!db){toast(dbMsg||'База недоступна: решение не сохранить.');return}
+ try{await db.collection('queue').doc(x.id).set({id:x.id,name:x.n,action,note:note||'',status:'new',at:nowStr()});toast(`В очереди: ${ACT[action]}. Скажи Claude «обработай очередь».`)}
+ catch(e){toast(e&&e.code==='invalid_argument'?'Нет прав записи в очередь.':'Не сохранилось, попробуй ещё раз.')}
+}
+function renderQueue(){
+ const dq=$('#dbq');dq.hidden=!dbMsg;dq.textContent=dbMsg;
+ const all=[...queue.values()],hd=(meta.credits||{}).hd||40;
+ const order=['work','new','fail','done'];
+ const n3=all.filter(v=>v.status==='new'&&(v.action==='3d'||v.action==='redo_3d')).length;
+ $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(n3*hd)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
+  (order.map(st=>{const vs=all.filter(v=>v.status===st).sort((a,b)=>(a.at<b.at?1:-1));if(!vs.length)return '';
+   return `<h3 class="qh">${QST[st][0].toUpperCase()+QST[st].slice(1)} — ${vs.length}</h3>`+vs.map(v=>{const x=byId.get(v.id)||{id:v.id,n:v.name||v.id};
+    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(ACT[v.action]||v.action)} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
+}
 function renderBrak(){
  const n=data.reduce((a,x)=>a+(x.bk?x.bk.length:0),0);
  $('#bsrc').innerHTML=[['all','Все'],['user','С сайта'],['tripo','Варианты Tripo'],['history','Прежние версии']].map(([k,l])=>`<button class="chip${bsrc===k?' on':''}" data-bsrc="${k}">${l}<small>${k==='all'?n:data.reduce((a,x)=>a+(x.bk?x.bk.filter(b=>b.o===k).length:0),0)}</small></button>`).join('');
@@ -458,21 +503,24 @@ function renderBrak(){
 }
 function renderV1(){$('#v1g').innerHTML=(meta.v1||[]).map(i=>`<button class="ic" data-v1="${esc(i)}"><img src="v1/${esc(i)}.webp" loading="lazy" alt="">${esc(i)}</button>`).join('')}
 function show(t){
- for(const k of ['all','brak','v1'])$('#v-'+k).hidden=k!==t;
+ for(const k of ['all','brak','queue','v1'])$('#v-'+k).hidden=k!==t;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
  if(t==='brak')renderBrak();
+ if(t==='queue')renderQueue();
  if(t==='v1'&&!v1done){renderV1();v1done=true}
 }
 function route(){
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('item-')){if(data.length){show(lastTab);openItem(h.slice(5).replace(/-/g,'_'))}return}
- lastTab=['brak','v1'].includes(h)?h:'all';show(lastTab);
+ lastTab=['brak','queue','v1'].includes(h)?h:'all';show(lastTab);
  if(pane.open)pane.close();
 }
 function paintAll(){
  if(!data.length)return;
  renderGrid();
  if(!$('#v-brak').hidden)renderBrak();else $('#nbrak').textContent=meta.brak+(verdicts.size?' +'+verdicts.size:'');
+ if(!$('#v-queue').hidden)renderQueue();
+ const qa=[...queue.values()].filter(v=>v.status!=='done').length;$('#nq').textContent=qa||'';
  paintPane();
 }
 async function setV(x,file,verdict,reason){
@@ -483,13 +531,14 @@ async function setV(x,file,verdict,reason){
  }catch(e){toast(e&&e.code==='invalid_argument'?'Нет прав записи в базу этого сайта.':e&&e.code==='quota_exceeded'?'База переполнена: попроси Claude обновить сайт.':'Не сохранилось, попробуй ещё раз.');return false}
 }
 async function initDb(){
- dbMsg='Подключаю базу брака…';
+ dbMsg='Подключаю базу сайта…';
  try{db=typeof claude!=='undefined'&&claude.use?await claude.use('db'):null}catch(e){db=null}
- if(!db){dbMsg='База брака недоступна в этом просмотре: отправлять в брак и возвращать сейчас нельзя.';paintAll();return}
+ if(!db){dbMsg='База сайта недоступна в этом просмотре: брак и очередь сейчас не сохранить.';paintAll();return}
  dbMsg='';
- const t=setTimeout(()=>{dbMsg='База брака пока не отвечает — решения могут быть не видны.';paintAll()},10000);
+ const t=setTimeout(()=>{dbMsg='База сайта пока не отвечает — решения могут быть не видны.';paintAll()},10000);
+ db.collection('queue').onSnapshot(s=>{queue=new Map(s.docs.map(d=>[d.id,d.data()]));paintAll()},e=>{dbMsg='Очередь отключилась'+(e&&e.code?' ('+e.code+')':'')+'.';paintAll()});
  db.collection('brak').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);dbMsg=''}verdicts=new Map(s.docs.map(d=>[d.id,d.data()]));paintAll()},
-  e=>{clearTimeout(t);dbMsg='База брака отключилась'+(e&&e.code?' ('+e.code+')':'')+'.';paintAll()});
+  e=>{clearTimeout(t);dbMsg='База сайта отключилась'+(e&&e.code?' ('+e.code+')':'')+'.';paintAll()});
 }
 
 document.addEventListener('click',async e=>{
@@ -515,6 +564,14 @@ document.addEventListener('click',async e=>{
   if(!a.classList.contains('arm')){a.classList.add('arm');a.textContent=x.im?'Точно? Нынешняя уйдёт в брак':'Точно вернуть?';setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent='Вернуть'}},5000);return}
   a.disabled=true;await setV(x,d.f,'restore','');a.disabled=false;
  }
+ else if(act==='q'){
+  if(!cur)return;
+  if(d.a==='3d'&&!a.classList.contains('arm')){a.classList.add('arm');a.textContent=`Точно? Спишется ≈${(meta.credits||{}).hd||40} кр.`;setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent=`В 3D · ${(meta.credits||{}).hd||40} кр.`}},5000);return}
+  a.disabled=true;await setQ(cur,d.a,'');a.disabled=false;
+ }
+ else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?'Что не так с моделью — Claude скажет цену до новой генерации':'Что не так с картинкой';f.r.focus()}
+ else if(act==='qcancel')$('#qf').hidden=true;
+ else if(act==='qundo'){if(!db){toast(dbMsg);return}try{await db.collection('queue').doc(d.id).delete();toast('Убрано из очереди.')}catch(err){toast('Не получилось убрать.')}}
  else if(act==='copy'){
   const pre=$('#ptext');
   try{await navigator.clipboard.writeText(pre.textContent);a.textContent='Скопировано'}
@@ -523,7 +580,9 @@ document.addEventListener('click',async e=>{
  }
 });
 pane.addEventListener('submit',async e=>{
- e.preventDefault();const f=e.target;if(f.id!=='bkf'||!cur)return;
+ e.preventDefault();const f=e.target;
+ if(f.id==='qf'&&cur){const note=f.r.value.trim();if(!note){f.r.focus();toast('Напиши, что поправить.');return}const sb=f.querySelector('[type=submit]');sb.disabled=true;await setQ(cur,f.a.value,note);sb.disabled=false;return}
+ if(f.id!=='bkf'||!cur)return;
  const b=f.querySelector('[type=submit]');b.disabled=true;await setV(cur,'concept.png','brak',f.r.value.trim());b.disabled=false;
 });
 pane.addEventListener('click',e=>{if(e.target===pane)pane.close()});
