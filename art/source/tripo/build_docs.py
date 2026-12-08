@@ -25,10 +25,13 @@ WEAR = {'slight': 'Slightly worn: rubbed edges.', 'working': 'Worn but in use: a
         'ruin': 'Ruined by six years outdoors: rust, broken edges.', 'none': ''}
 STYLE = ('Style: stylized hand-painted game asset, big clean shapes, every part a separate raised volume, wide chamfered edges catching light. '
          'Strong contrast: light top faces, darker sides, deep shading where parts meet. Matte materials, few large wear patches. Not cartoon, not photorealistic.')
-# Игровая камера: юго-восток, 45° — видны перед (слева на экране) и правый бок («Камера и сетка» §2). Картинка показывает те же стороны.
-ISO = 'three-quarter view from the front-right and above: the front side faces lower-left, the right side faces lower-right'
-HAND = 'lying side view, slightly turned, the whole length visible'
-VIEW = {'tool': HAND, 'melee': HAND, 'gun': HAND}
+# Одна картинка — четыре вида 2 × 2 (решение пользователя 2026-12-08). «Правый бок» — правый для зрителя, который смотрит на перед.
+ISO = ('Orthographic, each side seen straight on, camera raised about 25 degrees so the top faces are visible.')
+HAND = ('Orthographic, camera level. The object stands upright as on a turntable, working end up, handle down; '
+        'front and back show the broad side, right and left show the narrow edge.')
+GUN = ('Orthographic, camera level. The weapon is horizontal as on a turntable: front shows its side with the muzzle pointing right, '
+       'right looks into the muzzle, back shows the other side, left looks at the rear end.')
+VIEW = {'tool': HAND, 'melee': HAND, 'gun': GUN}
 NEG = 'text, letters, numbers, logo, ground, base, shadow, people, extra objects, tiny clutter, scratches noise, speckles, low poly, cartoon, photorealistic'
 FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gun': 8000, 'small': 2000, 'medfood': 3000, 'pack': 4000,
          'vehicle': 18000, 'machine': 10000, 'boss': 30000, 'prop': 4000, 'nature': 3000}
@@ -55,9 +58,13 @@ def prompt_text(o):
 
 
 def prompt_image(o):
-    v = VIEW.get(o['kind'], ISO)
-    return (f'Concept art for 3D modeling, square image. One single object, whole and centered, {v}. Plain flat light grey background, '
-            f'soft even light, no cast shadow, no ground.\n\n{prompt_text(o)}\nNever add: {NEG}.')
+    return ('Turnaround sheet of ONE object for 3D modeling. Square image, highest resolution, 2 x 2 grid of equal cells: '
+            'top-left FRONT, top-right RIGHT SIDE (the side on the viewer\'s right in the front view), bottom-left BACK, bottom-right LEFT SIDE. '
+            'The same object in every cell: identical parts, shape, colours and wear, same scale; it only turns by 90 degrees. '
+            f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
+            'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
+            'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
+            f'{prompt_text(o)}\nNever add: {NEG}.')
 
 
 def has_image(o):
@@ -127,7 +134,7 @@ def main():
     if '--check' in a or errs: return sys.exit(1 if errs else 0)
     os.makedirs(OUT, exist_ok=True)
     idx = ['# Промпты моделей для Tripo', '', 'Собрано скриптом `art/source/tripo/build_docs.py` из `art/source/tripo/objects/`. Руками не править. '
-           'Правила — `art/source/tripo/ПРАВИЛА.md`.', '', 'Порядок: промпт → картинка в ChatGPT → проверка картинки → модель в Tripo → проверка модели → GitHub. '
+           'Правила — `art/source/tripo/ПРАВИЛА.md`.', '', 'Порядок: промпт → картинка с четырьмя видами (GPT Image 2.5 в Tripo Studio, 1:1, 4K) → проверка картинки → модель в Tripo → проверка модели → GitHub. '
            'Какие картинки ещё нужны, видно в [очереди](Очередь%20картинок.md).', '', '| Раздел | Всего | Можно генерировать | Нужно решение | После героя | Не для Tripo |', '|---|---|---|---|---|---|']
     for b, v in data.items():
         t = TITLES.get(b, b); fn = f'{b[:2]} {t}.md'
