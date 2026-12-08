@@ -272,7 +272,7 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
   <div id="blist"></div>
  </section>
  <section id="v-queue" class="band" hidden>
-  <div class="vh"><h2>Очередь для Claude</h2><p>Здесь всё, что ты решил по вещам: сделать 3D, переделать картинку или 3D, утвердить модель. Claude берёт очередь в работу, когда ты пишешь ему «обработай очередь»: генерирует в Tripo, дорабатывает в Blender, отправляет на GitHub и меняет статус здесь.</p></div>
+  <div class="vh"><h2>Очередь для Claude</h2><p>Здесь всё, что ты решил по вещам: сделать 3D, переделать картинку или 3D, утвердить модель. Claude проверяет очередь сам каждые 20 минут, пока на компьютере открыто приложение Claude, а сразу — по словам «обработай очередь». Он генерирует в Tripo, дорабатывает в Blender, отправляет на GitHub и меняет статус здесь. Брак применяется так же.</p></div>
   <p class="dbn" id="dbq" hidden></p>
   <div id="qlist"></div>
  </section>
@@ -478,7 +478,7 @@ function qBox(){
 }
 async function setQ(x,action,note){
  if(!db){toast(dbMsg||'База недоступна: решение не сохранить.');return}
- try{await db.collection('queue').doc(x.id).set({id:x.id,name:x.n,action,note:note||'',status:'new',at:nowStr()});toast(`В очереди: ${ACT[action]}. Скажи Claude «обработай очередь».`)}
+ try{await db.collection('queue').doc(x.id).set({id:x.id,name:x.n,action,note:note||'',status:'new',at:nowStr()});toast(`В очереди: ${ACT[action]}. Claude возьмёт в течение 20 минут.`)}
  catch(e){toast(e&&e.code==='invalid_argument'?'Нет прав записи в очередь.':'Не сохранилось, попробуй ещё раз.')}
 }
 function renderQueue(){
@@ -496,7 +496,7 @@ function renderBrak(){
  $('#bsrc').innerHTML=[['all','Все'],['user','С сайта'],['tripo','Варианты Tripo'],['history','Прежние версии']].map(([k,l])=>`<button class="chip${bsrc===k?' on':''}" data-bsrc="${k}">${l}<small>${k==='all'?n:data.reduce((a,x)=>a+(x.bk?x.bk.filter(b=>b.o===k).length:0),0)}</small></button>`).join('');
  const dbn=$('#dbn');dbn.hidden=!dbMsg;dbn.textContent=dbMsg;
  const pv=[...verdicts.entries()];
- $('#pend').innerHTML=pv.length?`<div class="pendbox"><h3>Ждут обновления сайта — ${pv.length}</h3><p class="mute" style="margin:0 0 6px">Их применит Claude: скажи «обнови сайт ассетов».</p>${pv.map(([k,v])=>`<div class="prow"><b>${v.verdict==='brak'?'В брак':'Вернуть'}:</b> <button class="lnk" data-open="${esc(v.id)}">${esc(v.name||v.id)}</button>${v.file!=='concept.png'?' · '+esc(v.file):''}${v.reason?' — '+esc(v.reason):''} · <button class="lnk" data-act="undo" data-k="${esc(k)}">отменить</button></div>`).join('')}</div>`:'';
+ $('#pend').innerHTML=pv.length?`<div class="pendbox"><h3>Ждут обновления сайта — ${pv.length}</h3><p class="mute" style="margin:0 0 6px">Claude применит их сам в течение 20 минут, пока открыто приложение.</p>${pv.map(([k,v])=>`<div class="prow"><b>${v.verdict==='brak'?'В брак':'Вернуть'}:</b> <button class="lnk" data-open="${esc(v.id)}">${esc(v.name||v.id)}</button>${v.file!=='concept.png'?' · '+esc(v.file):''}${v.reason?' — '+esc(v.reason):''} · <button class="lnk" data-act="undo" data-k="${esc(k)}">отменить</button></div>`).join('')}</div>`:'';
  const gs=data.filter(x=>x.bk&&x.bk.some(b=>bsrc==='all'||b.o===bsrc));
  $('#blist').innerHTML=gs.map(x=>`<div class="bgp"><button class="bgh" data-open="${esc(x.id)}">${x.im?`<img src="img/t/${esc(x.id)}.webp" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.id)} · ${x.im?'сейчас есть картинка':'сейчас картинки нет'}</small></span></button><div class="bgr">${x.bk.filter(b=>bsrc==='all'||b.o===bsrc).map(b=>bkFig(x,b)).join('')}</div></div>`).join('')||'<p class="mute">Здесь пусто.</p>';
  $('#nbrak').textContent=n+(pv.length?' +'+pv.length:'');
@@ -569,7 +569,7 @@ document.addEventListener('click',async e=>{
   if(d.a==='3d'&&!a.classList.contains('arm')){a.classList.add('arm');a.textContent=`Точно? Спишется ≈${(meta.credits||{}).hd||40} кр.`;setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent=`В 3D · ${(meta.credits||{}).hd||40} кр.`}},5000);return}
   a.disabled=true;await setQ(cur,d.a,'');a.disabled=false;
  }
- else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?'Что не так с моделью — Claude скажет цену до новой генерации':'Что не так с картинкой';f.r.focus()}
+ else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?`Что не так с моделью (новая генерация ≈${(meta.credits||{}).hd||40} кр.)`:'Что не так с картинкой';f.querySelector('[type=submit]').textContent=d.a==='redo_3d'?`Отправить · ${(meta.credits||{}).hd||40} кр.`:'Отправить';f.r.focus()}
  else if(act==='qcancel')$('#qf').hidden=true;
  else if(act==='qundo'){if(!db){toast(dbMsg);return}try{await db.collection('queue').doc(d.id).delete();toast('Убрано из очереди.')}catch(err){toast('Не получилось убрать.')}}
  else if(act==='copy'){
