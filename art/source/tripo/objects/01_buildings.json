@@ -485,22 +485,23 @@
   "family": "nature",
   "kind": "building",
   "size_m": [
-   1.5,
-   1.5,
-   0.15
+   1.4,
+   1.4,
+   0.25
   ],
   "faces": 2000,
-  "summary_ru": "Квадрат вскопанной тёмной почвы с комьями, ровно одна клетка сетки.",
-  "what_en": "Square garden bed of freshly dug soil, nothing planted",
+  "summary_ru": "Вскопанная грядка: три высоких мягких гребня рыхлой земли с бороздами между ними, края неровные, осыпавшиеся. Не плита.",
+  "what_en": "Freshly dug vegetable garden bed: loose earth raked into rows, nothing planted",
   "parts": [
-   "one low square slab of dark brown dug soil, four straight edges, the same on all four sides",
-   "top: large flattened soil clods, half sunk into the slab, spread evenly from edge to edge, none sticking out beyond the four straight edges"
+   "exactly three long parallel raised ridges of loose dark soil, running from front to back, rounded tops, each ridge slightly uneven and crumbly",
+   "two deep rounded furrows between the ridges, darker moist soil inside",
+   "outer edge: loose soil sloping softly down to the ground on all four sides, irregular hand-dug outline with rounded corners, a few small crumbs of soil at the foot; no vertical sides"
   ],
-  "proportions": "width : depth : height = 10 : 10 : 1. Exact square outline, flat bottom, same height at all four sides. Clods are large, each about one tenth of the width, rising only by one third of the total height. The raised camera shows the whole square top: in the picture each view is about half as tall as it is wide.",
+  "proportions": "width : depth : height = 5.6 : 5.6 : 1. Roughly as wide as deep, with an organic outline, not a square tile. The three ridges have equal width and height; the furrows go down to one third of the height. Soil is made of small and medium soft crumbs, no big flat lumps.",
   "tones": [
-   "dry tops of the clods",
-   "brown soil",
-   "none, only soil"
+   "lighter dry crumbs on the ridge tops",
+   "warm dark brown loose soil",
+   "very dark moist furrows"
   ],
   "wear": "none",
   "forbid": [
@@ -509,8 +510,14 @@
    "seeds",
    "grass",
    "stones",
+   "cobblestones",
+   "paving",
+   "cracked plates",
    "shovel",
-   "regular furrows"
+   "square slab",
+   "straight cut edges",
+   "vertical sides",
+   "flat tile"
   ],
   "separate": [
    "культура `crop_potato` и другие растения",
@@ -521,15 +528,15 @@
    "bubble"
   ],
   "variants": "«Посажено» и «после сбора» — записи `bed_planted` и `bed_harvested`. Делать их в Blender из этой же сетки, чтобы размер и края совпали.",
-  "note": "Нужны 4 гнезда для культуры (ТЗ 7.3), имён у них в документах нет. Грядок в кадре много, поэтому до 2000 треугольников (ТЗ 9.1: 15 000 на все грядки, культуры и мелочи).",
+  "note": "Нужны 4 гнезда для культуры (ТЗ 7.3), имён у них в документах нет. Грядок в кадре много, поэтому до 2000 треугольников (ТЗ 9.1: 15 000 на все грядки, культуры и мелочи). Вид изменён по слову пользователя 2026-12-08: «чтобы была как грядка, а не прямоугольник» — гребни и осыпавшиеся края вместо плиты.",
   "materials": [
    "soil"
   ],
   "views": {
-   "front": "the whole square top covered with clods seen from the raised camera, low straight near side at the bottom, straight left and right edges",
-   "right": "the same square bed turned, the whole top with clods visible, the same width and height as the front",
-   "back": "the same square bed turned, the whole top with clods visible, the same width and height as the front",
-   "left": "the same square bed turned, the whole top with clods visible, the same width and height as the front"
+   "front": "ends of the three rounded ridges side by side like three soft humps, furrows between them going away from the viewer, soft sloping near edge",
+   "right": "one long outer ridge seen from its side across the whole width, soft uneven top line, tops of the other two ridges behind it",
+   "back": "ends of the three rounded ridges side by side, furrows going away, soft sloping near edge",
+   "left": "one long outer ridge seen from its side across the whole width, soft uneven top line, tops of the other two ridges behind it"
   }
  },
  {
@@ -545,15 +552,15 @@
   "family": "nature",
   "kind": "building",
   "size_m": [
-   1.5,
-   1.5,
-   0.15
+   1.4,
+   1.4,
+   0.25
   ],
   "faces": 2000,
-  "summary_ru": "Та же грядка сразу после посадки: комья мельче, на четырёх гнёздах по невысокому холмику.",
-  "what_en": "Square garden bed of dark soil just after planting",
+  "summary_ru": "Та же грядка сразу после посадки: на гребнях четыре невысоких холмика по гнёздам.",
+  "what_en": "Garden bed of dark soil just after planting",
   "parts": [
-   "the same square slab of dark soil as the dug bed, clods broken smaller",
+   "the same raked bed with three soil ridges as the dug bed",
    "top: exactly four equal low soil mounds, one on each crop socket"
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Генерация не нужна: правка `bed` в Blender, чтобы размер и края совпали."
@@ -571,15 +578,15 @@
   "family": "nature",
   "kind": "building",
   "size_m": [
-   1.5,
-   1.5,
-   0.15
+   1.4,
+   1.4,
+   0.25
   ],
   "faces": 2000,
   "summary_ru": "Грядка после сбора урожая: снова вскопана, вид как у `bed`.",
-  "what_en": "Square garden bed of dark soil after harvest",
+  "what_en": "Garden bed of dark soil after harvest",
   "parts": [
-   "the same square slab of dark soil as the dug bed"
+   "the same raked bed with three soil ridges as the dug bed"
   ],
   "conflicts": "ТЗ 7.3 и Каталог 2.1 дают «после сбора» отдельным состоянием, а ТЗ 6.2 пишет «собрана, снова вскопана», то есть вид как у `bed`.",
   "note": "Вид = `bed`: «ТЗ» 6.2 — «собрана, снова вскопана». Своей модели нет."

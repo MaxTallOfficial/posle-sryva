@@ -61,7 +61,7 @@ MATERIALS = {
     'paper': 'PAPER AND CARDBOARD: thick matte sheets, simple folds, no print.',
     'plant': 'PLANTS: few large thick leaves with one clear middle line, two tones of green, no fine foliage.',
     'food': 'FOOD: big simple recognisable shapes, matte, two or three warm tones.',
-    'soil': 'SOIL: warm dark brown, large soft lumps.',
+    'soil': 'SOIL: loose crumbly earth, light #8A6A4E, middle #5E4634, dark #3A2A20; small and medium soft crumbs, matte, no flat plates, never stone-like.',
     'titanium': 'TITANIUM: dark matte grey metal, soft blue-violet sheen, bright thin edges, no rust.',
     'tungsten': 'TUNGSTEN: matte near-black metal, dull grey edges, no shine.',
     'alloy_steel': 'ALLOY STEEL: dark smooth grey steel, faint blue heat tint at edges, no rust.',
