@@ -1,0 +1,17 @@
+Edit image 1. It is a turnaround sheet of one workbench, 2 x 2 cells: top-left FRONT, top-right BACK, bottom-left RIGHT SIDE (the end with the drill press), bottom-right LEFT SIDE (the end with the shelves). Keep this layout.
+
+Change only the camera. In every cell raise the camera about 20 degrees above the object and look slightly down, so the top of the roof and the top of the bench are clearly visible. Each side is still seen straight on: the object is NOT turned, there is no isometric and no three-quarter view, the front edge of the bench stays horizontal in FRONT and BACK. Orthographic, no perspective.
+
+Keep everything else exactly as in image 1: the painting style, colours, materials, light, background, scale, and every part with its size, place and count. Do not add, remove or move anything.
+
+Image 2 shows the same workbench from above at an angle. Use it only to see the top surfaces: the roof is a flat whitish corrugated metal sheet framed by thick honey-brown planks; the bench top is honey-brown planks with an iron band along its front and side edges.
+
+View rules, check every cell against them:
+- It is one rigid object on a turntable. The camera never moves: the same height, distance and angle in all four cells. The object only turns by 90 degrees between cells.
+- BACK is FRONT mirrored left to right: the drill press, at the right end in FRONT, is at the left end in BACK; the shelves, at the left end in FRONT, are at the right end in BACK.
+- In RIGHT SIDE the front of the bench points to the LEFT edge of the picture. In LEFT SIDE the front points to the RIGHT edge.
+- Every part keeps its height above the ground, its size and its distance from the front in all four views. A part hidden behind another part is simply not visible; it is never moved to be seen.
+- Fixed places in every view: the blue vise on the front right corner of the bench top; the drill press standing on the bench top at the back right, next to the right post; two shelves with the scale, the tins and the cloth roll on the short block wall at the left end; the tool board with five tools on top of the block wall between the two posts; the light bulb hanging from the roof above the middle of the bench top.
+- FRONT and BACK have the same width. RIGHT SIDE and LEFT SIDE have the same width.
+
+Each view is whole and centered in its cell with empty space around it, and as large as the cell allows. Square image, highest resolution. Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no text.
