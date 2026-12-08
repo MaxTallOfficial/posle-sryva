@@ -373,7 +373,7 @@ function renderTop(){
   return `<button class="srow" data-sec="${i+1}"><span class="sn">${esc(nm)}</span><span class="bar"><i style="width:${im/t*100}%"></i><b style="width:${m/t*100}%"></b></span><span class="sv">${im} / ${xs.length}<small> · 3D ${m}</small></span></button>`}).join('');
  const p0=data.filter(x=>x.p==='P0'&&x.st==='ready');
  $('#nxh').textContent=`Что дальше — P0: картинок ${p0.filter(x=>x.im).length} из ${p0.length}, 3D ${p0.filter(has3).length}`;
- const nx=[...p0.filter(x=>x.redo).map(x=>[x,'переделать картинку','']),...p0.filter(x=>x.im&&!x.redo&&!has3(x)).map(x=>[x,`в 3D ${how3d(x)} · ${c.hd||40} кр.`,' go']),...p0.filter(x=>!x.im).map(x=>[x,'нужна картинка',''])].slice(0,10);
+ const nx=[...p0.filter(x=>x.redo).map(x=>[x,'переделать картинку','']),...p0.filter(x=>x.im&&!x.redo&&!has3(x)).map(x=>[x,`в 3D ${how3d(x)}${x.p3&&x.p3.h?' · '+x.p3.h:''} · ${cr3(x)} кр.`,' go']),...p0.filter(x=>!x.im).map(x=>[x,'нужна картинка',''])].slice(0,10);
  $('#next').innerHTML=nx.map(([x,w,cl])=>`<button class="nrow" data-open="${esc(x.id)}"><span class="th">${thumb(x)}</span><b>${esc(x.n)}</b><span class="why2${cl}">${w}</span></button>`).join('')||'<p class="mute">По P0 всё сделано.</p>';
  let ov=null;try{ov=localStorage.getItem('pslv-over')}catch(e){}$('#over').open=ov?ov!=='0':innerWidth>=700;
 }
@@ -468,8 +468,9 @@ const ACT={'3d':'сделать 3D','redo_img':'переделать карти�
 const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
 function stTag(x){const st=stage(x);if(st==='q')return qTag(x);return `<i class="st st-${st}">${SLAB[st]}</i>`}
 function genTxt(x,k){const g=x.gen;if(!g)return '';const R={image:'из одной картинки',views:'по 4 видам',text:'из текста'},a=[R[g.route]||g.route,(g.family==='hd'?'HD':g.family==='smart_mesh'?'Smart Mesh':g.family)+(g.version?' '+g.version.split('-')[0]:'')];if(g.src==='studio'){a.push('текстура '+esc(g.texture||''),fmtDate(g.date));return `<br>Tripo Studio: ${a.join(' · ')}${g.note?`<br>${esc(g.note)}`:''}${k==='m'&&g.blender?`<br>Blender: ${esc(g.blender)}`:''}`}if(g.src==='ledger'){a.push(`${g.credits} кр.`,fmtDate(g.date));return `<br>Tripo: ${a.join(' · ')}. Настройки тогда не записывались; по правилам того дня — v3.5, сетка стандарт, текстура 2K`}a.push('сетка '+(g.geometry==='detailed'?'«Ультра»':'стандарт'),'текстура '+esc(g.texture),'лимит '+fmt(g.faces),g.credits+' кр.',fmtDate(g.date));return `<br>Tripo: ${a.join(' · ')}${k==='m'&&g.blender?`<br>Blender: ${esc(g.blender)}`:''}`}
+function cr3(x){return x&&x.p3?x.p3.c:(meta.credits||{}).hd||40}
 function how3d(x){return x.vw===1?'из одной картинки':x.vw===4?'по 4 видам':''}
-function btn3d(x){const h=how3d(x),c=(meta.credits||{}).hd||40,f=x.fl?` · ${x.fl.toLocaleString('ru')} полиг.`:'';return (h?`В 3D: ${h} · ${c} кр.`:`В 3D · ${c} кр.`)+f}
+function btn3d(x){const h=[how3d(x),x.p3&&x.p3.h].filter(Boolean).join(' · '),c=cr3(x),f=x.fl?` · ${x.fl.toLocaleString('ru')} полиг.`:'';return (h?`В 3D: ${h} · ${c} кр.`:`В 3D · ${c} кр.`)+f}
 function actName(a,x){const h=how3d(x);return (ACT[a]||a)+((a==='3d'||a==='redo_3d')&&h?' '+h:'')}
 function routeTxt(x){return x.vw===4?'Картинка — 4 вида: в Tripo уходят все четыре.':'Картинка — 1 вид в изометрии: 3D делается из одной картинки.'}
 function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="st st-q">${v.status==='work'?'в работе у Claude':'в очереди: '+esc(actName(v.action,x))}</i>`}
@@ -496,8 +497,8 @@ function renderQueue(){
  const dq=$('#dbq');dq.hidden=!dbMsg;dq.textContent=dbMsg;
  const all=[...queue.values()],hd=(meta.credits||{}).hd||40;
  const order=['work','new','fail','done'];
- const n3=all.filter(v=>v.status==='new'&&(v.action==='3d'||v.action==='redo_3d')).length;
- $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(n3*hd)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
+ const q3=all.filter(v=>v.status==='new'&&(v.action==='3d'||v.action==='redo_3d')),n3=q3.length,c3=q3.reduce((s,v)=>s+cr3(byId.get(v.id)),0);
+ $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(c3)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
   (order.map(st=>{const vs=all.filter(v=>v.status===st).sort((a,b)=>(a.at<b.at?1:-1));if(!vs.length)return '';
    return `<h3 class="qh">${QST[st][0].toUpperCase()+QST[st].slice(1)} — ${vs.length}</h3>`+vs.map(v=>{const x=byId.get(v.id)||{id:v.id,n:v.name||v.id};
     return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp?v=${v.iv||""}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
@@ -577,10 +578,10 @@ document.addEventListener('click',async e=>{
  }
  else if(act==='q'){
   if(!cur)return;
-  if(d.a==='3d'&&!a.classList.contains('arm')){a.classList.add('arm');a.textContent=`Точно? ${how3d(cur)?'3D '+how3d(cur)+', ':''}спишется ≈${(meta.credits||{}).hd||40} кр.`;setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent=btn3d(cur)}},5000);return}
+  if(d.a==='3d'&&!a.classList.contains('arm')){a.classList.add('arm');a.textContent=`Точно? ${how3d(cur)?'3D '+how3d(cur)+', ':''}спишется ≈${cr3(cur)} кр.`;setTimeout(()=>{if(a.isConnected){a.classList.remove('arm');a.textContent=btn3d(cur)}},5000);return}
   a.disabled=true;await setQ(cur,d.a,'');a.disabled=false;
  }
- else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?`Что не так с моделью (новая генерация ≈${(meta.credits||{}).hd||40} кр.)`:'Что не так с картинкой';f.querySelector('[type=submit]').textContent=d.a==='redo_3d'?`Отправить: 3D ${how3d(cur)?how3d(cur)+' ':''}· ${(meta.credits||{}).hd||40} кр.`:'Отправить';f.r.focus()}
+ else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?`Что не так с моделью (новая генерация ≈${cr3(cur)} кр.)`:'Что не так с картинкой';f.querySelector('[type=submit]').textContent=d.a==='redo_3d'?`Отправить: 3D ${how3d(cur)?how3d(cur)+' ':''}· ${cr3(cur)} кр.`:'Отправить';f.r.focus()}
  else if(act==='qcancel')$('#qf').hidden=true;
  else if(act==='qundo'){if(!db){toast(dbMsg);return}try{await db.collection('queue').doc(d.id).delete();toast('Убрано из очереди.')}catch(err){toast('Не получилось убрать.')}}
  else if(act==='copy'){
