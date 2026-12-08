@@ -216,6 +216,8 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
 .qnote.new,.qnote.work{border-color:var(--ochre);background:color-mix(in srgb,var(--ochre) 12%,var(--card))}
 .qnote.fail{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 12%,var(--card))}
 .mk.q{border:1px solid var(--ochre);color:var(--ochre)}
+.st{flex-basis:100%;font:600 19px/1.1 Caveat,cursive;font-style:normal;color:var(--kmute)}
+.st-redo{color:var(--rust)}.st-q{color:var(--ochre)}.st-img{color:var(--kink)}.st-m3d,.st-ok{color:var(--good)}.st-ok::before{content:'✓ '}
 .qh{margin:22px 0 6px;font-size:18px}
 .qrow{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
 .qrow .bgh{margin:0}
@@ -294,9 +296,11 @@ const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/.exec(s||'
 const ST={ready:'в плане Tripo',not_tripo:'не через Tripo',after_hero:'после героя',needs_decision:'нужно решение'};
 const KIND={small:'мелочь',prop:'предмет',machine:'машина',nature:'природа',structure:'конструкция',pack:'набор',building:'постройка',tool:'инструмент',medfood:'еда и лекарства',gun:'огнестрел',melee:'холодное оружие',boss:'босс',vehicle:'транспорт',hero:'герой'};
 const SRC={tripo:'вариант Tripo',history:'прежняя версия',user:'с сайта'};
-const STAT=[['all','Все'],['noimg','Нет картинки'],['img3','Картинка без 3D'],['has3','Есть 3D'],['redo','На переделку'],['skip','Без генерации']];
+const STAT=[['all','Все'],['noimg','Нужна картинка'],['redo','Переделать картинку'],['img','Картинка готова'],['q','В очереди и в работе'],['m3d','3D готово'],['ok','Утверждено'],['skip','Без генерации']];
+const SLAB={noimg:'нужна картинка',redo:'переделать',img:'картинка готова',q:'в очереди',m3d:'3D готово',ok:'утверждено',skip:'без генерации'};
 const has3=x=>!!(x.m||x.r);
-const statOk={all:()=>true,noimg:x=>!x.im,img3:x=>!!x.im&&!has3(x),has3,redo:x=>!!x.redo,skip:x=>x.st!=='ready'};
+function stage(x){const q=queue.get(x.id);if(q&&(q.status==='new'||q.status==='work'))return 'q';if(x.ok)return 'ok';if(has3(x))return 'm3d';if(x.redo)return 'redo';if(x.im)return 'img';if(x.st!=='ready')return 'skip';return 'noimg'}
+const statOk=new Proxy({},{get:(o,k)=>k==='all'?()=>true:x=>stage(x)===k});
 const tier=v=>v==null?'':v>=8?'hi':v>=6?'mid':'lo';
 const ihash=id=>'item-'+id.replace(/_/g,'-');
 const vkey=(id,f)=>id+'__'+(f==='concept.png'?'concept':f.replace(/^brak\//,'').replace(/\.[^.]+$/,'').replace(/\W/g,'_'));
@@ -323,7 +327,7 @@ function card(x){
  const pend=x.im&&pendBrak(x);
  const pic=x.im?`<img src="img/t/${esc(x.id)}.webp" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
  const sc=x.sc?`<i class="sc ${tier(x.sc.style)}" title="Стиль ${x.sc.style} из 10${x.sc.old?', балл от прежней картинки':''}">${x.sc.style}${x.sc.old?'?':''}</i>`:'';
- return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks"><i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.v1?'<i class="mk v">1.0</i>':''}${x.redo?'<i class="mk bad">переделать</i>':''}${x.probe?'<i class="mk v">проба</i>':''}${x.ok?'<i class="mk on">утверждено</i>':''}${qTag(x)}</span></span></button>`;
+ return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
 }
 function base(x){
  if(F.sec!=='0'&&x.s!==+F.sec)return false;
@@ -462,7 +466,8 @@ async function fillPrompt(x){
 
 const ACT={'3d':'сделать 3D','redo_img':'переделать картинку','redo_3d':'переделать 3D','ok':'утвердить модель'};
 const QST={new:'ждёт Claude',work:'в работе',done:'готово',fail:'не вышло'};
-function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="mk q${v.status==='fail'?' bad':''}">${v.status==='work'?'в работе':v.status==='fail'?'не вышло':'в очереди'}</i>`}
+function stTag(x){const st=stage(x);if(st==='q')return qTag(x);return `<i class="st st-${st}">${SLAB[st]}</i>`}
+function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';return `<i class="st st-q">${v.status==='work'?'в работе у Claude':'в очереди: '+(ACT[v.action]||'')}</i>`}
 function qBox(){
  const x=cur,el=$('#pq');if(!el)return;
  const v=queue.get(x.id),hd=(meta.credits||{}).hd||40;
