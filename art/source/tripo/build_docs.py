@@ -221,6 +221,12 @@ def prompt_image(o):
             f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 
+def is_stage(o):
+    """Состояние уже нарисованной вещи (разобрана, пустая, починена): не уровень станка, не рост растения, не сломанный верстак."""
+    b = base_of(o)
+    return bool(b) and not o['id'].startswith(('crop_', 'part_')) and o['id'] != 'workbench_0' and not ((o['kind'] == 'building' or o['id'].startswith('worker_')) and re.search(r'_[2-9]$', o['id']))
+
+
 def has_image(o):
     return os.path.exists(os.path.join(HERE, '..', '..', 'concept', 'tripo', o['id'], 'concept.png'))
 
@@ -301,12 +307,26 @@ def main():
         c = [sum(o['status'] == s for o in v) for s in STATUS]
         idx.append(f"| [{t}]({fn.replace(' ', '%20')}) | {len(v)} | " + ' | '.join(map(str, c)) + ' |')
         open(os.path.join(OUT, fn), 'w', encoding='utf-8').write(f'# {t}\n\n' + '\n'.join(md(o) for o in v))
-    need = [(o, b) for b, v in data.items() for o in v if o['status'] == 'ready' and not has_image(o)]
-    que = ['# Очередь картинок', '', f'Нужно картинок: {len(need)}. Сверху то, что нужно игре раньше.', '']
+    allo = [(o, b) for b, v in data.items() for o in v if o['status'] == 'ready' and not has_image(o)]
+    need = [(o, b) for o, b in allo if not is_stage(o)]
+    stages = [(o, b) for o, b in allo if is_stage(o)]
+    que = ['# Очередь картинок', '', f'Нужно картинок: {len(need)}. Сверху то, что нужно игре раньше. '
+           'Уже сделанные — в [списке](Сделанные%20картинки.md), их не генерировать.', '']
     for pr in ('P0', 'P1', 'P2', '—'):
         x = [(o, b) for o, b in need if o['priority'] == pr]
         if x: que += [f'## {pr} — {len(x)}', ''] + [f"- `{o['id']}` {o['name']} — раздел {b[:2]}" for o, b in x] + ['']
+    # Решение пользователя 2026-12-08: состояния уже нарисованной вещи (разобрана, пустая, починена) — повтор; без его слова не генерировать.
+    que += [f'## Состояния готовых вещей — {len(stages)}, не генерировать без слова пользователя', '',
+            'Та же вещь в другом виде: делать в Blender из готовой модели или по отдельному решению.', '']
+    que += [f"- `{o['id']}` {o['name']} — от `{base_of(o)}`" for o, b in stages] + ['']
     open(os.path.join(OUT, 'Очередь картинок.md'), 'w', encoding='utf-8').write('\n'.join(que))
+    done = sorted(((o, b) for b, v in data.items() for o in v if has_image(o)), key=lambda x: (x[1], x[0]['id']))
+    lst = ['# Сделанные картинки', '', f'Картинок: {len(done)}. Каждая лежит в `art/concept/tripo/ID/concept.png`. '
+           'Этих вещей и их состояний заново не генерировать: перерисовка — только по слову пользователя.', '']
+    for b in data:
+        x = [o for o, bb in done if bb == b]
+        if x: lst += [f'## {TITLES.get(b, b)} — {len(x)}', ''] + [f"- `{o['id']}` {o['name']}" for o in x] + ['']
+    open(os.path.join(OUT, 'Сделанные картинки.md'), 'w', encoding='utf-8').write('\n'.join(lst))
     q = [(o, b) for b, v in data.items() for o in v if o['status'] == 'needs_decision']
     idx += ['', '## Вопросы к пользователю', ''] + [f"- **{o['name']}** (`{o['id']}`): {o['question']}" for o, b in q]
     open(os.path.join(OUT, '00 Оглавление.md'), 'w', encoding='utf-8').write('\n'.join(idx) + '\n')
