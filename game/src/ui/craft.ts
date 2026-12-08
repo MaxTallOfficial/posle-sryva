@@ -7,8 +7,8 @@ import {
   BUILDINGS, NODES, RECIPES, TOOLS, canEnqueue, entries, queueSize, schedule,
   type BuildingId, type NodeDef, type NodeId, type RecipeDef, type RecipeId, type ResourceId, type ToolId, type Yield,
 } from '../sim/index.ts';
-import { iconUrl, type Stations } from '../stations';
-import { BUILDING_NAME, HOW, ITEM_NAME, NODE_NAME, REASON, TAB_NAME, duration } from '../strings';
+import { buildingIcon, iconUrl, type Stations } from '../stations';
+import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, TAB_NAME, duration } from '../strings';
 
 /** «Каркас I» → «каркас I»: строчная только первая буква */
 const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -139,16 +139,27 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
     const used = new Set(all.flatMap((r) => entries(RECIPES[r].cost).map(([res]) => res)));
     const stock = [...used].map((res) => `<span class="cw-stock" title="${esc(ITEM_NAME[res])}">${pic(res, 28)}<i class="cw-badge">${storage.count(res)}</i></span>`).join('');
 
+    // постройка без рецептов (склад, кухня, станок, кузница): что она такое и уровни
+    const info = all.length ? '' : `<p class="cw-note">${esc(BUILDING_NOTE[id])}</p>`;
     const left = `<div class="cw-sheet cw-left">
       ${tabs.length > 1 ? `<div class="cw-tabs"><kbd>Q</kbd>${tabs.map((t) => `<button type="button" class="cw-tab${t === tab ? ' on' : ''}" data-tab="${t}">${esc(TAB_NAME[t])}</button>`).join('')}<kbd>E</kbd></div>` : ''}
       <h2>${esc(BUILDING_NAME[id])} <small>${level ? `ур. ${level}` : building ? 'стройка' : 'сломан'}</small></h2>
-      <div class="cw-list">${rows}${upgradeRow}</div>
-      <div class="cw-stock-row"><b>Со склада</b>${stock}</div>
+      <div class="cw-list">${info}${rows}${upgradeRow}</div>
+      ${stock ? `<div class="cw-stock-row"><b>Со склада</b>${stock}</div>` : ''}
     </div>`;
 
     // ---- правый лист ----
     let right = '';
-    if (pick === 'upgrade') {
+    const last = !BUILDINGS[id][level];
+    if (!all.length && b && (pick !== 'upgrade' || last)) {
+      // склад показывает всё, что лежит; остальные — что умеют сейчас
+      const items = entries(storage.snapshot());
+      right = card(`@${id}`, `${BUILDING_NAME[id]}, ур. ${level}`, [BUILDING_NOTE[id], last ? 'последний уровень' : ''].filter(Boolean)) +
+        (id === 'storage'
+          ? `<div class="cw-need-head"><b>На складе</b><span>${items.length ? `${items.reduce((n, [, k]) => n + k, 0)} шт.` : 'пусто'}</span></div>
+             <div class="cw-all">${items.map(([res, n]) => `<span class="cw-stock" title="${esc(ITEM_NAME[res])}">${pic(res, 28)}<i class="cw-badge">${n}</i></span>`).join('')}</div>`
+          : `<p class="cw-note">Рецепты этой постройки появятся на следующем этапе прототипа.</p>`);
+    } else if (pick === 'upgrade') {
       const next = level + 1;
       const def = BUILDINGS[id][next - 1];
       const title = broken ? (id === 'workbench' ? 'Починить верстак' : BUILDING_NAME[id]) : `${BUILDING_NAME[id]}, ур. ${next}`;
@@ -156,7 +167,7 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
         base.tutorial && def.tutorial ? 'сразу, пока идёт обучение' : `стройка ${duration(def.ms)}`,
         def.queue ? `очередь ${def.queue}${def.speed !== 1 ? `, скорость ×${def.speed}` : ''}` : '',
       ].filter(Boolean);
-      right = card(id === 'workbench' ? `workbench_${Math.min(next, 5)}` : `${id}_${next}`, title, lines) +
+      right = card(`@${id}@${next}`, title, lines) +
         (def ? need(def.cost, 1) : '') +
         action(up.ok && !building, building ? `Стройка: ${duration(building.endsAt - now)}` : up.ok ? '' : up.reason === 'no_resources' ? lackOf(def!.cost, 1) : REASON[up.reason] + (up.reason === 'requires' && def?.requires ? `: ${low(BUILDING_NAME[def.requires.building])}` : ''),
           broken ? (id === 'workbench' ? 'Починить' : 'Строить') : 'Улучшить', false, up.ok || !def ? null : def.cost);
@@ -191,7 +202,14 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
   }
 
   function card(iconName: string, title: string, lines: string[]) {
-    return `<div class="cw-card"><span class="cw-cell big">${pic(iconName, 52)}</span><div><h3>${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>`;
+    // «@постройка@уровень» — значок постройки нужного уровня
+    let face = '';
+    if (iconName.startsWith('@')) {
+      const [, bId, lv] = iconName.split('@');
+      const u = buildingIcon(bId as BuildingId, Number(lv) || st.base.buildings[bId as BuildingId]?.level || 1);
+      face = u ? `<img src="${u}" alt="" width="52" height="52">` : pic(bId, 52);
+    } else face = pic(iconName, 52);
+    return `<div class="cw-card"><span class="cw-cell big">${face}</span><div><h3>${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>`;
   }
 
   function need(cost: Yield, n: number) {

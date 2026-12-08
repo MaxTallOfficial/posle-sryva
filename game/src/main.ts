@@ -35,7 +35,7 @@ import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
 import { IsoCamera } from './camera';
-import { GridView } from './grid';
+import { CELL, GridView } from './grid';
 import { Placer } from './place';
 import { createGround } from './ground';
 import { Hero } from './hero';
@@ -279,6 +279,15 @@ async function load() {
   const isLoose = (m: AbstractMesh) => m.name === 'Loose' || m.parent?.name === 'Loose';
   outline.add(mowerAsset.meshes.filter((m) => !isDetail(m)), 1);
   outline.add(mowerAsset.meshes.filter(isDetail), 1, true);
+  // косилка стоит во дворе: её клетки заняты, постройку на неё не поставить
+  {
+    const c = mower.holder.position, r = 0.55;
+    const i0 = Math.floor((c.x - r) / CELL), i1 = Math.floor((c.x + r) / CELL);
+    const j0 = Math.floor((c.z - r) / CELL), j1 = Math.floor((c.z + r) / CELL);
+    const cells = [];
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) cells.push({ i, j });
+    placer.occ.occupy('mower', cells);
+  }
 
   // узел hero стоит на земле и поворачивается по ходу; тело — выбранный герой (рост 1,75 м, Стиль 2.3)
   heroRoot.position = v3(HERO[0], HERO[1], 0);
@@ -422,7 +431,12 @@ scene.onBeforeRenderObservable.add(() => {
 // HUD убежища «Журнал» (данные пока заглушкой в ui/state.ts)
 const hud = createHud(canvas, {
   // закладка «Строить» — режим стройки: сетка, подсветка занятых клеток, масштаб до 36 м
-  tab: (name) => (name === 'Строить' ? setBuild(!building) : console.log('[hud] закладка:', name)),
+  tab: (name) => {
+    if (name === 'Строить') setBuild(!building);
+    // склад — пока окно постройки склада; своё окно склада будет с новым интерфейсом
+    else if (name === 'Склад' && stations?.base.buildings.storage) craft?.open('storage');
+    else console.log('[hud] закладка:', name);
+  },
   collectAll: () => stations?.collectAll(),
   entry: (e) => {
     if (e.building) craft?.open(e.building as BuildingId);

@@ -264,3 +264,5 @@ body.bb-open .jh-feed, body.bb-open .jh-goal, body.bb-open .j-polygon { display:
 
 /* окно открыто — лента, цель и «Полигон» прячутся (Интерфейс 6.1: видна только шапка) */
 body.cw-open .jh-feed, body.cw-open .jh-goal, body.cw-open .j-polygon { display: none; }
+.cw-note { margin: 4px 0 8px; font: 400 12px/16px var(--font); color: var(--ink-2); }
+.cw-all { display: flex; flex-wrap: wrap; gap: 12px 8px; padding: 4px 0 8px; }

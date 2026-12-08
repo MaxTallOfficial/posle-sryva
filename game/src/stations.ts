@@ -21,6 +21,7 @@ import {
 import constructionUrl from '../../art/export/construction.glb?url';
 import type { IsoCamera } from './camera';
 import { dustCloud } from './fx';
+import { FX_POINTS, workFx } from './stationFx';
 import type { GatherScene } from './gatherScene';
 import { CELL, snapOrigin, type Cell, type Rot } from './grid';
 import type { Hero } from './hero';
@@ -83,7 +84,7 @@ type Motion =
   | { kind: 'hop'; m: number; hz: number }
   | { kind: 'shake'; m: number }
   | { kind: 'squash'; k: number; hz: number }
-  | { kind: 'slide'; m: number; hz: number };
+  | { kind: 'slide'; m: number; hz: number; axis?: 'x' | 'y' | 'z' };
 const MOTION: Record<string, Motion> = {
   saw_disc: { kind: 'spin', speed: 14 },
   disc: { kind: 'spin', speed: 14 },
@@ -99,6 +100,16 @@ const MOTION: Record<string, Motion> = {
   bellows: { kind: 'squash', k: 0.12, hz: 0.8 },
   shuttle: { kind: 'slide', m: 0.25, hz: 1.4 },
   log_feed: { kind: 'slide', m: 0.05, hz: 0.2 },
+  // уровни выше первого: лесопилка 2 — портал по рельсам вдоль длинной стороны, 3 м за 4 с туда-обратно
+  carriage: { kind: 'slide', m: 1.2, hz: 0.25, axis: 'x' },
+  vise: { kind: 'spin', speed: 1.5 },
+  grinder: { kind: 'spin', speed: 14 },
+  saws: { kind: 'spin', speed: 14 },
+  rollers: { kind: 'spin', speed: 3 },
+  bridge_head: { kind: 'slide', m: 0.6, hz: 0.2, axis: 'x' },
+  trolley: { kind: 'slide', m: 1, hz: 0.1, axis: 'x' },
+  hook_2: { kind: 'hop', m: 0.1, hz: 0.25 },
+  electrodes: { kind: 'hop', m: 0.03, hz: 2 },
 };
 
 const OUTLINE_ID = 40; // номера контура построек: 40, 41, …
@@ -126,6 +137,8 @@ interface View {
   meshes: AbstractMesh[];
   points: Map<string, TransformNode>;
   parts: Part[];
+  /** частицы в пустышках модели: идут, пока есть очередь */
+  fx: { ps: ParticleSystem; rate: number; node: TransformNode }[];
   scaffold: { root: TransformNode; meshes: AbstractMesh[] } | null;
   dust: ParticleSystem | null;
   dustT: number;
@@ -284,9 +297,9 @@ export class Stations {
     return true;
   }
 
-  get placing(): { id: BuildingId; fits: boolean } | null {
+  get placing(): { id: BuildingId; fits: boolean; loading: boolean } | null {
     const g = this.ghost;
-    return g ? { id: g.id, fits: this.d.placer.fits(g.item) } : null;
+    return g ? { id: g.id, fits: this.d.placer.fits(g.item), loading: g.shown === 0 } : null;
   }
 
   /** Подтвердить место: ресурсы списаны, начата стройка (в обучении — сразу готово) */
@@ -336,6 +349,11 @@ export class Stations {
       const working = !!b && b.queue.length > 0 && !v.ghost;
       if (v.id === 'workbench' && v.shown <= 1) this.d.bench.setCraft(working);
       for (const p of v.parts) animate(p, working, v.t, dt);
+      for (const f of v.fx) {
+        f.node.computeWorldMatrix(true);
+        (f.ps.emitter as Vector3).copyFrom(f.node.getAbsolutePosition());
+        f.ps.emitRate = working ? f.rate : 0;
+      }
       if (v.dust) {
         v.dustT += dt;
         v.dust.emitRate = v.dustT < DUST - 0.5 ? 480 : 0;
@@ -366,7 +384,8 @@ export class Stations {
       }
       const building = base.construction?.building === v.id;
       if (building && !v.scaffold) void this.raiseScaffold(v);
-      if (!building && v.scaffold) this.dropScaffold(v);
+      // леса уходят под облаком, вместе со сменой модели
+      if (!building && v.scaffold && (!v.dust || v.dustT > SWAP_AT)) this.dropScaffold(v);
     }
   }
 
@@ -398,7 +417,7 @@ export class Stations {
     jeton.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.jetons.append(jeton);
     const v: View = {
-      id, item, shown: 0, loading: 0, root: null, meshes: [], points: new Map(), parts: [], scaffold: null,
+      id, item, shown: 0, loading: 0, root: null, meshes: [], points: new Map(), parts: [], fx: [], scaffold: null,
       dust: null, dustT: 0, ghost: false, jeton, jetonKey: '', t: Math.random() * 10,
     };
     jeton.addEventListener('click', () => this.jetonTap(v));
@@ -452,6 +471,7 @@ export class Stations {
       v.shown = level;
       this.points(v);
       v.parts = makeParts(v.points);
+      v.fx = [...v.points].filter(([n]) => FX_POINTS[n]).map(([n, node]) => ({ ...workFx(this.d.scene, `${v.item.id}.${n}`, FX_POINTS[n]), node }));
     } catch (e) {
       console.error('[stations] не загрузилась модель', v.id, level, e);
       v.shown = level; // не пробуем заново каждый кадр
@@ -475,6 +495,8 @@ export class Stations {
     if (!v.root) return;
     this.d.outline.remove(v.meshes);
     for (const m of v.meshes) this.d.shadows.removeShadowCaster(m, false);
+    for (const f of v.fx) f.ps.dispose(false);
+    v.fx = [];
     v.root.dispose(false, true);
     v.root = null;
     v.meshes = [];
@@ -752,13 +774,13 @@ function partAxis(node: TransformNode, m: Motion): Vector3 | null {
   if (!('getBoundingInfo' in mesh) || mesh.getTotalVertices() === 0) return m.kind === 'spin' ? Vector3.Up() : Vector3.Right();
   const bb = mesh.getBoundingInfo().boundingBox;
   const e = bb.extendSize;
-  // точка поворота не у самой детали (узел без своей опоры) — вращать нельзя, только сдвигать
-  if ((m.kind === 'spin' || m.kind === 'rock') && bb.center.length() > 0.35 * Math.max(e.x, e.y, e.z) * 2) return null;
+  // у качания и мехов шарнир на краю — так и задумано; диск без своей опоры не крутим
+  if (m.kind === 'spin' && bb.center.length() > 0.35 * Math.max(e.x, e.y, e.z) * 2) return null;
   const ax = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
   const len = [e.x, e.y, e.z];
   const order = [0, 1, 2].sort((a, b) => len[a] - len[b]);
   if (m.kind === 'spin') return ax[order[0]];
-  if (m.kind === 'slide') return ax[order[2]];
+  if (m.kind === 'slide') return m.axis ? ax['xyz'.indexOf(m.axis)] : ax[order[2]];
   return ax[order[2]];
 }
 

@@ -33,7 +33,7 @@ export function createBuildBar(layer: HTMLElement, st: Stations, opts: { done():
     if (p) {
       root.innerHTML = `<div class="bb-place">
         <img src="${buildingIcon(p.id, 1) ?? ''}" alt="" width="40" height="40">
-        <p><b>${esc(BUILDING_NAME[p.id])}</b><span>${p.fits ? 'Тащите на свободное место' : `${esc(REASON.no_room)}: клетки заняты или нет подхода спереди`}</span>${say ? `<em>${esc(say)}</em>` : ''}</p>
+        <p><b>${esc(BUILDING_NAME[p.id])}</b><span>${p.loading ? 'Привозим материалы…' : p.fits ? 'Тащите на свободное место' : `${esc(REASON.no_room)}: клетки заняты или нет подхода спереди`}</span>${say ? `<em>${esc(say)}</em>` : ''}</p>
         <button type="button" class="j-btn dark" data-act="rot"><b>↻</b><kbd>R</kbd></button>
         <button type="button" class="j-btn dark" data-act="cancel"><b>Отмена</b><kbd>Esc</kbd></button>
         <button type="button" class="j-btn ${p.fits ? 'amber' : 'off'}" data-act="ok"><b>Поставить</b><kbd>Enter</kbd></button>
