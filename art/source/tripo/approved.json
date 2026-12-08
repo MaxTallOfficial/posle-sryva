@@ -1,0 +1,78 @@
+{
+ "assembly_rig_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "bat_lead": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "campfire": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "deadwood_a": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "food_baked_potato": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "gun_zip_revolver": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "med_bandage": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "part_drive_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "storage": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_axe_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_axe_rusty": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_axe_stone": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_pick_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_pick_stone": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_shovel_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "tool_shovel_wood": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "workbench_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "workbench_2": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "wpn_pipe": {
+  "date": "2026-12-09",
+  "what": "model"
+ }
+}

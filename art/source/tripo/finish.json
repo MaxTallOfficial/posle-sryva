@@ -19,5 +19,19 @@
  "branches_pile": {"rot": -90, "size": ["x", 2.5], "points": {"use": 0.5}},
  "stone_pile": {"rot": -90, "size": ["x", 0.8], "points": {"use": 0.5}},
  "deadwood_a": {"rot": -90, "size": ["x", 1.5], "points": {"use": 0.5}},
- "workbench_2": {"rot": 0, "size": ["x", 3]}
+ "workbench_2": {"rot": 0, "size": ["x", 3]},
+ "bed": {"rot": -90, "size": ["x", 1.4]},
+ "campfire_seat": {"rot": -90, "size": ["x", 1.2]},
+ "construction_pile": {"rot": -90, "size": ["x", 1.3]},
+ "construction_scaffold": {"rot": -90, "size": ["z", 2.0]},
+ "construction_tarp": {"rot": -90, "size": ["x", 1.5]},
+ "deadwood_b": {"rot": -90, "size": ["x", 2.5], "points": {"use": 0.5}},
+ "fence_old_a": {"rot": -90, "size": ["x", 1.5]},
+ "fence_old_b": {"rot": -90, "size": ["x", 1.5]},
+ "pallets": {"rot": -90, "size": ["x", 1.2]},
+ "yard_pole": {"rot": -90, "size": ["z", 7.5]},
+ "coal_heap": {"rot": -90, "size": ["x", 0.9]},
+ "coal_sack": {"rot": -90, "size": ["z", 0.7]},
+ "firewood_stack": {"rot": 0, "size": ["x", 1.2]},
+ "rapeseed_sack": {"rot": -90, "size": ["z", 0.7]}
 }

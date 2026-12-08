@@ -15,6 +15,17 @@
   "credits": 110,
   "date": "2026-12-08"
  },
+ "bed": {
+  "task": "01a25798-93c9-7e47-a9ed-de276686118e",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
  "branches_pile": {
   "src": "ledger",
   "task": "01a254d0-ccd3-7e18-9f96-070e880394ba",
@@ -31,6 +42,72 @@
   "credits": 40,
   "date": "2026-12-08"
  },
+ "campfire_seat": {
+  "task": "01a25798-9c0e-7c34-8aea-d0fb3a686976",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "coal_heap": {
+  "task": "01a2579a-9969-74c3-9106-0e0223b146e6",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "coal_sack": {
+  "task": "01a2579a-9cd9-7ddf-9da0-71b98eef5586",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "construction_pile": {
+  "task": "01a25798-dd51-7961-af5e-5725ab479a98",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "construction_scaffold": {
+  "task": "01a25798-e408-70d5-809e-83d7532cc95e",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "construction_tarp": {
+  "task": "01a25798-ee02-7f31-84e7-a80ebe6c04fd",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1000,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
  "deadwood_a": {
   "src": "ledger",
   "task": "01a254d0-d8a9-7eba-814b-e98ac47be8c1",
@@ -38,6 +115,50 @@
   "family": "hd",
   "credits": 40,
   "date": "2026-12-08"
+ },
+ "deadwood_b": {
+  "task": "01a25798-f63e-76c7-9706-ab01ed9d2220",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1400,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "fence_old_a": {
+  "task": "01a2579a-823b-79a4-adb8-13e724a6f8df",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1300,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "fence_old_b": {
+  "task": "01a2579a-8951-7d2c-8798-17262be2b559",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1400,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
+ "firewood_stack": {
+  "task": "01a2579a-a116-7d1e-ad1e-60b2ad5b1933",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-09"
  },
  "food_baked_potato": {
   "src": "ledger",
@@ -87,6 +208,17 @@
   "credits": 110,
   "date": "2026-12-08"
  },
+ "pallets": {
+  "task": "01a2579a-90bd-71cd-abbe-a5eefcd19443",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1300,
+  "credits": 40,
+  "date": "2026-12-09"
+ },
  "part_drive_1": {
   "src": "ledger",
   "task": "01a254c7-48d4-7d5e-a67b-d0fdeb704129",
@@ -94,6 +226,17 @@
   "family": "hd",
   "credits": 40,
   "date": "2026-12-08"
+ },
+ "rapeseed_sack": {
+  "task": "01a2579a-a4ce-75f8-b725-ecd7b0fbc0dc",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-09"
  },
  "stone_pile": {
   "src": "ledger",
@@ -215,5 +358,16 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "yard_pole": {
+  "task": "01a2579a-9541-7082-b18a-88e286e8dc7c",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 5000,
+  "credits": 40,
+  "date": "2026-12-09"
  }
 }
