@@ -599,20 +599,20 @@
    0.9
   ],
   "summary_ru": "Кайло: с одной стороны клюв, с другой плоское тесло. Голова из кованой полосы на сварке, рукоять из светлого бруска. Примета — жёлтый хомут под головой.",
-  "what_en": "Homemade pickaxe with a welded forged iron head and a square wooden handle",
+  "what_en": "Heavy homemade two-handed pickaxe, hand-forged from thick iron bar, with a worn timber handle",
   "parts": [
-   "one long head of forged flat iron bar across the top, dark iron with two large rust patches",
-   "the right side of the head is a pick tapering to a sharp point",
-   "the left side is a flat adze: the bar flattens and spreads into a short wide blade with a horizontal edge running from front to back",
-   "chunky weld seams in the middle of the head, at the handle",
-   "one straight handle from a square timber bar, its top end set into the middle of the head",
-   "one wide yellow painted pipe clamp around the handle right under the head"
+   "one long massive head hand-forged from thick iron bar: thickest in the middle, with a strong raised ridge along each arm, broad uneven hammered facets, dark iron with a few large rust patches",
+   "the right arm is a four-sided pick: it keeps its thickness for most of its length, then narrows to a sharp point with bright ground facets",
+   "the left arm is an adze: the bar flattens and spreads into a short wide blade with a horizontal edge running from front to back, bright ground bevel, two chips in the edge",
+   "thick forged socket in the middle of the head, joined to both arms by chunky uneven weld seams",
+   "one straight handle hewn from a square timber bar, corners cut off by a knife into uneven long facets, medium brown with long dark grain lines, darker where hands hold it, two long cracks; its top end is hidden inside the socket",
+   "one narrow iron pipe clamp tight around the handle right under the socket, only a little wider than the handle, old dull ochre paint, half of it chipped off down to dark iron"
   ],
-  "proportions": "total length 0.9, head 0.5 wide: a little more than half of the length. Clear T shape, right and left sides of the head about equally long and only slightly curved down. Handle slightly thickened for a game.",
+  "proportions": "total length 0.9, head 0.5 wide: a little more than half of the length. Clear T shape, right and left sides of the head about equally long and only slightly curved down. Handle slim: about one fifteenth of the total length thick. Clamp height is less than the handle thickness.",
   "tones": [
-   "timber handle",
+   "worn brown timber handle",
    "iron head",
-   "yellow clamp"
+   "dull ochre clamp"
   ],
   "wear": "working",
   "forbid": [
@@ -622,7 +622,10 @@
    "wire",
    "holes in the head",
    "hammer head",
-   "stones"
+   "stones",
+   "handle end sticking out of the top",
+   "big bright yellow block",
+   "smooth thin crescent head"
   ],
   "moving": [
    {
@@ -654,7 +657,7 @@
    "yellow_paint"
   ],
   "views": {
-   "front": "T shape: pointed pick to the right, adze to the left seen from its thin side, weld seams in the middle, yellow clamp right under the head",
+   "front": "T shape: pointed pick to the right, adze to the left seen from its thin side, weld seams in the middle, narrow ochre clamp right under the head",
    "right": "narrow view: the pick point faces the viewer in the centre, the wider adze blade shows a little behind it at both sides; clamp and square handle below",
    "back": "mirrored front: pick to the left, adze to the right, weld seams and clamp the same",
    "left": "narrow view: the wide horizontal edge of the adze faces the viewer, twice as wide as the handle; clamp and handle below"

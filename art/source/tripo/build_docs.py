@@ -180,8 +180,27 @@ def views(o):
     return TURN + r + '\n- A sloped surface slopes the same way in all views: if it goes down to the front, BACK shows only its high rear edge.' + ('\nWhat each view shows:\n' + '\n'.join(f'{n}: {v[k]}' for k, n in (('front', 'FRONT'), ('right', 'RIGHT SIDE'), ('back', 'BACK'), ('left', 'LEFT SIDE'))) if v else '')
 
 
+# Вещи, которые видно вблизи (решение пользователя 2026-12-08: первая кирка вышла примитивной и мультяшной). Равняться на утверждённый топор.
+CLOSE = {'tool', 'melee', 'gun'}
+HAND = ('This is a hand-held item seen close up. Paint it as richly as the axe on the second board: believable weight and thickness, varied outline, '
+        'visible traces of how each part was made and used, several tones inside every surface, uneven facets and edges. '
+        'Wood is medium warm brown, never pale beige. Paint is dull and chipped. Edges are formed by light and shade only: no dark contour line around the object or its parts. '
+        'Not a simple icon, not a toy.')
+
+
+def close(o, t):
+    if o['kind'] not in CLOSE: return t
+    for a, b in (('thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348', 'medium warm brown, light #B98A60, middle #966B49, dark #5F432F'),
+                 ('Colours: light worn brown', 'Colours: worn brown'), ('warm ochre yellow #D9922E with brown shading #9A6224', 'dull old ochre #B5803A with brown shading #7A5226'),
+                 ('simplified stylized game asset', 'stylized game asset'), ('Big clean shapes', 'Clear strong shapes'),
+                 ('smooth painted faces, a few long darker grain lines', 'uneven hand-painted faces, many long darker grain lines of different width'),
+                 ('smooth faces, light worn edges, a few large', 'uneven faces with soft tone changes, light worn edges, a few large')):
+        t = t.replace(a, b)
+    return t.replace('\n\nThe two attached', f'\n\n{HAND}\n\nThe two attached', 1).replace('\n\nThe first two attached', f'\n\n{HAND}\n\nThe first two attached', 1)
+
+
 def prompt_image(o):
-    return ('Turnaround sheet of ONE object for 3D modeling. Square image, highest resolution, 2 x 2 grid of equal cells: '
+    return close(o, 'Turnaround sheet of ONE object for 3D modeling. Square image, highest resolution, 2 x 2 grid of equal cells: '
             'top-left FRONT, top-right RIGHT SIDE (the side on the viewer\'s right in the front view), bottom-left BACK, bottom-right LEFT SIDE. '
             'The same object in every cell: identical parts, shape, colours and wear, same scale; it only turns by 90 degrees. '
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
@@ -236,7 +255,7 @@ def md(o):
     if o.get('points'): s.append('- **Точки:** ' + ', '.join(f'`{p}`' for p in o['points']))
     s.append('- **Источник:** ' + '; '.join(o['source']))
     if o['status'] == 'ready':
-        s += ['', f"Картинка: {'есть' if has_image(o) else 'нужна'}. Референсы стиля: станок и топор." + (f" Последней приложить картинку `{base_of(o)}`." if base_of(o) else ''), '', '```text', prompt_image(o), '```']
+        s += ['', f"Картинка: {'есть' if has_image(o) else 'нужна'}. Референсы стиля: два листа из art/concept/tripo/style." + (f" Последней приложить картинку `{base_of(o)}`." if base_of(o) else ''), '', '```text', prompt_image(o), '```']
     return '\n'.join(s) + '\n'
 
 
