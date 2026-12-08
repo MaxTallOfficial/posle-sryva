@@ -14,6 +14,8 @@
 
 Вторая проба пилорамы (2026-12-08): квадрат и без подписей — получилось, но вышел рисунок с тонкой обводкой, чёрная линия земли, вид спереди в три четверти, два пути спереди против одного сзади, крыша снизу спереди и сверху сзади. Отсюда: промпт теперь начинается с «сделай в формате картинки 2 и замени на ней предмет» — Nano Banana лучше всего держит стиль, когда правит готовую картинку; запрещены линия земли, рисунок вместо рендера и вид в три четверти.
 
+Третья проба (лесопилка 2): рендер и квадрат держит, но вид спереди снова в три четверти (а сзади — ровно), рельсы в видах сбоку уходят вдаль, жёлтые кожухи круглые во всех видах. Отсюда: «FRONT той же камерой, что BACK», «длинное в видах сбоку — торцом», «круглое с одной стороны — ребром с другой».
+
 Если картинка всё же вышла с ошибкой — не просить «исправь» в том же чате, а начать новый: правка тянет старую картинку и её ошибки.
 
 Если стиль всё равно уходит — заменить картинку 1 на одну готовую картинку того же рода (например, для оружия — `art/concept/tripo/gun_zip_revolver/concept.png`): один образец держит стиль сильнее, чем лист из девяти.
@@ -58,7 +60,9 @@ NEVER
 - ink lines: no black or dark outline around the object or around any part, no comic-book line art, no cel shading, no flat colour fills, cartoon or toy look, glossy plastic, neon or candy colours
 - frames, borders, divider lines, labels like FRONT or BACK, a drawn ground line under the object
 - drawings: line art, pencil, ink, sketch, illustration, concept-art painting. The result is always a render of a 3D model
-- three-quarter views: every cell is a straight-on orthographic view, exactly like the cells of Image 2
+- three-quarter views: every cell is a straight-on orthographic view, exactly like the cells of Image 2. FRONT is drawn with exactly the same straight-on camera as BACK, never as a hero angle
+- perspective depth: in side views long parts going away from the viewer are seen end-on and short, never stretching into the distance
+- a wheel, disc or cover that is round in one view is a thin edge in the view turned 90 degrees
 - photorealism, photo textures, film grain, depth of field
 - text, letters, numbers, logos, labels
 - ground, shadows, platforms, people, hands, extra objects, scattered clutter

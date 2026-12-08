@@ -52,6 +52,9 @@ def short(p, extra):
     out.append('Match the painting style of Image 1 and the format of Image 2. Final check: square 1:1 image; '
                'a 3D render like Image 2, not a drawing: no outlines, no line art, no pencil or ink lines; no text, no labels, no frames, no ground line; '
                'every view straight-on like Image 2, never three-quarter, parallel lines stay parallel; the camera at the same height in all four views; '
+               'FRONT uses exactly the same straight-on camera as BACK: the long edges of the object run exactly horizontal across the picture, nothing turned at an angle; '
+               'in the side views long parts that go away from the viewer are seen end-on and short, never stretching into the distance; '
+               'a wheel, disc or cover seen round from one side is a thin edge from the side turned 90 degrees, never round in all views; '
                'the same single solid object in all four cells, parts overlapping in depth in the side views; every leg and support stands at the same invisible ground level, nothing floats; '
                'the same count of every part in all views; muted colours, no orange wood.')
     return '\n\n'.join(out).replace('the last picture', 'Image 3').replace('the LAST attached picture', 'Image 3')
