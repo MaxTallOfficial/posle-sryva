@@ -27,16 +27,59 @@ WEAR = {'slight': 'Almost new: lightly rubbed edges.', 'working': 'Worn but in u
 STYLE = ('Style: simplified stylized game asset, hand-painted, readable when small on a phone screen. Big clean shapes, every part a separate raised volume, '
          'wide chamfered edges that catch light. Strong value contrast: light top faces, clearly darker sides, deep shading where parts meet. '
          'Matte materials, soft painted variation. Not cartoon, not photorealistic.')
-# Словарь материалов: одно описание на всю игру, цвета сняты с утверждённой картинки станка (2026-12-08).
-# Подставляется, если материал назван в parts или tones. Новый материал добавлять сюда, а не описывать в объекте.
-MATERIALS = [
-    (r'wood|plank|board|timber|log\b|plywood', 'WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. Never grey, never bleached, no stains.'),
-    (r'iron|steel|metal|pipe|weld|chain|spring|rail\b|vise|hammer|wrench', 'IRON AND STEEL: warm grey-brown, light #9C806F, middle #685850, dark #3C322D; smooth faces, light worn edges, a few large soft orange-brown rust patches #8E6349. Never black.'),
-    (r'stone|rock|boulder|cobble', 'STONE: warm grey, light #BCA592, middle #9B8472, dark #776457; big clean facets, no small cracks.'),
-    (r'yellow', 'YELLOW PAINT: warm ochre yellow #D9922E with brown shading #9A6224, no chips. Not lemon.'),
-    (r'blue', 'BLUE PAINT: muted workshop blue with darker blue shading and light rubbed edges, one flat colour.'),
-    (r'corrugated|sheet metal|metal sheet|profiled', 'CORRUGATED SHEET: sun-faded whitish warm grey with wide even ribs, light ridges and darker grooves, a few large soft rust patches at the edges.'),
-    (r'copper', 'COPPER: warm orange-brown with soft light edges.')]
+# Словарь материалов: одно описание на всю игру. Дерево, железо, камень, жёлтая краска сняты с утверждённой картинки станка (2026-12-08),
+# остальные подобраны к ним. Объект называет ключи в поле materials.
+MATERIALS = {
+    'wood': 'WOOD: thick pieces in warm honey-brown, light #DAA16D, middle #BB8960, dark #886348; smooth painted faces, a few long darker grain lines, light chamfers, dark gaps between boards. No stains.',
+    'old_wood': 'OLD WOOD: weathered warm grey-brown, darker and duller than fresh wood, a few long cracks along the grain, light worn edges.',
+    'iron': 'IRON AND STEEL: warm grey-brown, light #9C806F, middle #685850, dark #3C322D; smooth faces, light worn edges, a few large soft orange-brown rust patches #8E6349. Never black.',
+    'cast_iron': 'CAST IRON: very dark warm grey, smooth heavy shapes, light worn edges, no rust.',
+    'clean_steel': 'CLEAN STEEL: light warm grey metal, matte, soft light edges, no rust.',
+    'duralumin': 'DURALUMIN: pale matte silver-grey sheet, soft wide highlights, light edges, no rust.',
+    'corrugated': 'CORRUGATED SHEET: sun-faded whitish warm grey, wide even ribs, light ridges, darker grooves, a few large soft rust patches at the edges.',
+    'copper': 'COPPER: warm orange-brown, matte, soft light edges.',
+    'brass': 'BRASS: muted warm yellow metal, matte, soft light edges.',
+    'stone': 'STONE: warm grey, light #BCA592, middle #9B8472, dark #776457; big clean facets, no small cracks.',
+    'concrete': 'CONCRETE: light warm grey, smooth large faces, chipped corners, no small cracks.',
+    'blocks': 'CONCRETE BLOCKS: light warm grey large blocks, each with a soft chamfer, clear darker joints.',
+    'brick': 'BRICK: muted brown bricks, large and simplified, clear lighter joints. Not red.',
+    'yellow_paint': 'YELLOW PAINT: warm ochre yellow #D9922E with brown shading #9A6224. Not lemon.',
+    'blue_paint': 'BLUE PAINT: muted workshop blue, darker blue shading, light rubbed edges.',
+    'paint': 'PAINTED METAL: one flat muted colour as named in the list, darker shading of the same colour, light rubbed edges.',
+    'white_plastic': 'WHITE PLASTIC: warm white matte shell, soft grey shading, clean rounded edges.',
+    'dark_plastic': 'DARK PLASTIC: matte graphite grey, soft light edges.',
+    'rubber': 'RUBBER: matte dark warm grey, soft shapes, no shine.',
+    'glass': 'GLASS: simple smooth surface, one broad soft highlight, no reflections of surroundings.',
+    'cloth': 'CLOTH: thick matte fabric in large simple folds, visible chunky seams, no fine weave.',
+    'leather': 'LEATHER: matte warm brown, thick edges, large simple creases.',
+    'rope': 'ROPE AND WIRE: thick, few large clear turns.',
+    'ceramic': 'CERAMIC AND ENAMEL: smooth matte surface, one soft highlight, a few large chips.',
+    'paper': 'PAPER AND CARDBOARD: thick matte sheets, simple folds, no print.',
+    'plant': 'PLANTS: few large thick leaves with one clear middle line, two tones of green, no fine foliage.',
+    'food': 'FOOD: big simple recognisable shapes, matte, two or three warm tones.',
+    'soil': 'SOIL: warm dark brown, large soft lumps.',
+    'titanium': 'TITANIUM: dark matte grey metal, soft blue-violet sheen, bright thin edges, no rust.',
+    'tungsten': 'TUNGSTEN: matte near-black metal, dull grey edges, no shine.',
+    'alloy_steel': 'ALLOY STEEL: dark smooth grey steel, faint blue heat tint at edges, no rust.',
+    'gold': 'GOLD: warm deep yellow metal, one soft highlight.',
+    'lead': 'LEAD: dull blue-grey soft metal, rounded edges, no rust.',
+    'magnet': 'MAGNET: smooth bright silver metal, one broad highlight.',
+    'crystal': 'CRYSTAL: large flat facets, half-clear, colour as named in the list, no glow.',
+    'coal': 'COAL: black, large flat facets, soft cool highlights.',
+    'circuit': 'CIRCUIT BOARD: flat matte board, colour as named in the list, few large simple parts, no tiny traces.',
+    'overseer_glass': 'BLACK GLASS-METAL: smooth seamless black surface, one broad cool highlight.',
+    'clean_ceramic': 'CERAMIC: smooth matte surface, one soft highlight, no chips.',
+    'plastic': 'PLASTIC: smooth matte surface, colour as named in the list, soft rounded edges.',
+    'film': 'PLASTIC FILM: milky half-clear sheet, large simple folds.',
+    'cork': 'CORK AND FOAM: matte, soft, one flat tone, rounded edges.',
+    'bleached_wood': 'SUN-BLEACHED WOOD: light warm grey-beige, a few long cracks along the grain, light worn edges.',
+    'painted_wood': 'PAINTED WOOD: one faded colour as named in the list, large peeled patches showing wood.',
+    'bark': 'BARK: thick and simplified, large raised plates or large marks as named in the list.',
+    'moss': 'MOSS AND LICHEN: flat soft patches with clear edges, muted green, no fine strands.',
+    'dry_plant': 'DRY PLANTS: straw-yellow and brown, thick simple stems and leaves, no green.',
+    'whitewash': 'WHITEWASH: matte warm white, a few large worn patches.',
+    'roofing_felt': 'ROOFING FELT: matte dark grey sheets with clear overlaps.',
+    'solar_panel': 'SOLAR PANEL: flat dark blue cells in a large simple grid, thin light frame.'}
 # К каждой генерации приложены две утверждённые картинки: станок и топор (решение пользователя 2026-12-08).
 REF = ('The two attached pictures, an axe and a repair station, are STYLE REFERENCES ONLY. The new object must look as if the same artist painted it for the same game: '
        'the same wood, metal, stone and paint, the same colours, soft light, light chamfered edges, thickness of parts and amount of detail. '
@@ -58,12 +101,11 @@ def base_of(o):
 
 def wood(t):
     """«Светлое дерево» документов — медовое, как на утверждённой картинке: слово pale давало серые доски."""
-    return re.sub(r'\bpale (?=(?:\w+ )?(?:plank|log|wood|timber|board|crossbar|top\b|pole|beam|handle|stock))', 'light honey-brown ', t)
+    return re.sub(r'\bpale (?=(?:\w+ )?(?:plank|log|wood|timber|board|crossbar|pole|beam|handle|stock))', 'light honey-brown ', t)
 
 
 def materials(o):
-    t = ' '.join([o['what_en'], *o['parts'], *o['tones']]).lower()
-    return '\n'.join(d for r, d in MATERIALS if re.search(r, t))
+    return '\n'.join(MATERIALS[k] for k in o.get('materials', []))
 
 
 # Одна картинка — четыре вида 2 × 2 (решение пользователя 2026-12-08). «Правый бок» — правый для зрителя, который смотрит на перед.
@@ -78,7 +120,7 @@ FACES = {'building': 11000, 'structure': 10000, 'tool': 4000, 'melee': 4000, 'gu
          'vehicle': 18000, 'machine': 10000, 'boss': 30000, 'prop': 4000, 'nature': 3000}
 REQ = ['id', 'name', 'priority', 'status', 'source', 'kind', 'summary_ru']
 KNOWN = set(REQ) | {'id_new', 'family', 'size_m', 'what_en', 'parts', 'proportions', 'tones', 'wear', 'forbid', 'separate', 'moving', 'points',
-                    'decals', 'base', 'views', 'variants', 'conflicts', 'question', 'note', 'faces'}
+                    'decals', 'base', 'views', 'materials', 'variants', 'conflicts', 'question', 'note', 'faces'}
 LIMIT = 2800  # промпт идёт в GPT Image (до 10 000 знаков), но длинные описания путают генератор
 
 
@@ -119,7 +161,7 @@ def prompt_image(o):
             f'{VIEW.get(o["kind"], ISO)} Each view is whole and centered in its cell with empty space around it. '
             'Plain flat light grey background, soft even light, no cast shadow, no ground, no grid lines, no captions. '
             'Sides that are not described stay plain: nothing new appears on the back or on the sides.\n\n'
-            + (f'{UP}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF) +
+            + (f'{UP}\n\n{REF.replace("The two attached pictures", "The first two attached pictures")}' if base_of(o) else REF).replace(*((' and at the same scale', '') if o['kind'] == 'nature' else ('', ''))) +
             f'\n\n{wood(prompt_text(o))}\n{views(o)}\nMaterials:\n{materials(o)}\nNever add: {NEG}.')
 
 
@@ -140,6 +182,9 @@ def check(o, batch):
             if o['wear'] not in WEAR: e.append('wear?')
             if len(o['tones']) != 3: e.append('tones: нужно 3')
             if len(o['size_m']) != 3: e.append('size_m: нужно 3 числа')
+        if set(o.get('materials', [])) - set(MATERIALS): e.append('материала нет в словаре')
+        if not o.get('materials'): e.append('нет materials')
+        if set(o.get('views') or {}) != {'front', 'right', 'back', 'left'}: e.append('нет views')
         if not e:
             n = len(prompt_text(o))
             if n > LIMIT: e.append(f'промпт {n} > {LIMIT}')
