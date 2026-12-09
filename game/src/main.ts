@@ -34,9 +34,10 @@ import { Outline } from './outline';
 import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
+import { createHelp } from './ui/help';
 import { IsoCamera } from './camera';
 import { CELL, GridView } from './grid';
-import { Placer, bodyRect } from './place';
+import { Placer, bodyRect, type Placeable } from './place';
 import { createGround } from './ground';
 import { Hero } from './hero';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
@@ -458,16 +459,41 @@ iso.onTap = (x, y) => {
   if (!hero || building || placer.carrying) return;
   craft?.close();
   const item = placer.itemAt(x, y);
-  if (item && (tut?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id))) return;
+  if (item) return useItem(item);
   gather?.cancel();
-  if (item) {
-    const r = placer.rectOf(item);
-    hero.approach(bodyRect(item, r) ?? r, () => interact(item.id));
-    return;
-  }
   const g = iso.groundAt(x, y);
   if (g) hero.walkTo(g);
 };
+
+/** Взаимодействие с вещью — тап по ней или E рядом */
+function useItem(item: Placeable) {
+  if (!hero) return;
+  if (tut?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id)) return;
+  gather?.cancel();
+  const r = placer.rectOf(item);
+  hero.approach(bodyRect(item, r) ?? r, () => interact(item.id));
+}
+
+/** E: ближайшая к герою вещь, с которой можно взаимодействовать (у неё есть контур), не дальше REACH от её края */
+const REACH = 3;
+function nearestUsable(): Placeable | null {
+  if (!hero) return null;
+  const p = hero.position;
+  let best: Placeable | null = null;
+  let bd = REACH * REACH;
+  for (const it of placer.items) {
+    if (it.id === 'mower' || !it.node.isEnabled() || !outline.idOf(it.node)) continue;
+    const r = placer.rectOf(it);
+    const b = bodyRect(it, r) ?? r;
+    const dx = Math.max(b.x0 - p.x, 0, p.x - b.x1);
+    const dz = Math.max(b.z0 - p.z, 0, p.z - b.z1);
+    const d = dx * dx + dz * dz;
+    if (d < bd) [best, bd] = [it, d];
+  }
+  return best;
+}
+/** мышь или клавиатура: подсвечивать то, что возьмёт E */
+const finePointer = matchMedia('(pointer: fine)').matches;
 // подсветка того, с чем можно взаимодействовать (ТЗ 6.3): под курсором (только мышь), дело героя, цель обучения
 let hoverAt: { x: number; y: number } | null = null;
 canvas.addEventListener('pointermove', (e) => {
@@ -486,6 +512,11 @@ scene.onBeforeRenderObservable.add(() => {
   if (++hoverFrame % 4 === 0) {
     const it = hoverAt ? placer.itemAt(hoverAt.x, hoverAt.y) : null;
     hoverId = it && it.id !== 'mower' ? outline.idOf(it.node) : 0;
+    // под курсором ничего — подсвечиваем то, что возьмёт E
+    if (!hoverId && finePointer && !hero?.isMoving) {
+      const near = nearestUsable();
+      hoverId = near ? outline.idOf(near.node) : 0;
+    }
   }
   const job = gather?.target;
   const goal = tut?.targetItem();
@@ -509,10 +540,12 @@ const hud = createHud(canvas, {
   },
   collectAll: () => stations?.collectAll(),
   goal: () => tut?.toggleCard(),
+  menu: () => help.toggle(),
   entry: (e) => {
     if (e.building) craft?.open(e.building as BuildingId);
   },
 });
+const help = createHelp(hud.root);
 let night = false;
 function toggleNight() {
   night = !night;
@@ -533,6 +566,11 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') iso.home();
+  // E — взаимодействие с ближайшей вещью (в окне постройки E листает вкладки)
+  if (e.code === 'KeyE' && !e.repeat && !building && !placer.carrying && !document.body.classList.contains('cw-open')) {
+    const it = nearestUsable();
+    if (it) useItem(it);
+  }
   // G — режим стройки (сетка); Esc — выйти из него
   if (e.code === 'KeyG') setBuild(!building);
   if (e.code === 'Escape' && building) setBuild(false);

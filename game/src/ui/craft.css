@@ -320,3 +320,20 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .tt-radio p { margin: 0; font: 500 14px/19px var(--font); }
 .tt-radio .j-btn { align-self: flex-end; height: 40px; padding: 0 16px; }
 .tt-radio .j-btn b { color: var(--ink); }
+
+/* Меню → «Управление» */
+.hp-card { position: absolute; z-index: 8; pointer-events: auto; color: var(--ink);
+  left: calc(max(0px, env(safe-area-inset-left)) + 8px * var(--s));
+  top: calc(max(0px, env(safe-area-inset-top)) + 52px * var(--s));
+  transform: scale(var(--s)); transform-origin: 0 0; }
+.hp-card[hidden] { display: none; }
+.hp-card .hp-in { width: 340px; box-sizing: border-box; padding: 10px 12px 12px;
+  max-height: calc((100dvh - 64px * var(--s) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--s));
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: var(--page); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 rgba(10, 8, 6, .45); }
+.hp-card h3 { margin: 0 0 6px; font: 600 16px/20px var(--font); }
+.hp-card .hp-sub { margin: 10px 0 4px; font: 600 11px/14px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.hp-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.hp-card li { display: flex; gap: 10px; align-items: baseline; font: 500 13px/18px var(--font); padding: 2px 0; border-bottom: 1px dashed rgba(35, 28, 21, .25); }
+.hp-card kbd { flex: 0 0 132px; font: 600 12px/18px var(--font); }
+.hp-card .j-btn { margin-top: 10px; height: 40px; padding: 0 16px; }
