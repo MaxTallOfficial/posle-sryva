@@ -32,7 +32,7 @@ import type { Opened } from './saveStore';
 import {
   NODES, TOOLS, entries, isDepleted, makeNode, makeTool, pickTool,
   type Node, type NodeDef, type NodeId, type ResourceId, type Tool, type ToolId, type Yield,
-  MAP_POINTS, type MapPoint,
+  MAP_POINTS, isOpenAt, type MapPoint,
 } from './sim/index.ts';
 import type { GainHud } from './ui/gain';
 import { MSG } from './strings';
@@ -357,10 +357,17 @@ export class GatherScene {
       const node = this.d.save.shelter.nodes.get(v.point.id);
       const def: NodeDef = NODES[node?.def ?? v.point.def];
       if (!(res in def.yield)) continue;
+      if (!isOpenAt(this.d.save.shelter, v.point.at)) continue; // за лентой не добывают
       const d = Vector3.DistanceSquared(v.holder.position, p);
       if (!best || d < best.d) best = { id, d };
     }
     return best?.id ?? null;
+  }
+
+  /** Над точкой, на высоте глаз (жетон участка); null — точки в сцене нет */
+  top(pointId: string): Vector3 | null {
+    const v = this.views.get(pointId);
+    return v ? v.holder.position.add(new Vector3(0, Math.min(2.2, v.look.size[1] + 0.3), 0)) : null;
   }
 
   /** Точка, которой сейчас занят герой (подсветка) */

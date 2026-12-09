@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MAP_POINTS, PLOTS, act, buildRegistry, CORE, checkPlot, isOpenAt, makeShelter, parseShelter, plotAt, serializeShelter,
-  spotAt, type Shelter,
+  spotAt, plotProgress, gateRemaining, type Shelter,
 } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 9, 12);
@@ -81,4 +81,17 @@ test('реестр ловит завал внутри участка и мод �
   assert.match(!bad.ok ? bad.errors.join('\n') : '', /снаружи/);
   const noStart = buildRegistry([CORE, { id: 'zzz', version: '1', data: { plots: { yard: { start: false } } } }]);
   assert.equal(noStart.ok, false);
+});
+
+test('шаги таблички: у рудника 7 — станок, 3 валуна, доски, камень, железо', () => {
+  const s = makeShelter();
+  assert.deepEqual(plotProgress(s, 'mine'), { done: 0, all: 7 });
+  const first = PLOTS.mine.gate[0];
+  const p = MAP_POINTS.find((q) => q.id === first)!;
+  s.nodes.set(first, { def: p.def, left: 0, progress: 0, given: {} });
+  assert.equal(plotProgress(s, 'mine').done, 1);
+  assert.deepEqual(gateRemaining(s, 'mine'), PLOTS.mine.gate.slice(1));
+  assert.deepEqual(plotProgress(s, 'pond'), { done: 0, all: 4 });
+  clearGate(s, 'pond');
+  assert.deepEqual(plotProgress(s, 'pond'), { done: 4, all: 4 });
 });

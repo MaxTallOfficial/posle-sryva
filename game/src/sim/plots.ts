@@ -36,12 +36,31 @@ export function isOpenAt(s: Shelter, at: readonly [number, number]): boolean {
   return !!p && isPlotOpen(s, p.id as PlotId)
 }
 
-/** Сколько точек завала ещё не убрано. */
-export function gateLeft(s: Shelter, id: PlotId): number {
+/** Точки завала, которые ещё стоят. */
+export function gateRemaining(s: Shelter, id: PlotId): string[] {
   return PLOTS[id].gate.filter((g) => {
     const n = s.nodes.get(g)
     return !n || n.left > 0 || n.def !== POINT_BY_ID.get(g)?.def
-  }).length
+  })
+}
+
+/** Сколько точек завала ещё не убрано. */
+export function gateLeft(s: Shelter, id: PlotId): number {
+  return gateRemaining(s, id).length
+}
+
+/**
+ * Шаги открытия для таблички: постройка, каждая точка завала, кредиты, каждый вид ресурса.
+ * У рудника 7 шагов: станок, 3 валуна, доски, камень, железо.
+ */
+export function plotProgress(s: Shelter, id: PlotId): { done: number; all: number } {
+  const p = PLOTS[id]
+  const c = checkPlot(s, id)
+  const items = Object.keys(p.cost).length
+  const all = (p.requires ? 1 : 0) + p.gate.length + (p.credits ? 1 : 0) + items
+  const done = (p.requires && !c.requires ? 1 : 0) + (p.gate.length - c.gate) + (p.credits && !c.credits ? 1 : 0)
+    + items - Object.keys(c.items).length
+  return { done, all }
 }
 
 export interface PlotCheck {

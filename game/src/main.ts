@@ -61,7 +61,7 @@ import { createBuildBar, type BuildBar } from './ui/build';
 import { dayTime, minutesLeft, stateHash, type BuildingId } from './sim/index.ts';
 import { MSG } from './strings';
 import { PlotScene } from './plotScene';
-import { createPlotWindow } from './ui/plot';
+import { createPlotTag, type PlotTag } from './ui/plotTag';
 import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -449,7 +449,7 @@ async function load() {
     },
     say: (t) => gain.say(t, 'coin'),
   });
-  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots });
+  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
@@ -464,16 +464,31 @@ async function load() {
   });
 
   // ---------- участки: закрытые за лентой, карточка с условием открытия ----------
-  const plotCard = createPlotWindow(hud.root, save, {
-    opened: () => {
-      plots?.refresh();
+  plots = new PlotScene({ scene, placer, outline, shadows, save, hero, card: (id) => plotTag?.open(id), say: (t) => gain.say(t) });
+  plotTag = createPlotTag({
+    layer: hud.root, canvas, save,
+    project: (p) => stations?.project(p) ?? null,
+    signTop: (id) => plots?.signTop(id) ?? null,
+    gateTop: (g) => gather?.top(g) ?? null,
+    near: () => (hero && plots?.signNear(hero.position, 12)) ?? null,
+    tapSign: (id) => plots?.tap('plot:' + id),
+    goGate: (g) => {
+      iso.resume();
+      gather?.tap(g);
+    },
+    build: () => !building && setBuild(true),
+    trade: () => trade?.open(),
+    fetch: (res) => {
+      if (!stations?.fetch(res)) gain.say('Во дворе этого нет');
+    },
+    opened: (id) => {
+      plots?.opened(id);
       if (plots) iso.bounds = camBounds(plots.openBounds());
       hud.set({ credits: save.shelter.credits });
       buildBar?.refresh();
     },
-    say: (t) => gain.say(t, 'coin'),
   });
-  plots = new PlotScene({ scene, placer, outline, shadows, save, hero, card: (id) => plotCard.open(id), say: (t) => gain.say(t) });
+  scene.onBeforeRenderObservable.add(() => plotTag?.update());
   iso.bounds = camBounds(plots.openBounds());
 
   // ---------- постройки, окно производства, стройка ----------
@@ -528,6 +543,7 @@ let beds: BedScene | null = null;
 let tut: TutorialScene | null = null;
 let gather: GatherScene | null = null;
 let trade: TradeWindow | null = null;
+let plotTag: PlotTag | null = null;
 let plots: PlotScene | null = null;
 let opened: Opened | null = null;
 let stations: Stations | null = null;

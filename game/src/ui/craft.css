@@ -416,23 +416,3 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
   background: var(--light); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(10, 8, 6, .35); }
 .jh .tr-pop .j-btn[disabled] { opacity: .35; cursor: default; box-shadow: none; }
 .tr-empty, .tr-reset { margin: 8px 0 0; font: 500 12px/16px var(--font); color: var(--ink-2); }
-
-/* карточка участка (ui/plot.ts) — тот же язык, что у торгового терминала */
-.hp-pop.pl-pop { width: 640px; }
-.pl-note { margin: 0 0 12px; font: 500 14px/19px var(--font); color: var(--ink-2); }
-.pl-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; }
-.pl-cols section + section { padding-left: 20px; border-left: 1px dashed rgba(35, 28, 21, .35); }
-.pl-pop h4 { margin: 0 0 6px; font: 600 11px/14px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
-.pl-pop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.pl-inside li { font: 500 14px/18px var(--font); }
-.pl-how li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 28px; font: 600 14px/18px var(--font); }
-.pl-how li:not(:has(img, i)) { display: block; }
-.pl-how li small { font: 600 13px/1 var(--font); color: #8a3b12; }
-.pl-how li.ok small { color: var(--ink-2); }
-.pl-how li.ok { color: var(--ink-2); }
-.pl-how li.ok::after { content: '✓'; margin-left: 6px; color: #3d6b2f; }
-.pl-how li.ok:has(img, i)::after { display: none; }
-.pl-pop footer { display: flex; justify-content: flex-end; margin-top: 14px; }
-.jh .pl-pop .j-btn { height: 38px; padding: 0 18px; font: 600 14px/1 var(--font); color: var(--ink);
-  background: var(--light); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(10, 8, 6, .35); }
-.jh .pl-pop .j-btn[disabled] { opacity: .35; cursor: default; box-shadow: none; }
