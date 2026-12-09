@@ -1,7 +1,7 @@
 {
-"at": "2026-12-09 05:23",
+"at": "2026-12-09 13:06",
 "files": {
-"data.json": "072e1b3fc6d79b8d",
+"data.json": "58e97433e14631f4",
 "glb.json": "d7f1f50917fd37ce",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
@@ -89,6 +89,7 @@
 "img/b/workbench_0.webp": "f86bfd4ae06bc217",
 "img/b/workbench_1.webp": "986c83b6cef0899d",
 "img/b/workbench_2.webp": "7c566e3f4637f57a",
+"img/b/workbench_3.webp": "94768acd18f9e902",
 "img/b/worker_builder_1.webp": "0567811fa25a69db",
 "img/b/wpn_pipe.webp": "98d70038b4b6a586",
 "img/b/yard_pole.webp": "eee1f0c858f9020a",
@@ -254,11 +255,12 @@
 "img/t/workbench_0.webp": "3e38d7451d071f50",
 "img/t/workbench_1.webp": "ee752fcc04f219c1",
 "img/t/workbench_2.webp": "05e619d73d6c5d3e",
+"img/t/workbench_3.webp": "aee791004f4c870b",
 "img/t/worker_builder_1.webp": "6c6f363b8965579c",
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "3419a711d724c865",
-"meta.json": "61314cb07ed6e335",
+"meta.json": "97e99e3928fe1002",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1181,7 +1183,7 @@
 "workbench_0": "9690c7f76a63d675|8cf182a1bb51c1e7f88a.glb5af5121c5ba6d32fcb4d.glb",
 "workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
 "workbench_2": "61d8b3167f5c1c3d|73f83805e86c5538c19d.glb1fb6e3a99d3321c7574b.glb",
-"workbench_3": "|",
+"workbench_3": "ce485965e08c63c7|",
 "workbench_4": "|",
 "workbench_5": "|",
 "worker_body_hoist": "|",
@@ -1239,5 +1241,5 @@
 "yard_pole": "bcf8b3d0e893b93f|d975c2a13919b8b328bb.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796768576-86b3"
+"version": "1796796401-9ccf"
 }
