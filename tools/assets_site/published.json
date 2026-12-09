@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 13:06",
+"at": "2026-12-09 13:12",
 "files": {
-"data.json": "58e97433e14631f4",
-"glb.json": "d7f1f50917fd37ce",
+"data.json": "2cb46c73696e6381",
+"glb.json": "8a41aba1a0dc701f",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -260,7 +260,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "3419a711d724c865",
-"meta.json": "97e99e3928fe1002",
+"meta.json": "548e69d2270d98a7",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1183,7 +1183,7 @@
 "workbench_0": "9690c7f76a63d675|8cf182a1bb51c1e7f88a.glb5af5121c5ba6d32fcb4d.glb",
 "workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
 "workbench_2": "61d8b3167f5c1c3d|73f83805e86c5538c19d.glb1fb6e3a99d3321c7574b.glb",
-"workbench_3": "ce485965e08c63c7|",
+"workbench_3": "ce485965e08c63c7|14754006ecd6a4e422db.glb98746861f7387f31e427.glb",
 "workbench_4": "|",
 "workbench_5": "|",
 "worker_body_hoist": "|",
@@ -1241,5 +1241,5 @@
 "yard_pole": "bcf8b3d0e893b93f|d975c2a13919b8b328bb.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796796401-9ccf"
+"version": "1796796742-e6b9"
 }
