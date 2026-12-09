@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 17:07",
+"at": "2026-12-09 17:32",
 "files": {
-"data.json": "dcd65854700ef625",
-"glb.json": "241929d8f9f355f0",
+"data.json": "6108bb15c84d1250",
+"glb.json": "ecb3f95e952fd6ac",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -93,6 +93,8 @@
 "img/b/workbench_1.webp": "986c83b6cef0899d",
 "img/b/workbench_2.webp": "7c566e3f4637f57a",
 "img/b/workbench_3.webp": "e9506fb38f88e062",
+"img/b/workbench_4.webp": "a598ddb81d6b9fb4",
+"img/b/workbench_5.webp": "e867bebee3118b90",
 "img/b/worker_builder_1.webp": "0567811fa25a69db",
 "img/b/wpn_pipe.webp": "98d70038b4b6a586",
 "img/b/yard_pole.webp": "eee1f0c858f9020a",
@@ -262,11 +264,13 @@
 "img/t/workbench_1.webp": "ee752fcc04f219c1",
 "img/t/workbench_2.webp": "05e619d73d6c5d3e",
 "img/t/workbench_3.webp": "9cab09f00b1e1050",
+"img/t/workbench_4.webp": "17803bbd662513ec",
+"img/t/workbench_5.webp": "ae32f76dc2f8dedd",
 "img/t/worker_builder_1.webp": "6c6f363b8965579c",
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "5b0849787dbc3f40",
+"meta.json": "11b6545eb2832c86",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1190,8 +1194,8 @@
 "workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
 "workbench_2": "61d8b3167f5c1c3d|73f83805e86c5538c19d.glb1fb6e3a99d3321c7574b.glb",
 "workbench_3": "cfa069a0ff864ee4|5b2d8757677ccb3e5aee.glb98746861f7387f31e427.glb",
-"workbench_4": "|",
-"workbench_5": "|",
+"workbench_4": "048bff38f93b0319|2cb16efd0b900a19e8a4.glb3aa38a3fb983f32bfd11.glb",
+"workbench_5": "039857ebcd2812de|cf1c5e416de15b50c631.glbe5d00e23ea50e9f314a2.glb",
 "worker_body_hoist": "|",
 "worker_builder_1": "6b2850033127d4c9|",
 "worker_builder_2": "|",
@@ -1247,5 +1251,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796810841-1b9a"
+"version": "1796812317-ee32"
 }
