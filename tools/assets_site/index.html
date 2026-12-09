@@ -218,6 +218,7 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
 .qnote.fail{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 12%,var(--card))}
 .mk.q{border:1px solid var(--ochre);color:var(--ochre)}
 .st{flex-basis:100%;font:600 19px/1.1 Caveat,cursive;font-style:normal;color:var(--kmute)}
+.st-ico{color:var(--good)}.mk.i2{color:var(--kink);border:1px solid var(--kink)}
 .st-redo{color:var(--rust)}.st-q{color:var(--ochre)}.st-img{color:var(--kink)}.st-m3d,.st-ok{color:var(--good)}.st-ok::before{content:'✓ '}
 .qh{margin:22px 0 6px;font-size:18px}
 .qrow{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
@@ -297,11 +298,13 @@ const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/.exec(s||'
 const ST={ready:'в плане Tripo',not_tripo:'не через Tripo',after_hero:'после героя',needs_decision:'нужно решение'};
 const KIND={small:'мелочь',prop:'предмет',machine:'машина',nature:'природа',structure:'конструкция',pack:'набор',building:'постройка',tool:'инструмент',medfood:'еда и лекарства',gun:'огнестрел',melee:'холодное оружие',boss:'босс',vehicle:'транспорт',hero:'герой'};
 const SRC={tripo:'вариант Tripo',history:'прежняя версия',user:'с сайта'};
-const STAT=[['all','Все'],['noimg','Нужна картинка'],['redo','Переделать картинку'],['img','Картинка готова'],['q','В очереди и в работе'],['m3d','3D готово'],['ok','Утверждено'],['skip','Без генерации']];
-const SLAB={noimg:'нужна картинка',redo:'переделать',img:'картинка готова',q:'в очереди',m3d:'3D готово',ok:'утверждено',skip:'без генерации'};
+const STAT=[['all','Все'],['noimg','Нужна картинка'],['redo','Переделать картинку'],['img','Картинка готова'],['q','В очереди и в работе'],['m3d','3D готово'],['ok','Утверждено'],['ico','Значок 2D'],['skip','Без генерации']];
+const SLAB={noimg:'нужна картинка',redo:'переделать',img:'картинка готова',q:'в очереди',m3d:'3D готово',ok:'утверждено',skip:'без генерации',ico:'значок готов'};
 const has3=x=>!!(x.m||x.r);
-function stage(x){const q=queue.get(x.id);if(q&&(q.status==='new'||q.status==='work'))return 'q';if(x.ok)return 'ok';if(has3(x))return 'm3d';if(x.redo)return 'redo';if(x.im)return 'img';if(x.st!=='ready')return 'skip';return 'noimg'}
-const statOk=new Proxy({},{get:(o,k)=>k==='all'?()=>true:x=>stage(x)===k});
+function stage(x){const q=queue.get(x.id);if(q&&(q.status==='new'||q.status==='work'))return 'q';if(x.ok)return 'ok';if(has3(x))return 'm3d';if(x.redo)return 'redo';if(x.im)return x.i2===1?'ico':'img';if(x.st!=='ready')return 'skip';return 'noimg'}
+const statOk=new Proxy({},{get:(o,k)=>k==='all'?()=>true:k==='ico'?x=>!!x.i2:x=>stage(x)===k});
+const I2={1:'только значок 2D',2:'значок 2D + простая модель'};
+const i2Tag=x=>x.i2?`<i class="mk i2" title="${x.i2===1?'Вещь только для рюкзака и склада: 3D-модель не нужна':'Значок 2D; для руки — простая модель до 300 треугольников'}">${I2[x.i2]}</i>`:'';
 const tier=v=>v==null?'':v>=8?'hi':v>=6?'mid':'lo';
 const ihash=id=>'item-'+id.replace(/_/g,'-');
 const vkey=(id,f)=>id+'__'+(f==='concept.png'?'concept':f.replace(/^brak\//,'').replace(/\.[^.]+$/,'').replace(/\W/g,'_'));
@@ -328,7 +331,7 @@ function card(x){
  const pend=x.im&&pendBrak(x);
  const pic=x.im?`<img src="img/t/${esc(x.id)}.webp?v=${x.iv||''}" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
  const sc=x.sc?`<i class="sc ${tier(x.sc.style)}" title="Стиль ${x.sc.style} из 10${x.sc.old?', балл от прежней картинки':''}">${x.sc.style}${x.sc.old?'?':''}</i>`:'';
- return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.vw===1?'<i class="mk v">1 вид</i>':''}${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
+ return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}${i2Tag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.vw===1?'<i class="mk v">1 вид</i>':''}${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
 }
 function base(x){
  if(F.sec!=='0'&&x.s!==+F.sec)return false;
@@ -361,7 +364,7 @@ function renderTop(){
  $('#built').textContent='обновлено '+fmtDate(meta.built);
  const pl=[
   ['Картинки',`${fmt(meta.img)}<small> / ${fmt(meta.total)}</small>`,`${Math.round(meta.img/meta.total*100)}% вещей плана`],
-  ['3D-модели 2.0',fmt(meta.m3d),`ждут генерации ещё ${fmt(c.need_n)}`],
+  ['3D-модели 2.0',fmt(meta.m3d),`ждут генерации ещё ${fmt(c.need_n)}${meta.i2?` · ${fmt(meta.i2)} — только значок 2D`:''}`],
   ['Кредиты Tripo',fmt(c.balance),`потрачено ${fmt(c.spent)} · хватит на ${fmt(Math.floor((c.balance||0)/(c.hd||40)))} моделей HD`],
   ['Брак',fmt(meta.brak),'<a href="#brak">открыть брак</a>'],
   avg!=null?['Стиль, средний балл',avg.toFixed(1).replace('.',','),`ниже 6 — ${sc.filter(x=>x.sc.style<6).length}`]:['Баллы стиля','—','ещё не считались'],
@@ -374,7 +377,7 @@ function renderTop(){
   return `<button class="srow" data-sec="${i+1}"><span class="sn">${esc(nm)}</span><span class="bar"><i style="width:${im/t*100}%"></i><b style="width:${m/t*100}%"></b></span><span class="sv">${im} / ${xs.length}<small> · 3D ${m}</small></span></button>`}).join('');
  const p0=data.filter(x=>x.p==='P0'&&x.st==='ready');
  $('#nxh').textContent=`Что дальше — P0: картинок ${p0.filter(x=>x.im).length} из ${p0.length}, 3D ${p0.filter(has3).length}`;
- const nx=[...p0.filter(x=>x.redo).map(x=>[x,'переделать картинку','']),...p0.filter(x=>x.im&&!x.redo&&!has3(x)).map(x=>[x,`в 3D ${how3d(x)}${x.p3&&x.p3.h?' · '+x.p3.h:''} · ${cr3(x)} кр.`,' go']),...p0.filter(x=>!x.im).map(x=>[x,'нужна картинка',''])].slice(0,10);
+ const nx=[...p0.filter(x=>x.redo).map(x=>[x,'переделать картинку','']),...p0.filter(x=>x.im&&!x.redo&&!has3(x)&&x.i2!==1).map(x=>[x,`в 3D ${how3d(x)}${x.p3&&x.p3.h?' · '+x.p3.h:''} · ${cr3(x)} кр.`,' go']),...p0.filter(x=>!x.im).map(x=>[x,'нужна картинка',''])].slice(0,10);
  $('#next').innerHTML=nx.map(([x,w,cl])=>`<button class="nrow" data-open="${esc(x.id)}"><span class="th">${thumb(x)}</span><b>${esc(x.n)}</b><span class="why2${cl}">${w}</span></button>`).join('')||'<p class="mute">По P0 всё сделано.</p>';
  let ov=null;try{ov=localStorage.getItem('pslv-over')}catch(e){}$('#over').open=ov?ov!=='0':innerWidth>=700;
 }
@@ -408,7 +411,7 @@ function openItem(id){
  const fam=data.filter(y=>y.f===x.f);
  const ms=[x.im&&['im','Картинка'],x.m&&['m','3D готовая'],x.r&&['r','3D сырая'],x.v1&&['v1','1.0, Blender']].filter(Boolean);
  const sz=Array.isArray(x.sz)?x.sz.map(v=>String(v).replace('.',',')).join(' × ')+' м':x.sz||'';
- const facts=[['Приоритет',x.p],['Статус',ST[x.st]||x.st],['Вид',KIND[x.k]||x.k],['Размер',sz],['Норма треугольников',x.fc?fmt(x.fc):''],['Кредиты Tripo',x.cr?fmt(x.cr)+' кр.':'']].filter(f=>f[1]);
+ const facts=[['Приоритет',x.p],['Статус',ST[x.st]||x.st],['Вид',KIND[x.k]||x.k],['Модель',x.i2?I2[x.i2]+(x.i2===1?', в Tripo не идёт':', до 300 треугольников'):''],['Размер',sz],['Норма треугольников',x.fc?fmt(x.fc):''],['Кредиты Tripo',x.cr?fmt(x.cr)+' кр.':'']].filter(f=>f[1]);
  pane.innerHTML=`<div class="pin"><header class="ph"><div><h2>${esc(x.n)}</h2><p>${esc(x.id)} · ${esc(meta.sections[x.s-1])}</p></div><button class="x" data-act="close" aria-label="Закрыть">✕</button></header><div class="pb">
  ${ms.length>1?`<div class="seg">${ms.map(([k,l])=>`<button data-act="media" data-m="${k}">${l}</button>`).join('')}</div>`:''}
  <div class="mbox" id="mbox"></div><div class="minfo" id="minfo"></div><div id="pq"></div><div id="pbk"></div>
@@ -483,7 +486,7 @@ function qBox(){
  let h=editing?`<p class="qnote new"><b>Меняешь заявку</b> «${esc(actName(v.action,x))}»: выбери действие заново — прежняя заменится. <button class="lnk" data-act="qeditx">не менять</button></p>`:v&&v.status!=='new'?`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
  if(x.im&&x.vw)h+=`<p class="mute">${routeTxt(x)}</p>`;
  const b=[];
- if(x.st==='ready'&&x.im&&!has3(x))b.push(`<button class="btn go" data-act="q" data-a="3d">${esc(btn3d(x))}</button>`);
+ if(x.st==='ready'&&x.im&&!has3(x)&&x.i2!==1)b.push(`<button class="btn go" data-act="q" data-a="3d">${esc(btn3d(x))}</button>`);
  if(x.im)b.push('<button class="btn" data-act="qform" data-a="redo_img">Переделать картинку</button>');
  if(has3(x)&&!x.ok)b.push('<button class="btn go" data-act="q" data-a="ok">Утвердить модель</button>');
  if(has3(x))b.push(`<button class="btn" data-act="qform" data-a="redo_3d">${esc('Переделать 3D'+(how3d(x)?': '+how3d(x):''))}</button>`);

@@ -16,6 +16,7 @@ from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'source', 'tripo'))
 from cut_views import views  # noqa: E402
 from faces import face_limit, plan  # noqa: E402  больше объектов — больше полигонов (правило 2026-12-09)
+from icon2d import icon2d  # noqa: E402  значок 2D без 3D-модели (решение 2026-12-10)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -222,6 +223,11 @@ def build():
         it = dict(id=i, n=o.get('name', i), s=o['_sec'], p=o.get('priority', '—'), st=o.get('status', ''), k=o.get('kind', ''),
                   f=root_id(i), d=clip(o.get('summary_ru'), 420), no=clip(o.get('note'), 600), sz=o.get('size_m'), fc=o.get('faces'), fl=plan(o)['faces'], p3=dict(c=plan(o)['credits'], h=plan(o)['how']))
         if i in gen: it['gen'] = gen[i]
+        i2 = icon2d(o)
+        if i2:
+            it['i2'] = i2  # 1 — только значок 2D, в Tripo не идёт; 2 — значок 2D + простая модель для руки
+            if i2 == 1:
+                it['p3'] = dict(c=0, h='')
         s_img = s_mod = ''
         c = os.path.join(d, 'concept.png')
         if os.path.exists(c):
@@ -289,10 +295,10 @@ def build():
     # сводка
     ready = [x for x in items if x['st'] == 'ready']
     has3d = [x for x in items if (x.get('m') or x.get('r')) and not x.get('probe')]
-    need3d = [x for x in ready if not (x.get('m') or x.get('r'))]
+    need3d = [x for x in ready if not (x.get('m') or x.get('r')) and x.get('i2') != 1]  # значкам 2D модель не нужна
     meta = dict(
         built=datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), sections=SECTIONS,
-        total=len(items), img=sum(1 for x in items if x.get('im')), m3d=len(has3d), ready=len(ready),
+        total=len(items), img=sum(1 for x in items if x.get('im')), i2=sum(1 for x in ready if x.get('i2') == 1), i2s=sum(1 for x in ready if x.get('i2') == 2), m3d=len(has3d), ready=len(ready),
         brak=sum(len(x.get('bk', [])) for x in items), v1=icons, v1n=len(icons),
         credits=dict(balance=ledger.get('balance'), spent=ledger.get('spent'), hd=HD,
                      need=len(need3d) * HD, need_n=len(need3d)),
