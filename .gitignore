@@ -21,6 +21,8 @@ __pycache__/
 node_modules/
 dist/
 .vite/
+# Сжатые копии моделей для игры (game/tools/pack-models.ts)
+.models/
 coverage/
 *.log
 *.tsbuildinfo
