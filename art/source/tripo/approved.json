@@ -7,11 +7,51 @@
   "date": "2026-12-09",
   "what": "model"
  },
+ "bed": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
  "campfire": {
   "date": "2026-12-09",
   "what": "model"
  },
+ "campfire_seat": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "coal_heap": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "coal_sack": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "construction_pile": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "construction_scaffold": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "construction_tarp": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
  "deadwood_a": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "deadwood_b": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "fence_old_a": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "firewood_stack": {
   "date": "2026-12-09",
   "what": "model"
  },
@@ -31,7 +71,39 @@
   "date": "2026-12-09",
   "what": "model"
  },
+ "rapeseed_sack": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "ruin_annex": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "sawmill_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "sawmill_2": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "sewing_table": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "smelter_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "stonecutter_1": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
  "storage": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "terminal": {
   "date": "2026-12-09",
   "what": "model"
  },
@@ -60,6 +132,14 @@
   "what": "model"
  },
  "tool_shovel_wood": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "toolbox_old": {
+  "date": "2026-12-09",
+  "what": "model"
+ },
+ "workbench_0": {
   "date": "2026-12-09",
   "what": "model"
  },
