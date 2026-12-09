@@ -1,36 +1,40 @@
 // Меню (кнопка ☰): выпадающий список, из него — окно «Управление» с клавишами ПК и жестами телефона.
 // Временный слой до нового интерфейса. Окно масштабируется под экран целиком — без прокрутки.
 
-//   — неразрывный пробел после коротких предлогов (гайд «Голос игры», § 5).
+import { device } from '../device';
+
+//   — неразрывный пробел после коротких предлогов (гайд «Голос игры», § 5).
 type Row = [keys: string[], what: string];
 interface Group { title: string; rows: Row[] }
 
 const MOVE: Group = {
   title: 'Ходьба и камера',
   rows: [
-    [['Клик по земле'], 'Идти'],
     [['W', 'A', 'S', 'D'], 'Идти'],
     [['←', '↑', '↓', '→'], 'Идти'],
+    [['Клик по земле'], 'Идти'],
     [['Перетаскивание'], 'Двигать камеру'],
-    [['Пробел'], 'Вернуть камеру к герою'],
-    [['Двойной клик'], 'Вернуть камеру к герою'],
+    [['Колесо мыши'], 'Приблизить или отдалить'],
+    [['Пробел'], 'Вернуть камеру к герою'],
+    [['Двойной клик'], 'Вернуть камеру к герою'],
   ],
 };
 const ACT: Group = {
   title: 'Действия',
   rows: [
-    [['Клик по вещи'], 'Подойти и взаимодействовать'],
-    [['E'], 'Взаимодействовать с ближайшей вещью'],
+    [['Клик по вещи'], 'Подойти и взаимодействовать'],
+    [['E'], 'Взаимодействовать с ближайшей вещью'],
+    [['Клик при работе'], 'Поставить в очередь, до 3 вещей'],
     [['Esc'], 'Закрыть окно'],
   ],
 };
 const BUILD: Group = {
   title: 'Стройка',
   rows: [
-    [['G'], 'Войти в стройку'],
+    [['G'], 'Войти в стройку'],
     [['R'], 'Повернуть постройку'],
     [['Долгий клик'], 'Перенести постройку'],
-    [['Esc'], 'Выйти из стройки'],
+    [['Esc'], 'Выйти из стройки'],
   ],
 };
 const CRAFT: Group = {
@@ -42,14 +46,30 @@ const CRAFT: Group = {
     [['R'], 'Улучшить'],
   ],
 };
-const TOUCH: Group = {
-  title: 'Телефон',
+const T_MOVE: Group = {
+  title: 'Ходьба и камера',
   rows: [
-    [['Тап по вещи'], 'Подойти и взаимодействовать'],
-    [['Тап по земле'], 'Идти'],
-    [['Перетаскивание'], 'Двигать камеру'],
-    [['Двойной тап'], 'Вернуть камеру к герою'],
+    [['Палец слева'], 'Вести героя'],
+    [['Тап по земле'], 'Идти'],
+    [['Палец справа'], 'Двигать камеру'],
+    [['Два пальца'], 'Приблизить или отдалить'],
+    [['Двойной тап'], 'Вернуть камеру к герою'],
+  ],
+};
+const T_ACT: Group = {
+  title: 'Действия',
+  rows: [
+    [['Тап по вещи'], 'Подойти и взаимодействовать'],
+    [['Тап при работе'], 'Поставить в очередь, до 3 вещей'],
+    [['Повторный тап'], 'Убрать вещь из очереди'],
+  ],
+};
+const T_BUILD: Group = {
+  title: 'Стройка',
+  rows: [
+    [['«Строить»'], 'Войти в стройку'],
     [['Долгий тап'], 'Перенести постройку'],
+    [['Кнопка ↻'], 'Повернуть постройку'],
   ],
 };
 
@@ -71,32 +91,37 @@ export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null) 
     ${canFull ? `<button type="button" data-act="full">${ICON_FULL}<span>Во&nbsp;весь экран</span></button>` : ''}`;
   menu.addEventListener('pointerdown', (e) => e.stopPropagation());
 
-  // ---------- окно «Управление» ----------
-  const touch = !matchMedia('(pointer: fine)').matches;
+  // ---------- окно «Управление»: только то, чем играют сейчас (device.ts) ----------
   const pop = document.createElement('div');
   pop.className = 'hp-back';
   pop.hidden = true;
-  // на телефоне жесты — первой колонкой
-  const cols = touch
-    ? [[TOUCH, ACT], [MOVE, BUILD], [CRAFT]]
-    : [[MOVE, ACT], [BUILD, CRAFT], [TOUCH]];
-  pop.innerHTML = `<div class="hp-pop" role="dialog" aria-modal="true" aria-labelledby="hp-title">
-    <header><h3 id="hp-title">Управление</h3><button type="button" class="hp-x" aria-label="Закрыть">×</button></header>
-    <div class="hp-cols">${cols.map((c) => `<div class="hp-col">${c.map(group).join('')}</div>`).join('')}</div>
-  </div>`;
-  const box = pop.querySelector<HTMLElement>('.hp-pop')!;
+  function render() {
+    const touch = device.touch;
+    const cols = touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE], [ACT, CRAFT], [BUILD]];
+    pop.innerHTML = `<div class="hp-pop" role="dialog" aria-modal="true" aria-labelledby="hp-title">
+      <header><h3 id="hp-title">Управление</h3><span class="hp-dev">${touch ? 'Телефон и планшет' : 'Компьютер'}</span><button type="button" class="hp-x" aria-label="Закрыть">×</button></header>
+      <div class="hp-cols">${cols.map((c) => `<div class="hp-col">${c.map(group).join('')}</div>`).join('')}</div>
+    </div>`;
+    pop.querySelector<HTMLElement>('.hp-x')!.onclick = closePop;
+  }
+  render();
+  device.onChange(() => {
+    render();
+    if (!pop.hidden) fit();
+  });
+  const box = () => pop.querySelector<HTMLElement>('.hp-pop')!;
   pop.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     if (e.target === pop) closePop();
   });
-  pop.querySelector<HTMLElement>('.hp-x')!.onclick = closePop;
 
   /** окно целиком на экране: уменьшаем, пока не влезет */
   function fit() {
-    box.style.transform = 'none';
-    const w = box.offsetWidth, h = box.offsetHeight;
+    const b = box();
+    b.style.transform = 'none';
+    const w = b.offsetWidth, h = b.offsetHeight;
     const k = Math.min(1.25, (innerWidth - 16) / w, (innerHeight - 16) / h);
-    box.style.transform = `scale(${k})`;
+    b.style.transform = `scale(${k})`;
   }
   function openPop() {
     menu.hidden = true;
@@ -146,4 +171,26 @@ export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null) 
       return !menu.hidden || !pop.hidden;
     },
   };
+}
+
+/** Подсказка при первом входе с этого устройства: главное управление и где остальное */
+export function startHint(root: HTMLElement) {
+  const key = 'hint.' + device.kind;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch {
+    /* без хранилища — покажем каждый раз */
+  }
+  const text = device.touch
+    ? 'Палец на левой половине — идти, тап по вещи — действие. Все жесты — в меню ☰'
+    : 'WASD — идти, клик по вещи — действие, E — ближайшая вещь. Все клавиши — в меню ☰';
+  const el = document.createElement('div');
+  el.className = 'hp-hint';
+  el.textContent = text;
+  root.append(el);
+  const go = () => el.remove();
+  setTimeout(() => el.classList.add('out'), 8000);
+  setTimeout(go, 8600);
+  el.addEventListener('pointerdown', go);
 }

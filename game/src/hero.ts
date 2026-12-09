@@ -35,6 +35,8 @@ export class Hero {
   private arrive: (() => void) | null = null;
   private faceAt: Vector3 | null = null;
   private keys = new Set<string>();
+  /** стик телефона: вектор по экрану (x вправо, y вверх), длина 0…1 — доля скорости */
+  stick: { x: number; y: number } | null = null;
   private moving = false;
   private stuck = 0;
   private yaw: number;
@@ -127,6 +129,12 @@ export class Hero {
 
     let kx = 0, ky = 0;
     if (this.enabled) for (const k of this.keys) { kx += KEYS[k][0]; ky += KEYS[k][1]; }
+    const st = this.enabled ? this.stick : null;
+    if (st && !kx && !ky && Math.hypot(st.x, st.y) > 0.15) {
+      kx = st.x;
+      ky = st.y;
+      want *= Math.min(1, Math.hypot(st.x, st.y));
+    }
     if (kx || ky) {
       // клавиши отменяют поход в точку
       this.path = [];

@@ -34,7 +34,10 @@ import { Outline } from './outline';
 import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
-import { createMenu } from './ui/help';
+import { createMenu, startHint } from './ui/help';
+import { createStick } from './ui/stick';
+import { device } from './device';
+import { createOcclusion } from './occlusion';
 import { IsoCamera } from './camera';
 import { CELL, GridView } from './grid';
 import { Placer, bodyRect, type Placeable } from './place';
@@ -455,15 +458,32 @@ function interact(id: string) {
   const act: Record<string, string> = { workbench: 'work_loop', toolbox: 'open', mowerWreck: 'gather' };
   if (act[id]) heroModel?.play(act[id], { repeat: 2 });
 }
-iso.onTap = (x, y) => {
+iso.onTap = (x, y, e) => {
   if (!hero || building || placer.carrying) return;
   craft?.close();
-  const item = placer.itemAt(x, y);
+  const item = placer.itemAt(x, y) ?? (e && e.pointerType !== 'mouse' ? nearTap(x, y) : null);
   if (item) return useItem(item);
   gather?.cancel();
   const g = iso.groundAt(x, y);
   if (g) hero.walkTo(g);
 };
+
+/** Палец промахнулся: ближайшая вещь с контуром не дальше TAP_SLOP px от касания (по середине её высоты) */
+const TAP_SLOP = 34;
+function nearTap(x: number, y: number): Placeable | null {
+  let best: Placeable | null = null;
+  let bd = TAP_SLOP * TAP_SLOP;
+  for (const it of placer.items) {
+    if (it.id === 'mower' || !it.node.isEnabled() || !outline.idOf(it.node)) continue;
+    const r = placer.rectOf(it);
+    const c = new Vector3((r.x0 + r.x1) / 2, 0.5, (r.z0 + r.z1) / 2);
+    const scr = stations?.project(c);
+    if (!scr) continue;
+    const d = (scr.x - x) ** 2 + (scr.y - y) ** 2;
+    if (d < bd) [best, bd] = [it, d];
+  }
+  return best;
+}
 
 /** Взаимодействие с вещью — тап по ней или E рядом */
 function useItem(item: Placeable) {
@@ -492,8 +512,6 @@ function nearestUsable(): Placeable | null {
   }
   return best;
 }
-/** мышь или клавиатура: подсвечивать то, что возьмёт E */
-const finePointer = matchMedia('(pointer: fine)').matches;
 // подсветка того, с чем можно взаимодействовать (ТЗ 6.3): под курсором (только мышь), дело героя, цель обучения
 let hoverAt: { x: number; y: number } | null = null;
 canvas.addEventListener('pointermove', (e) => {
@@ -513,7 +531,7 @@ scene.onBeforeRenderObservable.add(() => {
     const it = hoverAt ? placer.itemAt(hoverAt.x, hoverAt.y) : null;
     hoverId = it && it.id !== 'mower' ? outline.idOf(it.node) : 0;
     // под курсором ничего — подсвечиваем то, что возьмёт E
-    if (!hoverId && finePointer && !hero?.isMoving) {
+    if (!hoverId && !device.touch && !hero?.isMoving) {
       const near = nearestUsable();
       hoverId = near ? outline.idOf(near.node) : 0;
     }
@@ -546,6 +564,43 @@ const hud = createHud(canvas, {
   },
 });
 const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'));
+// ---------- телефон: стик слева, номера очереди добычи ----------
+createStick(hud.root, iso, {
+  allowed: () => !!hero && !building && !placer.carrying,
+  move: (v) => {
+    if (!hero) return;
+    hero.stick = v;
+    if (v) gather?.cancel(); // стик — стоп работе и очереди, как тап по земле
+  },
+  tap: (x, y, e) => iso.onTap?.(x, y, e),
+});
+const marks: HTMLElement[] = [];
+scene.onAfterRenderObservable.add(() => {
+  const list = building ? [] : gather?.queueMarks() ?? [];
+  while (marks.length < list.length) {
+    const m = document.createElement('div');
+    m.className = 'gq-n';
+    hud.root.append(m);
+    marks.push(m);
+  }
+  marks.forEach((m, i) => {
+    const q = list[i];
+    const scr = q && stations?.project(q.at);
+    m.hidden = !scr;
+    if (!scr) return;
+    m.textContent = String(q.n);
+    m.style.transform = `translate(${scr.x}px, ${scr.y}px) scale(${stations!.scale})`;
+  });
+});
+
+// ---------- перекрытие: вещь между камерой и героем полупрозрачна ----------
+createOcclusion(scene, camera, {
+  items: () => placer.items,
+  hero: () => hero?.position ?? null,
+  outlineHide: (m, h) => outline.hide(m, h),
+  off: () => building || placer.carrying,
+});
+
 let night = false;
 // ---------- общие сутки (sim/clock.ts): свет, косилка и часы в HUD идут по времени ----------
 /** сдвиг часов для отладки (N): прыжок к ближайшему закату или рассвету */
@@ -658,6 +713,7 @@ const start = document.getElementById('start')!;
 document.getElementById('play')!.addEventListener('click', async () => {
   start.classList.add('hidden');
   document.body.classList.add('started');
+  startHint(hud.root);
   // На iPhone полноэкранного режима во вкладке нет: на весь экран игра открывается с иконки.
   const el = document.documentElement;
   if (el.requestFullscreen && !window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
@@ -700,6 +756,7 @@ Object.defineProperty(window, 'beds', { get: () => beds });
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {
   start.classList.add('hidden');
   document.body.classList.add('started');
+  startHint(hud.root);
   if (new URLSearchParams(location.search).has('open')) hud.open(true);
   // /?shot&grid — сразу в режиме стройки; &w=20 — ширина кадра в метрах
   if (new URLSearchParams(location.search).has('grid')) setBuild(true);

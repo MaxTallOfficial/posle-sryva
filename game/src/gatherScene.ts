@@ -209,6 +209,7 @@ const OUTLINE_ID = 10; // номера контура точек: 10, 11, …; �
 const SHRINK = 0.75; // модель уходит: удар-сжатие и оседание в землю, с
 const SQUASH = 0.12; // сжатие от последнего удара, с
 const DECAL = 30; // след на земле гаснет, с
+const QUEUE = 3; // точек в очереди вместе с текущей
 const SHAKE = 0.22; // вздрагивает от удара, с
 const CHOP_SPEED = 1.3; // клипы ударов быстрее записанных
 const HIT_STOP = 0.07; // заморозка в момент удара, с
@@ -293,7 +294,36 @@ export class GatherScene {
     const view = this.views.get(itemId);
     if (!view) return false;
     if (this.job?.view === view) return true;
-    this.cancel();
+    // герой занят — точка встаёт в очередь (до 3 вместе с текущей, ТЗ 6.1); повторный тап убирает её
+    if (this.job) {
+      const i = this.queue.indexOf(view);
+      if (i >= 0) this.queue.splice(i, 1);
+      else if (this.queue.length < QUEUE - 1) this.queue.push(view);
+      else this.queue[this.queue.length - 1] = view;
+      return true;
+    }
+    return this.start(view);
+  }
+
+  /** точки в очереди после текущей */
+  private queue: View[] = [];
+
+  /** Номера над точками очереди: 1 — текущая, 2 и 3 — следующие (над целью, в мире) */
+  queueMarks(): { at: Vector3; n: number }[] {
+    if (!this.job || !this.queue.length) return [];
+    const top = (v: View) => v.holder.position.add(new Vector3(0, Math.min(2.2, v.look.size[1] + 0.4), 0));
+    return [this.job.view, ...this.queue].map((v, i) => ({ at: top(v), n: i + 1 }));
+  }
+
+  /** Точка кончилась — к следующей в очереди; та, что успела исчезнуть, пропускается */
+  private next() {
+    while (this.queue.length) {
+      const v = this.queue.shift()!;
+      if (this.views.get(v.item.id) === v && this.d.placer.items.includes(v.item) && this.start(v)) return;
+    }
+  }
+
+  private start(view: View): boolean {
     const node = touchNode(this.d.save.shelter, view.point.id, view.point.def);
     const def: NodeDef = NODES[node.def];
     let tool: Tool | null = null;
@@ -376,7 +406,8 @@ export class GatherScene {
   }
 
   /** Игрок занялся другим: работа прервана, сделанное остаётся */
-  cancel() {
+  cancel(keepQueue = false) {
+    if (!keepQueue) this.queue = [];
     const job = this.job;
     if (!job) return;
     this.job = null;
@@ -479,8 +510,10 @@ export class GatherScene {
         model.play('tool_break');
         this.breaking = true;
         this.save();
-      } else if (r.depleted) this.cancel();
-      else this.save();
+      } else if (r.depleted) {
+        this.cancel(true);
+        this.next();
+      } else this.save();
       return;
     }
     // клип — петля: бьёт сам, пока не остановим; заново — только если сменился герой или клип перебили
@@ -513,7 +546,8 @@ export class GatherScene {
     if (r.depleted) {
       this.d.onGather?.(node.def);
       this.deplete(view);
-      this.cancel();
+      this.cancel(true);
+      this.next();
     } else {
       this.stage(view, node);
       this.save();

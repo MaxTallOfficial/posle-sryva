@@ -217,6 +217,18 @@ export class IsoCamera {
     this.zoomTo(this.wantWidth * Math.exp(e.deltaY * 0.0015));
   };
 
+  get canvasEl() {
+    return this.canvas;
+  }
+
+  /** Взять касание, начатое не камерой (стик отдал палец под щипок) */
+  adoptPointer(id: number, x: number, y: number) {
+    this.pointers.set(id, { x, y });
+    this.tap = null;
+    this.dragged = 6;
+    if (this.pointers.size === 2) this.pinchDist = this.pinchSpan();
+  }
+
   /** Перенос объекта забрал этот палец: камера его больше не двигает */
   releasePointer(id: number) {
     this.pointers.delete(id);

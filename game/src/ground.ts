@@ -42,20 +42,9 @@ class GroundPlugin extends MaterialPluginBase {
   override getUniforms() {
     return {
       ubo: [{ name: 'gRect', size: 4, type: 'vec4' }],
+      // без UBO gRect объявляется здесь; с UBO — в блоке UBO (ADDITIONAL_FRAGMENT_DECLARATION туда не попадает)
       fragment: `#ifdef GROUND
 uniform vec4 gRect;
-uniform sampler2D gGrass;
-uniform sampler2D gDirt;
-uniform sampler2D gPath;
-uniform sampler2D gGravel;
-uniform sampler2D gMask;
-float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float gNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(gHash(i), gHash(i + vec2(1, 0)), u.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), u.x), u.y);
-}
-float gFbm(vec2 p) { return gNoise(p) * 0.6 + gNoise(p * 2.07 + 13.1) * 0.3 + gNoise(p * 4.3 + 7.7) * 0.1; }
 #endif`,
     };
   }
@@ -70,6 +59,21 @@ float gFbm(vec2 p) { return gNoise(p) * 0.6 + gNoise(p * 2.07 + 13.1) * 0.3 + gN
   override getCustomCode(shaderType: string) {
     if (shaderType !== 'fragment') return null;
     return {
+      // текстуры и шум — в точке, которая есть всегда: с UBO (телефоны) объявления из getUniforms().fragment терялись
+      CUSTOM_FRAGMENT_DEFINITIONS: `#ifdef GROUND
+uniform sampler2D gGrass;
+uniform sampler2D gDirt;
+uniform sampler2D gPath;
+uniform sampler2D gGravel;
+uniform sampler2D gMask;
+float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gHash(i), gHash(i + vec2(1, 0)), u.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), u.x), u.y);
+}
+float gFbm(vec2 p) { return gNoise(p) * 0.6 + gNoise(p * 2.07 + 13.1) * 0.3 + gNoise(p * 4.3 + 7.7) * 0.1; }
+#endif`,
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `
 #ifdef GROUND
 {
