@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 22:39",
+"at": "2026-12-10 00:09",
 "files": {
-"data.json": "6d2c44014ae2eb03",
-"glb.json": "09fdd5eecc6d2351",
+"data.json": "7a68855f24dba36e",
+"glb.json": "293a7f85f150875f",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -274,7 +274,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "496a5a6756fe9362",
+"meta.json": "67a5e105f019aef1",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -481,7 +481,7 @@
 "ammo_press_2": "|",
 "ammo_press_3": "|",
 "ammo_press_4": "|",
-"ammo_scrap": "94aedb2e84da8e01|",
+"ammo_scrap": "94aedb2e84da8e01|2ff5d1158b20058eca77.glb",
 "ammo_steel": "|",
 "ammo_w": "|",
 "android_commander": "|",
@@ -1255,5 +1255,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796830758-0ea6"
+"version": "1796836143-c275"
 }
