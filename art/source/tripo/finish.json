@@ -44,5 +44,6 @@
  "sawmill_1": {"rot": -90, "size": ["x", 4.2]},
  "stonecutter_1": {"rot": -90, "size": ["x", 4.0]},
  "smelter_1": {"rot": -90, "size": ["x", 2.7]},
- "loom_1": {"rot": -90, "size": ["x", 2.7]}
+ "loom_1": {"rot": -90, "size": ["x", 2.7]},
+ "workbench_3": {"rot": -90, "size": ["x", 3.0]}
 }
