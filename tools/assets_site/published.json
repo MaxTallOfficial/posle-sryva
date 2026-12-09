@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 15:48",
+"at": "2026-12-09 15:56",
 "files": {
-"data.json": "89acb8c66f312478",
-"glb.json": "2220de278983117c",
+"data.json": "b61edb1b7f37af62",
+"glb.json": "d20ff0a37e1dda61",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -264,7 +264,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "d0cecaadb0031ca4",
+"meta.json": "cd2952d60946f137",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -803,7 +803,7 @@
 "fence_fixed": "|",
 "fence_junkyard": "|",
 "fence_old_a": "8b00fb13feca55e3|df0bf7b51eb3f98381d3.glb50c3daf4e6951d3769e0.glb",
-"fence_old_b": "6de6357444591f60|a3bd36af36c4f3a42957.glb32364c601c718f62be03.glb",
+"fence_old_b": "6de6357444591f60|27f664f93eab0df808dd.glb32364c601c718f62be03.glb",
 "fence_picket": "1bc3d572ef4c99fd|",
 "firewood_stack": "f15a2c01a9a1404a|15d27b05b8c36533e273.glb869a880dc328d6b5d776.glb",
 "food_baked_potato": "df3338fbd0e70ebb|741d7ce87bfb5dcb31b7.glbc28e7e52594f03e2a717.glb",
@@ -1245,5 +1245,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796806127-e0ac"
+"version": "1796806558-0085"
 }
