@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 14:06",
+"at": "2026-12-09 14:44",
 "files": {
-"data.json": "7e05d10ad63384b2",
-"glb.json": "7eceb7b100216056",
+"data.json": "e97c6f01b32a546f",
+"glb.json": "d75cd30ae5cda37f",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -262,7 +262,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "d849bb32aa828a1a",
+"meta.json": "544f24bea598a13e",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1096,7 +1096,7 @@
 "spider_turret": "|",
 "stone_pile": "516cece4b031bcfb|647e4c5e7cc1d4dbad17.glb85433c08f73373ef6d73.glb",
 "stonecutter_1": "569c7a4162352ad2|6ea166e03809b886e589.glb84f581bbd1a2eff0063b.glb",
-"stonecutter_2": "c95b24b3294787f5|",
+"stonecutter_2": "c95b24b3294787f5|6172a0bbc48e70564745.glbd3ff19668416a58144c8.glb",
 "stonecutter_3": "|",
 "storage": "4a06f793fb165d2a|d3e6afd299cad8de7674.glb",
 "street_lamp": "|",
@@ -1243,5 +1243,5 @@
 "yard_pole": "bcf8b3d0e893b93f|d975c2a13919b8b328bb.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796799972-088f"
+"version": "1796802259-3c26"
 }
