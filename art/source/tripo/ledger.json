@@ -1,6 +1,6 @@
 {
- "balance": 2350,
- "spent": 3950,
+ "balance": 1820,
+ "spent": 4455,
  "hd": 40,
  "smart": 110,
  "items": {
@@ -157,8 +157,8 @@
    "tasks": 1
   },
   "coal_heap": {
-   "credits": 40,
-   "tasks": 1
+   "credits": 80,
+   "tasks": 2
   },
   "coal_sack": {
    "credits": 40,
@@ -217,7 +217,23 @@
    "tasks": 1
   },
   "loom_1": {
+   "credits": 105,
+   "tasks": 2
+  },
+  "workbench_3": {
+   "credits": 120,
+   "tasks": 1
+  },
+  "stonecutter_2": {
    "credits": 65,
+   "tasks": 1
+  },
+  "stonecutter_3": {
+   "credits": 120,
+   "tasks": 1
+  },
+  "smelter_2": {
+   "credits": 120,
    "tasks": 1
   }
  },
@@ -1091,7 +1107,7 @@
    "created": "2026-12-08T22:08",
    "type": "multiview_to_model",
    "family": "hd",
-   "credits": 65,
+   "credits": 40,
    "item": "loom_1",
    "rejected": false
   },
@@ -1120,6 +1136,60 @@
    "family": "hd",
    "credits": 0,
    "item": "workbench_0",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2596b-6071-7630-af0e-f7829f2a93e1",
+   "created": "2026-12-09T06:09",
+   "type": "multiview_to_model",
+   "family": "smart_mesh",
+   "credits": 120,
+   "item": "workbench_3",
+   "rejected": false
+  },
+  {
+   "task_id": "01a2598f-8a29-76d7-abb6-be5be0d47667",
+   "created": "2026-12-09T06:48",
+   "type": "image_to_model",
+   "family": "hd",
+   "credits": 40,
+   "item": "coal_heap",
+   "rejected": false
+  },
+  {
+   "task_id": "01a259bb-5a46-7d70-900c-a16c76f53a4b",
+   "created": "2026-12-09T07:36",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "stonecutter_2",
+   "rejected": false
+  },
+  {
+   "task_id": "01a259dc-938b-74cc-a8e6-24d5b22a253d",
+   "created": "2026-12-09T08:12",
+   "type": "image_to_model",
+   "family": "smart_mesh",
+   "credits": 120,
+   "item": "stonecutter_3",
+   "rejected": false
+  },
+  {
+   "task_id": "01a259ec-2cbf-7ab3-b24a-e60f255d80d4",
+   "created": "2026-12-09T08:29",
+   "type": "multiview_to_model",
+   "family": "hd",
+   "credits": 65,
+   "item": "loom_1",
+   "rejected": false
+  },
+  {
+   "task_id": "01a25a1d-30f3-75af-a2dc-fb3d8f1208e2",
+   "created": "2026-12-09T09:23",
+   "type": "image_to_model",
+   "family": "smart_mesh",
+   "credits": 120,
+   "item": "smelter_2",
    "rejected": false
   }
  ],

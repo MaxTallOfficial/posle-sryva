@@ -18,7 +18,9 @@ OUT = os.path.join(HERE, 'ledger.json')
 HD, SMART = 40, 110
 
 
-GEN = {g['task']: g for g in json.load(open(os.path.join(HERE, 'gen.json'), encoding='utf-8')).values() if isinstance(g, dict) and g.get('task')}
+_G = json.load(open(os.path.join(HERE, 'gen.json'), encoding='utf-8'))
+GEN = {g['task']: g for g in _G.values() if isinstance(g, dict) and g.get('task')}
+GEN_ID = {g['task']: k for k, g in _G.items() if isinstance(g, dict) and g.get('task')}  # вещь по задаче, если модель ещё не сверена audit.py
 
 
 def price(t):
@@ -66,6 +68,7 @@ def main(balance):
     for t in sorted(tasks.values(), key=lambda t: t['create_time']):
         if t.get('status') != 'success': continue
         item = next((by_model.get(m) for m in t.get('model_ids', []) if by_model.get(m)), None)
+        item = item or GEN_ID.get(t['task_id'])
         if t['task_type'] == 'retarget_model':
             item = by_model.get((t.get('retarget_result') or {}).get('model_id'))
         if t['task_type'] == 'text_to_motion':

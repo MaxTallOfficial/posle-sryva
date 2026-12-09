@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 16:31",
+"at": "2026-12-09 16:47",
 "files": {
-"data.json": "4a63c295ce7e8a60",
-"glb.json": "c66ee696ced5d8ac",
+"data.json": "5ba40a016fc7c9c0",
+"glb.json": "22dd7c725e3bce79",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -266,7 +266,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "957a8ed1d435d787",
+"meta.json": "f35c7a9ae639064b",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -1247,5 +1247,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796808708-2199"
+"version": "1796809629-20dc"
 }
