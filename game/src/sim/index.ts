@@ -6,3 +6,4 @@ export * from './craft.ts'
 export * from './save.ts'
 export * from './beds.ts'
 export * from './tutorial.ts'
+export * from './clock';

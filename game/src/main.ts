@@ -28,7 +28,7 @@ import toolsHeroUrl from '../../art/export/tools_hero.glb?url';
 import toolsUrl from '../../art/export/tools_t1.glb?url';
 import itemsP0Url from '../../art/export/items_p0.glb?url';
 import itemsP1bUrl from '../../art/export/items_p1b.glb?url';
-import { DAY, NIGHT, OUTLINE, fromBlender, look, setLook } from './look';
+import { OUTLINE, fromBlender, look, mixLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
 import { Workbench } from './workbench';
@@ -49,7 +49,7 @@ import { createGainHud } from './ui/gain';
 import { Stations } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createBuildBar, type BuildBar } from './ui/build';
-import { endTutorial, recordCraft, recordGather, type BuildingId } from './sim/index.ts';
+import { dayTime, endTutorial, minutesLeft, recordCraft, recordGather, type BuildingId } from './sim/index.ts';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -83,7 +83,7 @@ function setBuild(on: boolean) {
 
 // ---------- свет: солнце спереди-слева и небо ----------
 const sunDir = v3(0.55, 0.38, -0.75).normalize();
-const sun = new DirectionalLight('sun', sunDir, scene);
+const sun = new DirectionalLight('sun', sunDir.clone(), scene);
 sun.position = sunDir.scale(-25);
 const sky = new HemisphericLight('sky', new Vector3(0, 1, 0), scene);
 sky.specular = Color3.Black();
@@ -547,15 +547,42 @@ const hud = createHud(canvas, {
 });
 const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'));
 let night = false;
-function toggleNight() {
-  night = !night;
-  setLook(night ? NIGHT : DAY);
-  applyLook();
-  mower?.setNight(night);
-  document.getElementById('night')!.textContent = night ? 'День' : 'Ночь';
-  hud.set({ night, timeLeft: night ? '31 мин' : '47 мин' }); // заглушка часов, тексты черновые
+// ---------- общие сутки (sim/clock.ts): свет, косилка и часы в HUD идут по времени ----------
+/** сдвиг часов для отладки (N): прыжок к ближайшему закату или рассвету */
+let clockShift = 0;
+const clockNow = () => Date.now() + clockShift;
+let lastDark = -1, lastGolden = -1, lastLeft = '';
+function tickClock() {
+  const t = dayTime(clockNow());
+  // свет меняем, только когда он заметно сдвинулся: смешивание пересоздаёт цвета
+  if (Math.abs(t.dark - lastDark) > 0.002 || Math.abs(t.golden - lastGolden) > 0.004) {
+    lastDark = t.dark;
+    lastGolden = t.golden;
+    mixLook(t.dark, t.golden);
+    // к закату и рассвету солнце ниже — тени длиннее, но свет всё так же спереди-слева
+    const g = t.golden * (1 - t.dark);
+    sunDir.copyFrom(v3(0.55, 0.38 - 0.16 * g, -0.75).normalize());
+    sun.direction.copyFrom(sunDir);
+    applyLook();
+  }
+  // ночь для косилки и HUD — с середины заката
+  const isNight = t.dark >= 0.5;
+  const left = minutesLeft(t.left);
+  if (isNight !== night || left !== lastLeft) {
+    if (isNight !== night) mower?.setNight(isNight);
+    night = isNight;
+    lastLeft = left;
+    document.getElementById('night')!.textContent = night ? 'К рассвету' : 'К закату';
+    hud.set({ night: t.night, timeLeft: left });
+  }
 }
-applyLook();
+/** отладка: за 20 с до ближайшей смены дня и ночи — посмотреть закат или рассвет */
+function toggleNight() {
+  clockShift += dayTime(clockNow()).left - 20_000;
+  tickClock();
+}
+tickClock();
+scene.onBeforeRenderObservable.add(tickClock);
 
 document.getElementById('night')!.addEventListener('click', toggleNight);
 window.addEventListener('keydown', (e) => {

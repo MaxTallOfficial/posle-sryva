@@ -84,3 +84,26 @@ export const OUTLINE = {
  * с учётом того, как загрузчик glTF разворачивает модели: x → −x, y → −z, z → y.
  */
 export const fromBlender = (x: number, y: number, z: number): [number, number, number] => [-x, z, -y];
+
+/** золотистые утро и вечер (ТЗ убежища 8): тёплое солнце, тени вытягиваются */
+const GOLD = { sunColor: new Color3(1, 0.82, 0.6), clear: hex('#C9B79A'), grade: new Color3(1.04, 0.95, 0.84), sun: 0.85 };
+
+/**
+ * Свет по часам: dark 0 — день, 1 — ночь; golden — золотистость дня у рассвета и заката.
+ * Числа и цвета смешиваются между DAY и NIGHT; цвета — свои копии, пресеты не трогаем.
+ */
+export function mixLook(dark: number, golden: number) {
+  const g = golden * (1 - dark);
+  const day: Look = {
+    ...DAY,
+    sun: DAY.sun * (1 - (1 - GOLD.sun) * g),
+    sunColor: Color3.Lerp(DAY.sunColor, GOLD.sunColor, g),
+    clear: Color3.Lerp(DAY.clear, GOLD.clear, g),
+    grade: Color3.Lerp(DAY.grade, GOLD.grade, g),
+  };
+  for (const k of Object.keys(DAY) as (keyof Look)[]) {
+    const a = day[k], b = NIGHT[k];
+    (look as unknown as Record<string, unknown>)[k] =
+      a instanceof Color3 ? Color3.Lerp(a, b as Color3, dark) : (a as number) + ((b as number) - (a as number)) * dark;
+  }
+}
