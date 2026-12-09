@@ -1,8 +1,8 @@
 {
-"at": "2026-12-10 00:09",
+"at": "2026-12-10 01:36",
 "files": {
-"data.json": "7a68855f24dba36e",
-"glb.json": "293a7f85f150875f",
+"data.json": "927ffe52664cd608",
+"glb.json": "c75725feefcaf8e8",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -46,6 +46,7 @@
 "img/b/log_fallen_birch.webp": "d306a9622889174d",
 "img/b/log_fallen_pine.webp": "9cc2c7b68ab785ff",
 "img/b/loom_1.webp": "7bab00383c5a0164",
+"img/b/loom_2.webp": "a2ecf70fd00862b0",
 "img/b/med_bandage.webp": "6edee4d6eccb31df",
 "img/b/mower.webp": "d63179a5a2183563",
 "img/b/mower_wreck.webp": "233581ce295b0909",
@@ -219,6 +220,7 @@
 "img/t/log_fallen_birch.webp": "c4435e8ff9ec52ca",
 "img/t/log_fallen_pine.webp": "975bac9988a148ec",
 "img/t/loom_1.webp": "d19c506b1567d121",
+"img/t/loom_2.webp": "1029ffea1cdba601",
 "img/t/med_bandage.webp": "a7bec6387ab82fdf",
 "img/t/mower.webp": "8ea5bce945f0f1a7",
 "img/t/mower_wreck.webp": "445c011b0c640b49",
@@ -274,7 +276,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "67a5e105f019aef1",
+"meta.json": "320b2f546bf21299",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -481,7 +483,7 @@
 "ammo_press_2": "|",
 "ammo_press_3": "|",
 "ammo_press_4": "|",
-"ammo_scrap": "94aedb2e84da8e01|2ff5d1158b20058eca77.glb",
+"ammo_scrap": "94aedb2e84da8e01|bad3df36c4696108dacd.glb",
 "ammo_steel": "|",
 "ammo_w": "|",
 "android_commander": "|",
@@ -878,7 +880,7 @@
 "log_fallen_birch": "aaca69f516397e83|",
 "log_fallen_pine": "79819e1205e90760|c36f8eae13462c99913f.glba96d0f2fdc2e842cca5a.glb",
 "loom_1": "e64cc2876638c970|0fa83806ff0c73a3cf40.glbb4a69e676b5df909a2aa.glb",
-"loom_2": "|",
+"loom_2": "7af83bb49d27733c|d81497590acb187f396c.glb",
 "loot_boxes": "|",
 "loot_cellar": "|",
 "loot_container": "|",
@@ -1255,5 +1257,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796836143-c275"
+"version": "1796841393-8554"
 }
