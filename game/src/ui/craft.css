@@ -321,19 +321,35 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .tt-radio .j-btn { align-self: flex-end; height: 40px; padding: 0 16px; }
 .tt-radio .j-btn b { color: var(--ink); }
 
-/* Меню → «Управление» */
-.hp-card { position: absolute; z-index: 8; pointer-events: auto; color: var(--ink);
-  left: calc(max(0px, env(safe-area-inset-left)) + 8px * var(--s));
-  top: calc(max(0px, env(safe-area-inset-top)) + 52px * var(--s));
-  transform: scale(var(--s)); transform-origin: 0 0; }
-.hp-card[hidden] { display: none; }
-.hp-card .hp-in { width: 340px; box-sizing: border-box; padding: 10px 12px 12px;
-  max-height: calc((100dvh - 64px * var(--s) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--s));
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+/* Меню (☰): выпадающий список */
+.mn-drop { position: absolute; z-index: 9; pointer-events: auto; display: flex; flex-direction: column; gap: 2px;
+  min-width: calc(200px * var(--s)); padding: calc(4px * var(--s));
   background: var(--page); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 rgba(10, 8, 6, .45); }
-.hp-card h3 { margin: 0 0 6px; font: 600 16px/20px var(--font); }
-.hp-card .hp-sub { margin: 10px 0 4px; font: 600 11px/14px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
-.hp-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-.hp-card li { display: flex; gap: 10px; align-items: baseline; font: 500 13px/18px var(--font); padding: 2px 0; border-bottom: 1px dashed rgba(35, 28, 21, .25); }
-.hp-card kbd { flex: 0 0 132px; font: 600 12px/18px var(--font); }
-.hp-card .j-btn { margin-top: 10px; height: 40px; padding: 0 16px; }
+.mn-drop[hidden] { display: none; }
+.jh .mn-drop button { display: flex; align-items: center; gap: calc(10px * var(--s)); height: calc(44px * var(--s)); padding: 0 calc(10px * var(--s));
+  border: 0; border-radius: 4px; background: none; color: var(--ink); font: 600 calc(15px * var(--s))/1 var(--font); text-align: left; cursor: pointer; }
+.jh .mn-drop button svg { width: calc(20px * var(--s)); height: calc(20px * var(--s)); flex: none; }
+.jh .mn-drop button:hover, .jh .mn-drop button:focus-visible { background: rgba(35, 28, 21, .1); outline: none; }
+
+/* Окно «Управление»: колонки групп, масштаб под экран (help.ts fit), без прокрутки */
+.hp-back { position: fixed; inset: 0; z-index: 20; pointer-events: auto; display: flex; align-items: center; justify-content: center;
+  background: rgba(16, 12, 8, .65); }
+.hp-back[hidden] { display: none; }
+.hp-pop { width: 940px; box-sizing: border-box; padding: 14px 18px 18px; color: var(--ink); flex: none; transform-origin: 50% 50%;
+  background: var(--page); border: 2px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 rgba(10, 8, 6, .5); }
+.hp-pop header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.hp-pop h3 { margin: 0; font: 600 20px/24px var(--font); }
+.jh .hp-x { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 5px; background: var(--light);
+  font: 600 22px/1 var(--font); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 rgba(10, 8, 6, .35); }
+.hp-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+.hp-col { display: flex; flex-direction: column; gap: 12px; }
+.hp-col + .hp-col { padding-left: 20px; border-left: 1px dashed rgba(35, 28, 21, .35); }
+.hp-group h4 { margin: 0 0 6px; font: 600 11px/14px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.hp-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hp-group li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; align-items: center; font: 500 13px/16px var(--font); }
+.hp-keys { display: flex; flex-wrap: wrap; gap: 3px; }
+.hp-keys kbd { min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center;
+  font: 600 12px/1 var(--font); color: var(--ink); background: var(--light); border: 1.5px solid var(--ink); border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(35, 28, 21, .55); }
+.hp-keys kbd.w { font-weight: 500; font-size: 11px; background: rgba(239, 228, 204, .5); box-shadow: none; border-style: dashed; }

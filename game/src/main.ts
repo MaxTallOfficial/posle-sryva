@@ -34,7 +34,7 @@ import { Outline } from './outline';
 import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
-import { createHelp } from './ui/help';
+import { createMenu } from './ui/help';
 import { IsoCamera } from './camera';
 import { CELL, GridView } from './grid';
 import { Placer, bodyRect, type Placeable } from './place';
@@ -545,7 +545,7 @@ const hud = createHud(canvas, {
     if (e.building) craft?.open(e.building as BuildingId);
   },
 });
-const help = createHelp(hud.root);
+const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'));
 let night = false;
 function toggleNight() {
   night = !night;
@@ -559,6 +559,8 @@ applyLook();
 
 document.getElementById('night')!.addEventListener('click', toggleNight);
 window.addEventListener('keydown', (e) => {
+  // открыто меню или окно «Управление» — клавиши игры молчат
+  if (help.open) return;
   // ` — отладочная панель (ночь, состояние косилки, верстак)
   if (e.code === 'Backquote') {
     const dbg = document.getElementById('hud')!;
@@ -651,6 +653,7 @@ load()
   })
   .catch((err) => {
     console.error(err);
+    document.body.classList.add('failed');
     document.getElementById('status')!.textContent = 'Не удалось загрузить модели';
   });
 
