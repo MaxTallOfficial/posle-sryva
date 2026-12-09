@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 22:24",
+"at": "2026-12-09 22:39",
 "files": {
-"data.json": "94a0993c6c321926",
-"glb.json": "c9146fd9951acdcc",
+"data.json": "6d2c44014ae2eb03",
+"glb.json": "09fdd5eecc6d2351",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -274,7 +274,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "b009545b719846f5",
+"meta.json": "496a5a6756fe9362",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -655,7 +655,7 @@
 "cloth_work_boots": "|",
 "cloth_work_jacket": "|",
 "coal_heap": "8781f183f6c0afa0|01dc8c48744709d77869.glb3fb48b0769a70c718412.glb",
-"coal_pit": "55ef566ec0b8bd8a|",
+"coal_pit": "55ef566ec0b8bd8a|c6762f2e8edc72287d5b.glb02eb04ff024944d841fb.glb",
 "coal_sack": "29bb5031a3fedc2f|dd9ad37650e28aaa884b.glbbf2b5c65e8cb53bfd308.glb",
 "col_agro_fertilizer_sack": "|",
 "col_agro_herbarium": "|",
@@ -734,7 +734,7 @@
 "col_winter_mitten": "|",
 "col_winter_snowflake": "|",
 "concrete_block": "a5dcf059c2ef72cc|",
-"concrete_block_s2": "9d87b037a8198b52|",
+"concrete_block_s2": "9d87b037a8198b52|6736ede58a06a7c5d1f2.glb645b835f4646f31a60b0.glb",
 "construction_pile": "61f099d6adf44230|284b5c4c4bc692edefbf.glb35007b3660d6a21be687.glb",
 "construction_scaffold": "ee2da24bcd89f6fb|bbbc4965c028523b2b39.glb0bdde74a2c0e94233cd0.glb",
 "construction_tarp": "3393f774092a3a4f|38b39f989179d44c7a05.glb6183c17861f8426d7d8d.glb",
@@ -1255,5 +1255,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796829844-cdf5"
+"version": "1796830758-0ea6"
 }
