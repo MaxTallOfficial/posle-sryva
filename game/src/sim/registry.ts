@@ -5,7 +5,7 @@
 export type ModKey = `${string}:${string}`
 
 /** Разделы данных пакета. */
-export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops'] as const
+export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points'] as const
 export type Section = (typeof SECTIONS)[number]
 
 /** Пакет содержимого: core или мод. data — сырой JSON по разделам. */
@@ -109,6 +109,22 @@ export interface CropDef {
   ms: number
 }
 
+/** Точка добычи на карте (ТЗ убежища 3.5): постоянный номер — ключ записи, его не меняют и не отдают другой точке. */
+export interface PointDef {
+  id: string
+  def: string
+  /** вид в сцене (модель); незнакомый игре вид заменяется видом точки того же вида из core */
+  look: string
+  /** центр площадки: восток, север, м (округляется до клеток) */
+  at: [number, number]
+  /** поворот, градусы против часовой стрелки сверху */
+  yaw?: number
+  /** сдвиг модели на восток внутри площадки, м */
+  shift?: number
+  /** модель уже стоит на сетке под этим именем */
+  item?: string
+}
+
 export interface Registry {
   /** Пакеты по порядку загрузки. */
   mods: { id: string; version: string }[]
@@ -118,6 +134,8 @@ export interface Registry {
   recipes: Record<string, RecipeDef>
   buildings: Record<string, BuildingDef>
   crops: Record<string, CropDef>
+  /** раскладка карты по постоянным номерам, в порядке пакетов */
+  points: Record<string, PointDef>
   /** Отпечаток собранных данных: у игры и сервера одного мира он одинаковый. */
   hash: string
 }
@@ -147,7 +165,7 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 /** Собрать реестр из пакетов по порядку. Ничего не бросает: все ошибки — списком. */
 export function buildRegistry(packs: readonly Pack[]): BuildResult {
   const errors: string[] = []
-  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {} }
+  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {} }
   const seen = new Set<string>()
   if (packs[0]?.id !== 'core') errors.push('первым должен идти пакет core')
   for (const pack of packs) {
@@ -171,7 +189,9 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
         const where = `${pack.id}/${section}/${key}`
         if (!anyKey(key)) errors.push(`${where}: неверный ключ`)
         else if (value === null) {
-          if (key in table) delete table[key]
+          // на записи core опирается код игры (обучение, раскладка, торговец): мод их меняет, но не убирает
+          if (pack.id !== 'core' && !key.includes(':')) errors.push(`${where}: запись игры убрать нельзя, её можно только поменять`)
+          else if (key in table) delete table[key]
           else errors.push(`${where}: убирает ключ, которого нет`)
         } else if (!isObj(value)) errors.push(`${where}: нужен объект`)
         else if (key in table) table[key] = { ...table[key], ...value }
@@ -183,7 +203,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
 
   const reg: Registry = {
     mods: packs.map((p) => ({ id: p.id, version: p.version })),
-    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, hash: '',
+    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, hash: '',
   }
   // сначала ресурсы и инструменты: на них ссылаются остальные
   for (const [id, r] of Object.entries(merged.resources)) {
@@ -244,6 +264,19 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
   for (const [id, r] of Object.entries(merged.crops)) {
     const c = check(errors, `crops/${id}`, r)
     reg.crops[id] = { id, seed: c.ref('seed', (k) => k in reg.resources, 'ресурса'), yield: yieldOf(c, 'yield', 1), ms: c.num('sec', 1, 30 * 86400) * 1000 }
+  }
+  // участок 96 × 80 м с запасом: дальше точка оказалась бы за краем земли
+  const SPAN = 60
+  for (const [id, r] of Object.entries(merged.points)) {
+    const c = check(errors, `points/${id}`, r)
+    const at = Array.isArray(r.at) && r.at.length === 2 && r.at.every((x) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= SPAN)
+      ? (r.at as [number, number]) : (errors.push(`points/${id}.at: нужно [восток, север] в метрах, не дальше ${SPAN}`), [0, 0] as [number, number])
+    reg.points[id] = {
+      id, def: c.ref('def', (k) => k in reg.nodes, 'точки'), look: c.str('look'), at: [at[0], at[1]],
+      ...(r.yaw === undefined ? {} : { yaw: c.num('yaw', -360, 360) }),
+      ...(r.shift === undefined ? {} : { shift: c.num('shift', -3, 3) }),
+      ...(r.item === undefined ? {} : { item: c.str('item') }),
+    }
   }
   if (errors.length) return { ok: false, errors }
   reg.hash = fnv(JSON.stringify(merged))

@@ -1,0 +1,5 @@
+{
+  "oakgrove:oak_1": {"def": "oakgrove:oak", "look": "oakgrove:oak", "at": [-26.25, -6.75], "yaw": 20},
+  "oakgrove:oak_2": {"def": "oakgrove:oak", "look": "oakgrove:oak", "at": [-28.5, 1.5], "yaw": 140},
+  "oakgrove:oak_3": {"def": "oakgrove:oak", "look": "oakgrove:oak", "at": [-25.5, 8.25], "yaw": 260}
+}

@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  BUILDINGS, ITEM_NAME, NODES, RECIPES, TOOLS, badAction, buildRegistry, readPack, enqueue, loadMods, makeShelter, parseShelter,
+  BUILDINGS, ITEM_NAME, MAP_POINTS, NODES, RECIPES, TOOLS, act, badAction, buildRegistry, mapPoint, readPack, enqueue, loadMods, makeShelter, parseShelter,
   registry, serializeShelter, type Pack,
 } from '../src/sim/index.ts'
 import { CORE } from '../src/sim/content.ts'
@@ -37,6 +37,7 @@ test('core собирается из JSON и совпадает с прежни�
   assert.ok(r.ok)
   assert.equal(Object.keys(r.registry.tools).length, 7)
   assert.equal(Object.keys(r.registry.nodes).length, 24)
+  assert.equal(Object.keys(r.registry.points).length, 43)
   assert.equal(TOOLS.tool_axe_1.power, 10)
   assert.equal(RECIPES.res_planks.ms, 5 * 60_000)
   assert.equal(BUILDINGS.workbench.length, 2)
@@ -60,10 +61,53 @@ test('мод добавляет и меняет записи; таблицы и�
   assert.deepEqual(enqueue(s.base, s.storage, 'bigaxe:tool_axe_3', 1, NOW), { ok: true })
 })
 
-test('мод убирает ключ core значением null', () => {
+test('записи игры мод не убирает, записи другого мода — убирает', () => {
   const r = loadMods([{ id: 'nocan', version: '1', data: { resources: { food_canned: null } } }])
-  assert.ok(r.ok)
-  assert.equal(ITEM_NAME.food_canned, undefined)
+  assert.ok(!r.ok)
+  assert.match(r.errors.join('\n'), /nocan\/resources\/food_canned: запись игры убрать нельзя/)
+  assert.equal(ITEM_NAME.food_canned, 'Консервы')
+  const ok = loadMods([BIGAXE, { id: 'nosteel', version: '1', data: { recipes: { 'bigaxe:res_steel': null } } }])
+  assert.ok(ok.ok, ok.ok ? '' : ok.errors.join('\n'))
+  assert.equal(RECIPES['bigaxe:res_steel'], undefined)
+})
+
+test('мод добавляет точки на карту: удар по ним проходит, как по точкам игры', () => {
+  const mod: Pack = {
+    id: 'bigmap',
+    version: '1',
+    data: {
+      nodes: { 'bigmap:oak': { name: 'Дуб', mode: 'hit', tool: 'axe', hp: 10, yield: { res_logs: 5 } } },
+      points: {
+        'bigmap:oak_1': { def: 'bigmap:oak', look: 'bigmap:oak', at: [30, 10], yaw: 15 },
+        birch_1: { at: [0, 0] },
+      },
+    },
+  }
+  const r = loadMods([mod])
+  assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'))
+  assert.equal(mapPoint('bigmap:oak_1')?.def, 'bigmap:oak')
+  assert.deepEqual(mapPoint('birch_1')?.at, [0, 0], 'мод может передвинуть точку игры')
+  assert.equal(MAP_POINTS.at(-1)?.id, 'bigmap:oak_1')
+  const s = makeShelter()
+  s.base.tools.push({ def: 'tool_axe_1', left: 150 })
+  const h = act(s, { t: 'hit', id: 'bigmap:oak_1', def: 'bigmap:oak' }, NOW)
+  assert.equal(h.ok, true)
+  assert.equal(s.storage.count('res_logs'), 5)
+  // без мода точки нет: сервер такой удар отклонит
+  assert.ok(loadMods([]).ok)
+  assert.equal(mapPoint('bigmap:oak_1'), undefined)
+})
+
+test('точка карты: проверка полей', () => {
+  const r = loadMods([{
+    id: 'badmap', version: '1',
+    data: { points: { 'badmap:p1': { def: 'ufo', look: 'x', at: [500, 0] }, 'badmap:p2': { def: 'birch', look: 'birch_a', at: [1] } } },
+  }])
+  assert.ok(!r.ok)
+  const all = r.errors.join('\n')
+  assert.match(all, /points\/badmap:p1\.def: нет такого точки: ufo|points\/badmap:p1\.def/)
+  assert.match(all, /points\/badmap:p1\.at/)
+  assert.match(all, /points\/badmap:p2\.at/)
 })
 
 test('ошибки мода — списком, таблицы не меняются', () => {
@@ -138,4 +182,15 @@ test('пример мода public/mods/bigaxe собирается и вста�
   assert.equal(TOOLS['bigaxe:tool_axe_steel'].power, 16)
   assert.equal(TOOLS.tool_axe_rusty.durability, 80)
   assert.equal(RECIPES['bigaxe:tool_axe_steel'].building, 'workbench')
+})
+
+test('примеры модов собираются вместе: bigaxe и oakgrove', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const load = (id: string) => {
+    const dir = new URL(`../public/mods/${id}/`, import.meta.url)
+    return readPack((f) => readFile(new URL(f, dir), 'utf8').catch(() => null))
+  }
+  const r = loadMods([await load('bigaxe'), await load('oakgrove')])
+  assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'))
+  assert.equal(MAP_POINTS.filter((p) => p.def === 'oakgrove:oak').length, 3)
 })

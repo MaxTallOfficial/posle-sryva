@@ -137,6 +137,18 @@ for (const [k, v] of Object.entries(LOOKS)) {
 
 type Point = MapPoint;
 const POINTS = MAP_POINTS;
+/**
+ * Вид точки. У точки из мода вид может быть незнакомым игре (свои модели — этап М2, design/Моды.md 3):
+ * тогда вид точки того же вида из core, а у нового вида точки — общий вид по способу добычи.
+ */
+function lookOf(p: Point): string {
+  if (LOOKS[p.look]) return p.look;
+  const same = POINTS.find((q) => q.def === p.def && !q.id.includes(':') && LOOKS[q.look]);
+  if (same) return same.look;
+  const d = NODES[p.def];
+  const kin = d.mode === 'hand' ? 'stone_pile' : d.tool === 'axe' ? 'birch' : 'boulder_small';
+  return POINTS.find((q) => q.def === kin && LOOKS[q.look])?.look ?? p.look;
+}
 
 const toolUrl = (id: ToolId) => (['tool_axe_stone', 'tool_pick_stone', 'tool_shovel_wood'].includes(id) ? toolsHeroUrl : toolsT1Url);
 // инструмент из мода без своей модели (вид из данных — этап М2, design/Моды.md 3) — в руках железный того же вида
@@ -538,7 +550,8 @@ export class GatherScene {
     const node = save.shelter.nodes.get(point.id);
     const gone = node !== undefined && isDepleted(node);
     // после дерева под тем же номером стоит пень: его вид — по имени точки в таблице
-    const name = node && node.def !== point.def ? (LOOKS[`${point.look}.${node.def}`] ? `${point.look}.${node.def}` : node.def) : point.look;
+    const own = lookOf(point);
+    const name = node && node.def !== point.def ? (LOOKS[`${own}.${node.def}`] ? `${own}.${node.def}` : node.def) : own;
     const look = LOOKS[name];
     if (!look) {
       console.warn('[gather] нет вида', name, 'для точки', point.id);

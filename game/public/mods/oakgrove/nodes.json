@@ -1,0 +1,3 @@
+{
+  "oakgrove:oak": { "name": "Дуб", "mode": "hit", "tool": "axe", "hp": 180, "yield": { "res_logs": 40 }, "leaves": "stump" }
+}

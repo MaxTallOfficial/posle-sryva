@@ -7,6 +7,7 @@ import nodes from '../../content/core/nodes.json' with { type: 'json' }
 import recipes from '../../content/core/recipes.json' with { type: 'json' }
 import buildings from '../../content/core/buildings.json' with { type: 'json' }
 import crops from '../../content/core/crops.json' with { type: 'json' }
+import points from '../../content/core/points.json' with { type: 'json' }
 import manifest from '../../content/core/mod.json' with { type: 'json' }
 import * as R from './registry.ts'
 import { buildRegistry, type ModKey, type Pack, type Registry } from './registry.ts'
@@ -18,6 +19,7 @@ export type NodeId = keyof typeof nodes | ModKey
 export type RecipeId = keyof typeof recipes | ModKey
 export type BuildingId = keyof typeof buildings | ModKey
 export type CropId = keyof typeof crops | ModKey
+export type PointId = keyof typeof points | ModKey
 
 // Записи с ключами игры вместо строк: реестр проверил ссылки, дальше код опирается на типы.
 export type Yield = Partial<Record<ResourceId, number>>
@@ -35,8 +37,9 @@ export type RecipeDef = Omit<R.RecipeDef, 'building' | 'cost' | 'gives'> & {
 export type LevelDef = Omit<R.LevelDef, 'cost' | 'requires'> & { cost: Yield; requires?: { building: BuildingId; level: number } }
 export type BuildingDef = Omit<R.BuildingDef, 'levels'> & { levels: LevelDef[] }
 export type CropDef = Omit<R.CropDef, 'seed' | 'yield'> & { seed: ResourceId; yield: Yield }
+export type MapPoint = Omit<R.PointDef, 'def'> & { def: NodeId }
 
-export const CORE: Pack = { id: manifest.id, version: manifest.version, data: { resources, tools, nodes, recipes, buildings, crops } }
+export const CORE: Pack = { id: manifest.id, version: manifest.version, data: { resources, tools, nodes, recipes, buildings, crops, points: points as Record<string, unknown> } }
 
 export const RESOURCES = {} as Record<ResourceId, ResourceDef>
 export const TOOLS = {} as Record<ToolId, ToolDef>
@@ -51,6 +54,9 @@ export const ITEM_NAME = {} as Record<ResourceId | ToolId, string>
 export const BUILDING_NAME = {} as Record<BuildingId, string>
 export const BUILDING_NOTE = {} as Record<BuildingId, string>
 export const NODE_NAME = {} as Record<NodeId, string>
+/** Раскладка карты в порядке пакетов: core, потом точки модов. */
+export const MAP_POINTS: MapPoint[] = []
+export const POINT_BY_ID = new Map<string, MapPoint>()
 
 let current: Registry
 
@@ -79,6 +85,10 @@ export function installRegistry(reg: Registry): void {
   fill(BUILDING_NAME, map(reg.buildings, (b) => b.name))
   fill(BUILDING_NOTE, map(reg.buildings, (b) => b.note))
   fill(NODE_NAME, map(reg.nodes, (n) => n.name))
+  MAP_POINTS.length = 0
+  MAP_POINTS.push(...(Object.values(reg.points) as MapPoint[]))
+  POINT_BY_ID.clear()
+  for (const p of MAP_POINTS) POINT_BY_ID.set(p.id, p)
   current = reg
 }
 
