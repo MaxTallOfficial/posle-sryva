@@ -37,6 +37,7 @@ import { BUILDING_NAME, ITEM_NAME, MSG, duration } from './strings';
 import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
+import { serverNow } from './net';
 
 // ---------- данные ----------
 const MODELS = import.meta.glob<string>(
@@ -220,7 +221,7 @@ export class Stations {
     return this.d.save.shelter.storage;
   }
   now() {
-    return Date.now();
+    return serverNow();
   }
 
   /** Тап по объекту сетки; false — это не постройка */

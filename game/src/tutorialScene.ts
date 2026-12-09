@@ -37,6 +37,7 @@ import { ITEM_NAME, MSG } from './strings';
 import type { GainHud } from './ui/gain';
 import type { HudState } from './ui/state';
 import type { Workbench } from './workbench';
+import { serverNow } from './net';
 
 export interface TutorialDeps {
   scene: Scene;
@@ -116,7 +117,7 @@ export class TutorialScene {
   // ---------- шаги ----------
   /** Состояние поменялось (добыча, крафт, стройка, грядки): пройти выполненные шаги и обновить цель */
   sync() {
-    const done = syncTutorial(this.s, Date.now());
+    const done = syncTutorial(this.s, serverNow());
     for (const st of done) {
       const next = currentStep(this.s);
       this.d.gain.say(next ? MSG.stepDone(st.title, next.title) : MSG.tutorialDone, 'ready');
@@ -399,7 +400,7 @@ export class TutorialScene {
       case 'building': return find('st.' + t.id);
       case 'build': return null;
       case 'bed': {
-        const now = Date.now();
+        const now = serverNow();
         for (const [id, bed] of this.s.beds) if (bedPhase(bed, now) !== 'growing') return find('bed.' + id);
         return null;
       }
@@ -436,7 +437,7 @@ export class TutorialScene {
         return null;
       case 'bed': {
         // грядка, которой нужно действие: пустая — посадить, созревшая — собрать
-        const now = Date.now();
+        const now = serverNow();
         for (const [id, bed] of this.s.beds) {
           const ph = bedPhase(bed, now);
           if (ph === 'growing') continue;

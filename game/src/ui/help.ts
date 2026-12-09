@@ -78,9 +78,10 @@ const group = (g: Group) => `<section class="hp-group"><h4>${g.title}</h4><ul>${
   .join('')}</ul></section>`;
 
 const ICON_KEYS = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#EADDBD" stroke="#231C15" stroke-width="2"/><path d="M6 10h1.5M10 10h1.5M14 10h1.5M18 10h.5M7 14h10" stroke="#231C15" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_DEVICES = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="1.5" fill="#EADDBD" stroke="#231C15" stroke-width="2"/><path d="M5 19h7" stroke="#231C15" stroke-width="2" stroke-linecap="round"/><rect x="15.5" y="9" width="6.5" height="11" rx="1.5" fill="#FFB547" stroke="#231C15" stroke-width="2"/></svg>';
 const ICON_FULL = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#231C15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null) {
+export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null, extra: { transfer?: () => void } = {}) {
   // ---------- выпадающее меню ----------
   const menu = document.createElement('div');
   menu.className = 'mn-drop';
@@ -88,7 +89,8 @@ export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null) 
   const canFull = !!document.documentElement.requestFullscreen;
   menu.innerHTML = `
     <button type="button" data-act="keys">${ICON_KEYS}<span>Управление</span></button>
-    ${canFull ? `<button type="button" data-act="full">${ICON_FULL}<span>Во&nbsp;весь экран</span></button>` : ''}`;
+    ${canFull ? `<button type="button" data-act="full">${ICON_FULL}<span>Во&nbsp;весь экран</span></button>` : ''}
+    ${extra.transfer ? `<button type="button" data-act="transfer">${ICON_DEVICES}<span>На&nbsp;другое устройство</span></button>` : ''}`;
   menu.addEventListener('pointerdown', (e) => e.stopPropagation());
 
   // ---------- окно «Управление»: только то, чем играют сейчас (device.ts) ----------
@@ -143,6 +145,10 @@ export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null) 
   menu.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest('button')?.dataset.act;
     if (act === 'keys') openPop();
+    if (act === 'transfer') {
+      menu.hidden = true;
+      extra.transfer?.();
+    }
     if (act === 'full') {
       menu.hidden = true;
       if (document.fullscreenElement) void document.exitFullscreen();

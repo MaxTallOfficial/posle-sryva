@@ -49,6 +49,8 @@ export default defineConfig({
     host: true, // открыть игру с телефона в той же сети Wi-Fi
     port: 5173,
     fs: { allow: ['..'] },
+    // сервер игры (server/index.ts, порт 8787): время, сохранение, перенос; без него игра идёт на часах и хранилище браузера
+    proxy: { '/api': 'http://localhost:8787' },
   },
   build: {
     target: 'es2022',

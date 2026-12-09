@@ -45,7 +45,9 @@ import { createGround } from './ground';
 import { Hero } from './hero';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 import { GatherScene, devToolsFrom } from './gatherScene';
-import { openSave, type Opened } from './saveStore';
+import { openSave, SAVE_KEY, type Opened, type TextStore } from './saveStore';
+import { boot, push, serverNow } from './net';
+import { createAccountUi } from './ui/account';
 import { BedScene } from './bedScene';
 import { TutorialScene } from './tutorialScene';
 import { createGainHud } from './ui/gain';
@@ -373,7 +375,20 @@ async function load() {
   hero.onStartMove = () => iso.resume();
 
   // ---------- добыча и сохранение ----------
-  const save = openSave(() => localStorage, Date.now());
+  // сервер главный: сначала подложить его запись (если он доступен), потом читать; запись идёт и туда
+  await boot(SAVE_KEY);
+  const synced: TextStore = {
+    getItem: (k) => localStorage.getItem(k),
+    setItem: (k, v) => {
+      localStorage.setItem(k, v);
+      if (k === SAVE_KEY) push(v);
+    },
+    removeItem: (k) => {
+      localStorage.removeItem(k);
+      if (k === SAVE_KEY) push(null);
+    },
+  };
+  const save = openSave(() => synced, serverNow());
   opened = save;
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
@@ -564,7 +579,8 @@ const hud = createHud(canvas, {
     if (e.building) craft?.open(e.building as BuildingId);
   },
 });
-const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'));
+const account = createAccountUi(hud.root, SAVE_KEY);
+const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'), { transfer: () => account.open() });
 // ---------- телефон: стик слева, номера очереди добычи ----------
 createStick(hud.root, iso, {
   allowed: () => !!hero && !building && !placer.carrying,
@@ -606,7 +622,7 @@ let night = false;
 // ---------- общие сутки (sim/clock.ts): свет, косилка и часы в HUD идут по времени ----------
 /** сдвиг часов для отладки (N): прыжок к ближайшему закату или рассвету */
 let clockShift = 0;
-const clockNow = () => Date.now() + clockShift;
+const clockNow = () => serverNow() + clockShift;
 let lastDark = -1, lastGolden = -1, lastLeft = '';
 function tickClock() {
   const t = dayTime(clockNow());
@@ -687,7 +703,7 @@ function setMowerState(s: MowerState) {
 // отладка убежища: конец обучения (таймеры настоящие, стройки с временем), ресурсы, начать заново
 document.getElementById('tutorialEnd')!.addEventListener('click', () => {
   if (!stations) return;
-  endTutorial(stations.base, Date.now());
+  endTutorial(stations.base, serverNow());
   stations.commit();
 });
 document.getElementById('rich')!.addEventListener('click', () => {

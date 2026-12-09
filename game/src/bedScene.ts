@@ -26,6 +26,7 @@ import {
 import { iconUrl, type Stations } from './stations';
 import { duration, ITEM_NAME, low, MSG } from './strings';
 import type { GainHud } from './ui/gain';
+import { serverNow } from './net';
 
 export interface BedDeps {
   scene: Scene;
@@ -177,7 +178,7 @@ export class BedScene {
   private act(v: View) {
     const bed = this.shelter.beds.get(v.id);
     if (!bed) return;
-    const now = Date.now();
+    const now = serverNow();
     const phase = bedPhase(bed, now);
     if (phase === 'growing') {
       this.d.gain.say(MSG.ripeIn(cropName(bed), duration(bed.readyAt - now)), 'bed_planted');
@@ -190,7 +191,7 @@ export class BedScene {
     this.walkAndPlay(v, phase === 'ripe' ? 'gather' : 'plant', () => {
       const b = this.shelter.beds.get(v.id);
       if (!b) return;
-      const at = Date.now();
+      const at = serverNow();
       if (bedPhase(b, at) === 'ripe') {
         const r = harvest(this.shelter, v.id, at);
         if (!r.ok) return;
@@ -351,7 +352,7 @@ export class BedScene {
 
   // ---------- кадр ----------
   private update(dt: number) {
-    const now = Date.now();
+    const now = serverNow();
     for (const v of this.views.values()) {
       v.t += dt;
       const bed: Bed | undefined = this.shelter.beds.get(v.id);

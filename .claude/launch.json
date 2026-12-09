@@ -29,6 +29,15 @@
         "/Users/maxtall/Farm/tools/assets_site/site"
       ],
       "port": 5180
+    },
+    {
+      "name": "server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--watch",
+        "server/index.ts"
+      ],
+      "port": 8787
     }
   ]
 }
