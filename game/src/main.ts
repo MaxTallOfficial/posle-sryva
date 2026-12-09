@@ -107,6 +107,32 @@ sun.shadowMaxZ = 60;
 // карта теней — квадрат 24 м вокруг сцены, а не вся тестовая земля: иначе тонкие листы (навес) дают полосы.
 // В игре этот квадрат будет ездить за камерой.
 sun.shadowFrustumSize = 24;
+// Карта теней тоже ничего не отсекает: рисуем только вещи, чья тень может лечь в кадр.
+// Тень вещи — от её основания до вершины, сдвинутой по солнцу до земли (вечером солнце ниже — тень длиннее)
+const casters: AbstractMesh[] = [];
+/** полукадр по земле с запасом: по вертикали земля вытянута наклоном камеры (1 / cos β) */
+function shadowReach() {
+  const hw = (camera.orthoRight! - camera.orthoLeft!) / 2, hh = (camera.orthoTop! - camera.orthoBottom!) / 2;
+  return Math.max(hw, hh / Math.max(0.3, Math.cos(camera.beta))) + 1;
+}
+shadows.getShadowMap()!.getCustomRenderList = (_layer, list, n) => {
+  casters.length = 0;
+  if (!list) return null;
+  const c = camera.target;
+  const r = shadowReach();
+  const k = Math.hypot(sunDir.x, sunDir.z) > 0 ? 1 / Math.max(0.15, sunDir.y) : 0;
+  const dx = sunDir.x * k, dz = sunDir.z * k; // куда уходит тень с высоты 1 м (sunDir смотрит от солнца)
+  for (let i = 0; i < n; i++) {
+    const m = list[i] as AbstractMesh;
+    if (m.alwaysSelectAsActiveMesh) { casters.push(m); continue; }
+    const b = m.getBoundingInfo().boundingBox;
+    const top = Math.max(0, b.maximumWorld.y);
+    const x0 = Math.min(b.minimumWorld.x, b.minimumWorld.x + dx * top), x1 = Math.max(b.maximumWorld.x, b.maximumWorld.x + dx * top);
+    const z0 = Math.min(b.minimumWorld.z, b.minimumWorld.z + dz * top), z1 = Math.max(b.maximumWorld.z, b.maximumWorld.z + dz * top);
+    if (x1 > c.x - r && x0 < c.x + r && z1 > c.z - r && z0 < c.z + r) casters.push(m);
+  }
+  return casters;
+};
 
 // фонарь героя (ночью): справа на груди, гнездо chest_r
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
@@ -134,6 +160,13 @@ glow.customEmissiveColorSelector = (_mesh, _sub, material, result) => {
   if (g) result.set(g.r, g.g, g.b, 1);
   else result.set(0, 0, 0, 1);
 };
+// Остальные вещи слой рисовал бы чёрными, чтобы они загораживали свечение: это второй проход всей сцены
+// (~50–110 вызовов) ради редкого случая, когда экран косилки за деревом. Рисуем только светящееся.
+{
+  const thin = (glow as unknown as { _thinEffectLayer: { hasMesh(m: AbstractMesh): boolean } })._thinEffectLayer;
+  const has = thin.hasMesh.bind(thin);
+  thin.hasMesh = (m) => !!(m.material?.metadata as { glow?: Color3 } | null)?.glow && has(m);
+}
 
 function applyLook() {
   sun.intensity = look.sun;
@@ -560,6 +593,8 @@ scene.onBeforeRenderObservable.add(() => {
   if (hero) hero.enabled = !placer.carrying;
   // карта теней (квадрат 24 м) едет за кадром, иначе вдали от центра тени пропадают
   sun.position.copyFrom(camera.target.subtract(sunDir.scale(25)));
+  // квадрат карты теней — по кадру: в 8 м тени чётче и рисуется меньше вещей
+  sun.shadowFrustumSize = Math.max(16, shadowReach() * 2 + 2);
 });
 
 // ---------- режимы и интерфейс ----------

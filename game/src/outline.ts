@@ -202,6 +202,18 @@ export class Outline {
     // частицы в буфер номеров не пишем: иначе каждая искра и клуб пыли обводятся рамкой
     this.rt.renderParticles = false;
     this.rt.renderSprites = false;
+    // буфер номеров сам ничего не отсекает: без этого он рисовал все ~200 вещей сцены, а в кадре их ~50
+    const inView: AbstractMesh[] = [];
+    this.rt.getCustomRenderList = (_layer, list, n) => {
+      inView.length = 0;
+      const planes = scene.frustumPlanes;
+      if (!list || !planes) return list ? [...list] : null;
+      for (let i = 0; i < n; i++) {
+        const m = list[i] as AbstractMesh;
+        if (m.alwaysSelectAsActiveMesh || m.isInFrustum(planes)) inView.push(m);
+      }
+      return inView;
+    };
     scene.customRenderTargets.push(this.rt);
     // этот проход идёт до того, как Babylon обновит кости для камеры: без prepare контур отстаёт от тела на кадр
     this.rt.onBeforeBindObservable.add(() => {
