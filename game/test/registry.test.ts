@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  BUILDINGS, ITEM_NAME, NODES, RECIPES, TOOLS, badAction, buildRegistry, enqueue, loadMods, makeShelter, parseShelter,
+  BUILDINGS, ITEM_NAME, NODES, RECIPES, TOOLS, badAction, buildRegistry, readPack, enqueue, loadMods, makeShelter, parseShelter,
   registry, serializeShelter, type Pack,
 } from '../src/sim/index.ts'
 import { CORE } from '../src/sim/content.ts'
@@ -127,4 +127,15 @@ test('действия принимают номера точек и вещей 
   assert.equal(badAction({ t: 'hit', id: 'bigmap:oak_1', def: 'birch' }), null)
   assert.equal(badAction({ t: 'place', id: 'st.bigaxe:forge2', place: { i: 1, j: 2, rot: 0 } }), null)
   assert.notEqual(badAction({ t: 'hit', id: 'oak 1', def: 'birch' }), null)
+})
+
+test('пример мода public/mods/bigaxe собирается и встаёт в таблицы', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const dir = new URL('../public/mods/bigaxe/', import.meta.url)
+  const pack = await readPack((f) => readFile(new URL(f, dir), 'utf8').catch(() => null))
+  const r = loadMods([pack])
+  assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'))
+  assert.equal(TOOLS['bigaxe:tool_axe_steel'].power, 16)
+  assert.equal(TOOLS.tool_axe_rusty.durability, 80)
+  assert.equal(RECIPES['bigaxe:tool_axe_steel'].building, 'workbench')
 })

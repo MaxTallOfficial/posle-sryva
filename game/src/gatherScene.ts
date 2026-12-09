@@ -139,6 +139,9 @@ type Point = MapPoint;
 const POINTS = MAP_POINTS;
 
 const toolUrl = (id: ToolId) => (['tool_axe_stone', 'tool_pick_stone', 'tool_shovel_wood'].includes(id) ? toolsHeroUrl : toolsT1Url);
+// инструмент из мода без своей модели (вид из данных — этап М2, design/Моды.md 3) — в руках железный того же вида
+const CORE_LOOK: Record<string, ToolId> = { axe: 'tool_axe_1', pickaxe: 'tool_pick_1', shovel: 'tool_shovel_1' };
+const toolLook = (id: ToolId): ToolId => (id.includes(':') ? CORE_LOOK[TOOLS[id].kind] : id);
 
 // тексты черновые (ТЗ 6.3)
 const TOOL_TEXT = {
@@ -394,7 +397,7 @@ export class GatherScene {
       return;
     }
     job.phase = 'equip';
-    this.d.hold(toolUrl(tool.def), tool.def).then(
+    this.d.hold(toolUrl(toolLook(tool.def)), toolLook(tool.def)).then(
       () => {
         if (this.job === job) job.phase = 'work';
         else if (!this.job) this.d.model()?.put('stow'); // ушёл, пока инструмент грузился

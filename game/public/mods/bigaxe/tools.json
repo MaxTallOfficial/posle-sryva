@@ -1,0 +1,4 @@
+{
+  "bigaxe:tool_axe_steel": { "name": "Стальной топор", "kind": "axe", "tier": 2, "power": 16, "durability": 300 },
+  "tool_axe_rusty": { "durability": 80 }
+}

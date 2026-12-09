@@ -1,0 +1,14 @@
+{
+  "bigaxe:res_steel": {
+    "building": "smelter",
+    "cost": { "res_iron": 2, "res_logs": 1 },
+    "sec": 600,
+    "gives": { "items": { "bigaxe:res_steel": 1 } }
+  },
+  "bigaxe:tool_axe_steel": {
+    "building": "workbench",
+    "cost": { "res_planks": 2, "bigaxe:res_steel": 3 },
+    "sec": 180,
+    "gives": { "tool": "bigaxe:tool_axe_steel" }
+  }
+}

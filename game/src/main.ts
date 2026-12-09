@@ -48,6 +48,7 @@ import { GatherScene, devToolsFrom } from './gatherScene';
 import { openSave, SAVE_KEY, type Opened } from './saveStore';
 import { attach, boot, forget, net, send, serverNow } from './net';
 import { createAccountUi } from './ui/account';
+import { ModError, openWorld, showWorldBadge } from './mods';
 import { BedScene } from './bedScene';
 import { TutorialScene } from './tutorialScene';
 import { createGainHud } from './ui/gain';
@@ -289,6 +290,8 @@ scene.onBeforeRenderObservable.add(() => {
 });
 
 async function load() {
+  // мир: официальный или локальный с модами (?mods=…); моды встают в таблицы до того, как сцены их прочтут
+  const world = await openWorld(location.search);
   // пол: трава, проплешины, тропа от дороги к верстаку, гравий у дороги (к сетке не привязан).
   // Координаты сцены: восток = −x, юг = +z (камера на юго-востоке)
   const ground = createGround(scene, {
@@ -410,9 +413,13 @@ async function load() {
   // ---------- добыча и сохранение ----------
   // сервер главный: сначала подложить его запись (если он доступен), потом читать.
   // Дальше каждое изменение — действие (save.act): оно применяется здесь и уходит на сервер, сервер считает сам
-  await boot(SAVE_KEY);
-  const save = openSave(() => localStorage, serverNow(), { now: serverNow, send, dev: import.meta.env.DEV });
-  attach((at) => stateHash(save.shelter, at));
+  // локальный мир с модами живёт без сервера и в своём сохранении: официальное убежище он не трогает
+  if (!world.local) await boot(SAVE_KEY);
+  const save = openSave(() => world.store(localStorage), serverNow(), {
+    now: serverNow, send: world.local ? () => {} : send, dev: import.meta.env.DEV,
+  });
+  if (!world.local) attach((at) => stateHash(save.shelter, at));
+  showWorldBadge(hud.root, world);
   // состояние разошлось с сервером (его запись уже в хранилище): перезапуск с ней
   net.onResync = () => {
     save.lock();
@@ -783,7 +790,7 @@ load()
   .catch((err) => {
     console.error(err);
     document.body.classList.add('failed');
-    document.getElementById('status')!.textContent = MSG.loadFailed;
+    document.getElementById('status')!.textContent = err instanceof ModError ? err.message : MSG.loadFailed;
   });
 
 // для отладки из консоли браузера
