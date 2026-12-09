@@ -1,0 +1,51 @@
+{
+  "tool_axe_rusty": {
+    "name": "Ржавый топор",
+    "kind": "axe",
+    "tier": 0,
+    "power": 6,
+    "durability": 60
+  },
+  "tool_axe_stone": {
+    "name": "Самодельный топор",
+    "kind": "axe",
+    "tier": 0,
+    "power": 6,
+    "durability": 60
+  },
+  "tool_pick_stone": {
+    "name": "Самодельная кирка",
+    "kind": "pickaxe",
+    "tier": 0,
+    "power": 6,
+    "durability": 60
+  },
+  "tool_shovel_wood": {
+    "name": "Самодельная лопата",
+    "kind": "shovel",
+    "tier": 0,
+    "power": 0,
+    "durability": 20
+  },
+  "tool_axe_1": {
+    "name": "Железный топор",
+    "kind": "axe",
+    "tier": 1,
+    "power": 10,
+    "durability": 150
+  },
+  "tool_pick_1": {
+    "name": "Железная кирка",
+    "kind": "pickaxe",
+    "tier": 1,
+    "power": 10,
+    "durability": 150
+  },
+  "tool_shovel_1": {
+    "name": "Железная лопата",
+    "kind": "shovel",
+    "tier": 1,
+    "power": 0,
+    "durability": 40
+  }
+}

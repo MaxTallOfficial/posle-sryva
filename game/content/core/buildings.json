@@ -1,0 +1,176 @@
+{
+  "workbench": {
+    "name": "Верстак",
+    "note": "инструменты, бинты, детали",
+    "levels": [
+      {
+        "cost": {
+          "res_logs": 10,
+          "res_stone": 5,
+          "res_planks": 2,
+          "res_wire": 2
+        },
+        "tutorial": true,
+        "queue": 5,
+        "speed": 1,
+        "sec": 120
+      },
+      {
+        "cost": {
+          "res_planks": 30,
+          "res_blocks": 20,
+          "res_iron": 10
+        },
+        "tutorial": false,
+        "queue": 5,
+        "speed": 1,
+        "sec": 1800
+      }
+    ]
+  },
+  "storage": {
+    "name": "Склад",
+    "note": "место для запасов",
+    "levels": [
+      {
+        "cost": {
+          "res_planks": 20,
+          "res_stone": 10
+        },
+        "tutorial": true,
+        "queue": 0,
+        "speed": 1,
+        "sec": 120
+      }
+    ]
+  },
+  "sawmill": {
+    "name": "Лесопилка",
+    "note": "доски из брёвен",
+    "levels": [
+      {
+        "cost": {
+          "res_logs": 20,
+          "res_stone": 10
+        },
+        "tutorial": true,
+        "queue": 10,
+        "speed": 1,
+        "sec": 120
+      },
+      {
+        "cost": {
+          "res_planks": 40,
+          "res_blocks": 20,
+          "res_iron": 10
+        },
+        "tutorial": false,
+        "queue": 20,
+        "speed": 1.5,
+        "sec": 1800
+      }
+    ]
+  },
+  "stonecutter": {
+    "name": "Камнерезка",
+    "note": "блоки из камня",
+    "levels": [
+      {
+        "cost": {
+          "res_stone": 30
+        },
+        "tutorial": false,
+        "queue": 10,
+        "speed": 1,
+        "sec": 900
+      }
+    ]
+  },
+  "smelter": {
+    "name": "Плавильня",
+    "note": "железо, медь, свинец, провод",
+    "levels": [
+      {
+        "cost": {
+          "res_stone": 20,
+          "res_logs": 10
+        },
+        "tutorial": true,
+        "queue": 10,
+        "speed": 1,
+        "sec": 120
+      }
+    ]
+  },
+  "loom": {
+    "name": "Ткацкий станок",
+    "note": "ткань изо льна",
+    "levels": [
+      {
+        "cost": {
+          "res_planks": 20,
+          "res_iron": 5
+        },
+        "tutorial": true,
+        "queue": 10,
+        "speed": 1,
+        "sec": 120
+      }
+    ]
+  },
+  "kitchen": {
+    "name": "Кухня",
+    "note": "еда",
+    "levels": [
+      {
+        "cost": {
+          "res_planks": 20,
+          "res_stone": 20,
+          "res_iron": 5
+        },
+        "tutorial": true,
+        "queue": 5,
+        "speed": 1,
+        "sec": 120
+      }
+    ]
+  },
+  "assembly_rig": {
+    "name": "Станок",
+    "note": "сборка работников",
+    "levels": [
+      {
+        "cost": {
+          "res_planks": 60,
+          "res_stone": 40,
+          "res_iron": 20
+        },
+        "tutorial": false,
+        "queue": 0,
+        "speed": 1,
+        "sec": 3600
+      }
+    ]
+  },
+  "forge": {
+    "name": "Кузница",
+    "note": "оружие и броня",
+    "levels": [
+      {
+        "cost": {
+          "res_planks": 40,
+          "res_blocks": 30,
+          "res_iron": 20
+        },
+        "tutorial": false,
+        "requires": {
+          "building": "assembly_rig",
+          "level": 1
+        },
+        "queue": 0,
+        "speed": 1,
+        "sec": 3600
+      }
+    ]
+  }
+}

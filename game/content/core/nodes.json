@@ -1,0 +1,230 @@
+{
+  "birch_young": {
+    "name": "Молодая берёза",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 60,
+    "yield": {
+      "res_logs": 12
+    },
+    "leaves": "stump"
+  },
+  "birch": {
+    "name": "Берёза",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 100,
+    "yield": {
+      "res_logs": 20
+    },
+    "leaves": "stump"
+  },
+  "pine": {
+    "name": "Сосна",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 140,
+    "yield": {
+      "res_logs": 28
+    },
+    "leaves": "stump"
+  },
+  "stump": {
+    "name": "Пень",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 20,
+    "yield": {
+      "res_logs": 2
+    }
+  },
+  "fallen_trunk": {
+    "name": "Упавший ствол",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 60,
+    "yield": {
+      "res_logs": 12
+    }
+  },
+  "ruin_beams": {
+    "name": "Балки руин",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 60,
+    "yield": {
+      "res_logs": 12
+    }
+  },
+  "branch_pile": {
+    "name": "Куча веток",
+    "mode": "hand",
+    "seconds": 2,
+    "units": 1,
+    "yield": {
+      "res_sticks": 4
+    }
+  },
+  "deadwood": {
+    "name": "Валежник",
+    "mode": "hand",
+    "seconds": 1.5,
+    "units": 1,
+    "yield": {
+      "res_sticks": 3
+    }
+  },
+  "bush": {
+    "name": "Куст",
+    "mode": "hand",
+    "seconds": 2,
+    "units": 1,
+    "yield": {
+      "res_sticks": 1
+    },
+    "seedChance": 0.25
+  },
+  "fence_section": {
+    "name": "Старый забор",
+    "mode": "hand",
+    "seconds": 2,
+    "units": 1,
+    "yield": {
+      "res_planks": 2,
+      "res_wire": 3
+    }
+  },
+  "pallet_stack": {
+    "name": "Поддоны",
+    "mode": "hand",
+    "seconds": 2,
+    "units": 2,
+    "yield": {
+      "res_planks": 2
+    }
+  },
+  "stone_pile": {
+    "name": "Кучка камней",
+    "mode": "hand",
+    "seconds": 1.2,
+    "units": 1,
+    "yield": {
+      "res_stone": 3
+    }
+  },
+  "boulder_small": {
+    "name": "Малый валун",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 60,
+    "yield": {
+      "res_stone": 8
+    }
+  },
+  "boulder": {
+    "name": "Валун",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 120,
+    "yield": {
+      "res_stone": 15
+    }
+  },
+  "concrete_block": {
+    "name": "Бетонный блок",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 120,
+    "yield": {
+      "res_stone": 12,
+      "res_scrap_iron": 3
+    }
+  },
+  "ruin_bricks": {
+    "name": "Кирпич руин",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 120,
+    "yield": {
+      "res_stone": 15
+    }
+  },
+  "tin_pile": {
+    "name": "Куча жести",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 60,
+    "yield": {
+      "res_scrap_iron": 15
+    }
+  },
+  "old_machinery": {
+    "name": "Старая техника",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 100,
+    "yield": {
+      "res_scrap_iron": 18,
+      "res_scrap_copper": 4
+    }
+  },
+  "car_body": {
+    "name": "Кузов легковушки",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 160,
+    "yield": {
+      "res_scrap_iron": 34,
+      "res_scrap_copper": 2,
+      "res_scrap_lead": 3
+    }
+  },
+  "truck_cab": {
+    "name": "Кабина грузовичка",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 160,
+    "yield": {
+      "res_scrap_iron": 36,
+      "res_scrap_copper": 2
+    }
+  },
+  "mower_frame": {
+    "name": "Остов косилки",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 80,
+    "yield": {
+      "res_scrap_iron": 14,
+      "res_scrap_copper": 4
+    }
+  },
+  "battery_stack": {
+    "name": "Старые аккумуляторы",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 40,
+    "yield": {
+      "res_scrap_lead": 6,
+      "res_scrap_copper": 2
+    }
+  },
+  "cable_reel": {
+    "name": "Кабельная катушка",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 50,
+    "yield": {
+      "res_scrap_copper": 12
+    }
+  },
+  "ruin_roof_sheets": {
+    "name": "Листы кровли",
+    "mode": "hit",
+    "tool": "pickaxe",
+    "hp": 40,
+    "yield": {
+      "res_scrap_iron": 10
+    }
+  }
+}

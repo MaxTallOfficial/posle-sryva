@@ -115,19 +115,39 @@ test('битые данные — отказ, а не падение', () => {
   }
   const cases: [string, unknown][] = [
     ['credits', -1], ['credits', null],
-    ['storage', []], ['storage.res_logs', 1.5], ['storage.res_logs', '5'], ['storage.res_gold', 1], ['storage.toString', 1],
-    ['nodes', null], ['nodes.mower_frame_1.def', 'ufo'], ['nodes.mower_frame_1.left', -3], ['nodes.mower_frame_1.given', null],
+    ['storage', []], ['storage.res_logs', 1.5], ['storage.res_logs', '5'], ['storage.Res-Gold', 1], ['storage.toString', 1],
+    ['nodes', null], ['nodes.mower_frame_1.def', 7], ['nodes.mower_frame_1.left', -3], ['nodes.mower_frame_1.given', null],
     ['nodes.mower_frame_1.progress', 'x'],
-    ['base', undefined], ['base.tutorial', 'да'], ['base.tools', {}], ['base.tools.0.def', 'constructor'],
-    ['base.buildings.sawmill.level', 9], ['base.buildings.sawmill.queue', []], ['base.buildings.sawmill.headEndsAt', null],
-    ['base.buildings.sawmill.queue.0', 'res_iron'], ['base.buildings.sawmill.ready', { res_iron: 1 }],
-    ['base.construction.building', 'castle'], ['base.construction.endsAt', null], ['base.construction', undefined],
+    ['base', undefined], ['base.tutorial', 'да'], ['base.tools', {}], ['base.tools.0', null],
+    ['base.buildings.sawmill.level', 0], ['base.buildings.sawmill.queue', []], ['base.buildings.sawmill.headEndsAt', null],
+    ['base.buildings.sawmill.queue.0', 5], ['base.buildings.sawmill.ready', { 'Res Iron': 1 }],
+    ['base.buildings.Castle!', {}], ['base.construction.endsAt', null], ['base.construction', undefined],
   ]
   for (const [path, value] of cases) {
     const r = parseShelter(spoiled(working(), path, value), T0)
     assert.ok(!r.ok && r.reason === 'broken', `${path} = ${JSON.stringify(value)}`)
     assert.ok(r.detail.length > 0)
   }
+})
+
+test('незнакомые ключи — не порча: уходят в потерянное (моды, design/Моды.md 2.3)', () => {
+  const cases: [string, unknown, (sh: Shelter) => unknown][] = [
+    ['storage.res_gold', 1, (sh) => sh.lost.storage.res_gold],
+    ['nodes.mower_frame_1.def', 'ufo', (sh) => sh.lost.nodes.mower_frame_1],
+    ['base.tools.0.def', 'constructor', (sh) => sh.lost.tools[0]],
+    ['base.buildings.sawmill.queue.0', 'res_iron', (sh) => sh.lost.ready.sawmill?.res_iron],
+    ['base.buildings.sawmill.ready', { res_iron: 1 }, (sh) => sh.lost.ready.sawmill?.res_iron],
+    ['base.construction.building', 'castle', (sh) => sh.lost.construction],
+  ]
+  for (const [path, value, where] of cases) {
+    const r = parseShelter(spoiled(working(), path, value), T0)
+    assert.ok(r.ok, `${path} = ${JSON.stringify(value)}: ${r.ok ? '' : r.detail}`)
+    assert.ok(where(r.shelter), `${path}: нет в потерянном`)
+  }
+  // уровней у постройки стало меньше — остаётся на последнем
+  const lv = parseShelter(spoiled(working(), 'base.buildings.sawmill.level', 9), T0)
+  assert.ok(lv.ok)
+  assert.equal(lv.shelter.base.buildings.sawmill?.level, 2)
 })
 
 test('остаток больше табличного срезается', () => {

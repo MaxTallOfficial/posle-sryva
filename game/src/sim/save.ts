@@ -1,11 +1,13 @@
 // Состояние убежища и его запись в строку. Здесь нет ни localStorage, ни часов: строку и время дают снаружи.
 import { advance, makeBase, type Base, type Building, type Construction } from './craft.ts'
 import { BUILDINGS, RECIPES, type BuildingId, type RecipeDef, type RecipeId } from './craftData.ts'
-import { NODES, TOOLS, type NodeDef, type NodeId, type ResourceId, type ToolId, type Yield } from './data.ts'
+import { NODES, RESOURCES, TOOLS, type NodeDef, type NodeId, type ToolId, type Yield } from './data.ts'
 import { makeNode, type Node, type Tool } from './gather.ts'
 import { CROPS, type Bed } from './beds.ts'
 import { makeProgress, STEPS, type Progress } from './tutorial.ts'
 import { Storage } from './storage.ts'
+import { registry } from './content.ts'
+import { anyKey } from './registry.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
 export const SAVE_VERSION = 1
@@ -28,6 +30,34 @@ export interface Shelter {
   progress: Progress
   /** Состояние случайных чисел (находки, семена с куста): одно у игры и сервера — sim/actions.ts shelterRng. */
   rng: number
+  /**
+   * «Хранилище потерянного» (design/Моды.md, 2.3): то, чего нет в нынешнем наборе модов — вещи на складе, инструменты,
+   * точки, постройки, урожай. Не стирается: вернули мод — вернулось и это.
+   */
+  lost: Lost
+}
+
+/** Сырые записи сохранения с ключами, которых нет в реестре. */
+export interface Lost {
+  storage: Record<string, number>
+  tools: unknown[]
+  nodes: Record<string, unknown>
+  beds: Record<string, unknown>
+  buildings: Record<string, unknown>
+  /** вещи из очередей и готовое по постройкам: постройка → рецепт → штук; вернутся готовыми */
+  ready: Record<string, Record<string, number>>
+  construction: unknown
+  gathered: Record<string, number>
+  crafted: Record<string, number>
+}
+
+export function makeLost(): Lost {
+  return { storage: {}, tools: [], nodes: {}, beds: {}, buildings: {}, ready: {}, construction: null, gathered: {}, crafted: {} }
+}
+
+function lostEmpty(l: Lost): boolean {
+  return l.construction === null && l.tools.length === 0
+    && [l.storage, l.nodes, l.beds, l.buildings, l.ready, l.gathered, l.crafted].every((o) => Object.keys(o).length === 0)
 }
 
 export interface Place {
@@ -41,7 +71,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(),
   }
 }
 
@@ -63,6 +93,9 @@ export function serializeShelter(s: Shelter): string {
     beds: Object.fromEntries(s.beds),
     progress: s.progress,
     rng: s.rng,
+    // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
+    mods: registry().mods,
+    ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
   })
 }
 
@@ -77,37 +110,89 @@ export function parseShelter(text: string, now: number): ParseResult {
     if (raw.version !== SAVE_VERSION) {
       return { ok: false, reason: 'unknown_version', detail: `версия ${JSON.stringify(raw.version)}, нужна ${SAVE_VERSION}` }
     }
+    restoreLost(raw)
+    const L = (lost = makeLost())
+    const nodes = new Map<string, Node>()
+    for (const [id, n] of Object.entries(obj(raw.nodes, 'точки'))) {
+      const def = obj(n, `точка ${id}`).def
+      if (known(NODES, def)) nodes.set(id, readNode(n, `точка ${id}`))
+      else if (typeof def === 'string' && anyKey(def)) L.nodes[id] = n
+      else fail(`точка ${id}`)
+    }
+    const beds = new Map<string, Bed>()
+    for (const [id, b] of Object.entries(raw.beds === undefined ? {} : obj(raw.beds, 'грядки'))) {
+      const crop = obj(b, `грядка ${id}`).crop
+      if (crop !== null && !known(CROPS, crop) && typeof crop === 'string' && anyKey(crop)) {
+        // грядка остаётся вскопанной, посаженное ждёт мода
+        L.beds[id] = b
+        beds.set(id, { crop: null, readyAt: 0 })
+      } else beds.set(id, readBed(b, `грядка ${id}`))
+    }
     const shelter: Shelter = {
       credits: int(raw.credits, 'кредиты'),
-      storage: new Storage(readYield(raw.storage, 'склад')),
+      storage: new Storage(readYield(raw.storage, 'склад', L.storage)),
       base: readBase(raw.base),
-      nodes: new Map(Object.entries(obj(raw.nodes, 'точки')).map(([id, n]) => [id, readNode(n, `точка ${id}`)])),
+      nodes,
       // поля нет в записях до 2026-12-08: объекты стоят по умолчанию
       places: new Map(Object.entries(raw.places === undefined ? {} : obj(raw.places, 'места')).map(([id, p]) => [id, readPlace(p, `место ${id}`)])),
       // полей нет в записях до 2026-12-09: грядок нет, обучение с начала
-      beds: new Map(Object.entries(raw.beds === undefined ? {} : obj(raw.beds, 'грядки')).map(([id, b]) => [id, readBed(b, `грядка ${id}`)])),
+      beds,
       progress: raw.progress === undefined ? makeProgress() : readProgress(raw.progress),
       // поля нет в записях до 2026-12-09 (сервер считает сам): зерно 1 у игры и у сервера одинаково
       rng: raw.rng === undefined ? 1 : int(raw.rng, 'зерно') >>> 0,
+      lost: L,
     }
     advance(shelter.base, now)
     return { ok: true, shelter }
   } catch (e) {
     return { ok: false, reason: 'broken', detail: e instanceof Error ? e.message : String(e) }
+  } finally {
+    lost = makeLost()
+  }
+}
+
+/** Куда разбор складывает незнакомое: на время parseShelter — L нового убежища. */
+let lost: Lost = makeLost()
+
+const known = (table: object, v: unknown): boolean => typeof v === 'string' && Object.hasOwn(table, v)
+
+const addTo = (to: Record<string, number>, from: Record<string, unknown>) => {
+  for (const [k, n] of Object.entries(from)) if (Number.isSafeInteger(n)) to[k] = (to[k] ?? 0) + (n as number)
+}
+
+/** Вернуть потерянное в сырую запись перед разбором: что снова знакомо — встанет на место, прочее разбор отложит опять. */
+function restoreLost(raw: Record<string, unknown>): void {
+  if (raw.lost === undefined) return
+  const l = obj(raw.lost, 'потерянное')
+  const sub = (k: string) => (l[k] === undefined || l[k] === null ? {} : obj(l[k], `потерянное, ${k}`))
+  raw.storage = { ...obj(raw.storage, 'склад') }
+  addTo(raw.storage as Record<string, number>, sub('storage'))
+  const nodes = (raw.nodes = { ...obj(raw.nodes, 'точки') })
+  for (const [id, n] of Object.entries(sub('nodes'))) if (!(id in nodes)) nodes[id] = n
+  const beds = (raw.beds = { ...(raw.beds === undefined ? {} : obj(raw.beds, 'грядки')) })
+  // проданная за это время грядка не возвращается: ей негде стоять
+  for (const [id, b] of Object.entries(sub('beds'))) if (id in beds && obj(beds[id], 'грядка').crop === null) beds[id] = b
+  const base = (raw.base = { ...obj(raw.base, 'убежище') })
+  base.tools = [...list(base.tools, 'инструменты'), ...(l.tools === undefined ? [] : list(l.tools, 'потерянное, инструменты'))]
+  const buildings = (base.buildings = { ...obj(base.buildings, 'постройки') })
+  for (const [id, b] of Object.entries(sub('buildings'))) if (!(id in buildings)) buildings[id] = b
+  for (const [id, r] of Object.entries(sub('ready'))) {
+    if (!(id in buildings)) continue
+    const b = (buildings[id] = { ...obj(buildings[id], `постройка ${id}`) })
+    const ready = (b.ready = { ...obj(b.ready, `постройка ${id}`) })
+    addTo(ready as Record<string, number>, obj(r, 'потерянное, готовое'))
+  }
+  if (base.construction === null && l.construction !== undefined && l.construction !== null) base.construction = l.construction
+  if (raw.progress !== undefined) {
+    const p = (raw.progress = { ...obj(raw.progress, 'обучение') })
+    p.gathered = { ...obj(p.gathered, 'убрано') }
+    addTo(p.gathered as Record<string, number>, sub('gathered'))
+    p.crafted = { ...obj(p.crafted, 'сделано') }
+    addTo(p.crafted as Record<string, number>, sub('crafted'))
   }
 }
 
 // ---------- проверка полей: каждая функция возвращает значение или бросает понятную ошибку ----------
-
-// полнота списка проверяется типом: новый ресурс без строки здесь не соберётся
-const RESOURCES: Record<ResourceId, true> = {
-  res_logs: true, res_planks: true, res_sticks: true, res_wire: true, res_stone: true,
-  res_scrap_iron: true, res_scrap_copper: true, res_scrap_lead: true, seed_potato: true, seed_carrot: true,
-  res_blocks: true, res_iron: true, res_copper: true, res_lead: true, res_cable: true, res_flax: true, res_cloth: true,
-  med_bandage: true, part_chip: true, part_frame_1: true, part_drive_1: true, part_control_1: true,
-  crop_potato: true, crop_carrot: true, food_baked_potato: true, food_canned: true, herb_chamomile: true, core_simple: true,
-  bp_fragment: true, gun_zip_revolver: true, ammo_scrap: true, wpn_pipe: true,
-}
 
 function fail(what: string): never {
   throw new Error(`${what}: неверные данные`)
@@ -133,14 +218,21 @@ function key<T extends object>(table: T, v: unknown, what: string): keyof T {
   return typeof v === 'string' && Object.hasOwn(table, v) ? (v as keyof T) : fail(`${what} (${String(v)})`)
 }
 
-function counts<T extends object>(table: T, v: unknown, what: string): Partial<Record<keyof T, number>> {
+/** Счётчики по ключам; незнакомый, но правильно записанный ключ уходит в stash (нет stash — пропадает). */
+function counts<T extends object>(table: T, v: unknown, what: string, stash?: Record<string, number>): Partial<Record<keyof T, number>> {
   const out: Partial<Record<keyof T, number>> = {}
-  for (const [id, n] of Object.entries(obj(v, what))) out[key(table, id, what)] = int(n, `${what}, ${id}`)
+  for (const [id, n] of Object.entries(obj(v, what))) {
+    const k = int(n, `${what}, ${id}`)
+    if (Object.hasOwn(table, id)) out[id as keyof T] = k
+    else if (anyKey(id)) {
+      if (stash) stash[id] = (stash[id] ?? 0) + k
+    } else fail(`${what} (${id})`)
+  }
   return out
 }
 
-function readYield(v: unknown, what: string): Yield {
-  return counts(RESOURCES, v, what)
+function readYield(v: unknown, what: string, stash?: Record<string, number>): Yield {
+  return counts(RESOURCES, v, what, stash)
 }
 
 // остаток больше табличного — не порча, а уменьшенное число в таблице: срезаем, прогресс из-за этого не теряем
@@ -168,8 +260,8 @@ function readProgress(v: unknown): Progress {
   return {
     step: Math.min(step, STEPS.length),
     flags: list(r.flags, 'отметки').map((f) => (typeof f === 'string' ? f : fail('отметки'))),
-    gathered: counts(NODES, r.gathered, 'убрано'),
-    crafted: counts(RECIPES, r.crafted, 'сделано'),
+    gathered: counts(NODES, r.gathered, 'убрано', lost.gathered),
+    crafted: counts(RECIPES, r.crafted, 'сделано', lost.crafted),
     dug: int(r.dug, 'вскопано'),
     planted: int(r.planted, 'посажено'),
     harvested: int(r.harvested, 'собрано'),
@@ -189,31 +281,47 @@ function readTool(v: unknown): Tool {
   return { def: id, left: Math.min(int(r.left, 'инструмент'), TOOLS[id].durability) }
 }
 
+// уровней стало меньше (мод их убрал) — постройка остаётся на последнем
 function readLevel(id: BuildingId, v: unknown): number {
   const level = int(v, `уровень ${id}`)
-  return level >= 1 && level <= BUILDINGS[id].length ? level : fail(`уровень ${id}`)
+  return level >= 1 ? Math.min(level, BUILDINGS[id].length) : fail(`уровень ${id}`)
 }
 
 function readBuilding(id: BuildingId, v: unknown): Building {
   const what = `постройка ${id}`
   const r = obj(v, what)
-  const recipe = (x: unknown): RecipeId => {
-    const rid = key(RECIPES, x, what)
-    const def: RecipeDef = RECIPES[rid]
-    return def.building === id ? rid : fail(what)
+  // рецепт, которого нет или который теперь в другой постройке, уходит в потерянное готовым
+  const fits = (x: unknown): x is RecipeId => known(RECIPES, x) && (RECIPES[x as RecipeId] as RecipeDef).building === id
+  const stash = (x: string, n: number) => {
+    if (!anyKey(x)) fail(what)
+    const to = (lost.ready[id] ??= {})
+    to[x] = (to[x] ?? 0) + n
   }
-  const queue = list(r.queue, what).map(recipe)
-  const headEndsAt = r.headEndsAt === null ? null : num(r.headEndsAt, what)
+  const queue: RecipeId[] = []
+  for (const x of list(r.queue, what)) {
+    if (fits(x)) queue.push(x)
+    else stash(typeof x === 'string' ? x : fail(what), 1)
+  }
+  const raw = list(r.queue, what)
+  let headEndsAt = r.headEndsAt === null ? null : num(r.headEndsAt, what)
   // без этой пары advance взял бы вещь из пустой очереди
-  if ((queue.length === 0) !== (headEndsAt === null)) fail(what)
-  const ready = counts(RECIPES, r.ready, what)
-  Object.keys(ready).forEach(recipe)
+  if ((raw.length === 0) !== (headEndsAt === null)) fail(what)
+  if (queue.length === 0) headEndsAt = null
+  const ready: Building['ready'] = {}
+  for (const [x, n] of Object.entries(obj(r.ready, what))) {
+    if (fits(x)) ready[x] = int(n, what)
+    else stash(x, int(n, what))
+  }
   return { level: readLevel(id, r.level), queue, headEndsAt, ready }
 }
 
 function readConstruction(v: unknown): Construction | null {
   if (v === null) return null
   const r = obj(v, 'стройка')
+  if (!known(BUILDINGS, r.building) && typeof r.building === 'string' && anyKey(r.building)) {
+    lost.construction = v
+    return null
+  }
   const building = key(BUILDINGS, r.building, 'стройка')
   return {
     building,
@@ -228,13 +336,24 @@ function readBase(v: unknown): Base {
   if (typeof r.tutorial !== 'boolean') fail('обучение')
   const buildings: Base['buildings'] = {}
   for (const [k, b] of Object.entries(obj(r.buildings, 'постройки'))) {
-    const id = key(BUILDINGS, k, 'постройки')
+    if (!known(BUILDINGS, k)) {
+      lost.buildings[anyKey(k) ? k : fail(`постройки (${k})`)] = b
+      continue
+    }
+    const id = k as BuildingId
     buildings[id] = readBuilding(id, b)
+  }
+  const tools: Tool[] = []
+  for (const t of list(r.tools, 'инструменты')) {
+    const def = obj(t, 'инструмент').def
+    if (known(TOOLS, def)) tools.push(readTool(t))
+    else if (typeof def === 'string' && anyKey(def)) lost.tools.push(t)
+    else fail('инструмент')
   }
   return {
     tutorial: r.tutorial,
     buildings,
     construction: readConstruction(r.construction),
-    tools: list(r.tools, 'инструменты').map(readTool),
+    tools,
   }
 }

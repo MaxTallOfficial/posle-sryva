@@ -1,7 +1,7 @@
 // Грядки: вскопать, посадить, дождаться, собрать, перенести пустую, продать.
 // Источники: «Экономика и ресурсы» 4, «ТЗ — убежище» 1.2 (шаг 3), 6.2.
 // Предложения, которых в документах нет: время роста картофеля и моркови вне обучения, урожай моркови.
-import { TOOLS, type ResourceId, type Yield } from './data.ts'
+import { TOOLS, type Yield } from './data.ts'
 import { isBroken, type Tool } from './gather.ts'
 import type { Base } from './craft.ts'
 import type { Storage } from './storage.ts'
@@ -9,20 +9,10 @@ import type { Storage } from './storage.ts'
 const SEC = 1000
 const MIN = 60 * SEC
 
-export interface CropDef {
-  seed: ResourceId
-  /** Урожай с одной грядки. */
-  yield: Yield
-  /** Время роста вне обучения, мс. */
-  ms: number
-}
-
-export const CROPS = {
-  potato: { seed: 'seed_potato', yield: { crop_potato: 4 }, ms: 20 * MIN },
-  carrot: { seed: 'seed_carrot', yield: { crop_carrot: 4 }, ms: 30 * MIN },
-} as const satisfies Record<string, CropDef>
-
-export type CropId = keyof typeof CROPS
+// Культуры — в content/core/crops.json, собираются реестром (registry.ts, content.ts).
+export { CROPS, type CropId } from './content.ts'
+export type { CropDef } from './content.ts'
+import { CROPS, type CropDef, type CropId } from './content.ts'
 
 /** В обучении всё растёт минуту (ТЗ 1.2, шаг 3). */
 export const TUTORIAL_GROW_MS = MIN

@@ -83,7 +83,7 @@ export function shelterRng(s: Shelter): Rng {
 }
 
 const has = <T extends object>(table: T, v: unknown): v is keyof T => typeof v === 'string' && Object.hasOwn(table, v)
-const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 48 && /^[\w.\-]+$/.test(v)
+const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 48 && /^[\w.:\-]+$/.test(v)
 const isSpot = (v: unknown): v is Spot => {
   const p = v as Spot
   return typeof v === 'object' && v !== null && [p.i, p.j].every((x) => Number.isSafeInteger(x) && Math.abs(x) <= MAX_CELL)

@@ -1,0 +1,98 @@
+{
+  "res_logs": {
+    "name": "Брёвна"
+  },
+  "res_planks": {
+    "name": "Доски"
+  },
+  "res_sticks": {
+    "name": "Палки"
+  },
+  "res_wire": {
+    "name": "Проволока"
+  },
+  "res_stone": {
+    "name": "Камень"
+  },
+  "res_scrap_iron": {
+    "name": "Лом железа"
+  },
+  "res_scrap_copper": {
+    "name": "Лом меди"
+  },
+  "res_scrap_lead": {
+    "name": "Лом свинца"
+  },
+  "seed_potato": {
+    "name": "Семена картофеля"
+  },
+  "seed_carrot": {
+    "name": "Семена моркови"
+  },
+  "res_blocks": {
+    "name": "Блоки"
+  },
+  "res_iron": {
+    "name": "Железо"
+  },
+  "res_copper": {
+    "name": "Медь"
+  },
+  "res_lead": {
+    "name": "Свинец"
+  },
+  "res_cable": {
+    "name": "Провод"
+  },
+  "res_flax": {
+    "name": "Лён"
+  },
+  "res_cloth": {
+    "name": "Ткань"
+  },
+  "med_bandage": {
+    "name": "Бинт"
+  },
+  "part_chip": {
+    "name": "Плата"
+  },
+  "part_frame_1": {
+    "name": "Каркас I"
+  },
+  "part_drive_1": {
+    "name": "Привод I"
+  },
+  "part_control_1": {
+    "name": "Плата управления I"
+  },
+  "crop_potato": {
+    "name": "Картофель"
+  },
+  "crop_carrot": {
+    "name": "Морковь"
+  },
+  "food_baked_potato": {
+    "name": "Печёный картофель"
+  },
+  "food_canned": {
+    "name": "Консервы"
+  },
+  "herb_chamomile": {
+    "name": "Ромашка"
+  },
+  "core_simple": {
+    "name": "Простое ядро"
+  },
+  "bp_fragment": {
+    "name": "Обрывок чертежа"
+  },
+  "gun_zip_revolver": {
+    "name": "Самопал"
+  },
+  "ammo_scrap": {
+    "name": "Патроны"
+  },
+  "wpn_pipe": {
+    "name": "Труба"
+  }
+}

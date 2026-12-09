@@ -1,0 +1,218 @@
+{
+  "res_planks": {
+    "building": "sawmill",
+    "cost": {
+      "res_logs": 2
+    },
+    "sec": 300,
+    "gives": {
+      "items": {
+        "res_planks": 1
+      }
+    }
+  },
+  "res_blocks": {
+    "building": "stonecutter",
+    "cost": {
+      "res_stone": 2
+    },
+    "sec": 300,
+    "gives": {
+      "items": {
+        "res_blocks": 1
+      }
+    }
+  },
+  "res_iron": {
+    "building": "smelter",
+    "cost": {
+      "res_scrap_iron": 3
+    },
+    "sec": 600,
+    "gives": {
+      "items": {
+        "res_iron": 1
+      }
+    }
+  },
+  "res_copper": {
+    "building": "smelter",
+    "cost": {
+      "res_scrap_copper": 3
+    },
+    "sec": 600,
+    "gives": {
+      "items": {
+        "res_copper": 1
+      }
+    }
+  },
+  "res_lead": {
+    "building": "smelter",
+    "cost": {
+      "res_scrap_lead": 3
+    },
+    "sec": 600,
+    "gives": {
+      "items": {
+        "res_lead": 1
+      }
+    }
+  },
+  "res_cable": {
+    "building": "smelter",
+    "cost": {
+      "res_copper": 1
+    },
+    "sec": 600,
+    "gives": {
+      "items": {
+        "res_cable": 1
+      }
+    }
+  },
+  "food_baked_potato": {
+    "building": "kitchen",
+    "cost": {
+      "crop_potato": 2
+    },
+    "sec": 120,
+    "gives": {
+      "items": {
+        "food_baked_potato": 1
+      }
+    }
+  },
+  "res_cloth": {
+    "building": "loom",
+    "cost": {
+      "res_flax": 3
+    },
+    "sec": 900,
+    "gives": {
+      "items": {
+        "res_cloth": 1
+      }
+    }
+  },
+  "tool_axe_stone": {
+    "building": "workbench",
+    "cost": {
+      "res_sticks": 2,
+      "res_stone": 1,
+      "res_wire": 1
+    },
+    "sec": 5,
+    "gives": {
+      "tool": "tool_axe_stone"
+    }
+  },
+  "tool_pick_stone": {
+    "building": "workbench",
+    "cost": {
+      "res_sticks": 2,
+      "res_stone": 2,
+      "res_wire": 1
+    },
+    "sec": 5,
+    "gives": {
+      "tool": "tool_pick_stone"
+    }
+  },
+  "tool_shovel_wood": {
+    "building": "workbench",
+    "cost": {
+      "res_sticks": 2,
+      "res_planks": 1,
+      "res_wire": 1
+    },
+    "sec": 5,
+    "gives": {
+      "tool": "tool_shovel_wood"
+    }
+  },
+  "tool_axe_1": {
+    "building": "workbench",
+    "cost": {
+      "res_planks": 2,
+      "res_iron": 3
+    },
+    "sec": 120,
+    "gives": {
+      "tool": "tool_axe_1"
+    }
+  },
+  "tool_pick_1": {
+    "building": "workbench",
+    "cost": {
+      "res_planks": 2,
+      "res_iron": 3
+    },
+    "sec": 120,
+    "gives": {
+      "tool": "tool_pick_1"
+    }
+  },
+  "tool_shovel_1": {
+    "building": "workbench",
+    "cost": {
+      "res_planks": 2,
+      "res_iron": 2
+    },
+    "sec": 120,
+    "gives": {
+      "tool": "tool_shovel_1"
+    }
+  },
+  "med_bandage": {
+    "building": "workbench",
+    "cost": {
+      "res_cloth": 1
+    },
+    "sec": 240,
+    "gives": {
+      "items": {
+        "med_bandage": 2
+      }
+    }
+  },
+  "part_frame_1": {
+    "building": "workbench",
+    "cost": {
+      "res_planks": 10,
+      "res_iron": 4
+    },
+    "sec": 3600,
+    "gives": {
+      "items": {
+        "part_frame_1": 1
+      }
+    }
+  },
+  "part_drive_1": {
+    "building": "workbench",
+    "cost": {
+      "res_iron": 4,
+      "res_cable": 6
+    },
+    "sec": 3600,
+    "gives": {
+      "items": {
+        "part_drive_1": 1
+      }
+    }
+  },
+  "part_control_1": {
+    "building": "workbench",
+    "cost": {
+      "part_chip": 2,
+      "res_cable": 4
+    },
+    "sec": 3600,
+    "gives": {
+      "items": {
+        "part_control_1": 1
+      }
+    }
+  }
+}

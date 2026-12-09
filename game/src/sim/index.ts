@@ -9,3 +9,5 @@ export * from './tutorial.ts'
 export * from './clock.ts';
 export * from './actions.ts'
 export * from './map.ts'
+export * from './content.ts'
+export { SECTIONS, anyKey, buildRegistry, ownKey, readPack, type ModKey, type Pack, type Registry, type Section } from './registry.ts'

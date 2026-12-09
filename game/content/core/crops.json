@@ -1,0 +1,16 @@
+{
+  "potato": {
+    "seed": "seed_potato",
+    "yield": {
+      "crop_potato": 4
+    },
+    "sec": 1200
+  },
+  "carrot": {
+    "seed": "seed_carrot",
+    "yield": {
+      "crop_carrot": 4
+    },
+    "sec": 1800
+  }
+}
