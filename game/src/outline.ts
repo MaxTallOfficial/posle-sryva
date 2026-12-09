@@ -7,6 +7,7 @@
 // Как устроено: отдельный проход рисует сцену в буфер «номер вещи, нормаль, глубина»,
 // пост-эффект ищет края по этому буферу и рисует линии поверх готовой картинки.
 import {
+  Color3,
   Color4,
   Constants,
   Effect,
@@ -103,6 +104,13 @@ uniform vec3 lineColor;
 uniform float tone;
 uniform float toneK;
 uniform float vig;
+uniform vec3 hiIds;
+uniform vec3 hiColor;
+uniform float hiR;
+
+bool isHi(float id) {
+  return id > 0.5 && (abs(id - hiIds.x) < 0.1 || abs(id - hiIds.y) < 0.1 || abs(id - hiIds.z) < 0.1);
+}
 
 vec3 decodeN(vec4 g) {
   return vec3(g.g, g.b, -sqrt(max(0.0, 1.0 - g.g * g.g - g.b * g.b)));
@@ -143,6 +151,18 @@ void main() {
     }
   }
 
+  // подсветка того, с чем можно взаимодействовать: толстая янтарная обводка снаружи вещи (ТЗ 6.3)
+  float hi = 0.0;
+  if (hiR > 0.0 && !isHi(floor(g0.r + 0.01))) for (int i = 0; i < 16; i++) {
+    float a = float(i) * 0.39269908;
+    vec2 dir = vec2(cos(a), sin(a));
+    for (int r = 1; r <= 3; r++) {
+      vec2 uv = vUV + dir * hiR * float(r) / 3.0 * texel;
+      vec4 g = texture2D(idSampler, uv);
+      if (isHi(floor(g.r + 0.01)) && (!self || g.a < g0.a - 0.05)) hi = 1.0;
+    }
+  }
+
   // пыль, дым и искры (буфер частиц): сквозь них линии не просвечивают
   float veil = clamp(texture2D(fxSampler, vUV).a * 1.6, 0.0, 1.0);
   // tone > 0: линия не единого цвета, а тёмный тон самой вещи (внешняя — цвет вещи по ту сторону края)
@@ -150,16 +170,24 @@ void main() {
   vec3 innerCol = mix(lineColor, c.rgb * 0.55, tone);
   vec3 col = mix(c.rgb, innerCol, inner * (1.0 - veil));
   col = mix(col, outerCol, outer * (1.0 - veil));
+  col = mix(col, hiColor, hi * (1.0 - veil * 0.5));
   vec2 q = vUV - 0.5;
   col *= 1.0 - vig * dot(q, q) * 1.6;
   gl_FragColor = vec4(col, c.a);
 }`;
+
+/** янтарь Опекуна — цвет подсветки того, с чем можно взаимодействовать */
+const HI_COLOR = Color3.FromHexString('#FFB547');
 
 export class Outline {
   private rt: RenderTargetTexture;
   private fx: RenderTargetTexture;
   private mats = new Map<string, ShaderMaterial>();
   private cuts = new Map<string, ShaderMaterial>();
+  /** чей номер у сетки — чтобы подсветить вещь по её узлу */
+  private ids = new Map<AbstractMesh, number>();
+  /** номера подсвеченных вещей: наведение, дело героя, цель обучения; 0 — нет */
+  private hi: [number, number, number] = [0, 0, 0];
 
   constructor(private scene: Scene, camera: Camera) {
     this.rt = new RenderTargetTexture('outlineIds', { ratio: 1 }, scene, {
@@ -211,7 +239,7 @@ export class Outline {
     });
 
     const pp = new PostProcess('toonOutline', 'toonOutline',
-      ['texel', 'outerR', 'innerR', 'lineColor', 'tone', 'toneK', 'vig'], ['idSampler', 'fxSampler'], 1.0, camera);
+      ['texel', 'outerR', 'innerR', 'lineColor', 'tone', 'toneK', 'vig', 'hiIds', 'hiColor', 'hiR'], ['idSampler', 'fxSampler'], 1.0, camera);
     pp.onApply = (effect) => {
       const h = pp.height;
       const k = h / 1080;
@@ -225,6 +253,9 @@ export class Outline {
       effect.setFloat('tone', OUTLINE.tone);
       effect.setFloat('toneK', OUTLINE.toneK);
       effect.setFloat('vig', look.vig);
+      effect.setFloat3('hiIds', this.hi[0], this.hi[1], this.hi[2]);
+      effect.setColor3('hiColor', HI_COLOR);
+      effect.setFloat('hiR', this.hi.some((x) => x > 0) ? Math.max(2.5, 4 * k) : 0);
     };
   }
 
@@ -255,14 +286,32 @@ export class Outline {
       const kind = (mesh.skeleton ? 'skin' : '') + (mesh.morphTargetManager ? 'morph' : '');
       this.rt.renderList!.push(mesh);
       this.rt.setMaterialForRendering(mesh, this.material(details && id > 0 ? id + 0.25 : id, kind));
+      this.ids.set(mesh, id);
     }
+  }
+
+  /** Номер вещи по её узлу (первая сетка с контуром); 0 — у вещи контура нет */
+  idOf(node: { getChildMeshes(direct?: boolean): AbstractMesh[] }): number {
+    for (const m of node.getChildMeshes(false)) {
+      const id = this.ids.get(m);
+      if (id && id > 0) return id;
+    }
+    return 0;
+  }
+
+  /** Подсветить вещи по номерам (до трёх): наведение, дело героя, цель обучения */
+  highlight(a: number, b: number, c: number) {
+    this.hi = [a, b, c];
   }
 
   /** Убрать сетки из прохода (сменили героя или предмет в руках) */
   remove(meshes: AbstractMesh[]) {
     const gone = new Set(meshes);
     this.rt.renderList = this.rt.renderList!.filter((m) => !gone.has(m));
-    for (const m of meshes) this.rt.setMaterialForRendering(m, undefined);
+    for (const m of meshes) {
+      this.rt.setMaterialForRendering(m, undefined);
+      this.ids.delete(m);
+    }
   }
 
   /**

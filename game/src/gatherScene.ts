@@ -24,6 +24,7 @@ import constructionUrl from '../../art/export/construction.glb?url';
 import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
 import type { Hero, Rect } from './hero';
 import type { HeroModel } from './heroModel';
+import { burst, type BurstKind } from './fx';
 import { fromBlender } from './look';
 import type { Outline } from './outline';
 import type { Placeable, Placer } from './place';
@@ -205,7 +206,8 @@ const TOOL_TEXT = {
 };
 
 const OUTLINE_ID = 10; // номера контура точек: 10, 11, …; меньшие — у вещей в main.ts
-const SHRINK = 0.25; // модель уходит, с
+const SHRINK = 0.75; // модель уходит: удар-сжатие и оседание в землю, с
+const SQUASH = 0.12; // сжатие от последнего удара, с
 const DECAL = 30; // след на земле гаснет, с
 const SHAKE = 0.22; // вздрагивает от удара, с
 const FALL = 1.1; // дерево падает, с
@@ -257,7 +259,11 @@ interface Job {
 export class GatherScene {
   private views = new Map<string, View>(); // по имени на сетке
   private boxes = new Map<string, Promise<AssetContainer>>();
-  private leaving: { view: View; t: number; decal?: AbstractMesh; fall?: { pivot: TransformNode; rest: Quaternion; to: Quaternion } }[] = [];
+  private leaving: {
+    view: View; t: number; decal?: AbstractMesh; fall?: { pivot: TransformNode; rest: Quaternion; to: Quaternion };
+    /** уход начат: где стоял по высоте, высота вещи, куски валуна */
+    base?: number; h?: number; chunks?: { n: TransformNode; p0: Vector3; dir: Vector3; spin: number }[];
+  }[] = [];
   private job: Job | null = null;
   private breaking = false;
   private saveFailed = false;
@@ -299,8 +305,22 @@ export class GatherScene {
     const arrive = () => this.arrived(job);
     const stand = this.stand(view);
     if (stand) hero.walkTo(stand.at, arrive, stand.face);
-    else hero.approach(this.d.placer.rectOf(view.item), arrive);
+    else hero.approach(this.reach(view), arrive);
     return true;
+  }
+
+  /** К чему подходить, если пустышек «где стоять» нет: сама вещь (ствол, валун), а не вся клетка — иначе герой рубит воздух в метре от дерева */
+  private reach(v: View): Rect {
+    const rs = v.item.solid?.length ? v.item.solid : null;
+    if (rs) {
+      return {
+        x0: Math.min(...rs.map((r) => r.x0)), z0: Math.min(...rs.map((r) => r.z0)),
+        x1: Math.max(...rs.map((r) => r.x1)), z1: Math.max(...rs.map((r) => r.z1)),
+      };
+    }
+    const [w, , d] = v.look.size;
+    const c = v.holder.position, h = Math.max(w, d) / 2;
+    return { x0: c.x - h, z0: c.z - h, x1: c.x + h, z1: c.z + h };
   }
 
   /** Ближайшая к герою точка, с которой идёт этот ресурс; null — во дворе такой не осталось */
@@ -315,6 +335,24 @@ export class GatherScene {
       if (!best || d < best.d) best = { id, d };
     }
     return best?.id ?? null;
+  }
+
+  /** Точка, которой сейчас занят герой (подсветка) */
+  get target(): Placeable | null {
+    return this.job?.view.item ?? null;
+  }
+
+  /** Ближайшая к герою стоящая точка одного из видов — сама вещь (подсветка цели обучения) */
+  nearestItemOf(defs: readonly NodeId[]): Placeable | null {
+    const p = this.d.hero.position;
+    let best: { v: View; d: number } | null = null;
+    for (const v of this.views.values()) {
+      const node = this.d.save.shelter.nodes.get(v.point.id);
+      if (!defs.includes(node?.def ?? v.point.def)) continue;
+      const d = Vector3.DistanceSquared(v.holder.position, p);
+      if (!best || d < best.d) best = { v, d };
+    }
+    return best?.v.item ?? null;
   }
 
   /** Ближайшая к герою стоящая точка одного из видов (метка обучения); null — таких нет */
@@ -653,6 +691,37 @@ export class GatherScene {
     this.spawn(v.point).catch((e) => console.error('[gather] не встала точка', v.point.id, e));
   }
 
+  /** Начало ухода (у дерева — когда упало): выброс пыли и кусков, высота для оседания, куски валуна */
+  private startLeave(l: (typeof this.leaving)[number]) {
+    const v = l.view;
+    l.base = v.holder.position.y;
+    let top = l.base + 0.3, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const m of v.meshes) {
+      if (!m.isEnabled() || m.name === 'decal' || m.visibility === 0) continue;
+      const b = m.getBoundingInfo().boundingBox;
+      m.computeWorldMatrix(true);
+      top = Math.max(top, b.maximumWorld.y);
+      x0 = Math.min(x0, b.minimumWorld.x); x1 = Math.max(x1, b.maximumWorld.x);
+      z0 = Math.min(z0, b.minimumWorld.z); z1 = Math.max(z1, b.maximumWorld.z);
+    }
+    l.h = top - l.base;
+    // упавший ствол лежит — пыль там, где он лёг, а не у пня
+    const at = x0 < x1 ? new Vector3((x0 + x1) / 2, l.base, (z0 + z1) / 2) : v.holder.position.clone();
+    const spread = x0 < x1 ? Math.min(3, Math.max(0.6, Math.max(x1 - x0, z1 - z0) * 0.7)) : 1;
+    burst(this.d.scene, at, burstKind(v.point.def, !!l.fall), spread, l.fall ? 30 : 22);
+    // валун разваливается на куски, которые есть в модели
+    const chunks = [1, 2, 3].map((i) => find(v.holder, `Chunk_${i}`)).filter((n) => n !== undefined);
+    if (chunks.length) {
+      for (const n of ['Body', 'Body_cracked', 'Details']) find(v.holder, n)?.setEnabled(false);
+      l.chunks = chunks.map((n, i) => {
+        n.setEnabled(true);
+        const flat = new Vector3(n.position.x, 0, n.position.z);
+        const dir = flat.lengthSquared() > 1e-4 ? flat.normalize() : new Vector3(Math.cos(i * 2.1), 0, Math.sin(i * 2.1));
+        return { n, p0: n.position.clone(), dir, spin: (i % 2 ? 1 : -1) * 2.5 };
+      });
+    }
+  }
+
   private animate(dt: number) {
     for (const v of this.views.values()) {
       if (v.shake > 0) {
@@ -674,11 +743,24 @@ export class GatherScene {
         Quaternion.SlerpToRef(l.fall.rest, l.fall.to, k * k, l.fall.pivot.rotationQuaternion ??= l.fall.rest.clone());
         if (l.t < 0) continue;
       }
-      if (l.t < SHRINK) v.holder.scaling.setAll(1 - l.t / SHRINK);
-      else if (!l.decal) {
+      if (l.base === undefined) this.startLeave(l);
+      if (l.t < SHRINK) {
+        // удар: вещь приседает и раздаётся вширь; потом оседает в землю с ускорением, земля её прячет
+        const sq = l.t < SQUASH ? Math.sin((Math.PI * l.t) / SQUASH) : 0;
+        v.holder.scaling.set(1 + 0.07 * sq, 1 - 0.14 * sq, 1 + 0.07 * sq);
+        const k = Math.max(0, (l.t - SQUASH) / (SHRINK - SQUASH));
+        v.holder.position.y = l.base! - l.h! * 1.05 * k * k;
+        // куски валуна разъезжаются и кувыркаются
+        for (const c of l.chunks ?? []) {
+          const e = Math.min(1, l.t / 0.4);
+          c.n.position.copyFrom(c.p0.add(c.dir.scale(0.45 * (1 - (1 - e) * (1 - e)))));
+          c.n.rotation.x += c.spin * dt * (1 - e);
+        }
+      } else if (!l.decal) {
         this.undress(v);
         l.decal = v.meshes.find((m) => m.name === 'decal');
         v.holder.scaling.setAll(1);
+        v.holder.position.y = l.base!;
         for (const m of v.meshes) m.setEnabled(m === l.decal);
       }
       if (l.decal) l.decal.visibility = Math.max(0, 1 - (l.t - SHRINK) / DECAL);
@@ -688,6 +770,13 @@ export class GatherScene {
       }
     }
   }
+}
+
+function burstKind(def: NodeId, tree: boolean): BurstKind {
+  if (tree) return 'leaves';
+  if (/stone|boulder|brick|concrete/.test(def)) return 'stone';
+  if (/mower|tin|machinery|car|truck|battery|cable|roof/.test(def)) return 'metal';
+  return 'wood';
 }
 
 const HIDDEN = /^(Body_cracked|Body_broken|Chunk_\d+)$/;

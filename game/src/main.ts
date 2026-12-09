@@ -467,6 +467,29 @@ iso.onTap = (x, y) => {
   const g = iso.groundAt(x, y);
   if (g) hero.walkTo(g);
 };
+// подсветка того, с чем можно взаимодействовать (ТЗ 6.3): под курсором (только мышь), дело героя, цель обучения
+let hoverAt: { x: number; y: number } | null = null;
+canvas.addEventListener('pointermove', (e) => {
+  const r = canvas.getBoundingClientRect();
+  hoverAt = e.pointerType === 'mouse' ? { x: e.clientX - r.left, y: e.clientY - r.top } : null;
+});
+canvas.addEventListener('pointerleave', () => (hoverAt = null));
+let hoverFrame = 0;
+let hoverId = 0;
+scene.onBeforeRenderObservable.add(() => {
+  if (building || placer.carrying || document.body.classList.contains('cw-open')) {
+    outline.highlight(0, 0, 0);
+    return;
+  }
+  // выбор под курсором — раз в 4 кадра: пикинг дорогой
+  if (++hoverFrame % 4 === 0) {
+    const it = hoverAt ? placer.itemAt(hoverAt.x, hoverAt.y) : null;
+    hoverId = it && it.id !== 'mower' ? outline.idOf(it.node) : 0;
+  }
+  const job = gather?.target;
+  const goal = tut?.targetItem();
+  outline.highlight(hoverId, job ? outline.idOf(job.node) : 0, goal ? outline.idOf(goal.node) : 0);
+});
 scene.onBeforeRenderObservable.add(() => {
   if (hero) hero.enabled = !placer.carrying;
   // карта теней (квадрат 24 м) едет за кадром, иначе вдали от центра тени пропадают

@@ -106,3 +106,55 @@ export function curls(name: string, scene: Scene) {
   tex.update(false);
   return tex;
 }
+
+/** Чем рассыпается убранная точка: пыль и мелкие куски своего цвета */
+export type BurstKind = 'wood' | 'stone' | 'metal' | 'leaves';
+const CHIPS: Record<BurstKind, [Color4, Color4]> = {
+  wood: [new Color4(0.66, 0.5, 0.33, 1), new Color4(0.5, 0.36, 0.22, 1)],
+  stone: [new Color4(0.62, 0.6, 0.56, 1), new Color4(0.46, 0.45, 0.42, 1)],
+  metal: [new Color4(0.5, 0.52, 0.53, 1), new Color4(0.55, 0.38, 0.25, 1)],
+  leaves: [new Color4(0.52, 0.64, 0.28, 1), new Color4(0.4, 0.5, 0.22, 1)],
+};
+let burstDot: DynamicTexture | null = null;
+
+/**
+ * Разовый выброс, когда точка кончилась: клубы пыли у земли и куски, которые разлетаются и падают.
+ * Системы сами исчезают, когда частицы догорят.
+ */
+export function burst(scene: Scene, at: Vector3, kind: BurstKind, spread: number, count = 22) {
+  burstDot ??= softDot('burstDot', scene, 32);
+  const dust = new ParticleSystem('burstDust', 24, scene);
+  dust.particleTexture = burstDot;
+  dust.blendMode = ParticleSystem.BLENDMODE_STANDARD;
+  dust.color1 = new Color4(0.8, 0.74, 0.63, 0.75);
+  dust.color2 = new Color4(0.7, 0.64, 0.54, 0.6);
+  dust.colorDead = new Color4(0.75, 0.7, 0.62, 0);
+  [dust.minSize, dust.maxSize] = [0.5 * spread + 0.3, 1.1 * spread + 0.5];
+  [dust.minLifeTime, dust.maxLifeTime] = [0.6, 1.1];
+  [dust.minEmitPower, dust.maxEmitPower] = [0.4, 1.1];
+  dust.createBoxEmitter(new Vector3(-1, 0.3, -1), new Vector3(1, 0.9, 1), new Vector3(-spread / 2, 0, -spread / 2), new Vector3(spread / 2, 0.3, spread / 2));
+  dust.addSizeGradient(0, 0.5);
+  dust.addSizeGradient(1, 1.4);
+  dust.emitter = at.clone();
+  dust.manualEmitCount = 14;
+  dust.targetStopDuration = 0.2;
+  dust.disposeOnStop = true;
+  dust.start();
+
+  const chips = new ParticleSystem('burstChips', count, scene);
+  chips.particleTexture = burstDot;
+  chips.blendMode = ParticleSystem.BLENDMODE_STANDARD;
+  [chips.color1, chips.color2] = CHIPS[kind];
+  chips.colorDead = CHIPS[kind][1].clone();
+  chips.colorDead.a = 0;
+  [chips.minSize, chips.maxSize] = kind === 'leaves' ? [0.08, 0.16] : [0.05, 0.13];
+  [chips.minLifeTime, chips.maxLifeTime] = [0.5, 0.9];
+  [chips.minEmitPower, chips.maxEmitPower] = [1.4, 2.6];
+  chips.gravity = new Vector3(0, kind === 'leaves' ? -3 : -9.8, 0);
+  chips.createBoxEmitter(new Vector3(-1, 2, -1), new Vector3(1, 3.2, 1), new Vector3(-spread / 3, 0.1, -spread / 3), new Vector3(spread / 3, 0.5, spread / 3));
+  chips.emitter = at.clone();
+  chips.manualEmitCount = count;
+  chips.targetStopDuration = 0.1;
+  chips.disposeOnStop = true;
+  chips.start();
+}

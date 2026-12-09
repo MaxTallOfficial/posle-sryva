@@ -384,6 +384,28 @@ export class TutorialScene {
     if (scr) this.pin.style.transform = `translate(${scr.x}px, ${scr.y}px) scale(${this.d.stations.scale})`;
   }
 
+  /** Вещь, на которую сейчас указывает обучение — её подсвечивает обводка; null — цели в мире нет */
+  targetItem(): Placeable | null {
+    const t = currentGoal(this.s)?.target;
+    if (!t || this.d.stations.building) return null;
+    const find = (id: string) => this.d.placer.items.find((p) => p.id === id) ?? null;
+    switch (t.kind) {
+      case 'node': return this.d.gather.nearestItemOf(t.def);
+      case 'item': {
+        const prop = this.props.get(t.id);
+        return prop ? (this.d.placer.items.includes(prop.item) ? prop.item : null) : find(t.id);
+      }
+      case 'recipe': return find('workbench');
+      case 'building': return find('st.' + t.id);
+      case 'build': return null;
+      case 'bed': {
+        const now = Date.now();
+        for (const [id, bed] of this.s.beds) if (bedPhase(bed, now) !== 'growing') return find('bed.' + id);
+        return null;
+      }
+    }
+  }
+
   /** Цель — новая постройка или грядка, которой ещё нет: подсказка на закладке «Строить» */
   private wantsBuildTab(t: Target): boolean {
     if (t.kind === 'build') return !this.d.stations.has(t.id);
