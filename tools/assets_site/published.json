@@ -1,11 +1,11 @@
 {
-"at": "2026-12-10 03:27",
+"at": "2026-12-10 03:32",
 "files": {
-"data.json": "fb10c16ec029e778",
-"glb.json": "c69758b24b5294bd",
+"data.json": "d66e24916ee52e37",
+"glb.json": "dcc8d95f42e50be6",
 "img.json": "7375f3855578f658",
 "index.html": "ea91e26cfa2f47e3",
-"meta.json": "6ca74d055ce1f1ae",
+"meta.json": "25237e32c50550f4",
 "prompts.json": "5a0e5609d80ef86a"
 },
 "items": {
@@ -136,7 +136,7 @@
 "cabin_site": "|",
 "cable_drum": "5ff497d1926afd60|",
 "cable_drum_s2": "|",
-"campfire": "fcaab10fdda7f66e|2a9f66d83c7aea469c0d.glb",
+"campfire": "fcaab10fdda7f66e|49b8b54db84d867e8470.glb2a9f66d83c7aea469c0d.glb",
 "campfire_seat": "8c15d67b3b368cb9|4b8e1651ad3155f8cf45.glb386360eae28f9da477d0.glb",
 "card_1": "1eb5baeff0f497dd|",
 "card_2": "|",
@@ -791,5 +791,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796848052-2864"
+"version": "1796848336-919f"
 }
