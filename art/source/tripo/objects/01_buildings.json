@@ -2058,11 +2058,12 @@
   "source": [
    "«Каталог» 2.3, таблица плавильни, строка 3, и «Точки»",
    "«Каталог» 2.3, рецепт: 4 силовых модуля",
-   "«Каталог» 4.1, «Уточнения договора…»: загрузка бадьёй от земли (решение пользователя), узлы `skip` и `skip_bucket`; крышку при загрузке не поднимать",
+   "«Каталог» 4.1, «Уточнения договора…»: загрузка бадьёй от земли (решение пользователя), узлы `skip` и `skip_bucket`",
    "«Промпт — продолжение моделей», вариант (б): бадья у земли, лебёдка поднимает её к люку",
    "«Камера и сетка» 2.4: 2 × 2 клетки",
    "«Схема» 4: цена этого уровня",
-   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)"
+   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)",
+   "Раскладка 2026-12-09, согласована с пользователем в сессии «Промпт для 3D турнтейбла станции»: без заднего ряда, шкаф у колонны, крышка ходит со стрелой (`arm_lift`, `arm_swing`)"
   ],
   "family": "industrial",
   "kind": "building",
@@ -2071,21 +2072,21 @@
    2.7,
    5
   ],
-  "summary_ru": "Дуговая печь: вместо башни приземистый котёл из легированной стали между двумя быками из блоков, сквозь крышку торчат три графитовых электрода. Сзади под дюралевым навесом трансформатор и жёлтые силовые модули, справа прежняя бадья.",
+  "summary_ru": "Дуговая печь: приземистый котёл из легированной стали висит на двух цапфах между быками из блоков, сквозь крышку — три графитовых электрода на стреле. Слева у колонны дюралевый шкаф-трансформатор с четырьмя жёлтыми модулями в гнёздах, справа рельсы с бадьёй. Заднего ряда нет.",
   "what_en": "Electric arc furnace with three huge electrodes, cold and switched off",
   "parts": [
-   "KEPT: right side: two parallel straight steep rails from the ground at the front right corner, now up to the right edge of the furnace lid; at their foot one empty steel loading bucket; at their top one small winch, one steel cable from it down to the bucket",
+   "KEPT: right side: two parallel straight steep rails from the ground at the front right corner up to the vessel, their top bent over toward the right edge of the vessel and ending outside it; one steel loading bucket on a carriage; one pulley at the top end, one small winch at their foot",
    "KEPT: front left corner, on the ground: one small empty wooden shelf",
-   "KEPT: front centre, on the ground, under the pouring spout: one flat stone with one empty iron ingot mould on it",
-   "IMPROVED: the round furnace in its old place, now one big squat round vessel of dark alloy steel with a flat round closed lid and one wide iron hoop, one short pouring spout at the front under the lid",
-   "IMPROVED: the concrete blocks of the furnace, now two equal massive piers, one at the left and one at the right of the vessel, holding it, and one thick wall along the whole back, one third of the height, plain back",
+   "KEPT: front centre, on the ground, in front of the spout: one flat stone with one empty iron ingot mould on it",
+   "NEW: one low plinth of blocks, one course high, under the piers, the post and the cabinet",
+   "IMPROVED: the round furnace, now one big squat round vessel of dark alloy steel with one wide iron hoop, hanging on two trunnions in bearings on the piers, empty space under it; one short pouring spout on the upper rim at the front",
+   "IMPROVED: the concrete blocks of the furnace, now two equal massive piers, one at the left and one at the right of the vessel",
    "NEW: exactly three equal very thick dark graphite electrodes standing upright through the lid, in a triangle",
-   "NEW: left side, behind the left pier: one tall alloy steel post with one thick horizontal swing arm reaching over the lid, its end holding the tops of the three electrodes",
-   "NEW: back left, in front of the block wall: one closed steel transformer cabinet, exactly three very thick dark cables from the upper part of its front, passing in front of the canopy edge, up to the swing arm",
-   "NEW: back right, in front of the block wall: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two",
-   "NEW: back: one level light riveted duralumin canopy over the cabinet and the rack only, on four steel posts",
-   "IMPROVED: back centre, against the block wall: the old light tin chimney with its small cone cap, now one thick straight light steel stack with the same small cone cap on top, passing up through the canopy, its top clearly below the electrode tops",
-   "NEW: one short thick round elbow duct from the back edge of the vessel lid straight back into the stack, under the canopy"
+   "NEW: one flat round lid hanging on rods from the electrode clamps",
+   "NEW: left side: one tall alloy steel post with a sleeve and one thick horizontal swing arm reaching over the lid, its end holding the tops of the three electrodes in clamps",
+   "NEW: left, close against the foot of the post: one closed duralumin transformer cabinet, exactly four identical yellow power modules in sockets on its front, two rows of two, a band of black stripes along the bottom of each, two black handles on top of each; exactly three very thick dark cables from its top, in clamps up the post and along the arm to the electrode clamps",
+   "IMPROVED: back left, between the post and the vessel: the old light tin chimney with its small cone cap, now one thick straight light steel stack with the same small cone cap, its top clearly below the electrode tops",
+   "NEW: one short thick round elbow duct from the back left of the lid into a fixed socket pipe with a bell mouth on the stack; the right half of the lid rim is free"
   ],
   "proportions": "width : depth : height = 2.7 : 2.7 : 5. The vessel takes half of the width, lid at 0.4 of the height, canopy at 0.5. Electrodes and arm are the highest point and stay open from above; the stack top is at 0.9 of the height. Each electrode is one tenth of the width thick. The shelf is knee high.",
   "tones": [
@@ -2105,7 +2106,10 @@
    "copper rings",
    "round hatch",
    "chimney on a barrel",
-   "chimney higher than the electrodes"
+   "chimney higher than the electrodes",
+   "back wall",
+   "canopy",
+   "rack behind the furnace"
   ],
   "separate": [
    "бело-голубые вспышки `arc_glow`, дым",
@@ -2119,12 +2123,20 @@
     "what": "опускаются и подрагивают"
    },
    {
-    "node": "lid",
-    "what": "крышка котла"
+    "node": "arm_lift",
+    "what": "стрела с электродами и крышкой поднимается на втулке по колонне на 0,5 м"
    },
    {
-    "node": "tap",
-    "what": "котёл наклоняется при сливе"
+    "node": "arm_swing",
+    "what": "стрела поворачивается на 90° вперёд, в сторону от трубы; крышка уходит вместе с ней, колено газоотвода выходит из раструба"
+   },
+   {
+    "node": "lid",
+    "what": "крышка висит на тягах от зажимов электродов, ходит со стрелой"
+   },
+   {
+    "node": "winch_drum",
+    "what": "барабан лебёдки крутится, тянет каретку"
    },
    {
     "node": "skip",
@@ -2132,7 +2144,11 @@
    },
    {
     "node": "skip_bucket",
-    "what": "бадья опрокидывается на 0…100°"
+    "what": "на загибе бадья опрокидывается в котёл на 0…100°, носок выступает над краем на 0,2–0,3 м"
+   },
+   {
+    "node": "tap",
+    "what": "котёл наклоняется вперёд на цапфах при сливе, металл через носок в изложницу"
    }
   ],
   "points": [
@@ -2148,7 +2164,7 @@
    "load"
   ],
   "conflicts": "Цвет силовых модулей: строки верстака 5 и плавильни 3 (Каталог 2.2, 2.3) — «белые корпуса», карточка модуля 3.9, вездеход 3.10 и запись `part_power` (03) — жёлтый с чёрными полосами. Взят жёлтый везде: это вид самой вещи.",
-  "note": "Рецепт виден: 80 блоков → два быка и задняя стена; 20 легированной стали → котёл, стойка и стрела; 10 дюраля → навес; 20 проводов → три толстых кабеля; 4 силовых модуля → стойка справа сзади. Предложение сверх Каталога: опоры котла и задняя стена сложены из блоков. Акцент Каталога — вспышки дуги, он появляется только в работе. Носок котла — из слов «наклоняется при сливе». Можно делать 2–3 кусками: котёл с электродами, задний ряд под навесом, бадья на рельсах. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета плавильни — высокая труба с колпачком и изложница на камне («Каталог» 2.3: приметы — труба и тигель): ур. 1 — жестяная труба на бочке до 3,5 м, ур. 2 — та же труба над башней до 4,5 м, ур. 3 — толстая стальная труба с тем же колпачком и газоотвод от крышки котла (у дуговой печи он настоящий). Труба ниже электродов: «три электрода над котлом» остаются приметой издалека. Что открывает ур. 3 (титан, вольфрам, неодим) — дуговая печь целиком, топливо — куча угля `coal_heap`.",
+  "note": "Рецепт виден: 80 блоков → два быка и плита; 20 легированной стали → котёл, стойка и стрела; 10 дюраля → шкаф-трансформатор; 20 проводов → три толстых кабеля; 4 силовых модуля → гнёзда на шкафу. Предложение сверх Каталога: опоры котла и задняя стена сложены из блоков. Акцент Каталога — вспышки дуги, он появляется только в работе. Носок котла — из слов «наклоняется при сливе». Можно делать 2–3 кусками: котёл с электродами и стрелой, шкаф, бадья на рельсах. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета плавильни — высокая труба с колпачком и изложница на камне («Каталог» 2.3: приметы — труба и тигель): ур. 1 — жестяная труба на бочке до 3,5 м, ур. 2 — та же труба над башней до 4,5 м, ур. 3 — толстая стальная труба с тем же колпачком и газоотвод от крышки котла (у дуговой печи он настоящий). Труба ниже электродов: «три электрода над котлом» остаются приметой издалека. Что открывает ур. 3 (титан, вольфрам, неодим) — дуговая печь целиком, топливо — куча угля `coal_heap`.",
   "materials": [
    "alloy_steel",
    "cast_iron",
@@ -2162,18 +2178,18 @@
    "iron"
   ],
   "views": {
-   "front": "round dark vessel with the spout between two block piers in the centre, three thick electrodes above it, post with the arm at the left, rails with the bucket at the right, canopy behind with the steel stack rising through its middle, small shelf at the bottom left",
-   "right": "rails rising from the bottom left to the lid with the bucket at their foot, right block pier and vessel behind them, electrodes above, rack with yellow modules under the canopy at the right, block wall edge-on at the right edge",
-   "back": "plain block wall across the full width, canopy above it, the stack with its cone cap rising through the canopy in the middle, above the canopy the arm with three electrodes, its post at the right",
-   "left": "block wall edge-on at the left edge, cabinet under the canopy next to it with three cables going up, post and arm in the middle, left block pier with the spout pointing right beyond it, small shelf at the right edge"
+   "front": "vessel with the spout on the upper rim between two block piers in the centre, three thick electrodes above it, post with the arm and the cabinet with four yellow modules at the left, rails with the bucket at the right, small shelf at the bottom left",
+   "right": "rails rising from the bottom left toward the vessel with the bucket on them, winch at their foot and pulley at the top, right pier and vessel behind them, electrodes and arm above",
+   "back": "the piers on the low plinth with the hanging vessel between them, the stack at the right of the vessel, the post with the cabinet at the right edge, the arm with three electrodes above",
+   "left": "cabinet with the modules against the post in front, cables going up the post and along the arm, left pier and vessel behind, stack behind the post, small shelf at the right edge"
   },
   "uses": [
    "part_power"
   ],
-  "function_en": "The skip bucket brings the charge up the rails and tips it into the vessel when the lid swings open; the three electrodes, fed by the cables from the transformer through the swing arm, melt it; the elbow duct takes the fumes from under the lid into the steel stack; the vessel tilts and pours through the spout into the mould.",
-  "layout_en": "Footprint 2.7 m left to right by 2.7 m front to back. Vessel: round, 1.35 m across, centre 1.2 m from the left end and 1.25 m behind the front edge, from 0.6 m to the lid at 2.0 m. Piers: one at its left (0.15 to 0.5 m from the left end) and one at its right (1.9 to 2.25 m), 1.5 m high, holding it. Spout: front of the vessel under the lid; flat stone with the mould under it, front centre, 0.3 m behind the front edge. Shelf: front left corner, knee high. Back wall: blocks along the whole back edge, 0.25 m thick, 1.65 m high. Cabinet: back left, in front of the wall, 0.1 to 0.9 m from the left end, 1.8 m tall. Rack: back right, in front of the wall, 1.6 to 2.6 m from the left end. Canopy: level at 2.5 m, from 1.85 m behind the front edge to the back edge, the whole width, on four posts at its corners. Stack: back centre, 1.05 to 1.5 m from the left end, against the front of the back wall, 0.45 m across, up through the canopy to 4.4 m, small cone cap on top. Duct: 0.3 m thick, from the back edge of the lid at 1.9 m straight back into the stack. Electrodes: three in a triangle through the lid, up to 4.6 m. Post: 0.15 m from the left end, 1.7 m behind the front edge, just in front of the canopy, up to 4.8 m; swing arm from its top over the lid centre, holding the electrode tops. Cables: three, from the cabinet front, up in front of the canopy edge to the arm. Rails: from the ground at the front right corner steeply up and back, right of the right pier, to the right edge of the lid at 2.1 m; bucket at the foot, winch at the top.",
-  "iso_en": "The squat steel vessel between the two block piers with the three huge electrodes and the swing arm rising high above it, the canopy with the cabinet, the steel stack with its cone cap and the yellow modules behind, the rails with the bucket at the right; the electrodes are open from above.",
-  "fix_ru": "Труба — примета плавильни — на ур. 3 была запрещена и пропадала. Вернул её: толстая стальная труба с прежним колпачком у задней стены сквозь навес, газоотвод от крышки котла. Куча угля добавлена в отдельное: уголь нужен и ур. 3."
+  "function_en": "The bucket is filled at the foot of the rails; the arm lifts 0.5 m on its sleeve and swings 90° forward, taking the electrodes and the lid away; the winch pulls the carriage up and the bucket tips into the vessel at the bend; the arm returns and the lid sits down. The three electrodes, fed by the cables from the cabinet up the post and along the arm, melt the charge; the elbow duct takes the fumes from the lid into the stack; the vessel tilts forward on its trunnions and pours through the spout into the mould.",
+  "layout_en": "Footprint 2.7 m left to right by 2.7 m front to back, height about 5 m. Low plinth of blocks, one course, under the piers, the post and the cabinet. Vessel: round, centre of the footprint, hanging on two trunnions on the piers, empty space under it; spout on the upper rim at the front; flat stone with the mould in front of it. Piers: one at the left and one at the right of the vessel. Post: at the left, with the swing arm over the lid; cabinet close against its foot at the left, four yellow modules on its front, three cables up the post and along the arm. Lid hangs on rods from the electrode clamps. Stack: back left, between the post and the vessel, below the electrode tops; elbow duct from the back left of the lid into the socket on the stack. Rails: from the ground at the front right corner straight up toward the vessel, top bent over its right edge, ending about 0.15 m outside the vessel rim and not over the lid; pulley at the top end, winch at the foot. Shelf: front left corner, knee high. No back row: no block wall, no rack, no canopy.",
+  "iso_en": "The squat steel vessel hanging between the two block piers with the three huge electrodes and the swing arm rising high above it, the cabinet with four yellow modules at the foot of the post, the steel stack with its cone cap behind at the left, the rails with the bucket at the right; the electrodes are open from above.",
+  "fix_ru": "Труба — примета плавильни — на ур. 3 была запрещена и пропадала. Вернул её: толстая стальная труба с прежним колпачком у задней стены сквозь навес, газоотвод от крышки котла. Куча угля добавлена в отдельное: уголь нужен и ур. 3. 2026-12-09 (раскладка согласована с пользователем в сессии «Промпт для 3D турнтейбла станции»): задний ряд убран (стена, стойка, навес); шкаф-трансформатор из дюраля у колонны, 4 модуля на нём 2×2, кабели по колонне и стреле; плита из блоков под всем; котёл на цапфах, носок на верхнем крае; крышка на тягах от зажимов электродов; труба сзади слева, газоотвод разъёмный (колено в раструбе); рельсы кончаются в 15 см снаружи края котла, не над крышкой. Узлы `arm_lift`, `arm_swing`, `winch_drum`."
  },
  {
   "id": "coal_pit",
