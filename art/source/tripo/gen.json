@@ -334,6 +334,18 @@
   "credits": 65,
   "date": "2026-12-09"
  },
+ "smelter_2": {
+  "task": "01a25a1d-30f3-75af-a2dc-fb3d8f1208e2",
+  "route": "image",
+  "family": "smart_mesh",
+  "version": "Nexus-v2.0-20260801",
+  "geometry": "standard",
+  "texture": "4K",
+  "faces": 5000,
+  "credits": 120,
+  "date": "2026-12-09",
+  "blender": "Smart Mesh FBX по одной картинке в изометрии → glb без изменений; поворот, высота 4,5 м, низ на земле"
+ },
  "stone_pile": {
   "src": "ledger",
   "task": "01a254d0-d2de-71bb-b8f0-634f15bece96",
