@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 17:32",
+"at": "2026-12-09 22:24",
 "files": {
-"data.json": "6108bb15c84d1250",
-"glb.json": "ecb3f95e952fd6ac",
+"data.json": "94a0993c6c321926",
+"glb.json": "c9146fd9951acdcc",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -15,6 +15,7 @@
 "img/b/campfire.webp": "912ab2a7eb8042e8",
 "img/b/campfire_seat.webp": "d92f53c6e2abdb0c",
 "img/b/coal_heap.webp": "197a7192eadf9ff3",
+"img/b/coal_pit.webp": "3a03b807e110728e",
 "img/b/coal_sack.webp": "91474b2057d0ca25",
 "img/b/concrete_block.webp": "aa9a3ac9080243ec",
 "img/b/concrete_block_s2.webp": "4dea383e4805def6",
@@ -73,6 +74,7 @@
 "img/b/sewing_table.webp": "47dc48505a1fc088",
 "img/b/smelter_1.webp": "3d80090fb90f218a",
 "img/b/smelter_2.webp": "c8392c9cf967be47",
+"img/b/smelter_3.webp": "c257ac4e77a38c83",
 "img/b/stone_pile.webp": "26125dc6f5df1b1c",
 "img/b/stonecutter_1.webp": "38101d86a7af769a",
 "img/b/stonecutter_2.webp": "65c2782f7c07bed7",
@@ -186,6 +188,7 @@
 "img/t/campfire.webp": "c5d2ed19e3fe78db",
 "img/t/campfire_seat.webp": "6951f3469c7866b2",
 "img/t/coal_heap.webp": "1e18c3fc1c624259",
+"img/t/coal_pit.webp": "9a9a7f4bb452709f",
 "img/t/coal_sack.webp": "d21144291d095674",
 "img/t/concrete_block.webp": "8c97265f1a781bb9",
 "img/t/concrete_block_s2.webp": "a2a579222e7785db",
@@ -244,6 +247,7 @@
 "img/t/sewing_table.webp": "0164c41c4f75476b",
 "img/t/smelter_1.webp": "c4aaca3efdd98051",
 "img/t/smelter_2.webp": "1db9240575cbe24c",
+"img/t/smelter_3.webp": "154d49be06b1b2d2",
 "img/t/stone_pile.webp": "89aa8adaecd2043c",
 "img/t/stonecutter_1.webp": "52fee0ef85c5fc7e",
 "img/t/stonecutter_2.webp": "98394133a21e4936",
@@ -270,7 +274,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "11b6545eb2832c86",
+"meta.json": "b009545b719846f5",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -651,7 +655,7 @@
 "cloth_work_boots": "|",
 "cloth_work_jacket": "|",
 "coal_heap": "8781f183f6c0afa0|01dc8c48744709d77869.glb3fb48b0769a70c718412.glb",
-"coal_pit": "|",
+"coal_pit": "55ef566ec0b8bd8a|",
 "coal_sack": "29bb5031a3fedc2f|dd9ad37650e28aaa884b.glbbf2b5c65e8cb53bfd308.glb",
 "col_agro_fertilizer_sack": "|",
 "col_agro_herbarium": "|",
@@ -1098,7 +1102,7 @@
 "signs_keeper_overseer": "|",
 "smelter_1": "5dd3d2f5a7022ff2|c7f370e35537ef1e74d4.glb4fdabd5f04deb84cad6a.glb",
 "smelter_2": "462cbdd29dbc40f6|53e86e3f248fd896a7da.glb5f37f02f14b1dace4875.glb",
-"smelter_3": "|",
+"smelter_3": "82ac08ad75c26e47|306b5e1eef0dacec8c5a.glb398c4b7e3ddde79df984.glb",
 "solar_field_table": "|",
 "solar_panel": "|",
 "spider_turret": "|",
@@ -1251,5 +1255,5 @@
 "yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796812317-ee32"
+"version": "1796829844-cdf5"
 }
