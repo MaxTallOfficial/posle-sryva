@@ -1,4 +1,12 @@
 {
+ "ammo_scrap": {
+  "src": "blender",
+  "date": "2026-12-10",
+  "faces": 2000,
+  "texture": "1K",
+  "credits": 0,
+  "note": "Сделано в Blender без Tripo: art/source/ammo_scrap/build_ammo_scrap.py. Банка 64 сегмента, гильзы 12, пули 10; рёбра, вмятины и затенение запечены с подробной копии в одну карту 1024. Низы гильз внутри банки и дно снаружи не строятся."
+ },
  "assembly_rig_1": {
   "src": "ledger",
   "task": "01a251c1-5e9c-76b1-baef-a1906f28af77",
