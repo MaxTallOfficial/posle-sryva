@@ -33,7 +33,7 @@ import {
   repairGate, sortieStub, syncTutorial, takeRustyAxe, type Found, type Shelter, type Target, type Yield,
 } from './sim/index.ts';
 import type { Stations } from './stations';
-import { ITEM_NAME } from './strings';
+import { ITEM_NAME, MSG } from './strings';
 import type { GainHud } from './ui/gain';
 import type { HudState } from './ui/state';
 import type { Workbench } from './workbench';
@@ -119,7 +119,7 @@ export class TutorialScene {
     const done = syncTutorial(this.s, Date.now());
     for (const st of done) {
       const next = currentStep(this.s);
-      this.d.gain.say(next ? `Готово: ${low(st.title)}. Дальше — ${low(next.title)}` : 'Обучение пройдено', 'ready');
+      this.d.gain.say(next ? MSG.stepDone(st.title, next.title) : MSG.tutorialDone, 'ready');
     }
     if (done.length) {
       this.d.save.save();
@@ -140,7 +140,7 @@ export class TutorialScene {
       title: goal.text,
       have,
       need: goal.need,
-      label: `Обучение, ${step.title}: ${low(goal.text)}, ${have} из ${goal.need}. Открыть шаг`,
+      label: MSG.stepLabel(step.title, goal.text, have, goal.need),
     };
     const key = JSON.stringify(g);
     if (key !== this.goalKey) {
@@ -182,14 +182,14 @@ export class TutorialScene {
   tap(itemId: string): boolean {
     if (itemId === 'toolbox') {
       if (hasFlag(this.s, 'toolbox')) return false;
-      this.approach(itemId, 'open', () => this.found(openToolbox(this.s, Math.random), 'Записка: «Палка, камень, проволока — вот и кирка»', () => this.d.bench.setToolbox(true)));
+      this.approach(itemId, 'open', () => this.found(openToolbox(this.s, Math.random), MSG.noteToolbox, () => this.d.bench.setToolbox(true)));
       return true;
     }
     const p = this.props.get(itemId);
     if (!p) return false;
-    if (itemId === 'axe_rusty') this.approach(itemId, 'gather', () => this.found(takeRustyAxe(this.s), 'Ржавый топор — у героя'));
+    if (itemId === 'axe_rusty') this.approach(itemId, 'gather', () => this.found(takeRustyAxe(this.s), MSG.rustyAxe));
     else if (itemId === 'cache') {
-      this.approach(itemId, 'open', () => this.found(openCache(this.s), 'Записка: «Убежище твоё. Не ходи к центру ночью. И не верь тишине»'));
+      this.approach(itemId, 'open', () => this.found(openCache(this.s), MSG.noteCache));
     } else if (itemId === 'pole') this.approach(itemId, 'idle', () => this.tapPole());
     else if (itemId === 'exit') this.approach(itemId, 'idle', () => this.sortie());
     else if (itemId === 'gate') this.approach(itemId, 'work_loop', () => this.gate());
@@ -200,7 +200,7 @@ export class TutorialScene {
     if (!r.ok) return;
     this.d.gain.say(text);
     this.gains(r.items);
-    if (r.credits) this.d.gain.say(`Кредиты: +${r.credits}`, 'coin');
+    if (r.credits) this.d.gain.say(MSG.credits(r.credits), 'coin');
     after?.();
     this.d.save.save();
     this.sync();
@@ -212,39 +212,39 @@ export class TutorialScene {
 
   private tapPole() {
     if (currentStep(this.s)?.id === 'radio') {
-      this.say('Мира', 'На связи, это Мира! Голос в эфире тоже слышишь? По краю ещё живут люди, и мы держимся вместе. Приём.', () => {
-        this.found(hearRadio(this.s), 'В панели появились «Друзья»');
+      this.say(MSG.miraWho, MSG.miraFirst, () => {
+        this.found(hearRadio(this.s), MSG.friendsOpen);
       });
-    } else this.d.gain.say(hasFlag(this.s, 'radio') ? 'Рупор молчит' : 'В рупоре только шипение');
+    } else this.d.gain.say(hasFlag(this.s, 'radio') ? MSG.poleQuiet : MSG.poleHiss);
   }
 
   private sortie() {
     if (!hasFlag(this.s, 'road_forest')) {
-      this.d.gain.say('Дорогу закрывает завал');
+      this.d.gain.say(MSG.roadBlocked);
       return;
     }
     if (hasFlag(this.s, 'sortie_1')) {
-      this.d.gain.say('Вылазки — на следующем этапе прототипа');
+      this.d.gain.say(MSG.sortieLater);
       return;
     }
-    this.say('Вылазка', 'Лесополоса: газонокосильщик на краю, ящик, остов, лён и ромашка. Бой и сама вылазка появятся на следующем этапе прототипа, а пока герой вернётся сразу с добычей.', () => {
-      this.found(sortieStub(this.s), 'Добыча с Лесополосы');
-    }, 'Выехать');
+    this.say(MSG.sortieWho, MSG.sortieStub, () => {
+      this.found(sortieStub(this.s), MSG.sortieLoot);
+    }, MSG.sortieGo);
   }
 
   private gate() {
     if (hasFlag(this.s, 'gate')) return;
     if (!hasFlag(this.s, 'sortie_1')) {
-      this.d.gain.say('Ворота к свалке — после первой вылазки');
+      this.d.gain.say(MSG.gateLater);
       return;
     }
     const r = repairGate(this.s);
     if (!r.ok) {
       const need = entries(GATE_COST).map(([id, n]) => `${ITEM_NAME[id].toLowerCase()} ${n}`).join(', ');
-      this.d.gain.say(`Для ворот нужно: ${need}`);
+      this.d.gain.say(MSG.gateNeed(need));
       return;
     }
-    this.d.gain.say('Ворота починены. Дорога на свалку открыта');
+    this.d.gain.say(MSG.gateDone);
     this.d.save.save();
     this.sync();
   }
@@ -264,7 +264,7 @@ export class TutorialScene {
   }
 
   /** Реплика внизу экрана: имя, текст, кнопка */
-  private say(who: string, text: string, ok: () => void, button = 'Конец связи') {
+  private say(who: string, text: string, ok: () => void, button: string = MSG.radioOff) {
     this.radio.innerHTML = `<div class="tt-in"><b>${esc(who)}</b><p>${esc(text)}</p><button type="button" class="j-btn amber"><b>${esc(button)}</b></button></div>`;
     this.radio.hidden = false;
     this.radio.querySelector('button')!.onclick = () => {
@@ -450,7 +450,6 @@ export class TutorialScene {
 }
 
 /** строчная только первая буква: «Дорога на Лесополосу» → «дорога на Лесополосу» */
-const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 function el(tag: string, cls: string, html = '') {
   const e = document.createElement(tag) as HTMLDivElement;

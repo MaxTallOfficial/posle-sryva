@@ -53,6 +53,7 @@ import { Stations } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createBuildBar, type BuildBar } from './ui/build';
 import { dayTime, endTutorial, minutesLeft, recordCraft, recordGather, type BuildingId } from './sim/index.ts';
+import { MSG } from './strings';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -698,7 +699,7 @@ document.getElementById('rich')!.addEventListener('click', () => {
   stations.commit();
 });
 document.getElementById('reset')!.addEventListener('click', () => {
-  if (!confirm('Начать убежище заново? Сохранение пропадёт.')) return;
+  if (!confirm(MSG.resetAsk)) return;
   if (opened) opened.wipe();
   else localStorage.removeItem('shelter');
   location.reload();
@@ -737,7 +738,7 @@ load()
   .catch((err) => {
     console.error(err);
     document.body.classList.add('failed');
-    document.getElementById('status')!.textContent = 'Не удалось загрузить модели';
+    document.getElementById('status')!.textContent = MSG.loadFailed;
   });
 
 // для отладки из консоли браузера

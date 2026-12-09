@@ -24,7 +24,7 @@ import {
   type Bed, type Shelter,
 } from './sim/index.ts';
 import { iconUrl, type Stations } from './stations';
-import { duration, ITEM_NAME } from './strings';
+import { duration, ITEM_NAME, low, MSG } from './strings';
 import type { GainHud } from './ui/gain';
 
 export interface BedDeps {
@@ -59,9 +59,8 @@ interface View {
 const OUTLINE_ID = 60;
 const CROP_IMG = () => `<img src="${iconUrl('bed_planted') ?? ''}" alt="">`;
 const cropName = (bed: Bed) => (bed.crop === 'carrot' ? ITEM_NAME.crop_carrot : ITEM_NAME.crop_potato);
-const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const TOP = 0.32; // ботва в полный рост — треть куста лещины, ~0,5 м (ТЗ 7.3: высота 0,15–0,5)
-const REASON = { no_shovel: 'Нужна лопата', no_credits: 'Не хватает кредитов', exists: 'Грядка уже есть' } as const;
+const REASON = { no_shovel: MSG.needShovel, no_credits: MSG.noCredits, exists: MSG.bedExists } as const;
 
 export class BedScene {
   private views = new Map<string, View>();
@@ -128,8 +127,8 @@ export class BedScene {
   /** Вскопать на выбранном месте: кредиты и копка лопаты; герой идёт копать */
   confirmPlace(): { ok: true } | { ok: false; why: string } {
     const g = this.ghostView;
-    if (!g) return { ok: false, why: 'Нет грядки' };
-    if (!this.d.placer.fits(g.item)) return { ok: false, why: 'Здесь не вскопать' };
+    if (!g) return { ok: false, why: MSG.noBed };
+    if (!this.d.placer.fits(g.item)) return { ok: false, why: MSG.cantDig };
     const r = dig(this.shelter, g.id);
     if (!r.ok) return { ok: false, why: REASON[r.reason] };
     g.ghost = false;
@@ -137,8 +136,8 @@ export class BedScene {
     this.d.placer.focus(null);
     this.shelter.places.set(g.item.id, { i: g.item.origin.i, j: g.item.origin.j, rot: g.item.rot });
     this.setAlpha(g, 1);
-    this.d.gain.say(`Грядка вскопана. Кредиты: −${r.price}`, 'bed');
-    if (r.toolBroke) this.d.gain.say('Лопата сломалась', 'tool_shovel_wood');
+    this.d.gain.say(MSG.bedDug(r.price), 'bed');
+    if (r.toolBroke) this.d.gain.say(MSG.shovelBroke, 'tool_shovel_wood');
     this.walkAndPlay(g, 'dig');
     this.d.save.save();
     this.d.onChange('dug');
@@ -161,7 +160,7 @@ export class BedScene {
     this.shelter.places.delete(v.item.id);
     this.d.placer.focus(null);
     this.drop(v);
-    this.d.gain.say(`Грядка продана. Кредиты: +${r.credits}`, 'bed');
+    this.d.gain.say(MSG.bedSold(r.credits), 'bed');
     this.d.save.save();
     this.d.onChange('sold');
   }
@@ -181,11 +180,11 @@ export class BedScene {
     const now = Date.now();
     const phase = bedPhase(bed, now);
     if (phase === 'growing') {
-      this.d.gain.say(`${cropName(bed)} созреет через ${duration(bed.readyAt - now)}`, 'bed_planted');
+      this.d.gain.say(MSG.ripeIn(cropName(bed), duration(bed.readyAt - now)), 'bed_planted');
       return;
     }
     if (phase === 'empty' && !seedFor(this.shelter.storage)) {
-      this.d.gain.say('Нет семян', 'seed_potato');
+      this.d.gain.say(MSG.noSeeds, 'seed_potato');
       return;
     }
     this.walkAndPlay(v, phase === 'ripe' ? 'gather' : 'plant', () => {

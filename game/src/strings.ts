@@ -132,3 +132,62 @@ export function duration(ms: number): string {
 export function recipeName(id: RecipeId): string {
   return ITEM_NAME[id];
 }
+
+/** Первая буква строчной: название шага или предмета внутри фразы */
+export const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
+/**
+ * Сообщения игроку, реплики, записки и диалоги сцены — всё, что переживёт новый интерфейс.
+ * Тексты окон (ui/craft.ts, ui/build.ts, ui/hud.ts) — временный слой, уйдут вместе с ним.
+ * Правит копирайтер по design/Голос игры.md; до 90 знаков, без рода.
+ */
+export const MSG = {
+  // обучение
+  stepDone: (done: string, next: string) => `Готово: ${low(done)}. Дальше — ${low(next)}`,
+  tutorialDone: 'Обучение пройдено',
+  stepLabel: (step: string, goal: string, have: number, need: number) => `Обучение, ${step}: ${low(goal)}, ${have} из ${need}. Открыть шаг`,
+  noteToolbox: 'Записка: «Палка, камень, проволока — вот и кирка»',
+  rustyAxe: 'Ржавый топор — у героя',
+  noteCache: 'Записка: «Убежище твоё. Не ходи к центру ночью. И не верь тишине»',
+  credits: (n: number) => `Кредиты: +${n}`,
+  creditsSpent: (n: number) => `Кредиты: −${n}`,
+  miraWho: 'Мира',
+  miraFirst: 'На связи, это Мира! Голос в эфире тоже слышишь? По краю ещё живут люди, и мы держимся вместе. Приём.',
+  radioOff: 'Конец связи',
+  friendsOpen: 'В панели появились «Друзья»',
+  poleQuiet: 'Рупор молчит',
+  poleHiss: 'В рупоре только шипение',
+  roadBlocked: 'Дорогу закрывает завал',
+  sortieLater: 'Вылазки — на следующем этапе прототипа',
+  sortieWho: 'Вылазка',
+  sortieStub: 'Лесополоса: газонокосильщик на краю, ящик, остов, лён и ромашка. Бой и сама вылазка появятся на следующем этапе прототипа, а пока герой вернётся сразу с добычей.',
+  sortieGo: 'Выехать',
+  sortieLoot: 'Добыча с Лесополосы',
+  gateLater: 'Ворота к свалке — после первой вылазки',
+  gateNeed: (need: string) => `Для ворот нужно: ${need}`,
+  gateDone: 'Ворота починены. Дорога на свалку открыта',
+  // добыча
+  needAxe: 'Нужен топор',
+  needPick: 'Нужна кирка',
+  axeBroke: 'Топор сломался',
+  pickBroke: 'Кирка сломалась',
+  shovelBroke: 'Лопата сломалась',
+  cantReach: 'К этому месту не подойти',
+  saveRejected: 'Сохранение не читается. Убежище начато заново, старая запись отложена',
+  saveFailed: 'Прогресс не сохраняется: хранилище браузера недоступно',
+  // грядки
+  needShovel: 'Нужна лопата',
+  noCredits: 'Не хватает кредитов',
+  bedExists: 'Грядка уже есть',
+  noBed: 'Нет грядки',
+  cantDig: 'Здесь не вскопать',
+  bedDug: (price: number) => `Грядка вскопана. Кредиты: −${price}`,
+  bedSold: (n: number) => `Грядка продана. Кредиты: +${n}`,
+  ripeIn: (crop: string, time: string) => `${crop} созреет через ${time}`,
+  noSeeds: 'Нет семян',
+  // станки
+  toolToHero: (name: string, n: number) => (n > 1 ? `${name} ×${n} — у героя` : `${name} — у героя`),
+  // отладка и загрузка
+  resetAsk: 'Начать убежище заново? Сохранение пропадёт.',
+  loadFailed: 'Не удалось загрузить модели',
+} as const;

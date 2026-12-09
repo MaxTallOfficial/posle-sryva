@@ -33,7 +33,7 @@ import {
   BUILDINGS, RECIPES, advance, build, canBuild, collect, entries, enqueue, schedule,
   type Base, type BuildCheck, type BuildResult, type BuildingId, type EnqueueResult, type RecipeId, type ResourceId,
 } from './sim/index.ts';
-import { BUILDING_NAME, ITEM_NAME, duration } from './strings';
+import { BUILDING_NAME, ITEM_NAME, MSG, duration } from './strings';
 import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
@@ -252,7 +252,7 @@ export class Stations {
     if (Object.keys(taken).length) this.onCollect?.(taken);
     for (const [recipe, n] of Object.entries(taken) as [RecipeId, number][]) {
       const g = RECIPES[recipe].gives;
-      if ('tool' in g) this.d.gain.say(n > 1 ? `${ITEM_NAME[g.tool]} ×${n} — у героя` : `${ITEM_NAME[g.tool]} — у героя`, g.tool);
+      if ('tool' in g) this.d.gain.say(MSG.toolToHero(ITEM_NAME[g.tool], n), g.tool);
       else for (const [res, k] of entries(g.items)) this.d.gain.gain(res, k * n, this.storage.count(res));
     }
     if (Object.keys(taken).length) this.changed();

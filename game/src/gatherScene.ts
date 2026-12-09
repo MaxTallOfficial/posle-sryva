@@ -34,6 +34,7 @@ import {
   type Node, type NodeDef, type NodeId, type ResourceId, type Tool, type ToolId, type Yield,
 } from './sim/index.ts';
 import type { GainHud } from './ui/gain';
+import { MSG } from './strings';
 
 // ---------- данные ----------
 interface Look {
@@ -201,8 +202,8 @@ const toolUrl = (id: ToolId) => (['tool_axe_stone', 'tool_pick_stone', 'tool_sho
 
 // тексты черновые (ТЗ 6.3)
 const TOOL_TEXT = {
-  axe: { need: 'Нужен топор', broke: 'Топор сломался', icon: 'tool_axe_stone' },
-  pickaxe: { need: 'Нужна кирка', broke: 'Кирка сломалась', icon: 'tool_pick_stone' },
+  axe: { need: MSG.needAxe, broke: MSG.axeBroke, icon: 'tool_axe_stone' },
+  pickaxe: { need: MSG.needPick, broke: MSG.pickBroke, icon: 'tool_pick_stone' },
 };
 
 const OUTLINE_ID = 10; // номера контура точек: 10, 11, …; меньшие — у вещей в main.ts
@@ -280,7 +281,7 @@ export class GatherScene {
   static async create(deps: GatherDeps) {
     const g = new GatherScene(deps);
     await Promise.all(POINTS.map((p) => g.spawn(p)));
-    if (deps.save.rejected) deps.hud.say('Сохранение не читается. Убежище начато заново, старая запись отложена');
+    if (deps.save.rejected) deps.hud.say(MSG.saveRejected);
     deps.scene.onBeforeRenderObservable.add(() => g.update(Math.min(deps.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     // недособранная порция тоже хранится: игрок может закрыть вкладку посреди дела
     window.addEventListener('pagehide', () => g.save());
@@ -443,7 +444,7 @@ export class GatherScene {
     const p = this.d.hero.position;
     if (Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.z0 - p.z, 0, p.z - r.z1)) > 1) {
       this.cancel();
-      this.d.hud.say('К этому месту не подойти');
+      this.d.hud.say(MSG.cantReach);
       return;
     }
     if (!tool) {
@@ -562,7 +563,7 @@ export class GatherScene {
     if (this.d.save.save()) this.saveFailed = false;
     else if (!this.saveFailed) {
       this.saveFailed = true;
-      this.d.hud.say('Прогресс не сохраняется: хранилище браузера недоступно');
+      this.d.hud.say(MSG.saveFailed);
     }
   }
 
