@@ -1,49 +1,434 @@
 {
  "_": "rot: -90 ставит перед картинки в −Y; 180 — то, что на картинке смотрит вправо (лезвие, клюв, ствол). size: [ось после поворота, метры]. points: доля высоты (центр сечения) или min_y/max_z — крайняя точка. origin: точка начала координат, без неё — низ по центру.",
- "bat_lead": {"rot": -90, "size": ["x", 0.23], "xyz": {"grip_r": [-0.115, 0, 0.08], "grip_l": [0.115, 0, 0.08]}},
- "tool_axe_1": {"rot": 180, "size": ["z", 0.8], "points": {"grip_r": 0.45, "grip_l": 0.1, "blade": "min_y", "stow": 0.6}, "origin": "grip_r"},
- "tool_axe_stone": {"rot": 180, "size": ["z", 0.7], "points": {"grip_r": 0.38, "grip_l": 0.1, "blade": "min_y", "stow": 0.6}, "origin": "grip_r"},
- "tool_axe_rusty": {"rot": 180, "size": ["z", 0.72], "points": {"grip_r": 0.45, "grip_l": 0.1, "blade": "min_y", "stow": 0.6}, "origin": "grip_r"},
- "tool_pick_1": {"rot": 180, "size": ["z", 0.9], "points": {"grip_r": 0.45, "grip_l": 0.1, "tip": "min_y", "stow": 0.6}, "origin": "grip_r"},
- "tool_pick_stone": {"rot": 180, "size": ["z", 0.8], "points": {"grip_r": 0.45, "grip_l": 0.12, "tip": "min_y", "stow": 0.6}, "origin": "grip_r"},
- "tool_shovel_1": {"rot": -90, "size": ["z", 1.3], "points": {"grip_r": 0.03, "grip_l": 0.4, "blade": "max_z", "step": 0.64, "stow": 0.5}, "origin": "grip_r"},
- "tool_shovel_wood": {"rot": -90, "size": ["z", 1.2], "points": {"grip_r": 0.05, "grip_l": 0.28, "blade": "max_z", "step": 0.37, "stow": 0.5}, "origin": "grip_r"},
- "wpn_pipe": {"rot": 180, "size": ["z", 0.75], "points": {"grip_r": 0.18, "head": "min_y", "stow": 0.5}, "origin": "grip_r"},
- "gun_zip_revolver": {"rot": 180, "size": ["y", 0.32], "points": {"grip_r": 0.25, "muzzle": "min_y", "stow": 0.6}, "origin": "grip_r"},
- "part_drive_1": {"rot": -90, "size": ["x", 0.3]},
- "med_bandage": {"rot": -90, "size": ["x", 0.11], "points": {"grip_r": 0.5}},
- "food_baked_potato": {"rot": -90, "size": ["x", 0.24], "points": {"grip_r": 0.1}},
- "stump_birch": {"rot": -90, "size": ["x", 0.75], "points": {"hit": 0.6}},
- "stump_pine": {"rot": -90, "size": ["x", 0.85], "points": {"hit": 0.6}},
- "log_fallen_pine": {"rot": -90, "size": ["x", 5.0], "points": {"hit": 0.5}},
- "branches_pile": {"rot": -90, "size": ["x", 2.5], "points": {"use": 0.5}},
- "stone_pile": {"rot": -90, "size": ["x", 0.8], "points": {"use": 0.5}},
- "deadwood_a": {"rot": -90, "size": ["x", 1.5], "points": {"use": 0.5}},
- "workbench_2": {"rot": 0, "size": ["x", 3]},
- "bed": {"rot": -90, "size": ["x", 1.4]},
- "campfire_seat": {"rot": -90, "size": ["x", 1.2]},
- "construction_pile": {"rot": -90, "size": ["x", 1.3]},
- "construction_scaffold": {"rot": -90, "size": ["z", 2.0]},
- "construction_tarp": {"rot": -90, "size": ["x", 1.5]},
- "deadwood_b": {"rot": -90, "size": ["x", 2.5], "points": {"use": 0.5}},
- "fence_old_a": {"rot": -90, "size": ["x", 1.5]},
- "fence_old_b": {"rot": -90, "size": ["x", 1.5]},
- "pallets": {"rot": -90, "size": ["x", 1.2]},
- "yard_pole": {"rot": -90, "size": ["z", 7.5]},
- "coal_heap": {"rot": -90, "size": ["x", 0.9]},
- "coal_sack": {"rot": -90, "size": ["z", 0.7]},
- "firewood_stack": {"rot": 0, "size": ["x", 1.2]},
- "rapeseed_sack": {"rot": -90, "size": ["z", 0.7]},
- "forge": {"rot": -90, "size": ["x", 4.2]},
- "kitchen": {"rot": -90, "size": ["x", 4.0]},
- "terminal": {"rot": -90, "size": ["z", 2.2]},
- "ruin_annex": {"rot": -90, "size": ["x", 7.2]},
- "sewing_table": {"rot": -90, "size": ["x", 2.5]},
- "sawmill_2": {"rot": 0, "size": ["x", 4.2]},
- "workbench_0": {"rot": -90, "size": ["x", 3.0]},
- "sawmill_1": {"rot": -90, "size": ["x", 4.2]},
- "stonecutter_1": {"rot": -90, "size": ["x", 4.0]},
- "smelter_1": {"rot": -90, "size": ["x", 2.7]},
- "loom_1": {"rot": -90, "size": ["x", 2.7]},
- "workbench_3": {"rot": -90, "size": ["x", 3.0]}
+ "bat_lead": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.23
+  ],
+  "xyz": {
+   "grip_r": [
+    -0.115,
+    0,
+    0.08
+   ],
+   "grip_l": [
+    0.115,
+    0,
+    0.08
+   ]
+  }
+ },
+ "tool_axe_1": {
+  "rot": 180,
+  "size": [
+   "z",
+   0.8
+  ],
+  "points": {
+   "grip_r": 0.45,
+   "grip_l": 0.1,
+   "blade": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "tool_axe_stone": {
+  "rot": 180,
+  "size": [
+   "z",
+   0.7
+  ],
+  "points": {
+   "grip_r": 0.38,
+   "grip_l": 0.1,
+   "blade": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "tool_axe_rusty": {
+  "rot": 180,
+  "size": [
+   "z",
+   0.72
+  ],
+  "points": {
+   "grip_r": 0.45,
+   "grip_l": 0.1,
+   "blade": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "tool_pick_1": {
+  "rot": 180,
+  "size": [
+   "z",
+   0.9
+  ],
+  "points": {
+   "grip_r": 0.45,
+   "grip_l": 0.1,
+   "tip": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "tool_pick_stone": {
+  "rot": 180,
+  "size": [
+   "z",
+   0.8
+  ],
+  "points": {
+   "grip_r": 0.45,
+   "grip_l": 0.12,
+   "tip": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "tool_shovel_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.3
+  ],
+  "points": {
+   "grip_r": 0.03,
+   "grip_l": 0.4,
+   "blade": "max_z",
+   "step": 0.64,
+   "stow": 0.5
+  },
+  "origin": "grip_r"
+ },
+ "tool_shovel_wood": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.2
+  ],
+  "points": {
+   "grip_r": 0.05,
+   "grip_l": 0.28,
+   "blade": "max_z",
+   "step": 0.37,
+   "stow": 0.5
+  },
+  "origin": "grip_r"
+ },
+ "wpn_pipe": {
+  "rot": 180,
+  "size": [
+   "z",
+   0.75
+  ],
+  "points": {
+   "grip_r": 0.18,
+   "head": "min_y",
+   "stow": 0.5
+  },
+  "origin": "grip_r"
+ },
+ "gun_zip_revolver": {
+  "rot": 180,
+  "size": [
+   "y",
+   0.32
+  ],
+  "points": {
+   "grip_r": 0.25,
+   "muzzle": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "part_drive_1": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.3
+  ]
+ },
+ "med_bandage": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.11
+  ],
+  "points": {
+   "grip_r": 0.5
+  }
+ },
+ "food_baked_potato": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.24
+  ],
+  "points": {
+   "grip_r": 0.1
+  }
+ },
+ "stump_birch": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.75
+  ],
+  "points": {
+   "hit": 0.6
+  }
+ },
+ "stump_pine": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.85
+  ],
+  "points": {
+   "hit": 0.6
+  }
+ },
+ "log_fallen_pine": {
+  "rot": -90,
+  "size": [
+   "x",
+   5.0
+  ],
+  "points": {
+   "hit": 0.5
+  }
+ },
+ "branches_pile": {
+  "rot": -90,
+  "size": [
+   "x",
+   2.5
+  ],
+  "points": {
+   "use": 0.5
+  }
+ },
+ "stone_pile": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.8
+  ],
+  "points": {
+   "use": 0.5
+  }
+ },
+ "deadwood_a": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.5
+  ],
+  "points": {
+   "use": 0.5
+  }
+ },
+ "workbench_2": {
+  "rot": 0,
+  "size": [
+   "x",
+   3
+  ]
+ },
+ "bed": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.4
+  ]
+ },
+ "campfire_seat": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.2
+  ]
+ },
+ "construction_pile": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.3
+  ]
+ },
+ "construction_scaffold": {
+  "rot": -90,
+  "size": [
+   "z",
+   2.0
+  ]
+ },
+ "construction_tarp": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.5
+  ]
+ },
+ "deadwood_b": {
+  "rot": -90,
+  "size": [
+   "x",
+   2.5
+  ],
+  "points": {
+   "use": 0.5
+  }
+ },
+ "fence_old_a": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.5
+  ]
+ },
+ "fence_old_b": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.5
+  ]
+ },
+ "pallets": {
+  "rot": -90,
+  "size": [
+   "x",
+   1.2
+  ]
+ },
+ "yard_pole": {
+  "rot": -90,
+  "size": [
+   "z",
+   7.5
+  ]
+ },
+ "coal_heap": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.9
+  ]
+ },
+ "coal_sack": {
+  "rot": -90,
+  "size": [
+   "z",
+   0.7
+  ]
+ },
+ "firewood_stack": {
+  "rot": 0,
+  "size": [
+   "x",
+   1.2
+  ]
+ },
+ "rapeseed_sack": {
+  "rot": -90,
+  "size": [
+   "z",
+   0.7
+  ]
+ },
+ "forge": {
+  "rot": -90,
+  "size": [
+   "x",
+   4.2
+  ]
+ },
+ "kitchen": {
+  "rot": -90,
+  "size": [
+   "x",
+   4.0
+  ]
+ },
+ "terminal": {
+  "rot": -90,
+  "size": [
+   "z",
+   2.2
+  ]
+ },
+ "ruin_annex": {
+  "rot": -90,
+  "size": [
+   "x",
+   7.2
+  ]
+ },
+ "sewing_table": {
+  "rot": -90,
+  "size": [
+   "x",
+   2.5
+  ]
+ },
+ "sawmill_2": {
+  "rot": 0,
+  "size": [
+   "x",
+   4.2
+  ]
+ },
+ "workbench_0": {
+  "rot": -90,
+  "size": [
+   "x",
+   3.0
+  ]
+ },
+ "sawmill_1": {
+  "rot": -90,
+  "size": [
+   "x",
+   4.2
+  ]
+ },
+ "stonecutter_1": {
+  "rot": -90,
+  "size": [
+   "x",
+   4.0
+  ]
+ },
+ "smelter_1": {
+  "rot": -90,
+  "size": [
+   "x",
+   2.7
+  ]
+ },
+ "loom_1": {
+  "rot": -90,
+  "size": [
+   "x",
+   2.7
+  ]
+ },
+ "workbench_3": {
+  "rot": -90,
+  "size": [
+   "x",
+   3.0
+  ]
+ },
+ "stonecutter_2": {
+  "rot": -90,
+  "size": [
+   "x",
+   4.0
+  ]
+ }
 }

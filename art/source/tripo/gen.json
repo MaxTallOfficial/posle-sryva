@@ -348,6 +348,18 @@
   "credits": 65,
   "date": "2026-12-09"
  },
+ "stonecutter_2": {
+  "task": "01a259bb-5a46-7d70-900c-a16c76f53a4b",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 14000,
+  "credits": 65,
+  "date": "2026-12-09",
+  "blender": "HD «Ультра», 4K, 14 000 по слову пользователя («Делай камнерезку ультра на 14к полигонов»); 12 682 треугольника; поворот, длина 4 м, низ на земле"
+ },
  "storage": {
   "src": "ledger",
   "task": "01a2546b-6d21-7302-a40a-7cd5a0059e5d",
