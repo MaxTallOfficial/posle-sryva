@@ -310,6 +310,8 @@ const ihash=id=>'item-'+id.replace(/_/g,'-');
 const vkey=(id,f)=>id+'__'+(f==='concept.png'?'concept':f.replace(/^brak\//,'').replace(/\.[^.]+$/,'').replace(/\W/g,'_'));
 const nowStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const pane=$('#pane'),lb=$('#lb');
+let IMG={};  // img.json: путь → url вложения или data:image/…
+const I=p=>IMG[p]||p;
 let data=[],meta={sections:[]},G={},queue=new Map(),byId=new Map(),verdicts=new Map(),db=null,dbMsg='',lastTab='all',cur=null,curM='',v1done=false,bsrc='all',P=null;
 const LS='pslv-assets-f1',F0={q:'',sec:'0',pri:'all',stat:'all',low:false,nw:false,sort:'sec'};
 let F={...F0};
@@ -324,12 +326,12 @@ async function getJSON(u,onp){
  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onp(n)}
  return JSON.parse(await new Blob(ch).text());
 }
-const thumb=y=>y.im?`<img src="img/t/${esc(y.id)}.webp?v=${y.iv||''}" loading="lazy" alt="">`:y.v1?`<img class="old" src="v1/${esc(y.id)}.webp" loading="lazy" alt="">`:'';
+const thumb=y=>y.im?`<img src="${I('img/t/'+y.id+'.webp')}" loading="lazy" alt="">`:y.v1?`<img class="old" src="${I('v1/'+y.id+'.webp')}" loading="lazy" alt="">`:'';
 const pendBrak=x=>{const v=verdicts.get(vkey(x.id,'concept.png'));return v&&v.verdict==='brak'?v:null};
 
 function card(x){
  const pend=x.im&&pendBrak(x);
- const pic=x.im?`<img src="img/t/${esc(x.id)}.webp?v=${x.iv||''}" loading="lazy" alt="">`:x.v1?`<img class="old" src="v1/${esc(x.id)}.webp" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
+ const pic=x.im?`<img src="${I('img/t/'+x.id+'.webp')}" loading="lazy" alt="">`:x.v1?`<img class="old" src="${I('v1/'+x.id+'.webp')}" loading="lazy" alt=""><i class="ol">значок 1.0</i>`:'<span class="none">нет картинки</span>';
  const sc=x.sc?`<i class="sc ${tier(x.sc.style)}" title="Стиль ${x.sc.style} из 10${x.sc.old?', балл от прежней картинки':''}">${x.sc.style}${x.sc.old?'?':''}</i>`:'';
  return `<button class="card${pend?' pend':''}" data-open="${esc(x.id)}"><span class="pic${x.im?'':' no'}">${pic}${sc}${x.nw?'<i class="new">новое</i>':''}${pend?'<i class="stamp">в брак</i>':''}</span><span class="tag"><span class="nm">${esc(x.n)}</span><span class="id">${esc(x.id)}</span><span class="mks">${stTag(x)}${i2Tag(x)}<i class="mk${x.im?' on':''}">картинка</i><i class="mk${has3(x)?' on':''}">3D</i>${x.vw===1?'<i class="mk v">1 вид</i>':''}${x.v1?'<i class="mk v">1.0</i>':''}${x.probe?'<i class="mk v">проба</i>':''}</span></span></button>`;
 }
@@ -391,7 +393,7 @@ function scoreHTML(x){
 function bkFig(x,b){
  const k=vkey(x.id,b.f),v=verdicts.get(k),src=`${esc(x.id)}__${esc(b.k)}.webp`;
  const act=v&&v.verdict==='restore'?`<p class="pending">Вернётся при обновлении · <button class="lnk" data-act="undo" data-k="${esc(k)}">отменить</button></p>`:`<button class="btn sm" data-act="restore" data-id="${esc(x.id)}" data-f="${esc(b.f)}">Вернуть</button>`;
- return `<figure class="bkf"><button class="th" data-lb="img/kb/${src}" data-cap="${esc(x.n+(b.r?' — '+b.r:''))}"><img src="img/k/${src}" loading="lazy" alt=""></button><figcaption><span>${esc(SRC[b.o]||b.o)}${b.d?' · '+esc(fmtDate(b.d)):''}</span>${b.r?`<span>${esc(b.r)}</span>`:''}</figcaption>${act}</figure>`;
+ return `<figure class="bkf"><button class="th" data-lb="${I('img/kb/'+src)}" data-cap="${esc(x.n+(b.r?' — '+b.r:''))}"><img src="${I('img/k/'+src)}" loading="lazy" alt=""></button><figcaption><span>${esc(SRC[b.o]||b.o)}${b.d?' · '+esc(fmtDate(b.d)):''}</span>${b.r?`<span>${esc(b.r)}</span>`:''}</figcaption>${act}</figure>`;
 }
 function brakBox(){
  const x=cur,el=$('#pbk');if(!el)return;
@@ -440,7 +442,7 @@ function media(k){
  curM=k;const x=cur,box=$('#mbox'),info=$('#minfo');
  pane.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));
  info.textContent='';
- if(k==='im')box.innerHTML=`<button class="zoom" data-lb="img/b/${esc(x.id)}.webp?v=${x.iv||''}" data-cap="${esc(x.n)}" aria-label="Открыть крупно"><img src="img/b/${esc(x.id)}.webp?v=${x.iv||''}" alt="${esc(x.n)}"></button>`;
+ if(k==='im')box.innerHTML=`<button class="zoom" data-lb="${I('img/b/'+x.id+'.webp')}" data-cap="${esc(x.n)}" aria-label="Открыть крупно"><img src="${I('img/b/'+x.id+'.webp')}" alt="${esc(x.n)}"></button>`;
  else if(k==='m'||k==='r'){
   const o=x[k],u=G[x.id+(k==='r'?'.raw':'')];
   if(!u||!/^(\/_blob\/|https:\/\/)/.test(u)){box.innerHTML='<div class="nopic"><b>Модель ещё не загружена</b><span>Появится после следующего обновления сайта.</span></div>';brakBox();return}
@@ -452,7 +454,7 @@ function media(k){
   setTimeout(()=>{if(box.isConnected&&!customElements.get('model-viewer')&&!box.querySelector('.mverr'))box.insertAdjacentHTML('beforeend','<p class="mverr">3D-просмотр не загрузился — проверь связь и открой ещё раз</p>')},15000);
   {const lim=x.fl||x.fc;info.innerHTML=`${k==='m'?'Готовая':'Сырая из Tripo'}: ${fmt(o.t)} треугольников${lim?` · лимит <b class="${o.t>lim*1.2?'over':''}">${fmt(lim)}</b>`:''} · ${fmt(o.kb)} КБ${x.probe?' · проба, не в счёт':''}${genTxt(x,k)}`}
  }
- else if(k==='v1'){box.innerHTML=`<img class="v1big" src="v1/${esc(x.id)}.webp" alt="">`;info.textContent='Модель 1.0 из Blender: забракована, значок оставлен для истории.'}
+ else if(k==='v1'){box.innerHTML=`<img class="v1big" src="${I('v1/'+x.id+'.webp')}" alt="">`;info.textContent='Модель 1.0 из Blender: забракована, значок оставлен для истории.'}
  else box.innerHTML=`<div class="nopic"><b>Картинки ещё нет</b>${x.pr?'<span>Промпт ниже — скопируй его в генератор.</span>':''}</div>`;
  brakBox();
 }
@@ -463,7 +465,7 @@ async function fillPrompt(x){
   if(cur!==x||!el.isConnected)return;
   if(!p){el.textContent='Промпта нет.';return}
   el.className='';
-  el.innerHTML=`${p.a.length?`<div class="att"><span class="mute">Приложить:</span>${p.a.map(([l,i])=>{const y=byId.get(i);return `<button class="atb"${y?` data-open="${esc(i)}"`:''}>${y&&y.im?`<img src="img/t/${esc(i)}.webp?v=${(byId.get(i)||{}).iv||''}" alt="">`:''}<span>${esc(l)}<small>${esc(i)}</small></span></button>`}).join('')}</div>`:''}<div class="prm"><button class="btn" data-act="copy">Копировать</button><pre id="ptext"></pre></div>`;
+  el.innerHTML=`${p.a.length?`<div class="att"><span class="mute">Приложить:</span>${p.a.map(([l,i])=>{const y=byId.get(i);return `<button class="atb"${y?` data-open="${esc(i)}"`:''}>${y&&y.im?`<img src="${I('img/t/'+i+'.webp')}" alt="">`:''}<span>${esc(l)}<small>${esc(i)}</small></span></button>`}).join('')}</div>`:''}<div class="prm"><button class="btn" data-act="copy">Копировать</button><pre id="ptext"></pre></div>`;
   $('#ptext').textContent=p.p;
  }catch(e){el.textContent='Промпты не загрузились.'}
 }
@@ -508,7 +510,7 @@ function renderQueue(){
  $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(c3)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
   (order.map(st=>{const vs=all.filter(v=>v.status===st).sort((a,b)=>(a.at<b.at?1:-1));if(!vs.length)return '';
    return `<h3 class="qh">${QST[st][0].toUpperCase()+QST[st].slice(1)} — ${vs.length}</h3>`+vs.map(v=>{const x=byId.get(v.id)||{id:v.id,n:v.name||v.id};
-    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp?v=${v.iv||""}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button><span class="qbtns">${st==='new'?`<button class="btn sm" data-act="qedit" data-id="${esc(v.id)}">Изменить</button><button class="btn sm bad" data-act="qundo" data-id="${esc(v.id)}">Отменить</button>`:st==='work'?'':`<button class="btn sm" data-act="qundo" data-id="${esc(v.id)}">Убрать</button>`}</span></div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
+    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="${I('img/t/'+v.id+'.webp')}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button><span class="qbtns">${st==='new'?`<button class="btn sm" data-act="qedit" data-id="${esc(v.id)}">Изменить</button><button class="btn sm bad" data-act="qundo" data-id="${esc(v.id)}">Отменить</button>`:st==='work'?'':`<button class="btn sm" data-act="qundo" data-id="${esc(v.id)}">Убрать</button>`}</span></div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
 }
 function renderBrak(){
  const n=data.reduce((a,x)=>a+(x.bk?x.bk.length:0),0);
@@ -517,10 +519,10 @@ function renderBrak(){
  const pv=[...verdicts.entries()];
  $('#pend').innerHTML=pv.length?`<div class="pendbox"><h3>Ждут обновления сайта — ${pv.length}</h3><p class="mute" style="margin:0 0 6px">Их применит Claude: скажи «обработай очередь».</p>${pv.map(([k,v])=>`<div class="prow"><b>${v.verdict==='brak'?'В брак':'Вернуть'}:</b> <button class="lnk" data-open="${esc(v.id)}">${esc(v.name||v.id)}</button>${v.file!=='concept.png'?' · '+esc(v.file):''}${v.reason?' — '+esc(v.reason):''} · <button class="lnk" data-act="undo" data-k="${esc(k)}">отменить</button></div>`).join('')}</div>`:'';
  const gs=data.filter(x=>x.bk&&x.bk.some(b=>bsrc==='all'||b.o===bsrc));
- $('#blist').innerHTML=gs.map(x=>`<div class="bgp"><button class="bgh" data-open="${esc(x.id)}">${x.im?`<img src="img/t/${esc(x.id)}.webp?v=${x.iv||''}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.id)} · ${x.im?'сейчас есть картинка':'сейчас картинки нет'}</small></span></button><div class="bgr">${x.bk.filter(b=>bsrc==='all'||b.o===bsrc).map(b=>bkFig(x,b)).join('')}</div></div>`).join('')||'<p class="mute">Здесь пусто.</p>';
+ $('#blist').innerHTML=gs.map(x=>`<div class="bgp"><button class="bgh" data-open="${esc(x.id)}">${x.im?`<img src="${I('img/t/'+x.id+'.webp')}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.id)} · ${x.im?'сейчас есть картинка':'сейчас картинки нет'}</small></span></button><div class="bgr">${x.bk.filter(b=>bsrc==='all'||b.o===bsrc).map(b=>bkFig(x,b)).join('')}</div></div>`).join('')||'<p class="mute">Здесь пусто.</p>';
  $('#nbrak').textContent=n+(pv.length?' +'+pv.length:'');
 }
-function renderV1(){$('#v1g').innerHTML=(meta.v1||[]).map(i=>`<button class="ic" data-v1="${esc(i)}"><img src="v1/${esc(i)}.webp" loading="lazy" alt="">${esc(i)}</button>`).join('')}
+function renderV1(){$('#v1g').innerHTML=(meta.v1||[]).map(i=>`<button class="ic" data-v1="${esc(i)}"><img src="${I('v1/'+i+'.webp')}" loading="lazy" alt="">${esc(i)}</button>`).join('')}
 function show(t){
  for(const k of ['all','brak','queue','v1'])$('#v-'+k).hidden=k!==t;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
@@ -568,7 +570,7 @@ document.addEventListener('click',async e=>{
  if(d.stat){F.stat=d.stat;saveF();renderGrid();return}
  if(d.bsrc){bsrc=d.bsrc;renderBrak();return}
  if(d.sec){F.sec=d.sec;F.stat='all';saveF();syncF();renderGrid();$('#q').scrollIntoView({behavior:'smooth',block:'start'});return}
- if(d.v1){if(byId.has(d.v1))location.hash=ihash(d.v1);else{lb.innerHTML=`<figure><img src="v1/${esc(d.v1)}.webp" alt="" style="max-height:60dvh"><figcaption>${esc(d.v1)} — модель 1.0, Blender</figcaption></figure><button class="x" data-act="lbclose" aria-label="Закрыть">✕</button>`;lb.showModal()}return}
+ if(d.v1){if(byId.has(d.v1))location.hash=ihash(d.v1);else{lb.innerHTML=`<figure><img src="${I('v1/'+d.v1+'.webp')}" alt="" style="max-height:60dvh"><figcaption>${esc(d.v1)} — модель 1.0, Blender</figcaption></figure><button class="x" data-act="lbclose" aria-label="Закрыть">✕</button>`;lb.showModal()}return}
  const act=d.act;
  if(act==='close')pane.close();
  else if(act==='lbclose')lb.close();
@@ -617,8 +619,8 @@ $('#over').addEventListener('toggle',e=>{try{localStorage.setItem('pslv-over',e.
 
 (async()=>{
  try{
-  const [m,d,g]=await Promise.all([getJSON('meta.json'),getJSON('data.json',n=>{$('#h1').textContent=`Загружаю список вещей… ${Math.round(n/1024)} КБ`}),getJSON('glb.json').catch(()=>({}))]);
-  meta=m;data=d;G=g;byId=new Map(d.map(x=>[x.id,x]));
+  const [m,d,g,im]=await Promise.all([getJSON('meta.json'),getJSON('data.json',n=>{$('#h1').textContent=`Загружаю список вещей… ${Math.round(n/1024)} КБ`}),getJSON('glb.json').catch(()=>({})),getJSON('img.json').catch(()=>({}))]);
+  meta=m;data=d;G=g;IMG=im;byId=new Map(d.map(x=>[x.id,x]));
   $('#sec').insertAdjacentHTML('beforeend',meta.sections.map((s,i)=>`<option value="${i+1}">${esc(s)}</option>`).join(''));
   syncF();renderTop();renderGrid();$('#nbrak').textContent=meta.brak;route();initDb();
  }catch(err){$('#h1').textContent='Список не загрузился: '+err.message}

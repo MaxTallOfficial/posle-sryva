@@ -10,7 +10,7 @@ python3 tools/assets_site/build.py --assets FILE — после upload_asset з�
 сами файлы качаются с GitHub в кэш), значки 1.0 art/export/icons, промпты design/Промпты моделей/Nano Banana,
 баллы art/source/tripo/scores.json, кредиты ledger.json, брак brak.json, переделка — REDO в remaining.py.
 """
-import ast, glob, hashlib, io, json, os, re, shutil, ssl, struct, subprocess, sys, urllib.request, datetime
+import base64, ast, glob, hashlib, io, json, os, re, shutil, ssl, struct, subprocess, sys, urllib.request, datetime
 from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'source', 'tripo'))
@@ -318,6 +318,24 @@ def build():
         if h not in amap:
             need[h] = os.path.join(up, h + '.glb')
             put(p, need[h])
+    # картинки (2026-12-10): в одной версии артефакта не больше 512 файлов.
+    # Мелкие (img/t, img/k, v1) — прямо в img.json строкой data:image/… (файлы .bin артефакт не отдаёт);
+    # крупные (img/b, img/kb) — вложениями, как модели.
+    imgs = {}
+    mime = {'.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg'}
+    for p in sorted(glob.glob(os.path.join(SITE, 'img', '*', '*')) + glob.glob(os.path.join(SITE, 'v1', '*'))):
+        rel = os.path.relpath(p, SITE)
+        if rel.startswith(('img/b/', 'img/kb/')):
+            h = 'i' + sha(p)[:19]
+            if h in amap:
+                imgs[rel] = amap[h]['url']
+            else:
+                need[h] = os.path.join(up, h + os.path.splitext(p)[1]); put(p, need[h])
+        else:
+            imgs[rel] = 'data:%s;base64,%s' % (mime[os.path.splitext(p)[1]], base64.b64encode(open(p, 'rb').read()).decode())
+    json.dump(imgs, open(os.path.join(SITE, 'img.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+    for d in ('img', 'v1'):
+        shutil.rmtree(os.path.join(SITE, d), ignore_errors=True)   # публикуются только служебные файлы
     json.dump(need, open(os.path.join(CACHE, 'upload.json'), 'w'), indent=0)
     json.dump(sig, open(os.path.join(CACHE, 'sig.json'), 'w'), ensure_ascii=False)
     json.dump(vk, open(vkf, 'w'))
