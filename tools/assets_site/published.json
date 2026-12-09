@@ -1,8 +1,8 @@
 {
-"at": "2026-12-09 15:27",
+"at": "2026-12-09 15:43",
 "files": {
-"data.json": "406ad0629812f96f",
-"glb.json": "d9212feda5a616b2",
+"data.json": "e52e05511672e3a8",
+"glb.json": "7d1a7ed17c173560",
 "img/b/ammo_scrap.webp": "7806b95753e51d6b",
 "img/b/assembly_rig_1.webp": "b968673b95bad897",
 "img/b/bat_lead.webp": "c7f0e2a3f7159d64",
@@ -264,7 +264,7 @@
 "img/t/wpn_pipe.webp": "fde2c0a2bc77fbf2",
 "img/t/yard_pole.webp": "b39ad8bce417863d",
 "index.html": "47e4d05f9451a6d0",
-"meta.json": "830896d43f3e0c1f",
+"meta.json": "c188291478df81e2",
 "prompts.json": "5a0e5609d80ef86a",
 "v1/ammo_ap.webp": "1b81532ff414db59",
 "v1/ammo_cell.webp": "cbfb167b17b21dee",
@@ -867,7 +867,7 @@
 "ledge_ramp": "|",
 "log_fallen_birch": "aaca69f516397e83|",
 "log_fallen_pine": "79819e1205e90760|c36f8eae13462c99913f.glba96d0f2fdc2e842cca5a.glb",
-"loom_1": "e64cc2876638c970|d0cefcd28791f0f6d9a8.glb014bdffe9fb712e477d0.glb",
+"loom_1": "e64cc2876638c970|23240bdc4df804148ca9.glbb4a69e676b5df909a2aa.glb",
 "loom_2": "|",
 "loot_boxes": "|",
 "loot_cellar": "|",
@@ -934,7 +934,7 @@
 "pack_dural": "|",
 "pack_skin_canvas": "|",
 "pack_ti": "|",
-"pallets": "27ded807f5b47721|bac48dded295b5fcd945.glbcf12152706fada2615d2.glb",
+"pallets": "27ded807f5b47721|678a6825f5d9de89f766.glbcf12152706fada2615d2.glb",
 "parcel": "|",
 "parcel_locker": "|",
 "part_armor_plate": "|",
@@ -1242,8 +1242,8 @@
 "wpn_ti_hammer": "|",
 "wpn_w_breaker": "|",
 "yard_flag": "|",
-"yard_pole": "bcf8b3d0e893b93f|d975c2a13919b8b328bb.glbeb10d985866fe6ea3785.glb"
+"yard_pole": "bcf8b3d0e893b93f|0411e7a486dfb2fd0e01.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796804854-98e3"
+"version": "1796805795-ef49"
 }
