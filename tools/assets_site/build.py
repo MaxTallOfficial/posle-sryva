@@ -336,6 +336,8 @@ def build():
     print(f'вещей {len(items)}, картинок {meta["img"]}, 3D {meta["m3d"]}, брак {meta["brak"]}, значков 1.0 {len(icons)}')
     print(f'моделей загрузить вложениями: {len(need)} — список: {os.path.join(CACHE, "upload.json")}')
     print(f'изменено файлов {len(changed)} ({total / 1e6:.1f} МБ), удалено {len(gone)} — список: {os.path.join(CACHE, "changes.json")}')
+    import check  # дыры отгрузки: не на GitHub, утверждено и не доделано, оплачено и не видно (2026-12-10)
+    check.run()
 
 
 def record_assets(path):

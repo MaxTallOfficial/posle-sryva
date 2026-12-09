@@ -1,6 +1,6 @@
 """Модели живут на GitHub (Git LFS), на диске пользователя — только ярлык на ~130 байт (решение пользователя 2026-12-08).
 
-python3 -I offload.py push "сообщение коммита" ПУТЬ...   — коммит только этих путей, push, проверка на сервере, удаление локальных .glb
+python3 -I offload.py push "сообщение коммита" ПУТЬ...   — коммит только этих путей, push, проверка на сервере, удаление локальных .glb и .fbx
 python3 -I offload.py free ПУТЬ...                       — только удалить локально то, что уже есть на GitHub
 python3 -I offload.py get ПУТЬ...                        — вернуть файл с GitHub
 Локальная копия удаляется, только если сервер LFS подтвердил файл с тем же oid и размером."""
@@ -18,7 +18,7 @@ def git(*a, **k):
 def pointers(paths):
     out = []
     for p in git('ls-files', '-z', '--', *paths).split('\0'):
-        if p.endswith('.glb'):
+        if p.endswith(('.glb', '.fbx')):  # сырые FBX из Smart Mesh тоже (2026-12-10)
             t = git('show', f'HEAD:{p}')
             m = re.match(r'version https://git-lfs\S+\noid sha256:(\w{64})\nsize (\d+)\n', t)
             if m:
