@@ -212,6 +212,7 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
 
 .qact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn.go{background:var(--good);border-color:var(--good);color:var(--card)}
+.qbtns{display:flex;gap:6px;flex:none;align-items:center}
 .qnote{border-radius:6px;padding:8px 12px;margin:12px 0 0;font-size:15px;border:1px solid var(--line);background:var(--card)}
 .qnote.new,.qnote.work{border-color:var(--ochre);background:color-mix(in srgb,var(--ochre) 12%,var(--card))}
 .qnote.fail{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 12%,var(--card))}
@@ -477,8 +478,9 @@ function qTag(x){const v=queue.get(x.id);if(!v||v.status==='done')return '';retu
 function qBox(){
  const x=cur,el=$('#pq');if(!el)return;
  const v=queue.get(x.id),hd=(meta.credits||{}).hd||40;
- if(v&&v.status!=='done'&&v.status!=='fail'){el.innerHTML=`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status]||v.status)}${v.note?': '+esc(v.note):''}${v.msg?`<br><span class="mute">${esc(v.msg)}</span>`:''}${v.status==='new'?` · <button class="lnk" data-act="qundo" data-id="${esc(x.id)}">отменить</button>`:''}</p>`;return}
- let h=v?`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
+ const editing=qEdit===x.id&&v&&v.status==='new';
+ if(v&&v.status!=='done'&&v.status!=='fail'&&!editing){el.innerHTML=`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status]||v.status)}${v.note?': '+esc(v.note):''}${v.msg?`<br><span class="mute">${esc(v.msg)}</span>`:''}</p>${v.status==='new'?`<div class="qact"><button class="btn" data-act="qedit" data-id="${esc(x.id)}">Изменить</button><button class="btn bad" data-act="qundo" data-id="${esc(x.id)}">Отменить</button></div>`:'<p class="mute">Claude уже работает над этим — поменять можно, сказав ему в чате.</p>'}`;return}
+ let h=editing?`<p class="qnote new"><b>Меняешь заявку</b> «${esc(actName(v.action,x))}»: выбери действие заново — прежняя заменится. <button class="lnk" data-act="qeditx">не менять</button></p>`:v&&v.status!=='new'?`<p class="qnote ${v.status}"><b>${esc(actName(v.action,x))}</b> — ${esc(QST[v.status])}${v.msg?': '+esc(v.msg):''}</p>`:'';
  if(x.im&&x.vw)h+=`<p class="mute">${routeTxt(x)}</p>`;
  const b=[];
  if(x.st==='ready'&&x.im&&!has3(x))b.push(`<button class="btn go" data-act="q" data-a="3d">${esc(btn3d(x))}</button>`);
@@ -486,11 +488,13 @@ function qBox(){
  if(has3(x)&&!x.ok)b.push('<button class="btn go" data-act="q" data-a="ok">Утвердить модель</button>');
  if(has3(x))b.push(`<button class="btn" data-act="qform" data-a="redo_3d">${esc('Переделать 3D'+(how3d(x)?': '+how3d(x):''))}</button>`);
  if(x.ok)h+=`<p class="qnote done"><b>Модель утверждена</b>${x.ok!==1?' '+esc(fmtDate(x.ok)):''}</p>`;
+ if(v&&(v.status==='done'||v.status==='fail'))h+=`<div class="qact"><button class="btn sm" data-act="qundo" data-id="${esc(x.id)}">Убрать запись из очереди</button></div>`;
  el.innerHTML=h+(b.length?`<div class="qact">${b.join('')}</div><form class="bk-form" id="qf" hidden><input name="r" maxlength="300" placeholder="Что поправить" aria-label="Что поправить"><input type="hidden" name="a"><button class="btn go" type="submit">Отправить</button><button class="btn" type="button" data-act="qcancel">Отмена</button></form>`:'');
 }
+let qEdit=null;
 async function setQ(x,action,note){
  if(!db){toast(dbMsg||'База недоступна: решение не сохранить.');return}
- try{await db.collection('queue').doc(x.id).set({id:x.id,name:x.n,action,note:note||'',status:'new',at:nowStr()});toast(`В очереди: ${ACT[action]}. Скажи Claude «обработай очередь».`)}
+ try{await db.collection('queue').doc(x.id).set({id:x.id,name:x.n,action,note:note||'',status:'new',at:nowStr()});qEdit=null;toast(`В очереди: ${ACT[action]}. Скажи Claude «обработай очередь».`)}
  catch(e){toast(e&&e.code==='invalid_argument'?'Нет прав записи в очередь.':'Не сохранилось, попробуй ещё раз.')}
 }
 function renderQueue(){
@@ -501,7 +505,7 @@ function renderQueue(){
  $('#qlist').innerHTML=(n3?`<p class="pendbox" style="border-color:var(--ochre)">Ждут генерации 3D: ${n3} — это ≈ ${fmt(c3)} кредитов из ${fmt((meta.credits||{}).balance)}.</p>`:'')+
   (order.map(st=>{const vs=all.filter(v=>v.status===st).sort((a,b)=>(a.at<b.at?1:-1));if(!vs.length)return '';
    return `<h3 class="qh">${QST[st][0].toUpperCase()+QST[st].slice(1)} — ${vs.length}</h3>`+vs.map(v=>{const x=byId.get(v.id)||{id:v.id,n:v.name||v.id};
-    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp?v=${v.iv||""}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button>${st==='new'?`<button class="lnk" data-act="qundo" data-id="${esc(v.id)}">отменить</button>`:''}</div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
+    return `<div class="qrow"><button class="bgh" data-open="${esc(v.id)}">${x.im?`<img src="img/t/${esc(v.id)}.webp?v=${v.iv||""}" loading="lazy" alt="">`:''}<span><b>${esc(x.n)}</b><small>${esc(actName(v.action,x))} · ${esc(fmtDate(v.at))}${v.note?' — '+esc(v.note):''}${v.msg?' · '+esc(v.msg):''}</small></span></button><span class="qbtns">${st==='new'?`<button class="btn sm" data-act="qedit" data-id="${esc(v.id)}">Изменить</button><button class="btn sm bad" data-act="qundo" data-id="${esc(v.id)}">Отменить</button>`:st==='work'?'':`<button class="btn sm" data-act="qundo" data-id="${esc(v.id)}">Убрать</button>`}</span></div>`}).join('')}).join('')||'<p class="mute">Очередь пуста. Открой вещь и нажми «В 3D», «Переделать» или «Утвердить».</p>');
 }
 function renderBrak(){
  const n=data.reduce((a,x)=>a+(x.bk?x.bk.length:0),0);
@@ -583,7 +587,9 @@ document.addEventListener('click',async e=>{
  }
  else if(act==='qform'){const f=$('#qf');f.hidden=false;f.a.value=d.a;f.r.placeholder=d.a==='redo_3d'?`Что не так с моделью (новая генерация ≈${cr3(cur)} кр.)`:'Что не так с картинкой';f.querySelector('[type=submit]').textContent=d.a==='redo_3d'?`Отправить: 3D ${how3d(cur)?how3d(cur)+' ':''}· ${cr3(cur)} кр.`:'Отправить';f.r.focus()}
  else if(act==='qcancel')$('#qf').hidden=true;
- else if(act==='qundo'){if(!db){toast(dbMsg);return}try{await db.collection('queue').doc(d.id).delete();toast('Убрано из очереди.')}catch(err){toast('Не получилось убрать.')}}
+ else if(act==='qundo'){if(!db){toast(dbMsg||'База недоступна.');return}a.disabled=true;try{await db.collection('queue').doc(d.id).delete();if(qEdit===d.id)qEdit=null;toast('Убрано из очереди.')}catch(err){toast('Не получилось убрать'+(err&&(err.code||err.message)?': '+(err.code||err.message):'')+'.')}a.disabled=false}
+ else if(act==='qedit'){qEdit=d.id;if(!cur||cur.id!==d.id){location.hash=ihash(d.id);return}qBox();const v=queue.get(d.id);if(v&&v.note&&v.action&&v.action.startsWith('redo')){const f=$('#qf');if(f){f.hidden=false;f.a.value=v.action;f.r.value=v.note;f.r.focus()}}}
+ else if(act==='qeditx'){qEdit=null;qBox()}
  else if(act==='copy'){
   const pre=$('#ptext');
   try{await navigator.clipboard.writeText(pre.textContent);a.textContent='Скопировано'}
