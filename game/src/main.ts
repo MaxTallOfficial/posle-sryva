@@ -378,6 +378,7 @@ async function load() {
     hold: holdItem,
     hud: gain,
     devTools: devToolsFrom(location.search),
+    kick: (k) => iso.kick(k),
     onGather: (def) => {
       recordGather(save.shelter, def);
       tut?.sync();

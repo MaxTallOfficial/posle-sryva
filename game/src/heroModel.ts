@@ -47,7 +47,9 @@ interface Held { name: string; node: TransformNode; place: Place; meshes: Abstra
 export class HeroModel {
   readonly clips: Record<string, ClipInfo>;
   private weights = new Map<string, number>();
-  private once: { name: string; left: number; hit: number; onHit?: () => void; done?: () => void } | null = null;
+  private once: { name: string; left: number; hit: number; speed: number; onHit?: () => void; done?: () => void } | null = null;
+  /** заморозка в момент удара (отдача), с */
+  private stopT = 0;
   private held: Held | null = null;
   private lantern: { node: TransformNode; light: TransformNode; meshes: AbstractMesh[] } | null = null;
   private moving = false;
@@ -108,12 +110,19 @@ export class HeroModel {
   }
 
   /** сыграть клип один раз (петлю — repeat раз) и вернуться к стойке или бегу */
-  play(name: string, opts: { repeat?: number; onHit?: () => void; done?: () => void } = {}) {
+  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; done?: () => void } = {}) {
     const c = this.clips[name];
     if (!c || !this.anims.has(name)) throw new Error('нет клипа ' + name);
+    const speed = opts.speed ?? 1;
     this.weights.delete(name);
     this.start(name, 0.001);
-    this.once = { name, left: c.dur * (c.loop ? opts.repeat ?? 1 : 1), hit: c.hit ?? Infinity, onHit: opts.onHit, done: opts.done };
+    this.anims.get(name)!.speedRatio = speed;
+    this.once = { name, left: (c.dur * (c.loop ? opts.repeat ?? 1 : 1)) / speed, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done };
+  }
+
+  /** Отдача удара: клип на миг почти замирает — топор «вязнет» в дереве */
+  hitStop(sec: number) {
+    this.stopT = sec;
   }
 
   stop() {
@@ -126,6 +135,12 @@ export class HeroModel {
 
   update(dt: number, moving: boolean, speed: number) {
     this.moving = moving;
+    const cur = this.once ? this.anims.get(this.once.name) : undefined;
+    if (this.stopT > 0) {
+      this.stopT -= dt;
+      if (cur) cur.speedRatio = this.stopT > 0 ? 0.04 : this.once!.speed;
+      if (this.stopT > 0) dt *= 0.04;
+    }
     if (this.once) {
       this.once.left -= dt;
       this.once.hit -= dt;
@@ -133,7 +148,7 @@ export class HeroModel {
         const f = this.once.onHit;
         const c = this.clips[this.once.name];
         // петля бьёт в каждом повторе, разовый клип — один раз
-        if (c.loop) this.once.hit += c.dur;
+        if (c.loop) this.once.hit += c.dur / this.once.speed;
         else this.once.onHit = undefined;
         f();
       }

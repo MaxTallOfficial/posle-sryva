@@ -210,6 +210,8 @@ const SHRINK = 0.75; // модель уходит: удар-сжатие и ос
 const SQUASH = 0.12; // сжатие от последнего удара, с
 const DECAL = 30; // след на земле гаснет, с
 const SHAKE = 0.22; // вздрагивает от удара, с
+const CHOP_SPEED = 1.3; // клипы ударов быстрее записанных
+const HIT_STOP = 0.07; // заморозка в момент удара, с
 const FALL = 1.1; // дерево падает, с
 
 export interface GatherDeps {
@@ -226,6 +228,8 @@ export interface GatherDeps {
   save: Opened;
   /** инструменты только для проверки: не сохраняются */
   devTools?: Tool[];
+  /** толчок кадра от удара */
+  kick?(strength: number): void;
   /** точка убрана целиком (вид до пня) — счёт для обучения */
   onGather?(def: NodeId): void;
 }
@@ -242,6 +246,8 @@ interface View {
   meshes: AbstractMesh[];
   pulls: (Pull | null)[];
   shake: number;
+  /** качание от удара: ствол (fall_pivot) или вся вещь отклоняется от героя и пружинит назад */
+  sway?: { node: TransformNode; rest: Quaternion; axis: Vector3; t: number; amp: number };
 }
 
 interface Job {
@@ -457,7 +463,7 @@ export class GatherScene {
         this.cancel();
         return;
       }
-      view.shake = SHAKE;
+      this.impact(view, model, tool);
       this.gained(r.gained);
       if (r.depleted) {
         this.d.onGather?.(node.def);
@@ -480,7 +486,8 @@ export class GatherScene {
     // клип — петля: бьёт сам, пока не остановим; заново — только если сменился герой или клип перебили
     if (job.model !== model || model.playing !== view.look.clip) {
       job.model = model;
-      model.play(view.look.clip, { repeat: Infinity, onHit: () => (job.struck = this.job === job) });
+      // клип быстрее записанного: замах резче, удар с отдачей (impact)
+      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED, onHit: () => (job.struck = this.job === job) });
     }
   }
 
@@ -675,6 +682,7 @@ export class GatherScene {
   /** Точка кончилась: клетки свободны сразу, модель быстро уходит, след на земле гаснет */
   private deplete(v: View, leaves?: Node) {
     this.detach(v);
+    if (v.sway) v.sway.node.rotationQuaternion = v.sway.rest.clone(); // падение считает от позы покоя
     const pivot = v.look.fall ? find(v.holder, 'fall_pivot') : undefined;
     if (pivot) {
       // ствол падает от камеры (на север, −z сцены), пень остаётся: его ставит следующая точка
@@ -689,6 +697,31 @@ export class GatherScene {
     if (!leaves) return;
     this.d.save.shelter.nodes.set(v.point.id, leaves);
     this.spawn(v.point).catch((e) => console.error('[gather] не встала точка', v.point.id, e));
+  }
+
+  /** Отдача удара: клип на миг вязнет, кадр вздрагивает, из места удара летят щепки или крошка, вещь качается от героя */
+  private impact(v: View, model: HeroModel, tool: Tool) {
+    model.hitStop(HIT_STOP);
+    const iron = TOOLS[tool.def].tier > 0;
+    this.d.kick?.(iron ? 1.2 : 0.9);
+    const hitNode = find(v.holder, 'hit');
+    const at = hitNode ? (hitNode.computeWorldMatrix(true), hitNode.getAbsolutePosition().clone()) : v.holder.position.add(new Vector3(0, 0.6, 0));
+    burst(this.d.scene, at, burstKind(v.point.def, false), 0.35, 9, false);
+    const node = find(v.holder, 'fall_pivot') ?? v.holder.getChildTransformNodes(true)[0];
+    if (!node) {
+      v.shake = SHAKE;
+      return;
+    }
+    if (!v.sway) v.sway = { node, rest: (node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation)).clone(), axis: Vector3.Zero(), t: 0, amp: 0 };
+    // ось — поперёк линии «герой → вещь», в осях родителя узла: верх уходит от героя
+    const d = v.holder.position.subtract(this.d.hero.position);
+    d.y = 0;
+    if (d.lengthSquared() < 1e-6) d.set(0, 0, -1);
+    const world = Vector3.Cross(Vector3.Up(), d.normalize());
+    const parent = node.parent instanceof TransformNode ? node.parent.computeWorldMatrix(true) : null;
+    v.sway.axis = parent ? Vector3.TransformNormal(world, parent.clone().invert()).normalize() : world;
+    v.sway.t = 0;
+    v.sway.amp = v.look.fall ? 0.07 : 0.035;
   }
 
   /** Начало ухода (у дерева — когда упало): выброс пыли и кусков, высота для оседания, куски валуна */
@@ -727,6 +760,16 @@ export class GatherScene {
       if (v.shake > 0) {
         v.shake = Math.max(0, v.shake - dt);
         v.holder.position.x = v.base.x + Math.sin(v.shake * 60) * 0.025 * (v.shake / SHAKE);
+      }
+      const sw = v.sway;
+      if (sw && sw.amp > 0) {
+        sw.t += dt;
+        const a = sw.amp * Math.exp(-sw.t * 5) * Math.sin(sw.t * 22);
+        sw.node.rotationQuaternion = Quaternion.RotationAxis(sw.axis, a).multiply(sw.rest);
+        if (sw.t > 1.2) {
+          sw.amp = 0;
+          sw.node.rotationQuaternion = sw.rest.clone();
+        }
       }
       for (const p of v.pulls) {
         if (!p || (!p.on && p.k === 0)) continue;

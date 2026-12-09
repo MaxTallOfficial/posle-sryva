@@ -16,6 +16,8 @@ export interface IsoCameraOptions {
  * Изометрическая камера: наклон и азимут постоянные, меняются только точка, куда смотрим, и ширина кадра.
  * Ввод (перетаскивание, щипок, колесо) разбирает сама; перенос объектов перехватывает его через `capture`.
  */
+const SHAKE_T = 0.16; // сколько дрожит кадр от удара, с
+
 export class IsoCamera {
   readonly cam: ArcRotateCamera;
   /** ширина кадра на земле, м */
@@ -110,16 +112,32 @@ export class IsoCamera {
     const h = this.canvas.clientHeight || 1;
     const hw = this.width / 2;
     const hh = (hw * h) / w;
-    this.cam.orthoLeft = -hw;
-    this.cam.orthoRight = hw;
-    this.cam.orthoTop = hh;
-    this.cam.orthoBottom = -hh;
+    // толчок от удара: кадр коротко дрожит, затухая (точку взгляда не трогаем)
+    let ox = 0, oy = 0;
+    if (this.shake > 0) {
+      const a = this.shakeAmp * this.width * (this.shake / SHAKE_T);
+      ox = Math.sin(this.shake * 71) * a;
+      oy = Math.cos(this.shake * 53) * a * 0.7;
+    }
+    this.cam.orthoLeft = -hw + ox;
+    this.cam.orthoRight = hw + ox;
+    this.cam.orthoTop = hh + oy;
+    this.cam.orthoBottom = -hh + oy;
   }
+
+  /** Толчок кадра от удара: strength 1 — обычный удар топором */
+  kick(strength = 1) {
+    this.shake = SHAKE_T;
+    this.shakeAmp = 0.0035 * strength;
+  }
+  private shake = 0;
+  private shakeAmp = 0;
 
   private update() {
     const dt = Math.min(this.scene.getEngine().getDeltaTime() / 1000, 0.1);
     // масштаб — плавно, за ~0,15 с
     this.width += (this.wantWidth - this.width) * (1 - Math.exp(-dt * 14));
+    this.shake = Math.max(0, this.shake - dt);
     this.applyOrtho();
     if (this.follow) {
       const p = this.follow();

@@ -121,10 +121,15 @@ let burstDot: DynamicTexture | null = null;
  * Разовый выброс, когда точка кончилась: клубы пыли у земли и куски, которые разлетаются и падают.
  * Системы сами исчезают, когда частицы догорят.
  */
-export function burst(scene: Scene, at: Vector3, kind: BurstKind, spread: number, count = 22) {
+export function burst(scene: Scene, at: Vector3, kind: BurstKind, spread: number, count = 22, withDust = true) {
   burstDot ??= softDot('burstDot', scene, 32);
+  if (withDust) dustPuff(scene, at, spread);
+  chipsOut(scene, at, kind, spread, count);
+}
+
+function dustPuff(scene: Scene, at: Vector3, spread: number) {
   const dust = new ParticleSystem('burstDust', 24, scene);
-  dust.particleTexture = burstDot;
+  dust.particleTexture = burstDot!;
   dust.blendMode = ParticleSystem.BLENDMODE_STANDARD;
   dust.color1 = new Color4(0.8, 0.74, 0.63, 0.75);
   dust.color2 = new Color4(0.7, 0.64, 0.54, 0.6);
@@ -140,9 +145,11 @@ export function burst(scene: Scene, at: Vector3, kind: BurstKind, spread: number
   dust.targetStopDuration = 0.2;
   dust.disposeOnStop = true;
   dust.start();
+}
 
+function chipsOut(scene: Scene, at: Vector3, kind: BurstKind, spread: number, count: number) {
   const chips = new ParticleSystem('burstChips', count, scene);
-  chips.particleTexture = burstDot;
+  chips.particleTexture = burstDot!;
   chips.blendMode = ParticleSystem.BLENDMODE_STANDARD;
   [chips.color1, chips.color2] = CHIPS[kind];
   chips.colorDead = CHIPS[kind][1].clone();
