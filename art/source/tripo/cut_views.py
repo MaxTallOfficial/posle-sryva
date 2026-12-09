@@ -26,11 +26,23 @@ def gap(line, n):
     return best and (best[0] + best[1]) // 2
 
 
+def thin(idx, most=6):
+    """Разделитель — тонкая линия (до 6 строк из 1024). Широкая полоса — это предметы: полы двух соседних видов
+    вместе закрывают почти всю ширину листа (камнерезка 2, 2026-12-09), их фоном не закрашивать."""
+    out, run = [], []
+    for i in list(idx) + [None]:
+        if run and (i is None or i != run[-1] + 1):
+            if len(run) <= most: out += run
+            run = []
+        if i is not None: run.append(i)
+    return np.array(out, dtype=int)
+
+
 def mask(im):
     """Что не фон, на уменьшенной до N копии. Линии-разделители через всю картинку (как у part_control_1) считаются фоном."""
     sm = im.resize((N, N), Image.BILINEAR); bg = sm.getpixel((3, 3))
     m = np.array(ImageChops.difference(sm, Image.new('RGB', sm.size, bg)).convert('L')) > 22
-    rows, cols = np.where(m.mean(axis=1) > .9)[0], np.where(m.mean(axis=0) > .9)[0]
+    rows, cols = thin(np.where(m.mean(axis=1) > .9)[0]), thin(np.where(m.mean(axis=0) > .9)[0])
     m[rows, :] = False; m[:, cols] = False
     mask.lines = rows, cols
     return Image.fromarray((m * 255).astype(np.uint8))
