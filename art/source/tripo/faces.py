@@ -30,17 +30,13 @@ def station_level(o):
 
 def plan(o):
     """Как делать 3D вещи (решение пользователя 2026-12-09, ПРАВИЛА.md, «Очередь с сайта»).
-    Станки 2+ — Smart Mesh с квадратами в Tripo Studio, удаление освещения выключено (проверять на соседней вкладке).
-    Станки 0–1 — HD «Ультра качество сетки» + 4K, 10 000 полигонов, через MCP. «Восстановление частей» — отдельная операция
+    Станки всех уровней (с вечера 2026-12-09, Smart Mesh отменён) — HD «Ультра качество сетки» + 4K, до 15 000 полигонов, через MCP. «Восстановление частей» — отдельная операция
     после генерации (complete_model); проба 2026-12-09 испортила модель — не применяется, см. ПРАВИЛА.md «Станки».
     Остальное — HD v3.5, сетка стандарт, 2K, лимит face_limit, через MCP."""
     lv = station_level(o)
-    if lv is not None and lv >= 2:
-        return dict(family='smart_mesh', version='Nexus-v2.0-20260801', quad=True, texture='4K', delight=False,
-                    faces=face_limit(o), where='mcp', credits=120, how='Smart Mesh, квадраты, 4K')
-    if lv is not None:
-        return dict(family='hd', version='v3.5-20261108', geometry='detailed', texture='4K', parts=True, delight=False,
-                    faces=10000, where='mcp', credits=65, how='HD «Ультра», 4K, 10 000')
+    if lv is not None:   # с вечера 2026-12-09 Smart Mesh не применяется; полигонов «до 14-15к» (слова пользователя)
+        return dict(family='hd', version='v3.5-20261108', geometry='detailed', texture='4K', delight=False,
+                    faces=15000, where='mcp', credits=65, how='HD «Ультра», 4K, 15 000')
     return dict(family='hd', version='v3.5-20261108', geometry='standard', texture='2K', delight=False,
                 faces=face_limit(o), where='mcp', credits=40, how='')
 
