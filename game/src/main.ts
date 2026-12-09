@@ -60,6 +60,9 @@ import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createBuildBar, type BuildBar } from './ui/build';
 import { dayTime, minutesLeft, stateHash, type BuildingId } from './sim/index.ts';
 import { MSG } from './strings';
+import { PlotScene } from './plotScene';
+import { createPlotWindow } from './ui/plot';
+import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
@@ -74,10 +77,11 @@ const v3 = (x: number, y: number, z: number) => new Vector3(...fromBlender(x, y,
 // ---------- камера: орто, наклон 45°, азимут 45°, кадр 8 м (щипком до 20, в стройке до 36) ----------
 const iso = new IsoCamera(scene, canvas, { target: v3(0, 0.4, 0) });
 const camera = iso.cam;
-// пол 64 × 64 м; герой и центр кадра не уходят за его край (граница участка в прототипе)
-const GROUND = 64;
-const EDGE = GROUND / 2 - 2;
-iso.bounds = { x0: -EDGE, z0: -EDGE, x1: EDGE, z1: EDGE };
+// пол 100 × 100 м под все участки (content/core/plots.json); герой ходит по открытым участкам,
+// центр кадра не уходит дальше 2 м за них (ТЗ 3.6) — границы ставит plotScene после загрузки
+const GROUND = 100;
+const CAM_SLACK = 2;
+const camBounds = (r: Rect) => ({ x0: r.x0 - CAM_SLACK, z0: r.z0 - CAM_SLACK, x1: r.x1 + CAM_SLACK, z1: r.z1 + CAM_SLACK });
 // ---------- сетка объектов: клетка 1,5 м; видна только в режиме стройки и при переносе ----------
 const grid = new GridView(scene, () => camera.target, () => iso.width);
 const placer = new Placer(scene, iso, grid, canvas);
@@ -409,14 +413,14 @@ async function load() {
   // занятые клетки — по площадке объекта, ужатой на 0,15 м: модель вписана в клетки с отступом (Камера и сетка 4)
   const INSET = 0.15;
   hero = new Hero(scene, heroRoot, {
-    bounds: { x0: -EDGE, z0: -EDGE, x1: EDGE, z1: EDGE },
-    rects: () => placer.items.flatMap((p) => {
+    bounds: PlotScene.worldBounds(),
+    rects: () => [...(plots?.closedRects() ?? []), ...placer.items.flatMap((p) => {
       if (p.solid) return p.solid;
       const r = placer.rectOf(p);
       const cell = { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
       return bodyRect(p, cell) ?? cell;
-    }),
-    circles: () => (mower ? [{ x: mower.holder.position.x, z: mower.holder.position.z, r: 0.55 }] : []),
+    })],
+    circles: () => [...(plots?.waterCircles() ?? []), ...(mower ? [{ x: mower.holder.position.x, z: mower.holder.position.z, r: 0.55 }] : [])],
   }, () => iso.screenAxes());
   // герой пошёл — камера плавно возвращается к нему
   hero.onStartMove = () => iso.resume();
@@ -445,7 +449,7 @@ async function load() {
     },
     say: (t) => gain.say(t, 'coin'),
   });
-  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather });
+  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
@@ -458,6 +462,19 @@ async function load() {
     // счётчик обучения ведёт само действие (sim/actions.ts)
     onGather: () => tut?.sync(),
   });
+
+  // ---------- участки: закрытые за лентой, карточка с условием открытия ----------
+  const plotCard = createPlotWindow(hud.root, save, {
+    opened: () => {
+      plots?.refresh();
+      if (plots) iso.bounds = camBounds(plots.openBounds());
+      hud.set({ credits: save.shelter.credits });
+      buildBar?.refresh();
+    },
+    say: (t) => gain.say(t, 'coin'),
+  });
+  plots = new PlotScene({ scene, placer, outline, shadows, save, hero, card: (id) => plotCard.open(id), say: (t) => gain.say(t) });
+  iso.bounds = camBounds(plots.openBounds());
 
   // ---------- постройки, окно производства, стройка ----------
   const st = Stations.create({
@@ -511,6 +528,7 @@ let beds: BedScene | null = null;
 let tut: TutorialScene | null = null;
 let gather: GatherScene | null = null;
 let trade: TradeWindow | null = null;
+let plots: PlotScene | null = null;
 let opened: Opened | null = null;
 let stations: Stations | null = null;
 let craft: CraftWindow | null = null;
@@ -556,7 +574,7 @@ function nearTap(x: number, y: number): Placeable | null {
 /** Взаимодействие с вещью — тап по ней или E рядом */
 function useItem(item: Placeable) {
   if (!hero) return;
-  if (tut?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id)) return;
+  if (tut?.tap(item.id) || plots?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id)) return;
   gather?.cancel();
   const r = placer.rectOf(item);
   if (item.id === 'terminal') {

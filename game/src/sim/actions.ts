@@ -13,6 +13,8 @@ import {
 import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
+import { PLOTS, type PlotId } from './content.ts'
+import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
 /** Сколько клеток от центра может стоять вещь: участок 96 × 80 м по 1 м с запасом. */
@@ -36,6 +38,8 @@ export type Action =
   /** торговый терминал: купить у торговца, продать со склада */
   | { t: 'buy'; item: ResourceId; count: number }
   | { t: 'trade_sell'; item: ResourceId; count: number }
+  /** открыть участок (ТЗ 3.7) */
+  | { t: 'open_plot'; id: PlotId }
   | { t: 'find'; what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' }
   /** пройти выполненные шаги обучения */
   | { t: 'sync' }
@@ -67,6 +71,7 @@ export type ActResult =
   | { t: 'sell'; ok: boolean; credits: number }
   | ({ t: 'buy' } & TradeResult)
   | ({ t: 'trade_sell' } & TradeResult)
+  | ({ t: 'open_plot' } & OpenPlotResult)
   | ({ t: 'find' } & Found)
   | { t: 'sync'; ok: true; steps: Step[] }
   | { t: 'dev'; ok: boolean }
@@ -124,6 +129,8 @@ export function badAction(a: unknown): string | null {
     case 'buy':
     case 'trade_sell':
       return has(RESOURCES, x.item) && Number.isSafeInteger(x.count) && (x.count as number) >= 1 && (x.count as number) <= MAX_TRADE ? null : 'торговля'
+    case 'open_plot':
+      return has(PLOTS, x.id) ? null : 'участок'
     case 'find':
       return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate'].includes(x.what as string) ? null : 'находка'
     case 'sync':
@@ -146,11 +153,14 @@ export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): 
   const bad = badAction(a)
   if (bad) return { t: 'bad', ok: false, reason: bad }
   advance(s.base, now)
+  const spot = 'place' in a ? a.place : undefined
+  if (spot && !isOpenAt(s, spotAt(spot))) return { t: 'bad', ok: false, reason: 'место на закрытом участке' }
   const rng = shelterRng(s)
   switch (a.t) {
     case 'hit': {
       const p = mapPoint(a.id)
       if (!p) return { t: 'bad', ok: false, reason: 'точки нет на карте' }
+      if (!isOpenAt(s, p.at)) return { t: 'bad', ok: false, reason: 'участок закрыт' }
       // пень живёт под номером дерева: вид точки — из состояния, если её уже трогали
       if ((s.nodes.get(a.id)?.def ?? p.def) !== a.def) return { t: 'bad', ok: false, reason: 'точка другого вида' }
       const node = touchNode(s, a.id, p.def)
@@ -170,6 +180,7 @@ export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): 
     case 'hand': {
       const p = mapPoint(a.id)
       if (!p) return { t: 'bad', ok: false, reason: 'точки нет на карте' }
+      if (!isOpenAt(s, p.at)) return { t: 'bad', ok: false, reason: 'участок закрыт' }
       if ((s.nodes.get(a.id)?.def ?? p.def) !== a.def || NODES[a.def].mode !== 'hand') return { t: 'bad', ok: false, reason: 'точка не ручная' }
       const node = touchNode(s, a.id, p.def)
       const r = gatherByHand(node, a.sec, s.storage, rng)
@@ -224,6 +235,8 @@ export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): 
       return { t: 'buy', ...buy(s, a.item, a.count) }
     case 'trade_sell':
       return { t: 'trade_sell', ...sell(s, a.item, a.count, now) }
+    case 'open_plot':
+      return { t: 'open_plot', ...openPlot(s, a.id) }
     case 'find': {
       const r = a.what === 'toolbox' ? openToolbox(s, rng)
         : a.what === 'axe_rusty' ? takeRustyAxe(s)

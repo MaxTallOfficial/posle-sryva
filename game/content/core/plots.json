@@ -1,0 +1,8 @@
+{
+  "yard": {"name": "Двор", "note": "Отсюда всё началось.", "rect": [-30, -30, 30, 30], "start": true},
+  "pond": {"name": "Берег пруда", "note": "За зарослями — пруд, берёзы и камни.", "rect": [30, -20, 48, 30], "gate": ["pond_gate_1", "pond_gate_2", "pond_gate_3", "pond_gate_4"], "sign": [29.25, -15.75], "water": {"at": [39.75, 6], "size": [12, 12]}},
+  "p1": {"name": "Дальний пустырь, запад", "note": "За упавшим стволом — берёзы, сосны и валуны.", "rect": [-30, 30, 0, 48], "credits": 400, "gate": ["p1_gate_1", "p1_gate_2"], "sign": [-24.75, 29.25]},
+  "p2": {"name": "Дальний пустырь, восток", "note": "За завалом — лес, валуны и валежник.", "rect": [0, 30, 30, 48], "credits": 1200, "requires": {"building": "assembly_rig", "level": 1}, "gate": ["p2_gate_1", "p2_gate_2"], "sign": [5.25, 29.25]},
+  "mine": {"name": "Старый рудник", "note": "За обвалом — старый карьер, полный камня.", "rect": [-48, 14, -30, 48], "cost": {"res_planks": 20, "res_stone": 10, "res_iron": 4}, "requires": {"building": "assembly_rig", "level": 1}, "gate": ["mine_gate_1", "mine_gate_2", "mine_gate_3"], "sign": [-29.25, 15.75]},
+  "slope": {"name": "Каменистый склон", "note": "Валуны и сосны на высоком уступе.", "rect": [-48, -30, -30, 14], "requires": {"building": "assembly_rig", "level": 5}, "sign": [-29.25, -2.25]}
+}

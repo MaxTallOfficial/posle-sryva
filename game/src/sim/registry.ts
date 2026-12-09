@@ -5,7 +5,7 @@
 export type ModKey = `${string}:${string}`
 
 /** Разделы данных пакета. */
-export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points'] as const
+export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points', 'plots'] as const
 export type Section = (typeof SECTIONS)[number]
 
 /** Пакет содержимого: core или мод. data — сырой JSON по разделам. */
@@ -125,6 +125,25 @@ export interface PointDef {
   item?: string
 }
 
+/** Участок убежища (ТЗ 2.5, 3.7): прямоугольник карты; закрытый виден, но по нему не ходят и в нём не добывают. */
+export interface PlotDef {
+  id: string
+  name: string
+  note: string
+  /** запад, юг, восток, север, м — в тех же осях, что точки */
+  rect: [number, number, number, number]
+  /** открыт с начала игры */
+  start: boolean
+  credits: number
+  cost: Yield
+  requires?: { building: string; level: number }
+  /** точки завала: открыть можно, когда все убраны; стоят снаружи участка */
+  gate: string[]
+  /** где табличка: восток, север */
+  sign?: [number, number]
+  water?: { at: [number, number]; size: [number, number] }
+}
+
 export interface Registry {
   /** Пакеты по порядку загрузки. */
   mods: { id: string; version: string }[]
@@ -136,6 +155,7 @@ export interface Registry {
   crops: Record<string, CropDef>
   /** раскладка карты по постоянным номерам, в порядке пакетов */
   points: Record<string, PointDef>
+  plots: Record<string, PlotDef>
   /** Отпечаток собранных данных: у игры и сервера одного мира он одинаковый. */
   hash: string
 }
@@ -165,7 +185,7 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 /** Собрать реестр из пакетов по порядку. Ничего не бросает: все ошибки — списком. */
 export function buildRegistry(packs: readonly Pack[]): BuildResult {
   const errors: string[] = []
-  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {} }
+  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {} }
   const seen = new Set<string>()
   if (packs[0]?.id !== 'core') errors.push('первым должен идти пакет core')
   for (const pack of packs) {
@@ -203,7 +223,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
 
   const reg: Registry = {
     mods: packs.map((p) => ({ id: p.id, version: p.version })),
-    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, hash: '',
+    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, hash: '',
   }
   // сначала ресурсы и инструменты: на них ссылаются остальные
   for (const [id, r] of Object.entries(merged.resources)) {
@@ -278,6 +298,37 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
       ...(r.item === undefined ? {} : { item: c.str('item') }),
     }
   }
+  const pair = (c: Check, v: unknown, f: string, min: number, max: number): [number, number] => {
+    if (Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max)) return [v[0], v[1]]
+    c.bad(f, `нужно [число, число] от ${min} до ${max}`)
+    return [0, 0]
+  }
+  for (const [id, r] of Object.entries(merged.plots)) {
+    const c = check(errors, `plots/${id}`, r)
+    const rect = Array.isArray(r.rect) && r.rect.length === 4 && r.rect.every((x) => typeof x === 'number' && Math.abs(x) <= SPAN)
+      && r.rect[0] < r.rect[2] && r.rect[1] < r.rect[3]
+      ? (r.rect as PlotDef['rect']) : (c.bad('rect', `нужно [запад, юг, восток, север], не дальше ${SPAN}`), [0, 0, 1, 1] as PlotDef['rect'])
+    const req = r.requires !== undefined ? check(errors, `plots/${id}/requires`, r.requires) : null
+    const w = r.water !== undefined ? check(errors, `plots/${id}/water`, r.water) : null
+    const raw = (r.water ?? {}) as Raw
+    const gate = r.gate === undefined ? [] : c.list('gate').map((g, i) => {
+      const p = typeof g === 'string' ? reg.points[g] : undefined
+      if (!p) c.bad(`gate.${i}`, `нет такой точки: ${String(g)}`)
+      else if (inRect(rect, p.at)) c.bad(`gate.${i}`, 'точка завала должна стоять снаружи участка')
+      return String(g)
+    })
+    reg.plots[id] = {
+      id, name: c.str('name'), note: c.str('note'), rect: [rect[0], rect[1], rect[2], rect[3]],
+      start: r.start === undefined ? false : c.bool('start'),
+      credits: c.opt('credits', 0, 10_000_000) ?? 0,
+      cost: r.cost === undefined ? {} : yieldOf(c, 'cost'),
+      ...(req ? { requires: { building: req.ref('building', (k) => k in reg.buildings, 'постройки'), level: req.int('level', 1, 100) } } : {}),
+      gate,
+      ...(r.sign === undefined ? {} : { sign: pair(c, r.sign, 'sign', -SPAN, SPAN) }),
+      ...(w ? { water: { at: pair(w, raw.at, 'at', -SPAN, SPAN), size: pair(w, raw.size, 'size', 1, 2 * SPAN) } } : {}),
+    }
+  }
+  if (Object.keys(merged.plots).length && !Object.values(reg.plots).some((p) => p.start)) errors.push('plots: нужен хотя бы один участок, открытый с начала (start)')
   if (errors.length) return { ok: false, errors }
   reg.hash = fnv(JSON.stringify(merged))
   return { ok: true, registry: reg }
@@ -297,6 +348,8 @@ export async function readPack(read: (file: string) => Promise<string | null>): 
 
 // ---------- проверка полей ----------
 interface Check {
+  /** записать ошибку поля */
+  bad(f: string, need: string): void
   str(f: string): string
   num(f: string, min: number, max: number): number
   int(f: string, min: number, max: number): number
@@ -314,6 +367,7 @@ function check(errors: string[], where: string, raw: unknown): Check {
   if (!isObj(raw)) errors.push(`${where}: нужен объект`)
   const bad = (f: string, need: string) => errors.push(`${where}.${f}: ${need}`)
   return {
+    bad,
     str(f) {
       const v = r[f]
       if (typeof v === 'string' && v.length > 0 && v.length <= 200) return v
@@ -371,6 +425,11 @@ function check(errors: string[], where: string, raw: unknown): Check {
       return out
     },
   }
+}
+
+/** Лежит ли точка (восток, север) в прямоугольнике [запад, юг, восток, север]. */
+export function inRect(r: readonly [number, number, number, number], at: readonly [number, number]): boolean {
+  return at[0] >= r[0] && at[0] < r[2] && at[1] >= r[1] && at[1] < r[3]
 }
 
 /** FNV-1a, 32 бита, шестнадцатерично: отпечаток, не защита. */

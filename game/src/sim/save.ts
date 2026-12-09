@@ -38,6 +38,8 @@ export interface Shelter {
   lost: Lost
   /** Продажи торговцу за текущие сутки: от них падает цена (sim/trade.ts). */
   trade: Trade
+  /** Открытые участки сверх открытых с начала (sim/plots.ts), по порядку открытия. */
+  plots: string[]
 }
 
 /** Сырые записи сохранения с ключами, которых нет в реестре. */
@@ -74,7 +76,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(),
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [],
   }
 }
 
@@ -97,6 +99,7 @@ export function serializeShelter(s: Shelter): string {
     progress: s.progress,
     rng: s.rng,
     trade: s.trade,
+    plots: s.plots,
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -147,6 +150,11 @@ export function parseShelter(text: string, now: number): ParseResult {
       lost: L,
       // поля нет в записях до 2026-12-09 (торговец): продаж не было; товар неизвестного мода в счёт не идёт
       trade: raw.trade === undefined ? makeTrade() : readTrade(raw.trade),
+      // поля нет в записях до 2026-12-09 (участки): открыт только двор. Участок мода, которого нет, остаётся в списке
+      plots: raw.plots === undefined ? [] : list(raw.plots, 'участки').map((id) => {
+        if (typeof id !== 'string' || !anyKey(id)) fail('участки')
+        return id as string
+      }),
     }
     advance(shelter.base, now)
     return { ok: true, shelter }

@@ -102,6 +102,25 @@ const LOOKS: Record<string, Look> = {
   birch_c: { model: flora('tree_birch_c'), cells: [1, 1], size: [0.7, 6.5, 0.7], clip: 'chop_side', stand: [], fall: true },
   pine_a: { model: flora('tree_pine_a'), cells: [1, 1], size: [0.8, 8, 0.8], clip: 'chop_side', stand: [], fall: true },
   pine_b: { model: flora('tree_pine_b'), cells: [1, 1], size: [0.8, 8, 0.8], clip: 'chop_side', stand: [], fall: true },
+  pine_c: { model: flora('tree_pine_c'), cells: [1, 1], size: [0.8, 8, 0.8], clip: 'chop_side', stand: [], fall: true },
+  // кусты — на берегу пруда (закрытый участок); собираются руками
+  bush_hazel: {
+    model: flora('bush_hazel'), cells: [1, 1], size: [1.2, 1.2, 1.2], clip: 'gather', stand: ['use'],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_broken' }],
+  },
+  bush_rosehip: {
+    model: flora('bush_rosehip'), cells: [1, 1], size: [1.2, 1.2, 1.2], clip: 'gather', stand: ['use'],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_broken' }],
+  },
+  // стена зарослей у берега пруда (ТЗ 2.5): пока крупный куст лещины, модели зарослей нет
+  thicket_a: {
+    model: flora('bush_hazel'), cells: [2, 2], size: [2.6, 2.4, 2.6], clip: 'chop_side', stand: [], scale: 2.2,
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_broken' }],
+  },
+  thicket_b: {
+    model: flora('bush_rosehip'), cells: [2, 2], size: [2.6, 2.4, 2.6], clip: 'chop_side', stand: [], scale: 2.2,
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_broken' }],
+  },
   stone_pile_a: { model: stones('stone_pile_a'), cells: [1, 1], size: [0.7, 0.4, 0.55], clip: 'gather', stand: ['use'] },
   stone_pile_b: { model: stones('stone_pile_b'), cells: [1, 1], size: [0.7, 0.4, 0.55], clip: 'gather', stand: ['use'] },
   stone_pile_c: { model: stones('stone_pile_c'), cells: [1, 1], size: [0.7, 0.4, 0.55], clip: 'gather', stand: ['use'] },
@@ -115,6 +134,18 @@ const LOOKS: Record<string, Look> = {
   },
   boulder_a: {
     model: stones('boulder_a'), cells: [2, 2], size: [1.6, 1.1, 1.3], clip: 'pick_strike', stand: [],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
+  },
+  boulder_b: {
+    model: stones('boulder_b'), cells: [2, 2], size: [1.6, 1.1, 1.3], clip: 'pick_strike', stand: [],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
+  },
+  boulder_c: {
+    model: stones('boulder_c'), cells: [2, 2], size: [1.6, 1.1, 1.3], clip: 'pick_strike', stand: [],
+    stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
+  },
+  boulder_small_c: {
+    model: stones('boulder_small_c'), cells: [1, 1], size: [1, 0.7, 0.8], clip: 'pick_strike', stand: [],
     stages: [{ at: 0.5, hide: 'Body', show: 'Body_cracked' }],
   },
   // завал на дороге: поваленные молодые берёзы без листвы и куча веток
@@ -161,7 +192,9 @@ const TOOL_TEXT = {
   pickaxe: { need: MSG.needPick, broke: MSG.pickBroke, icon: 'tool_pick_stone' },
 };
 
-const OUTLINE_ID = 10; // номера контура точек: 10, 11, …; меньшие — у вещей в main.ts
+// номера контура точек: 100…249 по кругу (буфер держит до ~250); 1–39 — вещи main.ts и таблички участков,
+// 40–99 — постройки, грядки, обучение
+const OUTLINE_ID = 100;
 const SHRINK = 0.75; // модель уходит: удар-сжатие и оседание в землю, с
 const SQUASH = 0.12; // сжатие от последнего удара, с
 const DECAL = 30; // след на земле гаснет, с
@@ -622,7 +655,7 @@ export class GatherScene {
 
   /** тени и контур; у моделей, которые поставила сама сцена, они уже есть */
   private dress(v: View) {
-    const id = OUTLINE_ID + POINTS.indexOf(v.point);
+    const id = OUTLINE_ID + (POINTS.indexOf(v.point) % 150);
     // крона: Crown_hull — гладкая оболочка, в кадре не видна, в контуре только заслоняет ствол (номер 0);
     // листва (Crown, Leaves) без обводки — вырез по альфе с номером -1 (решено 2026-12-06)
     const hull = find(v.holder, 'Crown_hull');
@@ -815,7 +848,8 @@ function burstKind(def: NodeId, tree: boolean): BurstKind {
   return 'wood';
 }
 
-const HIDDEN = /^(Body_cracked|Body_broken|Chunk_\d+)$/;
+// fx_* — места частиц (листья, хвоя, искры), не сама вещь: в кадре их не видно
+const HIDDEN = /^(Body_cracked|Body_broken|Chunk_\d+|fx_\w+)$/;
 const find = (root: TransformNode, name: string): TransformNode | undefined =>
   root.getChildTransformNodes(false).find((n) => n.name === name) ?? root.getChildMeshes(false).find((n) => n.name === name);
 

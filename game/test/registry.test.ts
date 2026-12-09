@@ -36,8 +36,8 @@ test('core собирается из JSON и совпадает с прежни�
   const r = buildRegistry([CORE])
   assert.ok(r.ok)
   assert.equal(Object.keys(r.registry.tools).length, 7)
-  assert.equal(Object.keys(r.registry.nodes).length, 24)
-  assert.equal(Object.keys(r.registry.points).length, 43)
+  assert.equal(Object.keys(r.registry.nodes).length, 25)
+  assert.equal(Object.keys(r.registry.points).length, 123)
   assert.equal(TOOLS.tool_axe_1.power, 10)
   assert.equal(RECIPES.res_planks.ms, 5 * 60_000)
   assert.equal(BUILDINGS.workbench.length, 2)
@@ -78,7 +78,7 @@ test('мод добавляет точки на карту: удар по ним
     data: {
       nodes: { 'bigmap:oak': { name: 'Дуб', mode: 'hit', tool: 'axe', hp: 10, yield: { res_logs: 5 } } },
       points: {
-        'bigmap:oak_1': { def: 'bigmap:oak', look: 'bigmap:oak', at: [30, 10], yaw: 15 },
+        'bigmap:oak_1': { def: 'bigmap:oak', look: 'bigmap:oak', at: [27, 12], yaw: 15 },
         birch_1: { at: [0, 0] },
       },
     },

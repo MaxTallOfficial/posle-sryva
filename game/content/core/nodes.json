@@ -226,5 +226,14 @@
     "yield": {
       "res_scrap_iron": 10
     }
+  },
+  "thicket": {
+    "name": "Густые заросли",
+    "mode": "hit",
+    "tool": "axe",
+    "hp": 40,
+    "yield": {
+      "res_logs": 4
+    }
   }
 }
