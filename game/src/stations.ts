@@ -30,7 +30,7 @@ import type { Outline } from './outline';
 import { bodyRect, type Placeable, type Placer } from './place';
 import type { Opened } from './saveStore';
 import {
-  BUILDINGS, RECIPES, advance, build, canBuild, collect, entries, enqueue, schedule,
+  BUILDINGS, RECIPES, advance, canBuild, entries, schedule,
   type Base, type BuildCheck, type BuildResult, type BuildingId, type EnqueueResult, type RecipeId, type ResourceId,
 } from './sim/index.ts';
 import { BUILDING_NAME, ITEM_NAME, MSG, duration } from './strings';
@@ -236,7 +236,8 @@ export class Stations {
 
   /** Поставить вещь в очередь постройки; у верстака герой работает руками, если стоит рядом */
   enqueue(recipe: RecipeId, count: number): EnqueueResult {
-    const r = enqueue(this.base, this.storage, recipe, count, this.now());
+    const res = this.d.save.act({ t: 'enqueue', recipe, count });
+    const r: EnqueueResult = res.t === 'enqueue' ? res : { ok: false, reason: 'no_resources' };
     if (r.ok) {
       const v = this.views.get(RECIPES[recipe].building);
       const use = v && this.point(v, 'use');
@@ -249,7 +250,8 @@ export class Stations {
 
   /** Забрать готовое из постройки: ресурсы — на склад, инструменты — герою */
   collect(id: BuildingId) {
-    const taken = collect(this.base, this.storage, id, this.now());
+    const res = this.d.save.act({ t: 'collect', building: id });
+    const taken = res.t === 'collect' ? res.taken : {};
     if (Object.keys(taken).length) this.onCollect?.(taken);
     for (const [recipe, n] of Object.entries(taken) as [RecipeId, number][]) {
       const g = RECIPES[recipe].gives;
@@ -266,7 +268,8 @@ export class Stations {
 
   /** Починить, улучшить или построить уже поставленную постройку на месте */
   upgrade(id: BuildingId): BuildResult {
-    const r = build(this.base, this.storage, id, this.now());
+    const res = this.d.save.act({ t: 'build', building: id });
+    const r: BuildResult = res.t === 'build' ? res : { ok: false, reason: 'no_resources' } as BuildResult;
     if (r.ok) this.changed();
     return r;
   }
@@ -312,12 +315,13 @@ export class Stations {
     const g = this.ghost;
     if (!g) return { ok: false, reason: 'no_room' };
     if (!this.d.placer.fits(g.item)) return { ok: false, reason: 'no_room' };
-    const r = build(this.base, this.storage, g.id, this.now());
+    const o = g.item.origin;
+    const res = this.d.save.act({ t: 'build', building: g.id, place: { i: o.i, j: o.j, rot: g.item.rot } });
+    const r: BuildResult = res.t === 'build' ? res : { ok: false, reason: 'no_resources' } as BuildResult;
     if (!r.ok) return r;
     g.ghost = false;
     this.ghost = null;
     this.d.placer.focus(null);
-    this.remember(g.item);
     // до конца стройки — только леса
     if (!this.base.buildings[g.id]) this.clearModel(g);
     else this.puff(g);
@@ -599,8 +603,7 @@ export class Stations {
   }
 
   private remember(p: Placeable) {
-    this.d.save.shelter.places.set(p.id, { i: p.origin.i, j: p.origin.j, rot: p.rot });
-    this.d.save.save();
+    this.d.save.act({ t: 'place', id: p.id, place: { i: p.origin.i, j: p.origin.j, rot: p.rot } });
   }
 
   /** Свободная площадка у центра кадра: спираль по клеткам */

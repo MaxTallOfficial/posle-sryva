@@ -7,3 +7,5 @@ export * from './save.ts'
 export * from './beds.ts'
 export * from './tutorial.ts'
 export * from './clock.ts';
+export * from './actions.ts'
+export * from './map.ts'

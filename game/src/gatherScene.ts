@@ -30,8 +30,9 @@ import type { Outline } from './outline';
 import type { Placeable, Placer } from './place';
 import type { Opened } from './saveStore';
 import {
-  NODES, TOOLS, entries, gatherByHand, hit, isBroken, isDepleted, makeTool, pickTool, touchNode,
+  NODES, TOOLS, entries, isDepleted, makeNode, makeTool, pickTool,
   type Node, type NodeDef, type NodeId, type ResourceId, type Tool, type ToolId, type Yield,
+  MAP_POINTS, type MapPoint,
 } from './sim/index.ts';
 import type { GainHud } from './ui/gain';
 import { MSG } from './strings';
@@ -134,69 +135,8 @@ for (const [k, v] of Object.entries(LOOKS)) {
   LOOKS[k + '.stump'] = { model: v.model, cells: v.cells, size: [v.size[0] * 1.6, 0.5, v.size[2] * 1.6], clip: 'chop_down', stand: [], hide: ['fall_pivot'] };
 }
 
-interface Point {
-  /** постоянный номер: по нему точка хранится в сохранении — не менять и не отдавать другой точке */
-  id: string;
-  def: NodeId;
-  look: string;
-  /** центр площадки: восток, север, м (округляется до клеток) */
-  at: [number, number];
-  /** поворот, градусы против часовой стрелки сверху */
-  yaw?: number;
-  /** сдвиг модели на восток внутри площадки, м */
-  shift?: number;
-  /** модель уже стоит на сетке под этим именем */
-  item?: string;
-}
-
-// раскладка прототипа двора; числа точек каждого вида — таблица 2.3
-const POINTS: Point[] = [
-  { id: 'deadwood_1', def: 'deadwood', look: 'deadwood_a', at: [-3, -2.25], yaw: 8 },
-  { id: 'deadwood_2', def: 'deadwood', look: 'deadwood_b', at: [4.5, -2.25], yaw: -7 },
-  { id: 'deadwood_3', def: 'deadwood', look: 'deadwood_a', at: [-7.5, 5.25], yaw: -10 },
-  { id: 'deadwood_4', def: 'deadwood', look: 'deadwood_b', at: [-10.5, -2.25], yaw: 6 },
-  // секции по 2 м стоят парами вплотную: площадки по 3 м, сдвиг навстречу
-  { id: 'fence_1', def: 'fence_section', look: 'fence_old_a', at: [7.5, -5.25], shift: 0.5 },
-  { id: 'fence_2', def: 'fence_section', look: 'fence_old_b', at: [10.5, -5.25], shift: -0.5 },
-  { id: 'fence_3', def: 'fence_section', look: 'fence_old_a', at: [13.5, -5.25], shift: 0.5 },
-  { id: 'fence_4', def: 'fence_section', look: 'fence_old_b', at: [16.5, -5.25], shift: -0.5 },
-  { id: 'pallets_1', def: 'pallet_stack', look: 'pallets', at: [0.75, -3.75] },
-  { id: 'pallets_2', def: 'pallet_stack', look: 'pallets', at: [-8.25, 0.75], yaw: 5 },
-  { id: 'mower_frame_1', def: 'mower_frame', look: 'mower_wreck', at: [-3.4, 2.4], item: 'mowerWreck' },
-  // обучение (ТЗ 1.2): точки двора под шаги 1–6, сколько каких — sim TUTORIAL_YARD
-  { id: 'mower_frame_2', def: 'mower_frame', look: 'mower_wreck_m', at: [-6.75, -8.25], yaw: 20 },
-  { id: 'mower_frame_3', def: 'mower_frame', look: 'mower_wreck_m', at: [5.25, -9.75], yaw: -30 },
-  { id: 'mower_frame_4', def: 'mower_frame', look: 'mower_wreck_m', at: [14.25, -8.25], yaw: 60 },
-  { id: 'birch_young_1', def: 'birch_young', look: 'birch_young_a', at: [-1.5, 7.5], yaw: 40 },
-  { id: 'birch_young_2', def: 'birch_young', look: 'birch_young_b', at: [1.5, 8.25], yaw: 160 },
-  { id: 'birch_young_3', def: 'birch_young', look: 'birch_young_a', at: [4.5, 7.5], yaw: 250 },
-  { id: 'stone_pile_1', def: 'stone_pile', look: 'stone_pile_a', at: [-6.75, -3.75], yaw: 10 },
-  { id: 'stone_pile_2', def: 'stone_pile', look: 'stone_pile_b', at: [-0.75, -6.75], yaw: 75 },
-  { id: 'stone_pile_3', def: 'stone_pile', look: 'stone_pile_c', at: [2.25, -6.75], yaw: -30 },
-  { id: 'stone_pile_4', def: 'stone_pile', look: 'stone_pile_a', at: [11.25, 0.75], yaw: 120 },
-  { id: 'stone_pile_5', def: 'stone_pile', look: 'stone_pile_b', at: [-12.75, 3.75], yaw: 200 },
-  { id: 'stone_pile_6', def: 'stone_pile', look: 'stone_pile_c', at: [8.25, 3.75], yaw: 15 },
-  { id: 'birch_1', def: 'birch', look: 'birch_a', at: [-8.25, 9.75], yaw: 0 },
-  { id: 'birch_2', def: 'birch', look: 'birch_b', at: [-5.25, 11.25], yaw: 120 },
-  { id: 'birch_3', def: 'birch', look: 'birch_c', at: [-2.25, 11.25], yaw: 240 },
-  { id: 'birch_4', def: 'birch', look: 'birch_a', at: [7.75, 11.25], yaw: 60 },
-  { id: 'birch_5', def: 'birch', look: 'birch_b', at: [10.75, 9.75], yaw: 180 },
-  { id: 'birch_6', def: 'birch', look: 'birch_c', at: [13.75, 11.25], yaw: 300 },
-  { id: 'pine_1', def: 'pine', look: 'pine_a', at: [-11.25, 8.25], yaw: 30 },
-  { id: 'pine_2', def: 'pine', look: 'pine_b', at: [16.75, 8.25], yaw: 200 },
-  { id: 'boulder_small_1', def: 'boulder_small', look: 'boulder_small_a', at: [14.25, 2.25], yaw: 20 },
-  { id: 'boulder_small_2', def: 'boulder_small', look: 'boulder_small_b', at: [17.25, 3.75], yaw: 140 },
-  { id: 'boulder_small_3', def: 'boulder_small', look: 'boulder_small_a', at: [-15.75, 0.75], yaw: 260 },
-  { id: 'boulder_small_4', def: 'boulder_small', look: 'boulder_small_b', at: [-14.25, -5.25], yaw: 80 },
-  { id: 'boulder_1', def: 'boulder', look: 'boulder_a', at: [19.5, -1.5], yaw: 30 },
-  { id: 'ruin_beams_1', def: 'ruin_beams', look: 'ruin_beams', at: [-18.75, 2.25], yaw: 15 },
-  { id: 'ruin_bricks_1', def: 'ruin_bricks', look: 'ruin_bricks', at: [-20.25, 3.75], yaw: -20 },
-  { id: 'ruin_roof_1', def: 'ruin_roof_sheets', look: 'ruin_roof', at: [-17.25, 3.75], yaw: 90 },
-  { id: 'fallen_1', def: 'fallen_trunk', look: 'fallen_birch', at: [22.5, 1.5], yaw: 75 },
-  { id: 'fallen_2', def: 'fallen_trunk', look: 'fallen_birch', at: [24.75, -1.5], yaw: 100 },
-  { id: 'fallen_3', def: 'fallen_trunk', look: 'fallen_birch', at: [22.5, -4.5], yaw: 60 },
-  { id: 'branch_pile_1', def: 'branch_pile', look: 'branch_pile', at: [26.25, 1.5], yaw: 30 },
-];
+type Point = MapPoint;
+const POINTS = MAP_POINTS;
 
 const toolUrl = (id: ToolId) => (['tool_axe_stone', 'tool_pick_stone', 'tool_shovel_wood'].includes(id) ? toolsHeroUrl : toolsT1Url);
 
@@ -325,7 +265,8 @@ export class GatherScene {
   }
 
   private start(view: View): boolean {
-    const node = touchNode(this.d.save.shelter, view.point.id, view.point.def);
+    // только смотрим: точку заводит в состоянии первое действие (sim/actions.ts), иначе отпечаток с сервером разойдётся
+    const node = this.d.save.shelter.nodes.get(view.point.id) ?? makeNode(view.point.def);
     const def: NodeDef = NODES[node.def];
     let tool: Tool | null = null;
     if (def.mode === 'hit') {
@@ -489,22 +430,21 @@ export class GatherScene {
     const { view, node } = job;
     if (job.struck) {
       job.struck = false;
-      const r = hit(node, tool, this.d.save.shelter.storage);
-      if (!r.ok) {
+      const r = this.d.save.act({ t: 'hit', id: view.point.id, def: node.def, dev: this.d.devTools?.map((t) => t.def) });
+      if (!r.ok || r.t !== 'hit') {
         console.warn('[gather] удар не прошёл:', r.reason);
         this.cancel();
         return;
       }
+      job.node = this.d.save.shelter.nodes.get(view.point.id)!;
       this.impact(view, model, tool);
       this.gained(r.gained);
       if (r.depleted) {
         this.d.onGather?.(node.def);
         this.deplete(view, r.leaves);
       }
-      else this.stage(view, node);
+      else this.stage(view, job.node);
       if (r.toolBroke) {
-        const { base } = this.d.save.shelter;
-        base.tools = base.tools.filter((t) => !isBroken(t));
         this.job = null;
         const kind = TOOLS[tool.def].kind;
         if (kind !== 'shovel') this.d.hud.say(TOOL_TEXT[kind].broke, TOOL_TEXT[kind].icon);
@@ -541,7 +481,9 @@ export class GatherScene {
         },
       });
     }
-    const r = gatherByHand(node, dt, this.d.save.shelter.storage, Math.random);
+    const r = this.d.save.act({ t: 'hand', id: view.point.id, def: node.def, sec: dt });
+    if (r.t !== 'hand') return;
+    job.node = this.d.save.shelter.nodes.get(view.point.id)!;
     if (!r.units) return;
     this.gained(r.gained);
     if (r.depleted) {
@@ -550,7 +492,7 @@ export class GatherScene {
       this.cancel(true);
       this.next();
     } else {
-      this.stage(view, node);
+      this.stage(view, job.node);
       this.save();
     }
   }
@@ -729,8 +671,8 @@ export class GatherScene {
       const to = Quaternion.RotationAxis(axis, (Math.PI / 2) * 0.92).multiply(rest);
       this.leaving.push({ view: v, t: -FALL, fall: { pivot, rest, to } });
     } else this.leaving.push({ view: v, t: 0 });
+    // пень уже лежит в состоянии под номером дерева (sim/actions.ts): осталось его показать
     if (!leaves) return;
-    this.d.save.shelter.nodes.set(v.point.id, leaves);
     this.spawn(v.point).catch((e) => console.error('[gather] не встала точка', v.point.id, e));
   }
 

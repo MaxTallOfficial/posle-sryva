@@ -26,6 +26,8 @@ export interface Shelter {
   beds: Map<string, Bed>
   /** Шаги обучения, разовые находки и счётчики. */
   progress: Progress
+  /** Состояние случайных чисел (находки, семена с куста): одно у игры и сервера — sim/actions.ts shelterRng. */
+  rng: number
 }
 
 export interface Place {
@@ -35,10 +37,11 @@ export interface Place {
   rot: number
 }
 
-export function makeShelter(): Shelter {
+/** seed — зерно случайных чисел; новое убежище на сервере получает случайное. */
+export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(),
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0,
   }
 }
 
@@ -59,6 +62,7 @@ export function serializeShelter(s: Shelter): string {
     places: Object.fromEntries(s.places),
     beds: Object.fromEntries(s.beds),
     progress: s.progress,
+    rng: s.rng,
   })
 }
 
@@ -83,6 +87,8 @@ export function parseShelter(text: string, now: number): ParseResult {
       // полей нет в записях до 2026-12-09: грядок нет, обучение с начала
       beds: new Map(Object.entries(raw.beds === undefined ? {} : obj(raw.beds, 'грядки')).map(([id, b]) => [id, readBed(b, `грядка ${id}`)])),
       progress: raw.progress === undefined ? makeProgress() : readProgress(raw.progress),
+      // поля нет в записях до 2026-12-09 (сервер считает сам): зерно 1 у игры и у сервера одинаково
+      rng: raw.rng === undefined ? 1 : int(raw.rng, 'зерно') >>> 0,
     }
     advance(shelter.base, now)
     return { ok: true, shelter }

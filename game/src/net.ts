@@ -1,22 +1,33 @@
-// Связь с сервером игры (server/index.ts): серверное время, сохранение, одна живая сессия, перенос по коду.
-// Сервер главный (ТЗ 9.5): при входе берём его сохранение; пишем с номером версии — чужую запись не затрём.
-// Нет сервера — игра идёт на часах и хранилище браузера, как раньше; связь подхватится при следующем входе.
+// Связь с сервером игры (server/index.ts): серверное время, действия игрока, одна живая сессия, перенос по коду.
+// Сервер главный и считает сам (ТЗ 9.5): игра применяет действие сразу, кладёт его в очередь и раз в 0,5 с
+// отправляет очередь с отпечатком своего состояния. Не сошлось — берём состояние сервера.
+// Нет сервера — игра идёт на часах и хранилище браузера; очередь копится и уйдёт при следующем входе.
+import type { Action, Stamped } from './sim/index.ts';
 
 const ACCOUNT_KEY = 'account';
-const SYNC_KEY = 'shelter.sync'; // { version, dirty } — версия сервера, на которой стоит локальная запись
+/** { version, outbox } — версия сервера, на которой стоит локальная запись, и действия после неё */
+const SYNC_KEY = 'shelter.sync';
+const FLUSH_MS = 500;
+const RETRY_MS = 10_000;
+/** без связи копим не больше: дальше локальные изменения при входе уступят серверу */
+const MAX_OUTBOX = 5000;
+/** сколько отправлять за раз (сервер принимает до 400) */
+const BATCH = 300;
 
 interface Account { id: string; token: string }
-interface Sync { version: number; dirty: boolean }
+interface Sync { version: number; outbox: Stamped[]; overflow?: boolean }
 
 let offset = 0;
 let online = false;
 let session = '';
-let version = 0;
 let account: Account | null = null;
-let pending: string | null | undefined; // что ждёт отправки (null — стереть)
+let sync: Sync = { version: 0, outbox: [] };
+let saveKey = 'shelter';
 let timer = 0;
+let saveTimer = 0;
 let sending = false;
 let lost = false;
+let hashOf: ((at: number) => string) | null = null;
 
 /** Серверное время, мс. Без сервера — часы устройства */
 export function serverNow() {
@@ -29,6 +40,8 @@ export const net = {
   },
   /** игру открыли на другом устройстве: этому писать нельзя */
   onLost: null as (() => void) | null,
+  /** состояние разошлось с сервером: его запись уже в хранилище, игру нужно перезапустить */
+  onResync: null as (() => void) | null,
 };
 
 function readJson<T>(key: string): T | null {
@@ -45,6 +58,7 @@ function writeJson(key: string, v: unknown) {
     /* хранилище закрыто — живём в памяти */
   }
 }
+const keepSync = () => writeJson(SYNC_KEY, sync);
 
 async function api(method: string, path: string, body?: unknown, ms = 4000) {
   const ctl = new AbortController();
@@ -63,11 +77,19 @@ async function api(method: string, path: string, body?: unknown, ms = 4000) {
   }
 }
 
+function readSync(): Sync {
+  const s = readJson<Sync>(SYNC_KEY);
+  return s && typeof s.version === 'number' && Array.isArray(s.outbox) ? s : { version: 0, outbox: [] };
+}
+
 /**
- * Вход: сверить часы, получить аккаунт и сессию, подложить в хранилище сохранение сервера, если оно новее.
+ * Вход: сверить часы, получить аккаунт и сессию, подложить в хранилище запись сервера.
+ * Своя запись остаётся, только если сервер с тех пор не менялся: тогда её действия уйдут на сервер.
  * Вызывается до чтения сохранения. Без сервера тихо возвращает false.
  */
-export async function boot(saveKey: string): Promise<boolean> {
+export async function boot(key: string): Promise<boolean> {
+  saveKey = key;
+  sync = readSync();
   try {
     const t0 = Date.now();
     const t = await api('GET', '/api/time', undefined, 2500);
@@ -83,71 +105,110 @@ export async function boot(saveKey: string): Promise<boolean> {
     }
     const s = await api('POST', '/api/session');
     if (s.code === 401) {
-      // ключ этого устройства сервер не знает (данные сервера стёрли): начинаем с локальной записью как новый аккаунт
+      // ключ этого устройства сервер не знает (данные сервера стёрли): новый аккаунт
       account = null;
       localStorage.removeItem(ACCOUNT_KEY);
-      return boot(saveKey);
+      return boot(key);
     }
     if (s.code !== 200) return false;
     session = s.data.session as string;
-    version = s.data.version as number;
-    const sync = readJson<Sync>(SYNC_KEY) ?? { version: 0, dirty: true };
-    const remote = s.data.save as string | null;
-    const local = localStorage.getItem(saveKey);
-    if (local !== null && sync.dirty && (remote === null || sync.version === version)) {
-      // здесь играли без связи, а сервер с тех пор не менялся — отправляем своё
-      pending = local;
-      schedule(0);
-    } else if (remote !== null) {
-      // сервер главный: берём его запись; офлайн-изменения, которые с ней разошлись, откладываем копией
-      if (local !== null && sync.dirty && local !== remote) localStorage.setItem(`${saveKey}.offline.${Date.now()}`, local);
-      localStorage.setItem(saveKey, remote);
-      writeJson(SYNC_KEY, { version, dirty: false });
+    const version = s.data.version as number;
+    const remote = s.data.save as string;
+    const local = localStorage.getItem(key);
+    // своя запись остаётся, только если в ней есть неотправленные действия на той же версии сервера:
+    // их сервер проверит, а если запись подменили, отпечаток не сойдётся и игра возьмёт состояние сервера
+    const mine = local !== null && sync.version === version && sync.outbox.length > 0 && !sync.overflow;
+    if (!mine) {
+      // сервер главный; расходящуюся офлайн-запись откладываем копией
+      if (local !== null && local !== remote) localStorage.setItem(`${key}.offline.${Date.now()}`, local);
+      localStorage.setItem(key, remote);
+      sync = { version, outbox: [] };
+      keepSync();
     }
     online = true;
+    if (sync.outbox.length) schedule(FLUSH_MS);
     return true;
   } catch {
     return false;
   }
 }
 
-/** Записать сохранение на сервер (с задержкой: частые записи склеиваются) */
-export function push(text: string | null) {
-  writeJson(SYNC_KEY, { version, dirty: true });
-  if (!online || lost) return;
-  pending = text;
-  schedule(1500);
+/** Игра загрузила убежище: чем считать отпечаток состояния для сверки */
+export function attach(hash: (at: number) => string) {
+  hashOf = hash;
+  if (online && sync.outbox.length) schedule(FLUSH_MS);
+}
+
+/** Действие сделано (уже применено к состоянию игры): в очередь на сервер */
+export function send(st: Stamped) {
+  if (lost) return;
+  const out = sync.outbox;
+  const last = out[out.length - 1];
+  const a = st.a;
+  // ручной сбор идёт каждый кадр: подряд по одной точке склеиваем до секунды
+  if (a.t === 'hand' && last?.a.t === 'hand' && last.a.id === a.id && last.a.sec + a.sec <= 1) {
+    out[out.length - 1] = { at: st.at, a: { ...last.a, sec: last.a.sec + a.sec } as Action };
+  } else if (out.length >= MAX_OUTBOX) {
+    sync.overflow = true;
+  } else out.push(st);
+  clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(keepSync, 300);
+  if (online && !timer) schedule(FLUSH_MS);
 }
 
 function schedule(ms: number) {
   clearTimeout(timer);
-  timer = window.setTimeout(() => void flush(), ms);
+  timer = window.setTimeout(() => {
+    timer = 0;
+    void flush();
+  }, ms);
+}
+
+/** Сервер прислал своё состояние: оно в хранилище, игру — перезапустить */
+function adopt(save: unknown, version: number) {
+  if (typeof save !== 'string') return;
+  localStorage.setItem(saveKey, save);
+  sync = { version, outbox: [] };
+  keepSync();
+  lost = true; // до перезапуска больше ничего не шлём
+  net.onResync?.();
+}
+
+function body(n: number) {
+  const at = serverNow();
+  return { session, base: sync.version, acts: sync.outbox.slice(0, n), hashAt: at, hash: hashOf!(at) };
 }
 
 async function flush() {
-  if (sending || pending === undefined || lost) return;
+  if (sending || lost || !online || !hashOf || !sync.outbox.length) return;
   sending = true;
-  const text = pending;
-  pending = undefined;
+  // отпечаток — состояния после всех действий очереди, поэтому за раз шлём всю (кроме длинной офлайн-очереди)
+  const n = Math.min(sync.outbox.length, BATCH);
+  const whole = n === sync.outbox.length;
+  const b = whole ? body(n) : { ...body(n), hash: '' };
   try {
-    const r = await api('PUT', '/api/save', { session, base: version, save: text });
+    const r = await api('POST', '/api/act', b);
     if (r.code === 200) {
-      version = r.data.version as number;
-      if (pending === undefined) writeJson(SYNC_KEY, { version, dirty: false });
-    } else if (r.code === 423 || r.code === 409) {
+      const version = r.data.version as number;
+      // промежуточную часть длинной очереди не сверяем: отпечаток у игры — только после всей очереди
+      if (r.data.match === true || !whole) {
+        sync.outbox.splice(0, n);
+        sync.version = version;
+        keepSync();
+      } else adopt(r.data.save, version);
+    } else if (r.code === 423) {
       lost = true;
       net.onLost?.();
-    } else if (r.code >= 500 || r.code === 0) {
-      pending ??= text;
-      schedule(10_000);
-    } else console.warn('[net] сервер не принял сохранение:', r.code, r.data);
+    } else if (r.code === 409) {
+      // запись сервера ушла вперёд (ответ на прошлую посылку потерялся): берём её
+      adopt(r.data.save, r.data.version as number);
+    } else schedule(RETRY_MS);
   } catch {
-    // связь пропала — повторим позже, локальная запись цела
-    pending ??= text;
-    schedule(10_000);
+    // связь пропала — повторим позже, очередь цела
+    schedule(RETRY_MS);
   } finally {
     sending = false;
-    if (pending !== undefined && !lost) schedule(1500);
+    if (!lost && sync.outbox.length && !timer) schedule(FLUSH_MS);
   }
 }
 
@@ -159,24 +220,31 @@ export async function linkCode(): Promise<string | null> {
 }
 
 /** Ввести код с другого устройства: этот браузер становится тем же игроком. true — перезагрузить игру */
-export async function claimCode(code: string, saveKey: string): Promise<'ok' | 'bad' | 'offline'> {
+export async function claimCode(code: string, key: string): Promise<'ok' | 'bad' | 'offline'> {
   const r = await api('POST', '/api/link/claim', { code }).catch(() => null);
   if (!r) return 'offline';
   if (r.code !== 200) return 'bad';
   writeJson(ACCOUNT_KEY, r.data);
   // своё убежище этого устройства заменяется убежищем аккаунта
-  localStorage.removeItem(saveKey);
-  writeJson(SYNC_KEY, { version: 0, dirty: false });
+  localStorage.removeItem(key);
+  writeJson(SYNC_KEY, { version: -1, outbox: [] });
   return 'ok';
 }
 
-// уход со страницы — отправить, что не ушло
+/** Кнопка «Сброс» в отладке: забыть очередь (запись сервера сбросит действие dev) */
+export function forget() {
+  sync.outbox = [];
+  keepSync();
+}
+
+// уход со страницы — сохранить очередь и отправить, что не ушло
 addEventListener('pagehide', () => {
-  if (pending === undefined || lost || !online || !account) return;
-  fetch('/api/save', {
-    method: 'PUT',
+  keepSync();
+  if (!sync.outbox.length || lost || !online || !account || !hashOf || sending) return;
+  fetch('/api/act', {
+    method: 'POST',
     keepalive: true,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${account.id}.${account.token}` },
-    body: JSON.stringify({ session, base: version, save: pending }),
+    body: JSON.stringify(body(Math.min(sync.outbox.length, BATCH))),
   }).catch(() => {});
 });

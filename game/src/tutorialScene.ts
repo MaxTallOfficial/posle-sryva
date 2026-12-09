@@ -29,8 +29,8 @@ import type { Outline } from './outline';
 import { bodyRect, type Placeable, type Placer } from './place';
 import type { Opened } from './saveStore';
 import {
-  GATE_COST, STEPS, bedPhase, cacheOpen, currentGoal, currentStep, entries, hasFlag, hearRadio, openCache, openToolbox,
-  repairGate, sortieStub, syncTutorial, takeRustyAxe, type Found, type Shelter, type Target, type Yield,
+  GATE_COST, STEPS, bedPhase, cacheOpen, currentGoal, currentStep, entries, hasFlag, stepDone,
+  type Found, type Shelter, type Target, type Yield,
 } from './sim/index.ts';
 import type { Stations } from './stations';
 import { ITEM_NAME, MSG } from './strings';
@@ -117,7 +117,10 @@ export class TutorialScene {
   // ---------- шаги ----------
   /** Состояние поменялось (добыча, крафт, стройка, грядки): пройти выполненные шаги и обновить цель */
   sync() {
-    const done = syncTutorial(this.s, serverNow());
+    // шаги проходит действие: только когда есть что проходить, иначе каждая проверка ушла бы на сервер
+    const cur = currentStep(this.s);
+    const r = cur && stepDone(this.s, cur) ? this.d.save.act({ t: 'sync' }) : null;
+    const done = r?.t === 'sync' ? r.steps : [];
     for (const st of done) {
       const next = currentStep(this.s);
       this.d.gain.say(next ? MSG.stepDone(st.title, next.title) : MSG.tutorialDone, 'ready');
@@ -183,18 +186,24 @@ export class TutorialScene {
   tap(itemId: string): boolean {
     if (itemId === 'toolbox') {
       if (hasFlag(this.s, 'toolbox')) return false;
-      this.approach(itemId, 'open', () => this.found(openToolbox(this.s, Math.random), MSG.noteToolbox, () => this.d.bench.setToolbox(true)));
+      this.approach(itemId, 'open', () => this.found(this.find('toolbox'), MSG.noteToolbox, () => this.d.bench.setToolbox(true)));
       return true;
     }
     const p = this.props.get(itemId);
     if (!p) return false;
-    if (itemId === 'axe_rusty') this.approach(itemId, 'gather', () => this.found(takeRustyAxe(this.s), MSG.rustyAxe));
+    if (itemId === 'axe_rusty') this.approach(itemId, 'gather', () => this.found(this.find('axe_rusty'), MSG.rustyAxe));
     else if (itemId === 'cache') {
-      this.approach(itemId, 'open', () => this.found(openCache(this.s), MSG.noteCache));
+      this.approach(itemId, 'open', () => this.found(this.find('cache'), MSG.noteCache));
     } else if (itemId === 'pole') this.approach(itemId, 'idle', () => this.tapPole());
     else if (itemId === 'exit') this.approach(itemId, 'idle', () => this.sortie());
     else if (itemId === 'gate') this.approach(itemId, 'work_loop', () => this.gate());
     return true;
+  }
+
+  /** Находка или событие обучения — действием (sim/actions.ts) */
+  private find(what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate'): Found {
+    const r = this.d.save.act({ t: 'find', what });
+    return r.t === 'find' ? r : { ok: false, reason: 'locked' };
   }
 
   private found(r: Found, text: string, after?: () => void) {
@@ -214,7 +223,7 @@ export class TutorialScene {
   private tapPole() {
     if (currentStep(this.s)?.id === 'radio') {
       this.say(MSG.miraWho, MSG.miraFirst, () => {
-        this.found(hearRadio(this.s), MSG.friendsOpen);
+        this.found(this.find('radio'), MSG.friendsOpen);
       });
     } else this.d.gain.say(hasFlag(this.s, 'radio') ? MSG.poleQuiet : MSG.poleHiss);
   }
@@ -229,7 +238,7 @@ export class TutorialScene {
       return;
     }
     this.say(MSG.sortieWho, MSG.sortieStub, () => {
-      this.found(sortieStub(this.s), MSG.sortieLoot);
+      this.found(this.find('sortie'), MSG.sortieLoot);
     }, MSG.sortieGo);
   }
 
@@ -239,7 +248,7 @@ export class TutorialScene {
       this.d.gain.say(MSG.gateLater);
       return;
     }
-    const r = repairGate(this.s);
+    const r = this.find('gate');
     if (!r.ok) {
       const need = entries(GATE_COST).map(([id, n]) => `${ITEM_NAME[id].toLowerCase()} ${n}`).join(', ');
       this.d.gain.say(MSG.gateNeed(need));

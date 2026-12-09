@@ -37,7 +37,10 @@
         "--watch",
         "server/index.ts"
       ],
-      "port": 8787
+      "port": 8787,
+      "env": {
+        "DEV": "1"
+      }
     }
   ]
 }

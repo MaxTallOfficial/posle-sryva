@@ -1,0 +1,251 @@
+// Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
+// сервер применяет то же действие этим же кодом и сверяет итог: так добычу, износ и таймеры считает сервер,
+// а не присланное сохранение. Здесь нет ни часов, ни Math.random: время — в действии, случай — из shelter.rng.
+import { advance, build, collect, endTutorial, enqueue, type BuildResult, type EnqueueResult } from './craft.ts'
+import { BUILDINGS, RECIPES, type BuildingId, type RecipeId } from './craftData.ts'
+import { NODES, TOOLS, type NodeId, type ResourceId, type ToolId, type Yield } from './data.ts'
+import { gatherByHand, hit, isBroken, makeTool, pickTool, type HandResult, type HitResult, type Rng, type Tool } from './gather.ts'
+import { CROPS, dig, harvest, plant, sellBed, canMoveBed, type CropId } from './beds.ts'
+import {
+  hearRadio, openCache, openToolbox, recordCraft, recordGather, repairGate, sortieStub, syncTutorial, takeRustyAxe,
+  type Found, type Step,
+} from './tutorial.ts'
+import { mapPoint } from './map.ts'
+import { makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
+
+/** Сколько клеток от центра может стоять вещь: участок 96 × 80 м по 1 м с запасом. */
+const MAX_CELL = 80
+
+export type Action =
+  /** удар инструментом по точке; инструмент выбирается так же, как в игре (pickTool) */
+  | { t: 'hit'; id: string; def: NodeId; dev?: ToolId[] }
+  /** ручной сбор: сколько секунд герой собирал */
+  | { t: 'hand'; id: string; def: NodeId; sec: number }
+  | { t: 'enqueue'; recipe: RecipeId; count: number }
+  | { t: 'collect'; building: BuildingId }
+  /** построить, починить или улучшить; place — место новой постройки */
+  | { t: 'build'; building: BuildingId; place?: Spot }
+  /** переставить вещь на сетке */
+  | { t: 'place'; id: string; place: Spot }
+  | { t: 'dig'; id: string; place: Spot }
+  | { t: 'plant'; id: string; crop: CropId }
+  | { t: 'harvest'; id: string }
+  | { t: 'sell'; id: string }
+  | { t: 'find'; what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' }
+  /** пройти выполненные шаги обучения */
+  | { t: 'sync' }
+  /** кнопки отладки; сервер принимает только в режиме разработки */
+  | { t: 'dev'; what: 'end_tutorial' | 'rich' | 'reset' }
+
+export interface Spot {
+  i: number
+  j: number
+  rot: number
+}
+
+/** Действие с моментом серверного времени, когда оно сделано. */
+export interface Stamped {
+  at: number
+  a: Action
+}
+
+export type ActResult =
+  | ({ t: 'hit'; tool: Tool | null } & (HitResult | { ok: false; reason: 'no_tool' }))
+  | ({ t: 'hand'; ok: true } & HandResult)
+  | ({ t: 'enqueue' } & EnqueueResult)
+  | { t: 'collect'; ok: true; taken: Partial<Record<RecipeId, number>> }
+  | ({ t: 'build' } & BuildResult)
+  | { t: 'place'; ok: boolean }
+  | { t: 'dig'; ok: boolean; reason?: string; price?: number; toolBroke?: boolean }
+  | { t: 'plant'; ok: boolean }
+  | { t: 'harvest'; ok: boolean; gained: Yield }
+  | { t: 'sell'; ok: boolean; credits: number }
+  | ({ t: 'find' } & Found)
+  | { t: 'sync'; ok: true; steps: Step[] }
+  | { t: 'dev'; ok: boolean }
+  /** действие не прошло проверку формы: так бывает только у подделки или у старой версии игры */
+  | { t: 'bad'; ok: false; reason: string }
+
+export interface ActOptions {
+  /** принимать ли действия отладки (dev) */
+  dev?: boolean
+}
+
+/** Случайное число из состояния убежища: у игры и сервера одно и то же зерно — одни и те же находки. */
+export function shelterRng(s: Shelter): Rng {
+  return () => {
+    // mulberry32
+    let t = (s.rng = (s.rng + 0x6d2b79f5) >>> 0)
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const has = <T extends object>(table: T, v: unknown): v is keyof T => typeof v === 'string' && Object.hasOwn(table, v)
+const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 48 && /^[\w.\-]+$/.test(v)
+const isSpot = (v: unknown): v is Spot => {
+  const p = v as Spot
+  return typeof v === 'object' && v !== null && [p.i, p.j].every((x) => Number.isSafeInteger(x) && Math.abs(x) <= MAX_CELL)
+    && Number.isInteger(p.rot) && p.rot >= 0 && p.rot <= 3
+}
+
+/** Проверка формы действия, пришедшего по сети. null — годится. */
+export function badAction(a: unknown): string | null {
+  if (typeof a !== 'object' || a === null) return 'не объект'
+  const x = a as Record<string, unknown>
+  switch (x.t) {
+    case 'hit':
+      if (x.dev !== undefined && !(Array.isArray(x.dev) && x.dev.length <= 8 && x.dev.every((d) => has(TOOLS, d)))) return 'инструменты'
+      return isId(x.id) && has(NODES, x.def) ? null : 'точка'
+    case 'hand':
+      return isId(x.id) && has(NODES, x.def) && typeof x.sec === 'number' && x.sec >= 0 && x.sec <= 60 ? null : 'сбор'
+    case 'enqueue':
+      return has(RECIPES, x.recipe) && Number.isSafeInteger(x.count) && (x.count as number) >= 1 && (x.count as number) <= 100 ? null : 'очередь'
+    case 'collect':
+      return has(BUILDINGS, x.building) ? null : 'постройка'
+    case 'build':
+      return has(BUILDINGS, x.building) && (x.place === undefined || isSpot(x.place)) ? null : 'стройка'
+    case 'place':
+    case 'dig':
+      return isId(x.id) && isSpot(x.place) ? null : 'место'
+    case 'plant':
+      return isId(x.id) && has(CROPS, x.crop) ? null : 'посадка'
+    case 'harvest':
+    case 'sell':
+      return isId(x.id) ? null : 'грядка'
+    case 'find':
+      return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate'].includes(x.what as string) ? null : 'находка'
+    case 'sync':
+      return null
+    case 'dev':
+      return ['end_tutorial', 'rich', 'reset'].includes(x.what as string) ? null : 'отладка'
+    default:
+      return 'неизвестное действие'
+  }
+}
+
+/** Что можно переставлять по сетке (кроме грядок и построек — у них свои проверки). */
+const MOVABLE = new Set(['workbench', 'toolbox'])
+
+/**
+ * Применить действие к убежищу в момент now. Меняет s на месте; при отказе состояние не меняется
+ * (кроме касания точки — нетронутая точка заводится целой, это ничего не меняет в игре).
+ */
+export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): ActResult {
+  const bad = badAction(a)
+  if (bad) return { t: 'bad', ok: false, reason: bad }
+  advance(s.base, now)
+  const rng = shelterRng(s)
+  switch (a.t) {
+    case 'hit': {
+      const p = mapPoint(a.id)
+      if (!p) return { t: 'bad', ok: false, reason: 'точки нет на карте' }
+      // пень живёт под номером дерева: вид точки — из состояния, если её уже трогали
+      if ((s.nodes.get(a.id)?.def ?? p.def) !== a.def) return { t: 'bad', ok: false, reason: 'точка другого вида' }
+      const node = touchNode(s, a.id, p.def)
+      const dev = opts.dev && a.dev ? a.dev.map((d) => makeTool(d)) : []
+      const tool = pickTool(node, [...s.base.tools, ...dev]) ?? null
+      if (!tool) return { t: 'hit', tool: null, ok: false, reason: 'no_tool' }
+      const r = hit(node, tool, s.storage)
+      if (r.ok) {
+        if (r.toolBroke) s.base.tools = s.base.tools.filter((t) => !isBroken(t))
+        if (r.depleted) {
+          recordGather(s, node.def)
+          if (r.leaves) s.nodes.set(a.id, r.leaves)
+        }
+      }
+      return { t: 'hit', tool, ...r }
+    }
+    case 'hand': {
+      const p = mapPoint(a.id)
+      if (!p) return { t: 'bad', ok: false, reason: 'точки нет на карте' }
+      if ((s.nodes.get(a.id)?.def ?? p.def) !== a.def || NODES[a.def].mode !== 'hand') return { t: 'bad', ok: false, reason: 'точка не ручная' }
+      const node = touchNode(s, a.id, p.def)
+      const r = gatherByHand(node, a.sec, s.storage, rng)
+      if (r.depleted && r.units) recordGather(s, node.def)
+      return { t: 'hand', ok: true, ...r }
+    }
+    case 'enqueue':
+      return { t: 'enqueue', ...enqueue(s.base, s.storage, a.recipe, a.count, now) }
+    case 'collect': {
+      const taken = collect(s.base, s.storage, a.building, now)
+      recordCraft(s, taken)
+      return { t: 'collect', ok: true, taken }
+    }
+    case 'build': {
+      const r = build(s.base, s.storage, a.building, now)
+      if (r.ok && a.place) s.places.set('st.' + a.building, { ...a.place })
+      return { t: 'build', ...r }
+    }
+    case 'place': {
+      const id = a.id
+      const ok = MOVABLE.has(id)
+        || (id.startsWith('st.') && has(BUILDINGS, id.slice(3)) && !!s.base.buildings[id.slice(3) as BuildingId])
+        || (id.startsWith('bed.') && !!s.beds.get(id.slice(4)) && canMoveBed(s.beds.get(id.slice(4))!))
+      if (ok) s.places.set(id, { ...a.place })
+      return { t: 'place', ok }
+    }
+    case 'dig': {
+      const r = dig(s, a.id)
+      if (!r.ok) return { t: 'dig', ok: false, reason: r.reason }
+      s.places.set('bed.' + a.id, { ...a.place })
+      s.progress.dug++
+      return { t: 'dig', ok: true, price: r.price, toolBroke: r.toolBroke }
+    }
+    case 'plant': {
+      const r = plant(s, a.id, a.crop, now)
+      if (r.ok) s.progress.planted++
+      return { t: 'plant', ok: r.ok }
+    }
+    case 'harvest': {
+      const r = harvest(s, a.id, now)
+      if (!r.ok) return { t: 'harvest', ok: false, gained: {} }
+      s.progress.harvested++
+      return { t: 'harvest', ok: true, gained: r.gained }
+    }
+    case 'sell': {
+      const r = sellBed(s, a.id)
+      if (!r.ok) return { t: 'sell', ok: false, credits: 0 }
+      s.places.delete('bed.' + a.id)
+      return { t: 'sell', ok: true, credits: r.credits }
+    }
+    case 'find': {
+      const r = a.what === 'toolbox' ? openToolbox(s, rng)
+        : a.what === 'axe_rusty' ? takeRustyAxe(s)
+        : a.what === 'cache' ? openCache(s)
+        : a.what === 'radio' ? hearRadio(s)
+        : a.what === 'sortie' ? sortieStub(s)
+        : repairGate(s)
+      return { t: 'find', ...r }
+    }
+    case 'sync':
+      return { t: 'sync', ok: true, steps: syncTutorial(s, now) }
+    case 'dev': {
+      if (!opts.dev) return { t: 'dev', ok: false }
+      if (a.what === 'end_tutorial') endTutorial(s.base, now)
+      else if (a.what === 'rich') {
+        s.storage.addAll({
+          res_logs: 100, res_planks: 100, res_sticks: 20, res_wire: 20, res_stone: 100, res_blocks: 50, res_iron: 50,
+          res_scrap_iron: 60, res_scrap_copper: 30, res_scrap_lead: 15, res_copper: 20, res_flax: 15, res_cloth: 5,
+        } satisfies Partial<Record<ResourceId, number>>)
+      } else Object.assign(s, makeShelter(s.rng))
+      return { t: 'dev', ok: true }
+    }
+  }
+}
+
+/**
+ * Отпечаток состояния на момент at: очереди и стройка досчитаны до at, поэтому игра и сервер,
+ * досчитавшие их в разное время, получают одно и то же. FNV-1a, 32 бита — сверка, не защита.
+ */
+export function stateHash(s: Shelter, at: number): string {
+  const r = parseShelter(serializeShelter(s), at)
+  const text = r.ok ? serializeShelter(r.shelter) : serializeShelter(s)
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}

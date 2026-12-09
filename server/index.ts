@@ -1,18 +1,27 @@
 // Сервер игры (прототип, ТЗ убежища 9.5): серверное время, аккаунт без пароля, сохранение убежища,
 // одна живая сессия на аккаунт, перенос на другое устройство по коду. Без зависимостей: node server/index.ts.
-// Сохранение проверяется тем же разбором, что и в игре (game/src/sim/save.ts).
-// Пока сервер хранит состояние целиком; удары и добычу он начнёт считать сам вместе с бункерами.
+// Сервер считает сам: игра присылает действия (удар, сбор, очередь, стройка, грядка…), сервер применяет их
+// тем же кодом, что и игра (game/src/sim/actions.ts), и сверяет отпечаток состояния. Сохранение целиком не принимается.
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
-import { parseShelter } from '../game/src/sim/save.ts';
+import { makeShelter, parseShelter, serializeShelter } from '../game/src/sim/save.ts';
+import { act, stateHash, type Action, type Stamped } from '../game/src/sim/actions.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DATA = process.env.DATA_DIR ?? resolve(import.meta.dirname, 'data');
 const MAX_SAVE = 128 * 1024; // убежище — 5–20 КБ (ТЗ 9.5), с запасом
 const CODE_TTL = 10 * 60_000; // код переноса живёт 10 минут
+const MAX_ACTS = 400; // действий в одной посылке: игра шлёт раз в 0,5 с, после офлайна — больше
+/** кнопки отладки (конец обучения, ресурсы, сброс) и инструменты из адреса — только при DEV=1 */
+const DEV = process.env.DEV === '1';
+/** насколько вперёд игра может ошибаться во времени, мс */
+const AHEAD = 3000;
+/** сколько ударов и секунд сбора можно «накопить» паузой: дальше — не быстрее настоящего времени */
+const BURST = 2000;
+const HIT_MS = 350; // удар не чаще: самый быстрый замах в игре ~0,7 с
 mkdirSync(DATA, { recursive: true });
 
 interface Account {
@@ -23,6 +32,8 @@ interface Account {
   session: string;
   version: number;
   save: string | null;
+  /** время последнего применённого действия: следующие не могут быть раньше */
+  lastAt?: number;
   updatedAt: number;
   createdAt: number;
 }
@@ -88,6 +99,28 @@ function tooMany(ip: string) {
   return ++t.n > 10;
 }
 
+/** Темп: удары и ручной сбор не быстрее настоящего времени (с запасом на паузы). В памяти, на аккаунт. */
+const paces = new Map<string, { hit: number; hand: number }>();
+function paceOf(id: string) {
+  let p = paces.get(id);
+  if (!p) paces.set(id, (p = { hit: 0, hand: 0 }));
+  const q = p;
+  return {
+    allow(x: Action, at: number): boolean {
+      if (x?.t === 'hit') {
+        const next = Math.max(q.hit, at - BURST) + HIT_MS;
+        if (next > at + AHEAD) return false;
+        q.hit = next;
+      } else if (x?.t === 'hand' && typeof x.sec === 'number') {
+        const next = Math.max(q.hand, at - BURST) + x.sec * 1000;
+        if (next > at + AHEAD) return false;
+        q.hand = next;
+      }
+      return true;
+    },
+  };
+}
+
 async function body(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
@@ -123,26 +156,52 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
         const a = auth(req);
         if (!a) return send(res, 401, { error: 'auth' });
         a.session = randomBytes(12).toString('hex');
+        if (a.save === null) {
+          // новое убежище создаёт сервер: со своим зерном случайных чисел
+          a.save = serializeShelter(makeShelter(randomBytes(4).readUInt32BE()));
+          a.version++;
+          a.updatedAt = Date.now();
+        }
         store(a);
         return send(res, 200, { session: a.session, version: a.version, save: a.save, updatedAt: a.updatedAt, now: Date.now() });
       }
 
-      case 'PUT /api/save': {
+      // действия игрока: применить по порядку, ответить версией и тем, сошёлся ли отпечаток
+      case 'POST /api/act': {
         const a = auth(req);
         if (!a) return send(res, 401, { error: 'auth' });
-        const b = (await body(req)) as { session?: string; base?: number; save?: string | null };
+        const b = (await body(req)) as { session?: string; base?: number; acts?: Stamped[]; hashAt?: number; hash?: string };
         if (b.session !== a.session) return send(res, 423, { error: 'other_device' });
-        if (b.base !== a.version) return send(res, 409, { error: 'version', version: a.version });
-        if (b.save !== null) {
-          if (typeof b.save !== 'string' || b.save.length > MAX_SAVE) return send(res, 400, { error: 'size' });
-          const r = parseShelter(b.save, Date.now());
-          if (!r.ok) return send(res, 400, { error: 'invalid', reason: r.reason });
+        if (b.base !== a.version) return send(res, 409, { error: 'version', version: a.version, save: a.save });
+        if (!Array.isArray(b.acts) || b.acts.length > MAX_ACTS) return send(res, 400, { error: 'acts' });
+        const now = Date.now();
+        let at = a.lastAt ?? 0;
+        const r = parseShelter(a.save ?? serializeShelter(makeShelter()), Math.min(at, now));
+        if (!r.ok) return send(res, 500, { error: 'save' });
+        const s = r.shelter;
+        const pace = paceOf(a.id);
+        let rejected = 0;
+        for (const st of b.acts) {
+          // время действия — не раньше предыдущего и не позже настоящего
+          at = Math.min(now, Math.max(at, typeof st?.at === 'number' && Number.isFinite(st.at) ? st.at : now));
+          const x = st?.a as Action;
+          if (!pace.allow(x, at)) {
+            rejected++;
+            continue;
+          }
+          const res1 = act(s, x, at, { dev: DEV });
+          if (res1.t === 'bad' || (res1.t === 'dev' && !res1.ok)) rejected++;
         }
-        a.save = b.save ?? null;
+        a.save = serializeShelter(s);
+        a.lastAt = at;
         a.version++;
-        a.updatedAt = Date.now();
+        a.updatedAt = now;
         store(a);
-        return send(res, 200, { version: a.version, updatedAt: a.updatedAt });
+        const hashAt = Math.min(now + AHEAD, Math.max(at, typeof b.hashAt === 'number' ? b.hashAt : at));
+        const match = rejected === 0 && typeof b.hash === 'string' && stateHash(s, hashAt) === b.hash;
+        if (!match) console.warn('[server] расхождение', a.id, { rejected, acts: b.acts.length });
+        // не сошлось — игра берёт состояние сервера
+        return send(res, 200, match ? { version: a.version, match } : { version: a.version, match, save: a.save, lastAt: a.lastAt });
       }
 
       // перенос: старое устройство получает код, новое вводит его и получает тот же аккаунт

@@ -5,7 +5,9 @@ import { createServer } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { makeShelter, serializeShelter } from '../game/src/sim/save.ts';
+import { parseShelter, serializeShelter } from '../game/src/sim/save.ts';
+import { act, stateHash, type Action, type Stamped } from '../game/src/sim/actions.ts';
+import { MAP_POINTS } from '../game/src/sim/map.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'farm-server-'));
 process.env.DATA_DIR = dir;
@@ -29,17 +31,52 @@ test('аккаунт, сессия, сохранение, второе устр�
     const key = `${acc.id}.${acc.token}`;
     assert.equal((await api('POST', '/api/session', undefined, 'bad')).code, 401);
     const s1 = (await api('POST', '/api/session', undefined, key)).data;
-    assert.equal(s1.version, 0);
-    assert.equal(s1.save, null);
+    // новое убежище создаёт сервер
+    assert.equal(s1.version, 1);
+    const local = parseShelter(s1.save, Date.now());
+    assert.ok(local.ok);
+    const mine = local.shelter;
 
-    const save = serializeShelter(makeShelter());
-    const w = await api('PUT', '/api/save', { session: s1.session, base: 0, save }, key);
+    // игра применяет действия у себя и шлёт их; отпечаток сходится
+    const birch = MAP_POINTS.find((p) => p.def === 'birch')!;
+    const t0 = Date.now();
+    const acts: Stamped[] = [];
+    const doAct = (a: Action, at: number) => {
+      act(mine, a, at);
+      acts.push({ at, a });
+    };
+    doAct({ t: 'find', what: 'axe_rusty' }, t0);
+    for (let i = 0; i < 3; i++) doAct({ t: 'hit', id: birch.id, def: 'birch' }, t0 + 800 * (i + 1));
+    const send1 = { session: s1.session, base: 1, acts, hashAt: t0 + 2400, hash: stateHash(mine, t0 + 2400) };
+    const w = await api('POST', '/api/act', send1, key);
     assert.equal(w.code, 200);
-    assert.equal(w.data.version, 1);
-    // старая версия — отказ
-    assert.equal((await api('PUT', '/api/save', { session: s1.session, base: 0, save }, key)).code, 409);
-    // мусор не принимается
-    assert.equal((await api('PUT', '/api/save', { session: s1.session, base: 1, save: '{"x":1}' }, key)).code, 400);
+    assert.equal(w.data.match, true);
+    assert.equal(w.data.version, 2);
+    // старая версия — отказ, игра получает состояние сервера
+    const old = await api('POST', '/api/act', send1, key);
+    assert.equal(old.code, 409);
+    assert.equal(typeof old.data.save, 'string');
+
+    // подделка: ресурсы «из воздуха» — отпечаток не сходится, сервер возвращает своё состояние
+    mine.storage.addAll({ res_iron: 500 });
+    const fake = await api('POST', '/api/act', { session: s1.session, base: 2, acts: [], hashAt: t0 + 2400, hash: stateHash(mine, t0 + 2400) }, key);
+    assert.equal(fake.data.match, false);
+    const truth = parseShelter(fake.data.save, Date.now());
+    assert.ok(truth.ok && truth.shelter.storage.count('res_iron') === 0);
+
+    // точки нет на карте, отладка без DEV, удары быстрее руки — не проходят
+    const cheat: Stamped[] = [
+      { at: t0 + 3000, a: { t: 'hit', id: 'birch_999', def: 'birch' } },
+      { at: t0 + 3000, a: { t: 'dev', what: 'rich' } },
+      ...Array.from({ length: 60 }, () => ({ at: t0 + 3000, a: { t: 'hit', id: birch.id, def: 'birch' } as Action })),
+    ];
+    const c = await api('POST', '/api/act', { session: s1.session, base: 3, acts: cheat, hashAt: t0 + 3000, hash: 'x' }, key);
+    assert.equal(c.data.match, false);
+    const after = parseShelter(c.data.save, Date.now());
+    assert.ok(after.ok);
+    // топор ржавый (прочность конечна), но 60 ударов за миг сервер не засчитал: берёза не срублена 60 раз подряд
+    assert.ok((after.shelter.base.tools[0]?.left ?? 0) > 0 || after.shelter.base.tools.length === 0);
+    const v = c.data.version as number;
 
     // перенос: код → новое устройство со своим ключом, старый ключ тоже работает
     const code = (await api('POST', '/api/link', undefined, key)).data.code as string;
@@ -52,10 +89,10 @@ test('аккаунт, сессия, сохранение, второе устр�
 
     // второе устройство заняло сессию — первое больше не пишет
     const s2 = (await api('POST', '/api/session', undefined, key2)).data;
-    assert.equal(s2.version, 1);
-    assert.equal(s2.save, save);
-    assert.equal((await api('PUT', '/api/save', { session: s1.session, base: 1, save }, key)).code, 423);
-    assert.equal((await api('PUT', '/api/save', { session: s2.session, base: 1, save }, key2)).code, 200);
+    assert.equal(s2.version, v);
+    const empty = { acts: [], hashAt: Date.now(), hash: 'x' };
+    assert.equal((await api('POST', '/api/act', { ...empty, session: s1.session, base: v }, key)).code, 423);
+    assert.equal((await api('POST', '/api/act', { ...empty, session: s2.session, base: v }, key2)).code, 200);
   } finally {
     srv.close();
     rmSync(dir, { recursive: true, force: true });

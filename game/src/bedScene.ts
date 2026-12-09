@@ -20,7 +20,7 @@ import type { Outline } from './outline';
 import type { Placeable, Placer } from './place';
 import type { Opened } from './saveStore';
 import {
-  bedPhase, canDig, canMoveBed, dig, digPrice, growth, harvest, plant, seedFor, sellBed, sellPrice,
+  bedPhase, canDig, canMoveBed, digPrice, growth, seedFor, sellPrice,
   type Bed, type Shelter,
 } from './sim/index.ts';
 import { iconUrl, type Stations } from './stations';
@@ -130,14 +130,13 @@ export class BedScene {
     const g = this.ghostView;
     if (!g) return { ok: false, why: MSG.noBed };
     if (!this.d.placer.fits(g.item)) return { ok: false, why: MSG.cantDig };
-    const r = dig(this.shelter, g.id);
-    if (!r.ok) return { ok: false, why: REASON[r.reason] };
+    const r = this.d.save.act({ t: 'dig', id: g.id, place: { i: g.item.origin.i, j: g.item.origin.j, rot: g.item.rot } });
+    if (!r.ok || r.t !== 'dig') return { ok: false, why: r.t === 'dig' && r.reason ? REASON[r.reason as keyof typeof REASON] ?? MSG.cantDig : MSG.cantDig };
     g.ghost = false;
     this.ghostView = null;
     this.d.placer.focus(null);
-    this.shelter.places.set(g.item.id, { i: g.item.origin.i, j: g.item.origin.j, rot: g.item.rot });
     this.setAlpha(g, 1);
-    this.d.gain.say(MSG.bedDug(r.price), 'bed');
+    this.d.gain.say(MSG.bedDug(r.price ?? 0), 'bed');
     if (r.toolBroke) this.d.gain.say(MSG.shovelBroke, 'tool_shovel_wood');
     this.walkAndPlay(g, 'dig');
     this.d.save.save();
@@ -156,9 +155,8 @@ export class BedScene {
   sell(id: string) {
     const v = this.views.get(id);
     if (!v) return;
-    const r = sellBed(this.shelter, id);
-    if (!r.ok) return;
-    this.shelter.places.delete(v.item.id);
+    const r = this.d.save.act({ t: 'sell', id });
+    if (!r.ok || r.t !== 'sell') return;
     this.d.placer.focus(null);
     this.drop(v);
     this.d.gain.say(MSG.bedSold(r.credits), 'bed');
@@ -193,8 +191,8 @@ export class BedScene {
       if (!b) return;
       const at = serverNow();
       if (bedPhase(b, at) === 'ripe') {
-        const r = harvest(this.shelter, v.id, at);
-        if (!r.ok) return;
+        const r = this.d.save.act({ t: 'harvest', id: v.id });
+        if (!r.ok || r.t !== 'harvest') return;
         for (const [res, n] of Object.entries(r.gained) as [keyof typeof ITEM_NAME, number][]) {
           this.d.gain.gain(res as never, n, this.shelter.storage.count(res as never));
         }
@@ -202,7 +200,7 @@ export class BedScene {
         this.d.onChange('harvested');
       } else if (bedPhase(b, at) === 'empty') {
         const crop = seedFor(this.shelter.storage);
-        if (!crop || !plant(this.shelter, v.id, crop, at).ok) return;
+        if (!crop || !this.d.save.act({ t: 'plant', id: v.id, crop }).ok) return;
         this.d.save.save();
         this.d.onChange('planted');
       }

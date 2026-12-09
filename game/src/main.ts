@@ -45,8 +45,8 @@ import { createGround } from './ground';
 import { Hero } from './hero';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 import { GatherScene, devToolsFrom } from './gatherScene';
-import { openSave, SAVE_KEY, type Opened, type TextStore } from './saveStore';
-import { boot, push, serverNow } from './net';
+import { openSave, SAVE_KEY, type Opened } from './saveStore';
+import { attach, boot, forget, net, send, serverNow } from './net';
 import { createAccountUi } from './ui/account';
 import { BedScene } from './bedScene';
 import { TutorialScene } from './tutorialScene';
@@ -54,7 +54,7 @@ import { createGainHud } from './ui/gain';
 import { Stations } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createBuildBar, type BuildBar } from './ui/build';
-import { dayTime, endTutorial, minutesLeft, recordCraft, recordGather, type BuildingId } from './sim/index.ts';
+import { dayTime, minutesLeft, stateHash, type BuildingId } from './sim/index.ts';
 import { MSG } from './strings';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -408,21 +408,18 @@ async function load() {
   hero.onStartMove = () => iso.resume();
 
   // ---------- добыча и сохранение ----------
-  // сервер главный: сначала подложить его запись (если он доступен), потом читать; запись идёт и туда
+  // сервер главный: сначала подложить его запись (если он доступен), потом читать.
+  // Дальше каждое изменение — действие (save.act): оно применяется здесь и уходит на сервер, сервер считает сам
   await boot(SAVE_KEY);
-  const synced: TextStore = {
-    getItem: (k) => localStorage.getItem(k),
-    setItem: (k, v) => {
-      localStorage.setItem(k, v);
-      if (k === SAVE_KEY) push(v);
-    },
-    removeItem: (k) => {
-      localStorage.removeItem(k);
-      if (k === SAVE_KEY) push(null);
-    },
+  const save = openSave(() => localStorage, serverNow(), { now: serverNow, send, dev: import.meta.env.DEV });
+  attach((at) => stateHash(save.shelter, at));
+  // состояние разошлось с сервером (его запись уже в хранилище): перезапуск с ней
+  net.onResync = () => {
+    save.lock();
+    location.reload();
   };
-  const save = openSave(() => synced, serverNow());
   opened = save;
+  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
@@ -432,10 +429,8 @@ async function load() {
     hud: gain,
     devTools: devToolsFrom(location.search),
     kick: (k) => iso.kick(k),
-    onGather: (def) => {
-      recordGather(save.shelter, def);
-      tut?.sync();
-    },
+    // счётчик обучения ведёт само действие (sim/actions.ts)
+    onGather: () => tut?.sync(),
   });
 
   // ---------- постройки, окно производства, стройка ----------
@@ -457,15 +452,12 @@ async function load() {
     buildBar?.refresh();
     tut?.sync();
   };
-  st.onCollect = (taken) => recordCraft(save.shelter, taken);
 
   // ---------- грядки и обучение ----------
   beds = await BedScene.create({
     scene, placer, outline, shadows, toonify, hero, save, gain, stations: st,
     model: () => heroModel,
-    onChange: (what) => {
-      if (what !== 'sold') save.shelter.progress[what]++;
-      save.save();
+    onChange: () => {
       buildBar?.refresh();
       tut?.sync();
       hud.set({ credits: save.shelter.credits });
@@ -737,22 +729,24 @@ function setMowerState(s: MowerState) {
 }
 // отладка убежища: конец обучения (таймеры настоящие, стройки с временем), ресурсы, начать заново
 document.getElementById('tutorialEnd')!.addEventListener('click', () => {
-  if (!stations) return;
-  endTutorial(stations.base, serverNow());
+  if (!stations || !opened) return;
+  opened.act({ t: 'dev', what: 'end_tutorial' });
   stations.commit();
 });
 document.getElementById('rich')!.addEventListener('click', () => {
   if (!stations) return;
-  stations.storage.addAll({
-    res_logs: 100, res_planks: 100, res_sticks: 20, res_wire: 20, res_stone: 100, res_blocks: 50, res_iron: 50,
-    res_scrap_iron: 60, res_scrap_copper: 30, res_scrap_lead: 15, res_copper: 20, res_flax: 15, res_cloth: 5,
-  });
+  if (!opened) return;
+  opened.act({ t: 'dev', what: 'rich' });
   stations.commit();
 });
 document.getElementById('reset')!.addEventListener('click', () => {
   if (!confirm(MSG.resetAsk)) return;
-  if (opened) opened.wipe();
-  else localStorage.removeItem('shelter');
+  // сброс — тоже действие: иначе сервер при входе вернёт прежнее убежище
+  if (opened) opened.act({ t: 'dev', what: 'reset' });
+  else {
+    forget();
+    localStorage.removeItem('shelter');
+  }
   location.reload();
 });
 stateBtn.addEventListener('click', () => {
