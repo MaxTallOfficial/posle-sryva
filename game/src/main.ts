@@ -21,6 +21,8 @@ import {
 } from '@babylonjs/core';
 import mowerUrl from '../../art/export/mower.glb?url';
 import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
+// торговый терминал — модель 2.0 (Tripo, art/concept/tripo/terminal)
+import terminalUrl from '../../art/export/terminal_v2.glb?url';
 import bench0Url from '../../art/export/workbench_0.glb?url';
 import bench1Url from '../../art/export/workbench_1.glb?url';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
@@ -52,6 +54,7 @@ import { ModError, openWorld, showWorldBadge } from './mods';
 import { BedScene } from './bedScene';
 import { TutorialScene } from './tutorialScene';
 import { createGainHud } from './ui/gain';
+import { createTradeWindow, type TradeWindow } from './ui/trade';
 import { Stations } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createBuildBar, type BuildBar } from './ui/build';
@@ -138,6 +141,8 @@ shadows.getShadowMap()!.getCustomRenderList = (_layer, list, n) => {
 // фонарь героя (ночью): справа на груди, гнездо chest_r
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
 const HERO = [1.15, 0.3] as const;
+// торговый терминал: восток, север, м (в прототипе двора — у края, по ТЗ — сразу за воротами справа)
+const TERMINAL_AT = [-7.5, 8.25] as const;
 // Фонарь едет с героем: направление — в осях героя (вперёд и вниз), место каждый кадр берётся из гнезда chest_r
 const heroRoot = new TransformNode('hero', scene);
 const lamp = new SpotLight('lamp', new Vector3(0.17, 1.3, 0.11), new Vector3(0, -0.62, 1).normalize(), (120 * Math.PI) / 180, 5, scene);
@@ -346,10 +351,10 @@ async function load() {
 
   // убежище: верстак (сломан → ур. 1), ящик прежнего хозяина, остов косилки
   const glb = (url: string) => ImportMeshAsync(url, scene, { pluginExtension: '.glb' });
-  const [b0, b1, box, wreck] = await Promise.all([
-    glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl),
+  const [b0, b1, box, wreck, term] = await Promise.all([
+    glb(bench0Url), glb(bench1Url), glb(toolboxUrl), glb(mowerWreckUrl), glb(terminalUrl),
   ]);
-  for (const a of [b0, b1, box, wreck]) {
+  for (const a of [b0, b1, box, wreck, term]) {
     toonify(a.meshes);
     for (const m of a.meshes) {
       m.receiveShadows = true;
@@ -376,6 +381,12 @@ async function load() {
   outline.add(wreck.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 5);
   outline.add(wreck.meshes.filter(isDetail), 5, true);
   outline.add(wreck.meshes.filter(isLoose), 0);
+
+  // торговый терминал (ТЗ 4.2): стоит и работает с начала, 2 × 1 клетки, экраном на юг; не переносится
+  const termHolder = new TransformNode('terminalHolder', scene);
+  term.meshes[0].parent = termHolder;
+  placer.add({ id: 'terminal', node: termHolder, w: 2, d: 1, rot: 0, movable: false, at: v3(TERMINAL_AT[0], TERMINAL_AT[1], 0) });
+  outline.add(term.meshes.filter((m) => m.getTotalVertices() > 0), 7);
 
   scene.onBeforeRenderObservable.add(() => {
     if (!bench) return;
@@ -426,6 +437,14 @@ async function load() {
     location.reload();
   };
   opened = save;
+  trade = createTradeWindow(hud.root, save, {
+    changed: () => {
+      hud.set({ credits: save.shelter.credits });
+      buildBar?.refresh();
+      tut?.sync();
+    },
+    say: (t) => gain.say(t, 'coin'),
+  });
   if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
@@ -491,6 +510,7 @@ async function load() {
 let beds: BedScene | null = null;
 let tut: TutorialScene | null = null;
 let gather: GatherScene | null = null;
+let trade: TradeWindow | null = null;
 let opened: Opened | null = null;
 let stations: Stations | null = null;
 let craft: CraftWindow | null = null;
@@ -539,6 +559,10 @@ function useItem(item: Placeable) {
   if (tut?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id)) return;
   gather?.cancel();
   const r = placer.rectOf(item);
+  if (item.id === 'terminal') {
+    hero.approach(bodyRect(item, r) ?? r, () => trade?.open());
+    return;
+  }
   hero.approach(bodyRect(item, r) ?? r, () => interact(item.id));
 }
 
@@ -607,6 +631,8 @@ const hud = createHud(canvas, {
     else console.log('[hud] закладка:', name);
   },
   collectAll: () => stations?.collectAll(),
+  // тап по кредитам — торговый терминал (Интерфейс 6)
+  credits: () => trade?.open(),
   goal: () => tut?.toggleCard(),
   menu: () => help.toggle(),
   entry: (e) => {

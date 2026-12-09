@@ -11,6 +11,8 @@ import {
   type Found, type Step,
 } from './tutorial.ts'
 import { mapPoint } from './map.ts'
+import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
+import { RESOURCES } from './data.ts'
 import { makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
 /** Сколько клеток от центра может стоять вещь: участок 96 × 80 м по 1 м с запасом. */
@@ -31,6 +33,9 @@ export type Action =
   | { t: 'plant'; id: string; crop: CropId }
   | { t: 'harvest'; id: string }
   | { t: 'sell'; id: string }
+  /** торговый терминал: купить у торговца, продать со склада */
+  | { t: 'buy'; item: ResourceId; count: number }
+  | { t: 'trade_sell'; item: ResourceId; count: number }
   | { t: 'find'; what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' }
   /** пройти выполненные шаги обучения */
   | { t: 'sync' }
@@ -60,6 +65,8 @@ export type ActResult =
   | { t: 'plant'; ok: boolean }
   | { t: 'harvest'; ok: boolean; gained: Yield }
   | { t: 'sell'; ok: boolean; credits: number }
+  | ({ t: 'buy' } & TradeResult)
+  | ({ t: 'trade_sell' } & TradeResult)
   | ({ t: 'find' } & Found)
   | { t: 'sync'; ok: true; steps: Step[] }
   | { t: 'dev'; ok: boolean }
@@ -114,6 +121,9 @@ export function badAction(a: unknown): string | null {
     case 'harvest':
     case 'sell':
       return isId(x.id) ? null : 'грядка'
+    case 'buy':
+    case 'trade_sell':
+      return has(RESOURCES, x.item) && Number.isSafeInteger(x.count) && (x.count as number) >= 1 && (x.count as number) <= MAX_TRADE ? null : 'торговля'
     case 'find':
       return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate'].includes(x.what as string) ? null : 'находка'
     case 'sync':
@@ -210,6 +220,10 @@ export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): 
       s.places.delete('bed.' + a.id)
       return { t: 'sell', ok: true, credits: r.credits }
     }
+    case 'buy':
+      return { t: 'buy', ...buy(s, a.item, a.count) }
+    case 'trade_sell':
+      return { t: 'trade_sell', ...sell(s, a.item, a.count, now) }
     case 'find': {
       const r = a.what === 'toolbox' ? openToolbox(s, rng)
         : a.what === 'axe_rusty' ? takeRustyAxe(s)

@@ -1,98 +1,134 @@
 {
   "res_logs": {
-    "name": "Брёвна"
+    "name": "Брёвна",
+    "sell": 1
   },
   "res_planks": {
-    "name": "Доски"
+    "name": "Доски",
+    "sell": 3
   },
   "res_sticks": {
-    "name": "Палки"
+    "name": "Палки",
+    "buy": 3,
+    "sell": 1
   },
   "res_wire": {
-    "name": "Проволока"
+    "name": "Проволока",
+    "buy": 6,
+    "sell": 2
   },
   "res_stone": {
-    "name": "Камень"
+    "name": "Камень",
+    "sell": 1
   },
   "res_scrap_iron": {
-    "name": "Лом железа"
+    "name": "Лом железа",
+    "sell": 2
   },
   "res_scrap_copper": {
-    "name": "Лом меди"
+    "name": "Лом меди",
+    "sell": 3
   },
   "res_scrap_lead": {
-    "name": "Лом свинца"
+    "name": "Лом свинца",
+    "sell": 3
   },
   "seed_potato": {
-    "name": "Семена картофеля"
+    "name": "Семена картофеля",
+    "buy": 5,
+    "sell": 2
   },
   "seed_carrot": {
-    "name": "Семена моркови"
+    "name": "Семена моркови",
+    "buy": 7,
+    "sell": 3
   },
   "res_blocks": {
-    "name": "Блоки"
+    "name": "Блоки",
+    "sell": 3
   },
   "res_iron": {
-    "name": "Железо"
+    "name": "Железо",
+    "sell": 7
   },
   "res_copper": {
-    "name": "Медь"
+    "name": "Медь",
+    "sell": 10
   },
   "res_lead": {
-    "name": "Свинец"
+    "name": "Свинец",
+    "sell": 10
   },
   "res_cable": {
-    "name": "Провод"
+    "name": "Провод",
+    "sell": 6
   },
   "res_flax": {
-    "name": "Лён"
+    "name": "Лён",
+    "sell": 2
   },
   "res_cloth": {
-    "name": "Ткань"
+    "name": "Ткань",
+    "sell": 6
   },
   "med_bandage": {
-    "name": "Бинт"
+    "name": "Бинт",
+    "sell": 8
   },
   "part_chip": {
-    "name": "Плата"
+    "name": "Плата",
+    "sell": 30
   },
   "part_frame_1": {
-    "name": "Каркас I"
+    "name": "Каркас I",
+    "sell": 40
   },
   "part_drive_1": {
-    "name": "Привод I"
+    "name": "Привод I",
+    "sell": 40
   },
   "part_control_1": {
-    "name": "Плата управления I"
+    "name": "Плата управления I",
+    "sell": 60
   },
   "crop_potato": {
-    "name": "Картофель"
+    "name": "Картофель",
+    "sell": 3
   },
   "crop_carrot": {
-    "name": "Морковь"
+    "name": "Морковь",
+    "sell": 4
   },
   "food_baked_potato": {
-    "name": "Печёный картофель"
+    "name": "Печёный картофель",
+    "sell": 8
   },
   "food_canned": {
-    "name": "Консервы"
+    "name": "Консервы",
+    "sell": 10
   },
   "herb_chamomile": {
-    "name": "Ромашка"
+    "name": "Ромашка",
+    "sell": 3
   },
   "core_simple": {
-    "name": "Простое ядро"
+    "name": "Простое ядро",
+    "sell": 150
   },
   "bp_fragment": {
-    "name": "Обрывок чертежа"
+    "name": "Обрывок чертежа",
+    "sell": 100
   },
   "gun_zip_revolver": {
-    "name": "Самопал"
+    "name": "Самопал",
+    "sell": 60
   },
   "ammo_scrap": {
-    "name": "Патроны"
+    "name": "Патроны",
+    "sell": 1
   },
   "wpn_pipe": {
-    "name": "Труба"
+    "name": "Труба",
+    "sell": 15
   }
 }

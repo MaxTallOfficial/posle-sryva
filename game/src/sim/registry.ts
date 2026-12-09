@@ -20,6 +20,10 @@ export type Yield = Partial<Record<string, number>>
 export interface ResourceDef {
   id: string
   name: string
+  /** торговец продаёт за столько кредитов; нет — не продаёт */
+  buy?: number
+  /** торговец покупает за столько кредитов (до снижения от продаж); нет — не берёт */
+  sell?: number
 }
 
 export type ToolKind = 'axe' | 'pickaxe' | 'shovel'
@@ -184,7 +188,9 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
   // сначала ресурсы и инструменты: на них ссылаются остальные
   for (const [id, r] of Object.entries(merged.resources)) {
     const c = check(errors, `resources/${id}`, r)
-    reg.resources[id] = { id, name: c.str('name') }
+    const buy = c.opt('buy', 1, 100000)
+    const sell = c.opt('sell', 1, 100000)
+    reg.resources[id] = { id, name: c.str('name'), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}) }
   }
   for (const [id, r] of Object.entries(merged.tools)) {
     const c = check(errors, `tools/${id}`, r)
@@ -261,6 +267,8 @@ interface Check {
   str(f: string): string
   num(f: string, min: number, max: number): number
   int(f: string, min: number, max: number): number
+  /** необязательное целое: поля нет — undefined */
+  opt(f: string, min: number, max: number): number | undefined
   bool(f: string): boolean
   oneOf<T extends string>(f: string, values: readonly T[]): T
   ref(f: string, exists: (k: string) => boolean, what: string): string
@@ -290,6 +298,9 @@ function check(errors: string[], where: string, raw: unknown): Check {
       if (Number.isSafeInteger(v) && (v as number) >= min && (v as number) <= max) return v as number
       bad(f, `нужно целое от ${min} до ${max}`)
       return min
+    },
+    opt(f, min, max) {
+      return r[f] === undefined ? undefined : this.int(f, min, max)
     },
     bool(f) {
       if (typeof r[f] === 'boolean') return r[f] as boolean

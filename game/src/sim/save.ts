@@ -8,6 +8,7 @@ import { makeProgress, STEPS, type Progress } from './tutorial.ts'
 import { Storage } from './storage.ts'
 import { registry } from './content.ts'
 import { anyKey } from './registry.ts'
+import { makeTrade, type Trade } from './trade.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
 export const SAVE_VERSION = 1
@@ -35,6 +36,8 @@ export interface Shelter {
    * точки, постройки, урожай. Не стирается: вернули мод — вернулось и это.
    */
   lost: Lost
+  /** Продажи торговцу за текущие сутки: от них падает цена (sim/trade.ts). */
+  trade: Trade
 }
 
 /** Сырые записи сохранения с ключами, которых нет в реестре. */
@@ -71,7 +74,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(),
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(),
   }
 }
 
@@ -93,6 +96,7 @@ export function serializeShelter(s: Shelter): string {
     beds: Object.fromEntries(s.beds),
     progress: s.progress,
     rng: s.rng,
+    trade: s.trade,
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -141,6 +145,8 @@ export function parseShelter(text: string, now: number): ParseResult {
       // поля нет в записях до 2026-12-09 (сервер считает сам): зерно 1 у игры и у сервера одинаково
       rng: raw.rng === undefined ? 1 : int(raw.rng, 'зерно') >>> 0,
       lost: L,
+      // поля нет в записях до 2026-12-09 (торговец): продаж не было; товар неизвестного мода в счёт не идёт
+      trade: raw.trade === undefined ? makeTrade() : readTrade(raw.trade),
     }
     advance(shelter.base, now)
     return { ok: true, shelter }
@@ -229,6 +235,11 @@ function counts<T extends object>(table: T, v: unknown, what: string, stash?: Re
     } else fail(`${what} (${id})`)
   }
   return out
+}
+
+function readTrade(v: unknown): Trade {
+  const r = obj(v, 'торговля')
+  return { day: Number.isSafeInteger(r.day) ? (r.day as number) : fail('торговля'), sold: counts(RESOURCES, r.sold, 'продано', {}) }
 }
 
 function readYield(v: unknown, what: string, stash?: Record<string, number>): Yield {

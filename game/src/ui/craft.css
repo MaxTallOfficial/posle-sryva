@@ -394,3 +394,25 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .ac-lost { z-index: 30; }
 .ac-lost .hp-pop { width: 420px; text-align: center; }
 .ac-lost h3 { margin: 0 0 8px; font: 600 20px/24px var(--font); }
+
+/* ---------- торговый терминал (ui/trade.ts) ---------- */
+.hp-pop.tr-pop { width: 1160px; }
+.tr-pop .tr-credits { margin-left: auto; margin-right: 14px; font: 700 18px/22px var(--font); }
+.tr-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 20px; }
+/* продажа в две колонки: окно шире и ниже — на телефоне боком крупнее */
+.tr-pop .tr-sell ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
+.tr-cols section + section { padding-left: 20px; border-left: 1px dashed rgba(35, 28, 21, .35); }
+.tr-pop h4 { margin: 0 0 6px; font: 600 11px/14px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.tr-pop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tr-pop li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.tr-pop li img, .tr-pop li .cw-noicon { display: block; }
+.tr-name { display: flex; flex-direction: column; min-width: 0; }
+.tr-name b { font: 600 14px/17px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-name small { font: 500 12px/15px var(--font); color: var(--ink-2); }
+.tr-price { font: 700 14px/17px var(--font); white-space: nowrap; }
+.tr-price.down { color: #8a3b12; }
+.tr-btns { display: flex; gap: 4px; }
+.jh .tr-pop .j-btn { height: 34px; min-width: 40px; padding: 0 10px; font: 600 13px/1 var(--font); color: var(--ink);
+  background: var(--light); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(10, 8, 6, .35); }
+.jh .tr-pop .j-btn[disabled] { opacity: .35; cursor: default; box-shadow: none; }
+.tr-empty, .tr-reset { margin: 8px 0 0; font: 500 12px/16px var(--font); color: var(--ink-2); }
