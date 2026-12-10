@@ -1,14 +1,14 @@
 // Бумажки добычи в HUD «Журнал»: «+2 доски, на складе 6» и короткие причины («Нужна кирка»).
 // Тексты черновые — финальные даст копирайтер (design/Голос игры.md).
 import './gain.css';
-import type { ResourceId } from '../sim/index.ts';
+import { registry, type ResourceId } from '../sim/index.ts';
 import { ITEM_NAME } from '../strings';
 import { torn } from './hud';
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,med_*,food_*,tool_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,bed,bed_planted,note}_128.png', {
   query: '?url', import: 'default', eager: true,
 });
-const iconUrl = (id: string) => ICONS[`../../../art/export/icons/${id}_128.png`];
+const iconUrl = (id: string) => registry().icons[id] ?? ICONS[`../../../art/export/icons/${id}_128.png`];
 
 // 1, 2–4, 5 и больше. Только то, что дают точки добычи
 const WORDS: Partial<Record<ResourceId, [string, string, string]>> = {

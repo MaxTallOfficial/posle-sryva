@@ -209,10 +209,10 @@ function lookOf(p: Point): string {
   return POINTS.find((q) => q.def === kin && LOOKS[q.look])?.look ?? p.look;
 }
 
-const toolUrl = (id: ToolId) => (['tool_axe_stone', 'tool_pick_stone', 'tool_shovel_wood'].includes(id) ? toolsHeroUrl : toolsT1Url);
+const toolUrl = (id: ToolId) => registry().models[id] ?? (['tool_axe_stone', 'tool_pick_stone', 'tool_shovel_wood'].includes(id) ? toolsHeroUrl : toolsT1Url);
 // инструмент из мода без своей модели (вид из данных — этап М2, design/Моды.md 3) — в руках железный того же вида
 const CORE_LOOK: Record<string, ToolId> = { axe: 'tool_axe_1', pickaxe: 'tool_pick_1', shovel: 'tool_shovel_1' };
-const toolLook = (id: ToolId): ToolId => (id.includes(':') ? CORE_LOOK[TOOLS[id].kind] : id);
+const toolLook = (id: ToolId): ToolId => (id.includes(':') && !registry().models[id] ? CORE_LOOK[TOOLS[id].kind] : id);
 
 // тексты черновые (ТЗ 6.3)
 const TOOL_TEXT = {

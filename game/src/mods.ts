@@ -53,6 +53,10 @@ export async function fetchPack(id: string, base = `${import.meta.env.BASE_URL}m
   } catch (e) {
     throw new ModError([`${id}: ${e instanceof Error ? e.message : String(e)}`]);
   }
+  // пути ./x.glb в assets.json считаются от папки мода
+  for (const group of [pack.assets?.models, pack.assets?.icons]) {
+    for (const [k, u] of Object.entries(group ?? {})) if (typeof u === 'string' && u.startsWith('./')) group![k] = `${base}${id}/${u.slice(2)}`;
+  }
   if (pack.id !== id) throw new ModError([`${id}: в mod.json другое имя — ${pack.id}`]);
   return pack;
 }

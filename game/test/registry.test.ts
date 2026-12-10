@@ -267,3 +267,14 @@ test('вид точки из данных: модель из assets.json, пол
   const text = bad.ok ? '' : bad.errors.join('\n')
   for (const part of ['view/model', 'view.clip', 'view/cells', 'view/speed']) assert.ok(text.includes(part), part + '\n' + text)
 })
+
+test('значки мода по ключу: проверяются, чужой ключ и не картинка — ошибка', () => {
+  const base = { id: 'icomod', version: '1', data: {} }
+  const ok = buildRegistry([CORE, { ...base, assets: { icons: { 'icomod:axe': './a.png', 'icomod:b': 'https://x.test/b.webp' } } }])
+  assert.ok(ok.ok)
+  if (ok.ok) assert.equal(ok.registry.icons['icomod:axe'], './a.png')
+  const bad = buildRegistry([CORE, { ...base, assets: { icons: { 'core:x': './a.png', 'icomod:c': './c.glb', 'icomod:d': 'javascript:1.png' } } }])
+  assert.equal(bad.ok, false)
+  assert.equal(bad.ok ? 0 : bad.errors.length, 3)
+  assert.deepEqual(registry().icons, {})
+})

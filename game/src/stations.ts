@@ -51,7 +51,7 @@ const ICONS = import.meta.glob<string>(
   { query: '?url', import: 'default', eager: true },
 );
 /** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
-export const iconUrl = (name: string) => ICONS[`../../art/export/icons/${name}_128.png`];
+export const iconUrl = (name: string) => registry().icons[name] ?? ICONS[`../../art/export/icons/${name}_128.png`];
 
 /** Модель уровня: файл с номером, без номера или ближайший уровень ниже, у которого модель есть */
 function modelUrl(id: BuildingId, level: number): string | undefined {

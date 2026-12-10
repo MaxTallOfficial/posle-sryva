@@ -14,7 +14,7 @@ export interface Pack {
   version: string
   data: Partial<Record<Section, Record<string, unknown>>>
   /** Модели мода: ключ (`bigaxe:mill`, `bigaxe:mill_2` — с уровнем) → адрес .glb. Только вид: в отпечаток реестра не входят. */
-  assets?: { models?: Record<string, unknown> }
+  assets?: { models?: Record<string, unknown>; icons?: Record<string, unknown> }
 }
 
 export type Yield = Partial<Record<string, number>>
@@ -264,6 +264,8 @@ export interface Registry {
   machines: Record<string, MachineDef>
   /** Модели модов по ключу; у игры своих нет (они в сборке). Вид, не правила. */
   models: Record<string, string>
+  /** Значки вещей и построек модов по ключу (png или webp). Вид, не правила. */
+  icons: Record<string, string>
   /** Отпечаток собранных данных: у игры и сервера одного мира он одинаковый. */
   hash: string
 }
@@ -296,6 +298,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
   const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, machines: {} }
   const seen = new Set<string>()
   const models: Record<string, string> = {}
+  const icons: Record<string, string> = {}
   if (packs[0]?.id !== 'core') errors.push('первым должен идти пакет core')
   for (const pack of packs) {
     if (pack.id !== 'core' && !MOD_ID.test(pack.id)) {
@@ -309,6 +312,12 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
       if (!key.startsWith(pack.id + ':') || !KEY.test(key.slice(pack.id.length + 1))) errors.push(`${where}: ключ модели должен начинаться с «${pack.id}:»`)
       else if (typeof url !== 'string' || !/^(\.{0,2}\/|https?:\/\/)[^\s"'<>]*\.glb$/i.test(url)) errors.push(`${where}: нужен адрес .glb (путь вида ./x.glb или https://…)`)
       else models[key] = url
+    }
+    for (const [key, url] of Object.entries(pack.assets?.icons ?? {})) {
+      const where = `${pack.id}/assets/icons/${key}`
+      if (!key.startsWith(pack.id + ':') || !KEY.test(key.slice(pack.id.length + 1))) errors.push(`${where}: ключ значка должен начинаться с «${pack.id}:»`)
+      else if (typeof url !== 'string' || !/^(\.{0,2}\/|https?:\/\/)[^\s"'<>]*\.(png|webp)$/i.test(url)) errors.push(`${where}: нужен адрес .png или .webp (путь вида ./x.png или https://…)`)
+      else icons[key] = url
     }
     for (const [section, entries] of Object.entries(pack.data ?? {})) {
       if (!(SECTIONS as readonly string[]).includes(section)) {
@@ -338,7 +347,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
 
   const reg: Registry = {
     mods: packs.map((p) => ({ id: p.id, version: p.version })),
-    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, machines: {}, models, hash: '',
+    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, machines: {}, models, icons, hash: '',
   }
   // сначала ресурсы и инструменты: на них ссылаются остальные
   for (const [id, r] of Object.entries(merged.resources)) {
