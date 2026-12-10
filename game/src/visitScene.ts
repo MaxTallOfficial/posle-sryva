@@ -1,7 +1,7 @@
 // В гостях (ТЗ шага 11, разделы 1 и 4): переход между локациями и двор соседа.
 // Чужой двор стоит в той же сцене далеко от своего (FAR): свет, герой, камера и HUD общие, смена — под занавесом.
 // Тот же переход потом нужен вылазкам: enter/leave + область ходьбы и камеры.
-// Окна (Друзья, HUD в гостях, реплики) — временные, до выбора варианта на холсте «Друзья и гости — шаг 11».
+// Окна — по макету C2 «Журнал на краю» (решение 2026-12-10): карта края в «Друзьях», в гостях интерфейс только по краям.
 import {
   Color3,
   LoadAssetContainerAsync,
@@ -25,7 +25,10 @@ import type { Opened } from './saveStore';
 import type { GainHud } from './ui/gain';
 import type { Outline } from './outline';
 import { serverNow } from './net';
-import { NEIGHBORS, cladsLeft, currentStep, type NeighborId, type ResourceId } from './sim/index.ts';
+import { ITEM_NAME, NEIGHBORS, cladsLeft, currentStep, type NeighborId, type ResourceId } from './sim/index.ts';
+import { torn } from './ui/hud';
+import { device } from './device';
+import { C2_SPRITE, MAP_CLIP, MAP_SVG, TAG_SVG, use } from './ui/guestArt';
 import './ui/visit.css';
 
 /** Где стоит чужой двор: далеко на запад от своего (пол своего двора — 100 × 100 м вокруг нуля) */
@@ -64,6 +67,19 @@ export const VT = {
   leaveAsk: 'Уйти домой?',
   stay: 'Остаться',
   builderCame: 'Строитель на месте. Новая цель — станок',
+  edge: 'Край Полигона',
+  neighbors: (n: number) => `${n}\u00a0${n % 10 === 1 && n % 100 !== 11 ? 'сосед' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'соседа' : 'соседей'}`,
+  cladsToday: 'Клады сегодня',
+  onAir: 'на связи',
+  atName: { efim: 'У Деда Ефима', mira: 'У Миры' } as Record<string, string>,
+  dugOf: (dug: number, total: number) => `Выкопано ${dug} из ${total}`,
+  leaveLeft: (dug: number, total: number) =>
+    `${dug === 1 ? 'Выкопан' : 'Выкопано'} ${dug}\u00a0${dug === 1 ? 'клад' : dug >= 2 && dug <= 4 ? 'клада' : 'кладов'} из ${total}. Остальные подождут до конца дня.`,
+  finds: 'Находки',
+  inStore: 'на складе',
+  credits: 'кредиты',
+  hoverDig: 'подойти и копать',
+  cladAria: 'Клад: подойти и копать',
 } as const;
 
 export interface VisitDeps {
@@ -88,6 +104,13 @@ export interface VisitDeps {
   say(who: string, text: string, button: string, ok: () => void): void;
 }
 
+/** Где сосед на карте края (координаты макета 712 × 262) и его знак; сосед из мода без места встаёт в свободный ряд */
+const MAP_AT: Record<string, [number, number]> = { efim: [206, 97], mira: [604, 99] };
+const SIGN: Record<string, string> = { efim: 'gear', mira: 'mast' };
+const sign = (id: string) => SIGN[id] ?? 'gear';
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const badge = (n: number | string, img = '') => `<span class="vs-badge">${img}${n}</span>`;
+
 interface Clad {
   key: string;
   at: Vector3;
@@ -109,6 +132,14 @@ export class VisitScene {
   private busy = false;
   private t = 0;
   private greeted = false;
+  /** выбранный на карте сосед */
+  private pick: NeighborId | null = null;
+  /** находки этого захода: для гнёзд жетона и полосы «Находки» */
+  private found = new Map<string, { id: string; n: number }>();
+  private finds: { id: string; n: number }[] = [];
+  private slip: HTMLElement;
+  private digBtn: HTMLButtonElement;
+  private tip: HTMLElement;
 
   constructor(private d: VisitDeps) {
     this.curtain = el('div', 'vs-curtain');
@@ -117,8 +148,29 @@ export class VisitScene {
     this.hud.hidden = true;
     this.friends = el('div', 'vs-friends');
     this.friends.hidden = true;
-    for (const n of [this.hud, this.friends]) n.addEventListener('pointerdown', (e) => e.stopPropagation());
-    d.layer.append(this.hud, this.friends);
+    this.slip = el('div', 'vs-slip');
+    this.slip.hidden = true;
+    this.slip.setAttribute('role', 'status');
+    this.digBtn = el('button', 'vs-dig') as HTMLButtonElement;
+    this.digBtn.type = 'button';
+    this.digBtn.hidden = true;
+    this.digBtn.innerHTML = `<img src="${iconUrl('tool_shovel_wood') ?? ''}" alt="" width="28" height="28"><span>${VT.dig}</span><kbd>E</kbd>`;
+    this.digBtn.onclick = () => this.digNearest(true);
+    this.tip = el('div', 'vs-tip');
+    this.tip.hidden = true;
+    for (const n of [this.hud, this.friends, this.digBtn]) n.addEventListener('pointerdown', (e) => e.stopPropagation());
+    d.layer.append(this.hud, this.friends, this.slip, this.digBtn, this.tip);
+    // значки C2 одним спрайтом
+    const sprite = document.createElement('div');
+    sprite.innerHTML = C2_SPRITE;
+    document.body.append(sprite.firstElementChild!);
+    // Enter на ПК — «В гости» выбранного соседа
+    addEventListener('keydown', (e) => {
+      if (e.code === 'Enter' && this.friendsOpen && this.pick && this.canVisit(this.pick)) {
+        e.preventDefault();
+        this.goVisit(this.pick);
+      }
+    });
     document.body.append(this.curtain);
     d.scene.onBeforeRenderObservable.add(() => this.update());
   }
@@ -128,30 +180,74 @@ export class VisitScene {
     return this.where ? this.rects.get(this.where) ?? [] : [];
   }
 
-  // ---------- окно «Друзья» ----------
+  // ---------- окно «Друзья»: карта края (C2) ----------
+  private left(id: NeighborId) {
+    return Object.keys(NEIGHBORS[id].clads).length ? cladsLeft(this.d.save.shelter, id, serverNow()).length : -1;
+  }
+  private canVisit(id: NeighborId) {
+    return this.left(id) >= 0;
+  }
+
   openFriends() {
-    const now = serverNow();
-    const s = this.d.save.shelter;
-    const row = (id: NeighborId) => {
-      const n = NEIGHBORS[id];
-      const left = Object.keys(n.clads).length ? cladsLeft(s, id, now).length : -1;
-      const sub = left < 0 ? VT.radioOnly : VT.todayClads(left);
-      const btn = left < 0 ? '' : `<button type="button" class="j-btn amber" data-go="${id}"><b>${VT.visit}</b></button>`;
-      return `<li><span class="vs-av" aria-hidden="true">${n.name.replace('Дед ', '')[0]}</span><div><b>${n.name}</b><small>${n.note}</small><em>${sub}</em></div>${btn}</li>`;
-    };
-    this.friends.innerHTML = `<div class="vs-card" role="dialog" aria-label="${VT.friends}">
-      <header><b>${VT.friends}</b><button type="button" class="vs-x" aria-label="${VT.close}">×</button></header>
-      <ul>${(Object.keys(NEIGHBORS) as NeighborId[]).map(row).join('')}</ul>
-      <p class="vs-empty">${VT.noPeople}</p></div>`;
+    const ids = Object.keys(NEIGHBORS) as NeighborId[];
+    if (!this.pick || !NEIGHBORS[this.pick]) this.pick = ids.find((id) => this.left(id) > 0) ?? ids.find((id) => this.canVisit(id)) ?? ids[0] ?? null;
+    this.renderFriends();
     this.friends.hidden = false;
-    this.friends.querySelector<HTMLButtonElement>('.vs-x')!.onclick = () => this.closeFriends();
-    for (const b of this.friends.querySelectorAll<HTMLButtonElement>('[data-go]')) b.onclick = () => {
-      this.closeFriends();
-      void this.enter(b.dataset.go as NeighborId);
+    document.body.classList.add('cw-open');
+  }
+
+  private renderFriends() {
+    const ids = Object.keys(NEIGHBORS) as NeighborId[];
+    const shovel = (sz: number) => `<img src="${iconUrl('tool_shovel_wood') ?? ''}" alt="" width="${sz}" height="${sz}">`;
+    let spare = 0;
+    const at = (id: string): [number, number] => MAP_AT[id] ?? [330 + 90 * spare++, 200];
+    const pins = ids.map((id) => {
+      const n = NEIGHBORS[id];
+      const [x, y] = at(id);
+      const left = this.left(id);
+      const on = id === this.pick;
+      const sub = left < 0 ? VT.onAir : '';
+      const aria = `${n.name}, ${left < 0 ? VT.radioOnly : `${VT.cladsToday.toLowerCase()}: ${left}`}${on ? '. Выбран' : ''}`;
+      return `<button type="button" class="fr-pin${on ? ' on' : ''}" style="left:${x - 22}px;top:${y - 22}px" data-nb="${id}" aria-pressed="${on}" aria-label="${esc(aria)}"><span>${use(sign(id), on ? 26 : 23)}</span></button>
+        ${left > 0 ? `<span class="fr-cnt" style="left:${x + 6}px;top:${y - 28}px">${badge(left, shovel(14))}</span>` : ''}
+        <span class="fr-name" style="left:${x}px;top:${y + 30}px" aria-hidden="true"><b>${esc(n.name)}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
+    }).join('');
+    let card = '';
+    if (this.pick) {
+      const id = this.pick, n = NEIGHBORS[id], [x, y] = at(id), left = this.left(id);
+      const flip = x > 400;
+      const cx = flip ? x - 46 - 236 : x + 46, cy = Math.max(8, Math.min(262 - 176, y - 71));
+      const x0 = flip ? x - 18 : x + 18, x1 = flip ? x - 60 : x + 60;
+      const row = left < 0
+        ? `<div class="fr-row">${use('horn', 24)}<span>${VT.radioOnly}</span></div>`
+        : `<div class="fr-row">${shovel(24)}<span>${VT.cladsToday}</span>${badge(left)}</div>`;
+      const go = left < 0 ? '' : `<button type="button" class="fr-go" data-go="${id}" ${left === 0 ? 'disabled' : ''}>${left === 0 ? VT.todayClads(0) : VT.visit}<kbd>Enter</kbd></button>`;
+      card = `<article class="fr-tag${flip ? ' flip' : ''}" style="left:${cx}px;top:${cy}px" aria-label="${esc(n.name)}">${TAG_SVG}
+          <div class="fr-tagin"><div class="fr-head"><span class="fr-sign">${use(sign(id), 28)}</span><span><b>${esc(n.name)}</b><small>${esc(n.note.split('.')[0])}</small></span></div>${row}${go}</div></article>
+        <svg class="fr-thread" width="712" height="262" aria-hidden="true"><path d="M${x0} ${y}L${x1} ${y + 13}" stroke="#231C15" stroke-width="2" stroke-linecap="round"/><circle cx="${x1}" cy="${y + 13}" r="3" fill="#231C15"/></svg>`;
+    }
+    this.friends.innerHTML = `<section class="fr" role="dialog" aria-label="${VT.friends}">
+      <i class="fr-rv" style="left:3px;top:3px"></i><i class="fr-rv" style="right:3px;top:3px"></i><i class="fr-rv" style="left:3px;bottom:3px"></i><i class="fr-rv" style="right:3px;bottom:3px"></i>
+      <header><b>${VT.friends}</b><span>${VT.edge} · ${VT.neighbors(ids.length)}</span></header>
+      <button type="button" class="fr-x" aria-label="${VT.close}">${use('xl', 20)}<span>${VT.close}</span><kbd>Esc</kbd></button>
+      <div class="fr-map"><i class="fr-kraft" style="clip-path:${MAP_CLIP}"></i>${MAP_SVG}${pins}${card}</div>
+    </section>`;
+    this.friends.querySelector<HTMLButtonElement>('.fr-x')!.onclick = () => this.closeFriends();
+    for (const b of this.friends.querySelectorAll<HTMLButtonElement>('[data-nb]')) b.onclick = () => {
+      this.pick = b.dataset.nb as NeighborId;
+      this.renderFriends();
     };
+    this.friends.querySelector<HTMLButtonElement>('[data-go]')?.addEventListener('click', (e) => this.goVisit((e.currentTarget as HTMLElement).dataset.go as NeighborId));
+  }
+  private goVisit(id: NeighborId) {
+    if (this.left(id) <= 0) return;
+    this.closeFriends();
+    void this.enter(id);
   }
   closeFriends() {
+    if (this.friends.hidden) return;
     this.friends.hidden = true;
+    document.body.classList.remove('cw-open');
   }
   get friendsOpen() {
     return !this.friends.hidden;
@@ -180,8 +276,11 @@ export class VisitScene {
     this.d.area({ x0: FAR.x - AREA, z0: FAR.z - AREA, x1: FAR.x + AREA, z1: FAR.z + AREA });
     this.d.jump(at);
     document.body.classList.add('visiting');
+    this.found.clear();
+    this.finds = [];
     this.renderHud();
     this.hud.hidden = false;
+    this.digBtn.hidden = false;
     await this.uncover();
     this.busy = false;
     if (id === 'efim' && currentStep(this.d.save.shelter)?.id === 'efim' && !this.greeted) {
@@ -190,28 +289,39 @@ export class VisitScene {
     }
   }
 
-  /** Esc в гостях: сначала спросить (решение 2026-12-10) */
-  askLeave() {
+  /** «Домой» и Esc в гостях: сначала спросить (решение 2026-12-10); все клады выкопаны — кнопка уводит сразу */
+  askLeave(fromButton = false) {
     if (!this.where || this.busy) return;
     if (this.ask) return this.closeAsk();
+    const { dug, total } = this.count();
+    if (fromButton && dug === total) return void this.leave();
+    const dim = el('div', 'vs-dim');
     const box = el('div', 'vs-ask');
-    box.setAttribute('role', 'dialog');
-    box.innerHTML = `<b>${VT.leaveAsk}</b><div><button type="button" class="j-btn dark"><b>${VT.stay}</b></button><button type="button" class="j-btn amber"><b>${VT.homeBtn}</b></button></div>`;
-    box.addEventListener('pointerdown', (e) => e.stopPropagation());
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-label', VT.leaveAsk);
+    box.innerHTML = `<b>${VT.leaveAsk}</b><span>${dug === total ? VT.allDug : VT.leaveLeft(dug, total)}</span>
+      <div><button type="button" class="vs-btn"><b>${VT.stay}</b><kbd>Esc</kbd></button><button type="button" class="vs-btn amber">${use('house', 22)}<b>${VT.homeBtn}</b><kbd>Enter</kbd></button></div>`;
+    for (const n of [box, dim]) n.addEventListener('pointerdown', (e) => e.stopPropagation());
+    dim.addEventListener('click', () => this.closeAsk());
     const [stay, go] = box.querySelectorAll('button');
     stay.onclick = () => this.closeAsk();
     go.onclick = () => {
       this.closeAsk();
       void this.leave();
     };
-    this.d.layer.append(box);
+    this.d.layer.append(dim, box);
+    // рваный край — по настоящему размеру бумаги (на ПК кнопки шире: подписи клавиш)
+    box.style.clipPath = torn(box.offsetWidth, box.offsetHeight, 7);
     this.ask = box;
+    this.hud.classList.add('asking');
     (go as HTMLButtonElement).focus();
   }
   private ask: HTMLElement | null = null;
   private closeAsk() {
+    this.ask?.previousElementSibling?.classList.contains('vs-dim') && this.ask.previousElementSibling.remove();
     this.ask?.remove();
     this.ask = null;
+    this.hud.classList.remove('asking');
   }
 
   async leave() {
@@ -224,6 +334,9 @@ export class VisitScene {
     this.roots.get(id)?.setEnabled(false);
     this.where = null;
     this.hud.hidden = true;
+    this.digBtn.hidden = true;
+    this.slip.hidden = true;
+    this.tip.hidden = true;
     document.body.classList.remove('visiting');
     const home = this.d.homeAt();
     this.d.hero.position.copyFrom(home);
@@ -345,17 +458,29 @@ export class VisitScene {
       const jeton = document.createElement('button');
       jeton.type = 'button';
       jeton.className = 'vs-clad';
-      jeton.setAttribute('aria-label', `${VT.dig}: ${def.under}`);
-      jeton.innerHTML = `<img src="${iconUrl('tool_shovel_wood') ?? ''}" alt="">`;
+      jeton.setAttribute('aria-label', VT.cladAria);
+      jeton.innerHTML = `<svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true"><use href="#c2-clad"></use></svg>`;
       jeton.addEventListener('pointerdown', (e) => e.stopPropagation());
+      // ПК: подсказка у курсора «ЛКМ подойти и копать»
+      jeton.addEventListener('pointerenter', () => {
+        if (device.touch) return;
+        this.tip.innerHTML = `<kbd>ЛКМ</kbd><span>${VT.hoverDig}</span>`;
+        this.tip.hidden = false;
+        this.tipFor = c;
+      });
+      jeton.addEventListener('pointerleave', () => {
+        this.tip.hidden = true;
+        this.tipFor = null;
+      });
       this.d.layer.prepend(jeton);
       const c: Clad = { key, at, shine: null, mound: null, jeton };
       jeton.onclick = () => this.dig(c);
-      if (left.has(key)) c.shine = this.shine(at);
-      else this.mound(c);
+      if (!left.has(key)) this.mound(c);
       this.clads.push(c);
     }
   }
+
+  private tipFor: Clad | null = null;
 
   private clearClads() {
     for (const c of this.clads) {
@@ -364,20 +489,6 @@ export class VisitScene {
       c.jeton.remove();
     }
     this.clads = [];
-  }
-
-  /** Блеск на земле: тёплое пятно, которое дышит (Друзья 3: «место блестит») */
-  private shine(at: Vector3) {
-    const m = MeshBuilder.CreateDisc('clad.shine', { radius: 0.35, tessellation: 24 }, this.d.scene);
-    m.rotation.x = Math.PI / 2;
-    m.position.set(at.x, 0.03, at.z);
-    const mat = new StandardMaterial('clad.shine', this.d.scene);
-    mat.emissiveColor = new Color3(1, 0.78, 0.32);
-    mat.disableLighting = true;
-    mat.alpha = 0.55;
-    m.material = mat;
-    m.isPickable = false;
-    return m;
   }
 
   private mound(c: Clad) {
@@ -394,6 +505,7 @@ export class VisitScene {
     m.receiveShadows = true;
     c.mound = m;
     c.jeton.hidden = true;
+    if (this.tipFor === c) this.tip.hidden = true;
   }
 
   /** Подойти к кладу на расстояние лопаты, вскопать (клип dig), по удару — действие */
@@ -419,8 +531,17 @@ export class VisitScene {
         }
         this.mound(c);
         const s = this.d.save.shelter;
-        for (const [res, k] of Object.entries(r.items) as [ResourceId, number][]) this.d.gain.gain(res, k, s.storage.count(res));
-        if (r.credits) this.d.gain.say(`+${r.credits} ¢`, 'coin');
+        // находка: бумажка сверху слева, вещь — в гнездо жетона и в полосу «Находки» (C2)
+        const got: { id: string; n: number }[] = [];
+        if (r.credits) got.push({ id: 'credits', n: r.credits });
+        for (const [res, k] of Object.entries(r.items) as [ResourceId, number][]) got.push({ id: res, n: k });
+        if (got[0]) this.found.set(c.key, got[0]);
+        for (const g of got) {
+          const was = this.finds.find((f) => f.id === g.id);
+          if (was) was.n += g.n;
+          else this.finds.push({ ...g });
+        }
+        this.showSlip(got);
         if (r.toolBroke) this.d.gain.say(VT.shovelBroke);
         this.d.save.save();
         this.renderHud();
@@ -439,23 +560,72 @@ export class VisitScene {
     setTimeout(() => (this.busy = false), 4000);
   }
 
-  /** E в гостях: ближайший невыкопанный клад */
-  digNearest(): boolean {
+  /** E и «Копать»: ближайший невыкопанный клад; с кнопки — в любом месте двора, по E — рядом (3 м) */
+  digNearest(anywhere = false): boolean {
     if (!this.where) return false;
     const p = this.d.hero.position;
     const c = this.clads.filter((k) => !k.mound).sort((a, b) => Vector3.DistanceSquared(a.at, p) - Vector3.DistanceSquared(b.at, p))[0];
-    if (c && Vector3.Distance(c.at, p) < 3) this.dig(c);
+    if (!c) this.d.gain.say(VT.allDug);
+    else if (anywhere || Vector3.Distance(c.at, p) < 3) this.dig(c);
     return true;
   }
 
+  private count() {
+    const n = NEIGHBORS[this.where!];
+    const total = Object.keys(n.clads).length;
+    return { total, dug: total - cladsLeft(this.d.save.shelter, this.where!, serverNow()).length };
+  }
+
+  /** значок находки: кредиты — монета C2, вещь — её картинка */
+  private pic(id: string, size: number) {
+    if (id === 'credits') return use('coin', size);
+    const u = iconUrl(id);
+    return u ? `<img src="${u}" alt="" width="${size}" height="${size}">` : use('seeds', size);
+  }
+  private nameOf(id: string) {
+    return id === 'credits' ? VT.credits : (ITEM_NAME[id as ResourceId] ?? id).toLowerCase();
+  }
+
+  private showSlip(got: { id: string; n: number }[]) {
+    const g = got[0];
+    if (!g) return;
+    this.slip.style.clipPath = torn(160, 44, g.n);
+    this.slip.innerHTML = `${this.pic(g.id, 24)}<span><b>+${g.n}</b><small>${esc(this.nameOf(g.id))}${got.length > 1 ? ` и ещё ${got.length - 1}` : ''}</small></span>`;
+    this.slip.hidden = false;
+    this.slip.classList.remove('in');
+    void this.slip.offsetWidth;
+    this.slip.classList.add('in');
+    clearTimeout(this.slipT);
+    this.slipT = window.setTimeout(() => (this.slip.hidden = true), 2600);
+  }
+  private slipT = 0;
+
+  /** Жетон гостя сверху справа (C2): знак соседа, «Клады N / M», гнёзда находок, «Домой»; все выкопаны — полоса «Находки» */
   private renderHud() {
     if (!this.where) return;
-    const n = NEIGHBORS[this.where];
-    const total = Object.keys(n.clads).length;
-    const dug = total - cladsLeft(this.d.save.shelter, this.where, serverNow()).length;
-    this.hud.innerHTML = `<b>${n.name}</b><span class="vs-count" aria-label="${VT.clads}: ${dug} из ${total}">${VT.clads} ${dug}/${total}</span>
-      <button type="button" class="j-btn ${dug === total ? 'amber' : 'dark'}"><b>${VT.homeBtn}</b></button>`;
-    this.hud.querySelector('button')!.onclick = () => void this.leave();
+    const id = this.where;
+    const { dug, total } = this.count();
+    const keys = Object.keys(NEIGHBORS[id].clads);
+    const left = new Set(cladsLeft(this.d.save.shelter, id, serverNow()));
+    const nests = keys.map((k) => {
+      if (left.has(k)) return '<span class="vs-nest empty"></span>';
+      const first = this.found.get(k)?.id ?? Object.keys(NEIGHBORS[id].clads[k].find ?? {})[0];
+      return `<span class="vs-nest">${first ? this.pic(first, 20) : ''}</span>`;
+    }).join('');
+    const done = dug === total;
+    const at = VT.atName[id] ?? NEIGHBORS[id].name;
+    const strip = done && this.finds.length
+      ? `<div class="vs-finds" role="list" aria-label="${VT.finds}" style="clip-path:${torn(316, 68, 11)}"><span class="vs-fl"><b>${VT.finds}</b><small>${VT.inStore}</small></span>${this.finds.slice(0, 4)
+          .map((f) => `<span class="vs-cell" role="listitem" aria-label="${esc(this.nameOf(f.id))}: ${f.n}">${this.pic(f.id, 30)}${badge(f.n)}</span>`).join('')}</div>`
+      : '';
+    this.hud.innerHTML = `<div class="vs-jet" role="status" aria-label="${esc(at)}, ${VT.clads.toLowerCase()} ${dug} из ${total}">
+        <span class="vs-well">${use(sign(id), 26)}</span>
+        <span class="vs-who"><small>${esc(at)}</small><b>${VT.clads} ${dug}&nbsp;/ ${total}</b></span>
+        <span class="vs-nests" role="img" aria-label="${VT.dugOf(dug, total)}">${nests}</span>
+        <i class="vs-sep"></i>
+        <button type="button" class="vs-btn vs-home${done ? ' amber' : ''}">${use('house', 22)}<b>${VT.homeBtn}</b></button>
+      </div>${strip}`;
+    this.hud.querySelector<HTMLButtonElement>('.vs-home')!.onclick = () => this.askLeave(true);
   }
 
   private update() {
@@ -463,15 +633,12 @@ export class VisitScene {
     this.t += this.d.scene.getEngine().getDeltaTime() / 1000;
     const k = this.d.scale();
     for (const c of this.clads) {
-      if (c.shine) {
-        const a = 0.35 + 0.25 * Math.sin(this.t * 3);
-        (c.shine.material as StandardMaterial).alpha = a;
-        c.shine.scaling.setAll(1 + 0.12 * Math.sin(this.t * 3));
-      }
       if (c.jeton.hidden) continue;
-      const scr = this.d.project(c.at.add(new Vector3(0, 0.6, 0)));
+      // метка лежит на земле: точка клада — центр эллипса
+      const scr = this.d.project(c.at);
       c.jeton.style.visibility = scr ? '' : 'hidden';
       if (scr) c.jeton.style.transform = `translate(${scr.x}px, ${scr.y}px) scale(${k})`;
+      if (scr && this.tipFor === c) this.tip.style.transform = `translate(${scr.x}px, ${scr.y - 30 * k}px)`;
     }
   }
 }

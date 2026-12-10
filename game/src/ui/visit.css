@@ -1,5 +1,5 @@
-/* В гостях (visitScene.ts): занавес перехода, HUD гостя, жетоны кладов, окно «Друзья».
-   Временный вид до выбора варианта на холсте «Друзья и гости — шаг 11». */
+/* В гостях (visitScene.ts): занавес перехода, HUD гостя, метки кладов, окно «Друзья».
+   Макет C2 «Журнал на краю»: металл держит, бумага говорит. Размеры — px макета 844×390 × --s. */
 .vs-curtain { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 14px; background: #231c15; color: #efe4cc; opacity: 0; transition: opacity .35s ease; font: 600 calc(20px * var(--fk, 1))/1.3 'Rubik', system-ui, sans-serif; }
 .vs-curtain.on { opacity: 1; }
@@ -11,38 +11,134 @@
 body.visiting .j-arm, body.visiting .jh-left, body.visiting .j-polygon, body.visiting .j-goal, body.visiting .j-slip, body.visiting .j-take, body.visiting .j-strip,
 body.visiting .j-feed-bottom, body.visiting .pt-layer, body.visiting .st-jeton, body.visiting .tt-pin, body.visiting .gq-n { display: none !important; }
 
-.vs-hud { position: absolute; top: calc(10px * var(--s, 1)); left: 50%; transform: translateX(-50%); display: flex; align-items: center;
-  gap: calc(12px * var(--s, 1)); padding: calc(6px * var(--s, 1)) calc(8px * var(--s, 1)) calc(6px * var(--s, 1)) calc(14px * var(--s, 1));
-  background: #f3e9d2; color: #2b2118; border: 2px solid #2b2118; border-radius: 10px; box-shadow: 0 3px 0 #2b2118;
-  font: 500 calc(14px * var(--s, 1))/1 'Rubik', system-ui, sans-serif; }
-.vs-hud b { font-weight: 700; }
-.vs-count { padding: 4px 8px; border-radius: 6px; background: #2b2118; color: #f3e9d2; font-weight: 600; }
-.vs-hud .j-btn { min-height: calc(40px * var(--s, 1)); }
 
-.vs-clad { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 4px; border-radius: 50%;
-  border: 2px solid #2b2118; background: #f3c45a; box-shadow: 0 3px 0 #2b2118; cursor: pointer; transform-origin: center; }
-.vs-clad img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.vs-clad:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* ---- общие детали ---- */
+.vs-badge { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 24px; height: 20px; padding: 0 4px; box-sizing: border-box;
+  background: var(--tag); border: 2px solid var(--ink); color: var(--ink); border-radius: 4px; font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; }
+.vs-badge img { width: 14px; height: 14px; object-fit: contain; }
+.jh .vs-btn { height: 44px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+  background: var(--btn-metal); border: 2px solid var(--plate-line); border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255, 255, 240, .16), 0 3px 0 #161B17;
+  color: var(--light); font: 600 calc(16px * var(--fk, 1))/1 var(--font); }
+.jh .vs-btn.amber { background: var(--amber); border-color: #1B1610; box-shadow: inset 0 2px 0 #FFD892, 0 3px 0 var(--amber-dark), 0 4px 0 #1B1610; color: var(--amber-ink); font-weight: 700; }
+.jh .vs-btn:active { transform: translateY(2px); }
+.vs-layer kbd, .vs-ask kbd, .vs-dig kbd, .fr kbd, .vs-tip kbd { display: none; min-width: 22px; height: 20px; padding: 0 4px; box-sizing: border-box; align-items: center; justify-content: center;
+  background: var(--tag); color: var(--ink); border: 2px solid var(--ink); border-bottom-width: 3px; border-radius: 4px; font: 600 11px/1 var(--font); }
+body.dev-pc .vs-ask kbd, body.dev-pc .vs-dig kbd, body.dev-pc .fr kbd, body.dev-pc .vs-tip kbd { display: inline-flex; }
+.vs-ask .vs-btn kbd { margin-left: 4px; }
 
-.vs-friends { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(20, 15, 10, .45); z-index: 20; }
-.vs-card { width: min(520px, 90vw); max-height: 86vh; overflow: auto; background: #f3e9d2; color: #2b2118; border: 2px solid #2b2118;
-  border-radius: 12px; box-shadow: 0 4px 0 #2b2118; font: 400 calc(15px * var(--fk, 1))/1.35 'Rubik', system-ui, sans-serif; }
-.vs-card header { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 16px; border-bottom: 2px solid #2b2118; }
-.vs-card header b { font-size: calc(20px * var(--fk, 1)); }
-.vs-x { width: 44px; height: 44px; border: 0; background: none; font-size: calc(28px * var(--fk, 1)); color: #2b2118; cursor: pointer; }
-.vs-card ul { list-style: none; margin: 0; padding: 0; }
-.vs-card li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px dashed #8a7458; }
-.vs-card li > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.vs-card small { color: #5a4836; font-size: calc(13px * var(--fk, 1)); }
-.vs-card em { font-style: normal; font-weight: 600; font-size: calc(13px * var(--fk, 1)); }
-.vs-av { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #2b2118; color: #f3c45a; display: flex; align-items: center;
-  justify-content: center; font-weight: 700; font-size: calc(20px * var(--fk, 1)); }
-.vs-empty { margin: 0; padding: 12px 16px 16px; color: #5a4836; font-size: calc(13px * var(--fk, 1)); }
+/* ---- жетон гостя: сверху справа ---- */
+.vs-hud { position: absolute; right: calc(8px * var(--s)); top: calc(8px * var(--s)); transform: scale(var(--s)); transform-origin: 100% 0; z-index: 7;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: auto; }
+.vs-jet { height: 52px; padding: 0 4px; display: flex; align-items: center; gap: 8px; box-sizing: border-box; white-space: nowrap; color: var(--light);
+  background: var(--plate); border: 2px solid var(--plate-line); border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255, 255, 240, .13), inset 0 -3px 0 rgba(0, 0, 0, .28), 0 3px 0 rgba(8, 10, 8, .45); }
+.vs-well, .vs-nest { display: grid; place-items: center; box-sizing: border-box; background: var(--well); border: 1px solid #0B0E0C; border-radius: 4px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .55); }
+.vs-well { width: 40px; height: 40px; }
+.vs-who { display: flex; flex-direction: column; gap: 4px; margin-right: 4px; }
+.vs-who small { font: 500 calc(12px * var(--fk, 1))/1 var(--font); color: var(--light-2); }
+.vs-who b { font: 600 calc(16px * var(--fk, 1))/1 var(--font); }
+.vs-nests { display: flex; gap: 4px; }
+.vs-nest { width: 28px; height: 28px; }
+.vs-nest img { width: 20px; height: 20px; object-fit: contain; }
+.vs-nest.empty { border: 2px dashed #5E6A60; box-shadow: none; }
+.vs-sep { width: 2px; height: 24px; margin: 0 4px; background: #18201A; box-shadow: 1px 0 0 rgba(255, 255, 240, .1); }
+.vs-hud.asking .vs-home { background: #34403A; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .35), 0 1px 0 #161B17; transform: translateY(2px); }
 
-.vs-curtain[hidden], .vs-hud[hidden], .vs-friends[hidden], .vs-clad[hidden] { display: none; }
+/* полоса «Находки · на складе» под жетоном, когда клады выкопаны */
+.vs-finds { width: 316px; height: 68px; padding: 0 16px 4px 12px; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+  background: var(--page); filter: drop-shadow(0 3px 0 rgba(10, 8, 6, .38)); }
+.vs-fl { display: flex; flex-direction: column; gap: 4px; margin-right: 4px; }
+.vs-fl b { font: 600 calc(14px * var(--fk, 1))/1 var(--font); }
+.vs-fl small { font: 500 calc(12px * var(--fk, 1))/1 var(--font); color: var(--ink-2); }
+.vs-cell { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; box-sizing: border-box;
+  background: #2E3A31; border: 2px solid var(--plate-line); border-radius: 6px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .4); }
+.vs-cell img { width: 30px; height: 30px; object-fit: contain; }
+.vs-cell .vs-badge { position: absolute; right: -6px; bottom: -6px; }
 
-.vs-ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; display: flex; flex-direction: column; gap: 12px;
-  align-items: center; padding: 16px 18px; background: #f3e9d2; color: #2b2118; border: 2px solid #2b2118; border-radius: 12px; box-shadow: 0 4px 0 #2b2118;
-  font: 700 calc(18px * var(--fk, 1))/1.2 'Rubik', system-ui, sans-serif; }
-.vs-ask div { display: flex; gap: 10px; }
-.vs-ask .j-btn { min-width: 120px; min-height: 44px; }
+/* бумажка находки сверху слева */
+.vs-slip { position: absolute; left: calc(8px * var(--s)); top: calc(8px * var(--s)); transform: scale(var(--s)); transform-origin: 0 0; z-index: 7;
+  min-width: 108px; height: 44px; padding: 0 14px 0 8px; box-sizing: border-box; display: flex; align-items: center; gap: 8px;
+  background: var(--page); color: var(--ink); filter: drop-shadow(0 3px 0 rgba(10, 8, 6, .38)); }
+.vs-slip span { display: flex; flex-direction: column; gap: 4px; }
+.vs-slip b { font: 600 calc(14px * var(--fk, 1))/1 var(--font); }
+.vs-slip small { font: 500 calc(12px * var(--fk, 1))/1 var(--font); color: var(--ink-2); white-space: nowrap; }
+.vs-slip img { width: 24px; height: 24px; object-fit: contain; }
+.vs-slip.in { animation: vsSlip 260ms cubic-bezier(.2, .7, .3, 1); }
+@keyframes vsSlip { from { opacity: 0; transform: translateY(-10px) scale(var(--s)); } }
+
+/* «Копать» под большим пальцем справа снизу */
+.jh .vs-dig { position: absolute; right: calc(8px * var(--s)); bottom: calc(8px * var(--s)); transform: scale(var(--s)); transform-origin: 100% 100%; z-index: 7;
+  height: 48px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px; box-sizing: border-box; pointer-events: auto;
+  background: var(--amber); border: 2px solid #1B1610; border-radius: 6px; box-shadow: inset 0 2px 0 #FFD892, 0 3px 0 var(--amber-dark), 0 4px 0 #1B1610;
+  color: var(--amber-ink); font: 700 calc(16px * var(--fk, 1))/1 var(--font); }
+.vs-dig img { width: 28px; height: 28px; object-fit: contain; }
+
+/* «Уйти домой?» — бумага прямо под кнопкой «Домой» */
+.vs-dim { position: absolute; inset: 0; z-index: 6; background: rgba(12, 14, 12, .5); pointer-events: auto; }
+.vs-ask { position: absolute; right: calc(8px * var(--s)); top: calc(72px * var(--s)); transform: scale(var(--s)); transform-origin: 100% 0; z-index: 8;
+  width: max-content; min-width: 312px; max-width: 420px; min-height: 164px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
+  background: var(--page); color: var(--ink); filter: drop-shadow(0 3px 0 rgba(10, 8, 6, .38)); }
+.vs-ask > b { font: 600 calc(16px * var(--fk, 1))/1.25 var(--font); }
+.vs-ask > span { max-width: 300px; font: 400 calc(14px * var(--fk, 1))/1.45 var(--font); }
+.vs-ask div { display: flex; gap: 8px; margin-top: auto; }
+.jh .vs-ask .vs-btn { flex: 1; height: 48px; }
+
+/* метка клада на земле: двойной контур (тёмный днём, светлый ночью), мягкий свет, три искры */
+.jh .vs-clad { position: absolute; left: 0; top: 0; width: 80px; height: 44px; margin: -30px 0 0 -40px; padding: 0; transform-origin: 40px 30px; z-index: 1; pointer-events: auto; }
+.vs-clad svg { display: block; width: 80px; height: 44px; animation: vsGlint 2.4s ease-in-out infinite; }
+@keyframes vsGlint { 50% { filter: brightness(1.12); } }
+.jh .vs-clad:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 22px; }
+.vs-tip { position: absolute; left: 0; top: 0; z-index: 8; margin: -40px 0 0 0; padding: 4px 8px; display: flex; align-items: center; gap: 6px;
+  translate: -50% 0; background: var(--plate); color: var(--light); border: 2px solid var(--plate-line); border-radius: 6px; white-space: nowrap;
+  font: 500 calc(13px * var(--fk, 1))/1 var(--font); pointer-events: none; }
+
+/* ---- окно «Друзья»: металл, внутри карта края на крафте ---- */
+.vs-friends { position: absolute; inset: 0; z-index: 12; pointer-events: auto; background: rgba(14, 18, 15, .55); }
+.fr { position: absolute; left: calc(92px * var(--s)); top: calc(52px * var(--s)); width: 744px; height: 330px; transform: scale(var(--s)); transform-origin: 0 0;
+  box-sizing: border-box; color: var(--light); background: var(--plate); border: 2px solid var(--plate-line); border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 240, .13), inset 0 -3px 0 rgba(0, 0, 0, .28), 0 3px 0 rgba(8, 10, 8, .45); }
+body.dev-pc .fr { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--s)); transform-origin: 50% 50%; }
+.fr-rv { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #A7B1A3 0 1px, #59645A 1.5px); border: 1.2px solid #101411; }
+.fr header { position: absolute; left: 16px; top: 0; height: 52px; display: flex; align-items: center; gap: 12px; }
+.fr header b { font: 600 calc(16px * var(--fk, 1))/1 var(--font); }
+.fr header span { font: 500 calc(14px * var(--fk, 1))/1 var(--font); color: var(--light-2); }
+.jh .fr-x { position: absolute; right: 16px; top: 2px; min-width: 44px; height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--btn-metal); border: 2px solid var(--plate-line); border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255, 255, 240, .16), 0 3px 0 #161B17;
+  font: 600 calc(14px * var(--fk, 1))/1 var(--font); }
+.fr-x span { display: none; }
+body.dev-pc .fr-x span { display: inline; }
+body.dev-pc .fr-x svg { display: none; }
+.fr-map { position: absolute; left: 14px; top: 50px; width: 712px; height: 262px; overflow: hidden; color: var(--ink); }
+.fr-kraft { position: absolute; inset: 0; background: var(--kraft); box-shadow: inset 0 0 0 1px rgba(80, 50, 20, .35), inset 0 0 8px rgba(110, 70, 30, .25); }
+.fr-map > svg:not(.fr-thread) { position: absolute; inset: 0; }
+.jh .fr-pin { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; z-index: 2; }
+.fr-pin > span { width: 32px; height: 32px; display: grid; place-items: center; box-sizing: border-box; background: #F2E7CC; border: 2px solid var(--ink); border-radius: 5px;
+  box-shadow: 0 3px 0 rgba(8, 10, 8, .45); }
+.fr-pin.on > span { width: 36px; height: 36px; background: var(--btn-metal); border-color: var(--plate-line); box-shadow: inset 0 2px 0 rgba(255, 255, 240, .16), 0 3px 0 rgba(8, 10, 8, .45); }
+.fr-cnt { position: absolute; z-index: 3; pointer-events: none; }
+.fr-name { position: absolute; z-index: 1; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
+  font: 600 calc(14px * var(--fk, 1))/1.15 var(--font); white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 5px var(--kraft); }
+.fr-name b, .fr-name small { paint-order: stroke fill; -webkit-text-stroke: 5px var(--kraft); }
+.fr-name small { font: 500 calc(12px * var(--fk, 1))/1 var(--font); color: var(--ink-2); }
+.fr-tag { position: absolute; width: 236px; height: 168px; z-index: 4; filter: drop-shadow(0 3px 0 rgba(10, 8, 6, .45)); }
+.fr-tagbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr-tag.flip .fr-tagbg { transform: scaleX(-1); }
+.fr-tagin { position: relative; height: 100%; box-sizing: border-box; padding: 16px 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+.fr-tag.flip .fr-tagin { padding: 16px 32px 16px 16px; }
+.fr-head { display: flex; align-items: center; gap: 12px; }
+.fr-head > span:last-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fr-head b { font: 600 calc(16px * var(--fk, 1))/1.2 var(--font); }
+.fr-head small { font: 400 calc(14px * var(--fk, 1))/1.2 var(--font); color: var(--ink-2); }
+.fr-sign { flex: none; width: 40px; height: 40px; display: grid; place-items: center; box-sizing: border-box; background: var(--btn-metal); border: 2px solid var(--plate-line);
+  border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255, 255, 240, .16); }
+.fr-row { display: flex; align-items: center; gap: 8px; font: 500 calc(14px * var(--fk, 1))/1.2 var(--font); }
+.fr-row img { width: 24px; height: 24px; object-fit: contain; }
+.fr-row .vs-badge { margin-left: auto; }
+.jh .fr-go { height: 48px; margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+  background: var(--amber); border: 2px solid #1B1610; border-radius: 6px; box-shadow: inset 0 2px 0 #FFD892, 0 3px 0 var(--amber-dark), 0 4px 0 #1B1610;
+  color: var(--amber-ink); font: 700 calc(16px * var(--fk, 1))/1 var(--font); }
+.jh .fr-go:disabled { background: rgba(35, 28, 21, .12); border: 2px dashed rgba(35, 28, 21, .5); box-shadow: none; color: var(--ink-2); font-weight: 600; cursor: default; }
+.fr-go kbd { margin-left: 4px; }
+.fr-thread { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+.vs-curtain[hidden], .vs-hud[hidden], .vs-friends[hidden], .vs-clad[hidden], .vs-slip[hidden], .vs-dig[hidden], .vs-tip[hidden] { display: none; }
+body.soft-fx .vs-clad svg { animation: none; }
