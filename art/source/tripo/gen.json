@@ -23,6 +23,18 @@
   "credits": 110,
   "date": "2026-12-08"
  },
+ "battery_stack": {
+  "task": "01a25ef5-1c21-7093-80ea-db72e71b3d8f",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (первый отсмотр): батареи Tripo не по эталону (кубы, каша ремешков, наклон 15°, высота 1,09 м) — стопка собрана заново: 13 батарей bat_lead (168 тр., цвет запечён с эталона, ×1,7), поддон из 3 брусьев и 5 досок с текстурой из concept.png, узлы layer_low / layer_top (стадии «половина» / «пусто»), у одной батареи оторван ремешок, точка hit 0,75 м; 1,21 × 0,56 × 0,78 м, 2248 тр. (battery_stack_build.py)"
+ },
  "bed": {
   "task": "01a25798-93c9-7e47-a9ed-de276686118e",
   "route": "views",
@@ -285,6 +297,51 @@
   "date": "2026-12-10",
   "blender": "loom2_fix.py: поворот −90°, глубина 3,0 м (2,58 × 3,0 × 2,37); ремизки — внутренние стойки половинок сняты, зазор закрыт копией куска рам: две рамы во всю ширину; средний вал опущен на 0,25 м — наполовину в масле; кабель мотора в помост; узлы heddles и rollers отдельными мешами (батан не выделен). 14 601 треугольник.; 2026-12-10 (замечание «Весь дырявый»): loom2_rebuild.py — помост заново (12 досок с фаской, 3 лаги, верх с родного рисунка досок); ванна заново сплошной коробкой из чёрной стали с отбортовкой, масло ровной гладью на 0,87, 4 ножки, золотая пластина за ванной и битая левая стойка валов сняты, левая стойка-щека заново; основа ровным слоем нитей; узел heddles заново (две стальные ремизки во всю ширину, глазки на уровне основы); новый узел batan (брус с бердом); узел rollers заново (3 вала r 0,11 с торцами и осями, средний наполовину в масле); кабель на атласе в помост; бахрома, обрывки, 510 осколков и обломок в воздухе сняты. 10 255 треугольников"
  },
+ "loot_container": {
+  "task": "01a25ef5-4a9e-7717-b9aa-13ff1aa42506",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 6000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "loot_stash": {
+  "task": "01a25ef5-4f73-7afc-b465-23f3701b75a6",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1500,
+  "credits": 40,
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (первый отсмотр): доска висела над бидоном с просветом ~3 см, крышки не было — доска с камнем отдельным узлом board опущена на крышку, глухой верх горла снят, горло заново (стенка, обод, тёмная внутренность и дно), крышка заново узлом lid, жесть из concept.png; точки use, loot; 1483 тр. (loot_stash_fix.py)"
+ },
+ "loot_toolchest": {
+  "task": "01a25ef5-447b-79e7-aea8-8739c03b718d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4800,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "loot_wardrobe": {
+  "task": "01a25ef5-3dd5-7923-83ab-41dd2316099b",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4400,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "med_bandage": {
   "src": "ledger",
   "task": "01a254c0-fabd-7c1b-8850-39aaad3ca311",
@@ -292,6 +349,17 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "overseer_post": {
+  "task": "01a25ef5-5700-79b5-a1ad-8296a296e047",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
  },
  "pallets": {
   "task": "01a2579a-90bd-71cd-abbe-a5eefcd19443",
@@ -313,6 +381,42 @@
   "credits": 40,
   "date": "2026-12-08"
  },
+ "pickup_scrap": {
+  "task": "01a25ef5-335d-7e20-9b14-a120259d56e0",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1200,
+  "credits": 40,
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (первый отсмотр): чистая, правок нет; 1130 тр."
+ },
+ "pickup_stone": {
+  "task": "01a25ef5-2c49-7a55-890e-2597cb966750",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 800,
+  "credits": 40,
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (первый отсмотр): чистая, правок нет (поворот −90° в finish.json); 780 тр."
+ },
+ "pickup_wire": {
+  "task": "01a25ef5-242d-7ea7-b445-937ab673f270",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (первый отсмотр): чистая, правок нет; 1950 тр."
+ },
  "rapeseed_sack": {
   "task": "01a2579a-a4ce-75f8-b725-ecd7b0fbc0dc",
   "route": "image",
@@ -323,6 +427,17 @@
   "faces": 2000,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "relay_tower": {
+  "task": "01a25ef5-5350-7b25-9200-ac9f880dd35c",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
  },
  "ruin_annex": {
   "task": "01a257ae-e130-7f0a-ae81-f6e8b78a5007",

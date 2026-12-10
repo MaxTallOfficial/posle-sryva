@@ -500,5 +500,55 @@
    "x",
    4.0
   ]
+ },
+ "battery_stack": {
+  "rot": 0,
+  "size": [
+   "x",
+   1.2
+  ],
+  "points": {
+   "hit": 0.9
+  }
+ },
+ "pickup_wire": {
+  "rot": 0,
+  "size": [
+   "x",
+   0.3
+  ]
+ },
+ "pickup_stone": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.3
+  ]
+ },
+ "pickup_scrap": {
+  "rot": 0,
+  "size": [
+   "x",
+   0.3
+  ]
+ },
+ "loot_stash": {
+  "rot": -90,
+  "size": [
+   "x",
+   0.8
+  ],
+  "xyz": {
+   "use": [
+    0,
+    -0.5,
+    0
+   ],
+   "loot": [
+    0,
+    0,
+    0.3
+   ]
+  }
  }
 }
