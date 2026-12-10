@@ -50,18 +50,18 @@ export const VT = {
   dig: 'Копать',
   noShovel: 'Нужна лопата. Сделай на верстаке',
   dug: 'Тут уже копали',
-  allDug: 'Все клады выкопаны. Пора домой',
+  allDug: 'Все клады выкопаны. Новые — завтра',
   shovelBroke: 'Лопата сломалась',
   friends: 'Друзья',
   close: 'Закрыть',
   visit: 'В гости',
-  todayClads: (n: number) => (n ? `Клады сегодня: ${n}` : 'Клады на сегодня выкопаны'),
+  todayClads: (n: number) => (n ? `Клады сегодня: ${n}` : 'Приходи завтра'),
   radioOnly: 'На связи по радио',
   noPeople: 'Друзей пока нет. Позвать их можно будет по коду',
   efimWho: 'Дед Ефим',
-  efimHello: 'Пришла-таки. Я тут по двору кой-чего прикопал — ищи, где земля блестит. Лопату не сломай.',
-  efimDone: 'Ишь, шустрая. Ступай домой, я следом. Везу тебе кое-что.',
-  efimGate: 'Принимай. Старый строительный робот, я его перепрошил — будет тебе строить. Края держать надо вместе, одна не вытянешь.',
+  efimHello: 'А, гости. Я тут по двору кой-чего прикопал — ищи, где земля блестит. Лопату не сломай.',
+  efimDone: 'Ишь, быстро-то как. Ступай домой, я следом. Везу тебе кое-что.',
+  efimGate: 'Принимай. Старый строительный робот, я его перепрошил — будет тебе строить. Края держать надо вместе, в одиночку не вытянешь.',
   ok: 'Ладно',
   thanks: 'Спасибо',
   leaveAsk: 'Уйти домой?',
@@ -71,14 +71,21 @@ export const VT = {
   neighbors: (n: number) => `${n}\u00a0${n % 10 === 1 && n % 100 !== 11 ? 'сосед' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'соседа' : 'соседей'}`,
   cladsToday: 'Клады сегодня',
   onAir: 'на связи',
-  atName: { efim: 'У Деда Ефима', mira: 'У Миры' } as Record<string, string>,
+  atName: { efim: 'У Деда Ефима', mira: 'У Миры' } as Record<string, string>,
   dugOf: (dug: number, total: number) => `Выкопано ${dug} из ${total}`,
-  leaveLeft: (dug: number, total: number) =>
-    `${dug === 1 ? 'Выкопан' : 'Выкопано'} ${dug}\u00a0${dug === 1 ? 'клад' : dug >= 2 && dug <= 4 ? 'клада' : 'кладов'} из ${total}. Остальные подождут до конца дня.`,
+  /** «Уйти домой?», когда выкопаны не все клады: сколько ещё в земле (выкопано 0; остался 1; 2–4; 5+) */
+  leaveLeft: (dug: number, total: number) => {
+    const left = total - dug;
+    const word = left % 10 === 1 && left % 100 !== 11 ? 'клад' : left % 10 >= 2 && left % 10 <= 4 && (left % 100 < 10 || left % 100 >= 20) ? 'клада' : 'кладов';
+    if (left === 1) return dug ? 'Остался последний клад. Подождёт до конца дня.' : 'Клад ещё в земле. Подождёт до конца дня.';
+    return dug
+      ? `В земле ещё ${left} ${word}. Подождут до конца дня.`
+      : `Все ${left} ${word} ещё в земле. Подождут до конца дня.`;
+  },
   finds: 'Находки',
-  inStore: 'на складе',
+  inStore: 'на\u00a0складе',
   credits: 'кредиты',
-  hoverDig: 'подойти и копать',
+  hoverDig: 'подойти и копать',
   cladAria: 'Клад: подойти и копать',
 } as const;
 
@@ -207,7 +214,7 @@ export class VisitScene {
       const left = this.left(id);
       const on = id === this.pick;
       const sub = left < 0 ? VT.onAir : '';
-      const aria = `${n.name}, ${left < 0 ? VT.radioOnly : `${VT.cladsToday.toLowerCase()}: ${left}`}${on ? '. Выбран' : ''}`;
+      const aria = `${n.name}, ${left < 0 ? VT.radioOnly : `${VT.cladsToday.toLowerCase()}: ${left}`}`;
       return `<button type="button" class="fr-pin${on ? ' on' : ''}" style="left:${x - 22}px;top:${y - 22}px" data-nb="${id}" aria-pressed="${on}" aria-label="${esc(aria)}"><span>${use(sign(id), on ? 26 : 23)}</span></button>
         ${left > 0 ? `<span class="fr-cnt" style="left:${x + 6}px;top:${y - 28}px">${badge(left, shovel(14))}</span>` : ''}
         <span class="fr-name" style="left:${x}px;top:${y + 30}px" aria-hidden="true"><b>${esc(n.name)}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
@@ -583,7 +590,10 @@ export class VisitScene {
     return u ? `<img src="${u}" alt="" width="${size}" height="${size}">` : use('seeds', size);
   }
   private nameOf(id: string) {
-    return id === 'credits' ? VT.credits : (ITEM_NAME[id as ResourceId] ?? id).toLowerCase();
+    if (id === 'credits') return VT.credits;
+    // строчной — только первая буква: «Каркас I» → «каркас I»
+    const n = ITEM_NAME[id as ResourceId] ?? id;
+    return n[0].toLowerCase() + n.slice(1);
   }
 
   private showSlip(got: { id: string; n: number }[]) {

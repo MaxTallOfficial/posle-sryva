@@ -83,7 +83,7 @@ const ICON_FULL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="
 const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
 // тексты меню черновые — вычитывает копирайтер
-const MN = { close: 'Закрыть меню', settings: 'Настройки', keys: 'Управление', full: 'Во весь экран', pick: 'выбрать', open: 'открыть', shut: 'закрыть' };
+const MN = { close: 'Закрыть меню', settings: 'Настройки', keys: 'Управление', full: 'Во весь экран', pick: 'выбрать', open: 'открыть', shut: 'закрыть' };
 
 /** Меню «≡» (макет A2): размытый слой поверх мира, пункты — значок и текст без рамок; на ПК по центру, Esc открывает и закрывает */
 export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null, extra: { settings?: () => void } = {}) {
