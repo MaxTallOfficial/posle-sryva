@@ -5,6 +5,7 @@ import type { RecipeId } from './sim/index.ts';
 
 // Имена ресурсов, инструментов, построек и точек — в content/core/*.json (поле name, у построек ещё note):
 // их, как и остальные данные, может поменять мод.
+import { BUILDING_NAME } from './sim/content.ts';
 export { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, NODE_NAME } from './sim/content.ts';
 
 export const HOW = { hand: 'руками', axe: 'топором', pickaxe: 'киркой' } as const;
@@ -20,7 +21,8 @@ export const TAB_NAME: Record<string, string> = {
 export const REASON = {
   no_resources: 'Не хватает',
   queue_full: 'Очередь полна',
-  not_built: 'Сначала почините верстак',
+  not_built: 'Сначала почини верстак',
+  low_level: 'Сначала улучши постройку',
   max_level: 'Последний уровень',
   after_tutorial: 'После обучения',
   requires: 'Нужен',
@@ -102,3 +104,11 @@ export const MSG = {
   resetAsk: 'Начать убежище заново? Сохранение пропадёт.',
   loadFailed: 'Не удалось загрузить модели',
 } as const;
+
+const NEED_AT: Record<string, string> = { workbench: 'верстак', forge: 'кузнец' };
+/** Рецепт закрыт уровнем постройки: «Нужен верстак ур. 2» (неразрывный пробел перед цифрой); нет данных — общая причина. */
+export function levelNeed(recipe: { building: string; level?: number } | undefined): string {
+  if (!recipe?.level) return REASON.low_level;
+  const who = NEED_AT[recipe.building] ?? (BUILDING_NAME as Record<string, string>)[recipe.building]?.toLowerCase() ?? recipe.building;
+  return `Нужен ${who} ур.\u00a0${recipe.level}`;
+}

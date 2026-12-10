@@ -8,7 +8,7 @@ import {
   type BuildingId, type NodeDef, type NodeId, type RecipeDef, type RecipeId, type ResourceId, type ToolId, type Yield,
 } from '../sim/index.ts';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
-import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, TAB_NAME, duration } from '../strings';
+import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, TAB_NAME, duration, levelNeed } from '../strings';
 
 /** «Каркас I» → «каркас I»: строчная только первая буква */
 const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -117,7 +117,7 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
         const lack = entries(RECIPES[r].cost).find(([res, n]) => storage.count(res) < n)!;
         return `${LACK}нет: ${esc(low(ITEM_NAME[lack[0]]))}`;
       }
-      return `${LACK}${esc(REASON[c.reason])}`;
+      return `${LACK}${esc(c.reason === 'low_level' ? levelNeed(RECIPES[r]) : REASON[c.reason])}`;
     };
 
     // ---- левый лист ----
@@ -175,7 +175,7 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
       const r = RECIPES[pick];
       const c = canEnqueue(base, storage, pick, count, now);
       const one = canEnqueue(base, storage, pick, 1, now);
-      const why = c.ok ? '' : c.reason === 'no_resources' ? lackOf(r.cost, count) : REASON[c.reason];
+      const why = c.ok ? '' : c.reason === 'no_resources' ? lackOf(r.cost, count) : c.reason === 'low_level' ? levelNeed(r) : REASON[c.reason];
       right = card(pick, ITEM_NAME[pick], [...about(pick), `время ${duration(base.tutorial ? 1000 : r.ms)}`]) +
         need(r.cost, count) +
         action(c.ok, why, 'Сделать', size > 1 && one.ok, c.ok ? null : r.cost);
