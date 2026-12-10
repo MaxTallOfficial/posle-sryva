@@ -1,0 +1,232 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T00:21:32Z"
+ },
+ "title": "Склад и настройки",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "A_store.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Склад"
+  },
+  "A_store_new.dc.html": {
+   "x": 924,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Склад новичка"
+  },
+  "A_store_tools.dc.html": {
+   "x": 1848,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Инструменты"
+  },
+  "A_store_sell.dc.html": {
+   "x": 2772,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Продажа"
+  },
+  "A_settings.dc.html": {
+   "x": 3696,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Настройки: звук"
+  },
+  "A_settings_text.dc.html": {
+   "x": 4620,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Настройки: текст 130 %"
+  },
+  "A_store_pc.dc.html": {
+   "x": 5544,
+   "y": 300,
+   "w": 1280,
+   "h": 720,
+   "title": "A · ПК: склад"
+  },
+  "A_settings_pc.dc.html": {
+   "x": 6904,
+   "y": 300,
+   "w": 1280,
+   "h": 720,
+   "title": "A · ПК: настройки"
+  },
+  "B_store.dc.html": {
+   "x": 0,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Склад"
+  },
+  "B_store_new.dc.html": {
+   "x": 924,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Склад новичка"
+  },
+  "B_store_tools.dc.html": {
+   "x": 1848,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Инструменты"
+  },
+  "B_store_sell.dc.html": {
+   "x": 2772,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Продажа"
+  },
+  "B_settings.dc.html": {
+   "x": 3696,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Настройки: звук"
+  },
+  "B_settings_text.dc.html": {
+   "x": 4620,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Настройки: текст 130 %"
+  },
+  "B_store_pc.dc.html": {
+   "x": 5544,
+   "y": 1400,
+   "w": 1280,
+   "h": 720,
+   "title": "B · ПК: склад"
+  },
+  "B_settings_pc.dc.html": {
+   "x": 6904,
+   "y": 1400,
+   "w": 1280,
+   "h": 720,
+   "title": "B · ПК: настройки"
+  },
+  "C_store.dc.html": {
+   "x": 0,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Склад"
+  },
+  "C_store_new.dc.html": {
+   "x": 924,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Склад новичка"
+  },
+  "C_store_tools.dc.html": {
+   "x": 1848,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Инструменты"
+  },
+  "C_store_sell.dc.html": {
+   "x": 2772,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Продажа"
+  },
+  "C_settings.dc.html": {
+   "x": 3696,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Настройки: звук"
+  },
+  "C_settings_text.dc.html": {
+   "x": 4620,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Настройки: текст 130 %"
+  },
+  "C_store_pc.dc.html": {
+   "x": 5544,
+   "y": 2500,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: склад"
+  },
+  "C_settings_pc.dc.html": {
+   "x": 6904,
+   "y": 2500,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: настройки"
+  }
+ },
+ "order": [
+  "A_store.dc.html",
+  "A_store_new.dc.html",
+  "A_store_tools.dc.html",
+  "A_store_sell.dc.html",
+  "A_settings.dc.html",
+  "A_settings_text.dc.html",
+  "A_store_pc.dc.html",
+  "A_settings_pc.dc.html",
+  "B_store.dc.html",
+  "B_store_new.dc.html",
+  "B_store_tools.dc.html",
+  "B_store_sell.dc.html",
+  "B_settings.dc.html",
+  "B_settings_text.dc.html",
+  "B_store_pc.dc.html",
+  "B_settings_pc.dc.html",
+  "C_store.dc.html",
+  "C_store_new.dc.html",
+  "C_store_tools.dc.html",
+  "C_store_sell.dc.html",
+  "C_settings.dc.html",
+  "C_settings_text.dc.html",
+  "C_store_pc.dc.html",
+  "C_settings_pc.dc.html"
+ ],
+ "notes": {
+  "rowA": {
+   "x": 0,
+   "y": 40,
+   "text": "A — «Кассетница»",
+   "kind": "title1",
+   "maxW": 8184
+  },
+  "rowB": {
+   "x": 0,
+   "y": 1140,
+   "text": "B — «Складская книга»",
+   "kind": "title1",
+   "maxW": 8184
+  },
+  "rowC": {
+   "x": 0,
+   "y": 2240,
+   "text": "C — «Полки сарая»",
+   "kind": "title1",
+   "maxW": 8184
+  }
+ },
+ "designSystems": []
+}
