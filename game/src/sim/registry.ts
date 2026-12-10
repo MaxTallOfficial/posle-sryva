@@ -5,7 +5,7 @@
 export type ModKey = `${string}:${string}`
 
 /** Разделы данных пакета. */
-export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points', 'plots', 'neighbors'] as const
+export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points', 'plots', 'neighbors', 'machines'] as const
 export type Section = (typeof SECTIONS)[number]
 
 /** Пакет содержимого: core или мод. data — сырой JSON по разделам. */
@@ -13,6 +13,8 @@ export interface Pack {
   id: string
   version: string
   data: Partial<Record<Section, Record<string, unknown>>>
+  /** Модели мода: ключ (`bigaxe:mill`, `bigaxe:mill_2` — с уровнем) → адрес .glb. Только вид: в отпечаток реестра не входят. */
+  assets?: { models?: Record<string, unknown> }
 }
 
 export type Yield = Partial<Record<string, number>>
@@ -24,6 +26,32 @@ export interface ResourceDef {
   buy?: number
   /** торговец покупает за столько кредитов (до снижения от продаж); нет — не берёт */
   sell?: number
+  /** Характеристики снаряжения (Схема крафтов 10–12); у остальных вещей нет. */
+  gear?: GearStats
+}
+
+/** Что умеет вещь героя. Нет поля — не относится к этому виду вещи. */
+export interface GearStats {
+  /** вид удара ближнего оружия: рубящее, дробящее, колющее */
+  hit?: 'slash' | 'blunt' | 'stab'
+  /** урон за удар или выстрел, до брони */
+  dmg?: number
+  /** ударов или выстрелов в секунду */
+  rate?: number
+  /** дробин за выстрел */
+  pellets?: number
+  /** патронов в магазине */
+  mag?: number
+  /** прочность оружия */
+  durability?: number
+  /** класс брони, который пробивает оружие (у огнестрела его задают патроны) */
+  pierce?: 'light' | 'armored' | 'heavy' | 'super'
+  /** броня: срезает урон по формуле урон × 17 / (17 + броня) */
+  armor?: number
+  /** поправка скорости героя: −0.05 — на 5% медленнее */
+  speed?: number
+  /** ячеек рюкзака сверх базовых */
+  slots?: number
 }
 
 export type ToolKind = 'axe' | 'pickaxe' | 'shovel'
@@ -76,6 +104,8 @@ export interface RecipeDef {
   ms: number
   /** Что выходит: ресурсы на склад или инструмент герою. */
   gives: { items: Yield } | { tool: string }
+  /** Нужен уровень постройки не ниже этого; нет — любой. */
+  level?: number
 }
 
 export interface LevelDef {
@@ -98,6 +128,36 @@ export interface BuildingDef {
   note: string
   /** Уровни по порядку: [0] — первый. */
   levels: LevelDef[]
+  /** Вид в сцене из данных (Моды 3): новая постройка работает без строчки кода. Нет поля — берётся таблица игры. */
+  view?: BuildingView
+}
+
+/** Движение части станка, пока он работает; узел модели ищется по имени. */
+export type MotionDef =
+  | { kind: 'spin'; speed: number }
+  | { kind: 'rock'; deg: number; hz: number }
+  | { kind: 'hop'; m: number; hz: number }
+  | { kind: 'shake'; m: number }
+  | { kind: 'squash'; k: number; hz: number }
+  | { kind: 'slide'; m: number; hz: number; axis?: 'x' | 'y' | 'z' }
+
+export type FxKind = 'smoke' | 'steam' | 'sparks' | 'sawdust' | 'dust'
+
+export interface BuildingView {
+  /** занимает клеток: ширина × глубина */
+  cells?: [number, number]
+  /** имя узла модели → движение */
+  motion?: Record<string, MotionDef>
+  /** имя пустышки модели → вид частиц */
+  fx?: Record<string, FxKind>
+}
+
+/** Машина-враг (бестиарий). Бой и числа придут с вылазкой; пока запись держит имена для интерфейса. */
+export interface MachineDef {
+  id: string
+  name: string
+  /** Краткое имя для подписей на карте (колонка около 190 px); нет — на карте полное. */
+  short?: string
 }
 
 export interface CropDef {
@@ -177,6 +237,9 @@ export interface Registry {
   points: Record<string, PointDef>
   plots: Record<string, PlotDef>
   neighbors: Record<string, NeighborDef>
+  machines: Record<string, MachineDef>
+  /** Модели модов по ключу; у игры своих нет (они в сборке). Вид, не правила. */
+  models: Record<string, string>
   /** Отпечаток собранных данных: у игры и сервера одного мира он одинаковый. */
   hash: string
 }
@@ -206,8 +269,9 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 /** Собрать реестр из пакетов по порядку. Ничего не бросает: все ошибки — списком. */
 export function buildRegistry(packs: readonly Pack[]): BuildResult {
   const errors: string[] = []
-  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {} }
+  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, machines: {} }
   const seen = new Set<string>()
+  const models: Record<string, string> = {}
   if (packs[0]?.id !== 'core') errors.push('первым должен идти пакет core')
   for (const pack of packs) {
     if (pack.id !== 'core' && !MOD_ID.test(pack.id)) {
@@ -216,6 +280,12 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     }
     if (seen.has(pack.id)) errors.push(`мод ${pack.id} подключён дважды`)
     seen.add(pack.id)
+    for (const [key, url] of Object.entries(pack.assets?.models ?? {})) {
+      const where = `${pack.id}/assets/models/${key}`
+      if (!key.startsWith(pack.id + ':') || !KEY.test(key.slice(pack.id.length + 1))) errors.push(`${where}: ключ модели должен начинаться с «${pack.id}:»`)
+      else if (typeof url !== 'string' || !/^(\.{0,2}\/|https?:\/\/)[^\s"'<>]*\.glb$/i.test(url)) errors.push(`${where}: нужен адрес .glb (путь вида ./x.glb или https://…)`)
+      else models[key] = url
+    }
     for (const [section, entries] of Object.entries(pack.data ?? {})) {
       if (!(SECTIONS as readonly string[]).includes(section)) {
         errors.push(`${pack.id}: неизвестный раздел ${section}`)
@@ -244,14 +314,15 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
 
   const reg: Registry = {
     mods: packs.map((p) => ({ id: p.id, version: p.version })),
-    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, hash: '',
+    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, machines: {}, models, hash: '',
   }
   // сначала ресурсы и инструменты: на них ссылаются остальные
   for (const [id, r] of Object.entries(merged.resources)) {
     const c = check(errors, `resources/${id}`, r)
     const buy = c.opt('buy', 1, 100000)
     const sell = c.opt('sell', 1, 100000)
-    reg.resources[id] = { id, name: c.str('name'), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}) }
+    const gear = r.gear === undefined ? undefined : readGear(errors, `resources/${id}/gear`, r.gear)
+    reg.resources[id] = { id, name: c.str('name'), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}) }
   }
   for (const [id, r] of Object.entries(merged.tools)) {
     const c = check(errors, `tools/${id}`, r)
@@ -288,7 +359,8 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
       }
     })
     if (!levels.length) errors.push(`buildings/${id}: нужен хотя бы один уровень`)
-    reg.buildings[id] = { id, name: c.str('name'), note: c.str('note'), levels }
+    const view = r.view === undefined ? undefined : readView(errors, `buildings/${id}/view`, r.view)
+    reg.buildings[id] = { id, name: c.str('name'), note: c.str('note'), levels, ...(view ? { view } : {}) }
   }
   for (const [id, r] of Object.entries(merged.recipes)) {
     const c = check(errors, `recipes/${id}`, r)
@@ -300,6 +372,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     reg.recipes[id] = {
       id, building: c.ref('building', (k) => k in reg.buildings, 'постройки'), cost: yieldOf(c, 'cost'),
       ms: c.num('sec', 0, 30 * 86400) * 1000, gives,
+      ...(r.level === undefined ? {} : { level: c.int('level', 1, 100) }),
     }
   }
   for (const [id, r] of Object.entries(merged.crops)) {
@@ -323,6 +396,13 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     if (Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max)) return [v[0], v[1]]
     c.bad(f, `нужно [число, число] от ${min} до ${max}`)
     return [0, 0]
+  }
+  for (const [id, r] of Object.entries(merged.machines)) {
+    const c = check(errors, `machines/${id}`, r)
+    const name = c.str('name')
+    const short = r.short === undefined ? undefined : c.str('short')
+    if (short !== undefined && short.length > 16) c.bad('short', 'не длиннее 16 знаков')
+    reg.machines[id] = { id, name, ...(short !== undefined ? { short } : {}) }
   }
   for (const [id, r] of Object.entries(merged.plots)) {
     const c = check(errors, `plots/${id}`, r)
@@ -387,7 +467,8 @@ export async function readPack(read: (file: string) => Promise<string | null>): 
     const text = await read(`${s}.json`)
     if (text !== null) data[s] = JSON.parse(text) as Record<string, unknown>
   }
-  return { id: manifest.id, version: manifest.version, data }
+  const assets = await read('assets.json')
+  return { id: manifest.id, version: manifest.version, data, ...(assets === null ? {} : { assets: JSON.parse(assets) as Pack['assets'] }) }
 }
 
 // ---------- проверка полей ----------
@@ -481,4 +562,75 @@ function fnv(s: string): string {
   let h = 0x811c9dc5
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
   return (h >>> 0).toString(16).padStart(8, '0')
+}
+
+const GEAR_NUMBERS = { dmg: [0, 10000], rate: [0.05, 100], pellets: [1, 100], mag: [1, 1000], durability: [1, 100000], armor: [0, 1000], speed: [-1, 1], slots: [0, 100] } as const
+
+function readGear(errors: string[], where: string, v: unknown): GearStats | undefined {
+  if (!isObj(v)) {
+    errors.push(`${where}: нужен объект`)
+    return undefined
+  }
+  const c = check(errors, where, v)
+  const out: GearStats = {}
+  for (const [k, [min, max]] of Object.entries(GEAR_NUMBERS) as [keyof typeof GEAR_NUMBERS, readonly [number, number]][]) {
+    if (v[k] !== undefined) out[k] = c.num(k, min, max)
+  }
+  if (v.hit !== undefined) out.hit = c.oneOf('hit', ['slash', 'blunt', 'stab'] as const)
+  if (v.pierce !== undefined) out.pierce = c.oneOf('pierce', ['light', 'armored', 'heavy', 'super'] as const)
+  for (const k of Object.keys(v)) if (!(k in GEAR_NUMBERS) && k !== 'hit' && k !== 'pierce') errors.push(`${where}/${k}: неизвестная характеристика`)
+  return out
+}
+
+const MOTION_FIELDS: Record<MotionDef['kind'], readonly string[]> = {
+  spin: ['speed'], rock: ['deg', 'hz'], hop: ['m', 'hz'], shake: ['m'], squash: ['k', 'hz'], slide: ['m', 'hz', 'axis'],
+}
+
+function readView(errors: string[], where: string, v: unknown): BuildingView | undefined {
+  if (!isObj(v)) {
+    errors.push(`${where}: нужен объект`)
+    return undefined
+  }
+  const out: BuildingView = {}
+  if (v.cells !== undefined) {
+    const cs = Array.isArray(v.cells) ? v.cells : []
+    if (cs.length === 2 && cs.every((n) => Number.isInteger(n) && n >= 1 && n <= 20)) out.cells = [cs[0], cs[1]]
+    else errors.push(`${where}/cells: нужны два целых от 1 до 20`)
+  }
+  if (v.motion !== undefined) {
+    if (!isObj(v.motion)) errors.push(`${where}/motion: нужен объект`)
+    else {
+      out.motion = {}
+      for (const [node, m] of Object.entries(v.motion)) {
+        const at = `${where}/motion/${node}`
+        if (!isObj(m) || typeof m.kind !== 'string' || !(m.kind in MOTION_FIELDS)) {
+          errors.push(`${at}: kind — одно из ${Object.keys(MOTION_FIELDS).join(', ')}`)
+          continue
+        }
+        const mc = check(errors, at, m)
+        const kind = m.kind as MotionDef['kind']
+        const f = (k: string, lo: number, hi: number) => mc.num(k, lo, hi)
+        const def: Record<string, unknown> = { kind }
+        for (const k of MOTION_FIELDS[kind]) {
+          if (k === 'axis') {
+            if (m.axis !== undefined) def.axis = mc.oneOf('axis', ['x', 'y', 'z'] as const)
+          } else def[k] = f(k, k === 'deg' || k === 'speed' ? -1000 : 0, 1000)
+        }
+        for (const k of Object.keys(m)) if (k !== 'kind' && !MOTION_FIELDS[kind].includes(k)) errors.push(`${at}/${k}: неизвестное поле`)
+        out.motion[node] = def as MotionDef
+      }
+    }
+  }
+  if (v.fx !== undefined) {
+    if (!isObj(v.fx)) errors.push(`${where}/fx: нужен объект`)
+    else {
+      out.fx = {}
+      for (const [node, k] of Object.entries(v.fx)) {
+        if (k === 'smoke' || k === 'steam' || k === 'sparks' || k === 'sawdust' || k === 'dust') out.fx[node] = k
+        else errors.push(`${where}/fx/${node}: одно из smoke, steam, sparks, sawdust, dust`)
+      }
+    }
+  }
+  for (const k of Object.keys(v)) if (k !== 'cells' && k !== 'motion' && k !== 'fx') errors.push(`${where}/${k}: неизвестное поле`)
+  return out
 }

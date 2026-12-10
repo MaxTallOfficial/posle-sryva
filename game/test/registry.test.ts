@@ -194,3 +194,62 @@ test('примеры модов собираются вместе: bigaxe и oak
   assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'))
   assert.equal(MAP_POINTS.filter((p) => p.def === 'oakgrove:oak').length, 3)
 })
+
+test('характеристики снаряжения мода: числа проверяются, лишнего нет', () => {
+  const ok = loadMods([{ id: 'gearmod', version: '1', data: { resources: { 'gearmod:wpn_x': { name: 'Х', gear: { hit: 'stab', dmg: 30, rate: 1, pierce: 'heavy' } } } } }])
+  assert.ok(ok.ok, ok.ok ? '' : ok.errors.join('\n'))
+  const bad = loadMods([{ id: 'gearmod', version: '1', data: { resources: { 'gearmod:wpn_x': { name: 'Х', gear: { dmg: -5, color: 'red', hit: 'zap' } } } } }])
+  assert.ok(!bad.ok)
+  const text = bad.ok ? '' : bad.errors.join('\n')
+  assert.match(text, /resources\/gearmod:wpn_x\/gear\.dmg/)
+  assert.match(text, /color: неизвестная характеристика/)
+})
+
+test('уровень постройки в рецепте: необязателен, проверяется как целое от 1', () => {
+  const base = { building: 'workbench', cost: { res_iron: 1 }, sec: 5, gives: { items: { res_iron: 1 } } }
+  assert.ok(loadMods([{ id: 'lvlmod', version: '1', data: { recipes: { 'lvlmod:a': base, 'lvlmod:b': { ...base, level: 2 } } } }]).ok)
+  const bad = loadMods([{ id: 'lvlmod', version: '1', data: { recipes: { 'lvlmod:c': { ...base, level: 0 } } } }])
+  assert.ok(!bad.ok)
+  assert.match(bad.ok ? '' : bad.errors.join('\n'), /recipes\/lvlmod:c: level|recipes\/lvlmod:c.*level/)
+})
+
+test('вид постройки из данных: клетки, движение частей, точки эффектов проверяются', () => {
+  const lv = [{ cost: { res_stone: 5 }, sec: 10, tutorial: true, queue: 3, speed: 1 }]
+  const ok = loadMods([{ id: 'viewmod', version: '1', data: { buildings: { 'viewmod:mill': { name: 'Мельница', note: 'мелет', levels: lv,
+    view: { cells: [3, 2], motion: { wheel: { kind: 'spin', speed: 2 }, belt: { kind: 'slide', m: 1, hz: 0.5, axis: 'x' } }, fx: { smoke: 'smoke' } } } } } }])
+  assert.ok(ok.ok, ok.ok ? '' : ok.errors.join('\n'))
+  if (ok.ok) assert.deepEqual(ok.registry.buildings['viewmod:mill'].view?.cells, [3, 2])
+  const bad = loadMods([{ id: 'viewmod', version: '1', data: { buildings: { 'viewmod:mill': { name: 'М', note: 'м', levels: lv,
+    view: { cells: [0, 2], motion: { wheel: { kind: 'fly' }, belt: { kind: 'spin', speed: 1, color: 1 } }, fx: { smoke: 'fire' }, light: 1 } } } } }])
+  assert.ok(!bad.ok)
+  const text = bad.ok ? '' : bad.errors.join('\n')
+  for (const part of ['view/cells', 'motion/wheel', 'motion/belt/color', 'view/fx/smoke', 'view/light']) assert.ok(text.includes(part), part + '\n' + text)
+})
+
+test('модели мода по ключу: проверяются, отпечаток не меняют, у мира без модов ничего не меняется', () => {
+  const before = JSON.stringify(registry().buildings) + registry().hash
+  const base = { id: 'mdlmod', version: '1', data: {} }
+  const plain = buildRegistry([CORE, base])
+  const withModels = buildRegistry([CORE, { ...base, assets: { models: { 'mdlmod:mill': './mill.glb', 'mdlmod:mill_2': 'https://x.test/m.glb' } } }])
+  assert.ok(plain.ok && withModels.ok)
+  if (plain.ok && withModels.ok) {
+    assert.equal(plain.registry.hash, withModels.registry.hash)
+    assert.equal(withModels.registry.models['mdlmod:mill'], './mill.glb')
+  }
+  const bad = buildRegistry([CORE, { ...base, assets: { models: { 'core:x': './a.glb', 'mdlmod:b': 'javascript:alert(1).glb', 'mdlmod:c': './c.png' } } }])
+  assert.ok(!bad.ok)
+  const text = bad.ok ? '' : bad.errors.join('\n')
+  for (const k of ['core:x', 'mdlmod:b', 'mdlmod:c']) assert.ok(text.includes(k), k)
+  assert.equal(JSON.stringify(registry().buildings) + registry().hash, before)
+  assert.deepEqual(registry().models, {})
+})
+
+test('бестиарий: краткое имя необязательно и не длиннее 16 знаков; полные имена целы', () => {
+  assert.equal(registry().machines.mower.name, 'Робот-газонокосильщик')
+  assert.equal(registry().machines.mower.short, 'Косилка')
+  const ok = loadMods([{ id: 'beastmod', version: '1', data: { machines: { 'beastmod:rat': { name: 'Крыса-робот' } } } }])
+  assert.ok(ok.ok, ok.ok ? '' : ok.errors.join('\n'))
+  if (ok.ok) assert.equal(ok.registry.machines['beastmod:rat'].short, undefined)
+  const bad = loadMods([{ id: 'beastmod', version: '1', data: { machines: { 'beastmod:rat': { name: 'Крыса', short: 'очень-очень-длинное-имя' } } } }])
+  assert.ok(!bad.ok)
+})

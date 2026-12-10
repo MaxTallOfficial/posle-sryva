@@ -22,6 +22,7 @@ import constructionUrl from '../../art/export/construction.glb?url';
 import type { IsoCamera } from './camera';
 import { dustCloud } from './fx';
 import { FX_POINTS, workFx } from './stationFx';
+import { registry } from './sim';
 import type { GatherScene } from './gatherScene';
 import { CELL, snapOrigin, type Cell, type Rot } from './grid';
 import type { Hero } from './hero';
@@ -55,10 +56,12 @@ export const iconUrl = (name: string) => ICONS[`../../art/export/icons/${name}_1
 /** Модель уровня: файл с номером, без номера или ближайший уровень ниже, у которого модель есть */
 function modelUrl(id: BuildingId, level: number): string | undefined {
   for (let l = level; l >= 1; l--) {
+    const own = registry().models[`${id}_${l}`];
+    if (own) return own;
     const u = MODELS[`../../art/export/${id}_${l}.glb`];
     if (u) return u;
   }
-  return MODELS[`../../art/export/${id}.glb`];
+  return registry().models[id] ?? MODELS[`../../art/export/${id}.glb`];
 }
 
 /** Значок постройки: значок уровня или без номера */
@@ -77,6 +80,7 @@ export const CELLS: Record<BuildingId, [number, number]> = {
   kitchen: [3, 2],
   assembly_rig: [4, 3],
   forge: [3, 3],
+  wardrobe: [2, 1],
 };
 
 /** Движение рабочих частей, пока идёт очередь (имена узлов — из описаний моделей) */
@@ -292,7 +296,7 @@ export class Stations {
   /** Поставить новую постройку: модель встаёт на свободное место у центра кадра, её двигают и подтверждают */
   async place(id: BuildingId): Promise<boolean> {
     this.cancelPlace();
-    const [w, d] = CELLS[id];
+    const [w, d] = cellsOf(id);
     const origin = this.freeSpot(w, d);
     if (!origin) return false;
     const holder = new TransformNode('st.' + id, this.d.scene);
@@ -410,7 +414,7 @@ export class Stations {
   }
 
   private spawn(id: BuildingId) {
-    const [w, d] = CELLS[id];
+    const [w, d] = cellsOf(id);
     const saved = this.d.save.shelter.places.get('st.' + id);
     const origin = saved ? { i: saved.i, j: saved.j } : this.freeSpot(w, d);
     if (!origin) {
@@ -486,8 +490,8 @@ export class Stations {
       this.d.outline.add(v.meshes.filter(isDetail), id, true);
       v.shown = level;
       this.points(v);
-      v.parts = makeParts(v.points);
-      v.fx = [...v.points].filter(([n]) => FX_POINTS[n]).map(([n, node]) => ({ ...workFx(this.d.scene, `${v.item.id}.${n}`, FX_POINTS[n]), node }));
+      v.parts = makeParts(v.points, v.id);
+      v.fx = [...v.points].filter(([n]) => fxKind(n, v.id)).map(([n, node]) => ({ ...workFx(this.d.scene, `${v.item.id}.${n}`, fxKind(n, v.id)!), node }));
     } catch (e) {
       console.error('[stations] не загрузилась модель', v.id, level, e);
       v.shown = level; // не пробуем заново каждый кадр
@@ -570,7 +574,7 @@ export class Stations {
       p.instantiateHierarchy(axes, { doNotInstantiate: true }, (src, copy) => { copy.name = src.name; });
     };
     // секции по краю площадки; у новой постройки посередине куча материалов, у улучшения — старая постройка
-    const [w, d] = CELLS[v.id];
+    const [w, d] = cellsOf(v.id);
     const fresh = !this.base.buildings[v.id];
     for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) {
       const x = (a + 0.5 - w / 2) * CELL, z = (b + 0.5 - d / 2) * CELL;
@@ -766,11 +770,20 @@ function ring(k: number) {
     `<svg x="5" y="5" width="14" height="14" viewBox="0 0 48 48"><use href="#j-build"/></svg></svg>`;
 }
 
+// ---------- вид из данных (Моды 3): запись постройки в реестре главнее таблиц ниже ----------
+/** Клетки постройки: из данных, иначе таблица игры, иначе 2 × 2 */
+export function cellsOf(id: string): [number, number] {
+  return registry().buildings[id]?.view?.cells ?? (CELLS as Record<string, [number, number]>)[id] ?? [2, 2];
+}
+function fxKind(node: string, building: string) {
+  return registry().buildings[building]?.view?.fx?.[node] ?? FX_POINTS[node];
+}
+
 // ---------- работа: движение частей ----------
-function makeParts(points: Map<string, TransformNode>): Part[] {
+function makeParts(points: Map<string, TransformNode>, building: string): Part[] {
   const out: Part[] = [];
   for (const [name, node] of points) {
-    const m = MOTION[name];
+    const m = registry().buildings[building]?.view?.motion?.[name] ?? MOTION[name];
     if (!m) continue;
     const axis = partAxis(node, m);
     if (!axis) continue;

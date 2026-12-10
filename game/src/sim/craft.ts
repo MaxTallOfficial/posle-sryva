@@ -81,7 +81,7 @@ export function endTutorial(base: Base, now: number): void {
   base.tutorial = false
 }
 
-export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'queue_full' | 'no_resources' }
+export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'low_level' | 'queue_full' | 'no_resources' }
 
 /** Можно ли поставить count вещей в очередь — без списания. Для окна: та же причина, что даст enqueue. */
 export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count: number, now: number): EnqueueResult {
@@ -90,6 +90,7 @@ export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count
   const r: RecipeDef = RECIPES[recipe]
   const b = base.buildings[r.building]
   if (!b) return { ok: false, reason: 'not_built' }
+  if (b.level < (r.level ?? 1)) return { ok: false, reason: 'low_level' }
   if (b.queue.length + count > levelDef(r.building, b.level).queue) return { ok: false, reason: 'queue_full' }
   if (!storage.hasAll(times(r.cost, count))) return { ok: false, reason: 'no_resources' }
   return { ok: true }

@@ -121,7 +121,11 @@
   },
   "gun_zip_revolver": {
     "name": "Самопал",
-    "sell": 60
+    "sell": 60,
+    "gear": {
+      "dmg": 14,
+      "mag": 6
+    }
   },
   "ammo_scrap": {
     "name": "Патроны",
@@ -129,6 +133,102 @@
   },
   "wpn_pipe": {
     "name": "Труба",
-    "sell": 15
+    "sell": 15,
+    "gear": {
+      "hit": "blunt",
+      "dmg": 12,
+      "rate": 1,
+      "durability": 60,
+      "pierce": "light"
+    }
+  },
+  "wpn_machete": {
+    "name": "Мачете",
+    "sell": 22,
+    "gear": {
+      "hit": "slash",
+      "dmg": 16,
+      "rate": 1.2,
+      "durability": 100,
+      "pierce": "light"
+    }
+  },
+  "wpn_fireaxe": {
+    "name": "Пожарный топор",
+    "sell": 29,
+    "gear": {
+      "hit": "slash",
+      "dmg": 22,
+      "rate": 0.8,
+      "durability": 120,
+      "pierce": "light"
+    }
+  },
+  "arm_cloth_head": {
+    "name": "Тканевый шлем",
+    "sell": 13,
+    "gear": {
+      "armor": 2
+    }
+  },
+  "arm_cloth_body": {
+    "name": "Тканевая куртка",
+    "sell": 25,
+    "gear": {
+      "armor": 4
+    }
+  },
+  "arm_cloth_feet": {
+    "name": "Тканевые ботинки",
+    "sell": 13,
+    "gear": {
+      "armor": 2
+    }
+  },
+  "arm_iron_head": {
+    "name": "Железный шлем",
+    "sell": 24,
+    "gear": {
+      "armor": 4,
+      "speed": -0.05
+    }
+  },
+  "arm_iron_body": {
+    "name": "Железный нагрудник",
+    "sell": 48,
+    "gear": {
+      "armor": 8,
+      "speed": -0.05
+    }
+  },
+  "arm_iron_feet": {
+    "name": "Железные ботинки",
+    "sell": 24,
+    "gear": {
+      "armor": 3,
+      "speed": -0.05
+    }
+  },
+  "pack_cloth": {
+    "name": "Тканевый рюкзак",
+    "sell": 25,
+    "gear": {
+      "slots": 5
+    }
+  },
+  "cloth_cloak_hood": {
+    "name": "Плащ с капюшоном"
+  },
+  "cloth_cargo_pants": {
+    "name": "Штаны с карманами"
+  },
+  "cloth_boots": {
+    "name": "Дорожные ботинки"
+  },
+  "cloth_overalls": {
+    "name": "Комбинезон"
+  },
+  "cloth_cap": {
+    "name": "Кепка"
   }
 }

@@ -1,7 +1,7 @@
 // Состояние убежища и его запись в строку. Здесь нет ни localStorage, ни часов: строку и время дают снаружи.
 import { advance, makeBase, type Base, type Building, type Construction } from './craft.ts'
 import { BUILDINGS, RECIPES, type BuildingId, type RecipeDef, type RecipeId } from './craftData.ts'
-import { NODES, RESOURCES, TOOLS, type NodeDef, type NodeId, type ToolId, type Yield } from './data.ts'
+import { NODES, RESOURCES, TOOLS, type NodeDef, type NodeId, type ResourceId, type ToolId, type Yield } from './data.ts'
 import { makeNode, type Node, type Tool } from './gather.ts'
 import { CROPS, type Bed } from './beds.ts'
 import { makeProgress, STEPS, type Progress } from './tutorial.ts'
@@ -10,6 +10,8 @@ import { NEIGHBORS, registry, type NeighborId } from './content.ts'
 import { anyKey } from './registry.ts'
 import { makeTrade, type Trade } from './trade.ts'
 import type { Visits } from './visits.ts'
+import { makeWardrobe, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
+import { makeQuick, QUICK_SLOTS, quickKind, type Quick } from './quick.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
 export const SAVE_VERSION = 1
@@ -43,6 +45,10 @@ export interface Shelter {
   plots: string[]
   /** Клады у соседей за текущие сутки (sim/visits.ts). */
   visits: Visits
+  /** Быстрые слоты боя (sim/quick.ts): вид вещи в каждом из четырёх. */
+  quick: Quick
+  /** Гардероб: снаряжение и прикид, надетое и образы (sim/wardrobe.ts). */
+  wardrobe: Wardrobe
 }
 
 /** Сырые записи сохранения с ключами, которых нет в реестре. */
@@ -79,7 +85,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {},
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(),
   }
 }
 
@@ -104,6 +110,8 @@ export function serializeShelter(s: Shelter): string {
     trade: s.trade,
     plots: s.plots,
     ...(Object.keys(s.visits).length ? { visits: s.visits } : {}),
+    ...(s.quick.some((q) => q !== null) ? { quick: s.quick } : {}),
+    ...(wardrobeEmpty(s.wardrobe) ? {} : { wardrobe: s.wardrobe }),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -161,8 +169,14 @@ export function parseShelter(text: string, now: number): ParseResult {
       }),
       // поля нет в записях до 2026-12-10 (гости): кладов не копали. Сосед мода, которого нет, отбрасывается
       visits: raw.visits === undefined ? {} : readVisits(raw.visits),
+      // поля нет в записях до 2026-12-10 (быстрые слоты): все пусты. Вещь мода, которой нет, освобождает слот
+      quick: raw.quick === undefined ? makeQuick() : readQuick(raw.quick),
+      // поля нет в записях до 2026-12-10 (гардероб). Вещь мода, которой нет, возвращается в потерянное и не пропадает
+      wardrobe: raw.wardrobe === undefined ? makeWardrobe() : readWardrobe(raw.wardrobe, L.storage),
     }
     advance(shelter.base, now)
+    // снаряжение со склада переезжает в гардероб, когда он построен (старые записи, мод вернулся)
+    settleGear(shelter)
     return { ok: true, shelter }
   } catch (e) {
     return { ok: false, reason: 'broken', detail: e instanceof Error ? e.message : String(e) }
@@ -395,4 +409,42 @@ function readBase(v: unknown): Base {
     construction: readConstruction(r.construction),
     tools,
   }
+}
+
+function readQuick(v: unknown): Quick {
+  const a = list(v, 'быстрые слоты')
+  if (a.length !== QUICK_SLOTS) fail('быстрые слоты')
+  const q = makeQuick()
+  a.forEach((x, i) => {
+    if (x === null) return
+    if (typeof x !== 'string' || !anyKey(x)) fail('быстрые слоты')
+    if (Object.hasOwn(RESOURCES, x) && quickKind(x as ResourceId) !== null) q[i] = x as ResourceId
+  })
+  return q
+}
+
+function readWardrobe(v: unknown, stash: Record<string, number>): Wardrobe {
+  const r = obj(v, 'гардероб')
+  const w = makeWardrobe()
+  const lose = (id: string, n = 1) => { stash[id] = (stash[id] ?? 0) + n }
+  for (const [id, n] of Object.entries(obj(r.items, 'гардероб, вещи'))) {
+    const k = int(n, 'гардероб, вещи')
+    if (!anyKey(id)) fail('гардероб, вещи')
+    if (Object.hasOwn(RESOURCES, id)) { if (k > 0) w.items[id] = k } else lose(id, k)
+  }
+  for (const [slot, id] of Object.entries(obj(r.equipped, 'гардероб, надетое'))) {
+    if (!(GEAR_SLOTS as readonly string[]).includes(slot) || typeof id !== 'string' || !anyKey(id)) fail('гардероб, надетое')
+    if (Object.hasOwn(RESOURCES, id)) w.equipped[slot as GearSlot] = id
+    else lose(id)
+  }
+  for (const o of list(r.outfits, 'гардероб, образы')) {
+    if (o === null) { w.outfits.push(null); continue }
+    const out: Partial<Record<GearSlot, string>> = {}
+    for (const [slot, id] of Object.entries(obj(o, 'гардероб, образ'))) {
+      if (!(GEAR_SLOTS as readonly string[]).includes(slot) || typeof id !== 'string' || !anyKey(id)) fail('гардероб, образ')
+      if (Object.hasOwn(RESOURCES, id)) out[slot as GearSlot] = id
+    }
+    w.outfits.push(out)
+  }
+  return w
 }

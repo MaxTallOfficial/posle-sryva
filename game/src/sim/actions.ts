@@ -14,6 +14,8 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
+import { applyOutfit, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
+import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
@@ -44,6 +46,14 @@ export type Action =
   | { t: 'find'; what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' | 'builder' }
   /** клад во дворе соседа (sim/visits.ts) */
   | { t: 'clad'; nb: NeighborId; clad: string }
+  /** быстрый слот боя: положить вещь или очистить (item = null) */
+  | { t: 'quick_set'; slot: number; item: ResourceId | null }
+  /** гардероб: надеть вещь (slot не указан — подходящий свободный), снять, образы */
+  | { t: 'equip'; item: ResourceId; slot?: GearSlot }
+  | { t: 'unequip'; slot: GearSlot }
+  | { t: 'dismantle'; item: ResourceId }
+  | { t: 'outfit_save'; n: number }
+  | { t: 'outfit_apply'; n: number }
   /** пройти выполненные шаги обучения */
   | { t: 'sync' }
   /** кнопки отладки; сервер принимает только в режиме разработки */
@@ -77,6 +87,12 @@ export type ActResult =
   | ({ t: 'open_plot' } & OpenPlotResult)
   | ({ t: 'find' } & Found)
   | ({ t: 'clad' } & CladResult)
+  | ({ t: 'quick_set' } & QuickResult)
+  | ({ t: 'equip' } & WearResult)
+  | ({ t: 'unequip' } & WearResult)
+  | ({ t: 'dismantle' } & DismantleResult)
+  | ({ t: 'outfit_save' } & OutfitResult)
+  | ({ t: 'outfit_apply' } & OutfitResult)
   | { t: 'sync'; ok: true; steps: Step[] }
   | { t: 'dev'; ok: boolean }
   /** действие не прошло проверку формы: так бывает только у подделки или у старой версии игры */
@@ -139,6 +155,17 @@ export function badAction(a: unknown): string | null {
       return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate', 'builder'].includes(x.what as string) ? null : 'находка'
     case 'clad':
       return has(NEIGHBORS, x.nb) && isId(x.clad) ? null : 'клад'
+    case 'quick_set':
+      return Number.isInteger(x.slot) && (x.slot as number) >= 0 && (x.slot as number) < QUICK_SLOTS && (x.item === null || has(RESOURCES, x.item)) ? null : 'слот'
+    case 'equip':
+      return has(RESOURCES, x.item) && (x.slot === undefined || (GEAR_SLOTS as readonly string[]).includes(x.slot as string)) ? null : 'снаряжение'
+    case 'dismantle':
+      return has(RESOURCES, x.item) ? null : 'снаряжение'
+    case 'unequip':
+      return (GEAR_SLOTS as readonly string[]).includes(x.slot as string) ? null : 'слот'
+    case 'outfit_save':
+    case 'outfit_apply':
+      return Number.isInteger(x.n) && (x.n as number) >= 0 && (x.n as number) < 8 ? null : 'образ'
     case 'sync':
       return null
     case 'dev':
@@ -156,6 +183,13 @@ const MOVABLE = new Set(['workbench', 'toolbox'])
  * (кроме касания точки — нетронутая точка заводится целой, это ничего не меняет в игре).
  */
 export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): ActResult {
+  const r = actInner(s, a, now, opts)
+  // снаряжение со склада — в гардероб, если он уже построен (сделано на станке, куплено, найдено)
+  settleGear(s)
+  return r
+}
+
+function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResult {
   const bad = badAction(a)
   if (bad) return { t: 'bad', ok: false, reason: bad }
   advance(s.base, now)
@@ -255,6 +289,18 @@ export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): 
     }
     case 'clad':
       return { t: 'clad', ...digClad(s, a.nb, a.clad, now, rng) }
+    case 'quick_set':
+      return { t: 'quick_set', ...setQuick(s, a.slot, a.item) }
+    case 'equip':
+      return { t: 'equip', ...equip(s, a.item, a.slot) }
+    case 'dismantle':
+      return { t: 'dismantle', ...dismantle(s, a.item) }
+    case 'unequip':
+      return { t: 'unequip', ...unequip(s, a.slot) }
+    case 'outfit_save':
+      return { t: 'outfit_save', ...saveOutfit(s, a.n) }
+    case 'outfit_apply':
+      return { t: 'outfit_apply', ...applyOutfit(s, a.n) }
     case 'sync':
       return { t: 'sync', ok: true, steps: syncTutorial(s, now) }
     case 'dev': {

@@ -214,5 +214,122 @@
         "part_control_1": 1
       }
     }
+  },
+  "wpn_machete": {
+    "building": "forge",
+    "cost": {
+      "res_iron": 4,
+      "res_planks": 1
+    },
+    "sec": 900,
+    "gives": {
+      "items": {
+        "wpn_machete": 1
+      }
+    }
+  },
+  "wpn_fireaxe": {
+    "building": "forge",
+    "cost": {
+      "res_iron": 5,
+      "res_planks": 2
+    },
+    "sec": 1200,
+    "gives": {
+      "items": {
+        "wpn_fireaxe": 1
+      }
+    }
+  },
+  "arm_iron_head": {
+    "building": "forge",
+    "cost": {
+      "res_iron": 4,
+      "res_cloth": 1
+    },
+    "sec": 900,
+    "gives": {
+      "items": {
+        "arm_iron_head": 1
+      }
+    }
+  },
+  "arm_iron_body": {
+    "building": "forge",
+    "cost": {
+      "res_iron": 8,
+      "res_cloth": 2
+    },
+    "sec": 1800,
+    "gives": {
+      "items": {
+        "arm_iron_body": 1
+      }
+    }
+  },
+  "arm_iron_feet": {
+    "building": "forge",
+    "cost": {
+      "res_iron": 4,
+      "res_cloth": 1
+    },
+    "sec": 900,
+    "gives": {
+      "items": {
+        "arm_iron_feet": 1
+      }
+    }
+  },
+  "arm_cloth_head": {
+    "building": "workbench",
+    "level": 2,
+    "cost": {
+      "res_cloth": 3
+    },
+    "sec": 600,
+    "gives": {
+      "items": {
+        "arm_cloth_head": 1
+      }
+    }
+  },
+  "arm_cloth_body": {
+    "building": "workbench",
+    "level": 2,
+    "cost": {
+      "res_cloth": 6
+    },
+    "sec": 1200,
+    "gives": {
+      "items": {
+        "arm_cloth_body": 1
+      }
+    }
+  },
+  "arm_cloth_feet": {
+    "building": "workbench",
+    "level": 2,
+    "cost": {
+      "res_cloth": 3
+    },
+    "sec": 600,
+    "gives": {
+      "items": {
+        "arm_cloth_feet": 1
+      }
+    }
+  },
+  "pack_cloth": {
+    "building": "workbench",
+    "level": 2,
+    "cost": {
+      "res_cloth": 6
+    },
+    "sec": 900,
+    "gives": {
+      "items": {
+        "pack_cloth": 1
+      }
+    }
   }
 }
