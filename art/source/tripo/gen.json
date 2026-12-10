@@ -466,7 +466,8 @@
   "route": "views",
   "family": "hd",
   "credits": 40,
-  "date": "2026-12-08"
+  "date": "2026-12-08",
+  "blender": "2026-12-10: finish.py — поворот −90° (дверь вперёд), ширина 4,0 м; правки из blender.md (высота 3,2 м, створки door_l/door_r) ещё не сделаны"
  },
  "stump_birch": {
   "src": "ledger",
@@ -584,7 +585,8 @@
   "route": "views",
   "family": "hd",
   "credits": 40,
-  "date": "2026-12-08"
+  "date": "2026-12-08",
+  "blender": "2026-12-10: finish.py — поворот −90° (доска с инструментами вперёд, тиски справа), ширина 3,0 м"
  },
  "workbench_2": {
   "src": "studio",
