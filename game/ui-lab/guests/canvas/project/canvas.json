@@ -114,9 +114,73 @@
    "w": 1280,
    "h": 720,
    "title": "C · ПК: в гостях"
+  },
+  "C2_friends.dc.html": {
+   "x": 0,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "C2 · Друзья: карта края"
+  },
+  "C2_visit.dc.html": {
+   "x": 924,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "C2 · В гостях"
+  },
+  "C2_visit_done.dc.html": {
+   "x": 1848,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "C2 · Клады выкопаны"
+  },
+  "C2_exit.dc.html": {
+   "x": 2772,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "C2 · Уйти домой?"
+  },
+  "C2_finale.dc.html": {
+   "x": 3696,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "C2 · Дома: строитель"
+  },
+  "C2_friends_pc.dc.html": {
+   "x": 4620,
+   "y": -1100,
+   "w": 1280,
+   "h": 720,
+   "title": "C2 · ПК: друзья"
+  },
+  "C2_visit_pc.dc.html": {
+   "x": 5980,
+   "y": -1100,
+   "w": 1280,
+   "h": 720,
+   "title": "C2 · ПК: в гостях, ночь"
+  },
+  "C2_exit_pc.dc.html": {
+   "x": 7340,
+   "y": -1100,
+   "w": 1280,
+   "h": 720,
+   "title": "C2 · ПК: Esc"
   }
  },
  "order": [
+  "C2_friends.dc.html",
+  "C2_visit.dc.html",
+  "C2_visit_done.dc.html",
+  "C2_exit.dc.html",
+  "C2_finale.dc.html",
+  "C2_friends_pc.dc.html",
+  "C2_visit_pc.dc.html",
+  "C2_exit_pc.dc.html",
   "A_friends.dc.html",
   "A_visit.dc.html",
   "A_visit_done.dc.html",
@@ -154,6 +218,13 @@
    "text": "C — «Двор, а не окна»",
    "kind": "title1",
    "maxW": 4976
+  },
+  "rowC2": {
+   "x": 0,
+   "y": -1360,
+   "text": "C2 — «Журнал на краю», круг 2",
+   "kind": "title1",
+   "maxW": 8620
   }
  },
  "designSystems": []
