@@ -1,11 +1,11 @@
 {
-"at": "2026-12-10 08:06",
+"at": "2026-12-10 12:19",
 "files": {
-"data.json": "b7cba49e5ecf9af5",
-"glb.json": "aaef4743316d7fb9",
+"data.json": "80f34ec19737191c",
+"glb.json": "339336d752f17f2d",
 "img.json": "c8e487df7ef72bd2",
 "index.html": "ea91e26cfa2f47e3",
-"meta.json": "4f1c51fc00719579",
+"meta.json": "74a297732e74885b",
 "prompts.json": "5a0e5609d80ef86a"
 },
 "items": {
@@ -646,7 +646,7 @@
 "stonecutter_1": "569c7a4162352ad2|e4c726e14214bfec0162.glb84f581bbd1a2eff0063b.glb",
 "stonecutter_2": "c95b24b3294787f5|46299c96327fea3140f8.glbd3ff19668416a58144c8.glb",
 "stonecutter_3": "ad9f443862f8ac3e|afcd7f65f594836c9bb0.glb2539eb085968abad9d9e.glb",
-"storage": "4a06f793fb165d2a|fc2f6dd0571b07494611.glbd3e6afd299cad8de7674.glb",
+"storage": "4a06f793fb165d2a|cfb14d40c190a8089b21.glbd3e6afd299cad8de7674.glb",
 "street_lamp": "|",
 "street_speaker": "|",
 "stump_birch": "885083b8ae9f846f|40b5bca6ba7d624140a4.glb38055b1fe85f599d5d50.glb",
@@ -791,5 +791,5 @@
 "yard_pole": "bcf8b3d0e893b93f|79c15c6f0b9de4160ef3.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796864767-bb75"
+"version": "1796879956-3508"
 }
