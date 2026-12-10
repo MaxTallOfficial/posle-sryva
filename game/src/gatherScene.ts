@@ -160,6 +160,11 @@ const LOOKS: Record<string, Look> = {
   ruin_bricks: { model: stones('stone_pile_c'), cells: [1, 1], size: [1.3, 0.8, 1], clip: 'pick_strike', stand: [], scale: 1.9 },
   ruin_roof: { model: build('construction_tarp'), cells: [1, 1], size: [1.5, 2.5, 1.6], clip: 'pick_pry', stand: [] },
 };
+/** Модель вида точки (дерево, камень, остов) для чужого двора: файл, узел, масштаб, скрытые узлы. */
+export function lookModel(name: string): { url: string; root: string; scale: number; hide: string[]; cells: [number, number] } | undefined {
+  const l = LOOKS[name];
+  return l?.model ? { url: l.model.url, root: l.model.root, scale: l.scale ?? 1, hide: l.hide ?? [], cells: l.cells } : undefined;
+}
 // пень после дерева: та же модель без падающей части
 for (const [k, v] of Object.entries(LOOKS)) {
   if (!v.fall) continue;

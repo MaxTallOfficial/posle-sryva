@@ -1,4 +1,4 @@
-// Обучение: шаги 1–10, их цели, разовые находки и события. Время и случай приходят снаружи.
+// Обучение: шаги 1–11 и финал со строителем, их цели, разовые находки и события. Время и случай приходят снаружи.
 // Источники: «ТЗ — убежище» 1.2, 2.4; «Обучение и задания» 3.
 // Предложения: шаг 7 — заглушка-переход вместо вылазки (ТЗ 10, п. 4); цена ворот свалки; находки ящика по таблице 2.4.
 // Цели считаются по состоянию и по счётчикам с начала игры: сделанное раньше шага тоже засчитывается.
@@ -6,6 +6,7 @@ import { endTutorial } from './craft.ts'
 import type { BuildingId, RecipeId } from './craftData.ts'
 import { type NodeId, type ResourceId, type Yield } from './data.ts'
 import { makeTool, type Rng } from './gather.ts'
+import { cladsEverDug } from './visits.ts'
 import type { Shelter } from './save.ts'
 
 export interface Progress {
@@ -166,11 +167,27 @@ export const STEPS: Step[] = [
     title: 'Радио',
     hint: 'Рупор на столбе у верстака зашипел. Подойди и послушай.',
     goals: [{ text: 'Выйти на связь', need: 1, have: (s) => flag(s, 'radio'), target: { kind: 'item', id: 'pole' } }],
-    // дальше шаг 11 (Дед Ефим) и строитель — следующий этап; таймеры с этого момента настоящие
-    done: (s, now) => {
-      addFlag(s, 'friends')
-      endTutorial(s.base, now)
-    },
+    done: (s) => addFlag(s, 'friends'),
+  },
+  {
+    id: 'efim',
+    title: 'У Деда Ефима',
+    hint: 'Дед Ефим зовёт в гости. Открой «Друзья» → «В гости» и выкопай у него три клада своей лопатой.',
+    goals: [{ text: 'Клады у Ефима', need: 3, have: (s) => cladsEverDug(s, 'efim'), target: { kind: 'item', id: 'friends' } }],
+  },
+  {
+    id: 'builder',
+    title: 'Подарок Ефима',
+    hint: 'Ефим что-то везёт. Встреть его у ворот.',
+    goals: [{ text: 'Строитель', need: 1, have: (s) => flag(s, 'builder'), target: { kind: 'item', id: 'builder' } }],
+    // финал обучения (ТЗ шага 11, раздел 2): дальше таймеры построек настоящие, стройки ведёт строитель
+    done: (s, now) => endTutorial(s.base, now),
+  },
+  {
+    id: 'rig',
+    title: 'Станок',
+    hint: 'Строитель готов к работе. Поставь станок — на нём собирают работников.',
+    goals: [buildGoal('assembly_rig', 'Станок')],
   },
 ]
 
@@ -299,6 +316,14 @@ export function hearRadio(s: Shelter): Found {
   if (hasFlag(s, 'radio')) return { ok: false, reason: 'done' }
   if (currentStep(s)?.id !== 'radio') return { ok: false, reason: 'locked' }
   addFlag(s, 'radio')
+  return { ok: true, items: {}, credits: 0 }
+}
+
+/** Финал (ТЗ шага 11, раздел 2): Ефим отдаёт строительного робота, когда три клада у него выкопаны. */
+export function receiveBuilder(s: Shelter): Found {
+  if (hasFlag(s, 'builder')) return { ok: false, reason: 'done' }
+  if (currentStep(s)?.id !== 'builder') return { ok: false, reason: 'locked' }
+  addFlag(s, 'builder')
   return { ok: true, items: {}, credits: 0 }
 }
 

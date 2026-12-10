@@ -7,13 +7,14 @@ import { NODES, TOOLS, type NodeId, type ResourceId, type ToolId, type Yield } f
 import { gatherByHand, hit, isBroken, makeTool, pickTool, type HandResult, type HitResult, type Rng, type Tool } from './gather.ts'
 import { CROPS, dig, harvest, plant, sellBed, canMoveBed, type CropId } from './beds.ts'
 import {
-  hearRadio, openCache, openToolbox, recordCraft, recordGather, repairGate, sortieStub, syncTutorial, takeRustyAxe,
+  hearRadio, receiveBuilder, openCache, openToolbox, recordCraft, recordGather, repairGate, sortieStub, syncTutorial, takeRustyAxe,
   type Found, type Step,
 } from './tutorial.ts'
 import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
-import { PLOTS, type PlotId } from './content.ts'
+import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
+import { digClad, type CladResult } from './visits.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
@@ -40,7 +41,9 @@ export type Action =
   | { t: 'trade_sell'; item: ResourceId; count: number }
   /** открыть участок (ТЗ 3.7) */
   | { t: 'open_plot'; id: PlotId }
-  | { t: 'find'; what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' }
+  | { t: 'find'; what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' | 'builder' }
+  /** клад во дворе соседа (sim/visits.ts) */
+  | { t: 'clad'; nb: NeighborId; clad: string }
   /** пройти выполненные шаги обучения */
   | { t: 'sync' }
   /** кнопки отладки; сервер принимает только в режиме разработки */
@@ -73,6 +76,7 @@ export type ActResult =
   | ({ t: 'trade_sell' } & TradeResult)
   | ({ t: 'open_plot' } & OpenPlotResult)
   | ({ t: 'find' } & Found)
+  | ({ t: 'clad' } & CladResult)
   | { t: 'sync'; ok: true; steps: Step[] }
   | { t: 'dev'; ok: boolean }
   /** действие не прошло проверку формы: так бывает только у подделки или у старой версии игры */
@@ -132,7 +136,9 @@ export function badAction(a: unknown): string | null {
     case 'open_plot':
       return has(PLOTS, x.id) ? null : 'участок'
     case 'find':
-      return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate'].includes(x.what as string) ? null : 'находка'
+      return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate', 'builder'].includes(x.what as string) ? null : 'находка'
+    case 'clad':
+      return has(NEIGHBORS, x.nb) && isId(x.clad) ? null : 'клад'
     case 'sync':
       return null
     case 'dev':
@@ -243,9 +249,12 @@ export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): 
         : a.what === 'cache' ? openCache(s)
         : a.what === 'radio' ? hearRadio(s)
         : a.what === 'sortie' ? sortieStub(s)
+        : a.what === 'builder' ? receiveBuilder(s)
         : repairGate(s)
       return { t: 'find', ...r }
     }
+    case 'clad':
+      return { t: 'clad', ...digClad(s, a.nb, a.clad, now, rng) }
     case 'sync':
       return { t: 'sync', ok: true, steps: syncTutorial(s, now) }
     case 'dev': {

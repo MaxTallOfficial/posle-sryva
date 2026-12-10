@@ -9,6 +9,7 @@ import buildings from '../../content/core/buildings.json' with { type: 'json' }
 import crops from '../../content/core/crops.json' with { type: 'json' }
 import points from '../../content/core/points.json' with { type: 'json' }
 import plots from '../../content/core/plots.json' with { type: 'json' }
+import neighbors from '../../content/core/neighbors.json' with { type: 'json' }
 import manifest from '../../content/core/mod.json' with { type: 'json' }
 import * as R from './registry.ts'
 import { buildRegistry, type ModKey, type Pack, type Registry } from './registry.ts'
@@ -22,6 +23,7 @@ export type BuildingId = keyof typeof buildings | ModKey
 export type CropId = keyof typeof crops | ModKey
 export type PointId = keyof typeof points | ModKey
 export type PlotId = keyof typeof plots | ModKey
+export type NeighborId = keyof typeof neighbors | ModKey
 
 // Записи с ключами игры вместо строк: реестр проверил ссылки, дальше код опирается на типы.
 export type Yield = Partial<Record<ResourceId, number>>
@@ -41,8 +43,10 @@ export type BuildingDef = Omit<R.BuildingDef, 'levels'> & { levels: LevelDef[] }
 export type CropDef = Omit<R.CropDef, 'seed' | 'yield'> & { seed: ResourceId; yield: Yield }
 export type MapPoint = Omit<R.PointDef, 'def'> & { def: NodeId }
 export type PlotDef = Omit<R.PlotDef, 'cost' | 'requires'> & { cost: Yield; requires?: { building: BuildingId; level: number } }
+export type CladDef = Omit<R.CladDef, 'find'> & { find?: { items?: Yield; credits?: number } }
+export type NeighborDef = Omit<R.NeighborDef, 'clads'> & { clads: Record<string, CladDef> }
 
-export const CORE: Pack = { id: manifest.id, version: manifest.version, data: { resources, tools, nodes, recipes, buildings, crops, points: points as Record<string, unknown>, plots: plots as Record<string, unknown> } }
+export const CORE: Pack = { id: manifest.id, version: manifest.version, data: { resources, tools, nodes, recipes, buildings, crops, points: points as Record<string, unknown>, plots: plots as Record<string, unknown>, neighbors: neighbors as Record<string, unknown> } }
 
 export const RESOURCES = {} as Record<ResourceId, ResourceDef>
 export const TOOLS = {} as Record<ToolId, ToolDef>
@@ -62,6 +66,8 @@ export const MAP_POINTS: MapPoint[] = []
 export const POINT_BY_ID = new Map<string, MapPoint>()
 /** Участки убежища (ТЗ 3.7) по ключу. */
 export const PLOTS = {} as Record<PlotId, PlotDef>
+/** Соседи и чужие убежища, куда ходят в гости (Друзья 3–4). */
+export const NEIGHBORS = {} as Record<NeighborId, NeighborDef>
 
 let current: Registry
 
@@ -91,6 +97,7 @@ export function installRegistry(reg: Registry): void {
   fill(BUILDING_NOTE, map(reg.buildings, (b) => b.note))
   fill(NODE_NAME, map(reg.nodes, (n) => n.name))
   fill(PLOTS, reg.plots)
+  fill(NEIGHBORS, reg.neighbors)
   MAP_POINTS.length = 0
   MAP_POINTS.push(...(Object.values(reg.points) as MapPoint[]))
   POINT_BY_ID.clear()

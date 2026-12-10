@@ -6,9 +6,10 @@ import { makeNode, type Node, type Tool } from './gather.ts'
 import { CROPS, type Bed } from './beds.ts'
 import { makeProgress, STEPS, type Progress } from './tutorial.ts'
 import { Storage } from './storage.ts'
-import { registry } from './content.ts'
+import { NEIGHBORS, registry, type NeighborId } from './content.ts'
 import { anyKey } from './registry.ts'
 import { makeTrade, type Trade } from './trade.ts'
+import type { Visits } from './visits.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
 export const SAVE_VERSION = 1
@@ -40,6 +41,8 @@ export interface Shelter {
   trade: Trade
   /** Открытые участки сверх открытых с начала (sim/plots.ts), по порядку открытия. */
   plots: string[]
+  /** Клады у соседей за текущие сутки (sim/visits.ts). */
+  visits: Visits
 }
 
 /** Сырые записи сохранения с ключами, которых нет в реестре. */
@@ -76,7 +79,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [],
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {},
   }
 }
 
@@ -100,6 +103,7 @@ export function serializeShelter(s: Shelter): string {
     rng: s.rng,
     trade: s.trade,
     plots: s.plots,
+    ...(Object.keys(s.visits).length ? { visits: s.visits } : {}),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -155,6 +159,8 @@ export function parseShelter(text: string, now: number): ParseResult {
         if (typeof id !== 'string' || !anyKey(id)) fail('участки')
         return id as string
       }),
+      // поля нет в записях до 2026-12-10 (гости): кладов не копали. Сосед мода, которого нет, отбрасывается
+      visits: raw.visits === undefined ? {} : readVisits(raw.visits),
     }
     advance(shelter.base, now)
     return { ok: true, shelter }
@@ -241,6 +247,20 @@ function counts<T extends object>(table: T, v: unknown, what: string, stash?: Re
     else if (anyKey(id)) {
       if (stash) stash[id] = (stash[id] ?? 0) + k
     } else fail(`${what} (${id})`)
+  }
+  return out
+}
+
+function readVisits(v: unknown): Visits {
+  const out: Visits = {}
+  for (const [id, x] of Object.entries(obj(v, 'гости'))) {
+    if (!anyKey(id)) fail('гости')
+    const r = obj(x, `гости ${id}`)
+    if (!Object.hasOwn(NEIGHBORS, id)) continue
+    out[id as NeighborId] = {
+      day: Number.isSafeInteger(r.day) ? (r.day as number) : fail('гости'),
+      dug: list(r.dug, 'клады').map((k) => (typeof k === 'string' ? k : fail('клады'))),
+    }
   }
   return out
 }

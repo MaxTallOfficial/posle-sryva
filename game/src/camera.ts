@@ -85,6 +85,11 @@ export class IsoCamera {
     this.zoomTo(iso.frame_width_m.default);
     this.resume();
   }
+  /** Сразу встать над точкой, без догона (переход между локациями) */
+  jumpTo(v: Vector3) {
+    this.lookAt(new Vector3(v.x, this.cam.target.y, v.z));
+    this.resume();
+  }
   /** Снова следовать за героем (герой пошёл), масштаб не трогаем */
   resume() {
     if (this.followSrc) this.follow = this.followSrc;

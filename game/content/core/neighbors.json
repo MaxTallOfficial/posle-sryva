@@ -1,0 +1,37 @@
+{
+  "efim": {
+    "name": "Дед Ефим",
+    "note": "Старый механик. До Срыва чинил технику Опекуна",
+    "spawn": [0, -9],
+    "exit": [0, -12],
+    "props": [
+      { "model": "workbench_3", "at": [-6, 4], "yaw": 0 },
+      { "model": "forge", "at": [6, 5], "yaw": 180 },
+      { "model": "sawmill_2", "at": [-8, -3], "yaw": 90 },
+      { "model": "garage_1", "at": [9, -3], "yaw": -90 },
+      { "model": "mower_wreck_m", "at": [2.5, 1.5], "yaw": 30 },
+      { "model": "yard_pole", "at": [-2, 7], "yaw": 0 },
+      { "model": "storage", "at": [0, 9], "yaw": 180 },
+      { "model": "birch_a", "at": [-11, 8], "yaw": 0 },
+      { "model": "birch_b", "at": [11, 9], "yaw": 40 },
+      { "model": "pine_a", "at": [-12, -8], "yaw": 0 },
+      { "model": "boulder_a", "at": [7, -9], "yaw": 20 },
+      { "model": "stone_pile_b", "at": [-4, -6], "yaw": 0 },
+      { "model": "fence_old_a", "at": [-5, -12], "yaw": 0 },
+      { "model": "fence_old_b", "at": [5, -12], "yaw": 0 }
+    ],
+    "clads": {
+      "under_birch": { "at": [-10, 6.5], "under": "у берёзы", "find": { "credits": 30 } },
+      "under_boulder": { "at": [6, -7.5], "under": "у валуна", "find": { "items": { "seed_carrot": 4 } } },
+      "under_wreck": { "at": [1.5, -0.2], "under": "у остова косилки", "find": { "items": { "res_planks": 4, "res_wire": 2 } } }
+    }
+  },
+  "mira": {
+    "name": "Мира",
+    "note": "Радистка. Ловит по радио странный голос",
+    "spawn": [0, 0],
+    "exit": [0, -3],
+    "props": [],
+    "clads": {}
+  }
+}

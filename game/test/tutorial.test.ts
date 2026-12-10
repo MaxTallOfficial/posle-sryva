@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   NODES, RECIPES, STEPS, TOOLS, TUTORIAL_YARD, build, cacheOpen, collect, currentStep, dig, enqueue, gatherByHand, harvest,
-  hearRadio, hit, isDepleted, makeNode, makeShelter, openCache, openToolbox, parseShelter, pickTool, plant, recordCraft,
+  cladsLeft, digClad, hearRadio, hit, isDepleted, makeNode, makeShelter, openCache, openToolbox, parseShelter, pickTool, plant, receiveBuilder, recordCraft,
   recordGather, repairGate, serializeShelter, sortieStub, syncTutorial, takeRustyAxe,
   type BuildingId, type Node, type NodeDef, type NodeId, type RecipeId, type Shelter, type ToolId,
 } from '../src/sim/index.ts'
@@ -98,7 +98,7 @@ class Run {
   step() { return currentStep(this.s)?.id }
 }
 
-test('обучение 1–10 проходится на точках двора с пустым ящиком', () => {
+test('обучение 1–11 и финал проходятся на точках двора с пустым ящиком', () => {
   const r = new Run()
   const s = r.s
   assert.equal(r.step(), 'yard')
@@ -191,12 +191,32 @@ test('обучение 1–10 проходится на точках двора 
   r.sync()
   assert.equal(r.step(), 'radio')
 
-  // 10. Радио — конец обучения
+  // 10. Радио: открываются «Друзья»
   assert.ok(hearRadio(s).ok)
   r.sync()
-  assert.equal(r.step(), undefined)
+  assert.equal(r.step(), 'efim')
+  assert.equal(s.base.tutorial, true)
+
+  // 11. У Деда Ефима: три клада своей лопатой; находки заранее известны
+  assert.deepEqual(receiveBuilder(s), { ok: false, reason: 'locked' })
+  const shovel = s.base.tools.find((t) => TOOLS[t.def].kind === 'shovel')!
+  const before = shovel.left, credits = s.credits, seeds = s.storage.count('seed_carrot')
+  for (const c of cladsLeft(s, 'efim', r.now)) assert.ok(digClad(s, 'efim', c, r.now, () => 0.5).ok)
+  assert.deepEqual(digClad(s, 'efim', 'under_birch', r.now, () => 0.5), { ok: false, reason: 'dug' })
+  assert.equal(shovel.left, before - 3)
+  assert.equal(s.credits, credits + 30)
+  assert.equal(s.storage.count('seed_carrot'), seeds + 4)
+  r.sync()
+  assert.equal(r.step(), 'builder')
+
+  // финал: строитель у ворот — обучение кончилось, таймеры настоящие
+  assert.ok(receiveBuilder(s).ok)
+  r.sync()
+  assert.equal(r.step(), 'rig')
   assert.equal(s.base.tutorial, false)
-  assert.deepEqual(r.log, STEPS.map((st) => st.id))
+  assert.deepEqual(r.log, STEPS.slice(0, -1).map((st) => st.id))
+  // клады сброшены на следующие сутки; находки дальше случайные
+  assert.equal(cladsLeft(s, 'efim', r.now + 86_400_000).length, 3)
   const left = s.storage.snapshot()
   console.log('остаток после обучения:', JSON.stringify(left), 'точки:', JSON.stringify(Object.fromEntries(r.yard)))
 })
@@ -233,4 +253,16 @@ test('старая запись без обучения читается: обу
   const r = parseShelter(JSON.stringify(raw), T0)
   assert.ok(r.ok)
   if (r.ok) assert.equal(r.shelter.progress.step, 0)
+})
+
+test('клады у соседа переживают запись; без лопаты не копаются', () => {
+  const s = makeShelter()
+  assert.deepEqual(digClad(s, 'efim', 'under_birch', T0, () => 0), { ok: false, reason: 'no_shovel' })
+  s.base.tools.push({ def: 'tool_shovel_wood' as ToolId, left: 1 } as Shelter['base']['tools'][number])
+  const r = digClad(s, 'efim', 'under_birch', T0, () => 0)
+  assert.ok(r.ok && r.toolBroke && r.left === 2)
+  const back = parseShelter(serializeShelter(s), T0)
+  assert.ok(back.ok)
+  assert.deepEqual(cladsLeft(back.shelter, 'efim', T0), ['under_boulder', 'under_wreck'])
+  assert.deepEqual(digClad(s, 'nobody' as 'efim', 'x', T0, () => 0), { ok: false, reason: 'no_neighbor' })
 })

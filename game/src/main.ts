@@ -62,6 +62,7 @@ import { dayTime, minutesLeft, stateHash, type BuildingId } from './sim/index.ts
 import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
+import { VisitScene } from './visitScene';
 import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -412,9 +413,9 @@ async function load() {
   // ---------- ходьба героя ----------
   // занятые клетки — по площадке объекта, ужатой на 0,15 м: модель вписана в клетки с отступом (Камера и сетка 4)
   const INSET = 0.15;
-  hero = new Hero(scene, heroRoot, {
+  hero = new Hero(scene, heroRoot, walkWorld = {
     bounds: PlotScene.worldBounds(),
-    rects: () => [...(plots?.closedRects() ?? []), ...placer.items.flatMap((p) => {
+    rects: () => visit?.where ? visit.walls() : [...(plots?.closedRects() ?? []), ...placer.items.flatMap((p) => {
       if (p.solid) return p.solid;
       const r = placer.rectOf(p);
       const cell = { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
@@ -449,7 +450,7 @@ async function load() {
     },
     say: (t) => gain.say(t, 'coin'),
   });
-  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations });
+  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations, visitScene: () => visit });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
@@ -538,7 +539,30 @@ async function load() {
       if (b) b.style.display = on ? '' : 'none';
     },
   });
+
+  // ---------- в гостях: двор соседа, клады (ТЗ шага 11) ----------
+  const t = tut;
+  visit = new VisitScene({
+    scene, shadows, outline, toonify, hero, save, gain, layer: hud.root,
+    model: () => heroModel,
+    project: (p) => st.project(p),
+    scale: () => st.scale,
+    area: (r) => {
+      if (walkWorld) walkWorld.bounds = r ?? PlotScene.worldBounds();
+      iso.bounds = camBounds(r ?? plots!.openBounds());
+    },
+    homeAt: () => t.gateFront(),
+    jump: (p) => iso.jumpTo(p),
+    changed: () => {
+      hud.set({ credits: save.shelter.credits });
+      t.sync();
+      if (!visit?.where) t.finale();
+    },
+    say: (who, text, button, ok) => t.line(who, text, button, ok),
+  });
 }
+let walkWorld: import('./hero').WalkWorld | null = null;
+let visit: VisitScene | null = null;
 let beds: BedScene | null = null;
 let tut: TutorialScene | null = null;
 let gather: GatherScene | null = null;
@@ -562,6 +586,12 @@ function interact(id: string) {
 }
 iso.onTap = (x, y, e) => {
   if (!hero || building || placer.carrying) return;
+  // в гостях — только ходьба: клады ловят свои жетоны
+  if (visit?.where) {
+    const g = iso.groundAt(x, y);
+    if (g) hero.walkTo(g);
+    return;
+  }
   craft?.close();
   const item = placer.itemAt(x, y) ?? (e && e.pointerType !== 'mouse' ? nearTap(x, y) : null);
   if (item) return useItem(item);
@@ -659,7 +689,9 @@ scene.onBeforeRenderObservable.add(() => {
 const hud = createHud(canvas, {
   // закладка «Строить» — режим стройки: сетка, подсветка занятых клеток, масштаб до 36 м
   tab: (name) => {
+    if (visit?.where) return;
     if (name === 'Строить') setBuild(!building);
+    else if (name === 'Друзья') visit?.openFriends();
     // склад — пока окно постройки склада; своё окно склада будет с новым интерфейсом
     else if (name === 'Склад' && stations?.base.buildings.storage) craft?.open('storage');
     else console.log('[hud] закладка:', name);
@@ -762,12 +794,15 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') iso.home();
   // E — взаимодействие с ближайшей вещью (в окне постройки E листает вкладки)
-  if (e.code === 'KeyE' && !e.repeat && !building && !placer.carrying && !document.body.classList.contains('cw-open')) {
+  if (e.code === 'Escape' && visit?.friendsOpen) visit.closeFriends();
+  else if (e.code === 'Escape' && visit?.where) void visit.leave();
+  if (e.code === 'KeyE' && !e.repeat && visit?.where) visit.digNearest();
+  else if (e.code === 'KeyE' && !e.repeat && !building && !placer.carrying && !document.body.classList.contains('cw-open')) {
     const it = nearestUsable();
     if (it) useItem(it);
   }
   // G — режим стройки (сетка); Esc — выйти из него
-  if (e.code === 'KeyG') setBuild(!building);
+  if (e.code === 'KeyG' && !visit?.where) setBuild(!building);
   if (e.code === 'Escape' && building) setBuild(false);
   // R — в стройке и при переносе повернуть объект на 90°; B — крышка ящика.
   // Верстак чинится и работает через окно (очередь в sim/), отдельных клавиш больше нет

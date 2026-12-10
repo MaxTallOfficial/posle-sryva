@@ -1,0 +1,160 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T00:20:10Z"
+ },
+ "title": "Друзья и гости — шаг 11",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "A_friends.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Друзья"
+  },
+  "A_visit.dc.html": {
+   "x": 924,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · В гостях: клад 1 из 3"
+  },
+  "A_visit_done.dc.html": {
+   "x": 1848,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Все клады выкопаны"
+  },
+  "A_finale.dc.html": {
+   "x": 2772,
+   "y": 300,
+   "w": 844,
+   "h": 390,
+   "title": "A · Дома: строитель"
+  },
+  "A_visit_pc.dc.html": {
+   "x": 3696,
+   "y": 300,
+   "w": 1280,
+   "h": 720,
+   "title": "A · ПК: в гостях"
+  },
+  "B_friends.dc.html": {
+   "x": 0,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Друзья"
+  },
+  "B_visit.dc.html": {
+   "x": 924,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · В гостях: клад 1 из 3"
+  },
+  "B_visit_done.dc.html": {
+   "x": 1848,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Все клады выкопаны"
+  },
+  "B_finale.dc.html": {
+   "x": 2772,
+   "y": 1400,
+   "w": 844,
+   "h": 390,
+   "title": "B · Дома: строитель"
+  },
+  "B_visit_pc.dc.html": {
+   "x": 3696,
+   "y": 1400,
+   "w": 1280,
+   "h": 720,
+   "title": "B · ПК: в гостях"
+  },
+  "C_friends.dc.html": {
+   "x": 0,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Друзья"
+  },
+  "C_visit.dc.html": {
+   "x": 924,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · В гостях: клад 1 из 3"
+  },
+  "C_visit_done.dc.html": {
+   "x": 1848,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Все клады выкопаны"
+  },
+  "C_finale.dc.html": {
+   "x": 2772,
+   "y": 2500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Дома: строитель"
+  },
+  "C_visit_pc.dc.html": {
+   "x": 3696,
+   "y": 2500,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: в гостях"
+  }
+ },
+ "order": [
+  "A_friends.dc.html",
+  "A_visit.dc.html",
+  "A_visit_done.dc.html",
+  "A_finale.dc.html",
+  "A_visit_pc.dc.html",
+  "B_friends.dc.html",
+  "B_visit.dc.html",
+  "B_visit_done.dc.html",
+  "B_finale.dc.html",
+  "B_visit_pc.dc.html",
+  "C_friends.dc.html",
+  "C_visit.dc.html",
+  "C_visit_done.dc.html",
+  "C_finale.dc.html",
+  "C_visit_pc.dc.html"
+ ],
+ "notes": {
+  "rowA": {
+   "x": 0,
+   "y": 40,
+   "text": "A — «Адресная книга»",
+   "kind": "title1",
+   "maxW": 4976
+  },
+  "rowB": {
+   "x": 0,
+   "y": 1140,
+   "text": "B — «Радиоэфир»",
+   "kind": "title1",
+   "maxW": 4976
+  },
+  "rowC": {
+   "x": 0,
+   "y": 2240,
+   "text": "C — «Двор, а не окна»",
+   "kind": "title1",
+   "maxW": 4976
+  }
+ },
+ "designSystems": []
+}

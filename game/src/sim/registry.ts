@@ -5,7 +5,7 @@
 export type ModKey = `${string}:${string}`
 
 /** Разделы данных пакета. */
-export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points', 'plots'] as const
+export const SECTIONS = ['resources', 'tools', 'nodes', 'recipes', 'buildings', 'crops', 'points', 'plots', 'neighbors'] as const
 export type Section = (typeof SECTIONS)[number]
 
 /** Пакет содержимого: core или мод. data — сырой JSON по разделам. */
@@ -144,6 +144,26 @@ export interface PlotDef {
   water?: { at: [number, number]; size: [number, number] }
 }
 
+/** Клад во дворе соседа (Друзья 3): место, под чем лежит, находка (в обучении — заранее известная). */
+export interface CladDef {
+  at: [number, number]
+  under: string
+  find?: { items?: Yield; credits?: number }
+}
+
+/** Сосед-выживший (Друзья 4) или убежище, куда ходят в гости: свой двор из наших моделей и клады. */
+export interface NeighborDef {
+  id: string
+  name: string
+  note: string
+  /** где появляется героиня и где выход домой: восток, север, м */
+  spawn: [number, number]
+  exit: [number, number]
+  /** что стоит во дворе: вид точки (как look в points) или постройка с уровнем (имя файла модели) */
+  props: { model: string; at: [number, number]; yaw: number }[]
+  clads: Record<string, CladDef>
+}
+
 export interface Registry {
   /** Пакеты по порядку загрузки. */
   mods: { id: string; version: string }[]
@@ -156,6 +176,7 @@ export interface Registry {
   /** раскладка карты по постоянным номерам, в порядке пакетов */
   points: Record<string, PointDef>
   plots: Record<string, PlotDef>
+  neighbors: Record<string, NeighborDef>
   /** Отпечаток собранных данных: у игры и сервера одного мира он одинаковый. */
   hash: string
 }
@@ -185,7 +206,7 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 /** Собрать реестр из пакетов по порядку. Ничего не бросает: все ошибки — списком. */
 export function buildRegistry(packs: readonly Pack[]): BuildResult {
   const errors: string[] = []
-  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {} }
+  const merged: Record<Section, Record<string, Raw>> = { resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {} }
   const seen = new Set<string>()
   if (packs[0]?.id !== 'core') errors.push('первым должен идти пакет core')
   for (const pack of packs) {
@@ -223,7 +244,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
 
   const reg: Registry = {
     mods: packs.map((p) => ({ id: p.id, version: p.version })),
-    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, hash: '',
+    resources: {}, tools: {}, nodes: {}, recipes: {}, buildings: {}, crops: {}, points: {}, plots: {}, neighbors: {}, hash: '',
   }
   // сначала ресурсы и инструменты: на них ссылаются остальные
   for (const [id, r] of Object.entries(merged.resources)) {
@@ -329,6 +350,29 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     }
   }
   if (Object.keys(merged.plots).length && !Object.values(reg.plots).some((p) => p.start)) errors.push('plots: нужен хотя бы один участок, открытый с начала (start)')
+  const AREA = 40
+  for (const [id, r] of Object.entries(merged.neighbors)) {
+    const c = check(errors, `neighbors/${id}`, r)
+    const props = r.props === undefined ? [] : c.list('props').map((v, i) => {
+      const p = check(errors, `neighbors/${id}/props/${i}`, v)
+      return { model: p.str('model'), at: pair(p, (v as Raw).at, 'at', -AREA, AREA), yaw: p.opt('yaw', -360, 360) ?? 0 }
+    })
+    const clads: Record<string, CladDef> = {}
+    for (const [k, v] of Object.entries(r.clads === undefined ? {} : (isObj(r.clads) ? r.clads : (c.bad('clads', 'нужен объект'), {})))) {
+      const w = check(errors, `neighbors/${id}/clads/${k}`, v)
+      if (!KEY.test(k)) w.bad('', 'неверный ключ клада')
+      const raw = v as Raw
+      const f = raw.find === undefined ? null : check(errors, `neighbors/${id}/clads/${k}/find`, raw.find)
+      clads[k] = {
+        at: pair(w, raw.at, 'at', -AREA, AREA), under: w.str('under'),
+        ...(f ? { find: { ...((raw.find as Raw).items === undefined ? {} : { items: yieldOf(f, 'items') }), ...(f.opt('credits', 0, 100000) !== undefined ? { credits: f.opt('credits', 0, 100000) } : {}) } } : {}),
+      }
+    }
+    reg.neighbors[id] = {
+      id, name: c.str('name'), note: c.str('note'),
+      spawn: pair(c, r.spawn, 'spawn', -AREA, AREA), exit: pair(c, r.exit, 'exit', -AREA, AREA), props, clads,
+    }
+  }
   if (errors.length) return { ok: false, errors }
   reg.hash = fnv(JSON.stringify(merged))
   return { ok: true, registry: reg }

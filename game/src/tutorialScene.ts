@@ -38,6 +38,7 @@ import type { GainHud } from './ui/gain';
 import type { HudState } from './ui/state';
 import type { Workbench } from './workbench';
 import { serverNow } from './net';
+import { VT } from './visitScene';
 
 export interface TutorialDeps {
   scene: Scene;
@@ -77,6 +78,8 @@ const AT = {
   cache: [-18.75, 5.25],
   exit: [28.5, -1.5],
   gate: [20.25, -12.75],
+  // строитель — у ворот, с внутренней стороны
+  builder: [16.5, -8.25],
 } as const;
 
 const OUTLINE_ID = 90;
@@ -197,11 +200,12 @@ export class TutorialScene {
     } else if (itemId === 'pole') this.approach(itemId, 'idle', () => this.tapPole());
     else if (itemId === 'exit') this.approach(itemId, 'idle', () => this.sortie());
     else if (itemId === 'gate') this.approach(itemId, 'work_loop', () => this.gate());
+    else if (itemId === 'builder') this.approach(itemId, 'idle', () => this.finale());
     return true;
   }
 
   /** Находка или событие обучения — действием (sim/actions.ts) */
-  private find(what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate'): Found {
+  private find(what: 'toolbox' | 'axe_rusty' | 'cache' | 'radio' | 'sortie' | 'gate' | 'builder'): Found {
     const r = this.d.save.act({ t: 'find', what });
     return r.t === 'find' ? r : { ok: false, reason: 'locked' };
   }
@@ -353,6 +357,78 @@ export class TutorialScene {
     ring.material = mat;
     this.tapBox(holder, 2.2, 0.5, 2.2);
     this.props.set('exit', { id: 'exit', item, meshes: [ring], mark: 0.8 });
+    this.spawnBuilder();
+  }
+
+  /**
+   * Строитель (ТЗ шага 11, раздел 2): модели worker_builder_1 ещё нет — болванка из простых тел
+   * (гусеничная тележка, корпус, голова-фара, манипулятор). Стоит у ворот, когда Ефим его привёз.
+   */
+  private spawnBuilder() {
+    const sc = this.d.scene;
+    const holder = new TransformNode('builder', sc);
+    const item = this.d.placer.add({ id: 'builder', node: holder, w: 1, d: 1, rot: 0, movable: false, at: new Vector3(...fromBlender(AT.builder[0], AT.builder[1], 0)) });
+    const mat = (name: string, hex: string) => {
+      const m = new StandardMaterial('builder.' + name, sc);
+      m.diffuseColor = Color3.FromHexString(hex);
+      m.specularColor = Color3.Black();
+      return m;
+    };
+    const body = mat('body', '#D9A441'), dark = mat('dark', '#3A332C'), lens = mat('lens', '#F6E7B0');
+    lens.emissiveColor = Color3.FromHexString('#8A6A22');
+    const parts: AbstractMesh[] = [];
+    const box = (name: string, w: number, h: number, d: number, x: number, y: number, z: number, m: StandardMaterial) => {
+      const b = MeshBuilder.CreateBox('builder.' + name, { width: w, height: h, depth: d }, sc);
+      b.parent = holder;
+      b.position.set(x, y, z);
+      b.material = m;
+      parts.push(b);
+      return b;
+    };
+    box('trackL', 0.18, 0.22, 0.8, -0.28, 0.11, 0, dark);
+    box('trackR', 0.18, 0.22, 0.8, 0.28, 0.11, 0, dark);
+    box('body', 0.55, 0.55, 0.6, 0, 0.52, 0, body);
+    box('neck', 0.12, 0.18, 0.12, 0, 0.88, 0, dark);
+    box('head', 0.36, 0.24, 0.3, 0, 1.06, 0, body);
+    const eye = MeshBuilder.CreateCylinder('builder.eye', { diameter: 0.16, height: 0.06 }, sc);
+    eye.parent = holder;
+    eye.rotation.x = Math.PI / 2;
+    eye.position.set(0, 1.06, 0.17);
+    eye.material = lens;
+    parts.push(eye);
+    box('arm', 0.08, 0.08, 0.5, 0.36, 0.62, 0.22, dark).rotation.x = -0.5;
+    box('claw', 0.16, 0.06, 0.14, 0.36, 0.5, 0.48, dark);
+    const oid = OUTLINE_ID + 9;
+    for (const m of parts) {
+      m.receiveShadows = true;
+      this.d.shadows.addShadowCaster(m, false);
+      this.d.outline.add([m], oid);
+    }
+    holder.rotation.y = Math.PI * 0.85;
+    this.tapBox(holder, 0.9, 1.3, 0.9);
+    this.props.set('builder', { id: 'builder', item, meshes: parts, mark: 1.6 });
+  }
+
+  /** Финал обучения: Ефим у ворот отдаёт строителя (тап по нему или сразу по возвращении из гостей) */
+  finale() {
+    if (currentStep(this.s)?.id !== 'builder' || this.radio.hidden === false) return;
+    this.say(VT.efimWho, VT.efimGate, () => {
+      const r = this.find('builder');
+      if (!r.ok) return;
+      this.d.gain.say(VT.builderCame, 'ready');
+      this.d.save.save();
+      this.sync();
+    }, VT.thanks);
+  }
+
+  /** Реплика внизу экрана для других сцен (гости) */
+  line(who: string, text: string, button: string, ok: () => void) {
+    this.say(who, text, ok, button);
+  }
+
+  /** Где встать у ворот, вернувшись из гостей */
+  gateFront(): Vector3 {
+    return new Vector3(...fromBlender(AT.builder[0] + 1.5, AT.builder[1] + 1.5, 0));
   }
 
   private tapBox(parent: TransformNode, w: number, h: number, d: number) {
@@ -368,6 +444,8 @@ export class TutorialScene {
     this.visible('cache', cacheOpen(this.s));
     this.visible('exit', hasFlag(this.s, 'road_forest'));
     this.visible('gate', !hasFlag(this.s, 'gate'));
+    const step = currentStep(this.s)?.id;
+    this.visible('builder', step === 'builder' || hasFlag(this.s, 'builder'));
     // фонарь на столбе загорается после первых построек (шаг 5)
     const lamp = this.props.get('pole')?.item.node.getChildMeshes(false).find((m) => m.name.endsWith('.mast_light'));
     lamp?.setEnabled(hasFlag(this.s, 'lamp'));
@@ -388,7 +466,7 @@ export class TutorialScene {
     if (Math.random() < 0.1) this.sync(); // время грядок и очередей идёт само
     const goal = currentGoal(this.s);
     const at = goal?.target ? this.where(goal.target) : null;
-    this.d.highlightTab(goal?.target && this.wantsBuildTab(goal.target) ? 'Строить' : null);
+    this.d.highlightTab(goal?.target?.kind === 'item' && goal.target.id === 'friends' ? 'Друзья' : goal?.target && this.wantsBuildTab(goal.target) ? 'Строить' : null);
     const scr = at && !this.d.stations.building ? this.d.stations.project(at) : null;
     this.pin.hidden = !scr;
     if (scr) this.pin.style.transform = `translate(${scr.x}px, ${scr.y}px) scale(${this.d.stations.scale})`;

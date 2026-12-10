@@ -167,18 +167,21 @@ function blur(d: Uint8ClampedArray, n: number, r: number) {
   }
 }
 
-export function createGround(scene: Scene, opt: { size: number; paths: Path[]; patches: Patch[] }): Mesh {
+/** at — центр пола (x, z) в сцене: двор в гостях стоит далеко от своего (visitScene.ts) */
+export function createGround(scene: Scene, opt: { size: number; paths: Path[]; patches: Patch[]; at?: [number, number] }): Mesh {
+  const [cx, cz] = opt.at ?? [0, 0];
   const t = (name: string) => {
     const tx = new Texture(`/textures/${name}.jpg`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
     tx.anisotropicFilteringLevel = 8;
     return tx;
   };
-  const mask = paintMask(scene, 0, 0, opt.size, opt.paths, opt.patches);
+  const mask = paintMask(scene, cx, cz, opt.size, opt.paths, opt.patches);
   const mat = toonMaterial('ground', scene);
   new GroundPlugin(mat, {
     grass: t('ground_grass'), dirt: t('ground_grass_dirt'), path: t('ground_path'), gravel: t('ground_gravel'), mask,
-  }, [-opt.size / 2, -opt.size / 2, opt.size]);
+  }, [cx - opt.size / 2, cz - opt.size / 2, opt.size]);
   const g = MeshBuilder.CreateGround('ground', { width: opt.size, height: opt.size }, scene);
+  g.position.set(cx, 0, cz);
   g.material = mat;
   g.receiveShadows = true;
   g.isPickable = false;
