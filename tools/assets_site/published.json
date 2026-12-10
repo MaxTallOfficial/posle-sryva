@@ -1,11 +1,11 @@
 {
-"at": "2026-12-10 07:29",
+"at": "2026-12-10 07:45",
 "files": {
-"data.json": "fd1748e9fc1a3f6c",
-"glb.json": "f3531281b1ff23e5",
-"img.json": "7375f3855578f658",
+"data.json": "f79a2ff206456088",
+"glb.json": "2f6f8f647a00f24d",
+"img.json": "c8e487df7ef72bd2",
 "index.html": "ea91e26cfa2f47e3",
-"meta.json": "9215a0bec3b723eb",
+"meta.json": "a429d377af649737",
 "prompts.json": "5a0e5609d80ef86a"
 },
 "items": {
@@ -413,7 +413,7 @@
 "ledge_ramp": "|",
 "log_fallen_birch": "aaca69f516397e83|",
 "log_fallen_pine": "79819e1205e90760|c36f8eae13462c99913f.glba96d0f2fdc2e842cca5a.glb",
-"loom_1": "e64cc2876638c970|0fa83806ff0c73a3cf40.glbb4a69e676b5df909a2aa.glb",
+"loom_1": "e64cc2876638c970|2a06cb957c99349eef07.glbb4a69e676b5df909a2aa.glb",
 "loom_2": "7af83bb49d27733c|56080d8f418f78850758.glbd81497590acb187f396c.glb",
 "loot_boxes": "|",
 "loot_cellar": "|",
@@ -614,8 +614,8 @@
 "ruin_annex": "ffe35c67719823a3|de497b0ef16052d80085.glbc5e67690b2b9eba48e07.glb",
 "sapling": "|",
 "sawmill_1": "1d812fd09014003e|9f9192fada116fdc109b.glbe95b21b61935d7cacaf5.glb",
-"sawmill_2": "9349b6da2f891fb1|772102ded9b57122f02d.glb91e2be872abd9dbeb1e2.glb",
-"sawmill_3": "|",
+"sawmill_2": "9349b6da2f891fb1|a8b8c0f5eb866d3d9b38.glb91e2be872abd9dbeb1e2.glb",
+"sawmill_3": "068fc3f4126b9ab3|e0c17faaa40c62ab963f.glb8ced003edb0fe548a62a.glb",
 "school_village": "|",
 "scrap_appliances": "108df8934069a012|",
 "scrap_car": "d95f65da6d37d0f2|",
@@ -732,8 +732,8 @@
 "wild_moonflower": "|",
 "workbench_0": "9690c7f76a63d675|8cf182a1bb51c1e7f88a.glb5af5121c5ba6d32fcb4d.glb",
 "workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
-"workbench_2": "61d8b3167f5c1c3d|73f83805e86c5538c19d.glb1fb6e3a99d3321c7574b.glb",
-"workbench_3": "cfa069a0ff864ee4|5b2d8757677ccb3e5aee.glb98746861f7387f31e427.glb",
+"workbench_2": "61d8b3167f5c1c3d|05036700359ee9371aa2.glb1fb6e3a99d3321c7574b.glb",
+"workbench_3": "cfa069a0ff864ee4|c2e8a659ea45e013c5e6.glb98746861f7387f31e427.glb",
 "workbench_4": "048bff38f93b0319|2cb16efd0b900a19e8a4.glb3aa38a3fb983f32bfd11.glb",
 "workbench_5": "039857ebcd2812de|275d667b3fbb7f0bab42.glbe5d00e23ea50e9f314a2.glb",
 "worker_body_hoist": "|",
@@ -791,5 +791,5 @@
 "yard_pole": "bcf8b3d0e893b93f|79c15c6f0b9de4160ef3.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796862586-c618"
+"version": "1796863519-5bd2"
 }
