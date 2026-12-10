@@ -26,6 +26,8 @@ export interface World {
   local: boolean;
   /** хранилище мира: в локальном мире ключи сохранения получают свою приставку */
   store(base: TextStore): TextStore;
+  /** приставка ключей хранилища мира: у мира с модами своя, у официального пусто */
+  prefix: string;
 }
 
 /** Моды из адреса страницы: ?mods=bigaxe,bigmap. Неверное имя — ошибка, а не тихий пропуск. */
@@ -64,7 +66,7 @@ export async function fetchPack(id: string, base = `${import.meta.env.BASE_URL}m
 /** Открыть мир по адресу страницы: загрузить моды и поставить их в таблицы игры. */
 export async function openWorld(search: string): Promise<World> {
   const mods = modsFromUrl(search);
-  if (!mods.length) return { mods, local: false, store: (s) => s };
+  if (!mods.length) return serverWorld();
   const packs = await Promise.all(mods.map((id) => fetchPack(id)));
   const r = loadMods(packs);
   if (!r.ok) throw new ModError(r.errors);
@@ -74,6 +76,40 @@ export async function openWorld(search: string): Promise<World> {
   return {
     mods,
     local: true,
+    prefix,
+    store: (s) => ({
+      getItem: (k) => s.getItem(prefix + k),
+      setItem: (k, v) => s.setItem(prefix + k, v),
+      removeItem: (k) => s.removeItem(prefix + k),
+    }),
+  };
+}
+
+/** Мир сервера (Моды.md 6, М4): сервер называет моды и отпечаток, игра скачивает моды у него и сверяет отпечаток. Нет сервера или мир официальный — как раньше. */
+async function serverWorld(): Promise<World> {
+  const official: World = { mods: [], local: false, store: (s) => s, prefix: '' };
+  let info: { mods?: unknown; hash?: unknown };
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch('/api/world', { signal: ctl.signal, cache: 'no-store' }).finally(() => clearTimeout(timer));
+    if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return official;
+    info = (await r.json()) as typeof info;
+  } catch {
+    return official;
+  }
+  const mods = Array.isArray(info.mods) ? info.mods.filter((m): m is string => typeof m === 'string') : [];
+  if (!mods.length) return official;
+  const bad = mods.filter((id) => !MOD_ID.test(id) || id === 'core');
+  if (bad.length || mods.length > MAX_MODS) throw new ModError(['сервер назвал неверный набор модов']);
+  const r = loadMods(await Promise.all(mods.map((id) => fetchPack(id, '/api/mods/'))));
+  if (!r.ok) throw new ModError(r.errors);
+  if (r.registry.hash !== info.hash) throw new ModError([`Отпечаток модов не совпал с сервером: ${r.registry.hash} и ${String(info.hash)}`]);
+  const prefix = `world.${mods.join('+')}.`;
+  return {
+    mods,
+    local: false,
+    prefix,
     store: (s) => ({
       getItem: (k) => s.getItem(prefix + k),
       setItem: (k, v) => s.setItem(prefix + k, v),
@@ -84,7 +120,7 @@ export async function openWorld(search: string): Promise<World> {
 
 /** Метка в углу: игрок видит, что он не в официальном мире. */
 export function showWorldBadge(root: HTMLElement, w: World) {
-  if (!w.local) return;
+  if (!w.mods.length) return;
   const el = document.createElement('div');
   el.className = 'mods-badge';
   el.textContent = T.badge(w.mods);

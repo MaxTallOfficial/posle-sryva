@@ -440,7 +440,7 @@ async function load() {
   // сервер главный: сначала подложить его запись (если он доступен), потом читать.
   // Дальше каждое изменение — действие (save.act): оно применяется здесь и уходит на сервер, сервер считает сам
   // локальный мир с модами живёт без сервера и в своём сохранении: официальное убежище он не трогает
-  if (!world.local) await boot(SAVE_KEY);
+  if (!world.local) await boot(world.prefix + SAVE_KEY);
   const save = openSave(() => world.store(localStorage), serverNow(), {
     now: serverNow, send: world.local ? () => {} : send, dev: import.meta.env.DEV,
   });

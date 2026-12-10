@@ -8,10 +8,15 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from '
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import { makeShelter, parseShelter, serializeShelter } from '../game/src/sim/save.ts';
+import { loadWorld, modFile } from './world.ts';
 import { act, stateHash, type Action, type Stamped } from '../game/src/sim/actions.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
-const DATA = process.env.DATA_DIR ?? resolve(import.meta.dirname, 'data');
+/** Мир этого процесса: MODS=bigaxe,oakgrove MODS_DIR=game/public/mods; без MODS — официальный (Моды.md, 6) */
+const WORLD = await loadWorld(process.env.MODS_DIR, (process.env.MODS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+const DATA_ROOT = process.env.DATA_DIR ?? resolve(import.meta.dirname, 'data');
+// у каждого набора модов свои аккаунты и убежища: прогресс между мирами не переносится
+const DATA = WORLD.mods.length ? join(DATA_ROOT, 'world.' + WORLD.mods.join('+')) : DATA_ROOT;
 const MAX_SAVE = 128 * 1024; // убежище — 5–20 КБ (ТЗ 9.5), с запасом
 const CODE_TTL = 10 * 60_000; // код переноса живёт 10 минут
 const MAX_ACTS = 400; // действий в одной посылке: игра шлёт раз в 0,5 с, после офлайна — больше
@@ -138,13 +143,30 @@ function send(res: ServerResponse, code: number, data: unknown) {
   res.end(JSON.stringify(data));
 }
 
+/** Игра с другим набором модов в этот мир не пускается. Официальный мир старых игр без отпечатка принимает, мир с модами — нет. */
+function worldMismatch(reg: unknown): boolean {
+  return reg === undefined ? WORLD.mods.length > 0 : reg !== WORLD.hash;
+}
+
 export async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', 'http://x');
   const route = `${req.method} ${url.pathname}`;
   try {
+    // скачивание мода мира: /api/mods/<id>/<файл>
+    const mf = req.method === 'GET' ? /^\/api\/mods\/([a-z0-9_]+)\/(.+)$/.exec(url.pathname) : null;
+    if (mf) {
+      const f = modFile(WORLD, mf[1], mf[2]);
+      if (!f) return send(res, 404, { error: 'not_found' });
+      res.writeHead(200, { 'content-type': f.type, 'cache-control': 'no-cache' });
+      return void res.end(f.data);
+    }
     switch (route) {
       case 'GET /api/time':
         return send(res, 200, { now: Date.now() });
+
+      // какой это мир: игра ставит те же моды и сверяет отпечаток
+      case 'GET /api/world':
+        return send(res, 200, { mods: WORLD.mods, hash: WORLD.hash });
 
       case 'POST /api/account': {
         const { a, token } = newAccount();
@@ -155,6 +177,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       case 'POST /api/session': {
         const a = auth(req);
         if (!a) return send(res, 401, { error: 'auth' });
+        if (worldMismatch(((await body(req)) as { reg?: unknown }).reg)) return send(res, 409, { error: 'world', hash: WORLD.hash, mods: WORLD.mods });
         a.session = randomBytes(12).toString('hex');
         if (a.save === null) {
           // новое убежище создаёт сервер: со своим зерном случайных чисел
@@ -170,7 +193,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       case 'POST /api/act': {
         const a = auth(req);
         if (!a) return send(res, 401, { error: 'auth' });
-        const b = (await body(req)) as { session?: string; base?: number; acts?: Stamped[]; hashAt?: number; hash?: string };
+        const b = (await body(req)) as { session?: string; base?: number; acts?: Stamped[]; hashAt?: number; hash?: string; reg?: string };
+        if (worldMismatch(b.reg)) return send(res, 409, { error: 'world', hash: WORLD.hash, mods: WORLD.mods });
         if (b.session !== a.session) return send(res, 423, { error: 'other_device' });
         if (b.base !== a.version) return send(res, 409, { error: 'version', version: a.version, save: a.save });
         if (!Array.isArray(b.acts) || b.acts.length > MAX_ACTS) return send(res, 400, { error: 'acts' });

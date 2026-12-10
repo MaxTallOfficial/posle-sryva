@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseShelter, serializeShelter } from '../game/src/sim/save.ts';
@@ -96,5 +96,50 @@ test('аккаунт, сессия, сохранение, второе устр�
   } finally {
     srv.close();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('мир с модами: /api/world, скачивание мода, отпечаток сверяется', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'farm-world-'));
+  const mods = join(dir, 'mods');
+  mkdirSync(join(mods, 'tmod'), { recursive: true });
+  writeFileSync(join(mods, 'tmod', 'mod.json'), JSON.stringify({ id: 'tmod', version: '1', name: 'T' }));
+  writeFileSync(join(mods, 'tmod', 'resources.json'), JSON.stringify({ 'tmod:ore': { name: 'Руда' } }));
+  const { loadWorld, modFile } = await import('./world.ts');
+  const w = await loadWorld(mods, ['tmod']);
+  assert.deepEqual(w.mods, ['tmod']);
+  assert.match(w.hash, /^[0-9a-f]{8,}$/);
+  assert.ok(modFile(w, 'tmod', 'mod.json'));
+  assert.equal(modFile(w, 'tmod', '../tmod/mod.json'), null);
+  assert.equal(modFile(w, 'other', 'mod.json'), null);
+  assert.equal(modFile(w, 'tmod', 'x.sh'), null);
+  rmSync(dir, { recursive: true, force: true });
+  const { loadMods } = await import('../game/src/sim/index.ts');
+  loadMods([]); // таблицы процесса — снова только core
+});
+
+test('игра с чужим отпечатком реестра в мир не входит', async () => {
+  mkdirSync(dir, { recursive: true }); // первый тест убрал папку данных
+  const srv = createServer((q, r) => void handle(q, r)).listen(0);
+  const port = (srv.address() as { port: number }).port;
+  const call = async (method: string, path: string, body?: unknown, key?: string) => {
+    const r = await fetch(`http://localhost:${port}${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { code: r.status, data: (await r.json()) as Record<string, any> };
+  };
+  try {
+    const w = await call('GET', '/api/world');
+    assert.deepEqual(w.data.mods, []);
+    const acc = (await call('POST', '/api/account')).data;
+    const key = `${acc.id}.${acc.token}`;
+    const bad = await call('POST', '/api/session', { reg: 'чужой' }, key);
+    assert.equal(bad.code, 409);
+    assert.equal(bad.data.error, 'world');
+    assert.equal((await call('POST', '/api/session', { reg: w.data.hash }, key)).code, 200);
+  } finally {
+    srv.close();
   }
 });

@@ -2,11 +2,11 @@
 // Сервер главный и считает сам (ТЗ 9.5): игра применяет действие сразу, кладёт его в очередь и раз в 0,5 с
 // отправляет очередь с отпечатком своего состояния. Не сошлось — берём состояние сервера.
 // Нет сервера — игра идёт на часах и хранилище браузера; очередь копится и уйдёт при следующем входе.
-import type { Action, Stamped } from './sim/index.ts';
+import { registry, type Action, type Stamped } from './sim/index.ts';
 
 const ACCOUNT_KEY = 'account';
 /** { version, outbox } — версия сервера, на которой стоит локальная запись, и действия после неё */
-const SYNC_KEY = 'shelter.sync';
+const SYNC_SUFFIX = '.sync';
 const FLUSH_MS = 500;
 const RETRY_MS = 10_000;
 /** без связи копим не больше: дальше локальные изменения при входе уступят серверу */
@@ -23,6 +23,7 @@ let session = '';
 let account: Account | null = null;
 let sync: Sync = { version: 0, outbox: [] };
 let saveKey = 'shelter';
+let syncKey = 'shelter' + SYNC_SUFFIX;
 let timer = 0;
 let saveTimer = 0;
 let sending = false;
@@ -58,7 +59,7 @@ function writeJson(key: string, v: unknown) {
     /* хранилище закрыто — живём в памяти */
   }
 }
-const keepSync = () => writeJson(SYNC_KEY, sync);
+const keepSync = () => writeJson(syncKey, sync);
 
 async function api(method: string, path: string, body?: unknown, ms = 4000) {
   const ctl = new AbortController();
@@ -78,7 +79,7 @@ async function api(method: string, path: string, body?: unknown, ms = 4000) {
 }
 
 function readSync(): Sync {
-  const s = readJson<Sync>(SYNC_KEY);
+  const s = readJson<Sync>(syncKey);
   return s && typeof s.version === 'number' && Array.isArray(s.outbox) ? s : { version: 0, outbox: [] };
 }
 
@@ -89,6 +90,7 @@ function readSync(): Sync {
  */
 export async function boot(key: string): Promise<boolean> {
   saveKey = key;
+  syncKey = key + SYNC_SUFFIX;
   sync = readSync();
   try {
     const t0 = Date.now();
@@ -103,7 +105,8 @@ export async function boot(key: string): Promise<boolean> {
       account = a.data as unknown as Account;
       writeJson(ACCOUNT_KEY, account);
     }
-    const s = await api('POST', '/api/session');
+    // отпечаток реестра: сервер мира с другим набором модов не пустит (design/Моды.md, 6)
+    const s = await api('POST', '/api/session', { reg: registry().hash });
     if (s.code === 401) {
       // ключ этого устройства сервер не знает (данные сервера стёрли): новый аккаунт
       account = null;
@@ -176,7 +179,7 @@ function adopt(save: unknown, version: number) {
 
 function body(n: number) {
   const at = serverNow();
-  return { session, base: sync.version, acts: sync.outbox.slice(0, n), hashAt: at, hash: hashOf!(at) };
+  return { session, reg: registry().hash, base: sync.version, acts: sync.outbox.slice(0, n), hashAt: at, hash: hashOf!(at) };
 }
 
 async function flush() {
@@ -199,6 +202,10 @@ async function flush() {
     } else if (r.code === 423) {
       lost = true;
       net.onLost?.();
+    } else if (r.code === 409 && r.data.error === 'world') {
+      // сервер мира сменил набор модов: перезапуск возьмёт новый
+      lost = true;
+      net.onResync?.();
     } else if (r.code === 409) {
       // запись сервера ушла вперёд (ответ на прошлую посылку потерялся): берём её
       adopt(r.data.save, r.data.version as number);
@@ -226,8 +233,8 @@ export async function claimCode(code: string, key: string): Promise<'ok' | 'bad'
   if (r.code !== 200) return 'bad';
   writeJson(ACCOUNT_KEY, r.data);
   // своё убежище этого устройства заменяется убежищем аккаунта
-  localStorage.removeItem(key);
-  writeJson(SYNC_KEY, { version: -1, outbox: [] });
+  localStorage.removeItem(saveKey || key);
+  writeJson(syncKey, { version: -1, outbox: [] });
   return 'ok';
 }
 
