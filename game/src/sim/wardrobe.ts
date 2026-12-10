@@ -5,18 +5,19 @@ import { RECIPES, RESOURCES, type RecipeId, type ResourceId } from './content.ts
 import type { Shelter } from './save.ts'
 
 /** Слоты надетого: два оружия, три брони, рюкзак и четыре слота прикида (Герой 4.1: голова, верх, низ, обувь). */
-export const GEAR_SLOTS = ['weapon1', 'weapon2', 'helm', 'body', 'boots', 'pack', 'fit_head', 'fit_top', 'fit_bottom', 'fit_feet'] as const
+export const GEAR_SLOTS = ['weapon1', 'weapon2', 'helm', 'body', 'boots', 'pack', 'fit_head', 'fit_face', 'fit_top', 'fit_bottom', 'fit_feet', 'fit_acc'] as const
 export type GearSlot = (typeof GEAR_SLOTS)[number]
 
-export type GearKind = 'weapon' | 'helm' | 'body' | 'boots' | 'pack' | 'fit_head' | 'fit_top' | 'fit_bottom' | 'fit_feet'
+export type GearKind = 'weapon' | 'helm' | 'body' | 'boots' | 'pack' | 'fit_head' | 'fit_face' | 'fit_top' | 'fit_bottom' | 'fit_feet' | 'fit_acc'
 
-/** Прикид по ключам документа «Прикид, броня и красители» (серия cl_). Лицо и аксессуары — слотов пока нет, лежат на складе. */
+/** Прикид по ключам документа «Прикид, броня и красители» (серия cl_). Лицо и аксессуар — свои слоты (закрытый шлем перекрывает лицо — это показ, не правило). */
 const FIT: Record<string, GearKind> = {
-  cl_cap: 'fit_head', cl_beanie: 'fit_head', cl_bandana: 'fit_head', cl_scout_visor: 'fit_head', cl_courier_cap: 'fit_head', cl_fisher_panama: 'fit_head',
+  cl_cap: 'fit_head', cl_beanie: 'fit_head', cl_bandana: 'fit_head', cl_courier_cap: 'fit_head', cl_fisher_panama: 'fit_head',
   cl_hardhat: 'fit_head', cl_ushanka: 'fit_head', cl_beret: 'fit_head',
   cl_travel_cloak: 'fit_top', cl_hoodie: 'fit_top', cl_sweater: 'fit_top', cl_work_jacket: 'fit_top', cl_raincoat: 'fit_top', cl_patch_poncho: 'fit_top',
   cl_overalls: 'fit_top', cl_electrician_overalls: 'fit_top', cl_logo_sweater: 'fit_top', cl_trucker_jacket: 'fit_top', cl_vest_work: 'fit_top',
   cl_plaid_shirt: 'fit_top', cl_wire_sweater: 'fit_top', cl_camo_jacket: 'fit_top',
+  cl_scout_visor: 'fit_face', cl_respirator: 'fit_face', cl_resident_scarf: 'fit_acc', cl_drone_charm: 'fit_acc',
   cl_travel_pants: 'fit_bottom', cl_jeans: 'fit_bottom', cl_warm_pants: 'fit_bottom',
   cl_travel_boots: 'fit_feet', cl_work_boots: 'fit_feet', cl_sneakers: 'fit_feet', cl_boots_warm: 'fit_feet',
 }
@@ -28,6 +29,9 @@ export const KEY_ALIASES: Record<string, string> = {
   pack_cloth: 'bp_cloth', pack_dural: 'bp_dural',
   cloth_cap: 'cl_cap', cloth_cargo_pants: 'cl_travel_pants', cloth_boots: 'cl_travel_boots', cloth_cloak_hood: 'cl_travel_cloak',
   cloth_jeans: 'cl_jeans', cloth_overalls: 'cl_overalls',
+  pack_ti: 'bp_titan', cloth_knit_hat: 'cl_beanie', cloth_pants: 'cl_warm_pants', cloth_tall_boots: 'cl_boots_warm', cloth_warden_visor: 'cl_scout_visor',
+  cloth_work_boots: 'cl_work_boots', cloth_hoodie: 'cl_hoodie', cloth_sneakers: 'cl_sneakers', cloth_sweater: 'cl_sweater', cloth_bandana: 'cl_bandana',
+  cloth_work_jacket: 'cl_work_jacket', cloth_raincoat: 'cl_raincoat', cloth_patch_poncho: 'cl_patch_poncho',
 }
 const ALIAS_RE = new RegExp(`"(${Object.keys(KEY_ALIASES).join('|')})"`, 'g')
 /** Текст сохранения со старыми ключами вещей, переписанными на новые (ключи и значения: целые строки в кавычках). */
@@ -170,7 +174,7 @@ export const applyOutfit = (s: Shelter, n: number): OutfitResult => applyFrom(s,
 export const saveSet = (s: Shelter, n: number): OutfitResult => saveTo(s, 'sets', n)
 export const applySet = (s: Shelter, n: number): OutfitResult => applyFrom(s, 'sets', n)
 
-export type DismantleResult = { ok: true; items: Partial<Record<ResourceId, number>> } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' }
+export type DismantleResult = { ok: true; items: Partial<Record<ResourceId, number>> } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'unique' }
 
 /** Что не возвращается при разборе: доработки (mod_*) и ядра (core_*). */
 const NOT_BACK = /^(mod_|core_)/
@@ -178,6 +182,7 @@ const NOT_BACK = /^(mod_|core_)/
 /** Разбор снаряжения (решено 2026-12-11): половина каждого материала рецепта вниз, но не меньше 1; доработки и ядро пропадают. Возврат — на склад. */
 export function dismantle(s: Shelter, id: string): DismantleResult {
   if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return { ok: false, reason: 'not_gear' }
+  if (RESOURCES[id as ResourceId].unique) return { ok: false, reason: 'unique' }
   const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
   if (!r) return { ok: false, reason: 'no_recipe' }
   if (!take(s, id)) return { ok: false, reason: 'none' }
@@ -190,7 +195,7 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
   return { ok: true, items }
 }
 
-export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' }
+export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' | 'unique' }
 
 /** Цена продажи снаряжения (временно, по совету дизайна): половина суммы цен материалов рецепта, не меньше 1; с ядром или доработкой — не продаётся. */
 export function gearSellPrice(id: string): number | null {
@@ -208,6 +213,7 @@ export function gearSellPrice(id: string): number | null {
 /** Продать вещь из гардероба (не надетую) торговцу: кредиты сразу, цена не падает. */
 export function sellGear(s: Shelter, id: string): SellGearResult {
   if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return { ok: false, reason: 'not_gear' }
+  if (RESOURCES[id as ResourceId].unique) return { ok: false, reason: 'unique' }
   if (!Object.hasOwn(RECIPES, id)) return { ok: false, reason: 'no_recipe' }
   const price = gearSellPrice(id)
   if (price === null) return { ok: false, reason: 'has_core' }

@@ -28,6 +28,8 @@ export interface ResourceDef {
   sell?: number
   /** Характеристики снаряжения (Схема крафтов 10–12); у остальных вещей нет. */
   gear?: GearStats
+  /** Именная вещь (награда за уникальное событие): не продаётся и не разбирается. */
+  unique?: boolean
 }
 
 /** Что умеет вещь героя. Нет поля — не относится к этому виду вещи. */
@@ -357,7 +359,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     const buy = c.opt('buy', 1, 100000)
     const sell = c.opt('sell', 1, 100000)
     const gear = r.gear === undefined ? undefined : readGear(errors, `resources/${id}/gear`, r.gear)
-    reg.resources[id] = { id, name: c.str('name'), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}) }
+    reg.resources[id] = { id, name: c.str('name'), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}), ...(r.unique === undefined ? {} : { unique: c.bool('unique') }) }
   }
   for (const [id, r] of Object.entries(merged.tools)) {
     const c = check(errors, `tools/${id}`, r)

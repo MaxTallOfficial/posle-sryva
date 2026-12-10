@@ -24,7 +24,7 @@
 
 | Файл | Запись | Поля |
 |---|---|---|
-| `resources.json` | ресурс и предмет склада | `name`, `buy`, `sell` (цены, необязательно), `gear` (характеристики снаряжения, необязательно: `hit`, `dmg`, `rate`, `pellets`, `mag`, `durability`, `pierce`, `armor`, `speed`, `slots`) |
+| `resources.json` | ресурс и предмет склада | `name`, `buy`, `sell` (цены, необязательно), `unique` (именная вещь: не продаётся и не разбирается, необязательно), `gear` (характеристики снаряжения, необязательно: `hit`, `dmg`, `rate`, `pellets`, `mag`, `durability`, `pierce`, `armor`, `speed`, `slots`) |
 | `tools.json` | инструмент | `name`, `kind` (`axe`, `pickaxe`, `shovel`), `tier`, `power` (сила удара, у лопаты 0), `durability` (ударов или копок) |
 | `nodes.json` | точка добычи | `name`, `mode`: `hit` — `tool` (`axe`, `pickaxe`), `hp`, `yield` (за всю точку), `leaves` (во что превращается, необязательно); `hand` — `seconds` (на порцию), `units` (порций), `yield` (за порцию), `seedChance` (необязательно) |
 | `recipes.json` | вещь в очереди постройки | `building`, `cost`, `sec` (на одну вещь), `gives`: `{ "items": { … } }` или `{ "tool": "…" }`, `level` (нужен уровень постройки не ниже; необязательно, нет — любой) |

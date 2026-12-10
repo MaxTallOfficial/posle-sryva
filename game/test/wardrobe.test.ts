@@ -203,3 +203,19 @@ test('продажа снаряжения: половина цен матери�
   assert.deepEqual(act(s, { t: 'sell_gear', item: 'ar_iron_body' }, T0), { t: 'sell_gear', ok: false, reason: 'none' });
   assert.deepEqual(act(s, { t: 'sell_gear', item: 'res_logs' }, T0), { t: 'sell_gear', ok: false, reason: 'not_gear' });
 });
+
+test('слоты лица и аксессуара; именная вещь не продаётся и не разбирается', () => {
+  assert.equal(gearKind('cl_scout_visor'), 'fit_face');
+  assert.equal(gearKind('cl_respirator'), 'fit_face');
+  assert.equal(gearKind('cl_drone_charm'), 'fit_acc');
+  assert.equal(gearKind('cl_beanie'), 'fit_head');
+  const s = withWardrobe();
+  s.wardrobe.items = { ar_iron_body: 1 };
+  RESOURCES.ar_iron_body.unique = true;
+  try {
+    assert.deepEqual(act(s, { t: 'sell_gear', item: 'ar_iron_body' }, T0), { t: 'sell_gear', ok: false, reason: 'unique' });
+    assert.deepEqual(act(s, { t: 'dismantle', item: 'ar_iron_body' }, T0), { t: 'dismantle', ok: false, reason: 'unique' });
+  } finally {
+    delete RESOURCES.ar_iron_body.unique;
+  }
+});
