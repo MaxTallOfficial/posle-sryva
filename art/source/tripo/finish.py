@@ -28,5 +28,6 @@ for ident in sys.argv[sys.argv.index('--') + 1:]:
     link = bpy.context.scene.collection.objects.link; root = bpy.data.objects.new(ident, None); link(root)
     for j, o in enumerate(ms): o.name = 'Body' if len(ms) == 1 else f'Body_{j}'; o.parent = root
     for n, p in pts.items(): e = bpy.data.objects.new(n, None); link(e); e.parent = root; e.location = p
+    for m in bpy.data.materials: m.use_backface_culling = False   # двусторонние: сквозь тонкие оболочки Tripo не просвечивает
     bpy.ops.export_scene.gltf(filepath=f'{T}/{ident}/{ident}.glb', export_format='GLB', export_yup=True, export_image_format='AUTO')
     print('FINISHED', ident, [round(v, 3) for v in hi - lo], {n: [round(v, 3) for v in p] for n, p in pts.items()})
