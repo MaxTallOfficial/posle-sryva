@@ -1,11 +1,11 @@
 {
-"at": "2026-12-10 06:22",
+"at": "2026-12-10 07:11",
 "files": {
-"data.json": "5572710132939df3",
-"glb.json": "5c0ca16a3b221e09",
+"data.json": "c37befed0ab9e988",
+"glb.json": "b2f8939743a5f61d",
 "img.json": "7375f3855578f658",
 "index.html": "ea91e26cfa2f47e3",
-"meta.json": "4375877aeca51a72",
+"meta.json": "789c6366b61b7d30",
 "prompts.json": "5a0e5609d80ef86a"
 },
 "items": {
@@ -409,7 +409,7 @@
 "key_core": "|",
 "kit_hack": "|",
 "kit_repair": "|",
-"kitchen": "54e8585471993249|44f2260fff6dace325de.glb8fa83b2c9251f29cff4f.glb",
+"kitchen": "54e8585471993249|15a205cac75fc0a8abe3.glb8fa83b2c9251f29cff4f.glb",
 "ledge_ramp": "|",
 "log_fallen_birch": "aaca69f516397e83|",
 "log_fallen_pine": "79819e1205e90760|c36f8eae13462c99913f.glba96d0f2fdc2e842cca5a.glb",
@@ -791,5 +791,5 @@
 "yard_pole": "bcf8b3d0e893b93f|79c15c6f0b9de4160ef3.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796858536-ac11"
+"version": "1796861467-7586"
 }
