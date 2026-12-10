@@ -38,6 +38,28 @@
   "date": "2026-12-10",
   "blender": "trolley>hoist>chain/hook, дно ямы, крыша до стен, угол помоста, точки"
  },
+ "att_rockdrill_1": {
+  "task": "01a260de-a7d2-7ddb-bba5-5918b7a42c2a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "att_saw_1": {
+  "task": "01a260de-a431-7331-873c-30284fa0b3f9",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "bat_lead": {
   "src": "ledger",
   "task": "01a254b9-a1d0-7544-95d1-aeb06a2b26d9",
@@ -217,7 +239,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "узлы Wheel_FL/FR/RL/RR (колёса цилиндрами), Arm_L/Arm_R (руки прямо, зазор 3,5 см), Lid (петля слева); решётка на спине; courier_fix.py"
  },
  "deadwood_a": {
   "src": "ledger",
@@ -302,7 +325,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "узлы HeadPivot→Jaw, Leg_*→Knee_*→Foot_*; задние лапы отражены — колени вперёд; guard_dog_fix.py"
  },
  "gun_zip_revolver": {
   "src": "ledger",
@@ -453,7 +477,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "решётка с кабелями перенесена на спину коробом, боковые закрыты панелями; узлы HeadPivot (ось Z), Leg_L/Leg_R→Knee_*→Foot_*; night_hunter_fix.py"
  },
  "overseer_post": {
   "task": "01a25ef5-5700-79b5-a1ad-8296a296e047",
@@ -863,6 +888,17 @@
   "credits": 40,
   "date": "2026-12-10"
  },
+ "warden_drone": {
+  "task": "01a260de-8426-70e9-905b-716367a15c56",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "wardrobe_1": {
   "task": "01a25f66-74b3-767b-8bd2-7a0c0083edac",
   "route": "image",
@@ -962,6 +998,50 @@
   "date": "2026-12-09",
   "blender": "левый бок: Tripo порвал панель (две дыры) — бок заменён зеркальной копией правого, текстура родная (workbench5_side.py). Клетка Фарадея (workbench5_cage.py, по слову пользователя 2026-12-10): правая треть стола снята, торец с ножкой и тиски перенесены на −0,63 м, тиски — узел vise; в правом переднем углу на земле медная клетка 0,8 × 0,8 × 0,8 м с дверцей (узел cage, свои материалы медь), точки fx_arc и cage_door; 14 919 треугольников.; 2026-12-10 (замечание «не хватает текстуры для клетки»): упрощение 14 919 → 11 497 (decimate.py); клетке Фарадея — свой атлас меди 2048×1024 (потёртости, царапины, патина у земли), UV проекцией на прутья, раму и дверцу, один материал cage_copper (workbench5_cage_tex.py); за клеткой убраны рваные осколки снятой трети стола, шипы у столба и лоскуты торца, поставлены задняя стенка ниши и боковина тумбы с родной текстурой (workbench5_nook.py); 11 366 треугольников. Узел vise разделён неверно (в нём торец стола, губки в Body) — не исправлено"
  },
+ "worker_cook_1": {
+  "task": "01a260de-8cf2-7373-802d-c62693ce5a36",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "worker_gardener_1": {
+  "task": "01a260de-94cd-7b46-9199-e2b68430ca3d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "worker_mason_1": {
+  "task": "01a260de-90f9-73f4-942b-f006dbc9fa94",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "worker_medic_1": {
+  "task": "01a260de-a0d1-70ee-8ba9-006892eaea33",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "worker_post": {
   "task": "01a25f09-109f-7471-92b4-8b1c9f13f99e",
   "route": "image",
@@ -973,6 +1053,39 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "кол выпрямлен, стекло lamp_glass, точки lamp/out_pile"
+ },
+ "worker_scrapper_1": {
+  "task": "01a260de-98c6-73ff-a0c4-297440ed9069",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "worker_smith_1": {
+  "task": "01a260de-9c81-7cd5-90b7-7e66ad1a1b54",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "worker_woodcutter_1": {
+  "task": "01a260de-88e7-7942-8b48-70bcf02673d4",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10"
  },
  "wpn_fireaxe": {
   "task": "01a25f09-28e4-79cd-9f73-746217837ef1",
