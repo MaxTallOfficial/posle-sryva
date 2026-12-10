@@ -15,6 +15,17 @@
   "credits": 40,
   "date": "2026-12-07"
  },
+ "assembly_rig_2": {
+  "task": "01a25f09-0763-7a8b-a5c4-91aa447e91a1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-10"
+ },
  "bat_lead": {
   "src": "ledger",
   "task": "01a254b9-a1d0-7544-95d1-aeb06a2b26d9",
@@ -45,6 +56,17 @@
   "faces": 2000,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "bobber": {
+  "task": "01a25f09-186d-75c3-a327-52a5152c566a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-10"
  },
  "branches_pile": {
   "src": "ledger",
@@ -306,7 +328,8 @@
   "texture": "2K",
   "faces": 6000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (узлы): loot_container_fix.py — створки door_l/door_r на петлях у наружных кромок торца (до 180°), за ними тёмная закрытая полость 5,7 м; глухой торец перекрашен с картинки; 6112 тр."
  },
  "loot_stash": {
   "task": "01a25ef5-4f73-7afc-b465-23f3701b75a6",
@@ -329,7 +352,8 @@
   "texture": "2K",
   "faces": 4800,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (узлы): loot_toolchest_fix.py — крышка lid на задней петле, защёлки latch_l/latch_r отдельно, места под ними заделаны; под крышкой полость с дном и кромкой 12 мм; 5710 тр."
  },
  "loot_wardrobe": {
   "task": "01a25ef5-3dd5-7923-83ab-41dd2316099b",
@@ -340,7 +364,8 @@
   "texture": "2K",
   "faces": 4400,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (fix_ru, узлы): loot_wardrobe_fix.py — дерево приглушено до средне-тёплого коричневого; створки door_l/door_r отдельными узлами на петлях у внешних кромок, ровный рез по пазам, оборот закрыт; за створками полость с задней стенкой и двумя полками; 5008 тр."
  },
  "med_bandage": {
   "src": "ledger",
@@ -350,6 +375,17 @@
   "credits": 110,
   "date": "2026-12-08"
  },
+ "medbay": {
+  "task": "01a25f09-028d-7423-a130-f6fe4c51c1b2",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 12000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "overseer_post": {
   "task": "01a25ef5-5700-79b5-a1ad-8296a296e047",
   "route": "image",
@@ -358,6 +394,18 @@
   "geometry": "standard",
   "texture": "2K",
   "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-10",
+  "blender": "2026-12-10: проверено после finish.py — дыр и лишних деталей нет, правок в Blender не требовалось; 8900 тр."
+ },
+ "pack_cloth": {
+  "task": "01a25f09-2e64-733f-a361-c6aa21dd056e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
   "credits": 40,
   "date": "2026-12-10"
  },
@@ -417,6 +465,17 @@
   "date": "2026-12-10",
   "blender": "2026-12-10 (первый отсмотр): чистая, правок нет; 1950 тр."
  },
+ "pier": {
+  "task": "01a25f09-0c32-760c-8168-3eae099b1814",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 5000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "rapeseed_sack": {
   "task": "01a2579a-a4ce-75f8-b725-ecd7b0fbc0dc",
   "route": "image",
@@ -437,7 +496,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "2026-12-10 (запись, узлы): relay_tower_fix.py — на двух задних гранях достроены X-раскосы (4 пролёта), маяк beacon отдельным узлом, купол заново круглым; лишних рупоров/ящика в модели нет (терминал по записи оставлен); 10274 тр."
  },
  "ruin_annex": {
   "task": "01a257ae-e130-7f0a-ae81-f6e8b78a5007",
@@ -640,6 +700,28 @@
   "credits": 110,
   "date": "2026-12-08"
  },
+ "tool_cutter_1": {
+  "task": "01a25f09-1cd3-71b8-8a21-2b169b3b401d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 5600,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "tool_lantern": {
+  "task": "01a25f09-24f0-782d-bcaa-1a2010d520ad",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2400,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
  "tool_pick_1": {
   "src": "ledger",
   "task": "01a254c0-8d98-7ae1-a9ba-8500f7bfa927",
@@ -655,6 +737,17 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "tool_rod_1": {
+  "task": "01a25f09-148d-7019-9f41-4e771d243fcb",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-10"
  },
  "tool_shovel_1": {
   "src": "ledger",
@@ -750,6 +843,28 @@
   "credits": 65,
   "date": "2026-12-09",
   "blender": "левый бок: Tripo порвал панель (две дыры) — бок заменён зеркальной копией правого, текстура родная (workbench5_side.py). Клетка Фарадея (workbench5_cage.py, по слову пользователя 2026-12-10): правая треть стола снята, торец с ножкой и тиски перенесены на −0,63 м, тиски — узел vise; в правом переднем углу на земле медная клетка 0,8 × 0,8 × 0,8 м с дверцей (узел cage, свои материалы медь), точки fx_arc и cage_door; 14 919 треугольников.; 2026-12-10 (замечание «не хватает текстуры для клетки»): упрощение 14 919 → 11 497 (decimate.py); клетке Фарадея — свой атлас меди 2048×1024 (потёртости, царапины, патина у земли), UV проекцией на прутья, раму и дверцу, один материал cage_copper (workbench5_cage_tex.py); за клеткой убраны рваные осколки снятой трети стола, шипы у столба и лоскуты торца, поставлены задняя стенка ниши и боковина тумбы с родной текстурой (workbench5_nook.py); 11 366 треугольников. Узел vise разделён неверно (в нём торец стола, губки в Body) — не исправлено"
+ },
+ "worker_post": {
+  "task": "01a25f09-109f-7471-92b4-8b1c9f13f99e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-10"
+ },
+ "wpn_fireaxe": {
+  "task": "01a25f09-28e4-79cd-9f73-746217837ef1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-10"
  },
  "wpn_machete": {
   "src": "ledger",
