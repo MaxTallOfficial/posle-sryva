@@ -387,6 +387,13 @@
    "w": 844,
    "h": 390,
    "title": "C · Планшет — хаб разделов"
+  },
+  "C_icons2.dc.html": {
+   "x": 16360,
+   "y": 3340,
+   "w": 1600,
+   "h": 740,
+   "title": "C · Значки 2.0 с сайта ассетов"
   }
  },
  "order": [
@@ -443,7 +450,8 @@
   "C_craft_pc.dc.html",
   "C_kit.dc.html",
   "C_icons.dc.html",
-  "C_hub.dc.html"
+  "C_hub.dc.html",
+  "C_icons2.dc.html"
  ],
  "notes": {
   "t_ref": {
@@ -472,7 +480,7 @@
    "y": 3080,
    "text": "C · Терминал Опекуна — холодный, лимонный, хаб-планшет, списки",
    "kind": "title1",
-   "maxW": 15356
+   "maxW": 17960
   }
  },
  "designSystems": []
