@@ -1154,7 +1154,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "отражён по X; колёса роликов построены заново (worker_kit.new_wheel); узлы Wheel_FL/FR/RL/RR, Arm_1→Arm_2→Hand(LadleBowl), HeadPivot; BatterySlot в нише на левом боку; decimate до 10000; worker_cook_1_fix.py"
  },
  "worker_gardener_1": {
   "task": "01a260de-94cd-7b46-9199-e2b68430ca3d",
@@ -1165,7 +1166,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "rot 0; отражён по X; узлы Leg_FL/FR/RL/RR, Arm_L→Coupling(ToolMount), Arm_R→Can(CanSpout), HeadPivot; BatterySlot в рамке на правом боку сзади; decimate до 10000; worker_gardener_1_fix.py"
  },
  "worker_mason_1": {
   "task": "01a260de-90f9-73f4-942b-f006dbc9fa94",
@@ -1176,7 +1178,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "отражён по X; узлы Track_L/R, Arm_L→Coupling(ToolMount), Arm_R→Gripper, HeadPivot; BatterySlot в коробке на левом боку рамы; decimate до 10000; worker_mason_1_fix.py"
  },
  "worker_medic_1": {
   "task": "01a260de-a0d1-70ee-8ba9-006892eaea33",
@@ -1210,7 +1213,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "узлы Track_L/R, Arm_L→Coupling(ToolMount), Arm_R (магнит с кабелем), HeadPivot; BatterySlot посередине спины; decimate до 10000; worker_scrapper_1_fix.py"
  },
  "worker_smith_1": {
   "task": "01a260de-9c81-7cd5-90b7-7e66ad1a1b54",
@@ -1232,7 +1236,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "узлы Wheel_FL/FR/RL/RR, Arm_1→Arm_2→Coupling(ToolMount), HeadPivot; точка BatterySlot; decimate до 10000; worker_woodcutter_1_fix.py"
  },
  "wpn_fireaxe": {
   "task": "01a25f09-28e4-79cd-9f73-746217837ef1",

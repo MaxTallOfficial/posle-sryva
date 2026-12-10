@@ -797,5 +797,40 @@
    "z",
    2.8
   ]
+ },
+ "worker_woodcutter_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.5
+  ]
+ },
+ "worker_cook_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.5
+  ]
+ },
+ "worker_mason_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.9
+  ]
+ },
+ "worker_gardener_1": {
+  "rot": 0,
+  "size": [
+   "z",
+   1.9
+  ]
+ },
+ "worker_scrapper_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.9
+  ]
  }
 }
