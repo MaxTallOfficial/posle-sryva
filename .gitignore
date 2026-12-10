@@ -34,3 +34,4 @@ tools/assets_site/upload/
 
 # Сервер: данные игроков (сохранения, аккаунты) — только на машине сервера
 server/data/
+tools/token_usage/out/
