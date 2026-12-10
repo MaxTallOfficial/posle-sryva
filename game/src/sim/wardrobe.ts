@@ -1,0 +1,157 @@
+// Гардероб (ТЗ «Гардероб», 1–3, 6): единственное место, где лежит и меняется всё, что надевают на героя —
+// оружие, броня, рюкзаки, прикид. До постройки такое снаряжение лежит на складе; после — переезжает в гардероб само.
+// Где что делается: settleGear после каждого действия (sim/actions.ts) и при чтении сохранения (sim/save.ts).
+import { RECIPES, RESOURCES, type RecipeId, type ResourceId } from './content.ts'
+import type { Shelter } from './save.ts'
+
+/** Слоты надетого: два оружия, три брони, рюкзак и четыре слота прикида (Герой 4.1: голова, верх, низ, обувь). */
+export const GEAR_SLOTS = ['weapon1', 'weapon2', 'helm', 'body', 'boots', 'pack', 'fit_head', 'fit_top', 'fit_bottom', 'fit_feet'] as const
+export type GearSlot = (typeof GEAR_SLOTS)[number]
+
+export type GearKind = 'weapon' | 'helm' | 'body' | 'boots' | 'pack' | 'fit_head' | 'fit_top' | 'fit_bottom' | 'fit_feet'
+
+const FIT: Record<string, GearKind> = {
+  cap: 'fit_head', knit_hat: 'fit_head', bandana: 'fit_head', warden_visor: 'fit_head',
+  hoodie: 'fit_top', sweater: 'fit_top', work_jacket: 'fit_top', raincoat: 'fit_top', overalls: 'fit_top', cloak_hood: 'fit_top', patch_poncho: 'fit_top',
+  cargo_pants: 'fit_bottom', jeans: 'fit_bottom', pants: 'fit_bottom',
+  boots: 'fit_feet', work_boots: 'fit_feet', sneakers: 'fit_feet', tall_boots: 'fit_feet',
+}
+
+/** Вид снаряжения по ключу вещи (у вещей модов — по той же приставке после «мод:»); null — не снаряжение, лежит на складе. */
+export function gearKind(id: string): GearKind | null {
+  const k = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id
+  if (/^(wpn_|gun_)/.test(k)) return 'weapon'
+  if (/^pack_skin/.test(k)) return null // чехол рюкзака по умолчанию — часть героя
+  if (/^pack_/.test(k)) return 'pack'
+  const arm = /^arm_[a-z]+_(head|body|feet)$/.exec(k)
+  if (arm) return arm[1] === 'head' ? 'helm' : arm[1] === 'body' ? 'body' : 'boots'
+  if (k.startsWith('cloth_')) return FIT[k.slice(6)] ?? null
+  return null
+}
+
+/** В какие слоты вещь можно надеть. */
+export function slotsFor(kind: GearKind): GearSlot[] {
+  return kind === 'weapon' ? ['weapon1', 'weapon2'] : [kind]
+}
+
+export interface Wardrobe {
+  /** Что лежит (не надето): вид вещи → штук. */
+  items: Record<string, number>
+  /** Что надето сейчас. */
+  equipped: Partial<Record<GearSlot, string>>
+  /** Сохранённые образы: надетое в момент сохранения. */
+  outfits: (Partial<Record<GearSlot, string>> | null)[]
+}
+
+export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, outfits: [] })
+
+export const wardrobeEmpty = (w: Wardrobe): boolean =>
+  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && w.outfits.length === 0
+
+/** Уровень гардероба: 0 — не построен. */
+export const wardrobeLevel = (s: Shelter): number => s.base.buildings.wardrobe?.level ?? 0
+
+/** Сколько образов можно хранить по уровню (ТЗ 4): 1, 3, 5. */
+export const outfitLimit = (level: number): number => [0, 1, 3, 5][Math.min(level, 3)]
+
+/** Сколько штук вещи есть для надевания: в гардеробе, а пока его нет — на складе. */
+export function haveGear(s: Shelter, id: string): number {
+  return wardrobeLevel(s) > 0 ? (s.wardrobe.items[id] ?? 0) : s.storage.count(id as ResourceId)
+}
+
+function take(s: Shelter, id: string): boolean {
+  if (haveGear(s, id) < 1) return false
+  if (wardrobeLevel(s) > 0) {
+    if (--s.wardrobe.items[id] === 0) delete s.wardrobe.items[id]
+  } else s.storage.take({ [id]: 1 } as Partial<Record<ResourceId, number>>)
+  return true
+}
+
+function put(s: Shelter, id: string): void {
+  if (wardrobeLevel(s) > 0) s.wardrobe.items[id] = (s.wardrobe.items[id] ?? 0) + 1
+  else s.storage.add(id as ResourceId, 1)
+}
+
+/** Склад → гардероб: всё снаряжение со склада переезжает, когда гардероб построен. Идемпотентно. */
+export function settleGear(s: Shelter): void {
+  if (wardrobeLevel(s) < 1) return
+  for (const [id, n] of Object.entries(s.storage.snapshot())) {
+    if (!n || gearKind(id) === null) continue
+    s.storage.take({ [id]: n } as Partial<Record<ResourceId, number>>)
+    s.wardrobe.items[id] = (s.wardrobe.items[id] ?? 0) + n
+  }
+}
+
+export type WearResult = { ok: true } | { ok: false; reason: 'not_gear' | 'bad_slot' | 'none' | 'no_wardrobe' }
+
+/** Надеть вещь. slot не указан — первый подходящий свободный, иначе первый подходящий. Прежняя вещь уходит назад. */
+export function equip(s: Shelter, id: string, slot?: GearSlot): WearResult {
+  if (!Object.hasOwn(RESOURCES, id)) return { ok: false, reason: 'not_gear' }
+  const kind = gearKind(id)
+  if (kind === null) return { ok: false, reason: 'not_gear' }
+  const fits = slotsFor(kind)
+  if (slot !== undefined && !fits.includes(slot)) return { ok: false, reason: 'bad_slot' }
+  const to = slot ?? fits.find((x) => !s.wardrobe.equipped[x]) ?? fits[0]
+  if (!take(s, id)) return { ok: false, reason: 'none' }
+  const prev = s.wardrobe.equipped[to]
+  if (prev) put(s, prev)
+  s.wardrobe.equipped[to] = id
+  return { ok: true }
+}
+
+export function unequip(s: Shelter, slot: GearSlot): WearResult {
+  const prev = s.wardrobe.equipped[slot]
+  if (!prev) return { ok: false, reason: 'none' }
+  delete s.wardrobe.equipped[slot]
+  put(s, prev)
+  return { ok: true }
+}
+
+export type OutfitResult =
+  | { ok: true; missing: string[] }
+  | { ok: false; reason: 'no_wardrobe' | 'bad_index' | 'empty' }
+
+/** Запомнить надетое в образ n (с нуля). Свободного места нет — отказ: образ заменяют только явно, тем же номером. */
+export function saveOutfit(s: Shelter, n: number): OutfitResult {
+  const level = wardrobeLevel(s)
+  if (level < 1) return { ok: false, reason: 'no_wardrobe' }
+  if (!Number.isInteger(n) || n < 0 || n >= outfitLimit(level)) return { ok: false, reason: 'bad_index' }
+  s.wardrobe.outfits[n] = { ...s.wardrobe.equipped }
+  for (let i = 0; i < n; i++) s.wardrobe.outfits[i] ??= null
+  return { ok: true, missing: [] }
+}
+
+/** Надеть образ: каждый слот образа получает свою вещь, если она есть; чего нет — в missing, слот не трогаем. */
+export function applyOutfit(s: Shelter, n: number): OutfitResult {
+  if (wardrobeLevel(s) < 1) return { ok: false, reason: 'no_wardrobe' }
+  const o = s.wardrobe.outfits[n]
+  if (o === undefined) return { ok: false, reason: 'bad_index' }
+  if (o === null) return { ok: false, reason: 'empty' }
+  const missing: string[] = []
+  for (const slot of GEAR_SLOTS) {
+    const want = o[slot]
+    if (!want || s.wardrobe.equipped[slot] === want) continue
+    if (!equip(s, want, slot).ok) missing.push(want)
+  }
+  return { ok: true, missing }
+}
+
+export type DismantleResult = { ok: true; items: Partial<Record<ResourceId, number>> } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' }
+
+/** Что не возвращается при разборе: доработки (mod_*) и ядра (core_*). */
+const NOT_BACK = /^(mod_|core_)/
+
+/** Разбор снаряжения (решено 2026-12-11): половина каждого материала рецепта вниз, но не меньше 1; доработки и ядро пропадают. Возврат — на склад. */
+export function dismantle(s: Shelter, id: string): DismantleResult {
+  if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return { ok: false, reason: 'not_gear' }
+  const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
+  if (!r) return { ok: false, reason: 'no_recipe' }
+  if (!take(s, id)) return { ok: false, reason: 'none' }
+  const items: Partial<Record<ResourceId, number>> = {}
+  for (const [res, n] of Object.entries(r.cost)) {
+    if (NOT_BACK.test(res) || !n) continue
+    items[res as ResourceId] = Math.max(1, Math.floor(n / 2))
+  }
+  s.storage.addAll(items)
+  return { ok: true, items }
+}

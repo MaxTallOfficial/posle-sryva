@@ -47,6 +47,7 @@ import { CELL, GridView } from './grid';
 import { Placer, bodyRect, type Placeable } from './place';
 import { createGround } from './ground';
 import { Hero } from './hero';
+import { AimRing } from './aimRing';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 import { GatherScene, devToolsFrom } from './gatherScene';
 import { openSave, SAVE_KEY, type Opened } from './saveStore';
@@ -296,7 +297,11 @@ const TEST_ITEMS: [string, string | null, 'hand' | 'stow'][] = [
 ];
 let testItem = 0;
 const lampAt = new Vector3();
+// кольцо направления: в убежище кольца нет, стрелка видна, пока герой идёт (ТЗ боя 5.1)
+const aimRing = new AimRing(scene);
 scene.onBeforeRenderObservable.add(() => {
+  aimRing.set({ arrow: hero?.isMoving ?? false });
+  aimRing.update(heroRoot.position, heroRoot.rotation.y, Math.min(engine.getDeltaTime() / 1000, 0.1));
   if (!heroModel) return;
   heroModel.update(Math.min(engine.getDeltaTime() / 1000, 0.1), hero?.isMoving ?? false, hero?.speedNow ?? 0, hero?.turnRate ?? 0);
   // фонарь: место гнезда в осях героя (без поворота груди, чтобы луч не болтало на бегу)
@@ -455,7 +460,7 @@ async function load() {
     },
     say: (t) => gain.say(t, 'coin'),
   });
-  if (import.meta.env.DEV) Object.assign(window, { save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations, visitScene: () => visit });
+  if (import.meta.env.DEV) Object.assign(window, { aimRing, save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations, visitScene: () => visit });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
