@@ -11,7 +11,7 @@ function worldOf(n: TransformNode) {
 }
 
 /** повернуть узел так, чтобы его точка from (мир) смотрела в to (мир); w — доля поворота */
-function aim(node: TransformNode, from: Vector3, to: Vector3, w: number) {
+export function aimNode(node: TransformNode, from: Vector3, to: Vector3, w: number) {
   const parent = node.parent as TransformNode | null;
   if (!parent || w <= 0) return;
   parent.getWorldMatrix().invertToRef(tmpM);
@@ -50,10 +50,10 @@ export function twoBone(upper: TransformNode, lower: TransformNode, end: Transfo
   bend.normalize();
   const cosA = Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d)));
   const E2 = S.add(dir.scale(a * cosA)).addInPlace(bend.scale(a * Math.sqrt(1 - cosA * cosA)));
-  aim(upper, E, E2, w);
+  aimNode(upper, E, E2, w);
   refresh(...chain);
   const T2 = S.add(dir.scale(d));
-  aim(lower, worldOf(end), T2, w);
+  aimNode(lower, worldOf(end), T2, w);
   refresh(...chain);
 }
 

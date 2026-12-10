@@ -280,9 +280,11 @@ export class TutorialScene {
 
   /** Реплика внизу экрана: имя, текст, кнопка */
   private say(who: string, text: string, ok: () => void, button: string = MSG.radioOff) {
-    this.radio.innerHTML = `<div class="tt-in"><b>${esc(who)}</b><p>${esc(text)}</p><button type="button" class="j-btn amber"><b>${esc(button)}</b></button></div>`;
+    // крестик закрывает реплику так же, как кнопка: дело обучения не теряется (решение 2026-12-10)
+    this.radio.innerHTML = `<div class="tt-in"><button type="button" class="tt-x" aria-label="${esc(MSG.close)}">×</button><b>${esc(who)}</b><p>${esc(text)}</p><button type="button" class="j-btn amber"><b>${esc(button)}</b></button></div>`;
     this.radio.hidden = false;
-    this.radio.querySelector('button')!.onclick = () => {
+    for (const b of this.radio.querySelectorAll('button')) b.onclick = () => {
+      if (this.radio.hidden) return;
       this.radio.hidden = true;
       ok();
     };

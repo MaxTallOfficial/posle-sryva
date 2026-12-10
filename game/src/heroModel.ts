@@ -11,7 +11,7 @@ import {
   type AssetContainer,
   type Scene,
 } from '@babylonjs/core';
-import { twoBone } from './ik';
+import { aimNode, twoBone } from './ik';
 import femaleUrl from '../../art/export/hero_female.glb?url';
 import maleUrl from '../../art/export/hero_male.glb?url';
 
@@ -23,6 +23,8 @@ const RUN_SPEED = 3.6;
 /** под какую скорость сделан клип walk, м/с */
 const WALK_SPEED = 1.5;
 const smooth = (u: number) => u * u * (3 - 2 * u);
+/** где боёк инструмента в момент удара клипа, м над землёй (замер 2026-12-10) */
+const STRIKE_HEAD: Record<string, number> = { chop_down: 0.3, pick_strike: 0.4, pick_pry: 0.55 };
 /** клипса фонаря от гнезда chest_r: вверх на лямку и вперёд, чтобы коробка батареи легла на грудь, а не в неё */
 const LANTERN_AT = new Vector3(0, 0.05, 0.075);
 const FADE = 0.14; // переход между клипами, с
@@ -55,7 +57,7 @@ interface Held { name: string; node: TransformNode; place: Place; meshes: Abstra
 export class HeroModel {
   readonly clips: Record<string, ClipInfo>;
   private weights = new Map<string, number>();
-  private once: { name: string; left: number; total: number; hit: number; speed: number; onHit?: () => void; done?: () => void; touch?: Vector3 } | null = null;
+  private once: { name: string; left: number; total: number; hit: number; speed: number; onHit?: () => void; done?: () => void; touch?: Vector3; strike?: number; t: number } | null = null;
   /** заморозка в момент удара (отдача), с */
   private stopT = 0;
   private held: Held | null = null;
@@ -87,9 +89,9 @@ export class HeroModel {
   /** доля поправки по ходу клипа: подвод к удару, держит, отпускает к концу */
   private ikEnvelope(): number {
     const o = this.once;
-    if (!o?.touch) return 0;
+    if (!o?.touch && o?.strike === undefined) return 0;
     const c = this.clips[o.name];
-    const t = o.total - o.left; // прошло, с
+    const t = o.t; // прошло, с
     const hit = Number.isFinite(o.hit + t) ? Math.max(0.2, o.hit + t) : o.total * 0.45; // секунда удара от начала
     if (c?.loop) return smooth(Math.min(1, t / 0.35)) * smooth(Math.min(1, o.left / 0.3));
     if (t < hit) return smooth(t / hit);
@@ -98,13 +100,31 @@ export class HeroModel {
     return smooth(Math.min(1, Math.max(0, o.left / fall)));
   }
 
+  /**
+   * Удар инструментом по вещи другой высоты: корпус (позвоночник) доворачивается так, чтобы боёк пришёлся в верх цели.
+   * Клипы записаны под низкую цель: рубка сверху — лезвие у земли (~0,3 м), кирка — ~0,4, лом — ~0,55.
+   */
+  private strikeIk(clip: string, top: number, w: number) {
+    const head0 = STRIKE_HEAD[clip];
+    if (head0 === undefined) return;
+    const delta = Math.max(-0.25, Math.min(0.6, top - head0)) * w;
+    if (Math.abs(delta) < 0.01) return;
+    const spine = this.nodes.get('spine'), hand = this.nodes.get('hand.R');
+    if (!spine || !hand) return;
+    for (const x of this.root.getChildTransformNodes(false)) x.computeWorldMatrix(true);
+    const from = hand.getAbsolutePosition().clone();
+    aimNode(spine, from, from.add(new Vector3(0, delta, 0)), 1);
+  }
+
   private reachIk() {
     const o = this.once;
     const want = this.ikEnvelope();
     this.ikW += (want - this.ikW) * 0.5;
-    if (!o?.touch || this.ikW < 0.01) return;
-    const w = this.ikW, T = o.touch;
+    if (!o || this.ikW < 0.01) return;
     const n = (k: string) => this.nodes.get(k)!;
+    if (o.strike !== undefined) return this.strikeIk(o.name, o.strike, this.ikW);
+    if (!o.touch) return;
+    const w = this.ikW, T = o.touch;
     const hips = n('hips'), handR = n('hand.R'), handL = n('hand.L');
     if (!hips || !handR || !handL) return;
     this.pivot.computeWorldMatrix(true);
@@ -180,7 +200,7 @@ export class HeroModel {
 
   /** сыграть клип один раз (петлю — repeat раз) и вернуться к стойке или бегу */
   /** touch — точка вещи, к которой тянутся руки (ik.ts touchPoint); без неё клип как есть */
-  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; done?: () => void; touch?: Vector3 | null } = {}) {
+  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; done?: () => void; touch?: Vector3 | null; strike?: number | null } = {}) {
     const c = this.clips[name];
     if (!c || !this.anims.has(name)) throw new Error('нет клипа ' + name);
     const speed = opts.speed ?? 1;
@@ -188,7 +208,7 @@ export class HeroModel {
     this.start(name, 0.001);
     this.anims.get(name)!.speedRatio = speed;
     const left = (c.dur * (c.loop ? opts.repeat ?? 1 : 1)) / speed;
-    this.once = { name, left, total: left, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done, touch: opts.touch ?? undefined };
+    this.once = { name, left, total: left, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done, touch: opts.touch ?? undefined, strike: opts.strike ?? undefined, t: 0 };
   }
 
   /** Отдача удара: клип на миг почти замирает — топор «вязнет» в дереве */
@@ -216,6 +236,7 @@ export class HeroModel {
       if (this.stopT > 0) dt *= 0.04;
     }
     if (this.once) {
+      this.once.t += dt;
       this.once.left -= dt;
       this.once.hit -= dt;
       if (this.once.hit <= 0 && this.once.onHit) {
@@ -243,6 +264,10 @@ export class HeroModel {
     else if (this.moving) {
       if (runShare > 0) target.set('run', runShare);
       if (runShare < 1) target.set('walk', 1 - runShare);
+    } else if (Math.abs(turn) > 1.5 && this.anims.has('walk')) {
+      // разворот на месте: переступает, а не скользит на пятках
+      target.set('walk', 0.55);
+      target.set('idle', 0.45);
     } else target.set('idle', 1);
     for (const n of target.keys()) if (!this.weights.has(n)) this.start(n, 0.001);
     const fade = this.once || this.lastOnce ? FADE : FADE_MOVE;
@@ -266,7 +291,7 @@ export class HeroModel {
     const run = this.anims.get('run');
     if (run?.isStarted) run.speedRatio = Math.max(0.5, this.lean.speed / RUN_SPEED);
     const walk = this.anims.get('walk');
-    if (walk?.isStarted) walk.speedRatio = Math.min(1.6, Math.max(0.6, this.lean.speed / WALK_SPEED));
+    if (walk?.isStarted) walk.speedRatio = this.moving ? Math.min(1.6, Math.max(0.6, this.lean.speed / WALK_SPEED)) : 0.8;
     // наклон: в повороте — внутрь дуги, на бегу — чуть вперёд; за делом — ровно
     const side = this.once || !this.moving ? 0 : Math.max(-LEAN_MAX, Math.min(LEAN_MAX, turn * LEAN_TURN * (this.lean.speed / RUN_SPEED)));
     const fwd = this.once ? 0 : (this.lean.speed / RUN_SPEED) * 0.06;

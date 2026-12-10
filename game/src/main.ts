@@ -797,7 +797,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') iso.home();
   // E — взаимодействие с ближайшей вещью (в окне постройки E листает вкладки)
   if (e.code === 'Escape' && visit?.friendsOpen) visit.closeFriends();
-  else if (e.code === 'Escape' && visit?.where) void visit.leave();
+  else if (e.code === 'Escape' && visit?.where) visit.askLeave();
   if (e.code === 'KeyE' && !e.repeat && visit?.where) visit.digNearest();
   else if (e.code === 'KeyE' && !e.repeat && !building && !placer.carrying && !document.body.classList.contains('cw-open')) {
     const it = nearestUsable();

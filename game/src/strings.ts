@@ -52,6 +52,7 @@ export const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
  * Правит копирайтер по design/Голос игры.md; до 90 знаков, без рода.
  */
 export const MSG = {
+  close: 'Закрыть',
   // обучение
   stepDone: (done: string, next: string) => `Готово: ${low(done)}. Дальше — ${low(next)}`,
   tutorialDone: 'Обучение пройдено',

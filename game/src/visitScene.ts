@@ -61,6 +61,8 @@ export const VT = {
   efimGate: 'Принимай. Старый строительный робот, я его перепрошил — будет тебе строить. Края держать надо вместе, одна не вытянешь.',
   ok: 'Ладно',
   thanks: 'Спасибо',
+  leaveAsk: 'Уйти домой?',
+  stay: 'Остаться',
   builderCame: 'Строитель на месте. Новая цель — станок',
 } as const;
 
@@ -186,6 +188,30 @@ export class VisitScene {
       this.greeted = true;
       this.d.say(VT.efimWho, VT.efimHello, VT.ok, () => {});
     }
+  }
+
+  /** Esc в гостях: сначала спросить (решение 2026-12-10) */
+  askLeave() {
+    if (!this.where || this.busy) return;
+    if (this.ask) return this.closeAsk();
+    const box = el('div', 'vs-ask');
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<b>${VT.leaveAsk}</b><div><button type="button" class="j-btn dark"><b>${VT.stay}</b></button><button type="button" class="j-btn amber"><b>${VT.homeBtn}</b></button></div>`;
+    box.addEventListener('pointerdown', (e) => e.stopPropagation());
+    const [stay, go] = box.querySelectorAll('button');
+    stay.onclick = () => this.closeAsk();
+    go.onclick = () => {
+      this.closeAsk();
+      void this.leave();
+    };
+    this.d.layer.append(box);
+    this.ask = box;
+    (go as HTMLButtonElement).focus();
+  }
+  private ask: HTMLElement | null = null;
+  private closeAsk() {
+    this.ask?.remove();
+    this.ask = null;
   }
 
   async leave() {

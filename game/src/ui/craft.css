@@ -320,6 +320,10 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .tt-radio p { margin: 0; font: 500 14px/19px var(--font); }
 .tt-radio .j-btn { align-self: flex-end; height: 40px; padding: 0 16px; }
 .tt-radio .j-btn b { color: var(--ink); }
+.tt-radio .tt-in { position: relative; }
+.tt-radio .tt-x { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; border: 0; background: none; color: var(--light);
+  font: 400 26px/1 var(--font); cursor: pointer; opacity: .8; }
+.tt-radio .tt-x:hover, .tt-radio .tt-x:focus-visible { opacity: 1; }
 
 /* Меню (☰): выпадающий список */
 .mn-drop { position: absolute; z-index: 9; pointer-events: auto; display: flex; flex-direction: column; gap: 2px;

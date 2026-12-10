@@ -525,7 +525,9 @@ export class GatherScene {
     if (job.model !== model || model.playing !== view.look.clip) {
       job.model = model;
       // клип быстрее записанного: замах резче, удар с отдачей (impact)
-      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED, onHit: () => (job.struck = this.job === job) });
+      // по низкой или высокой вещи корпус доворачивается, чтобы боёк пришёлся в её верх (стоящее дерево рубят сбоку — как есть)
+      const strike = view.look.fall ? null : touchPoint(view.holder, this.d.hero.position)?.y ?? null;
+      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED, strike, onHit: () => (job.struck = this.job === job) });
     }
   }
 
