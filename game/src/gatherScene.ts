@@ -31,7 +31,7 @@ import { bodyRect, type Placeable, type Placer } from './place';
 import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
 import {
-  NODES, TOOLS, entries, isDepleted, makeNode, makeTool, pickTool,
+  NODES, TOOLS, registry, entries, isDepleted, makeNode, makeTool, pickTool,
   type Node, type NodeDef, type NodeId, type ResourceId, type Tool, type ToolId, type Yield,
   MAP_POINTS, isOpenAt, type MapPoint,
 } from './sim/index.ts';
@@ -161,8 +161,29 @@ const LOOKS: Record<string, Look> = {
   ruin_bricks: { model: stones('stone_pile_c'), cells: [1, 1], size: [1.3, 0.8, 1], clip: 'pick_strike', stand: [], scale: 1.9 },
   ruin_roof: { model: build('construction_tarp'), cells: [1, 1], size: [1.5, 2.5, 1.6], clip: 'pick_pry', stand: [] },
 };
+/** Вид из данных мода (points.json, поле view): собирается при первом обращении по точке, ключ — look точки. */
+function dataLook(p: Point): Look | undefined {
+  const v = p.view;
+  if (!v) return undefined;
+  const url = registry().models[v.model];
+  if (!url) return undefined;
+  return {
+    model: { url, root: v.root ?? v.model.slice(v.model.lastIndexOf(':') + 1) }, cells: v.cells, size: v.size, walk: v.walk, clip: v.clip, stand: v.stand,
+    stages: v.stages, hide: v.hide, scale: v.scale, fall: v.fall,
+  };
+}
+/** Виды точек мода: look → вид; пень после дерева — `<look>.stump`, как у видов игры. */
+function registerDataLooks(): void {
+  for (const p of MAP_POINTS) {
+    const l = dataLook(p);
+    if (!l || LOOKS[p.look]) continue;
+    LOOKS[p.look] = l;
+    if (l.fall) LOOKS[p.look + '.stump'] = { model: l.model, cells: l.cells, size: [l.size[0] * 1.6, 0.5, l.size[2] * 1.6], clip: 'chop_down', stand: [], hide: ['fall_pivot'] };
+  }
+}
 /** Модель вида точки (дерево, камень, остов) для чужого двора: файл, узел, масштаб, скрытые узлы. */
 export function lookModel(name: string): { url: string; root: string; scale: number; hide: string[]; cells: [number, number] } | undefined {
+  registerDataLooks();
   const l = LOOKS[name];
   return l?.model ? { url: l.model.url, root: l.model.root, scale: l.scale ?? 1, hide: l.hide ?? [], cells: l.cells } : undefined;
 }
@@ -179,6 +200,7 @@ const POINTS = MAP_POINTS;
  * тогда вид точки того же вида из core, а у нового вида точки — общий вид по способу добычи.
  */
 function lookOf(p: Point): string {
+  registerDataLooks();
   if (LOOKS[p.look]) return p.look;
   const same = POINTS.find((q) => q.def === p.def && !q.id.includes(':') && LOOKS[q.look]);
   if (same) return same.look;

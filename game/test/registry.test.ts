@@ -253,3 +253,17 @@ test('бестиарий: краткое имя необязательно и н
   const bad = loadMods([{ id: 'beastmod', version: '1', data: { machines: { 'beastmod:rat': { name: 'Крыса', short: 'очень-очень-длинное-имя' } } } }])
   assert.ok(!bad.ok)
 })
+
+test('вид точки из данных: модель из assets.json, поля проверяются', () => {
+  const nodes = { 'ptmod:oak': { name: 'Дуб', mode: 'hit', tool: 'axe', hp: 10, yield: { res_logs: 3 } } }
+  const view = { model: 'ptmod:oak', cells: [1, 1], size: [1, 6, 1], clip: 'chop_side', fall: true, stages: [{ at: 0.5, hide: 'Body', show: 'Body_broken' }] }
+  const mk = (v: unknown, models: Record<string, string> = { 'ptmod:oak': './oak.glb' }) =>
+    buildRegistry([CORE, { id: 'ptmod', version: '1', data: { nodes, points: { 'ptmod:o1': { def: 'ptmod:oak', look: 'ptmod_oak', at: [1, 1], view: v } } }, assets: { models } }])
+  const ok = mk(view)
+  assert.ok(ok.ok, ok.ok ? '' : ok.errors.join('\n'))
+  if (ok.ok) assert.deepEqual(ok.registry.points['ptmod:o1'].view?.size, [1, 6, 1])
+  const bad = mk({ ...view, model: 'ptmod:none', clip: 'dance', cells: [0, 1], speed: 1 })
+  assert.equal(bad.ok, false)
+  const text = bad.ok ? '' : bad.errors.join('\n')
+  for (const part of ['view/model', 'view.clip', 'view/cells', 'view/speed']) assert.ok(text.includes(part), part + '\n' + text)
+})

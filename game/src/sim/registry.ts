@@ -183,6 +183,30 @@ export interface PointDef {
   shift?: number
   /** модель уже стоит на сетке под этим именем */
   item?: string
+  /** Вид из данных (Моды 3): модель мода, площадка, размер, клип, стадии. Есть — точка не зависит от таблицы игры. */
+  view?: PointView
+}
+
+export const POINT_CLIPS = ['gather', 'pull_board', 'pick_pry', 'chop_side', 'chop_down', 'pick_strike'] as const
+
+export interface PointView {
+  /** ключ модели из assets.json мода */
+  model: string
+  /** имя корневого узла в .glb; нет — последняя часть ключа модели */
+  root?: string
+  cells: [number, number]
+  /** ширина, высота, глубина, м */
+  size: [number, number, number]
+  walk?: boolean
+  clip: (typeof POINT_CLIPS)[number]
+  /** имена пустышек, где стоит герой; пусто — герой подходит сам */
+  stand: string[]
+  /** что пропадает (и появляется), когда осталось не больше доли точки */
+  stages?: { at: number; hide: string; show?: string }[]
+  hide?: string[]
+  scale?: number
+  /** дерево: истощилось — ствол падает, остаётся пень */
+  fall?: boolean
 }
 
 /** Участок убежища (ТЗ 2.5, 3.7): прямоугольник карты; закрытый виден, но по нему не ходят и в нём не добывают. */
@@ -390,6 +414,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
       ...(r.yaw === undefined ? {} : { yaw: c.num('yaw', -360, 360) }),
       ...(r.shift === undefined ? {} : { shift: c.num('shift', -3, 3) }),
       ...(r.item === undefined ? {} : { item: c.str('item') }),
+      ...(r.view === undefined ? {} : (() => { const v = readPointView(errors, `points/${id}/view`, r.view, reg.models); return v ? { view: v } : {} })()),
     }
   }
   const pair = (c: Check, v: unknown, f: string, min: number, max: number): [number, number] => {
@@ -584,6 +609,49 @@ function readGear(errors: string[], where: string, v: unknown): GearStats | unde
 
 const MOTION_FIELDS: Record<MotionDef['kind'], readonly string[]> = {
   spin: ['speed'], rock: ['deg', 'hz'], hop: ['m', 'hz'], shake: ['m'], squash: ['k', 'hz'], slide: ['m', 'hz', 'axis'],
+}
+
+function readPointView(errors: string[], where: string, v: unknown, models: Record<string, string>): PointView | undefined {
+  if (!isObj(v)) { errors.push(`${where}: нужен объект`); return undefined }
+  const n0 = errors.length
+  const c = check(errors, where, v)
+  const model = c.str('model')
+  if (model && !(model in models)) errors.push(`${where}/model: нет такой модели в assets.json мода: ${model}`)
+  const nums = (f: string, len: number, lo: number, hi: number, int: boolean): number[] => {
+    const a = v[f]
+    if (Array.isArray(a) && a.length === len && a.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi && (!int || Number.isInteger(x)))) return a as number[]
+    errors.push(`${where}/${f}: нужны ${len} ${int ? 'целых' : 'чисел'} от ${lo} до ${hi}`)
+    return new Array<number>(len).fill(lo)
+  }
+  const names = (f: string): string[] | undefined => {
+    if (v[f] === undefined) return undefined
+    const a = v[f]
+    if (Array.isArray(a) && a.length <= 16 && a.every((x) => typeof x === 'string' && x.length > 0 && x.length <= 64)) return a as string[]
+    errors.push(`${where}/${f}: нужен список имён узлов`)
+    return undefined
+  }
+  const out: PointView = {
+    model, cells: nums('cells', 2, 1, 6, true) as [number, number], size: nums('size', 3, 0.1, 20, false) as [number, number, number],
+    clip: c.oneOf('clip', POINT_CLIPS), stand: names('stand') ?? [],
+  }
+  if (v.root !== undefined) out.root = c.str('root')
+  if (v.walk !== undefined) out.walk = c.bool('walk')
+  if (v.fall !== undefined) out.fall = c.bool('fall')
+  if (v.scale !== undefined) out.scale = c.num('scale', 0.1, 10)
+  const hide = names('hide')
+  if (hide) out.hide = hide
+  if (v.stages !== undefined) {
+    if (!Array.isArray(v.stages) || v.stages.length > 8) errors.push(`${where}/stages: нужен список до 8 стадий`)
+    else {
+      out.stages = []
+      v.stages.forEach((s, i) => {
+        const sc = check(errors, `${where}/stages/${i}`, s)
+        out.stages!.push({ at: sc.num('at', 0, 1), hide: sc.str('hide'), ...(isObj(s) && s.show !== undefined ? { show: sc.str('show') } : {}) })
+      })
+    }
+  }
+  for (const k of Object.keys(v)) if (!['model', 'root', 'cells', 'size', 'walk', 'clip', 'stand', 'stages', 'hide', 'scale', 'fall'].includes(k)) errors.push(`${where}/${k}: неизвестное поле`)
+  return errors.length === n0 ? out : undefined
 }
 
 function readView(errors: string[], where: string, v: unknown): BuildingView | undefined {
