@@ -278,3 +278,9 @@ test('значки мода по ключу: проверяются, чужой 
   assert.equal(bad.ok ? 0 : bad.errors.length, 3)
   assert.deepEqual(registry().icons, {})
 })
+
+test('машины: модель — запись art, два переименованных ключа', () => {
+  assert.equal(registry().machines.courier_swarm.model, 'delivery_drone')
+  assert.equal(registry().machines.mine_drill.model, 'drill_walker')
+  assert.equal(registry().machines.mower.model, 'mower')
+})

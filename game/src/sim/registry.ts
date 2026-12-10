@@ -158,6 +158,8 @@ export interface MachineDef {
   name: string
   /** Краткое имя для подписей на карте (колонка около 190 px); нет — на карте полное. */
   short?: string
+  /** Запись art (модель машины); нет — совпадает с ключом. Файлы и ключи art не переименовываются (Каталог 4.3). */
+  model?: string
 }
 
 export interface CropDef {
@@ -436,7 +438,8 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     const name = c.str('name')
     const short = r.short === undefined ? undefined : c.str('short')
     if (short !== undefined && short.length > 16) c.bad('short', 'не длиннее 16 знаков')
-    reg.machines[id] = { id, name, ...(short !== undefined ? { short } : {}) }
+    const model = r.model === undefined ? undefined : c.str('model')
+    reg.machines[id] = { id, name, ...(short !== undefined ? { short } : {}), ...(model !== undefined ? { model } : {}) }
   }
   for (const [id, r] of Object.entries(merged.plots)) {
     const c = check(errors, `plots/${id}`, r)

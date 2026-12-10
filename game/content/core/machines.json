@@ -1,78 +1,97 @@
 {
   "mower": {
     "name": "Робот-газонокосильщик",
-    "short": "Косилка"
+    "short": "Косилка",
+    "model": "mower"
   },
   "agro_drone": {
     "name": "Агродрон-опрыскиватель",
-    "short": "Агродрон"
+    "short": "Агродрон",
+    "model": "agrodrone"
   },
   "courier": {
     "name": "Робот-курьер",
-    "short": "Курьер"
+    "short": "Курьер",
+    "model": "courier"
   },
   "guard_dog": {
     "name": "Сторожевой пёс-робот",
-    "short": "Пёс-робот"
+    "short": "Пёс-робот",
+    "model": "guard_dog"
   },
   "guard_drone": {
     "name": "Охранный дрон посёлка",
-    "short": "Дозорный"
+    "short": "Дозорный",
+    "model": "security_drone"
   },
   "transformer_golem": {
     "name": "Трансформаторный голем",
-    "short": "Голем"
+    "short": "Голем",
+    "model": "transformer_golem"
   },
   "loader": {
     "name": "Погрузчик",
-    "short": "Погрузчик"
+    "short": "Погрузчик",
+    "model": "forklift"
   },
   "welder_arm": {
     "name": "Сварочный манипулятор",
-    "short": "Сварщик"
+    "short": "Сварщик",
+    "model": "welding_arm"
   },
   "courier_swarm": {
     "name": "Рой дронов-доставщиков",
-    "short": "Доставщики"
+    "short": "Доставщики",
+    "model": "delivery_drone"
   },
   "repair_bot": {
     "name": "Ремонтный робот",
-    "short": "Ремонтник"
+    "short": "Ремонтник",
+    "model": "repair_robot"
   },
   "guard_android": {
     "name": "Охранный андроид",
-    "short": "Охранник"
+    "short": "Охранник",
+    "model": "security_android"
   },
   "exoskeleton": {
     "name": "Тяжёлый экзоскелет",
-    "short": "Экзоскелет"
+    "short": "Экзоскелет",
+    "model": "heavy_exoskeleton"
   },
   "assault_android": {
     "name": "Андроид-штурмовик",
-    "short": "Штурмовик"
+    "short": "Штурмовик",
+    "model": "assault_android"
   },
   "spider_turret": {
     "name": "Турель-паук",
-    "short": "Турель"
+    "short": "Турель",
+    "model": "spider_turret"
   },
   "mine_drill": {
     "name": "Шахтный бур на ногах",
-    "short": "Бур"
+    "short": "Бур",
+    "model": "drill_walker"
   },
   "assembly": {
     "name": "«Сборка»",
-    "short": "Сборка"
+    "short": "Сборка",
+    "model": "assemblage"
   },
   "commander_android": {
     "name": "Андроид-командир",
-    "short": "Командир"
+    "short": "Командир",
+    "model": "android_commander"
   },
   "night_hunter": {
     "name": "Ночной охотник",
-    "short": "Охотник"
+    "short": "Охотник",
+    "model": "night_hunter"
   },
   "cleaner": {
     "name": "Чистильщик",
-    "short": "Чистильщик"
+    "short": "Чистильщик",
+    "model": "cleaner"
   }
 }
