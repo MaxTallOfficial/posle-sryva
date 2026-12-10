@@ -83,15 +83,18 @@ export class IsoCamera {
   /** Вернуться к герою в масштабе по умолчанию (пробел, двойной тап) */
   home() {
     this.zoomTo(iso.frame_width_m.default);
-    this.resume();
+    this.resume(true);
   }
   /** Сразу встать над точкой, без догона (переход между локациями) */
   jumpTo(v: Vector3) {
     this.lookAt(new Vector3(v.x, this.cam.target.y, v.z));
-    this.resume();
+    this.resume(true);
   }
-  /** Снова следовать за героем (герой пошёл), масштаб не трогаем */
-  resume() {
+  /** Настройка «Камера за героем»: выключена — камера, сдвинутая пальцем, к герою сама не возвращается */
+  autoFollow = true;
+  /** Снова следовать за героем (герой пошёл), масштаб не трогаем; force — пробел, двойной тап, переход */
+  resume(force = false) {
+    if (!force && !this.autoFollow) return;
     if (this.followSrc) this.follow = this.followSrc;
   }
   private followSrc: (() => Vector3) | null = null;

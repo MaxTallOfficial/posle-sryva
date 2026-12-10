@@ -2,6 +2,7 @@
 // красные со штриховкой — занято), отпустил — встал в клетки; поворот по 90° (R или кнопка ↻).
 // В режиме стройки объект берётся сразу, в обычном — долгим нажатием 0,35 с.
 // Документ: design/Камера и сетка.md, раздел 3.
+import { prefs } from './ui/prefs';
 import { Vector3, type AbstractMesh, type Scene, type TransformNode, Matrix } from '@babylonjs/core';
 import type { IsoCamera } from './camera';
 import {
@@ -233,7 +234,7 @@ export class Placer {
     this.select(p);
     this.grid.build = true;
     this.apply(p, p.origin, p.rot, LIFT);
-    navigator.vibrate?.(12);
+    if (prefs.vibe) navigator.vibrate?.(12);
   }
 
   private move(e: PointerEvent) {

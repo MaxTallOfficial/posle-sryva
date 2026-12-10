@@ -1,7 +1,9 @@
-// Меню (кнопка ☰): выпадающий список, из него — окно «Управление» с клавишами ПК и жестами телефона.
-// Временный слой до нового интерфейса. Окно масштабируется под экран целиком — без прокрутки.
+// Меню (кнопка ☰): размытый слой поверх мира (макет A2), из него — настройки и окно «Управление»
+// с клавишами ПК и жестами телефона. Окно «Управление» масштабируется под экран целиком — без прокрутки.
 
 import { device } from '../device';
+import { SET_ICONS } from './settingsIcons';
+import './menu.css';
 
 //   — неразрывный пробел после коротких предлогов (гайд «Голос игры», § 5).
 type Row = [keys: string[], what: string];
@@ -77,21 +79,41 @@ const group = (g: Group) => `<section class="hp-group"><h4>${g.title}</h4><ul>${
   .map(([keys, what]) => `<li><span class="hp-keys">${keys.map((k) => `<kbd${k.length > 3 ? ' class="w"' : ''}>${k}</kbd>`).join('')}</span><span>${what}</span></li>`)
   .join('')}</ul></section>`;
 
-const ICON_KEYS = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#EADDBD" stroke="#231C15" stroke-width="2"/><path d="M6 10h1.5M10 10h1.5M14 10h1.5M18 10h.5M7 14h10" stroke="#231C15" stroke-width="2" stroke-linecap="round"/></svg>';
-const ICON_DEVICES = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="1.5" fill="#EADDBD" stroke="#231C15" stroke-width="2"/><path d="M5 19h7" stroke="#231C15" stroke-width="2" stroke-linecap="round"/><rect x="15.5" y="9" width="6.5" height="11" rx="1.5" fill="#FFB547" stroke="#231C15" stroke-width="2"/></svg>';
-const ICON_FULL = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#231C15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_FULL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#EFE4CC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
-export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null, extra: { transfer?: () => void } = {}) {
-  // ---------- выпадающее меню ----------
+// тексты меню черновые — вычитывает копирайтер
+const MN = { close: 'Закрыть меню', settings: 'Настройки', keys: 'Управление', full: 'Во весь экран', pick: 'выбрать', open: 'открыть', shut: 'закрыть' };
+
+/** Меню «≡» (макет A2): размытый слой поверх мира, пункты — значок и текст без рамок; на ПК по центру, Esc открывает и закрывает */
+export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null, extra: { settings?: () => void } = {}) {
   const menu = document.createElement('div');
-  menu.className = 'mn-drop';
+  menu.className = 'mn-layer mn';
   menu.hidden = true;
   const canFull = !!document.documentElement.requestFullscreen;
+  const items = [
+    extra.settings ? `<button type="button" data-act="settings">${SET_ICONS.m_settings}<span>${MN.settings}</span></button>` : '',
+    `<button type="button" data-act="keys">${SET_ICONS.m_help}<span>${MN.keys}</span></button>`,
+    canFull ? `<button type="button" data-act="full">${ICON_FULL}<span>${MN.full}</span></button>` : '',
+  ].filter(Boolean);
   menu.innerHTML = `
-    <button type="button" data-act="keys">${ICON_KEYS}<span>Управление</span></button>
-    ${canFull ? `<button type="button" data-act="full">${ICON_FULL}<span>Во&nbsp;весь экран</span></button>` : ''}
-    ${extra.transfer ? `<button type="button" data-act="transfer">${ICON_DEVICES}<span>На&nbsp;другое устройство</span></button>` : ''}`;
-  menu.addEventListener('pointerdown', (e) => e.stopPropagation());
+    <button type="button" class="mn-x" data-act="close" aria-label="${MN.close}">${SET_ICONS.m_close}${kbd('Esc')}</button>
+    <nav class="mn-list">${items.join('')}</nav>
+    <footer class="mn-keys">${kbd('↑')}${kbd('↓')}<span>${MN.pick}</span>${kbd('Enter')}<span>${MN.open}</span>${kbd('Esc')}<span>${MN.shut}</span></footer>`;
+  menu.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    if (e.target === menu) hideMenu();
+  });
+  const showMenu = () => {
+    menu.hidden = false;
+    document.body.classList.add('mn-open');
+    // на ПК фокус на первом пункте: стрелки и Enter сразу работают
+    if (!device.touch) menu.querySelector<HTMLElement>('.mn-list button')?.focus();
+  };
+  const hideMenu = () => {
+    menu.hidden = true;
+    document.body.classList.remove('mn-open');
+  };
 
   // ---------- окно «Управление»: только то, чем играют сейчас (device.ts) ----------
   const pop = document.createElement('div');
@@ -126,7 +148,7 @@ export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null, 
     b.style.transform = `scale(${k})`;
   }
   function openPop() {
-    menu.hidden = true;
+    hideMenu();
     pop.hidden = false;
     fit();
   }
@@ -135,43 +157,40 @@ export function createMenu(root: HTMLElement, anchor: () => HTMLElement | null, 
   }
   addEventListener('resize', () => !pop.hidden && fit());
 
-  function place() {
-    const a = anchor();
-    if (!a) return;
-    const r = a.getBoundingClientRect(), rr = root.getBoundingClientRect();
-    menu.style.left = `${r.left - rr.left}px`;
-    menu.style.top = `${r.bottom - rr.top + 6}px`;
-  }
   menu.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest('button')?.dataset.act;
+    if (act === 'close') hideMenu();
     if (act === 'keys') openPop();
-    if (act === 'transfer') {
-      menu.hidden = true;
-      extra.transfer?.();
+    if (act === 'settings') {
+      hideMenu();
+      extra.settings?.();
     }
     if (act === 'full') {
-      menu.hidden = true;
+      hideMenu();
       if (document.fullscreenElement) void document.exitFullscreen();
       else void document.documentElement.requestFullscreen().catch(() => {});
     }
   });
-  // клик мимо меню — закрыть
-  addEventListener('pointerdown', (e) => {
-    if (!anchor()?.contains(e.target as Node)) menu.hidden = true;
-  });
   addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape') return;
-    if (!pop.hidden) closePop();
-    else menu.hidden = true;
+    if (!pop.hidden && e.code === 'Escape') return closePop();
+    if (menu.hidden) return;
+    if (e.code === 'Escape') hideMenu();
+    else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+      const list = [...menu.querySelectorAll<HTMLElement>('.mn-list button')];
+      const i = list.indexOf(document.activeElement as HTMLElement);
+      list[(i + (e.code === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+      e.preventDefault();
+    }
   });
 
   root.append(menu, pop);
   return {
     toggle() {
       if (!pop.hidden) return closePop();
-      menu.hidden = !menu.hidden;
-      if (!menu.hidden) place();
+      if (menu.hidden) showMenu();
+      else hideMenu();
     },
+    show: showMenu,
     /** открыто меню или окно — Esc и клавиши игры не трогаем */
     get open() {
       return !menu.hidden || !pop.hidden;

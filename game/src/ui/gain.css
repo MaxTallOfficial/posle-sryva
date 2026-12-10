@@ -26,9 +26,9 @@
 }
 .j-gain img { flex: none; width: 28px; height: 28px; object-fit: contain; }
 .j-gain p { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.j-gain b { font: 600 14px/16px var(--font); }
+.j-gain b { font: 600 calc(14px * var(--fk, 1))/calc(16px * var(--fk, 1)) var(--font); }
 .j-gain.num b { white-space: nowrap; }
-.j-gain span { font: 500 12px/12px var(--font); color: var(--ink-2); white-space: nowrap; }
+.j-gain span { font: 500 calc(12px * var(--fk, 1))/calc(12px * var(--fk, 1)) var(--font); color: var(--ink-2); white-space: nowrap; }
 .j-gain span:empty { display: none; }
 
 @keyframes jGain { 0% { transform: translateY(-12px); opacity: 0; } 100% { transform: none; opacity: 1; } }

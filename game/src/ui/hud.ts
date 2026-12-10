@@ -1,6 +1,7 @@
 // HUD убежища в языке «Журнал»: корешок, рейка закладок, «Полигон», жетон цели, лента событий.
 // Макеты: холст, ряд «Р3» — r3_hud (спокойно) и r3_hud_open (лента раскрыта).
 // Правила: design/Интерфейс — визуальный язык.md, §6.1. Тексты черновые — финальные даст копирайтер.
+import { onPrefs, prefs } from './prefs';
 import './journal.css';
 import { icon, iconSprite, type IconName } from './icons';
 import { hudState, type FeedEntry, type HudState } from './state';
@@ -261,11 +262,12 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
   const fit = () => {
     const vh = root.clientHeight || window.innerHeight;
     const vw = root.clientWidth || window.innerWidth;
-    const s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, vh / MOCK_H, vw / MOCK_W));
+    // настройка «Размер интерфейса» умножает масштаб (80–120 %)
+    const s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, vh / MOCK_H, vw / MOCK_W)) * (prefs.ui / 100);
     root.style.setProperty('--s', s.toFixed(4));
     left.g.style.height = `${vh / s}px`;
   };
-  fit();
+  onPrefs(fit);
   window.addEventListener('resize', fit);
 
   return {

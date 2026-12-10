@@ -28,6 +28,13 @@ export function createAccountUi(root: HTMLElement, saveKey: string) {
     if (e.target === pop) pop.hidden = true;
   });
   root.append(pop);
+  // Esc закрывает окно переноса (кроме заслона «Игра открыта на другом устройстве» — его не закрыть)
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && !pop.hidden && pop.querySelector('.hp-x')) {
+      pop.hidden = true;
+      e.stopImmediatePropagation();
+    }
+  }, true);
 
   function open() {
     const on = net.online;

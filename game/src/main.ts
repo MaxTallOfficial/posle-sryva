@@ -37,6 +37,8 @@ import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
 import { createMenu, startHint } from './ui/help';
+import { createSettings } from './ui/settings';
+import { fps, onPrefs, prefs, quality } from './ui/prefs';
 import { createStick } from './ui/stick';
 import { device } from './device';
 import { createOcclusion } from './occlusion';
@@ -69,6 +71,7 @@ import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
+// плотность пикселей и частота кадров — по настройке «Графика» (ниже, onPrefs)
 engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2));
 
 const scene = new Scene(engine);
@@ -461,7 +464,7 @@ async function load() {
     hold: holdItem,
     hud: gain,
     devTools: devToolsFrom(location.search),
-    kick: (k) => iso.kick(k),
+    kick: (k) => !prefs.calm && iso.kick(k),
     // счётчик обучения ведёт само действие (sim/actions.ts)
     onGather: () => tut?.sync(),
   });
@@ -730,7 +733,20 @@ const hud = createHud(canvas, {
   },
 });
 const account = createAccountUi(hud.root, SAVE_KEY);
-const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'), { transfer: () => account.open() });
+// меню «≡» и настройки — размытый слой (макет A2); перенос на другое устройство — в «Настройки → Аккаунт»
+const settings = createSettings(hud.root, { back: () => help.show(), transfer: () => account.open() });
+const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'), { settings: () => settings.open() });
+// настройки применяются сразу (ТЗ «Склад и настройки», 2.2)
+onPrefs((p) => {
+  document.documentElement.style.setProperty('--fk', String(p.text / 100));
+  document.body.classList.toggle('soft-fx', p.soft);
+  const q = quality();
+  engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, q === 'high' ? 2 : q === 'mid' ? 1.5 : 1));
+  sun.shadowEnabled = q !== 'low';
+  shadows.getShadowMap()?.resize(q === 'high' ? 2048 : 1024);
+  engine.maxFPS = fps();
+  iso.autoFollow = p.follow;
+});
 // ---------- телефон: стик слева, номера очереди добычи ----------
 createStick(hud.root, iso, {
   allowed: () => !!hero && !building && !placer.carrying,
@@ -811,6 +827,10 @@ window.addEventListener('keydown', (e) => {
   // открыто меню или окно «Управление» — клавиши игры молчат; в поле ввода (поиск склада) — тоже:
   // в русской раскладке «ш» — та же клавиша, что I
   if (help.open || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
+  // Esc при закрытых окнах открывает меню (ТЗ «Склад и настройки», 2.1); состояние — до того, как другие ветки его поменяют
+  const idle = e.code === 'Escape' && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
+    !document.body.classList.contains('cw-open') && !document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x');
+  if (idle) return help.show();
   // ` — отладочная панель (ночь, состояние косилки, верстак)
   if (e.code === 'Backquote') {
     const dbg = document.getElementById('hud')!;
