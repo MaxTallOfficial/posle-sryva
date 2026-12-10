@@ -38,6 +38,17 @@
   "date": "2026-12-10",
   "blender": "trolley>hoist>chain/hook, дно ямы, крыша до стен, угол помоста, точки"
  },
+ "assembly_rig_3": {
+  "task": "01a26150-9896-7a1a-b09b-a3f31d45d024",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-11"
+ },
  "att_rockdrill_1": {
   "task": "01a260de-a7d2-7ddb-bba5-5918b7a42c2a",
   "route": "image",
@@ -361,6 +372,17 @@
   "date": "2026-12-09",
   "blender": "по замечанию пользователя 2026-12-09 («наковальню, сейчас её форма не соответствует»): кривая наковальня удалена, новая построена по силуэту с картинки (рог, шейка, тело, пятка, перехват, ноги с аркой), текстура — вырезка картинки; дыра в пне закрыта срезом (forge_anvil.py, anvil_view.png)"
  },
+ "garage_1": {
+  "task": "01a26126-1e03-70db-964a-7689ed8d1577",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-11"
+ },
  "guard_dog": {
   "task": "01a25f66-6cc0-7402-b3c2-a25a0d3f46ed",
   "route": "image",
@@ -513,6 +535,17 @@
   "date": "2026-12-10",
   "blender": "curtain и herbs узлами, связки ромашки, задний скат без креста, прореха закрыта, точки"
  },
+ "mine_headframe_1": {
+  "task": "01a26150-a0cc-7e3d-b532-d85dc00c6f44",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-11"
+ },
  "night_hunter": {
   "task": "01a25f66-81f7-7cc5-9d6e-d9eff71e611e",
   "route": "image",
@@ -524,6 +557,17 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "решётка с кабелями перенесена на спину коробом, боковые закрыты панелями; узлы HeadPivot (ось Z), Leg_L/Leg_R→Knee_*→Foot_*; night_hunter_fix.py"
+ },
+ "ore_incubator_1": {
+  "task": "01a26150-9cc4-7897-af8a-55605967c825",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-11"
  },
  "overseer_post": {
   "task": "01a25ef5-5700-79b5-a1ad-8296a296e047",
@@ -817,6 +861,17 @@
   "date": "2026-12-08",
   "blender": "по заявке пользователя 2026-12-09 («много полигонов, лимит 600»): сетка сварена и упрощена до 600 треугольников, новая развёртка, цвет запечён со старой модели в 1024 (decimate.py)"
  },
+ "supply_box": {
+  "task": "01a26150-943d-78a8-a7f7-96b1704ae440",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4400,
+  "credits": 40,
+  "date": "2026-12-11"
+ },
  "terminal": {
   "task": "01a257ae-daa3-7350-8f82-27831a9ee14d",
   "route": "views",
@@ -835,6 +890,28 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "tool_axe_2": {
+  "task": "01a26125-22f3-76cf-985a-b9387798c94a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11"
+ },
+ "tool_axe_3": {
+  "task": "01a26124-f8e2-7573-8507-380e4a55e6e3",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11"
  },
  "tool_axe_rusty": {
   "src": "ledger",
@@ -883,6 +960,17 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "tool_pick_2": {
+  "task": "01a26125-0f7d-7114-a6fd-1b61bf8ff146",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4400,
+  "credits": 40,
+  "date": "2026-12-11"
  },
  "tool_pick_stone": {
   "src": "ledger",

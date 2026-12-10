@@ -23,7 +23,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from split_kit import load, UVSource, cut, cap, check_open, set_body, node
 from fix_kit import point, finish
-from wardrobe_kit import Frame, door_closed, door_ajar, hangers, door_node, mirror_point, settle_door, trim_body
+from wardrobe_kit import Frame, door_closed, door_ajar, hangers, door_node, mirror_point, settle_door, trim_body, scale_height, swing_hits, _bvh_body
 
 a = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT = a[0], a[1]
 root, body, bm = load(SRC, 'wardrobe_1'); mat = body.data.materials[0]; src = UVSource(bm)
@@ -48,5 +48,8 @@ point('bubble', root, (0, 0.05, 2.354 + 0.3))
 bpy.context.view_layer.update()
 settle_door(body, oL, -1, F, -1); settle_door(body, oR, 1, F, 1)
 mirror_point(oR, F, 'r', WR, Z1 - Z0)
+scale_height(root, 2.0)                       # высота по записи 2.0 м, ширина и глубина как есть
+for d in [o for o in bpy.data.objects if o.name.startswith('door')]:
+    print('SWING after height', d.name, swing_hits(_bvh_body(body), d, -1 if d.name.startswith('door_l') else 1, angles=range(5, 101, 5)) or 'чисто')
 trim_body(body)
 finish(OUT)

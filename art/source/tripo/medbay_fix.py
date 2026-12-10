@@ -23,7 +23,7 @@ brun.sh medbay_fix.py IN.glb OUT.glb [debug]
 """
 import bpy, bmesh, sys, os, math
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fix_kit import *
 
@@ -157,4 +157,21 @@ point('ready', root, (0.45, yf, zf + 0.05))
 point('worker_spot', root, (-0.45, -0.55, floor(-0.45, -0.55)))
 point('out_shelf', root, (sx, sy0 - 0.35, floor(sx, sy0 - 0.35)))
 point('bubble', root, (0.0, 0.0, ZT + 0.5))
+
+# --- размер по записи 4 × 2,7 × 3 (после Tripo и finish.py 4 × 4,30 × 3,96): всё — сетки, узлы, точки — одним
+# масштабом по осям от середины низа; узлы без поворотов, поэтому масштаб запекается в сетки и в location
+SIZE = (4.0, 2.7, 3.0)
+if os.environ.get('MEDBAY_SIZE', '1') == '1':
+    bpy.context.view_layer.update()
+    assert root.matrix_world == Matrix.Identity(4)
+    ms = [o for o in bpy.data.objects if o.type == 'MESH']
+    Q = np.array([(o.matrix_world @ v.co)[:] for o in ms for v in o.data.vertices]); lo, hi = Q.min(0), Q.max(0)
+    k = [SIZE[i] / (hi[i] - lo[i]) for i in range(3)]; c = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
+    for o in bpy.data.objects:
+        if o is root: continue
+        assert o.rotation_euler[:] == (0, 0, 0) and o.scale[:] == (1, 1, 1), o.name
+        if o.type == 'MESH': o.data.transform(Matrix.Diagonal((k[0], k[1], k[2], 1))); o.data.update()
+        o.location = Vector([c[i] + (o.location[i] - c[i]) * k[i] for i in range(3)])
+    bpy.data.objects['bubble'].location.z = SIZE[2] + 0.5
+    print('SIZE', (hi - lo).round(3), '->', SIZE, 'k', [round(float(x), 3) for x in k])
 finish(OUT)

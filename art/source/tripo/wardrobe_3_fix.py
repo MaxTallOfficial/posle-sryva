@@ -27,22 +27,24 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from split_kit import load, UVSource, cut, cap, check_open, set_body, node, take
 from fix_kit import point, finish
-from wardrobe_kit import (Frame, door_closed, door_ajar, door_pair, hangers, door_node, mirror_point, settle_door, trim_body,
-                          ring_center, bbox)
+from wardrobe_kit import (purge_openings, Frame, door_closed, door_ajar, door_pair, hangers, door_node, mirror_point, settle_door, trim_body,
+                          ring_center, bbox, decimate_to, scale_height, swing_hits, _bvh_body)
 
 a = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT, W2 = a[0], a[1], a[2]
 root, body, bm = load(SRC, 'wardrobe_3'); mat = body.data.materials[0]; src = UVSource(bm)
 DARK = (-0.52, 0.21, 0.9)
+FRONT = 0.07                                   # лицо створок Tripo уходит за 1,5 см — берём слой 7 см
 
 # ---------------------------------------------------------------- створки
 F = Frame((-0.865, -0.205, 0), 5.5, -2.3)
 Z0, Z1 = 0.26, 1.30
-DL = door_closed(bm, F, 0.0, 0.256, Z0, Z1, src, (-0.75, -0.24, 0.9), DARK, depth=0.38)
+DL = door_closed(bm, F, 0.0, 0.256, Z0, Z1, src, (-0.75, -0.24, 0.9), DARK, depth=0.38, front=0.045, purge=True)
 ZA0, ZA1 = 0.285, 1.295
-DR, pivR, angR, WR = door_ajar(bm, F, (-0.28, -0.18), (-0.46, -0.41), ZA0, ZA1, src, 'r', fit=0.32)
+DR, pivR, angR, WR = door_ajar(bm, F, (-0.28, -0.18), (-0.46, -0.41), ZA0, ZA1, src, 'r',
+                              edge=0.256 + 0.006)   # свободная кромка закрытой — в 6 мм от левой створки
 FB = Frame((-0.245, -0.164, 0), 1.4, -2.3)
 ZB0, ZB1 = 0.26, 1.31
-DL2, DR2 = door_pair(bm, FB, 0.01, 0.245, 0.47, ZB0, ZB1, src, (0.0, -0.18, 0.9), DARK, depth=0.38)
+DL2, DR2 = door_pair(bm, FB, 0.01, 0.245, 0.47, ZB0, ZB1, src, (0.0, -0.18, 0.9), DARK, depth=0.38, front=FRONT, purge=True)
 
 # ---------------------------------------------------------------- пустые вешалки — долой
 E = hangers(bm, (0.43, 0.995, -0.6, 0.3, 0.9), 1.262, name='empty'); E.free()
@@ -56,10 +58,17 @@ print('LAMP', len(LP.faces), [round(x, 3) for x in pivL])
 inm = lambda c: 1.13 < c.x < 1.47 and -0.5 < c.y < 0.5
 ZM = 0.215
 cut(bm, (0, 0, ZM), (0, 0, 1), lambda c: inm(c) and abs(c.z - ZM) < 0.06)
-MN = take(bm, lambda c, f: inm(c) and c.z > ZM); pivM = ring_center(MN, ZM); cap(MN, name='mannequin'); cap(bm, name='mann-hole')
+MN = take(bm, lambda c, f: inm(c) and c.z > ZM); pivM = ring_center(MN, ZM)
+# огрызок шеи (полая трубка над плечами) — долой: рез по линии плеч, крышка — пологий купол
+ZN = 1.232
+cut(MN, (0, 0, ZN), (0, 0, 1), lambda c: c.z > ZN - 0.05); take(MN, lambda c, f: c.z > ZN).free()
+cap(MN, name='mannequin')
+neck = [f for f in MN.faces if all(abs(v.co.z - ZN) < 1e-4 for v in f.verts) and f.calc_area() > 0.002]
+for f in bmesh.ops.poke(MN, faces=neck)['verts']: f.co.z += 0.012
+cap(bm, name='mann-hole')
 print('MANNEQUIN', len(MN.faces), [round(x, 3) for x in pivM])
 
-cap(bm, name='body'); check_open('body', bm)
+cap(bm, name='body'); purge_openings(bm); check_open('body', bm)
 RAIL3 = Vector((0.71, -0.165, 1.293))
 
 # ---------------------------------------------------------------- перенос из wardrobe_2
@@ -146,13 +155,17 @@ oR2 = door_node(DR2, 'door_r2', FB.wld((0.47, 0, ZB0)), mat, root)
 node(H, 'hangers', [mat2], root, RAIL3); print('PIVOT hangers', list(RAIL3))
 blo, bhi = bbox(BT); node(BT, 'boots', [mat2], root, ((blo.x + bhi.x) / 2, (blo.y + bhi.y) / 2, blo.z))
 node(MN, 'mannequin', [mat], root, pivM); node(LP, 'lamp', [mat], root, pivL)
-settle_door(body, oL, -1, F, -1, pushes=(0,)); settle_door(body, oR, 1, F, 1)
-settle_door(body, oL2, -1, FB, -1, pushes=(0,)); settle_door(body, oR2, 1, FB, 1, pushes=(0,))
+settle_door(body, oL, -1, F, -1); settle_door(body, oR, 1, F, 1)
+settle_door(body, oL2, -1, FB, -1); settle_door(body, oR2, 1, FB, 1)
 
 point('use', root, (-0.32, -0.80, 0))
 mirror_point(oR, F, 'r', WR, ZA1 - ZA0)
 point('rail', root, RAIL3)
 point('rack_1', root, (-1.23, -0.26, 0.76)); point('rack_2', root, (-1.11, -0.26, 0.76))
 point('bubble', root, (0, 0.0, 2.035 + 0.3))
-trim_body(body, extra=[bpy.data.objects['hangers'], bpy.data.objects['boots']])
+scale_height(root, 2.4)                       # высота по записи 2,4 м (было 2,035), ширина и глубина как есть
+for d in (oL, oR, oL2, oR2):
+    print('SWING after height', d.name, swing_hits(_bvh_body(body), d, -1 if d.name.startswith('door_l') else 1, angles=range(5, 101, 5)) or 'чисто')
+decimate_to(bpy.data.objects['hangers'], 1300); decimate_to(bpy.data.objects['boots'], 500)
+trim_body(body)                               # остаток бюджета 15000 — корпусу
 finish(OUT)
