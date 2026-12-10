@@ -112,6 +112,7 @@ export class Hero {
     this.path = path ?? [this.free(target.x, target.z) ? new Vector3(target.x, 0, target.z) : this.root.position.clone()];
     this.arrive = onArrive ?? null;
     this.faceAt = faceAt ?? null;
+    this.facing = null;
     this.stuck = 0;
   }
 
@@ -161,6 +162,7 @@ export class Hero {
     this.path = [];
     this.arrive = null;
     this.faceAt = null;
+    this.facing = null;
   }
 
   // ---------- кадр ----------
@@ -183,6 +185,7 @@ export class Hero {
       this.path = [];
       this.arrive = null;
       this.faceAt = null;
+      this.facing = null;
       const { right, up } = this.axes();
       dir = right.scale(kx).add(up.scale(ky)).normalize();
     } else if (this.path.length && this.enabled) {
@@ -219,7 +222,17 @@ export class Hero {
       } else this.stuck = 0;
       this.turnTo(Math.atan2(dir.x, dir.z), dt);
     } else if (this.faceAt && !this.path.length) {
-      this.turnTo(Math.atan2(this.faceAt.x - p.x, this.faceAt.z - p.z), dt);
+      const want = Math.atan2(this.faceAt.x - p.x, this.faceAt.z - p.z);
+      this.turnTo(want, dt);
+      const f = this.facing;
+      if (f) {
+        f.t += dt;
+        const left = Math.abs(Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw)));
+        if (left < 0.3 || f.t > 0.35) {
+          this.facing = null;
+          f.cb();
+        }
+      }
     }
     if (this.moving && !was) this.onStartMove?.();
   }
@@ -228,8 +241,15 @@ export class Hero {
     this.path = [];
     const cb = this.arrive;
     this.arrive = null;
-    cb?.();
+    if (!cb) return;
+    // сначала повернуться к вещи, потом браться за дело (не дольше 0,35 с)
+    if (this.faceAt) {
+      this.facing = { cb, t: 0 };
+      return;
+    }
+    cb();
   }
+  private facing: { cb: () => void; t: number } | null = null;
 
   private turnTo(target: number, dt: number) {
     let d = target - this.yaw;
