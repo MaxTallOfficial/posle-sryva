@@ -134,6 +134,28 @@
   "credits": 40,
   "date": "2026-12-11"
  },
+ "bunker_bunk": {
+  "task": "01a26112-3b10-7404-bd44-b0d83fd085e2",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11"
+ },
+ "bunker_console": {
+  "task": "01a26112-419a-7be2-b70c-d1a1f8e63aa8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11"
+ },
  "campfire": {
   "src": "ledger",
   "task": "01a25469-e696-72ce-877d-c13d2f9d9173",
@@ -153,6 +175,17 @@
   "faces": 1000,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "chemlab": {
+  "task": "01a26112-45ba-7eab-a5e2-742ecea5847c",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 12000,
+  "credits": 40,
+  "date": "2026-12-11"
  },
  "cleaner": {
   "task": "01a25f66-858a-74f8-bb7c-2fcfaa6f1eaa",
