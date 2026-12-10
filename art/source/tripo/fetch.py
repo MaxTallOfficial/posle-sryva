@@ -54,6 +54,6 @@ if __name__ == '__main__':
     if not url or not url.startswith('https://') or '.tripo3d.com/' not in url:
         sys.exit(f'нет ссылки Tripo для {ident}: сначала вызвать tripo_get_model_asset')
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    r = subprocess.run(['curl', '--disable', '--http2', '--fail', '--silent', '--show-error', '--output', out, '--config', '-'],
+    r = subprocess.run(['curl', '--disable', '--http2', '--range', '0-', '--fail', '--silent', '--show-error', '--output', out, '--config', '-'],
                        input=f'url = "{url}"\n', text=True)
     sys.exit(r.returncode) if r.returncode else print(out, os.path.getsize(out), 'байт')
