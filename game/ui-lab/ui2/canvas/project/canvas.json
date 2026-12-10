@@ -407,6 +407,20 @@
    "w": 1280,
    "h": 720,
    "title": "C · ПК: ящик-хранилище"
+  },
+  "C_map.dc.html": {
+   "x": 18040,
+   "y": 3340,
+   "w": 844,
+   "h": 390,
+   "title": "C · Карта Полигона"
+  },
+  "C_map_pc.dc.html": {
+   "x": 18964,
+   "y": 3340,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: карта Полигона"
   }
  },
  "createdOnFiles": {
@@ -515,7 +529,9 @@
   "C_icons2.dc.html",
   "C_chest_loot-0wpl.dc.html",
   "C_chest_store.dc.html",
-  "C_chest_pc.dc.html"
+  "C_chest_pc.dc.html",
+  "C_map.dc.html",
+  "C_map_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
