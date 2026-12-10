@@ -11,6 +11,7 @@ import {
   type AssetContainer,
   type Scene,
 } from '@babylonjs/core';
+import { twoBone } from './ik';
 import femaleUrl from '../../art/export/hero_female.glb?url';
 import maleUrl from '../../art/export/hero_male.glb?url';
 
@@ -19,9 +20,16 @@ export const HERO_IDS: HeroId[] = ['female', 'male'];
 const URLS: Record<HeroId, string> = { female: femaleUrl, male: maleUrl };
 /** скорость, под которую сделан клип run, м/с */
 const RUN_SPEED = 3.6;
+/** под какую скорость сделан клип walk, м/с */
+const WALK_SPEED = 1.5;
+const smooth = (u: number) => u * u * (3 - 2 * u);
 /** клипса фонаря от гнезда chest_r: вверх на лямку и вперёд, чтобы коробка батареи легла на грудь, а не в неё */
 const LANTERN_AT = new Vector3(0, 0.05, 0.075);
 const FADE = 0.14; // переход между клипами, с
+const FADE_MOVE = 0.22; // стойка ↔ бег мягче: шаг не обрывается
+const WALK_BELOW = 2.2; // ниже этой скорости — шаг, выше — бег, между — смесь, м/с
+const LEAN_TURN = 0.035; // наклон в повороте, рад на рад/с
+const LEAN_MAX = 0.12; // не больше ~7°
 
 export interface ClipInfo {
   dur: number;
@@ -47,7 +55,7 @@ interface Held { name: string; node: TransformNode; place: Place; meshes: Abstra
 export class HeroModel {
   readonly clips: Record<string, ClipInfo>;
   private weights = new Map<string, number>();
-  private once: { name: string; left: number; hit: number; speed: number; onHit?: () => void; done?: () => void } | null = null;
+  private once: { name: string; left: number; total: number; hit: number; speed: number; onHit?: () => void; done?: () => void; touch?: Vector3 } | null = null;
   /** заморозка в момент удара (отдача), с */
   private stopT = 0;
   private held: Held | null = null;
@@ -55,8 +63,12 @@ export class HeroModel {
   private moving = false;
   private group = 0;
 
+  private lean = { side: 0, fwd: 0, speed: 0 };
+
   private constructor(
     readonly id: HeroId,
+    /** узел наклона: под ним вся модель; наклон в повороте и при разгоне */
+    readonly pivot: TransformNode,
     readonly root: AbstractMesh,
     readonly meshes: AbstractMesh[],
     private nodes: Map<string, TransformNode>,
@@ -67,18 +79,75 @@ export class HeroModel {
     this.clips = JSON.parse(extras?.clips ?? '{}') as Record<string, ClipInfo>;
     for (const a of anims.values()) a.stop();
     this.start('idle', 1);
+    root.getScene().onAfterAnimationsObservable.add(() => this.reachIk());
+  }
+
+  // ---------- руки к вещи ----------
+  private ikW = 0;
+  /** доля поправки по ходу клипа: подвод к удару, держит, отпускает к концу */
+  private ikEnvelope(): number {
+    const o = this.once;
+    if (!o?.touch) return 0;
+    const c = this.clips[o.name];
+    const t = o.total - o.left; // прошло, с
+    const hit = Number.isFinite(o.hit + t) ? Math.max(0.2, o.hit + t) : o.total * 0.45; // секунда удара от начала
+    if (c?.loop) return smooth(Math.min(1, t / 0.35)) * smooth(Math.min(1, o.left / 0.3));
+    if (t < hit) return smooth(t / hit);
+    // держит после удара, отпускает за последние 70 % остатка
+    const fall = Math.max(0.2, (o.total - hit) * 0.7);
+    return smooth(Math.min(1, Math.max(0, o.left / fall)));
+  }
+
+  private reachIk() {
+    const o = this.once;
+    const want = this.ikEnvelope();
+    this.ikW += (want - this.ikW) * 0.5;
+    if (!o?.touch || this.ikW < 0.01) return;
+    const w = this.ikW, T = o.touch;
+    const n = (k: string) => this.nodes.get(k)!;
+    const hips = n('hips'), handR = n('hand.R'), handL = n('hand.L');
+    if (!hips || !handR || !handL) return;
+    this.pivot.computeWorldMatrix(true);
+    const fwd = Vector3.TransformNormal(Vector3.Forward(), this.pivot.getWorldMatrix()).normalize();
+    const right = Vector3.Cross(Vector3.Up(), fwd).normalize();
+    const all = this.root.getChildTransformNodes(false);
+    for (const x of all) x.computeWorldMatrix(true);
+    // 1. низкая вещь — таз ниже, ступни на месте
+    // стоя руки достают до ~0,8 м (стол, верстак); ниже — приседает, до земли — глубже
+    const drop = Math.min(0.4, Math.max(0, (0.82 - T.y) * 0.75)) * w;
+    if (drop > 0.005) {
+      const feet = (['L', 'R'] as const).map((s) => n('foot.' + s).getAbsolutePosition().clone());
+      const parent = hips.parent as TransformNode;
+      const inv = parent.getWorldMatrix().clone().invert();
+      hips.position.addInPlace(Vector3.TransformNormal(new Vector3(0, -drop, 0), inv));
+      for (const x of all) x.computeWorldMatrix(true);
+      (['L', 'R'] as const).forEach((s, i) => {
+        twoBone(n('thigh.' + s), n('shin.' + s), n('foot.' + s), feet[i], 1, [n('thigh.' + s), n('shin.' + s), n('foot.' + s)], fwd);
+      });
+    }
+    // 2. руки: обе к вещи по бокам точки касания, локти вниз и в стороны
+    const arm = (s: 'L' | 'R', at: Vector3) => {
+      const chain = [n('upper_arm.' + s), n('forearm.' + s), n('forearm_twist.' + s), n('hand.' + s)];
+      if (chain.some((x) => !x)) return;
+      const pole = new Vector3(0, -1, 0).addInPlace(right.scale(s === 'R' ? 0.6 : -0.6));
+      twoBone(chain[0], chain[1], chain[3], at, w, chain, pole);
+    };
+    arm('R', T.add(right.scale(0.11)));
+    arm('L', T.subtract(right.scale(0.11)));
   }
 
   static async load(scene: Scene, id: HeroId, parent: TransformNode, hooks: SceneHooks) {
     const a = await ImportMeshAsync(URLS[id], scene, { pluginExtension: '.glb' });
-    a.meshes[0].parent = parent;
+    const pivot = new TransformNode('heroLean', scene);
+    pivot.parent = parent;
+    a.meshes[0].parent = pivot;
     hooks.toonify(a.meshes);
     hooks.add(a.meshes);
     const nodes = new Map<string, TransformNode>();
     for (const n of [...a.transformNodes, ...a.meshes]) nodes.set(n.name, n);
     // рамка кожи считается по позе покоя: в приседе и замахе герой выходит за неё и мог бы пропасть из кадра
     for (const m of a.meshes) m.alwaysSelectAsActiveMesh = true;
-    return new HeroModel(id, a.meshes[0], a.meshes, nodes, new Map(a.animationGroups.map((g) => [g.name, g])), hooks);
+    return new HeroModel(id, pivot, a.meshes[0], a.meshes, nodes, new Map(a.animationGroups.map((g) => [g.name, g])), hooks);
   }
 
   /** гнездо: hand_r, hand_r_gun, hand_l, back_tool, back_gun, hip_r, hip_l, chest_r, pack, head_top */
@@ -110,14 +179,16 @@ export class HeroModel {
   }
 
   /** сыграть клип один раз (петлю — repeat раз) и вернуться к стойке или бегу */
-  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; done?: () => void } = {}) {
+  /** touch — точка вещи, к которой тянутся руки (ik.ts touchPoint); без неё клип как есть */
+  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; done?: () => void; touch?: Vector3 | null } = {}) {
     const c = this.clips[name];
     if (!c || !this.anims.has(name)) throw new Error('нет клипа ' + name);
     const speed = opts.speed ?? 1;
     this.weights.delete(name);
     this.start(name, 0.001);
     this.anims.get(name)!.speedRatio = speed;
-    this.once = { name, left: (c.dur * (c.loop ? opts.repeat ?? 1 : 1)) / speed, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done };
+    const left = (c.dur * (c.loop ? opts.repeat ?? 1 : 1)) / speed;
+    this.once = { name, left, total: left, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done, touch: opts.touch ?? undefined };
   }
 
   /** Отдача удара: клип на миг почти замирает — топор «вязнет» в дереве */
@@ -133,7 +204,10 @@ export class HeroModel {
     return this.once?.name ?? null;
   }
 
-  update(dt: number, moving: boolean, speed: number) {
+  private lastOnce = false;
+
+  /** speed — с какой скоростью героиня идёт сейчас, turn — скорость поворота, рад/с */
+  update(dt: number, moving: boolean, speed: number, turn = 0) {
     this.moving = moving;
     const cur = this.once ? this.anims.get(this.once.name) : undefined;
     if (this.stopT > 0) {
@@ -160,24 +234,45 @@ export class HeroModel {
         f?.();
       }
     }
-    const want = this.once?.name ?? (this.moving ? 'run' : 'idle');
-    if (!this.weights.has(want)) this.start(want, 0.001);
+    // ход: шаг и бег смешиваются по скорости (у цели героиня тормозит — переходит на шаг)
+    const sp = this.moving ? speed : 0;
+    this.lean.speed += (sp - this.lean.speed) * Math.min(1, dt * 10);
+    const runShare = this.anims.has('walk') ? smooth(Math.min(1, Math.max(0, (this.lean.speed - 1.2) / (WALK_BELOW - 1.2)))) : 1;
+    const target = new Map<string, number>();
+    if (this.once) target.set(this.once.name, 1);
+    else if (this.moving) {
+      if (runShare > 0) target.set('run', runShare);
+      if (runShare < 1) target.set('walk', 1 - runShare);
+    } else target.set('idle', 1);
+    for (const n of target.keys()) if (!this.weights.has(n)) this.start(n, 0.001);
+    const fade = this.once || this.lastOnce ? FADE : FADE_MOVE;
+    this.lastOnce = !!this.once;
+    const k = Math.min(1, dt / fade);
     let sum = 0;
-    const k = Math.min(1, dt / FADE);
     for (const [n, w] of this.weights) {
-      const v = n === want ? Math.min(1, w + k) : Math.max(0, w - k);
+      const goal = target.get(n) ?? 0;
+      const v = w < goal ? Math.min(goal, w + k) : Math.max(goal, w - k);
       this.weights.set(n, v);
-      sum += v;
+      sum += smooth(v);
     }
     for (const [n, w] of this.weights) {
       const a = this.anims.get(n)!;
-      if (w <= 0 && n !== want) {
+      if (w <= 0 && !target.has(n)) {
         a.stop();
         this.weights.delete(n);
-      } else a.setWeightForAllAnimatables(sum > 0 ? w / sum : 1);
+      } else a.setWeightForAllAnimatables(sum > 0 ? smooth(w) / sum : 1);
     }
+    // шаг и бег — в такт скорости, чтобы ноги не скользили
     const run = this.anims.get('run');
-    if (run?.isStarted) run.speedRatio = speed / RUN_SPEED;
+    if (run?.isStarted) run.speedRatio = Math.max(0.5, this.lean.speed / RUN_SPEED);
+    const walk = this.anims.get('walk');
+    if (walk?.isStarted) walk.speedRatio = Math.min(1.6, Math.max(0.6, this.lean.speed / WALK_SPEED));
+    // наклон: в повороте — внутрь дуги, на бегу — чуть вперёд; за делом — ровно
+    const side = this.once || !this.moving ? 0 : Math.max(-LEAN_MAX, Math.min(LEAN_MAX, turn * LEAN_TURN * (this.lean.speed / RUN_SPEED)));
+    const fwd = this.once ? 0 : (this.lean.speed / RUN_SPEED) * 0.06;
+    this.lean.side += (side - this.lean.side) * Math.min(1, dt * 8);
+    this.lean.fwd += (fwd - this.lean.fwd) * Math.min(1, dt * 6);
+    this.pivot.rotation.set(this.lean.fwd, 0, -this.lean.side);
   }
 
   // ---------- предметы ----------
@@ -288,6 +383,7 @@ export class HeroModel {
     for (const a of this.anims.values()) a.dispose();
     const skel = new Set(this.meshes.map((m) => m.skeleton));
     this.root.dispose(false, true);
+    this.pivot.dispose();
     for (const s of skel) s?.dispose();
   }
 }

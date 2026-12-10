@@ -293,7 +293,7 @@ let testItem = 0;
 const lampAt = new Vector3();
 scene.onBeforeRenderObservable.add(() => {
   if (!heroModel) return;
-  heroModel.update(Math.min(engine.getDeltaTime() / 1000, 0.1), hero?.isMoving ?? false, hero?.speed ?? 3.6);
+  heroModel.update(Math.min(engine.getDeltaTime() / 1000, 0.1), hero?.isMoving ?? false, hero?.speedNow ?? 0, hero?.turnRate ?? 0);
   // фонарь: место гнезда в осях героя (без поворота груди, чтобы луч не болтало на бегу)
   Vector3.TransformCoordinatesToRef(heroModel.lightNode.getAbsolutePosition(), heroRoot.getWorldMatrix().clone().invert(), lampAt);
   lamp.position.copyFrom(lampAt);

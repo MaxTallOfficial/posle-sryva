@@ -27,6 +27,7 @@ import type { HeroModel } from './heroModel';
 import { fromBlender } from './look';
 import type { Outline } from './outline';
 import { bodyRect, type Placeable, type Placer } from './place';
+import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
 import {
   GATE_COST, STEPS, bedPhase, cacheOpen, currentGoal, currentStep, entries, hasFlag, stepDone,
@@ -272,7 +273,7 @@ export class TutorialScene {
     const r = this.d.placer.rectOf(item);
     this.d.hero.approach(bodyRect(item, r) ?? r, () => {
       const m = this.d.model();
-      if (m && clip !== 'idle') m.play(clip, { repeat: clip === 'work_loop' ? 2 : 1 });
+      if (m && clip !== 'idle') m.play(clip, { repeat: clip === 'work_loop' ? 2 : 1, touch: touchPoint(item.node, this.d.hero.position) });
       then();
     });
   }

@@ -22,12 +22,13 @@ import floraUrl from '../../art/export/flora.glb?url';
 import stonesUrl from '../../art/export/stones.glb?url';
 import constructionUrl from '../../art/export/construction.glb?url';
 import mowerWreckUrl from '../../art/export/mower_wreck.glb?url';
-import type { Hero, Rect } from './hero';
+import { reachFor, type Hero, type Rect } from './hero';
 import type { HeroModel } from './heroModel';
 import { burst, type BurstKind } from './fx';
 import { fromBlender } from './look';
 import type { Outline } from './outline';
-import type { Placeable, Placer } from './place';
+import { bodyRect, type Placeable, type Placer } from './place';
+import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
 import {
   NODES, TOOLS, entries, isDepleted, makeNode, makeTool, pickTool,
@@ -335,8 +336,11 @@ export class GatherScene {
     const { hero } = this.d;
     const arrive = () => this.arrived(job);
     const stand = this.stand(view);
-    if (stand) hero.walkTo(stand.at, arrive, stand.face);
-    else hero.approach(this.reach(view), arrive);
+    const reach = reachFor(view.look.clip);
+    if (stand) {
+      const body = bodyRect(view.item, this.reach(view)) ?? this.reach(view);
+      hero.walkTo(hero.snug(stand.at, body, reach), arrive, stand.face);
+    } else hero.approach(this.reach(view), arrive, reach);
     return true;
   }
 
@@ -533,7 +537,10 @@ export class GatherScene {
       job.portion = node.left;
       const def: NodeDef = NODES[node.def];
       const pull = view.pulls[def.mode === 'hand' ? def.units - node.left : 0];
+      // руки — к доске, которую рвёт, или к верху кучи
+      const touch = pull ? pull.node.getAbsolutePosition().clone() : touchPoint(view.holder, this.d.hero.position);
       model.play(view.look.clip, {
+        touch,
         onHit: () => {
           if (this.job !== job) return;
           if (pull) pull.on = true;

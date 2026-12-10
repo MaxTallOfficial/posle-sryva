@@ -14,10 +14,11 @@ import {
 } from '@babylonjs/core';
 import bedUrl from '../../art/export/bed.glb?url';
 import floraUrl from '../../art/export/flora.glb?url';
-import type { Hero } from './hero';
+import { reachFor, type Hero } from './hero';
 import type { HeroModel } from './heroModel';
 import type { Outline } from './outline';
-import type { Placeable, Placer } from './place';
+import { bodyRect, type Placeable, type Placer } from './place';
+import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
 import {
   bedPhase, canDig, canMoveBed, digPrice, growth, seedFor, sellPrice,
@@ -215,14 +216,13 @@ export class BedScene {
     const go = () => {
       const m = this.d.model();
       m?.put('stow');
-      if (m) m.play(clip, { repeat: 1 });
+      if (m) m.play(clip, { repeat: 1, touch: touchPoint(v.item.node, this.d.hero.position) });
       then?.();
     };
-    if (this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(new Vector3(use.x, 0, use.z), go, center);
-    else {
-      const r = this.d.placer.rectOf(v.item);
-      this.d.hero.approach(r, go);
-    }
+    const r = this.d.placer.rectOf(v.item);
+    const body = bodyRect(v.item, r) ?? r;
+    if (this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(this.d.hero.snug(new Vector3(use.x, 0, use.z), body, reachFor(clip)), go, center);
+    else this.d.hero.approach(body, go, reachFor(clip));
   }
 
   // ---------- модели ----------

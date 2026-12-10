@@ -14,6 +14,27 @@ export interface WalkWorld {
 }
 
 const STEP = 0.5; // шаг сетки поиска пути, м
+const LOOKAHEAD = 0.45; // срез угла пути, м
+const RAMP_UP = 0.12; // разгон при ходьбе тапом, с
+const BRAKE = 0.7; // с какого расстояния до цели тормозит, м
+const TURN_MAX = 11; // потолок скорости поворота, рад/с
+
+/**
+ * Сколько от центра героини до поверхности вещи, когда она с ней работает, м.
+ * Руками (открыть, взять, тянуть доску, крутить верстак) — вплотную: грудь в ладони от вещи, кисти достают.
+ * Инструментом — на длину рукояти: топор и кирка бьют концом, лопата входит в землю перед носками.
+ */
+export const REACH = { hands: 0.34, pry: 0.45, shovel: 0.5, tool: 0.52 } as const;
+const CLIP_REACH: Record<string, number> = {
+  chop_side: REACH.tool, chop_down: REACH.tool, pick_strike: REACH.tool, pick_pry: REACH.pry, dig: REACH.shovel,
+};
+export const reachFor = (clip: string): number => CLIP_REACH[clip] ?? REACH.hands;
+
+/** ближайшая к p точка прямоугольника и расстояние до неё */
+function closest(r: Rect, x: number, z: number) {
+  const cx = Math.min(r.x1, Math.max(r.x0, x)), cz = Math.min(r.z1, Math.max(r.z0, z));
+  return { x: cx, z: cz, d: Math.hypot(x - cx, z - cz) };
+}
 const KEYS: Record<string, [number, number]> = {
   KeyW: [0, 1], ArrowUp: [0, 1],
   KeyS: [0, -1], ArrowDown: [0, -1],
@@ -40,6 +61,12 @@ export class Hero {
   private moving = false;
   private stuck = 0;
   private yaw: number;
+  /** скорость поворота, рад/с — для наклона корпуса в повороте */
+  turnRate = 0;
+  /** с какой скоростью героиня идёт сейчас, м/с (подход к цели плавно тормозит) */
+  speedNow = 0;
+  /** разгон при ходьбе тапом: 0…1 (клавиши и стик — сразу полная скорость, на ней держится расчёт боя) */
+  private ramp = 0;
   // препятствия снимаются раз в кадр и перед поиском пути
   private rc: Rect[] = [];
   private cc: Circle[] = [];
@@ -88,11 +115,27 @@ export class Hero {
     this.stuck = 0;
   }
 
-  /** Подойти к объекту на земле (прямоугольник площадки) и встать к нему лицом */
-  approach(r: Rect, onArrive?: () => void) {
+  /**
+   * Точка стояния из модели (пустышка use, SearchStand) — ближе к вещи, если она дальше reach от её тела.
+   * Пустышки ставили с запасом под старый подход «с полутора метров»; руками так не достать.
+   */
+  snug(at: Vector3, body: Rect, reach: number = REACH.hands): Vector3 {
+    this.refresh();
+    const c = closest(body, at.x, at.z);
+    if (c.d <= reach + 0.02 || c.d < 1e-3) return at;
+    for (let want = reach; want < c.d; want += 0.08) {
+      const k = want / c.d;
+      const x = c.x + (at.x - c.x) * k, z = c.z + (at.z - c.z) * k;
+      if (this.free(x, z)) return new Vector3(x, 0, z);
+    }
+    return at;
+  }
+
+  /** Подойти к объекту на земле (тело или площадка) на reach от его края и встать к нему лицом */
+  approach(r: Rect, onArrive?: () => void, reach: number = REACH.hands) {
     this.refresh();
     const p = this.root.position;
-    const gap = this.radius + 0.25;
+    const gap = Math.max(reach, this.radius + 0.04);
     const cx = (r.x0 + r.x1) / 2;
     const cz = (r.z0 + r.z1) / 2;
     // точки вокруг площадки; берём свободную, ближайшую к герою
@@ -143,6 +186,8 @@ export class Hero {
       const { right, up } = this.axes();
       dir = right.scale(kx).add(up.scale(ky)).normalize();
     } else if (this.path.length && this.enabled) {
+      // угол срезаем: следующая вершина берётся раньше, чем героиня в неё упрётся — путь идёт дугой, а не ломаной
+      while (this.path.length > 1 && Math.hypot(this.path[0].x - p.x, this.path[0].z - p.z) < LOOKAHEAD) this.path.shift();
       const t = this.path[0];
       const d = Math.hypot(t.x - p.x, t.z - p.z);
       if (d < 0.04) {
@@ -150,14 +195,22 @@ export class Hero {
         if (!this.path.length) this.finish();
       } else {
         dir = new Vector3((t.x - p.x) / d, 0, (t.z - p.z) / d);
-        want = Math.min(want, d);
+        // плавный старт и торможение у цели (последние 0,7 м): шаги замедляются, а не обрываются
+        this.ramp = Math.min(1, this.ramp + dt / RAMP_UP);
+        const rest = this.path.length === 1 ? d : Infinity;
+        const ease = Math.min(this.ramp, Math.max(0.3, Math.min(1, rest / BRAKE)));
+        want = Math.min(want * ease, d);
       }
     }
+    if (!this.path.length) this.ramp = 0;
 
     const was = this.moving;
     this.moving = false;
+    this.speedNow = 0;
+    this.turnRate = 0;
     if (dir) {
       const moved = this.tryMove(dir.x * want, dir.z * want);
+      this.speedNow = dt > 0 ? moved / dt : 0;
       this.moving = moved > want * 0.2;
       // не продвинулся (упёрся) 0,4 с — бросаем путь
       if (!this.moving && this.path.length) {
@@ -181,7 +234,10 @@ export class Hero {
   private turnTo(target: number, dt: number) {
     let d = target - this.yaw;
     d = Math.atan2(Math.sin(d), Math.cos(d));
-    this.yaw += d * Math.min(1, dt * 14);
+    // догон с потолком скорости: разворот на 180° — за ~0,3 с дугой, а не рывком за кадр
+    const step = Math.sign(d) * Math.min(Math.abs(d) * Math.min(1, dt * 12), TURN_MAX * dt);
+    this.yaw += step;
+    this.turnRate = dt > 0 ? step / dt : 0;
     this.root.rotation.y = this.yaw;
   }
 

@@ -28,6 +28,7 @@ import type { Hero } from './hero';
 import type { HeroModel } from './heroModel';
 import type { Outline } from './outline';
 import { bodyRect, type Placeable, type Placer } from './place';
+import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
 import {
   BUILDINGS, RECIPES, advance, canBuild, entries, schedule,
@@ -242,7 +243,7 @@ export class Stations {
       const v = this.views.get(RECIPES[recipe].building);
       const use = v && this.point(v, 'use');
       const model = this.d.model();
-      if (use && model && Vector3.Distance(use, this.d.hero.position) < 1.6) model.play('work_loop', { repeat: 2 });
+      if (use && model && Vector3.Distance(use, this.d.hero.position) < 1.6) model.play('work_loop', { repeat: 2, touch: touchPoint(v.item.node, this.d.hero.position) });
       this.changed();
     }
     return r;
@@ -696,11 +697,10 @@ export class Stations {
   private goTo(v: View) {
     const use = this.point(v, 'use');
     const center = v.item.node.position.clone();
-    if (use && this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(new Vector3(use.x, 0, use.z), undefined, center);
-    else {
-      const r = this.d.placer.rectOf(v.item);
-      this.d.hero.approach(bodyRect(v.item, r) ?? r);
-    }
+    const r = this.d.placer.rectOf(v.item);
+    const body = bodyRect(v.item, r) ?? r;
+    if (use && this.d.hero.free(use.x, use.z)) this.d.hero.walkTo(this.d.hero.snug(new Vector3(use.x, 0, use.z), body), undefined, center);
+    else this.d.hero.approach(body);
   }
 
   // ---------- лента HUD ----------
