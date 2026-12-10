@@ -177,9 +177,89 @@
    "w": 1280,
    "h": 720,
    "title": "C · ПК: настройки"
+  },
+  "A2_store.dc.html": {
+   "x": 0,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Склад"
+  },
+  "A2_store_new.dc.html": {
+   "x": 924,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Склад новичка"
+  },
+  "A2_store_tools.dc.html": {
+   "x": 1848,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Инструменты"
+  },
+  "A2_store_sell.dc.html": {
+   "x": 2772,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Продажа в карточке"
+  },
+  "A2_settings.dc.html": {
+   "x": 3696,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Настройки: звук"
+  },
+  "A2_settings_text.dc.html": {
+   "x": 4620,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Настройки: текст 130 %"
+  },
+  "A2_menu.dc.html": {
+   "x": 5544,
+   "y": -1100,
+   "w": 844,
+   "h": 390,
+   "title": "A2 · Меню"
+  },
+  "A2_store_pc.dc.html": {
+   "x": 6468,
+   "y": -1100,
+   "w": 1280,
+   "h": 720,
+   "title": "A2 · ПК: склад"
+  },
+  "A2_settings_pc.dc.html": {
+   "x": 7828,
+   "y": -1100,
+   "w": 1280,
+   "h": 720,
+   "title": "A2 · ПК: настройки"
+  },
+  "A2_menu_pc.dc.html": {
+   "x": 9188,
+   "y": -1100,
+   "w": 1280,
+   "h": 720,
+   "title": "A2 · ПК: меню"
   }
  },
  "order": [
+  "A2_store.dc.html",
+  "A2_store_new.dc.html",
+  "A2_store_tools.dc.html",
+  "A2_store_sell.dc.html",
+  "A2_settings.dc.html",
+  "A2_settings_text.dc.html",
+  "A2_menu.dc.html",
+  "A2_store_pc.dc.html",
+  "A2_settings_pc.dc.html",
+  "A2_menu_pc.dc.html",
   "A_store.dc.html",
   "A_store_new.dc.html",
   "A_store_tools.dc.html",
@@ -226,6 +306,13 @@
    "text": "C — «Полки сарая»",
    "kind": "title1",
    "maxW": 8184
+  },
+  "rowA2": {
+   "x": 0,
+   "y": -1360,
+   "text": "A2 — «Кассетница», круг 2",
+   "kind": "title1",
+   "maxW": 10468
   }
  },
  "designSystems": []
