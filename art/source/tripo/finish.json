@@ -682,5 +682,50 @@
    "z",
    0.2
   ]
+ },
+ "worker_post": {
+  "rot": -90,
+  "size": [
+   "z",
+   1.2
+  ],
+  "points": {
+   "lamp": 0.9
+  },
+  "xyz": {
+   "out_pile": [
+    0,
+    -0.3,
+    0
+   ]
+  }
+ },
+ "pack_cloth": {
+  "rot": -90,
+  "size": [
+   "z",
+   0.55
+  ]
+ },
+ "medbay": {
+  "rot": -90,
+  "size": [
+   "x",
+   4.0
+  ]
+ },
+ "assembly_rig_2": {
+  "rot": -90,
+  "size": [
+   "x",
+   5.5
+  ]
+ },
+ "pier": {
+  "rot": -90,
+  "size": [
+   "y",
+   5.0
+  ]
  }
 }
