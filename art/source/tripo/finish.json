@@ -628,5 +628,59 @@
    "x",
    3.0
   ]
+ },
+ "tool_cutter_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   0.55
+  ],
+  "points": {
+   "grip_r": 0.45,
+   "stow": 0.5
+  },
+  "origin": "grip_r"
+ },
+ "tool_lantern": {
+  "rot": 0,
+  "size": [
+   "x",
+   0.18
+  ]
+ },
+ "wpn_fireaxe": {
+  "rot": 180,
+  "size": [
+   "z",
+   1.05
+  ],
+  "points": {
+   "grip_r": 0.5,
+   "grip_l": 0.06,
+   "blade": "min_y",
+   "stow": 0.6
+  },
+  "origin": "grip_r"
+ },
+ "tool_rod_1": {
+  "rot": -90,
+  "size": [
+   "z",
+   2.2
+  ],
+  "points": {
+   "grip_r": 0.136,
+   "grip_l": 0.25,
+   "tip": "max_z",
+   "stow": 0.5
+  },
+  "origin": "grip_r"
+ },
+ "bobber": {
+  "rot": -90,
+  "size": [
+   "z",
+   0.2
+  ]
  }
 }
