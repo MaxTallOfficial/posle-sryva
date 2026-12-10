@@ -75,15 +75,26 @@ test('образы: уровень задаёт число, образ наде�
   s.wardrobe.items = { wpn_pipe: 1, gun_zip_revolver: 1 };
   act(s, { t: 'equip', item: 'wpn_pipe' }, T0);
   act(s, { t: 'equip', item: 'gun_zip_revolver' }, T0);
-  assert.equal(act(s, { t: 'outfit_save', n: 0 }, T0).ok, true);
-  assert.equal(act(s, { t: 'outfit_save', n: 1 }, T0).ok, false, 'на первом уровне один образ');
+  assert.equal(act(s, { t: 'set_save', n: 0 }, T0).ok, true);
+  assert.equal(act(s, { t: 'set_save', n: 1 }, T0).ok, false, 'на первом уровне один комплект');
   act(s, { t: 'unequip', slot: 'weapon2' }, T0);
   act(s, { t: 'unequip', slot: 'weapon1' }, T0);
   s.wardrobe.items = { wpn_pipe: 1 };
-  const r = act(s, { t: 'outfit_apply', n: 0 }, T0);
-  assert.deepEqual(r, { t: 'outfit_apply', ok: true, missing: ['gun_zip_revolver'] });
+  const r = act(s, { t: 'set_apply', n: 0 }, T0);
+  assert.deepEqual(r, { t: 'set_apply', ok: true, missing: ['gun_zip_revolver'] });
   assert.equal(s.wardrobe.equipped.weapon1, 'wpn_pipe');
-  assert.equal(act(s, { t: 'outfit_apply', n: 3 }, T0).ok, false);
+  assert.equal(act(s, { t: 'set_apply', n: 3 }, T0).ok, false);
+});
+
+test('образы и комплекты считаются отдельно: образ — только прикид, комплект — только снаряжение', () => {
+  const s = withWardrobe();
+  s.wardrobe.items = { wpn_pipe: 1, cloth_cap: 1 };
+  act(s, { t: 'equip', item: 'wpn_pipe' }, T0);
+  act(s, { t: 'equip', item: 'cloth_cap' }, T0);
+  assert.equal(act(s, { t: 'outfit_save', n: 0 }, T0).ok, true);
+  assert.equal(act(s, { t: 'set_save', n: 0 }, T0).ok, true, 'комплект не занимает место образа');
+  assert.deepEqual(s.wardrobe.outfits[0], { fit_head: 'cloth_cap' });
+  assert.deepEqual(s.wardrobe.sets[0], { weapon1: 'wpn_pipe' });
 });
 
 test('форма действий', () => {

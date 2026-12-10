@@ -14,7 +14,7 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
-import { applyOutfit, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
+import { applyOutfit, applySet, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
@@ -54,6 +54,8 @@ export type Action =
   | { t: 'dismantle'; item: ResourceId }
   | { t: 'outfit_save'; n: number }
   | { t: 'outfit_apply'; n: number }
+  | { t: 'set_save'; n: number }
+  | { t: 'set_apply'; n: number }
   /** пройти выполненные шаги обучения */
   | { t: 'sync' }
   /** кнопки отладки; сервер принимает только в режиме разработки */
@@ -93,6 +95,8 @@ export type ActResult =
   | ({ t: 'dismantle' } & DismantleResult)
   | ({ t: 'outfit_save' } & OutfitResult)
   | ({ t: 'outfit_apply' } & OutfitResult)
+  | ({ t: 'set_save' } & OutfitResult)
+  | ({ t: 'set_apply' } & OutfitResult)
   | { t: 'sync'; ok: true; steps: Step[] }
   | { t: 'dev'; ok: boolean }
   /** действие не прошло проверку формы: так бывает только у подделки или у старой версии игры */
@@ -165,6 +169,8 @@ export function badAction(a: unknown): string | null {
       return (GEAR_SLOTS as readonly string[]).includes(x.slot as string) ? null : 'слот'
     case 'outfit_save':
     case 'outfit_apply':
+    case 'set_save':
+    case 'set_apply':
       return Number.isInteger(x.n) && (x.n as number) >= 0 && (x.n as number) < 8 ? null : 'образ'
     case 'sync':
       return null
@@ -301,6 +307,10 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'outfit_save', ...saveOutfit(s, a.n) }
     case 'outfit_apply':
       return { t: 'outfit_apply', ...applyOutfit(s, a.n) }
+    case 'set_save':
+      return { t: 'set_save', ...saveSet(s, a.n) }
+    case 'set_apply':
+      return { t: 'set_apply', ...applySet(s, a.n) }
     case 'sync':
       return { t: 'sync', ok: true, steps: syncTutorial(s, now) }
     case 'dev': {

@@ -10,7 +10,7 @@ import { NEIGHBORS, registry, type NeighborId } from './content.ts'
 import { anyKey } from './registry.ts'
 import { makeTrade, type Trade } from './trade.ts'
 import type { Visits } from './visits.ts'
-import { makeWardrobe, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
+import { makeWardrobe, isFitSlot, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
 import { makeQuick, QUICK_SLOTS, quickKind, type Quick } from './quick.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
@@ -437,14 +437,30 @@ function readWardrobe(v: unknown, stash: Record<string, number>): Wardrobe {
     if (Object.hasOwn(RESOURCES, id)) w.equipped[slot as GearSlot] = id
     else lose(id)
   }
-  for (const o of list(r.outfits, 'гардероб, образы')) {
-    if (o === null) { w.outfits.push(null); continue }
-    const out: Partial<Record<GearSlot, string>> = {}
-    for (const [slot, id] of Object.entries(obj(o, 'гардероб, образ'))) {
-      if (!(GEAR_SLOTS as readonly string[]).includes(slot) || typeof id !== 'string' || !anyKey(id)) fail('гардероб, образ')
-      if (Object.hasOwn(RESOURCES, id)) out[slot as GearSlot] = id
+  const readLooks = (key: 'outfits' | 'sets', what: string) => {
+    for (const o of list(r[key], what)) {
+      if (o === null) { w[key].push(null); continue }
+      const out: Partial<Record<GearSlot, string>> = {}
+      for (const [slot, id] of Object.entries(obj(o, what))) {
+        if (!(GEAR_SLOTS as readonly string[]).includes(slot) || typeof id !== 'string' || !anyKey(id)) fail(what)
+        // Старые записи хранили образ целиком: прикид остаётся образом, снаряжение уходит в комплект.
+        if (Object.hasOwn(RESOURCES, id) && isFitSlot(slot as GearSlot) === (key === 'outfits')) out[slot as GearSlot] = id
+      }
+      w[key].push(out)
     }
-    w.outfits.push(out)
+  }
+  readLooks('outfits', 'гардероб, образы')
+  readLooks('sets', 'гардероб, комплекты')
+  if (r.sets === undefined) {
+    // миграция: из старых образов вынимаем снаряжение в комплекты
+    for (const o of list(r.outfits, 'гардероб, образы')) {
+      if (o === null) { w.sets.push(null); continue }
+      const out: Partial<Record<GearSlot, string>> = {}
+      for (const [slot, id] of Object.entries(o as Record<string, unknown>)) {
+        if (typeof id === 'string' && Object.hasOwn(RESOURCES, id) && (GEAR_SLOTS as readonly string[]).includes(slot) && !isFitSlot(slot as GearSlot)) out[slot as GearSlot] = id
+      }
+      w.sets.push(out)
+    }
   }
   return w
 }

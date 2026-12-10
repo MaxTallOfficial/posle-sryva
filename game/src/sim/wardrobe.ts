@@ -39,19 +39,23 @@ export interface Wardrobe {
   items: Record<string, number>
   /** Что надето сейчас. */
   equipped: Partial<Record<GearSlot, string>>
-  /** Сохранённые образы: надетое в момент сохранения. */
+  /** Сохранённые образы прикида: только слоты fit_*. */
   outfits: (Partial<Record<GearSlot, string>> | null)[]
+  /** Сохранённые комплекты снаряжения: только оружие, броня, рюкзак. Считаются отдельно от образов (решено 2026-12-11, q-022). */
+  sets: (Partial<Record<GearSlot, string>> | null)[]
 }
 
-export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, outfits: [] })
+export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, outfits: [], sets: [] })
+
+export const isFitSlot = (slot: GearSlot): boolean => slot.startsWith('fit_')
 
 export const wardrobeEmpty = (w: Wardrobe): boolean =>
-  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && w.outfits.length === 0
+  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && w.outfits.length === 0 && w.sets.length === 0
 
 /** Уровень гардероба: 0 — не построен. */
 export const wardrobeLevel = (s: Shelter): number => s.base.buildings.wardrobe?.level ?? 0
 
-/** Сколько образов можно хранить по уровню (ТЗ 4): 1, 3, 5. */
+/** Сколько образов можно хранить по уровню (ТЗ 4): 1, 3, 5; столько же комплектов — отдельно. */
 export const outfitLimit = (level: number): number => [0, 1, 3, 5][Math.min(level, 3)]
 
 /** Сколько штук вещи есть для надевания: в гардеробе, а пока его нет — на складе. */
@@ -111,20 +115,27 @@ export type OutfitResult =
   | { ok: true; missing: string[] }
   | { ok: false; reason: 'no_wardrobe' | 'bad_index' | 'empty' }
 
-/** Запомнить надетое в образ n (с нуля). Свободного места нет — отказ: образ заменяют только явно, тем же номером. */
-export function saveOutfit(s: Shelter, n: number): OutfitResult {
+type Kind = 'outfits' | 'sets'
+
+function saveTo(s: Shelter, kind: Kind, n: number): OutfitResult {
   const level = wardrobeLevel(s)
   if (level < 1) return { ok: false, reason: 'no_wardrobe' }
   if (!Number.isInteger(n) || n < 0 || n >= outfitLimit(level)) return { ok: false, reason: 'bad_index' }
-  s.wardrobe.outfits[n] = { ...s.wardrobe.equipped }
-  for (let i = 0; i < n; i++) s.wardrobe.outfits[i] ??= null
+  const want = kind === 'outfits'
+  const o: Partial<Record<GearSlot, string>> = {}
+  for (const slot of GEAR_SLOTS) {
+    const id = s.wardrobe.equipped[slot]
+    if (id && isFitSlot(slot) === want) o[slot] = id
+  }
+  const list = s.wardrobe[kind]
+  list[n] = o
+  for (let i = 0; i < n; i++) list[i] ??= null
   return { ok: true, missing: [] }
 }
 
-/** Надеть образ: каждый слот образа получает свою вещь, если она есть; чего нет — в missing, слот не трогаем. */
-export function applyOutfit(s: Shelter, n: number): OutfitResult {
+function applyFrom(s: Shelter, kind: Kind, n: number): OutfitResult {
   if (wardrobeLevel(s) < 1) return { ok: false, reason: 'no_wardrobe' }
-  const o = s.wardrobe.outfits[n]
+  const o = s.wardrobe[kind][n]
   if (o === undefined) return { ok: false, reason: 'bad_index' }
   if (o === null) return { ok: false, reason: 'empty' }
   const missing: string[] = []
@@ -135,6 +146,14 @@ export function applyOutfit(s: Shelter, n: number): OutfitResult {
   }
   return { ok: true, missing }
 }
+
+/** Запомнить надетый прикид (слоты fit_*) в образ n (с нуля). Занятое место заменяют тем же номером. */
+export const saveOutfit = (s: Shelter, n: number): OutfitResult => saveTo(s, 'outfits', n)
+/** Надеть образ: чего нет — в missing, слот не трогаем. */
+export const applyOutfit = (s: Shelter, n: number): OutfitResult => applyFrom(s, 'outfits', n)
+/** Запомнить надетое снаряжение (оружие, броня, рюкзак) в комплект n. */
+export const saveSet = (s: Shelter, n: number): OutfitResult => saveTo(s, 'sets', n)
+export const applySet = (s: Shelter, n: number): OutfitResult => applyFrom(s, 'sets', n)
 
 export type DismantleResult = { ok: true; items: Partial<Record<ResourceId, number>> } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' }
 
