@@ -230,7 +230,8 @@ export class Stations {
     const view = [...this.views.values()].find((v) => v.item.id === itemId);
     if (!view || view.ghost) return false;
     this.d.gather.cancel();
-    this.goTo(view);
+    // к сараю-складу герой не ходит: тап сразу открывает окно склада (Каталог, storage)
+    if (view.id !== 'storage' || !this.base.buildings.storage) this.goTo(view);
     this.d.open(view.id);
     return true;
   }

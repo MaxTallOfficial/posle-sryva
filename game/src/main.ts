@@ -55,10 +55,11 @@ import { BedScene } from './bedScene';
 import { TutorialScene } from './tutorialScene';
 import { createGainHud } from './ui/gain';
 import { createTradeWindow, type TradeWindow } from './ui/trade';
-import { Stations } from './stations';
+import { Stations, iconUrl } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
+import { createStorageWindow, type StorageWindow } from './ui/storage';
 import { createBuildBar, type BuildBar } from './ui/build';
-import { dayTime, minutesLeft, stateHash, type BuildingId } from './sim/index.ts';
+import { dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId } from './sim/index.ts';
 import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
@@ -499,10 +500,30 @@ async function load() {
     model: () => heroModel,
     camera: iso,
     layer: hud.root,
-    open: (id) => craft?.open(id),
+    // сарай-склад открывает окно склада, остальные постройки — окно постройки
+    open: (id) => (id === 'storage' && save.shelter.base.buildings.storage ? storeWin?.open() : craft?.open(id)),
   });
   stations = st;
   craft = createCraftWindow(hud.root, st);
+  // склад — своё окно (ТЗ «Склад и настройки», макет A2); «Где взять?» ведёт к точке, станку или торговцу
+  storeWin = createStorageWindow({
+    layer: hud.root, save,
+    icon: (id) => iconUrl(id),
+    changed: () => {
+      hud.set({ credits: save.shelter.credits });
+      buildBar?.refresh();
+      tut?.sync();
+    },
+    say: (t) => gain.say(t, 'coin'),
+    where: (id, links) => {
+      const node = links.from.find((x) => x.kind === 'node');
+      const rec = links.from.find((x) => x.kind === 'recipe' && save.shelter.base.buildings[x.building]);
+      if (node && st.fetch(id as ResourceId)) return;
+      if (rec && rec.kind === 'recipe') return craft?.open(rec.building);
+      if (links.from.some((x) => x.kind === 'trade')) return trade?.open();
+      gain.say(links.from[0] ? `Нужно: ${links.from[0].name.toLowerCase()}` : 'Во дворе этого нет');
+    },
+  });
   buildBar = createBuildBar(hud.root, st, {
     done: () => setBuild(false), rotate: () => placer.rotate(), beds: () => beds, credits: () => save.shelter.credits,
   });
@@ -573,6 +594,7 @@ let plots: PlotScene | null = null;
 let opened: Opened | null = null;
 let stations: Stations | null = null;
 let craft: CraftWindow | null = null;
+let storeWin: StorageWindow | null = null;
 let buildBar: BuildBar | null = null;
 
 // ---------- тап и клик по сцене ----------
@@ -694,8 +716,8 @@ const hud = createHud(canvas, {
     if (visit?.where) return;
     if (name === 'Строить') setBuild(!building);
     else if (name === 'Друзья') visit?.openFriends();
-    // склад — пока окно постройки склада; своё окно склада будет с новым интерфейсом
-    else if (name === 'Склад' && stations?.base.buildings.storage) craft?.open('storage');
+    // склад работает с первого бревна, ещё до сарая (ТЗ 1.1)
+    else if (name === 'Склад') storeWin?.toggle();
     else console.log('[hud] закладка:', name);
   },
   collectAll: () => stations?.collectAll(),
@@ -786,8 +808,9 @@ scene.onBeforeRenderObservable.add(tickClock);
 
 document.getElementById('night')!.addEventListener('click', toggleNight);
 window.addEventListener('keydown', (e) => {
-  // открыто меню или окно «Управление» — клавиши игры молчат
-  if (help.open) return;
+  // открыто меню или окно «Управление» — клавиши игры молчат; в поле ввода (поиск склада) — тоже:
+  // в русской раскладке «ш» — та же клавиша, что I
+  if (help.open || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
   // ` — отладочная панель (ночь, состояние косилки, верстак)
   if (e.code === 'Backquote') {
     const dbg = document.getElementById('hud')!;
@@ -805,6 +828,8 @@ window.addEventListener('keydown', (e) => {
   }
   // G — режим стройки (сетка); Esc — выйти из него
   if (e.code === 'KeyG' && !visit?.where) setBuild(!building);
+  // I — склад (Интерфейс 4.1)
+  if (e.code === 'KeyI' && !e.repeat && !visit?.where && !building && (storeWin?.isOpen || !document.body.classList.contains('cw-open'))) storeWin?.toggle();
   if (e.code === 'Escape' && building) setBuild(false);
   // R — в стройке и при переносе повернуть объект на 90°; B — крышка ящика.
   // Верстак чинится и работает через окно (очередь в sim/), отдельных клавиш больше нет
