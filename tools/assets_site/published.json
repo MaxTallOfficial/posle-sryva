@@ -1,11 +1,11 @@
 {
-"at": "2026-12-10 07:45",
+"at": "2026-12-10 07:55",
 "files": {
-"data.json": "f79a2ff206456088",
-"glb.json": "2f6f8f647a00f24d",
+"data.json": "80313145467fdcf3",
+"glb.json": "0c8215b1c26777f3",
 "img.json": "c8e487df7ef72bd2",
 "index.html": "ea91e26cfa2f47e3",
-"meta.json": "a429d377af649737",
+"meta.json": "fdaf1fd3e05aa11d",
 "prompts.json": "5a0e5609d80ef86a"
 },
 "items": {
@@ -390,7 +390,7 @@
 "gun_smg_homemade": "|",
 "gun_steel_pistol": "|",
 "gun_ti_sniper": "|",
-"gun_zip_revolver": "f4623923185a152c|e29f00248bf2e7944f7d.glbb40e6ded9d362b14d3f0.glb",
+"gun_zip_revolver": "f4623923185a152c|09eee30d2509523b8a75.glbb40e6ded9d362b14d3f0.glb",
 "hall_data_wall": "|",
 "hall_factory_gate": "|",
 "hall_factory_wall": "|",
@@ -636,8 +636,8 @@
 "sign_kitchen": "|",
 "sign_medbay": "|",
 "signs_keeper_overseer": "|",
-"smelter_1": "5dd3d2f5a7022ff2|c7f370e35537ef1e74d4.glb4fdabd5f04deb84cad6a.glb",
-"smelter_2": "462cbdd29dbc40f6|53e86e3f248fd896a7da.glb5f37f02f14b1dace4875.glb",
+"smelter_1": "5dd3d2f5a7022ff2|6973cd3a4e7ff56fa758.glb4fdabd5f04deb84cad6a.glb",
+"smelter_2": "462cbdd29dbc40f6|50f6965760dcb66f310a.glb5f37f02f14b1dace4875.glb",
 "smelter_3": "82ac08ad75c26e47|306b5e1eef0dacec8c5a.glb398c4b7e3ddde79df984.glb",
 "solar_field_table": "|",
 "solar_panel": "|",
@@ -646,7 +646,7 @@
 "stonecutter_1": "569c7a4162352ad2|e4c726e14214bfec0162.glb84f581bbd1a2eff0063b.glb",
 "stonecutter_2": "c95b24b3294787f5|46299c96327fea3140f8.glbd3ff19668416a58144c8.glb",
 "stonecutter_3": "ad9f443862f8ac3e|afcd7f65f594836c9bb0.glb2539eb085968abad9d9e.glb",
-"storage": "4a06f793fb165d2a|d3e6afd299cad8de7674.glb",
+"storage": "4a06f793fb165d2a|fc2f6dd0571b07494611.glbd3e6afd299cad8de7674.glb",
 "street_lamp": "|",
 "street_speaker": "|",
 "stump_birch": "885083b8ae9f846f|40b5bca6ba7d624140a4.glb38055b1fe85f599d5d50.glb",
@@ -692,7 +692,7 @@
 "tool_shovel_1": "a418e0adc94daef3|df616e78e8749dfc0f6e.glbd6b0d7034c2fffdf6996.glb",
 "tool_shovel_2": "|",
 "tool_shovel_2p": "|",
-"tool_shovel_wood": "17e423404aed3809|4dc355188816fd52764b.glb13bd6e9e25f874cd681b.glb",
+"tool_shovel_wood": "17e423404aed3809|9d1d5135368bc41feb54.glb13bd6e9e25f874cd681b.glb",
 "toolbox_old": "ab9e9f257c7e8cdb|561cc00cd634be9cf08b.glb1560ad69461cef0fb51e.glb",
 "transformer_coils": "|",
 "transformer_golem": "|",
@@ -731,7 +731,7 @@
 "wild_herbs": "|",
 "wild_moonflower": "|",
 "workbench_0": "9690c7f76a63d675|8cf182a1bb51c1e7f88a.glb5af5121c5ba6d32fcb4d.glb",
-"workbench_1": "a1f4a39d026fad0f|172bdff8145e6fac65ea.glb",
+"workbench_1": "a1f4a39d026fad0f|de3283cc7c9044da98ab.glb172bdff8145e6fac65ea.glb",
 "workbench_2": "61d8b3167f5c1c3d|05036700359ee9371aa2.glb1fb6e3a99d3321c7574b.glb",
 "workbench_3": "cfa069a0ff864ee4|c2e8a659ea45e013c5e6.glb98746861f7387f31e427.glb",
 "workbench_4": "048bff38f93b0319|2cb16efd0b900a19e8a4.glb3aa38a3fb983f32bfd11.glb",
@@ -791,5 +791,5 @@
 "yard_pole": "bcf8b3d0e893b93f|79c15c6f0b9de4160ef3.glbeb10d985866fe6ea3785.glb"
 },
 "slug": "4a6bde8c-ab1e-44fb-8ade-30475221d6b4",
-"version": "1796863519-5bd2"
+"version": "1796864146-a49d"
 }
