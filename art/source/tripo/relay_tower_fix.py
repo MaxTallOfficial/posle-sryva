@@ -158,6 +158,119 @@ bm.transform(body.matrix_world.inverted()); bm.to_mesh(body.data); bm.free(); bo
 bmesh.ops.translate(D, vec=-BC, verts=D.verts)
 me = bpy.data.meshes.new('beacon'); D.to_mesh(me); D.free(); me.materials.append(red)
 o = bpy.data.objects.new('beacon', me); bpy.context.scene.collection.objects.link(o); o.parent = root; o.location = BC
+beacon = o
+
+
+# --- 2026-12-10, решения сессии картинок: основание 3 × 3,5 м, терминал 1,3 м по центру между передними ногами
+def outside(p):
+    """насколько точка вне треугольника осей ног на своей высоте (0 — внутри)"""
+    T = [L(n, p.z).to_2d() for n in ('FL', 'FR', 'B')]; q = p.to_2d()
+    s = [(T[(i + 1) % 3] - T[i]).cross(q - T[i]) for i in range(3)]
+    if all(x >= 0 for x in s) or all(x <= 0 for x in s): return 0.0
+    best = 1e9
+    for i in range(3):
+        a_, b_ = T[i], T[(i + 1) % 3]; t_ = max(0.0, min(1.0, (q - a_).dot(b_ - a_) / (b_ - a_).length_squared))
+        best = min(best, (q - (a_ + (b_ - a_) * t_)).length)
+    return best
+
+
+def smooth(x, e0, e1):
+    t_ = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t_ * t_ * (3 - 2 * t_)
+
+
+C0 = sum((L(n, 11.0) for n in ('FL', 'FR', 'B')), Vector()) / 3          # сжатие к оси верхушки: верх почти на месте
+
+
+def field(p, sx, sy):
+    """смещение: сама решётка — сжатие (sx, sy) вокруг C0 (раскосы остаются прямыми); в 0,2–0,5 м от оси ноги
+    переходит в перенос ноги целиком, поэтому ноги и лапы не худеют и остаются прямыми"""
+    A = Vector(((p.x - C0.x) * (sx - 1), (p.y - C0.y) * (sy - 1), 0)); W = 0.0; D = Vector((0, 0, 0))
+    for n in ('FL', 'FR', 'B'):
+        a_ = L(n, p.z); w = 1 - smooth((p.to_2d() - a_.to_2d()).length, 0.2, 0.5)
+        W += w; D += Vector(((a_.x - C0.x) * (sx - 1), (a_.y - C0.y) * (sy - 1), 0)) * w
+    if W > 1: D /= W; W = 1.0
+    return (D + A * (1 - W)) * (1 - smooth(p.z, 10.7, 11.05))           # кольцо маяка и купол не двигаются
+
+
+bm = bmesh.new(); bm.from_mesh(body.data); bm.transform(body.matrix_world)
+# терминал — отдельный остров у подножия спереди
+bm.faces.ensure_lookup_table()
+seed = [f for f in bm.faces if f.calc_center_median().z < 1.0 and f.calc_center_median().y < -1.6 and abs(f.calc_center_median().x) < 0.5]
+TERM = set(seed); st = list(seed)
+while st:
+    f = st.pop()
+    for e in f.edges:
+        for g in e.link_faces:
+            if g not in TERM: TERM.add(g); st.append(g)
+TV = list({v for f in TERM for v in f.verts}); TVS = set(TV); MV = [v for v in bm.verts if v not in TVS]
+P0 = {v: v.co.copy() for v in bm.verts}
+OD = {v: outside(P0[v]) for v in MV}
+HORN = {v for v in MV if 4.2 < P0[v].z < 6.6 and OD[v] > 0.25 and abs(P0[v].x) > 0.6}
+HA = {}
+for sgn in (-1, 1):                                       # корень рупора: вершины рупора у самой мачты
+    R = [P0[v] for v in HORN if P0[v].x * sgn > 0 and OD[v] < 0.4]
+    HA[sgn] = sum(R, Vector()) / len(R)
+# верх (прожекторы и антенны): компоненты вершин вне мачты — переезжают целиком со своим корнем, ×KU
+DL = lambda p: min((p.to_2d() - L(n, p.z).to_2d()).length for n in ('FL', 'FR', 'B'))
+UP = {v for v in MV if 7.0 < P0[v].z < 10.98 and OD[v] > 0.2 and DL(P0[v]) > 0.3}; UA = {}; left = set(UP)
+while left:
+    v0 = left.pop(); comp = [v0]; st = [v0]
+    while st:
+        v = st.pop()
+        for e in v.link_edges:
+            w = e.other_vert(v)
+            if w in left: left.discard(w); comp.append(w); st.append(w)
+    R = [P0[v] for v in comp if OD[v] < 0.35] or [P0[v] for v in comp]
+    anc = sum(R, Vector()) / len(R)
+    for v in comp: UA[v] = anc
+print('UPPER parts', len(set(map(tuple, UA.values()))))
+tlo = Vector([min(P0[v][i] for v in TV) for i in range(3)]); thi = Vector([max(P0[v][i] for v in TV) for i in range(3)])
+KT = 1.3 / (thi.z - tlo.z)
+
+
+def apply(sx, sy, kh, ku):
+    for v in MV:
+        p = P0[v]; v.co = p + field(p, sx, sy)
+        if v in UA:
+            a_ = UA[v]; t_ = smooth(OD[v], 0.2, 0.4) * smooth(DL(p), 0.3, 0.45)
+            v.co = p + field(p, sx, sy) * (1 - t_) + field(a_, sx, sy) * t_ + (p - a_) * ((ku - 1) * t_)
+        if v in HORN:
+            sgn = 1 if p.x > 0 else -1; a_ = HA[sgn]; t_ = smooth(OD[v], 0.25, 0.45)
+            v.co = p + field(p, sx, sy) * (1 - t_) + field(a_, sx, sy) * t_ + (p - a_) * ((kh - 1) * t_)
+    # терминал: ×KT, по центру между передними ногами, задом в 5 см перед линией передних ног
+    fl = L('FL', 0) + field(L('FL', 0), sx, sy); fr = L('FR', 0) + field(L('FR', 0), sx, sy)
+    yf = min(fl.y, fr.y) - 0.20                                       # передняя кромка лап передних ног
+    for v in TV:
+        p = P0[v]; v.co = Vector(((fl.x + fr.x) / 2 + (p.x - (tlo.x + thi.x) / 2) * KT, yf - 0.05 - (thi.y - p.y) * KT, p.z * KT))
+
+
+def ext(vs, i): return min(v.co[i] for v in vs), max(v.co[i] for v in vs)
+
+
+sx, sy, kh, ku = 0.5, 0.51, 0.55, 1.0
+UV_ = list(UA)
+for it in range(14):
+    apply(sx, sy, kh, ku)
+    base = [v for v in MV if v.co.z < 3.0]; hv = list(HORN)
+    bx = ext(base, 0); hx = ext(hv, 0); ay = ext(bm.verts, 1); ux = ext(UV_, 0)
+    ex, ey, eu = bx[1] - bx[0], ay[1] - ay[0], ux[1] - ux[0]
+    over = max(hx[1] - bx[1], bx[0] - hx[0]); ehy = (hx[1] - hx[0]) / 2   # рупоры и верх — внутри габарита лап
+    ou = max(ux[1] - bx[1], bx[0] - ux[0])
+    print('FIT', it, round(sx, 4), round(sy, 4), round(kh, 4), round(ku, 4), round(ex, 3), round(over, 3), round(ey, 3), round(ou, 3))
+    if abs(ex - 3.0) < 2e-3 and -0.02 < over < -0.005 and abs(ey - 3.5) < 2e-3 and -0.02 < ou < -0.002: break
+    sx *= (3.0 / ex) ** 1.0; sy *= (3.5 / ey) ** 1.2; kh *= (ehy - over - 0.012) / ehy
+    ku = min(1.0, ku * (eu / 2 - ou - 0.01) / (eu / 2))
+bpy.ops.object.select_all(action='DESELECT')
+lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)]); hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+SH = Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, 0))                # габарит снова по центру
+bmesh.ops.translate(bm, vec=SH, verts=bm.verts)
+tlo2 = Vector([min(v.co[i] for v in TV) for i in range(3)]); thi2 = Vector([max(v.co[i] for v in TV) for i in range(3)])
+print('BOX', [round(x, 3) for x in lo + SH], [round(x, 3) for x in hi + SH], 'TERM', [round(x, 3) for x in tlo2], [round(x, 3) for x in thi2])
+bm.transform(body.matrix_world.inverted()); bm.to_mesh(body.data); bm.free()
+beacon.location = BC + field(BC, sx, sy) + SH
+use = bpy.data.objects.get('use')
+use.location = Vector(((tlo2.x + thi2.x) / 2, tlo2.y - 0.55, 0))      # перед экраном терминала
+print('BEACON', [round(x, 3) for x in beacon.location], 'USE', [round(x, 3) for x in use.location])
 
 for m in bpy.data.materials: m.use_backface_culling = False
 tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)

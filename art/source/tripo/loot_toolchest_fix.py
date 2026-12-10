@@ -19,6 +19,8 @@
   и дно на высоте 0,09 м; каждая сторона вверху и внизу отодвинута лучом от наружной оболочки не ближе 8 мм
   (стенки Tripo кривые, иначе полость вылезала сзади);
   изнанка крышки и полость — синяя краска из concept.png (передняя стенка), затемнённая (атлас loot_toolchest_tex.png).
+- 2026-12-10: задняя стенка (у Tripo ровная тёмная сине-серая, без износа) перекрашена краской передней стенки
+  из concept.png — материал toolchest_back, атлас loot_toolchest_back.png.
 Точки use и loot — как в finish.json.
 brun.sh loot_toolchest_fix.py IN.glb OUT.glb
 """
@@ -265,6 +267,49 @@ for name, D in pieces.items():
     me = bpy.data.meshes.new(name); D.to_mesh(me); D.free(); me.materials.append(orig); me.materials.append(inside)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.parent = root; o.location = piv
     print('PIVOT', name, [round(x, 4) for x in piv])
+
+# --- 2026-12-10 (замечание сессии картинок «задняя стенка синяя — исправить цвет»): Tripo закрасил заднюю стенку
+# ровной тёмной сине-серой краской без износа — сзади ящик выглядел другим, «просто синим». Стенку перекрашиваем
+# краской передней стенки из concept.png: полоса между защёлками (x 345…685 px из 1254), выпрямленная по наклону
+# изометрии, с ржавой полосой у дна; слева направо полоса и её зеркало, чтобы не тянуть рисунок вдвое.
+# Отдельный материал toolchest_back (атлас loot_toolchest_back.png), плоская развёртка по x и z стенки.
+BACK_TEX = H + '/loot_toolchest_back.png'
+ci = bpy.data.images.load(CONCEPT); Wc, Hc = ci.size; cpx = np.array(ci.pixels[:], dtype=np.float32).reshape(Hc, Wc, 4)[::-1]
+k = Wc / 1254; strip = np.zeros((256, 256, 4), np.float32)
+for j, xs_ in enumerate(np.linspace(345, 685, 256)):
+    top, bot = 526 + (xs_ - 350) * 0.218, 880 + (xs_ - 350) * 0.22         # под тенью обода … низ стенки
+    rows = np.linspace(top, bot, 256)
+    strip[:, j] = cpx[(rows * k).astype(int), int(xs_ * k)]
+back = np.concatenate([strip, strip[:, ::-1]], axis=1); back[..., :3] *= 0.92
+bi = bpy.data.images.new('loot_toolchest_back', 512, 256); bi.pixels[:] = back[::-1].ravel()
+bi.filepath_raw = BACK_TEX; bi.file_format = 'PNG'; bi.save()
+bmat = bpy.data.materials.new('toolchest_back'); bmat.use_backface_culling = False
+bb_ = [n for n in bmat.node_tree.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled'][0]
+bt = bmat.node_tree.nodes.new('ShaderNodeTexImage'); bt.image = bpy.data.images.load(BACK_TEX)
+bmat.node_tree.links.new(bt.outputs['Color'], bb_.inputs['Base Color']); bb_.inputs['Roughness'].default_value = 0.75
+
+me = body.data; Mw = body.matrix_world; Rn = Mw.to_3x3()
+cand = []
+for p in me.polygons:
+    if p.material_index != 0: continue
+    n = (Rn @ p.normal).normalized(); c = Mw @ p.center
+    if n.y > 0.7 and c.y > 0.15 and 0.05 < c.z < 0.48: cand.append((p, c))
+# плоскость стенки y = a + b·x + d·z по медианам — петли и обод (выступают назад) не попадают
+A_ = np.array([[1, c.x, c.z] for _, c in cand]); Y_ = np.array([c.y for _, c in cand])
+coef = np.linalg.lstsq(A_, Y_, rcond=None)[0]
+for _ in range(3):
+    r = Y_ - A_ @ coef; keep = np.abs(r) < max(0.004, 2.5 * np.median(np.abs(r)))
+    coef = np.linalg.lstsq(A_[keep], Y_[keep], rcond=None)[0]
+wall = [p for (p, c) in cand if abs(c.y - (coef[0] + coef[1] * c.x + coef[2] * c.z)) < 0.006]
+zs = [(Mw @ me.vertices[v].co).z for p in wall for v in p.vertices]; z0, z1 = min(zs), max(zs)
+xs2 = [(Mw @ me.vertices[v].co).x for p in wall for v in p.vertices]; x0, x1 = min(xs2), max(xs2)
+me.materials.append(bmat); mi = len(me.materials) - 1; uvd = me.uv_layers.active.data
+for p in wall:
+    p.material_index = mi
+    for li in p.loop_indices:
+        q = Mw @ me.vertices[me.loops[li].vertex_index].co
+        uvd[li].uv = ((x1 - q.x) / (x1 - x0), (q.z - z0) / (z1 - z0))        # вид сзади: левый край стенки — x1
+print('BACK wall faces', len(wall), 'of', len(cand), 'plane', [round(x, 4) for x in coef], 'x', round(x0, 3), round(x1, 3), 'z', round(z0, 3), round(z1, 3))
 
 for m in bpy.data.materials: m.use_backface_culling = False
 trc = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)

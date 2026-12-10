@@ -231,6 +231,81 @@ for name, D in pieces.items():
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.parent = root; o.location = piv
     print('PIVOT', name, [round(x, 4) for x in piv])
 
+# --- 2026-12-10 (решение сессии картинок): габарит по записи 1,0 × 0,55 × 1,9 м — неравномерный масштаб всего шкафа
+# от низа по центру; створки масштабируются вокруг своей оси петли, сама ось — как точка корпуса (остаётся вертикальной)
+bpy.context.view_layer.update()
+MS = [o for o in bpy.data.objects if o.type == 'MESH']
+P_ = [o.matrix_world @ v.co for o in MS for v in o.data.vertices]
+lo = Vector([min(p[i] for p in P_) for i in range(3)]); hi = Vector([max(p[i] for p in P_) for i in range(3)])
+K = Vector((1.0 / (hi.x - lo.x), 0.55 / (hi.y - lo.y), 1.9 / (hi.z - lo.z)))
+C = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+from mathutils import Matrix
+SM = Matrix.Diagonal((K.x, K.y, K.z, 1.0))
+for o in MS:
+    if o is body:
+        o.data.transform(Matrix.Translation(-C)); o.data.transform(SM)
+    else:
+        o.data.transform(SM); o.location = Vector([(o.location[i] - C[i]) * K[i] for i in range(3)])
+bpy.context.view_layer.update()
+P_ = [o.matrix_world @ v.co for o in MS for v in o.data.vertices]
+lo = Vector([min(p[i] for p in P_) for i in range(3)]); hi = Vector([max(p[i] for p in P_) for i in range(3)])
+print('SCALE', [round(x, 4) for x in K], 'BOX', [round(x, 3) for x in lo], [round(x, 3) for x in hi])
+FYs = lambda x, z: (FY(x / K.x + C.x, z / K.z + C.z) - C.y) * K.y        # лицо створок после масштаба
+bpy.data.objects['use'].location = (0, round(lo.y - 0.6, 3), 0)          # 0,6 м перед лицом створок
+bpy.data.objects['loot'].location = (0, round(FYs(0, 1.0) + (INNER * K.y) / 2, 3), 1.0)   # в середине полости на 1,0 м
+for n in ('use', 'loot'): print('POINT', n, [round(x, 3) for x in bpy.data.objects[n].location])
+
+# проверка хода створок 0…100°: пересечения с корпусом (BVH) и между створками
+from mathutils.bvhtree import BVHTree
+def bvh(o, M):
+    return BVHTree.FromPolygons([M @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])
+bb = bvh(body, body.matrix_world)
+def swing(o, sgn, off):
+    """пары пересекающихся треугольников створки и корпуса на углах 5…100°, если ось петли сдвинуть на off"""
+    me = o.data.copy(); me.transform(Matrix.Translation(-off)); hits = []
+    # касание по плоскости реза — не пересечение: створку для проверки сжимаем на 3 мм к её середине
+    cc = sum((v.co for v in me.vertices), Vector()) / len(me.vertices)
+    for v in me.vertices:
+        d = v.co - cc; v.co = cc + Vector([d[i] - math.copysign(min(0.003, abs(d[i])), d[i]) for i in range(3)])
+    for ang in range(5, 101, 5):
+        M = Matrix.Translation(o.location + off) @ Matrix.Rotation(math.radians(sgn * ang), 4, 'Z')
+        t_ = BVHTree.FromPolygons([M @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons])
+        n = len(bb.overlap(t_))
+        if n: hits.append((ang, n))
+    bpy.data.meshes.remove(me); return hits
+
+
+# нижняя левая петля Tripo: половина корпуса заходит на лицо створки door_l (до 3 см правее кромки, z 0,4–0,65) —
+# при открытии створка прошла бы сквозь неё; эту часть прижимаем к кромке (петля чуть уже, остаётся в зазоре)
+pl = bpy.data.objects['door_l'].location; nclamp = 0
+for v in body.data.vertices:
+    p = body.matrix_world @ v.co
+    if 0.3 < p.z < 0.75 and p.x > pl.x - 0.001 and p.x < pl.x + 0.05 and p.y < pl.y + 0.015:
+        v.co.x = (body.matrix_world.inverted() @ Vector((pl.x - 0.001, p.y, p.z))).x; nclamp += 1
+print('HINGE_L clamp verts', nclamp); bb = bvh(body, body.matrix_world)
+
+
+# ось петли — как у настоящей петли: чуть наружу и вперёд от угла створки (у угла лица створка касается рамы корпуса)
+for name, sgn in (('door_l', -1), ('door_r', 1)):
+    o = bpy.data.objects[name]; out_x = -1 if name == 'door_l' else 1; best = None
+    for d in (0.0, 0.003, 0.006, 0.01, 0.015, 0.02):
+        for dx, dy in ((d, 0.0), (d, -d), (0.0, -d), (d / 2, -d)):
+            off = Vector((out_x * dx, dy, 0)); h = swing(o, sgn, off)
+            if not h: best = off; break
+        if best is not None: break
+    if best is None:
+        print('SWING', name, 'не нашлось оси без пересечений', swing(o, sgn, Vector()))
+        if os.environ.get('SWDBG'):
+            for ang in (10, 90):
+                M = Matrix.Translation(o.location) @ Matrix.Rotation(math.radians(sgn * ang), 4, 'Z')
+                pr = bb.overlap(bvh(o, M)); bv = [body.matrix_world @ v.co for v in body.data.vertices]
+                cen = lambda o_, V, i: sum((V[k] for k in o_.data.polygons[i].vertices), Vector()) / len(o_.data.polygons[i].vertices)
+                dv = [o.location + v.co for v in o.data.vertices]
+                for a_, b_ in pr[:8]: print('  P', ang, [round(x, 3) for x in cen(body, bv, a_)], 'door(закр.)', [round(x, 3) for x in cen(o, dv, b_)], len(body.data.polygons[a_].vertices))
+        continue
+    o.data.transform(Matrix.Translation(-best)); o.location = o.location + best
+    print('SWING', name, 'ось сдвинута на', [round(x, 3) for x in best], 'пересечений 5…100°:', swing(o, sgn, Vector()))
+
 for m in bpy.data.materials: m.use_backface_culling = False
 tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('TRIS', {o.name: tri(o) for o in bpy.data.objects if o.type == 'MESH'}, sum(tri(o) for o in bpy.data.objects if o.type == 'MESH'))
