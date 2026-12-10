@@ -241,7 +241,7 @@
       }
     }
   },
-  "arm_iron_head": {
+  "ar_iron_helm": {
     "building": "forge",
     "cost": {
       "res_iron": 4,
@@ -250,11 +250,11 @@
     "sec": 900,
     "gives": {
       "items": {
-        "arm_iron_head": 1
+        "ar_iron_helm": 1
       }
     }
   },
-  "arm_iron_body": {
+  "ar_iron_body": {
     "building": "forge",
     "cost": {
       "res_iron": 8,
@@ -263,11 +263,11 @@
     "sec": 1800,
     "gives": {
       "items": {
-        "arm_iron_body": 1
+        "ar_iron_body": 1
       }
     }
   },
-  "arm_iron_feet": {
+  "ar_iron_boots": {
     "building": "forge",
     "cost": {
       "res_iron": 4,
@@ -276,11 +276,11 @@
     "sec": 900,
     "gives": {
       "items": {
-        "arm_iron_feet": 1
+        "ar_iron_boots": 1
       }
     }
   },
-  "arm_cloth_head": {
+  "ar_cloth_helm": {
     "building": "workbench",
     "level": 2,
     "cost": {
@@ -289,11 +289,11 @@
     "sec": 600,
     "gives": {
       "items": {
-        "arm_cloth_head": 1
+        "ar_cloth_helm": 1
       }
     }
   },
-  "arm_cloth_body": {
+  "ar_cloth_body": {
     "building": "workbench",
     "level": 2,
     "cost": {
@@ -302,11 +302,11 @@
     "sec": 1200,
     "gives": {
       "items": {
-        "arm_cloth_body": 1
+        "ar_cloth_body": 1
       }
     }
   },
-  "arm_cloth_feet": {
+  "ar_cloth_boots": {
     "building": "workbench",
     "level": 2,
     "cost": {
@@ -315,11 +315,11 @@
     "sec": 600,
     "gives": {
       "items": {
-        "arm_cloth_feet": 1
+        "ar_cloth_boots": 1
       }
     }
   },
-  "pack_cloth": {
+  "bp_cloth": {
     "building": "workbench",
     "level": 2,
     "cost": {
@@ -328,7 +328,7 @@
     "sec": 900,
     "gives": {
       "items": {
-        "pack_cloth": 1
+        "bp_cloth": 1
       }
     }
   }

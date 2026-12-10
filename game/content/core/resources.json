@@ -164,28 +164,28 @@
       "pierce": "light"
     }
   },
-  "arm_cloth_head": {
+  "ar_cloth_helm": {
     "name": "Тканевый шлем",
     "sell": 13,
     "gear": {
       "armor": 2
     }
   },
-  "arm_cloth_body": {
+  "ar_cloth_body": {
     "name": "Тканевая куртка",
     "sell": 25,
     "gear": {
       "armor": 4
     }
   },
-  "arm_cloth_feet": {
+  "ar_cloth_boots": {
     "name": "Тканевые ботинки",
     "sell": 13,
     "gear": {
       "armor": 2
     }
   },
-  "arm_iron_head": {
+  "ar_iron_helm": {
     "name": "Железный шлем",
     "sell": 24,
     "gear": {
@@ -193,7 +193,7 @@
       "speed": -0.05
     }
   },
-  "arm_iron_body": {
+  "ar_iron_body": {
     "name": "Железный нагрудник",
     "sell": 48,
     "gear": {
@@ -201,7 +201,7 @@
       "speed": -0.05
     }
   },
-  "arm_iron_feet": {
+  "ar_iron_boots": {
     "name": "Железные ботинки",
     "sell": 24,
     "gear": {
@@ -209,26 +209,26 @@
       "speed": -0.05
     }
   },
-  "pack_cloth": {
+  "bp_cloth": {
     "name": "Тканевый рюкзак",
     "sell": 25,
     "gear": {
       "slots": 5
     }
   },
-  "cloth_cloak_hood": {
+  "cl_travel_cloak": {
     "name": "Плащ с капюшоном"
   },
-  "cloth_cargo_pants": {
+  "cl_travel_pants": {
     "name": "Штаны с карманами"
   },
-  "cloth_boots": {
+  "cl_travel_boots": {
     "name": "Дорожные ботинки"
   },
-  "cloth_overalls": {
+  "cl_overalls": {
     "name": "Комбинезон"
   },
-  "cloth_cap": {
+  "cl_cap": {
     "name": "Кепка"
   }
 }

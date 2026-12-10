@@ -10,7 +10,7 @@ import { NEIGHBORS, registry, type NeighborId } from './content.ts'
 import { anyKey } from './registry.ts'
 import { makeTrade, type Trade } from './trade.ts'
 import type { Visits } from './visits.ts'
-import { makeWardrobe, isFitSlot, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
+import { makeWardrobe, isFitSlot, migrateKeys, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
 import { makeQuick, QUICK_SLOTS, quickKind, type Quick } from './quick.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
@@ -125,7 +125,7 @@ export type ParseResult =
 /** Читает сохранение и досчитывает очереди и стройку до now. Ничего не бросает. */
 export function parseShelter(text: string, now: number): ParseResult {
   try {
-    const raw = obj(JSON.parse(text), 'сохранение')
+    const raw = obj(JSON.parse(migrateKeys(text)), 'сохранение')
     if (raw.version !== SAVE_VERSION) {
       return { ok: false, reason: 'unknown_version', detail: `версия ${JSON.stringify(raw.version)}, нужна ${SAVE_VERSION}` }
     }

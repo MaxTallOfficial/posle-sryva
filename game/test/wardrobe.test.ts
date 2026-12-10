@@ -16,13 +16,13 @@ function withWardrobe() {
 test('вид снаряжения по ключу: оружие, броня, рюкзак, одежда; ресурсы — не снаряжение', () => {
   assert.equal(gearKind('wpn_pipe'), 'weapon');
   assert.equal(gearKind('gun_zip_revolver'), 'weapon');
-  assert.equal(gearKind('arm_iron_head'), 'helm');
-  assert.equal(gearKind('arm_ti_body'), 'body');
-  assert.equal(gearKind('arm_cloth_feet'), 'boots');
-  assert.equal(gearKind('pack_dural'), 'pack');
+  assert.equal(gearKind('ar_iron_helm'), 'helm');
+  assert.equal(gearKind('ar_titan_body'), 'body');
+  assert.equal(gearKind('ar_cloth_boots'), 'boots');
+  assert.equal(gearKind('bp_dural'), 'pack');
   assert.equal(gearKind('pack_skin_canvas'), null);
-  assert.equal(gearKind('cloth_cap'), 'fit_head');
-  assert.equal(gearKind('cloth_jeans'), 'fit_bottom');
+  assert.equal(gearKind('cl_cap'), 'fit_head');
+  assert.equal(gearKind('cl_jeans'), 'fit_bottom');
   assert.equal(gearKind('res_logs'), null);
   assert.equal(gearKind('ammo_scrap'), null);
   assert.equal(gearKind('мод:wpn_laser'), 'weapon');
@@ -62,7 +62,7 @@ test('оружие занимает свободный из двух слото�
   assert.deepEqual(s.wardrobe.items, {});
   assert.deepEqual(act(s, { t: 'equip', item: 'wpn_pipe', slot: 'helm' }, T0), { t: 'equip', ok: false, reason: 'bad_slot' });
   assert.deepEqual(act(s, { t: 'equip', item: 'res_logs' }, T0), { t: 'equip', ok: false, reason: 'not_gear' });
-  assert.deepEqual(act(s, { t: 'equip', item: 'arm_iron_head' }, T0).ok, false);
+  assert.deepEqual(act(s, { t: 'equip', item: 'ar_iron_helm' }, T0).ok, false);
   s.wardrobe.items = { wpn_pipe: 1 };
   act(s, { t: 'equip', item: 'wpn_pipe', slot: 'weapon2' }, T0);
   assert.equal(s.wardrobe.equipped.weapon2, 'wpn_pipe');
@@ -88,12 +88,12 @@ test('образы: уровень задаёт число, образ наде�
 
 test('образы и комплекты считаются отдельно: образ — только прикид, комплект — только снаряжение', () => {
   const s = withWardrobe();
-  s.wardrobe.items = { wpn_pipe: 1, cloth_cap: 1 };
+  s.wardrobe.items = { wpn_pipe: 1, cl_cap: 1 };
   act(s, { t: 'equip', item: 'wpn_pipe' }, T0);
-  act(s, { t: 'equip', item: 'cloth_cap' }, T0);
+  act(s, { t: 'equip', item: 'cl_cap' }, T0);
   assert.equal(act(s, { t: 'outfit_save', n: 0 }, T0).ok, true);
   assert.equal(act(s, { t: 'set_save', n: 0 }, T0).ok, true, 'комплект не занимает место образа');
-  assert.deepEqual(s.wardrobe.outfits[0], { fit_head: 'cloth_cap' });
+  assert.deepEqual(s.wardrobe.outfits[0], { fit_head: 'cl_cap' });
   assert.deepEqual(s.wardrobe.sets[0], { weapon1: 'wpn_pipe' });
 });
 
@@ -123,7 +123,7 @@ test('запись: гардероб переживает сохранение; 
 
 test('всё снаряжение из содержимого игры распознаётся и надевается', () => {
   const gear = Object.keys(RESOURCES).filter((id) => gearKind(id) !== null);
-  for (const id of ['wpn_machete', 'wpn_fireaxe', 'arm_iron_body', 'pack_cloth', 'cloth_cap', 'cloth_cargo_pants', 'cloth_boots', 'cloth_cloak_hood']) assert.ok(gear.includes(id), id);
+  for (const id of ['wpn_machete', 'wpn_fireaxe', 'ar_iron_body', 'bp_cloth', 'cl_cap', 'cl_travel_pants', 'cl_travel_boots', 'cl_travel_cloak']) assert.ok(gear.includes(id), id);
   const s = withWardrobe();
   for (const id of gear) s.wardrobe.items[id] = 1;
   for (const id of gear) assert.equal(act(s, { t: 'equip', item: id as never }, T0).ok, true, id);
@@ -147,7 +147,7 @@ test('мачете с кузницы после «Забрать» попада�
 
 test('характеристики: броня считается по надетому, 17 срезает половину, железо замедляет, рюкзак даёт ячейки', () => {
   const s = withWardrobe();
-  s.wardrobe.items = { arm_iron_head: 1, arm_iron_body: 1, arm_iron_feet: 1, pack_cloth: 1, wpn_machete: 1 };
+  s.wardrobe.items = { ar_iron_helm: 1, ar_iron_body: 1, ar_iron_boots: 1, bp_cloth: 1, wpn_machete: 1 };
   for (const id of Object.keys(s.wardrobe.items)) act(s, { t: 'equip', item: id as never }, T0);
   assert.equal(armorOf(s), 15);
   assert.equal(packSlots(s), 5);
@@ -161,24 +161,34 @@ test('тканевая броня делается на верстаке 2-го 
   const s = makeShelter();
   s.base.buildings.workbench = { level: 1, queue: [], headEndsAt: null, ready: {} };
   s.storage.add('res_cloth', 6);
-  assert.deepEqual(act(s, { t: 'enqueue', recipe: 'arm_cloth_body', count: 1 }, T0), { t: 'enqueue', ok: false, reason: 'low_level' });
+  assert.deepEqual(act(s, { t: 'enqueue', recipe: 'ar_cloth_body', count: 1 }, T0), { t: 'enqueue', ok: false, reason: 'low_level' });
   s.base.buildings.workbench!.level = 2;
-  assert.equal(act(s, { t: 'enqueue', recipe: 'arm_cloth_body', count: 1 }, T0).ok, true);
+  assert.equal(act(s, { t: 'enqueue', recipe: 'ar_cloth_body', count: 1 }, T0).ok, true);
 });
 
 test('причина «мало уровня» называет постройку и уровень', () => {
-  assert.equal(levelNeed(RECIPES.arm_cloth_body), 'Нужен верстак ур. 2');
+  assert.equal(levelNeed(RECIPES.ar_cloth_body), 'Нужен верстак ур. 2');
   assert.equal(levelNeed(undefined), 'Сначала улучши постройку');
 });
 
 test('разбор снаряжения: половина материалов вниз, но не меньше 1; вещь исчезает, материалы на складе', () => {
   const s = withWardrobe();
-  s.wardrobe.items = { arm_iron_body: 1, wpn_machete: 1, res_logs: 0 };
-  const cost = RECIPES.arm_iron_body.cost;
-  const r = act(s, { t: 'dismantle', item: 'arm_iron_body' }, T0);
+  s.wardrobe.items = { ar_iron_body: 1, wpn_machete: 1, res_logs: 0 };
+  const cost = RECIPES.ar_iron_body.cost;
+  const r = act(s, { t: 'dismantle', item: 'ar_iron_body' }, T0);
   assert.equal(r.ok, true);
   for (const [res, n] of Object.entries(cost)) assert.equal(s.storage.count(res as never), Math.max(1, Math.floor((n as number) / 2)), res);
-  assert.equal(s.wardrobe.items.arm_iron_body, undefined);
-  assert.deepEqual(act(s, { t: 'dismantle', item: 'arm_iron_body' }, T0), { t: 'dismantle', ok: false, reason: 'none' });
+  assert.equal(s.wardrobe.items.ar_iron_body, undefined);
+  assert.deepEqual(act(s, { t: 'dismantle', item: 'ar_iron_body' }, T0), { t: 'dismantle', ok: false, reason: 'none' });
   assert.deepEqual(act(s, { t: 'dismantle', item: 'res_logs' }, T0), { t: 'dismantle', ok: false, reason: 'not_gear' });
+});
+
+test('старые ключи вещей в сохранении читаются по таблице алиасов', () => {
+  const s = withWardrobe();
+  s.wardrobe.items = { ar_iron_body: 1, cl_cap: 1 };
+  const old = serializeShelter(s).replaceAll('ar_iron_body', 'arm_iron_body').replaceAll('cl_cap', 'cloth_cap');
+  assert.ok(old.includes('arm_iron_body'));
+  const r = parseShelter(old, T0);
+  assert.ok(r.ok);
+  assert.deepEqual(r.ok && r.shelter.wardrobe.items, { ar_iron_body: 1, cl_cap: 1 });
 });

@@ -10,23 +10,38 @@ export type GearSlot = (typeof GEAR_SLOTS)[number]
 
 export type GearKind = 'weapon' | 'helm' | 'body' | 'boots' | 'pack' | 'fit_head' | 'fit_top' | 'fit_bottom' | 'fit_feet'
 
+/** Прикид по ключам документа «Прикид, броня и красители» (серия cl_). Лицо и аксессуары — слотов пока нет, лежат на складе. */
 const FIT: Record<string, GearKind> = {
-  cap: 'fit_head', knit_hat: 'fit_head', bandana: 'fit_head', warden_visor: 'fit_head',
-  hoodie: 'fit_top', sweater: 'fit_top', work_jacket: 'fit_top', raincoat: 'fit_top', overalls: 'fit_top', cloak_hood: 'fit_top', patch_poncho: 'fit_top',
-  cargo_pants: 'fit_bottom', jeans: 'fit_bottom', pants: 'fit_bottom',
-  boots: 'fit_feet', work_boots: 'fit_feet', sneakers: 'fit_feet', tall_boots: 'fit_feet',
+  cl_cap: 'fit_head', cl_beanie: 'fit_head', cl_bandana: 'fit_head', cl_scout_visor: 'fit_head', cl_courier_cap: 'fit_head', cl_fisher_panama: 'fit_head',
+  cl_hardhat: 'fit_head', cl_ushanka: 'fit_head', cl_beret: 'fit_head',
+  cl_travel_cloak: 'fit_top', cl_hoodie: 'fit_top', cl_sweater: 'fit_top', cl_work_jacket: 'fit_top', cl_raincoat: 'fit_top', cl_patch_poncho: 'fit_top',
+  cl_overalls: 'fit_top', cl_electrician_overalls: 'fit_top', cl_logo_sweater: 'fit_top', cl_trucker_jacket: 'fit_top', cl_vest_work: 'fit_top',
+  cl_plaid_shirt: 'fit_top', cl_wire_sweater: 'fit_top', cl_camo_jacket: 'fit_top',
+  cl_travel_pants: 'fit_bottom', cl_jeans: 'fit_bottom', cl_warm_pants: 'fit_bottom',
+  cl_travel_boots: 'fit_feet', cl_work_boots: 'fit_feet', cl_sneakers: 'fit_feet', cl_boots_warm: 'fit_feet',
 }
+
+/** Старые ключи вещей (до 2026-12-11) → ключи документа. Сохранения читают их по этой таблице. */
+export const KEY_ALIASES: Record<string, string> = {
+  arm_cloth_head: 'ar_cloth_helm', arm_cloth_body: 'ar_cloth_body', arm_cloth_feet: 'ar_cloth_boots',
+  arm_iron_head: 'ar_iron_helm', arm_iron_body: 'ar_iron_body', arm_iron_feet: 'ar_iron_boots', arm_ti_body: 'ar_titan_body',
+  pack_cloth: 'bp_cloth', pack_dural: 'bp_dural',
+  cloth_cap: 'cl_cap', cloth_cargo_pants: 'cl_travel_pants', cloth_boots: 'cl_travel_boots', cloth_cloak_hood: 'cl_travel_cloak',
+  cloth_jeans: 'cl_jeans', cloth_overalls: 'cl_overalls',
+}
+const ALIAS_RE = new RegExp(`"(${Object.keys(KEY_ALIASES).join('|')})"`, 'g')
+/** Текст сохранения со старыми ключами вещей, переписанными на новые (ключи и значения: целые строки в кавычках). */
+export const migrateKeys = (text: string): string => text.replace(ALIAS_RE, (_, k: string) => `"${KEY_ALIASES[k]}"`)
 
 /** Вид снаряжения по ключу вещи (у вещей модов — по той же приставке после «мод:»); null — не снаряжение, лежит на складе. */
 export function gearKind(id: string): GearKind | null {
   const k = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id
   if (/^(wpn_|gun_)/.test(k)) return 'weapon'
   if (/^pack_skin/.test(k)) return null // чехол рюкзака по умолчанию — часть героя
-  if (/^pack_/.test(k)) return 'pack'
-  const arm = /^arm_[a-z]+_(head|body|feet)$/.exec(k)
-  if (arm) return arm[1] === 'head' ? 'helm' : arm[1] === 'body' ? 'body' : 'boots'
-  if (k.startsWith('cloth_')) return FIT[k.slice(6)] ?? null
-  return null
+  if (/^bp_/.test(k)) return 'pack'
+  const arm = /^ar_[a-z]+_(helm|body|boots)$/.exec(k)
+  if (arm) return arm[1] === 'helm' ? 'helm' : arm[1] as 'body' | 'boots'
+  return FIT[k] ?? null
 }
 
 /** В какие слоты вещь можно надеть. */
