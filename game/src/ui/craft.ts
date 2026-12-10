@@ -50,7 +50,8 @@ function about(recipe: RecipeId): string[] {
   if ('tool' in g) {
     const t = TOOLS[g.tool as ToolId];
     const kind = { axe: 'топор', pickaxe: 'кирка', shovel: 'лопата' }[t.kind];
-    return [`тир ${t.tier} · ${kind}${t.power ? ` · сила удара ${t.power}` : ''}`, `прочность ${t.durability} ${t.kind === 'shovel' ? 'копок' : 'ударов'}`];
+    const material = ['камень', 'железо', 'сталь'][t.tier];
+    return [`${material ? `материал: ${material} · ` : ''}${kind}${t.power ? ` · сила удара ${t.power}` : ''}`, `прочность ${t.durability} ${t.kind === 'shovel' ? 'копок' : 'ударов'}`];
   }
   const out = entries(g.items).map(([id, n]) => `выход: ${n} ${low(ITEM_NAME[id])}`);
   return out;
@@ -217,9 +218,9 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
     const cells = entries(cost).map(([res, k]) => {
       const have = storage.count(res), want = k * n;
       const ok = have >= want;
-      return `<div class="cw-need${ok ? '' : ' lack'}"><span class="cw-cell">${pic(res, 36)}</span><b>${esc(ITEM_NAME[res])}</b><span>${ok ? CHECK : LACK}${have} / ${want}</span></div>`;
+      return `<div class="cw-need${ok ? '' : ' lack'}"><span class="cw-cell">${pic(res, 36)}</span><b>${esc(ITEM_NAME[res])}</b><span>${ok ? CHECK : LACK}нужно ${want} · есть ${have}</span></div>`;
     }).join('');
-    return `<div class="cw-need-head"><b>Нужно</b><span>есть / нужно</span></div><div class="cw-needs">${cells}</div>`;
+    return `<div class="cw-need-head"><b>Нужно</b></div><div class="cw-needs">${cells}</div>`;
   }
 
   function lackOf(cost: Yield, n: number) {
