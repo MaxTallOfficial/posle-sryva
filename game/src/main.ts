@@ -63,6 +63,7 @@ import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
 import { VisitScene } from './visitScene';
+import { touchPoint } from './ik';
 import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -582,7 +583,8 @@ function interact(id: string) {
   // TODO: окно постройки, добыча — по ТЗ убежища 4.1 и Интерфейсу 9.3; пока герой только показывает действие
   console.log('[hero] подошёл к', id);
   const act: Record<string, string> = { workbench: 'work_loop', toolbox: 'open', mowerWreck: 'gather' };
-  if (act[id]) heroModel?.play(act[id], { repeat: 2 });
+  const item = placer.items.find((p) => p.id === id);
+  if (act[id]) heroModel?.play(act[id], { repeat: 2, touch: item && hero ? touchPoint(item.node, hero.position) : null });
 }
 iso.onTap = (x, y, e) => {
   if (!hero || building || placer.carrying) return;
