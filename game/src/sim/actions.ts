@@ -14,7 +14,7 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
-import { applyOutfit, applySet, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
+import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
@@ -38,6 +38,8 @@ export type Action =
   | { t: 'plant'; id: string; crop: CropId }
   | { t: 'harvest'; id: string }
   | { t: 'sell'; id: string }
+  /** продать снаряжение из гардероба торговцу */
+  | { t: 'sell_gear'; item: string }
   /** торговый терминал: купить у торговца, продать со склада */
   | { t: 'buy'; item: ResourceId; count: number }
   | { t: 'trade_sell'; item: ResourceId; count: number }
@@ -84,6 +86,7 @@ export type ActResult =
   | { t: 'plant'; ok: boolean }
   | { t: 'harvest'; ok: boolean; gained: Yield }
   | { t: 'sell'; ok: boolean; credits: number }
+  | ({ t: 'sell_gear' } & SellGearResult)
   | ({ t: 'buy' } & TradeResult)
   | ({ t: 'trade_sell' } & TradeResult)
   | ({ t: 'open_plot' } & OpenPlotResult)
@@ -164,6 +167,7 @@ export function badAction(a: unknown): string | null {
     case 'equip':
       return has(RESOURCES, x.item) && (x.slot === undefined || (GEAR_SLOTS as readonly string[]).includes(x.slot as string)) ? null : 'снаряжение'
     case 'dismantle':
+    case 'sell_gear':
       return has(RESOURCES, x.item) ? null : 'снаряжение'
     case 'unequip':
       return (GEAR_SLOTS as readonly string[]).includes(x.slot as string) ? null : 'слот'
@@ -299,6 +303,8 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'quick_set', ...setQuick(s, a.slot, a.item) }
     case 'equip':
       return { t: 'equip', ...equip(s, a.item, a.slot) }
+    case 'sell_gear':
+      return { t: 'sell_gear', ...sellGear(s, a.item) }
     case 'dismantle':
       return { t: 'dismantle', ...dismantle(s, a.item) }
     case 'unequip':

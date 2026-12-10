@@ -189,3 +189,29 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
   s.storage.addAll(items)
   return { ok: true, items }
 }
+
+export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' }
+
+/** Цена продажи снаряжения (временно, по совету дизайна): половина суммы цен материалов рецепта, не меньше 1; с ядром или доработкой — не продаётся. */
+export function gearSellPrice(id: string): number | null {
+  if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return null
+  const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
+  if (!r) return null
+  let sum = 0
+  for (const [res, n] of Object.entries(r.cost)) {
+    if (NOT_BACK.test(res)) return null
+    sum += (RESOURCES[res as ResourceId]?.sell ?? 0) * (n ?? 0)
+  }
+  return Math.max(1, Math.floor(sum / 2))
+}
+
+/** Продать вещь из гардероба (не надетую) торговцу: кредиты сразу, цена не падает. */
+export function sellGear(s: Shelter, id: string): SellGearResult {
+  if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return { ok: false, reason: 'not_gear' }
+  if (!Object.hasOwn(RECIPES, id)) return { ok: false, reason: 'no_recipe' }
+  const price = gearSellPrice(id)
+  if (price === null) return { ok: false, reason: 'has_core' }
+  if (!take(s, id)) return { ok: false, reason: 'none' }
+  s.credits += price
+  return { ok: true, credits: price }
+}

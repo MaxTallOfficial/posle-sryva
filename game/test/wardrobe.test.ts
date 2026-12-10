@@ -192,3 +192,14 @@ test('старые ключи вещей в сохранении читаютс�
   assert.ok(r.ok);
   assert.deepEqual(r.ok && r.shelter.wardrobe.items, { ar_iron_body: 1, cl_cap: 1 });
 });
+
+test('продажа снаряжения: половина цен материалов, не надетое, с ядром нельзя', () => {
+  const s = withWardrobe();
+  s.wardrobe.items = { ar_iron_body: 1, wpn_machete: 1 };
+  const want = Math.max(1, Math.floor(Object.entries(RECIPES.ar_iron_body.cost).reduce((a, [r, n]) => a + (RESOURCES[r as keyof typeof RESOURCES].sell ?? 0) * (n ?? 0), 0) / 2));
+  const c0 = s.credits;
+  assert.deepEqual(act(s, { t: 'sell_gear', item: 'ar_iron_body' }, T0), { t: 'sell_gear', ok: true, credits: want });
+  assert.equal(s.credits, c0 + want);
+  assert.deepEqual(act(s, { t: 'sell_gear', item: 'ar_iron_body' }, T0), { t: 'sell_gear', ok: false, reason: 'none' });
+  assert.deepEqual(act(s, { t: 'sell_gear', item: 'res_logs' }, T0), { t: 'sell_gear', ok: false, reason: 'not_gear' });
+});
