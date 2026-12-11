@@ -80,8 +80,22 @@ async function limited<T>(job: () => Promise<T>): Promise<T> {
   try { return await job(); } finally { running--; waiting.shift()?.(); }
 }
 
+/** Файл — заглушка Git LFS (модель выгружена на GitHub и не лежит на диске): ~130 байт текста вместо .glb. */
+function isLfsStub(src: string): boolean {
+  return statSync(src).size < 1024 && readFileSync(src, 'utf8').startsWith('version https://git-lfs');
+}
+const warned = new Set<string>();
+
 /** Сжатая копия исходника; собирает её, если копии ещё нет. Возвращает путь к копии. */
 export function packModel(src: string): Promise<string> {
+  // модели нет на диске: сборка и запуск не падают, эта модель в игре не загрузится (вернуть: git lfs pull --include=<файл>)
+  if (isLfsStub(src)) {
+    if (!warned.has(src)) {
+      warned.add(src);
+      console.warn(`[models] ${basename(src)} — заглушка LFS, модели на диске нет`);
+    }
+    return Promise.resolve(src);
+  }
   const out = join(OUT_DIR, outName(src, hashOf(src)));
   if (existsSync(out)) return Promise.resolve(out);
   let p = pending.get(out);
