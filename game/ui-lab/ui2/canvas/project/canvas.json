@@ -421,6 +421,55 @@
    "w": 1280,
    "h": 720,
    "title": "C · ПК: карта Полигона"
+  },
+  "C_sortie2_a.dc.html": {
+   "h": 390,
+   "title": "Вылазка 2 · A «По делу»",
+   "w": 844,
+   "x": 0,
+   "y": 4800
+  },
+  "C_sortie2_a_calm.dc.html": {
+   "h": 390,
+   "title": "Вылазка 2 · A спокойно и перезарядка",
+   "w": 844,
+   "x": 924,
+   "y": 4800
+  },
+  "C_sortie2_b.dc.html": {
+   "h": 390,
+   "title": "Вылазка 2 · B «На герое»",
+   "w": 844,
+   "x": 1848,
+   "y": 4800
+  },
+  "C_sortie2_c.dc.html": {
+   "h": 390,
+   "title": "Вылазка 2 · C «Прибор и одна кнопка»",
+   "w": 844,
+   "x": 2772,
+   "y": 4800
+  },
+  "C_sortie2_a_pc.dc.html": {
+   "h": 720,
+   "title": "Вылазка 2 · ПК A",
+   "w": 1280,
+   "x": 0,
+   "y": 5300
+  },
+  "C_sortie2_b_pc.dc.html": {
+   "h": 720,
+   "title": "Вылазка 2 · ПК B",
+   "w": 1280,
+   "x": 1380,
+   "y": 5300
+  },
+  "C_sortie2_c_pc.dc.html": {
+   "h": 720,
+   "title": "Вылазка 2 · ПК C",
+   "w": 1280,
+   "x": 2760,
+   "y": 5300
   }
  },
  "createdOnFiles": {
@@ -531,7 +580,14 @@
   "C_chest_store.dc.html",
   "C_chest_pc.dc.html",
   "C_map.dc.html",
-  "C_map_pc.dc.html"
+  "C_map_pc.dc.html",
+  "C_sortie2_a.dc.html",
+  "C_sortie2_a_calm.dc.html",
+  "C_sortie2_b.dc.html",
+  "C_sortie2_c.dc.html",
+  "C_sortie2_a_pc.dc.html",
+  "C_sortie2_b_pc.dc.html",
+  "C_sortie2_c_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
