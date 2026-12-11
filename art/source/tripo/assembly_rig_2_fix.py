@@ -20,6 +20,9 @@
   у самого края помоста), slot_1 и fx_weld (на крюке — там висит корпус работника), ready (передний левый
   угол помоста, не под крышей), bubble (над крышей).
 Не сделано: балку и стойки не выпрямлял (сдвиг тянет за собой крышу и столбы на 0,24 м).
+2026-12-11: глубина 5,17 → 3,9 м — вырезаны поперечные полосы (пустой помост за ямой, два куска ямы по бокам
+лестницы), всё за полосой сдвинуто вперёд, края сшиты; крыша сжата по Y равномерно; начало — снова в центре следа;
+Body упрощён до бюджета 10000 тр. (до выгрузки). Балка, стойки, таль, стол, лестница — без изменений.
 brun.sh assembly_rig_2_fix.py IN.glb OUT.glb [debug]
 """
 import bpy, bmesh, sys, os, math
@@ -252,7 +255,38 @@ print('CUT loops', sorted(len(l) for l in old_loops)[-6:], len(old_loops))
 for l in old_loops:
     if len(l) > 40: print('  big cut loop', len(l), [round(x, 2) for x in sum((v.co for v in l), Vector()) / len(l)])
 cap_loops(bm, [l for l in old_loops if len(l) <= 80])
+
+# 8. глубина 5,17 → 3,9 м (2026-12-11). Лишнее у Tripo — за балкой: яма 1,54 м (в записи 1,0) и пустой помост за ней.
+# Не растяжка: поперечные полосы схлопываются целиком (доски помоста идут вдоль X, доски левой стены стоят — шов ложится
+# по доскам), всё, что за полосой, сдвигается вперёд; сетка остаётся сшитой. Балка, стойки, таль с тележкой, стол и
+# лестница в яме не тронуты (лестница — между полосами). Крыша (отдельный лист) — равномерно по Y от переднего края.
+DEPTH = 3.9
+BANDS = [(1.05, 1.728), (0.42, 0.62), (-0.55, -0.16)]    # сзади вперёд: пустой помост за ямой, яма за лестницей, яма перед ней
+bm.verts.ensure_lookup_table()
+RV = {v for f in ROOF if f.is_valid for v in f.verts}
+ry0 = min(v.co.y for v in RV); ry1 = max(v.co.y for v in RV)
+ylo = min(v.co.y for v in bm.verts); yhi = max(v.co.y for v in bm.verts); CUT = (yhi - ylo) - DEPTH
+assert abs(sum(b - a for a, b in BANDS) - CUT) < 0.01, (CUT, sum(b - a for a, b in BANDS))
+body_geom = lambda: [x for x in list(bm.verts) + list(bm.edges) + list(bm.faces) if not (
+    (x in RV) if isinstance(x, bmesh.types.BMVert) else all(v in RV for v in x.verts))]
+for a, b in BANDS:
+    for y in (a, b): bmesh.ops.bisect_plane(bm, geom=body_geom(), plane_co=(0, y, 0), plane_no=(0, 1, 0), dist=1e-4)
+# полоса схлопывается в плоскость своего переднего края, всё за ней едет вперёд: сетка не рвётся (те же рёбра),
+# грани полосы становятся вырожденными и растворяются
+fy = lambda y: y - sum(min(max(y - a, 0.0), b - a) for a, b in BANDS)
+for v in bm.verts:
+    if v not in RV: v.co.y = fy(v.co.y)
+n0 = len(bm.faces)
+bmesh.ops.dissolve_degenerate(bm, edges=[e for e in bm.edges if not all(v in RV for v in e.verts)], dist=2e-4)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+print('BANDS faces', n0, '->', len(bm.faces))
+k = (ry1 - CUT - ry0) / (ry1 - ry0)
+for v in RV: v.co.y = ry0 + (v.co.y - ry0) * k
+print('ROOF y', round(ry0, 3), round(ry1, 3), '->', round(ry1 - CUT, 3), 'k', round(k, 3))
+DY = -(ylo + yhi - CUT) / 2                               # начало — снова в середине следа
+bmesh.ops.translate(bm, vec=(0, DY, 0), verts=bm.verts)
 bm.to_mesh(me); bm.free()
+for o in (o_tr,): o.location.y += DY                       # таль едет с тележкой (дети — в её координатах)
 
 # 7. точки
 bpy.context.view_layer.update()
@@ -275,6 +309,13 @@ point('use', root, (float(G[:, 0].mean()), TY1 + 0.4, hit(float(G[:, 0].mean()),
 hk = o_hk.matrix_world.translation
 point('slot_1', o_hk, (0, 0, -0.30))           # корпус работника висит на крюке
 point('fx_weld', o_hk, (0, -0.25, -0.75))      # искры по корпусу, со стороны зрителя
-point('ready', root, (-1.2, -1.95, hit(-1.2, -1.95, 1.0) or 0.44))
+point('ready', root, (-1.2, -1.95 + DY, hit(-1.2, -1.95 + DY, 1.0) or 0.44))
 point('bubble', root, (0.0, 0.0, 4.4))
+# бюджет «здание» 10000 тр.: упрощаем только Body и до выгрузки (сетка сварена — швы UV не рвутся, как у decimate.py)
+trc = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+rest = sum(trc(o) for o in bpy.data.objects if o.type == 'MESH' and o is not body); nb = trc(body)
+if nb + rest > 10000:
+    md = body.modifiers.new('dec', 'DECIMATE'); md.ratio = (10000 - rest) / nb * 0.99; md.use_collapse_triangulate = True
+    with bpy.context.temp_override(object=body, active_object=body): bpy.ops.object.modifier_apply(modifier='dec')
+    print('DECIMATE Body', nb, '->', trc(body))
 finish(OUT)
