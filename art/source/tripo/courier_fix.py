@@ -20,6 +20,7 @@
 - от левой руки Tripo на корпусе остались срез гнезда (закрашен графитом) и медь у переднего угла (перекрашена в
   пластик боковины);
 - решётка на спине: графитовая рамка, чёрное поле, шесть графитовых планок (цвета — с бампера и экрана атласа).
+Сетка упрощена до 10000 треугольников внутри скрипта (tools8a_kit.decimate_to).
 Подвижные узлы: Wheel_* — ось X, Arm_* — ось X через центр плеча, Lid — локальная ось Y.
 brun.sh courier_fix.py IN.glb OUT.glb
 """
@@ -28,6 +29,7 @@ from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from split_kit import *
 from fix_kit import tube, cbox, finish
+from tools8a_kit import decimate_to
 
 a = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT = a[0], a[1]
 root, body, bm = load(SRC, 'courier'); mat = body.data.materials[0]
@@ -168,4 +170,5 @@ oLid.matrix_world = Matrix.Translation(HP) @ base @ Matrix.Rotation(-OPEN, 4, 'Y
 bpy.context.view_layer.update()
 P = [oLid.matrix_world @ v.co for v in me.vertices]
 print('LID right edge rise', round(max(p.z for p in P if p.x > xr - 0.03) - max(p.z for p in P if p.x < HX + 0.05), 3))
+decimate_to(10000)   # лимит записи; упрощаем до выгрузки, пока швы UV сварены (decimate.py по .glb рвёт сетку)
 finish(OUT)

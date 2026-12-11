@@ -1,9 +1,10 @@
-"""Сторожевой пёс (guard_dog): подвижные узлы HeadPivot → Jaw; Leg_FL/FR/RL/RR → Knee_* → Foot_*; задние колени
-гнутся вперёд (передние — назад).
+"""Сторожевой пёс (guard_dog): подвижные узлы HeadPivot → Jaw; Leg_FL/FR/RL/RR → Knee_* → Foot_*; у задних лап сустав
+— скакательный, как у собаки: выступает назад, голень уходит от него вперёд-вниз к стопе.
 
 Что было не так (2026-12-11, после Tripo и finish.py; правое = +X, справа от зрителя, смотрящего на перёд; перёд = −Y):
 - сетка цельная (одна замкнутая оболочка, дыр нет), ни голова, ни челюсть, ни лапы не отделены — анимировать нечем;
-- задние лапы согнуты так же, как передние (колено смотрит назад), а по записи задние колени гнутся вперёд.
+- (2026-12-12) первая правка отражала задние лапы — сустав смотрел вперёд, как колено человека; для собаки неверно:
+  задний сустав — скакательный, выступает назад. У Tripo задние лапы уже такие — теперь их не отражаем.
 Что сделано:
 - каждая лапа отрезана от корпуса: вертикальной плоскостью по зазору между боком корпуса и мотором бедра (мотор
   разрезан поперёк своей оси — при повороте срез не виден) и горизонтальной плоскостью по низу корпуса с внутренней
@@ -11,10 +12,10 @@
 - лапа разрезана в колене (плоскость через ось колена по биссектрисе угла бедро/голень) и над стопой (z = 0,085);
   в колено вставлена ось-втулка, чтобы при сгибе не было щели; узлы Leg_* (бедро) → Knee_* (голень) → Foot_* (стопа),
   начала — на осях мотора бедра, колена и голеностопа;
-- задние лапы целиком отражены вперёд-назад относительно оси бедра: колено смотрит вперёд; верх старого бедра,
-  оставшийся на корпусе позади мотора, прижат к низу корпуса;
+- задние лапы оставлены как у Tripo: скакательный сустав сзади (y сустава больше y бедра), стопа под мотором;
 - голова с шеей отрезана поперёк шеи у корпуса (HeadPivot — центр среза); нижняя челюсть отрезана по щели пасти и
   позади — у диска шарнира (Jaw — ось диска, вложена в голову).
+- сетка упрощена до лимита записи (10000 треугольников) внутри скрипта, пока швы UV ещё сварены (tools8a_kit.decimate_to).
 Подвижные узлы: все суставы вращаются вокруг оси X своего узла.
 brun.sh guard_dog_fix.py IN.glb OUT.glb
 """
@@ -23,6 +24,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from split_kit import *
 from fix_kit import tube, finish
+from tools8a_kit import decimate_to
 
 a = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT = a[0], a[1]
 root, body, bm = load(SRC, 'guard_dog'); mat = body.data.materials[0]
@@ -50,18 +52,11 @@ for nm, sx, XS, ZU, (y0, y1), foot, (hy, hz), (ky, kz), rear in LEGS:
     assert len(ids) < 2500, f'лапа {nm} не отделилась'
     D = take(bm, lambda c, f: f.index in ids)
     cap(D, src, None, 'leg' + nm)
-    if rear:   # верх бедра Tripo с внутренней стороны (позади мотора, ниже корпуса) остался на корпусе — после отражения
-               # лапы торчал бы шипом; прижимаем его к низу корпуса
-        ZS = ZU + 0.025; n_ = 0
-        for v in bm.verts:
-            if sx * v.co.x > 0.09 and hy + 0.02 < v.co.y < y1 and v.co.z < ZS: v.co.z = ZS; n_ += 1
-        print('STUB', nm, n_)
     xs = [v.co.x for v in D.verts]; XC = (min(xs) + max(xs)) / 2
     sh = [v.co for v in D.verts if abs(v.co.z - ZA) < 0.012]
     A = Vector((XC, (min(p.y for p in sh) + max(p.y for p in sh)) / 2, ZA))
     H = Vector((XC, hy, hz)); K = Vector((XC, ky, kz))
-    if rear:                                              # колено — вперёд
-        mirror(D, (0, hy, 0), 1); K.y = 2 * hy - K.y; A.y = 2 * hy - A.y
+    if rear: assert K.y > H.y and K.y > A.y, 'задний сустав должен выступать назад'
     u = Vector((0, H.y - K.y, H.z - K.z)).normalized(); l = Vector((0, A.y - K.y, A.z - K.z)).normalized()
     n = (u - l).normalized()
     cut(D, K, n, lambda c: (c - K).length < 0.13)
@@ -72,7 +67,7 @@ for nm, sx, XS, ZU, (y0, y1), foot, (hy, hz), (ky, kz), rear in LEGS:
     for b, s in ((F, 'foot'), (T, 'thigh'), (S, 'shin')): cap(b, name=s + nm)
     # ось-втулка колена (закрывает щель при сгибе), тон — с диска колена
     kx = [v.co.x for v in S.verts if (v.co - K).length < 0.05]
-    ky0 = K.y if not rear else 2 * hy - K.y                    # колено до отражения — для тона с исходной поверхности
+    ky0 = K.y
     rk = 0.024; ul = T.loops.layers.uv.active; uk = src.at(((min(kx) + max(kx)) / 2, ky0, K.z - 0.07))
     sd, cp, _, _ = tube(T, [Vector((min(kx) + 0.008, K.y, K.z)), Vector((max(kx) - 0.008, K.y, K.z))], rk, 16)
     for f in sd + cp:
@@ -109,4 +104,5 @@ for nm, (T, S, F, H, K, A) in legs.items():
     oS = node(S, 'Knee_' + nm, [mat], oT, K)
     node(F, 'Foot_' + nm, [mat], oS, A)
 print('HEADPIVOT', [round(x, 3) for x in HP], 'JAW', [round(x, 3) for x in JP])
+decimate_to(10000)
 finish(OUT)
