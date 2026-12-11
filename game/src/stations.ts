@@ -81,6 +81,7 @@ export const CELLS: Record<BuildingId, [number, number]> = {
   assembly_rig: [4, 3],
   forge: [3, 3],
   wardrobe: [2, 1],
+  stash_box: [2, 1],
 };
 
 /** Движение рабочих частей, пока идёт очередь (имена узлов — из описаний моделей) */

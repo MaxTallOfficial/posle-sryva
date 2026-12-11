@@ -49,6 +49,8 @@ export interface Shelter {
   quick: Quick
   /** Гардероб: снаряжение и прикид, надетое и образы (sim/wardrobe.ts). */
   wardrobe: Wardrobe
+  /** Ящик-хранилище (sim/stash.ts): вещь → штук. */
+  stash: Record<string, number>
 }
 
 /** Сырые записи сохранения с ключами, которых нет в реестре. */
@@ -85,7 +87,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(),
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {},
   }
 }
 
@@ -112,6 +114,7 @@ export function serializeShelter(s: Shelter): string {
     ...(Object.keys(s.visits).length ? { visits: s.visits } : {}),
     ...(s.quick.some((q) => q !== null) ? { quick: s.quick } : {}),
     ...(wardrobeEmpty(s.wardrobe) ? {} : { wardrobe: s.wardrobe }),
+    ...(Object.keys(s.stash).length ? { stash: s.stash } : {}),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -173,6 +176,8 @@ export function parseShelter(text: string, now: number): ParseResult {
       quick: raw.quick === undefined ? makeQuick() : readQuick(raw.quick),
       // поля нет в записях до 2026-12-10 (гардероб). Вещь мода, которой нет, возвращается в потерянное и не пропадает
       wardrobe: raw.wardrobe === undefined ? makeWardrobe() : readWardrobe(raw.wardrobe, L.storage),
+      // поля нет в записях до 2026-12-11 (ящик). Вещь мода, которой нет, возвращается в потерянное
+      stash: raw.stash === undefined ? {} : readStash(raw.stash, L.storage),
     }
     advance(shelter.base, now)
     // снаряжение со склада переезжает в гардероб, когда он построен (старые записи, мод вернулся)
@@ -421,6 +426,17 @@ function readQuick(v: unknown): Quick {
     if (Object.hasOwn(RESOURCES, x) && quickKind(x as ResourceId) !== null) q[i] = x as ResourceId
   })
   return q
+}
+
+function readStash(v: unknown, lostStorage: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [id, n] of Object.entries(obj(v, 'ящик'))) {
+    const k = int(n, 'ящик')
+    if (!anyKey(id)) fail('ящик')
+    if (!Object.hasOwn(RESOURCES, id)) lostStorage[id] = (lostStorage[id] ?? 0) + k
+    else if (k > 0) out[id] = k
+  }
+  return out
 }
 
 function readWardrobe(v: unknown, stash: Record<string, number>): Wardrobe {

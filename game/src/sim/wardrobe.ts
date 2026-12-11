@@ -82,7 +82,7 @@ export function haveGear(s: Shelter, id: string): number {
   return wardrobeLevel(s) > 0 ? (s.wardrobe.items[id] ?? 0) : s.storage.count(id as ResourceId)
 }
 
-function take(s: Shelter, id: string): boolean {
+export function takeGear(s: Shelter, id: string): boolean {
   if (haveGear(s, id) < 1) return false
   if (wardrobeLevel(s) > 0) {
     if (--s.wardrobe.items[id] === 0) delete s.wardrobe.items[id]
@@ -90,7 +90,7 @@ function take(s: Shelter, id: string): boolean {
   return true
 }
 
-function put(s: Shelter, id: string): void {
+export function putGear(s: Shelter, id: string): void {
   if (wardrobeLevel(s) > 0) s.wardrobe.items[id] = (s.wardrobe.items[id] ?? 0) + 1
   else s.storage.add(id as ResourceId, 1)
 }
@@ -115,9 +115,9 @@ export function equip(s: Shelter, id: string, slot?: GearSlot): WearResult {
   const fits = slotsFor(kind)
   if (slot !== undefined && !fits.includes(slot)) return { ok: false, reason: 'bad_slot' }
   const to = slot ?? fits.find((x) => !s.wardrobe.equipped[x]) ?? fits[0]
-  if (!take(s, id)) return { ok: false, reason: 'none' }
+  if (!takeGear(s, id)) return { ok: false, reason: 'none' }
   const prev = s.wardrobe.equipped[to]
-  if (prev) put(s, prev)
+  if (prev) putGear(s, prev)
   s.wardrobe.equipped[to] = id
   return { ok: true }
 }
@@ -126,7 +126,7 @@ export function unequip(s: Shelter, slot: GearSlot): WearResult {
   const prev = s.wardrobe.equipped[slot]
   if (!prev) return { ok: false, reason: 'none' }
   delete s.wardrobe.equipped[slot]
-  put(s, prev)
+  putGear(s, prev)
   return { ok: true }
 }
 
@@ -185,7 +185,7 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
   if (RESOURCES[id as ResourceId].unique) return { ok: false, reason: 'unique' }
   const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
   if (!r) return { ok: false, reason: 'no_recipe' }
-  if (!take(s, id)) return { ok: false, reason: 'none' }
+  if (!takeGear(s, id)) return { ok: false, reason: 'none' }
   const items: Partial<Record<ResourceId, number>> = {}
   for (const [res, n] of Object.entries(r.cost)) {
     if (NOT_BACK.test(res) || !n) continue
@@ -197,7 +197,12 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
 
 export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' | 'unique' }
 
-/** Цена продажи снаряжения (временно, по совету дизайна): половина суммы цен материалов рецепта, не меньше 1; с ядром или доработкой — не продаётся. */
+/** Множитель износа цены продажи (0..1). Износа у снаряжения пока нет — всегда 1; когда появится, подставить сюда (q-028). */
+export function wearFactor(_id: string): number {
+  return 1
+}
+
+/** Цена продажи снаряжения (q-028): половина суммы цен материалов рецепта с учётом износа, не меньше 1 и всегда ниже покупки; с ядром или доработкой — не продаётся. */
 export function gearSellPrice(id: string): number | null {
   if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return null
   const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
@@ -207,7 +212,7 @@ export function gearSellPrice(id: string): number | null {
     if (NOT_BACK.test(res)) return null
     sum += (RESOURCES[res as ResourceId]?.sell ?? 0) * (n ?? 0)
   }
-  return Math.max(1, Math.floor(sum / 2))
+  return Math.max(1, Math.floor((sum / 2) * wearFactor(id)))
 }
 
 /** Продать вещь из гардероба (не надетую) торговцу: кредиты сразу, цена не падает. */
@@ -217,7 +222,7 @@ export function sellGear(s: Shelter, id: string): SellGearResult {
   if (!Object.hasOwn(RECIPES, id)) return { ok: false, reason: 'no_recipe' }
   const price = gearSellPrice(id)
   if (price === null) return { ok: false, reason: 'has_core' }
-  if (!take(s, id)) return { ok: false, reason: 'none' }
+  if (!takeGear(s, id)) return { ok: false, reason: 'none' }
   s.credits += price
   return { ok: true, credits: price }
 }
