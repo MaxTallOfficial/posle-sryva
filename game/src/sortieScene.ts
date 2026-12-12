@@ -13,6 +13,10 @@ import mowerUrl from '../../art/export/mower.glb?url';
 import { Mower, loadMowerFaces } from './mower';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
 import supplyBoxUrl from '../../art/export/supply_box.glb?url';
+import containerUrl from '../../art/export/loot_container.glb?url';
+import fenceUrl from '../../art/export/fence_junkyard.glb?url';
+import gateUrl from '../../art/export/gate_junk_road.glb?url';
+import packUrl from '../../art/export/pack_cloth.glb?url';
 import { createGround } from './ground';
 import type { Hero, Rect } from './hero';
 import type { HeroModel } from './heroModel';
@@ -71,12 +75,15 @@ const DEATH_PAUSE = 2.5;
 /** обыск: стоять рядом столько секунд, не дальше LOOT_RADIUS */
 const LOOT_SEC = 2, LOOT_RADIUS = 1.6;
 /** ящики по номерам LOOT_SPOTS после трёх остовов; тело и выход */
-const BOXES: { at: Point; url: string; yaw: number }[] = [
+/** at — где стоять для обыска; модель и круги коллизии отдельно, если вещь большая */
+const BOXES: { at: Point; url: string; yaw: number; model?: Point; solid?: (Point & { r: number })[] }[] = [
   { at: { x: CENTER.x - 9, z: CENTER.z - 7 }, url: toolboxUrl, yaw: 0.6 },
   { at: { x: CENTER.x + 8, z: CENTER.z - 8 }, url: toolboxUrl, yaw: -0.5 },
   { at: { x: CENTER.x - 10, z: CENTER.z + 2 }, url: toolboxUrl, yaw: 1.5 },
   { at: { x: CENTER.x + 10, z: CENTER.z - 1 }, url: supplyBoxUrl, yaw: -1.4 },
-  { at: { x: CENTER.x, z: CENTER.z - 10 }, url: supplyBoxUrl, yaw: 0.2 },
+  // морской контейнер лежит вдоль дальнего забора, обыскивают его с длинной стороны
+  { at: { x: CENTER.x, z: CENTER.z - 8.4 }, url: containerUrl, yaw: Math.PI / 2, model: { x: CENTER.x, z: CENTER.z - 10.5 },
+    solid: [-2, 0, 2].map((dx) => ({ x: CENTER.x + dx, z: CENTER.z - 10.5, r: 1.3 })) },
 ];
 const BODY_AT = { x: CENTER.x - 4, z: CENTER.z + 6 };
 const EXIT_AT = { x: CENTER.x, z: CENTER.z + 10.5 };
@@ -104,6 +111,7 @@ export class SortieScene {
   private aim: Point | null = null;
   private ground: Mesh | null = null;
   private boxes: TransformNode[] = [];
+  private decor: TransformNode[] = [];
   private bodyBox: TransformNode | null = null;
   private exit: Mesh | null = null;
   private lootBar: { bar: TransformNode; fill: Mesh } | null = null;
@@ -145,7 +153,7 @@ export class SortieScene {
   /** машины для коллизий героя */
   circles() {
     if (!this.fight) return [];
-    return [...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
+    return [...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
   }
 
   async enter(): Promise<void> {
@@ -157,7 +165,9 @@ export class SortieScene {
       this.fight = makeFight(this.d.save.shelter, FOES);
       this.d.save.act({ t: 'fight_start' });
       const s = this.d.save.shelter;
-      this.boxes.forEach((b, i) => b.setEnabled(!s.looted.includes(FOES.length + i)));
+      // большое не исчезает и после обыска
+      this.boxes.forEach((b, i) => b.setEnabled(!!BOXES[i].solid || !s.looted.includes(FOES.length + i)));
+      for (const m of this.decor) m.setEnabled(true);
       this.bodyBox?.setEnabled(s.body !== null);
       this.exit?.setEnabled(true);
       this.looting = { spot: -2, left: 0 };
@@ -203,6 +213,7 @@ export class SortieScene {
     this.exit?.setEnabled(false);
     this.bodyBox?.setEnabled(false);
     for (const b of this.boxes) b.setEnabled(false);
+    for (const m of this.decor) m.setEnabled(false);
     this.fight = null;
     for (const b of this.bodies) { b.mower.setState('idle'); b.mower.holder.setEnabled(false); b.bar.setEnabled(false); }
     this.hud?.show(false);
@@ -231,8 +242,10 @@ export class SortieScene {
       this.d.outline(asset.meshes.filter(isDetail), 1, true);
       this.bodies.push({ mower, ...this.makeBar(i), shown: 0, last: 0 });
     }
-    for (const b of BOXES) this.boxes.push(await this.prop(b.url, b.at, b.yaw, 1));
-    this.bodyBox = await this.prop(supplyBoxUrl, BODY_AT, 0.9, 0.55);
+    for (const b of BOXES) this.boxes.push(await this.prop(b.url, b.model ?? b.at, b.yaw, 1));
+    this.bodyBox = await this.prop(packUrl, BODY_AT, 0.9, 1.4);
+    // ворота в южной стене за кругом выхода, по сторонам — забор Свалки
+    this.decor = [await this.prop(gateUrl, { x: CENTER.x, z: CENTER.z + HALF + 0.6 }, 0, 1), ...(await this.fence())];
     this.lootBar = this.makeBar(FOES.length);
     const mat = new StandardMaterial('sortieExit', scene);
     mat.disableLighting = true;
@@ -282,6 +295,59 @@ export class SortieScene {
     }
     this.d.outline(asset.meshes.filter((m) => m.getTotalVertices() > 0), 1);
     return holder;
+  }
+
+  /** Забор по краю площадки: секции склеены в одну сетку, чтобы не рисовать полсотни раз. */
+  private async fence(): Promise<Mesh[]> {
+    const asset = await ImportMeshAsync(fenceUrl, this.d.scene, { pluginExtension: '.glb' });
+    this.d.toonify(asset.meshes);
+    const parts = asset.meshes.filter((m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0);
+    const edge = HALF + 0.6;
+    /** прогон забора: от a до b по одной координате */
+    const run = (from: number, to: number, place: (t: number) => [number, number, number]): Mesh[] => {
+      const n = Math.max(1, Math.round((to - from) / 2.5));
+      const step = (to - from) / n;
+      return Array.from({ length: n }, (_, i) => {
+        const [x, z, yaw] = place(from + step * (i + 0.5));
+        const holder = new TransformNode('fenceAt', this.d.scene);
+        holder.position.set(x, 0, z);
+        holder.rotation.y = yaw;
+        holder.scaling.x = step / 2.5;
+        return parts.map((m) => {
+          const copy = m.clone(`fence_${m.name}`, null)!;
+          m.computeWorldMatrix(true);
+          holder.computeWorldMatrix(true);
+          copy.setPreTransformMatrix(m.getWorldMatrix().multiply(holder.getWorldMatrix()));
+          return copy;
+        });
+      }).flat();
+    };
+    const copies = [
+      ...run(-edge, edge, (t) => [CENTER.x + t, CENTER.z - edge, 0]),
+      ...run(-edge, -3.1, (t) => [CENTER.x + t, CENTER.z + edge, 0]),
+      ...run(3.1, edge, (t) => [CENTER.x + t, CENTER.z + edge, 0]),
+      ...run(-edge, edge, (t) => [CENTER.x - edge, CENTER.z + t, Math.PI / 2]),
+      ...run(-edge, edge, (t) => [CENTER.x + edge, CENTER.z + t, Math.PI / 2]),
+    ];
+    return parts.map((part) => {
+      const same = copies.filter((c) => c.name === `fence_${part.name}`);
+      for (const c of same) {
+        // положение секции целиком в preTransform: родитель модели (разворот glTF) уже учтён
+        c.parent = null;
+        c.position.setAll(0);
+        c.rotationQuaternion = null;
+        c.rotation.setAll(0);
+        c.scaling.setAll(1);
+        c.computeWorldMatrix(true);
+      }
+      const merged = Mesh.MergeMeshes(same, true, true)!;
+      merged.isPickable = false;
+      merged.receiveShadows = true;
+      this.d.shadow(merged);
+      this.d.outline([merged], 1);
+      part.setEnabled(false);
+      return merged;
+    });
   }
 
   private sayItems(items: Partial<Record<string, number>>): void {
