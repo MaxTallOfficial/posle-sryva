@@ -56,17 +56,33 @@ export interface Sortie { at: number; bag: Yield; searched: number[]; pockets?: 
 
 export const POCKETS = 4
 
-/** Что берётся с собой: пока в «Сборах» карманы не выбирают, по очереди — лечение, патроны, еда, ремнабор, состав. */
+/** Сколько этой вещи влезает в один карман; 0 — в карман не кладут */
+export function pocketLimit(id: string): number {
+  if (!Object.hasOwn(RESOURCES, id)) return 0
+  const use = RESOURCES[id as ResourceId].use
+  return use || id === AMMO || id === KIT_ID ? stack(id) : 0
+}
+
+/** Что берётся с собой: выбранное в «Сборах»; ничего не выбрано — лечение, патроны, еда, ремнабор, состав. */
 function fillPockets(s: Shelter): Yield {
+  const pockets: Yield = {}
+  const take = (id: ResourceId): boolean => {
+    const n = Math.min(s.storage.count(id), pocketLimit(id))
+    if (n <= 0 || !s.storage.take({ [id]: n } as Yield)) return false
+    pockets[id] = (pockets[id] ?? 0) + n
+    return true
+  }
+  const chosen = (s.pockets ?? []).filter((id): id is string => !!id)
+  if (chosen.length) {
+    for (const id of chosen.slice(0, POCKETS)) take(id as ResourceId)
+    return pockets
+  }
   const gun = [s.wardrobe.equipped.weapon1, s.wardrobe.equipped.weapon2].some((id) => id && gearStats(id)?.mag !== undefined)
   const food = Object.values(RESOURCES).filter((r) => r.use?.food).map((r) => r.id as ResourceId)
     .sort((a, b) => s.storage.count(b) - s.storage.count(a))[0]
   const order = [HEAL_ITEM.bandage, HEAL_ITEM.medkit, ...(gun ? [AMMO] : []), food, KIT_ID, 'med_tonic'] as ResourceId[]
-  const pockets: Yield = {}
-  for (const id of order) {
-    const n = Math.min(s.storage.count(id), stack(id))
-    if (n > 0 && Object.keys(pockets).length < POCKETS && s.storage.take({ [id]: n } as Yield)) pockets[id] = n
-  }
+  let used = 0
+  for (const id of order) if (used < POCKETS && id && take(id)) used++
   return pockets
 }
 

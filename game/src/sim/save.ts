@@ -61,6 +61,8 @@ export interface Shelter {
   sortie: Sortie | null
   /** рюкзак на теле после смерти в вылазке */
   body: Yield | null
+  /** что игрок положил по карманам в «Сборах» (4 ячейки); нет поля — берётся само */
+  pockets?: (string | null)[]
   /** осмотренные ящики локации в двухчасовой отрезок lootSlot (номера мест LOOT_SPOTS) */
   looted: number[]
   /** что не влезло в рюкзак и осталось в ящике (по номеру места) */
@@ -153,6 +155,7 @@ export function serializeShelter(s: Shelter): string {
     ...(s.slotsBought ? { slotsBought: s.slotsBought } : {}),
     ...(s.sortie ? { sortie: s.sortie } : {}),
     ...(s.body ? { body: s.body } : {}),
+    ...(s.pockets?.some(Boolean) ? { pockets: s.pockets } : {}),
     ...(s.looted.length ? { looted: s.looted } : {}),
     ...(s.lootSlot ? { lootSlot: s.lootSlot } : {}),
     ...(Object.keys(s.lootLeft).length ? { lootLeft: s.lootLeft } : {}),
@@ -225,6 +228,7 @@ export function parseShelter(text: string, now: number): ParseResult {
       // вылазка: чего в записях нет — того нет; вещь убранного мода из рюкзака выпадает
       sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched), ...(isRecord(raw.sortie.pockets) ? { pockets: readBag(raw.sortie.pockets) } : {}) } : null,
       body: isRecord(raw.body) ? readBag(raw.body) : null,
+      ...(Array.isArray(raw.pockets) ? { pockets: raw.pockets.slice(0, 4).map((id) => (typeof id === 'string' && Object.hasOwn(RESOURCES, id) ? id : null)) } : {}),
       looted: readSpots(raw.looted),
       lootLeft: isRecord(raw.lootLeft) ? Object.fromEntries(Object.entries(raw.lootLeft).filter(([, v]) => isRecord(v)).map(([k, v]) => [k, readBag(v as Record<string, unknown>)])) : {},
       lootSlot: typeof raw.lootSlot === 'number' ? raw.lootSlot : 0,

@@ -1,7 +1,7 @@
 // Карманы (Сценарии — правила): 4 стопки расходников уходят в вылазку, при гибели лежат на теле.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, makeFight, makeShelter, parseShelter, serializeShelter, stock } from '../src/sim/index.ts';
+import { act, makeFight, makeShelter, parseShelter, pocketLimit, serializeShelter, stock } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 13, 12);
 const NO_WEAR = { weapon1: 0, weapon2: 0, armor: 0 };
@@ -47,4 +47,24 @@ test('карманов четыре, с ружьём берутся и патр�
   const r = parseShelter(serializeShelter(s), T0);
   assert.ok(r.ok);
   assert.deepEqual(r.shelter.sortie!.pockets, s.sortie!.pockets);
+});
+
+test('выбранные карманы: берётся по ним, пустой выбор — авто; лишнее в карман не кладётся', () => {
+  const s = makeShelter();
+  s.storage.add('med_bandage', 30);
+  s.storage.add('food_canned', 5);
+  const bad = act(s, { t: 'set_pockets', items: ['res_scrap_iron', null, null, null] }, T0);
+  assert.equal(bad.t, 'bad');
+  act(s, { t: 'set_pockets', items: ['food_canned', null, 'med_bandage', 'med_bandage'] }, T0);
+  const r = parseShelter(serializeShelter(s), T0);
+  assert.ok(r.ok);
+  assert.deepEqual(r.shelter.pockets, ['food_canned', null, 'med_bandage', 'med_bandage']);
+  act(s, { t: 'fight_start' }, T0);
+  assert.deepEqual(s.sortie!.pockets, { food_canned: 5, med_bandage: 30 });
+  end(s, false, {});
+  act(s, { t: 'set_pockets', items: [null, null, null, null] }, T0);
+  act(s, { t: 'fight_start' }, T0);
+  assert.deepEqual(s.sortie!.pockets, { med_bandage: 20, food_canned: 5 });
+  assert.equal(pocketLimit('ammo_scrap'), 50);
+  assert.equal(pocketLimit('res_scrap_iron'), 0);
 });

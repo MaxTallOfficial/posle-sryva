@@ -1,4 +1,4 @@
-import { LOOT_SPOTS, endSortie, search, spendCarried, startSortie, takeBody, type SpotLoot } from './loot.ts'
+import { LOOT_SPOTS, POCKETS, endSortie, pocketLimit, search, spendCarried, startSortie, takeBody, type SpotLoot } from './loot.ts'
 // Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
 // сервер применяет то же действие этим же кодом и сверяет итог: так добычу, износ и таймеры считает сервер,
 // а не присланное сохранение. Здесь нет ни часов, ни Math.random: время — в действии, случай — из shelter.rng.
@@ -65,6 +65,7 @@ export type Action =
   | { t: 'fight_start' }
   | { t: 'loot'; spot: number }
   | { t: 'loot_body' }
+  | { t: 'set_pockets'; items: (string | null)[] }
   /** wear — износ, набранный в бою к этому мигу (ремнабор в вылазке) */
   | { t: 'repair_kit'; slot: GearSlot; wear?: { weapon1: number; weapon2: number; armor: number } }
   | { t: 'stash_put'; item: string; n: number }
@@ -137,6 +138,7 @@ export type ActResult =
   | { t: 'fight_end'; items: Yield }
   | { t: 'fight_start' }
   | ({ t: 'loot' } & SpotLoot)
+  | { t: 'set_pockets' }
   | ({ t: 'repair_kit' } & KitResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
@@ -267,6 +269,8 @@ export function badAction(a: unknown): string | null {
     case 'fight_start':
     case 'loot_body':
       return null
+    case 'set_pockets':
+      return Array.isArray(x.items) && x.items.length === POCKETS && x.items.every((id) => id === null || (typeof id === 'string' && pocketLimit(id) > 0)) ? null : 'карманы'
     case 'loot':
       return Number.isInteger(x.spot) && (x.spot as number) >= 0 && (x.spot as number) < LOOT_SPOTS.length ? null : 'обыск'
     case 'fight_end': {
@@ -457,6 +461,9 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'fight_start' }
     case 'loot':
       return { t: 'loot', ...search(s, a.spot, now, shelterRng(s)) }
+    case 'set_pockets':
+      s.pockets = a.items.slice()
+      return { t: 'set_pockets' }
     case 'loot_body':
       return { t: 'loot', ...takeBody(s) }
     case 'fight_end': {
