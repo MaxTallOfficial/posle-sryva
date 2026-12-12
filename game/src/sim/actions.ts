@@ -17,6 +17,7 @@ import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
 import { AMMO, HEAL_ITEM, type FightReport } from './fight.ts'
 import { applyFightWear, settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
 import { holdings, isLocked, markSeen, noteArrivals, sellTool, setLocked, type SellToolResult } from './stock.ts'
+import { COLOR_ZONES, DYES, isColor, removePreset, renamePreset, setColor, unlockDye, type LookResult, type PresetKind } from './look.ts'
 import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
@@ -72,6 +73,11 @@ export type Action =
   | { t: 'outfit_apply'; n: number }
   | { t: 'set_save'; n: number }
   | { t: 'set_apply'; n: number }
+  | { t: 'dye_unlock'; item: string }
+  | { t: 'color'; item: string; zone: number; color: string | null }
+  | { t: 'armor_show'; on: boolean }
+  | { t: 'preset_name'; kind: PresetKind; n: number; name: string }
+  | { t: 'preset_remove'; kind: PresetKind; n: number }
   /** пройти выполненные шаги обучения */
   | { t: 'sync' }
   /** кнопки отладки; сервер принимает только в режиме разработки */
@@ -123,6 +129,11 @@ export type ActResult =
   | ({ t: 'outfit_apply' } & OutfitResult)
   | ({ t: 'set_save' } & OutfitResult)
   | ({ t: 'set_apply' } & OutfitResult)
+  | ({ t: 'dye_unlock' } & LookResult)
+  | ({ t: 'color' } & LookResult)
+  | { t: 'armor_show' }
+  | ({ t: 'preset_name' } & LookResult)
+  | ({ t: 'preset_remove' } & LookResult)
   | { t: 'sync'; ok: true; steps: Step[] }
   | { t: 'dev'; ok: boolean }
   /** действие не прошло проверку формы: так бывает только у подделки или у старой версии игры */
@@ -194,6 +205,15 @@ export function badAction(a: unknown): string | null {
       return has(RESOURCES, x.item) ? null : 'снаряжение'
     case 'calendar_claim':
       return null
+    case 'dye_unlock':
+      return has(DYES, x.item) ? null : 'краситель'
+    case 'color':
+      return has(RESOURCES, x.item) && Number.isInteger(x.zone) && (x.zone as number) >= 0 && (x.zone as number) < COLOR_ZONES && (x.color === null || (typeof x.color === 'string' && isColor(x.color))) ? null : 'цвет'
+    case 'armor_show':
+      return typeof x.on === 'boolean' ? null : 'броня'
+    case 'preset_name':
+    case 'preset_remove':
+      return (x.kind === 'sets' || x.kind === 'outfits') && Number.isInteger(x.n) && (x.n as number) >= 0 && (x.n as number) < 5 && (x.t === 'preset_remove' || (typeof x.name === 'string' && x.name.length <= 60)) ? null : 'комплект'
     case 'sell_tool':
       return Number.isInteger(x.tool) && (x.tool as number) >= 0 ? null : 'инструмент'
     case 'lock':
@@ -394,6 +414,17 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'set_save', ...saveSet(s, a.n) }
     case 'set_apply':
       return { t: 'set_apply', ...applySet(s, a.n) }
+    case 'dye_unlock':
+      return { t: 'dye_unlock', ...unlockDye(s, a.item) }
+    case 'color':
+      return { t: 'color', ...setColor(s, a.item, a.zone, a.color) }
+    case 'armor_show':
+      s.wardrobe.hideArmor = !a.on
+      return { t: 'armor_show' }
+    case 'preset_name':
+      return { t: 'preset_name', ...renamePreset(s, a.kind, a.n, a.name) }
+    case 'preset_remove':
+      return { t: 'preset_remove', ...removePreset(s, a.kind, a.n) }
     case 'sync':
       return { t: 'sync', ok: true, steps: syncTutorial(s, now) }
     case 'dev': {

@@ -36,6 +36,7 @@ export interface ResourceDef {
 
 /** Что умеет вещь героя. Нет поля — не относится к этому виду вещи. */
 export interface GearStats {
+  tier?: number
   /** вид удара ближнего оружия: рубящее, дробящее, колющее */
   hit?: 'slash' | 'blunt' | 'stab'
   /** урон за удар или выстрел, до брони */
@@ -607,7 +608,8 @@ function fnv(s: string): string {
   return (h >>> 0).toString(16).padStart(8, '0')
 }
 
-const GEAR_NUMBERS = { dmg: [0, 10000], rate: [0.05, 100], range: [0.5, 100], pellets: [1, 100], mag: [1, 1000], durability: [1, 100000], armor: [0, 1000], speed: [-1, 1], slots: [0, 100] } as const
+const GEAR_NUMBERS = {
+  tier: [1, 10], dmg: [0, 10000], rate: [0.05, 100], range: [0.5, 100], pellets: [1, 100], mag: [1, 1000], durability: [1, 100000], armor: [0, 1000], speed: [-1, 1], slots: [0, 100] } as const
 
 function readGear(errors: string[], where: string, v: unknown): GearStats | undefined {
   if (!isObj(v)) {

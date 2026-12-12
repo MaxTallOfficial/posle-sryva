@@ -520,6 +520,16 @@ function readWardrobe(v: unknown, stash: Record<string, number>): Wardrobe {
       w[key].push(out)
     }
   }
+  w.dyes = list(r.dyes ?? [], 'красители').map((x) => (typeof x === 'string' && anyKey(x) ? x : fail('красители')))
+  for (const [id, zones] of Object.entries(obj(r.colors ?? {}, 'цвета'))) {
+    if (!anyKey(id)) fail('цвета')
+    w.colors[id] = list(zones, 'цвета').map((x) => (x === null || (typeof x === 'string' && anyKey(x)) ? x : fail('цвета')))
+  }
+  for (const [key, name] of Object.entries(obj(r.names ?? {}, 'имена'))) {
+    if (!/^(sets|outfits):\d+$/.test(key) || typeof name !== 'string') fail('имена')
+    w.names[key] = name as string
+  }
+  w.hideArmor = r.hideArmor === true
   readLooks('outfits', 'гардероб, образы')
   readLooks('sets', 'гардероб, комплекты')
   if (r.sets === undefined) {

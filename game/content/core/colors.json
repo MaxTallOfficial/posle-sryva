@@ -1,0 +1,27 @@
+{
+  "free": {
+    "raw": { "name": "Небелёный", "hex": "#CFC8B4" },
+    "bleached": { "name": "Белёный", "hex": "#ECEDE7" },
+    "sand": { "name": "Песок", "hex": "#C2A77C" },
+    "khaki": { "name": "Хаки", "hex": "#8A8A5C" },
+    "olive": { "name": "Олива", "hex": "#5B5B35" },
+    "earth": { "name": "Земля", "hex": "#6B4C32" },
+    "brick": { "name": "Кирпич", "hex": "#8A4A3C" },
+    "asphalt": { "name": "Асфальт", "hex": "#8D9093" },
+    "graphite": { "name": "Графит", "hex": "#3E4247" },
+    "night": { "name": "Ночь", "hex": "#1F2A44" },
+    "smoke": { "name": "Дым", "hex": "#5E6E7E" },
+    "coal": { "name": "Уголь", "hex": "#1A1A1C" }
+  },
+  "dyes": {
+    "dye_daisy": { "name": "Ромашка", "hex": "#E8D44D" },
+    "dye_carrot": { "name": "Морковь", "hex": "#E07B2E" },
+    "dye_raspberry": { "name": "Малина", "hex": "#B02E6A" },
+    "dye_blueberry": { "name": "Черника", "hex": "#2D3A8C" },
+    "dye_cornflower": { "name": "Василёк", "hex": "#4B8BD6" },
+    "dye_verdigris": { "name": "Медная зелень", "hex": "#3FA58A" },
+    "dye_rare_lilac": { "name": "Сирень", "hex": "#A58BC9" },
+    "dye_rare_turquoise": { "name": "Бирюза", "hex": "#1FB5B0" },
+    "dye_rare_lime": { "name": "Лайм", "hex": "#A5D13A" }
+  }
+}

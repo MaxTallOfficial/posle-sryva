@@ -68,14 +68,20 @@ export interface Wardrobe {
   outfits: (Partial<Record<GearSlot, string>> | null)[]
   /** Сохранённые комплекты снаряжения: только оружие, броня, рюкзак. Считаются отдельно от образов (решено 2026-12-11, q-022). */
   sets: (Partial<Record<GearSlot, string>> | null)[]
+  /** Открытые красители, цвета зон по видам вещей, имена комплектов и образов ('sets:0'), скрыта ли броня (sim/look.ts). */
+  dyes: string[]
+  colors: Record<string, (string | null)[]>
+  names: Record<string, string>
+  hideArmor: boolean
 }
 
-export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, left: {}, worn: {}, outfits: [], sets: [] })
+export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, left: {}, worn: {}, outfits: [], sets: [], dyes: [], colors: {}, names: {}, hideArmor: false })
 
 export const isFitSlot = (slot: GearSlot): boolean => slot.startsWith('fit_')
 
 export const wardrobeEmpty = (w: Wardrobe): boolean =>
-  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && w.outfits.length === 0 && w.sets.length === 0
+  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && w.outfits.length === 0 && w.sets.length === 0 &&
+  w.dyes.length === 0 && Object.keys(w.colors).length === 0 && Object.keys(w.names).length === 0 && !w.hideArmor
 
 /** Уровень гардероба: 0 — не построен. */
 export const wardrobeLevel = (s: Shelter): number => s.base.buildings.wardrobe?.level ?? 0
