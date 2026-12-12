@@ -470,6 +470,13 @@
    "w": 1280,
    "x": 2760,
    "y": 5300
+  },
+  "C_storage_pc.dc.html": {
+   "x": 200,
+   "y": 3850,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: склад"
   }
  },
  "createdOnFiles": {
@@ -579,6 +586,7 @@
   "C_chest_loot-0wpl.dc.html",
   "C_chest_store.dc.html",
   "C_chest_pc.dc.html",
+  "C_storage_pc.dc.html",
   "C_map.dc.html",
   "C_map_pc.dc.html",
   "C_sortie2_a.dc.html",
