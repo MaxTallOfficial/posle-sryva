@@ -148,7 +148,7 @@
 .sw .sw-go { height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; background: var(--ui-action); color: var(--ui-ink);
   font-size: var(--t16); font-weight: 600; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
 .sw .sw-go:active { filter: brightness(.9); }
-.sw .sw-go:disabled { opacity: .4; }
+.sw .sw-go:disabled { background: #3a3d40; color: #8b9094; cursor: default; }
 .sw .sw-sell .sw-go { flex: 1 0 100%; }
 .sw.pc .sw-sell .sw-go { flex: 1 1 0; height: 52px; min-width: 0; }
 .sw-coin { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-ink); }
