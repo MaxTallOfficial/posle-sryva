@@ -1,65 +1,64 @@
-// Окно производства в языке «Журнал»: один шаблон на верстак, лесопилку, плавильню, камнерезку, ткацкий станок.
-// Макет — холст, ряд «Р3», артборд r3_bench (ПК); на телефоне тот же разворот плотнее.
-// Слева крафт-лист: вкладки, рецепты, «Со склада». Справа бумага: карточка вещи, «Нужно», «Где взять?», «Сделать», очередь.
-// Правила: design/Интерфейс — визуальный язык.md §6.2–6.3; Интерфейс и уведомления 3.2 (№15). Тексты черновые.
+// Окно станка, Интерфейс 2.0: макеты ui2 C_craft, C_craft_pc, C_s_queue_full, C_s_repair, C_s_where,
+// C_s_build_menu, C_s_build_progress. Постройка с рецептами — на весь экран; без рецептов, сломанная
+// или строящаяся — панель справа, двор виден. Цифры — из реестра и sim, здесь только разметка.
+import './theme.css';
 import './craft.css';
 import {
-  BUILDINGS, NODES, RECIPES, TOOLS, canEnqueue, entries, queueSize, schedule,
-  type BuildingId, type NodeDef, type NodeId, type RecipeDef, type RecipeId, type ResourceId, type ToolId, type Yield,
+  BUILDINGS, NODES, RECIPES, TOOLS, canEnqueue, categoryOf, entries, gearStats, itemLinks, maxDurability,
+  queueSize, repairQuote, schedule, slotDurability, wearShare, WORN_SHARE,
+  type BuildingId, type Category, type GearSlot, type NodeDef, type NodeId, type RecipeId, type RepairTarget,
+  type ResourceId, type ToolId, type Yield,
 } from '../sim/index.ts';
+import { device } from '../device';
+import type { Opened } from '../saveStore';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
-import { itemArt } from './itemArt';
-import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, TAB_NAME, duration, levelNeed } from '../strings';
+import { ui } from './hudIcons';
+import { itemArt, silhouette } from './itemArt';
+import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, duration, levelNeed } from '../strings';
 
-/** «Каркас I» → «каркас I»: строчная только первая буква */
 const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const num = (n: number) => n.toLocaleString('ru-RU');
 
-/** Миниатюра предмета; у плат значков пока нет — первая буква в лунке */
-function pic(name: string, size: number) {
-  const u = iconUrl(name) ?? itemArt(name);
-  const label = ITEM_NAME[name as ResourceId] ?? name;
+const itemName = (id: string) => (ITEM_NAME as Record<string, string>)[id] ?? id;
+const tierOf = (id: string) => Math.min(4, TOOLS[id as ToolId]?.tier ?? gearStats(id)?.tier ?? 0);
+const tier = (id: string) => `style="--q:var(--ui-tier-${tierOf(id)});--d:${tierOf(id)}"`;
+
+function pic(id: string, size: number) {
+  const u = iconUrl(id) ?? itemArt(id);
   return u
-    ? `<img src="${u}" alt="" width="${size}" height="${size}">`
-    : `<i class="cw-noicon" style="width:${size}px;height:${size}px">${esc(label.slice(0, 1))}</i>`;
+    ? `<img src="${u}" alt="" width="${size}" height="${size}" draggable="false">`
+    : `<i class="cw-shape" style="width:${size}px;height:${size}px">${silhouette(id, Math.round(size * 0.8))}</i>`;
 }
 
-const CHECK = '<svg class="cw-mark" width="14" height="14" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-ready"/></svg>';
-const LACK = '<svg class="cw-mark" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="3" width="12" height="9" rx="1" fill="#C9A06A" stroke="#231C15" stroke-width="1.4"/><path d="M4 7.5H10" stroke="#231C15" stroke-width="2" stroke-linecap="round"/></svg>';
-const LOCK = '<svg class="cw-lock" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="#3B3328"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#3B3328" stroke-width="1.8"/></svg>';
-
-/** Откуда берётся ресурс: точки двора и постройки, которые его делают */
-function sources(res: ResourceId): string[] {
-  const out: string[] = [];
-  for (const [id, def] of Object.entries(NODES) as [NodeId, NodeDef][]) {
-    const n = def.yield[res];
-    if (!n || id === 'stump') continue;
-    const how = def.mode === 'hand' ? HOW.hand : HOW[def.tool];
-    out.push(`${NODE_NAME[id]} — ${how}, ${n}${def.mode === 'hand' && def.units > 1 ? ` за раз` : ''}`);
-  }
-  for (const r of Object.values(RECIPES) as RecipeDef[]) {
-    if (!('items' in r.gives) || !r.gives.items[res]) continue;
-    const from = entries(r.cost).map(([id, k]) => `${k} ${low(ITEM_NAME[id])}`).join(', ');
-    out.push(`${BUILDING_NAME[r.building]} — из: ${from}`);
-  }
-  return out.slice(0, 3);
+/** Первое, что даёт рецепт, и сколько */
+function made(r: RecipeId): { id: string; n: number } {
+  const g = RECIPES[r].gives;
+  if ('tool' in g) return { id: g.tool, n: 1 };
+  const [id, n] = entries(g.items)[0];
+  return { id, n: n! };
 }
 
-/** Строка под названием: что это за вещь */
-function about(recipe: RecipeId): string[] {
-  const g = RECIPES[recipe].gives;
-  if ('tool' in g) {
-    const t = TOOLS[g.tool as ToolId];
-    const kind = { axe: 'топор', pickaxe: 'кирка', shovel: 'лопата' }[t.kind];
-    const material = ['камень', 'железо', 'сталь'][t.tier];
-    return [`${material ? `материал: ${material} · ` : ''}${kind}${t.power ? ` · сила удара ${t.power}` : ''}`, `прочность ${t.durability} ${t.kind === 'shovel' ? 'копок' : 'ударов'}`];
-  }
-  const out = entries(g.items).map(([id, n]) => `выход: ${n} ${low(ITEM_NAME[id])}`);
-  return out;
-}
+type Tab = Category | 'repair';
+const TAB_ORDER: Tab[] = ['weapons', 'gear', 'tools', 'parts', 'materials', 'food', 'harvest', 'repair'];
+const TAB: Record<Tab, string> = {
+  weapons: 'Оружие', gear: 'Броня', tools: 'Инструменты', parts: 'Детали', materials: 'Материалы',
+  food: 'Расходники', harvest: 'Урожай', repair: 'Ремонт',
+};
+const tabOf = (r: RecipeId): Tab => categoryOf(made(r).id as ResourceId);
 
-type Tab = keyof typeof TAB_NAME;
-const tabOf = (r: RecipeId): Tab => r.slice(0, r.indexOf('_')) as Tab;
+type Stat = [label: string, value: number];
+/** Свойства вещи для сравнения «Сейчас / Будет» */
+function stats(id: string): Stat[] {
+  const t = TOOLS[id as ToolId];
+  if (t) return ([['Сила удара', t.power], ['Прочность', t.durability]] as Stat[]).filter(([, v]) => v);
+  const g = gearStats(id);
+  if (!g) return [];
+  return ([
+    ['Урон', g.dmg], ['Магазин', g.mag], [g.mag ? 'Выстрелов в секунду' : 'Ударов в секунду', g.rate], ['Дальность, м', g.range],
+    ['Защита', g.armor], ['Скорость', g.speed], ['Ячейки', g.slots], ['Прочность', g.durability],
+  ] as [string, number | undefined][]).filter((x): x is Stat => x[1] !== undefined && x[1] !== 0);
+}
 
 export interface CraftWindow {
   open(id: BuildingId): void;
@@ -69,257 +68,503 @@ export interface CraftWindow {
   refresh(): void;
 }
 
-export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onClose?: () => void; onUpgrade?: () => void } = {}): CraftWindow {
+interface Mend {
+  target: RepairTarget;
+  id: string;
+  left: number;
+  max: number;
+  /** идёт прямо сейчас: сколько осталось */
+  until: number | null;
+}
+
+export function createCraftWindow(
+  layer: HTMLElement,
+  st: Stations,
+  // save нужен для вкладки «Ремонт», кредитов в шапке и сравнения с надетым
+  opts: { onClose?: () => void; onUpgrade?: () => void; save?: Opened } = {},
+): CraftWindow {
   const root = document.createElement('div');
   root.className = 'cw';
   root.hidden = true;
   root.setAttribute('role', 'dialog');
   layer.append(root);
-  // касания окна не доходят до мира
-  root.addEventListener('pointerdown', (e) => e.stopPropagation());
+  // касания окна не доходят до мира; пока палец на кнопке, перерисовка по таймеру ждёт
+  let held = false;
+  root.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    held = true;
+  });
+  for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => (held = false), true);
 
   let id: BuildingId | null = null;
-  let tab: Tab = 'tool';
+  let tab: Tab | null = null;
   let pick: RecipeId | 'upgrade' | null = null;
+  let fix = 0;
   let count = 1;
+  let where: ResourceId | null = null;
   let shownKey = '';
+  let shownTab: Tab | null = null;
   let timer = 0;
 
   const recipesOf = (b: BuildingId) => (Object.keys(RECIPES) as RecipeId[]).filter((r) => RECIPES[r].building === b);
+  const levelOf = (b: BuildingId) => st.base.buildings[b]?.level ?? 0;
+  const needLevel = (r: RecipeId) => Math.min(RECIPES[r].level ?? 1, BUILDINGS[RECIPES[r].building].length);
+  const timeOf = (r: RecipeId) => duration(st.base.tutorial ? 1000 : RECIPES[r].ms / BUILDINGS[id!][Math.max(levelOf(id!), 1) - 1].speed);
+  const nextDef = () => BUILDINGS[id!][levelOf(id!)];
+
+  function mends(): Mend[] {
+    const s = opts.save?.shelter;
+    if (!s || !id) return [];
+    const now = st.now();
+    const here = (item: string) => Object.hasOwn(RECIPES, item) && RECIPES[item as RecipeId].building === id;
+    const job = s.repair;
+    const until = (t: RepairTarget) => {
+      if (!job || job.endsAt <= now) return null;
+      const same = 'tool' in t ? 'tool' in job && job.tool === t.tool : 'slot' in t ? 'slot' in job && job.slot === t.slot : 'item' in job && job.item === t.item;
+      return same ? job.endsAt - now : null;
+    };
+    const out: Mend[] = [];
+    const add = (target: RepairTarget, item: string, left: number, max: number) => {
+      // срок вышел: вещь уже целая, sim запишет это при следующем действии
+      const done = job && job.endsAt <= now && job.key === item;
+      if (!done && left < max && here(item)) out.push({ target, id: item, left: Math.floor(left), max, until: until(target) });
+    };
+    for (const slot of Object.keys(s.wardrobe.equipped) as GearSlot[]) {
+      const d = slotDurability(s, slot);
+      if (d) add({ slot }, s.wardrobe.equipped[slot]!, d.left, d.max);
+    }
+    for (const item of Object.keys(s.wardrobe.worn)) {
+      const max = maxDurability(item);
+      if (max !== undefined) add({ item }, item, wearShare(s, item) * max, max);
+    }
+    s.base.tools.forEach((t, i) => add({ tool: i }, t.def, t.left, TOOLS[t.def].durability));
+    return out;
+  }
+
+  /** Что сейчас у героя того же вида: надетое, а из инструментов — лучший */
+  function current(item: string): string | null {
+    const t = TOOLS[item as ToolId];
+    if (t) {
+      const same = st.base.tools.filter((x) => TOOLS[x.def].kind === t.kind);
+      return same.sort((a, b) => TOOLS[b.def].tier - TOOLS[a.def].tier)[0]?.def ?? null;
+    }
+    const eq = opts.save?.shelter.wardrobe.equipped;
+    if (!eq) return null;
+    const arm = /^ar_[a-z]+_(helm|body|boots)$/.exec(item);
+    if (arm) return eq[arm[1] as 'helm' | 'body' | 'boots'] ?? null;
+    if (/^bp_/.test(item)) return eq.pack ?? null;
+    if (/^(wpn_|gun_)/.test(item)) return eq.weapon1 ?? null;
+    return null;
+  }
+
+  // ---------- куски разметки ----------
+  const closeButton = (act: string, label: string) => `<button type="button" class="cw-ico" data-act="${act}" aria-label="${label}">${ui('close', 16)}</button>`;
+
+  function table(cost: Yield, n: number) {
+    const rows = entries(cost).map(([res, k]) => {
+      const have = st.storage.count(res), want = k! * n, lack = have < want;
+      return `<div class="cw-tr mat${lack ? ' lack' : ''}"><span>${pic(res, 22)}<span class="cw-what"><em>${esc(ITEM_NAME[res])}</em>${lack ? `<button type="button" class="cw-link" data-act="where" data-res="${res}" data-want="${want}">Где взять?</button>` : ''}</span></span><span class="m">${num(want)}</span><b class="m">${num(have)}</b></div>`;
+    }).join('');
+    return `<div class="cw-table"><div class="cw-tr mat head"><span>Материалы</span><span>Нужно</span><span>Есть</span></div>${rows}</div>`;
+  }
+
+  function statsTable(item: string) {
+    const will = stats(item);
+    if (!will.length) return '';
+    const cur = current(item);
+    const now = cur ? new Map(stats(cur)) : null;
+    const rows = will.map(([label, v]) => {
+      const was = now?.get(label);
+      const tone = was === undefined ? '' : v > was ? ' up' : v < was ? ' down' : ' same';
+      return `<div class="cw-tr stat${now ? '' : ' one'}"><span>${label}</span>${now ? `<span class="m">${was === undefined ? '—' : num(was)}</span>` : ''}<b class="m${tone}">${num(v)}</b></div>`;
+    }).join('');
+    return `<div class="cw-table"><div class="cw-tr stat head${now ? '' : ' one'}"><span>Свойства</span>${now ? '<span>Сейчас</span><span>Будет</span>' : '<span></span>'}</div>${rows}</div>`;
+  }
+
+  function goButton(act: string, label: string, ok: boolean) {
+    return `<button type="button" class="cw-go" data-act="${act}"${ok ? '' : ' disabled'}>${label}</button>`;
+  }
+
+  /** Стройка, починка, улучшение: общее тело боковой панели и правой колонки */
+  function upgradeBody() {
+    const bid = id!;
+    const base = st.base;
+    const c = base.construction;
+    const now = st.now();
+    if (c?.building === bid) {
+      const k = Math.min(1, Math.max(0, (now - c.startedAt) / Math.max(1, c.endsAt - c.startedAt)));
+      return `<div class="cw-scroll"><p class="cw-h3">Строится</p><div class="cw-left-row"><span>Осталось</span><b>${duration(c.endsAt - now)}</b></div>
+        <div class="cw-bar big"><i style="width:${(k * 100).toFixed(1)}%"></i></div></div>`;
+    }
+    const level = levelOf(bid);
+    const def = nextDef();
+    const note = recipesOf(bid).length ? '' : `<p class="cw-note">${esc(BUILDING_NOTE[bid])}</p>`;
+    if (!def) return `<div class="cw-scroll">${note}<p class="cw-h3">Последний уровень</p></div>`;
+    const up = st.check(bid);
+    const broken = !level;
+    const label = !broken ? 'Улучшить' : bid === 'workbench' ? 'Починить' : 'Построить';
+    let status = '';
+    if (!up.ok) {
+      if (up.reason === 'builder_busy' && c) status = `Строитель занят, ещё ${duration(c.endsAt - now)}`;
+      else if (up.reason === 'requires' && def.requires) status = `Нужен ${low(BUILDING_NAME[def.requires.building])} ур. ${def.requires.level}`;
+      else if (up.reason !== 'no_resources') status = REASON[up.reason];
+    }
+    return `<div class="cw-scroll">${note}
+        <div class="cw-up-head"><p class="cw-h3">${broken ? label : `До ур. ${level + 1}`}</p><span>Время: ${base.tutorial && def.tutorial ? 'сразу' : duration(def.ms)}</span></div>
+        ${table(def.cost, 1)}
+      </div>
+      <div class="cw-act">${goButton('build', label, up.ok)}</div>
+      ${status ? `<p class="cw-status">${esc(status)}</p>` : ''}`;
+  }
+
+  function sidePanel() {
+    const bid = id!;
+    const level = levelOf(bid);
+    return `<section class="cw-panel">
+      <header class="cw-p-head"><h2>${esc(BUILDING_NAME[bid])}</h2>${level ? `<span>ур. ${level}</span>` : ''}${closeButton('close', 'Закрыть')}</header>
+      ${upgradeBody()}
+    </section>`;
+  }
+
+  function wherePanel(res: ResourceId, want: number) {
+    const srcs = itemLinks(res).from;
+    const nodes = srcs.filter((s) => s.kind === 'node' && s.node !== 'stump').map((s) => {
+      const def = (NODES as Record<NodeId, NodeDef>)[(s as { node: NodeId }).node];
+      return `${NODE_NAME[(s as { node: NodeId }).node]} — ${def.mode === 'hand' ? HOW.hand : HOW[def.tool]}`;
+    });
+    const row = (title: string, sub: string, end = '', off = false) => `<div class="cw-src${off ? ' off' : ''}"><div><b>${esc(title)}</b><span>${esc(sub)}</span></div>${end}</div>`;
+    const rows = nodes.length ? [row('Во дворе', nodes.join(', '), `<button type="button" class="cw-btn" data-act="go" data-res="${res}">Показать путь</button>`)] : [];
+    for (const s of srcs) {
+      if (s.kind === 'recipe') {
+        const built = !!st.base.buildings[s.building];
+        const cost = entries(RECIPES[s.recipe].cost).map(([r, k]) => `${low(ITEM_NAME[r])} ×${k}`).join(', ');
+        rows.push(row(s.name, `Из: ${cost}`,
+          built ? `<button type="button" class="cw-btn" data-act="make" data-recipe="${s.recipe}">Открыть</button>` : `<span class="cw-locked">${ui('lock', 16)}Не построено</span>`, !built));
+      } else if (s.kind === 'crop') rows.push(row(s.name, 'Урожай с грядки'));
+      else if (s.kind === 'trade') rows.push(row(s.name, 'Можно купить'));
+    }
+    return `<div class="cw-veil" data-act="unwhere"></div>
+      <section class="cw-panel where" aria-label="Где взять: ${esc(low(ITEM_NAME[res]))}">
+        <header class="cw-w-head">${pic(res, 44)}<div><h2>${esc(ITEM_NAME[res])}</h2><span>Нужно ${num(want)} · есть ${num(st.storage.count(res))}</span></div>${closeButton('unwhere', 'Закрыть')}</header>
+        <div class="cw-scroll" data-scroll="where">${rows.join('') || '<p class="cw-note">Во дворе этого нет</p>'}</div>
+      </section>`;
+  }
+
+  let whereWant = 0;
+
+  function fullWindow() {
+    const bid = id!;
+    const pc = !device.touch;
+    const now = st.now();
+    const base = st.base;
+    const level = levelOf(bid);
+    const all = recipesOf(bid);
+    const broken = mends();
+    const tabs = [...new Set<Tab>([...all.map(tabOf), ...(broken.length ? ['repair' as const] : [])])]
+      .sort((a, b) => TAB_ORDER.indexOf(a) - TAB_ORDER.indexOf(b));
+    if (!tab || !tabs.includes(tab)) tab = all.length ? tabOf(all[0]) : tabs[0];
+    const list = all.filter((r) => tabOf(r) === tab);
+    const open = list.filter((r) => needLevel(r) <= level);
+    if (pick === null || (pick !== 'upgrade' && !list.includes(pick))) pick = open[0] ?? list[0] ?? 'upgrade';
+    const size = queueSize(base, bid);
+    const slots = schedule(base, bid, now);
+    const ready = Object.entries(base.buildings[bid]?.ready ?? {}) as [RecipeId, number][];
+    const next = nextDef();
+    const c = base.construction?.building === bid ? base.construction : null;
+
+    // --- готовое и очередь ---
+    const readyRow = (r: RecipeId, n: number, more: number) => `<div class="cw-ready">${pic(made(r).id, 32)}<div><span>Из очереди</span><b>${esc(itemName(made(r).id))}${n * made(r).n > 1 ? ` ×${num(n * made(r).n)}` : ''}${more ? ` и ещё ${more}` : ''}</b></div><button type="button" class="cw-take" data-act="take">Забрать</button></div>`;
+    const bar = (k: number) => `<div class="cw-bar"><i style="width:${(k * 100).toFixed(1)}%"></i></div>`;
+    const progress = slots[0] ? Math.min(1, Math.max(0, (now - slots[0].startsAt) / Math.max(1, slots[0].endsAt - slots[0].startsAt))) : 0;
+    const left = slots[0] ? duration(slots[0].endsAt - now) : '';
+    const queueRow = () => {
+      const shown = slots.slice(0, 5);
+      return `<div class="cw-queue"><span>Очередь</span>${shown.map((s, i) => `<span class="cw-slot"><button type="button" data-pick="${s.recipe}" data-k="q${i}" class="${i === 0 ? 'on' : ''}" aria-label="${esc(itemName(made(s.recipe).id))}">${pic(made(s.recipe).id, 34)}</button>${i === 0 ? bar(progress) : ''}</span>`).join('')}${slots.length > 5 ? `<em>+${slots.length - 5}</em>` : ''}${slots.length < size ? `<em>ещё ${left}</em>` : ''}</div>`;
+    };
+    const pcQueue = () => {
+      if (!ready.length && !slots.length) return '';
+      const done = ready.map(([r, n]) => `<div class="cw-qr">${pic(made(r).id, 36)}<div><span>${esc(itemName(made(r).id))}${n * made(r).n > 1 ? ` ×${num(n * made(r).n)}` : ''}</span></div><button type="button" class="cw-take light" data-act="take">Забрать</button></div>`).join('');
+      const wait = slots.slice(0, 6).map((s, i) => `<div class="cw-qr">${pic(made(s.recipe).id, 36)}<div><span>${esc(itemName(made(s.recipe).id))}</span>${i === 0 ? bar(progress) : ''}</div><em>ещё ${duration(s.endsAt - now)}</em></div>`).join('');
+      return `${done}${wait}${slots.length > 6 ? `<p class="cw-qn">и ещё ${slots.length - 6}</p>` : ''}`;
+    };
+
+    // --- рецепты ---
+    const cell = (r: RecipeId) => {
+      const closed = needLevel(r) > level;
+      const lack = !closed && entries(RECIPES[r].cost).some(([res, k]) => st.storage.count(res) < k!);
+      return `<button type="button" class="cw-cell${pick === r ? ' on' : ''}${lack ? ' lack' : ''}${closed ? ' closed' : ''}" data-pick="${r}" data-k="${r}" aria-label="${esc(itemName(made(r).id))}" aria-pressed="${pick === r}" ${tier(made(r).id)}>${pic(made(r).id, 44)}${closed ? ui('lock', 14) : ''}</button>`;
+    };
+    const tile = (title: string, sub: string, icon: 'lock' | null) => `<button type="button" class="cw-tile${pick === 'upgrade' ? ' on' : ''}" data-pick="upgrade" data-k="upgrade">${icon ? ui(icon, 14) : ''}<span>${esc(title)}<br>${esc(sub)}</span></button>`;
+    const closedLevels = [...new Set(list.filter((r) => needLevel(r) > level).map(needLevel))].sort();
+    const lockTitle = (lv: number) => {
+      const t = levelNeed({ building: bid, level: lv });
+      const i = t.indexOf(' ');
+      return [t.slice(0, i), t.slice(i + 1)] as const;
+    };
+    const upTile = next && !closedLevels.includes(level + 1) ? tile(c ? 'Строится' : 'Улучшить', c ? duration(c.endsAt - now) : `до ур. ${level + 1}`, null) : '';
+    let recipes: string;
+    if (pc) {
+      const levels = [...new Set(list.map(needLevel))].sort();
+      recipes = levels.map((lv) => {
+        const head = lv > level ? `${ui('lock', 14)}${esc(levelNeed({ building: bid, level: lv }))}` : `Ур. ${lv}`;
+        return `<div class="cw-group"><p>${head}</p><div>${list.filter((r) => needLevel(r) === lv).map(cell).join('')}</div></div>`;
+      }).join('') + (next ? `<div class="cw-group"><p>&nbsp;</p><div>${tile(c ? 'Строится' : 'Улучшить', c ? duration(c.endsAt - now) : `до ур. ${level + 1}`, null)}</div></div>` : '');
+      recipes = `<div class="cw-groups" data-scroll="list">${recipes}</div>`;
+    } else {
+      recipes = `<div class="cw-ribbon" data-scroll="list">${open.map(cell).join('')}${closedLevels.map((lv) => tile(...lockTitle(lv), 'lock')).join('')}${upTile}</div>`;
+    }
+
+    // --- крупный вид ---
+    let view = '';
+    let title = '';
+    let info = '';
+    let body = '';
+    if (tab === 'repair') {
+      fix = Math.min(fix, broken.length - 1);
+    } else if (pick === 'upgrade') {
+      const lv = next ? level + 1 : level;
+      const u = buildingIcon(bid, lv);
+      view = u ? `<img src="${u}" alt="">` : '';
+      title = BUILDING_NAME[bid];
+    } else {
+      const m = made(pick);
+      view = pic(m.id, pc ? 280 : 120);
+      title = itemName(m.id);
+    }
+    const viewer = `<div class="cw-view" ${pick === 'upgrade' ? '' : tier(made(pick!).id)}>${view}</div>`;
+
+    let side = '';
+    if (tab === 'repair') side = '';
+    else if (pick === 'upgrade') side = `<h2>${esc(title)}</h2>${upgradeBody()}`;
+    else {
+      const r = RECIPES[pick];
+      const m = made(pick);
+      const got = canEnqueue(base, st.storage, pick, count, now);
+      const room = Math.max(1, size - (base.buildings[bid]?.queue.length ?? 0));
+      const meta = `<div class="cw-meta"><i class="cw-dots" ${tier(m.id)}></i>${pc ? '' : `<span>Время: ${timeOf(pick)}</span>`}</div>`;
+      const out = m.n > 1 ? `<p class="cw-note">Получится: ${num(m.n * count)}</p>` : '';
+      const stepper = size > 1
+        ? `<div class="cw-step"><button type="button" data-act="less" data-k="less" aria-label="Меньше"${count > 1 ? '' : ' disabled'}>−</button><b class="m">${count}</b><button type="button" data-act="more" data-k="more" aria-label="Больше"${count < room ? '' : ' disabled'}>+</button></div>`
+        : '';
+      let note = '';
+      if (!got.ok) {
+        if (got.reason === 'queue_full') note = slots.length && !ready.length ? `<b>Очередь полна.</b> Место через ${left}` : `<b>${REASON.queue_full}.</b>${left ? ` Место через ${left}` : ''}`;
+        else if (got.reason === 'low_level') note = esc(levelNeed(r));
+        else if (got.reason !== 'no_resources') note = REASON[got.reason];
+      }
+      const noteHtml = note ? `<p class="cw-status">${note}</p>` : '';
+      if (pc) {
+        info = `<div class="cw-info"><h2>${esc(title)}</h2>${meta}<div class="cw-tierline" ${tier(m.id)}></div>${statsTable(m.id)}${out}</div>`;
+        body = `${table(r.cost, count)}<div class="cw-time"><span>Время: ${timeOf(pick)}</span>${stepper}</div><div class="cw-act">${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}
+          ${size ? `<p class="cw-qn">Очередь ${slots.length} из ${size}</p>` : ''}${pcQueue()}`;
+        side = `<div class="cw-scroll" data-scroll="side">${body}</div>`;
+      } else {
+        side = `<div class="cw-scroll" data-scroll="side"><h2>${esc(title)}</h2>${meta}${statsTable(m.id)}${out}${table(r.cost, count)}</div>
+          <div class="cw-act">${stepper}${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}`;
+      }
+    }
+
+    // --- ремонт ---
+    let mid: string;
+    if (tab === 'repair') {
+      const rows = broken.map((m, i) => {
+        const worn = m.left / m.max < WORN_SHARE;
+        return `<button type="button" class="cw-mend${i === fix ? ' on' : ''}${worn ? ' worn' : ''}" data-fix="${i}" data-k="fix${i}" aria-pressed="${i === fix}">
+          <span class="cw-cell" ${tier(m.id)}>${pic(m.id, 40)}</span>
+          <span><b>${esc(itemName(m.id))}</b><span>Прочность ${num(m.left)} из ${num(m.max)}</span><span class="cw-dur"><i style="width:${((m.left / m.max) * 100).toFixed(1)}%"></i></span></span>
+          ${m.until !== null ? `<em>Чинится, ещё ${duration(m.until)}</em>` : worn ? '<em class="warn">На износе</em>' : ''}</button>`;
+      }).join('');
+      mid = `<div class="cw-mends" data-scroll="list">${rows}</div>`;
+      const m = broken[fix];
+      const s = opts.save!.shelter;
+      const q = repairQuote(s, m.target);
+      const busy = !!s.repair && s.repair.endsAt > now;
+      let status = '';
+      if (m.until !== null) status = `Чинится, ещё ${duration(m.until)}`;
+      else if (busy) status = `Чинится другая вещь, ещё ${duration(s.repair!.endsAt - now)}`;
+      else if (!q.ok && q.reason === 'no_station') status = levelNeed(RECIPES[m.id as RecipeId]);
+      // цену показываем и когда чинить пока нельзя
+      const quote = q.ok ? q : repairQuote({ ...s, repair: null }, m.target);
+      const ok = !busy && q.ok && entries(q.cost).every(([res, k]) => st.storage.count(res) >= k!);
+      side = `<div class="cw-scroll" data-scroll="side"><h2>${esc(itemName(m.id))}</h2>
+          <p class="cw-h3">Прочность <s>${num(m.left)}</s> → <ins>${num(m.max)}</ins></p>
+          <div class="cw-dur big"><i style="width:${((m.left / m.max) * 100).toFixed(1)}%"></i></div>
+          ${quote.ok ? `${table(quote.cost, 1)}<p class="cw-dim">Время: ${duration(quote.ms)}</p>` : ''}</div>
+        <div class="cw-act">${goButton('mend', 'Починить', ok)}</div>${status ? `<p class="cw-status">${esc(status)}</p>` : ''}`;
+    } else if (pc) {
+      mid = `${viewer}${recipes}`;
+    } else {
+      const strip = ready.length ? readyRow(ready[0][0], ready[0][1], ready.length - 1) : slots.length ? queueRow() : '';
+      mid = `${viewer}${strip}${recipes}`;
+    }
+
+    // --- шапка ---
+    const credits = opts.save ? `<span class="cw-cr">${ui('coin', 18)}<b class="m">${num(opts.save.shelter.credits)}</b></span>` : '';
+    // число очереди — в шапке, только если ряда очереди на экране нет
+    const queueNote = !pc && size && (ready.length || !slots.length || tab === 'repair') ? `<span class="cw-qn">Очередь ${slots.length} из ${size}</span>` : '';
+    const nav = tabs.length > 1
+      ? `<nav class="cw-tabs" role="tablist" data-scroll="tabs">${pc ? '<kbd>Q</kbd>' : ''}${tabs.map((t) => {
+          const label = t === 'gear' && all.some((r) => tabOf(r) === 'gear' && !made(r).id.startsWith('ar_')) ? 'Снаряжение' : TAB[t];
+          return `<button type="button" role="tab" data-tab="${t}" data-k="tab-${t}" data-label="${label}" aria-selected="${t === tab}">${label}</button>`;
+        }).join('')}${pc ? '<kbd>E</kbd>' : ''}</nav>`
+      : '';
+    const keys = pc
+      ? `<footer class="cw-keys"><span><kbd>Esc</kbd> Назад</span>${tabs.length > 1 ? '<span><kbd>Q</kbd><kbd>E</kbd> Вкладки</span>' : ''}<span><kbd>←</kbd><kbd>→</kbd> Выбрать</span><span><kbd>Enter</kbd> ${tab === 'repair' ? 'Починить' : 'Сделать'}</span></footer>`
+      : '';
+
+    return `<header class="cw-top">
+        <button type="button" class="cw-ico cw-back" data-act="close" aria-label="Назад">${ui('back', 18)}</button>
+        <div class="cw-title"><h1>${esc(BUILDING_NAME[bid])}</h1><span>ур. ${level}</span></div>
+        ${nav}
+        <div class="cw-right">${queueNote}${credits}${closeButton('close', 'Закрыть')}</div>
+      </header>
+      <div class="cw-main${tab === 'repair' ? ' mending' : ''}">
+        <div class="cw-mid">${mid}</div>
+        ${info}
+        <aside class="cw-side">${side}</aside>
+      </div>${keys}`;
+  }
 
   function render(force = false) {
     if (!id) return;
+    if (!force && held) return;
     const bid: BuildingId = id;
     const now = st.now();
     const base = st.base;
-    const storage = st.storage;
-    const b = base.buildings[id];
-    const level = b?.level ?? 0;
-    const all = recipesOf(id);
-    const tabs = [...new Set(all.map(tabOf))];
-    if (!tabs.includes(tab)) tab = tabs[0];
-    const list = all.filter((r) => tabOf(r) === tab);
-    const broken = !b; // верстак до починки, постройка до конца стройки
-    if (pick === null || (pick !== 'upgrade' && !all.includes(pick))) pick = broken ? 'upgrade' : list[0] ?? 'upgrade';
-    const slots = schedule(base, id, now);
-    const size = queueSize(base, id);
-    const ready = Object.entries(b?.ready ?? {}) as [RecipeId, number][];
-    const up = st.check(id);
-    const building = base.construction?.building === id ? base.construction : null;
+    const full = !!base.buildings[bid] && recipesOf(bid).length > 0;
+    const s = opts.save?.shelter;
 
-    // перерисовка только при перемене; таймеры очереди — каждую секунду
-    const key = JSON.stringify([id, tab, pick, count, storage.snapshot(), b, base.construction, base.tutorial, slots.map((s) => Math.ceil((s.endsAt - now) / 1000))]);
+    // перерисовка только при перемене; таймеры — каждую секунду
+    const sec = (ms: number) => Math.ceil(ms / 1000);
+    const key = JSON.stringify([
+      bid, tab, pick, fix, count, where, device.touch, st.storage.snapshot(), base.buildings[bid], base.construction, base.tutorial, base.tools,
+      s && [s.credits, s.wardrobe.equipped, s.wardrobe.left, s.repair && sec(s.repair.endsAt - now)],
+      schedule(base, bid, now).map((x) => sec(x.endsAt - now)), base.construction && sec(base.construction.endsAt - now),
+    ]);
     if (!force && key === shownKey) return;
     shownKey = key;
 
-    const status = (r: RecipeId) => {
-      const c = canEnqueue(base, storage, r, 1, now);
-      if (c.ok) return `${CHECK}можно сделать`;
-      if (c.reason === 'no_resources') {
-        const lack = entries(RECIPES[r].cost).find(([res, n]) => storage.count(res) < n)!;
-        return `${LACK}нет: ${esc(low(ITEM_NAME[lack[0]]))}`;
-      }
-      return `${LACK}${esc(c.reason === 'low_level' ? levelNeed(RECIPES[r]) : REASON[c.reason])}`;
-    };
+    const scroll = new Map([...root.querySelectorAll<HTMLElement>('[data-scroll]')].map((el) => [el.dataset.scroll!, [el.scrollLeft, el.scrollTop]]));
+    const focus = root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.k : undefined;
 
-    // ---- левый лист ----
-    const upgradeRow = (() => {
-      const next = level + 1;
-      if (!BUILDINGS[id][next - 1]) return '';
-      const title = broken && !building ? (id === 'workbench' ? 'Починить верстак' : `Построить: ${BUILDING_NAME[id]}`) : `Улучшить до ур. ${next}`;
-      const sub = building ? `стройка: ${duration(building.endsAt - now)}` : up.ok ? 'можно' : up.reason === 'no_resources' ? 'не хватает' : REASON[up.reason];
-      return `<button type="button" class="cw-row up${pick === 'upgrade' ? ' on' : ''}" data-pick="upgrade">
-        <span class="cw-cell">${building ? '<b class="cw-hammer"></b>' : '<svg width="28" height="28" viewBox="0 0 48 48"><use href="#j-build"/></svg>'}</span>
-        <span class="cw-row-col"><b>${esc(title)}</b><span>${up.ok && !building ? CHECK : LACK}${esc(sub)}</span></span></button>`;
-    })();
-    const rows = list.map((r, i) => `<button type="button" class="cw-row${pick === r ? ' on' : ''}${broken ? ' off' : ''}" data-pick="${r}">
-        <span class="cw-cell">${pic(r, 36)}</span>
-        <span class="cw-row-col"><b>${esc(ITEM_NAME[r])}</b><span>${broken ? `${LACK}${esc(id === 'workbench' ? REASON.not_built : 'идёт стройка')}` : status(r)}</span></span>
-        <span class="cw-row-end"><span class="cw-time">${esc(duration(base.tutorial ? 1000 : RECIPES[r].ms / (BUILDINGS[bid][Math.max(level, 1) - 1].speed)))}</span><kbd>${i + 1}</kbd></span>
-      </button>`).join('');
-    // со склада — то, что идёт в рецепты этой постройки
-    const used = new Set(all.flatMap((r) => entries(RECIPES[r].cost).map(([res]) => res)));
-    const stock = [...used].map((res) => `<span class="cw-stock" title="${esc(ITEM_NAME[res])}">${pic(res, 28)}<i class="cw-badge">${storage.count(res)}</i></span>`).join('');
+    root.classList.toggle('pc', !device.touch);
+    root.classList.toggle('side', !full);
+    root.innerHTML = (full ? fullWindow() : sidePanel()) + (where ? wherePanel(where, whereWant) : '');
+    root.setAttribute('aria-label', BUILDING_NAME[bid]);
 
-    // постройка без рецептов (склад, кухня, станок, кузница): что она такое и уровни
-    const info = all.length ? '' : `<p class="cw-note">${esc(BUILDING_NOTE[id])}</p>`;
-    const left = `<div class="cw-sheet cw-left">
-      ${tabs.length > 1 ? `<div class="cw-tabs"><kbd>Q</kbd>${tabs.map((t) => `<button type="button" class="cw-tab${t === tab ? ' on' : ''}" data-tab="${t}">${esc(TAB_NAME[t])}</button>`).join('')}<kbd>E</kbd></div>` : ''}
-      <h2>${esc(BUILDING_NAME[id])} <small>${level ? `ур. ${level}` : building ? 'стройка' : 'сломан'}</small></h2>
-      <div class="cw-list">${info}${rows}${upgradeRow}</div>
-      ${stock ? `<div class="cw-stock-row"><b>Со склада</b>${stock}</div>` : ''}
-    </div>`;
-
-    // ---- правый лист ----
-    let right = '';
-    const last = !BUILDINGS[id][level];
-    if (!all.length && b && (pick !== 'upgrade' || last)) {
-      // склад показывает всё, что лежит; остальные — что умеют сейчас
-      const items = entries(storage.snapshot());
-      right = card(`@${id}`, `${BUILDING_NAME[id]}, ур. ${level}`, [BUILDING_NOTE[id], last ? 'последний уровень' : ''].filter(Boolean)) +
-        (id === 'storage'
-          ? `<div class="cw-need-head"><b>На складе</b><span>${items.length ? `${items.reduce((n, [, k]) => n + k, 0)} шт.` : 'пусто'}</span></div>
-             <div class="cw-all">${items.map(([res, n]) => `<span class="cw-stock" title="${esc(ITEM_NAME[res])}">${pic(res, 28)}<i class="cw-badge">${n}</i></span>`).join('')}</div>`
-          : `<p class="cw-note">Рецепты этой постройки появятся на следующем этапе прототипа.</p>`);
-    } else if (pick === 'upgrade') {
-      const next = level + 1;
-      const def = BUILDINGS[id][next - 1];
-      const title = broken ? (id === 'workbench' ? 'Починить верстак' : BUILDING_NAME[id]) : `${BUILDING_NAME[id]}, ур. ${next}`;
-      const lines = !def ? ['последний уровень'] : [
-        base.tutorial && def.tutorial ? 'сразу, пока идёт обучение' : `стройка ${duration(def.ms)}`,
-        def.queue ? `очередь ${def.queue}${def.speed !== 1 ? `, скорость ×${def.speed}` : ''}` : '',
-      ].filter(Boolean);
-      right = card(`@${id}@${next}`, title, lines) +
-        (def ? need(def.cost, 1) : '') +
-        action(up.ok && !building, building ? `Стройка: ${duration(building.endsAt - now)}` : up.ok ? '' : up.reason === 'no_resources' ? lackOf(def!.cost, 1) : REASON[up.reason] + (up.reason === 'requires' && def?.requires ? `: ${low(BUILDING_NAME[def.requires.building])}` : ''),
-          broken ? (id === 'workbench' ? 'Починить' : 'Строить') : 'Улучшить', false, up.ok || !def ? null : def.cost);
-    } else if (pick) {
-      const r = RECIPES[pick];
-      const c = canEnqueue(base, storage, pick, count, now);
-      const one = canEnqueue(base, storage, pick, 1, now);
-      const why = c.ok ? '' : c.reason === 'no_resources' ? lackOf(r.cost, count) : c.reason === 'low_level' ? levelNeed(r) : REASON[c.reason];
-      right = card(pick, ITEM_NAME[pick], [...about(pick), `время ${duration(base.tutorial ? 1000 : r.ms)}`]) +
-        need(r.cost, count) +
-        action(c.ok, why, 'Сделать', size > 1 && one.ok, c.ok ? null : r.cost);
+    for (const el of root.querySelectorAll<HTMLElement>('[data-scroll]')) {
+      const at = scroll.get(el.dataset.scroll!);
+      if (at) [el.scrollLeft, el.scrollTop] = at;
     }
-    const queue = size === 0 ? '' : `<div class="cw-queue">
-      <div class="cw-q-head"><b>Очередь</b><span>занято ${slots.length} из ${size}</span></div>
-      ${ready.length ? `<div class="cw-ready">${ready.map(([r, n]) => `<span class="cw-stock">${pic(r, 28)}<i class="cw-badge">${n}</i></span>`).join('')}<span>${CHECK}готово</span>
-        <button type="button" class="j-btn amber cw-take" data-act="take"><b>Забрать</b></button></div>` : ''}
-      ${slots.slice(0, 6).map((s, i) => {
-        const k = i === 0 ? Math.min(1, Math.max(0, (now - s.startsAt) / Math.max(1, s.endsAt - s.startsAt))) : 0;
-        return `<div class="cw-q">${pic(s.recipe, 22)}<b>${esc(ITEM_NAME[s.recipe])}</b><span class="cw-bar"><i style="width:${(k * 100).toFixed(1)}%"></i></span><span class="cw-time">${esc(duration(s.endsAt - now))}</span></div>`;
-      }).join('')}
-      ${slots.length > 6 ? `<div class="cw-q more">ещё ${slots.length - 6}</div>` : ''}
-      ${slots.length < size && slots.length <= 6 ? '<div class="cw-q free">свободное место</div>' : ''}
-    </div>`;
-
-    root.innerHTML = `<div class="cw-cover">
-      ${left}
-      <div class="cw-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
-      <div class="cw-sheet cw-right">${right}${queue}</div>
-      <button type="button" class="j-btn dark cw-close" data-act="close" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3L13 13M13 3L3 13" stroke="#EFE4CC" stroke-width="2.6" stroke-linecap="round"/></svg><kbd>Esc</kbd></button>
-    </div>`;
-    root.setAttribute('aria-label', `${BUILDING_NAME[id]}, окно`);
+    // выбранная вкладка всегда видна; у обрезанного ряда края гаснут
+    if (tab !== shownTab) root.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    shownTab = tab;
+    root.querySelectorAll<HTMLElement>('.cw-tabs, .cw-ribbon').forEach(fade);
+    if (focus) root.querySelector<HTMLElement>(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
   }
 
-  function card(iconName: string, title: string, lines: string[]) {
-    // «@постройка@уровень» — значок постройки нужного уровня
-    let face = '';
-    if (iconName.startsWith('@')) {
-      const [, bId, lv] = iconName.split('@');
-      const u = buildingIcon(bId as BuildingId, Number(lv) || st.base.buildings[bId as BuildingId]?.level || 1);
-      face = u ? `<img src="${u}" alt="" width="52" height="52">` : pic(bId, 52);
-    } else face = pic(iconName, 52);
-    return `<div class="cw-card"><span class="cw-cell big">${face}</span><div><h3>${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>`;
+  function choose(next: RecipeId | 'upgrade') {
+    pick = next;
+    count = 1;
+    if (next !== 'upgrade') tab = tabOf(next);
   }
 
-  function need(cost: Yield, n: number) {
-    const storage = st.storage;
-    const cells = entries(cost).map(([res, k]) => {
-      const have = storage.count(res), want = k * n;
-      const ok = have >= want;
-      return `<div class="cw-need${ok ? '' : ' lack'}"><span class="cw-cell">${pic(res, 36)}</span><b>${esc(ITEM_NAME[res])}</b><span>${ok ? CHECK : LACK}нужно ${want} · есть ${have}</span></div>`;
-    }).join('');
-    return `<div class="cw-need-head"><b>Нужно</b></div><div class="cw-needs">${cells}</div>`;
-  }
-
-  function lackOf(cost: Yield, n: number) {
-    const lack = entries(cost).filter(([res, k]) => st.storage.count(res) < k * n).map(([res]) => low(ITEM_NAME[res]));
-    return `Нет: ${lack.join(', ')}`;
-  }
-
-  /** Строка действия: причина слева, количество, кнопка; нет ресурса — записка «Где взять?» */
-  // главный янтарь один: «Забрать», если есть готовое, иначе «Сделать», иначе «Показать путь»
-  function action(ok: boolean, why: string, label: string, stepper: boolean, cost: Yield | null) {
-    const hasReady = !!id && Object.keys(st.base.buildings[id]?.ready ?? {}).length > 0;
-    let where = '';
-    if (cost) {
-      const lack = entries(cost).find(([res, k]) => st.storage.count(res) < k * count);
-      if (lack) {
-        const res = lack[0];
-        const src = sources(res);
-        where = `<div class="cw-where"><div class="cw-where-head"><b>Где взять: ${esc(low(ITEM_NAME[res]))}</b>
-          <button type="button" class="j-btn ${hasReady ? 'dark' : 'amber'} cw-go" data-act="go" data-res="${res}"><b>Показать путь</b><kbd>R</kbd></button></div>
-          ${src.map((s) => `<p>${esc(s)}</p>`).join('') || '<p>Во дворе этого нет</p>'}</div>`;
-      }
-    }
-    const amber = ok && !hasReady;
-    return `${where}<div class="cw-act">
-      <span class="cw-why">${why ? `${LACK}${esc(why)}` : ''}</span>
-      ${stepper ? `<span class="cw-step"><button type="button" class="j-btn dark" data-act="less" aria-label="Меньше">−</button><b>${count}</b><button type="button" class="j-btn dark" data-act="more" aria-label="Больше">+</button></span>` : ''}
-      <button type="button" class="j-btn ${ok ? (amber ? 'amber' : 'dark') : 'off'} cw-do" data-act="do" ${ok ? '' : 'aria-disabled="true"'}>${ok ? '' : LOCK}<b>${esc(label)}</b><kbd>Enter</kbd></button>
-    </div>`;
-  }
-
-  function doIt() {
-    if (!id || !pick) return;
-    if (pick === 'upgrade') {
-      const r = st.upgrade(id);
-      if (r.ok) opts.onUpgrade?.();
-    } else {
-      const r = st.enqueue(pick, count);
-      if (r.ok) count = 1;
+  function act(el: HTMLElement) {
+    if (!id) return;
+    const what = el.dataset.act;
+    if (what === 'close') return api.close();
+    if (what === 'do' && pick && pick !== 'upgrade') {
+      if (st.enqueue(pick, count).ok) count = 1;
+    } else if (what === 'build') {
+      if (st.upgrade(id).ok) opts.onUpgrade?.();
+    } else if (what === 'mend') {
+      const m = mends()[fix];
+      if (m) opts.save!.act({ t: 'repair', target: m.target });
+    } else if (what === 'take') st.collect(id);
+    else if (what === 'more') count++;
+    else if (what === 'less') count = Math.max(1, count - 1);
+    else if (what === 'where') {
+      where = el.dataset.res as ResourceId;
+      whereWant = Number(el.dataset.want);
+    } else if (what === 'unwhere') where = null;
+    else if (what === 'make') {
+      const r = el.dataset.recipe as RecipeId;
+      api.open(RECIPES[r].building);
+      choose(r);
+    } else if (what === 'go') {
+      // нет точки во дворе — панель остаётся
+      if (st.fetch(el.dataset.res as ResourceId)) return api.close();
+      el.textContent = 'Во дворе нет';
+      return;
     }
     render(true);
   }
 
   root.addEventListener('click', (e) => {
-    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pick],[data-tab],[data-act]');
-    if (!t || !id) return;
-    if (t.dataset.pick) {
-      pick = t.dataset.pick as RecipeId | 'upgrade';
-      count = 1;
-    } else if (t.dataset.tab) {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pick],[data-tab],[data-fix],[data-act]');
+    if (!t || !id || (t as HTMLButtonElement).disabled) return;
+    if (t.dataset.act) return act(t);
+    if (t.dataset.pick) choose(t.dataset.pick as RecipeId | 'upgrade');
+    else if (t.dataset.fix) fix = Number(t.dataset.fix);
+    else if (t.dataset.tab) {
       tab = t.dataset.tab as Tab;
       pick = null;
       count = 1;
-    } else if (t.dataset.act === 'close') return api.close();
-    else if (t.dataset.act === 'do') {
-      if (t.getAttribute('aria-disabled')) return;
-      return doIt();
-    } else if (t.dataset.act === 'take') st.collect(id);
-    else if (t.dataset.act === 'more') count = Math.min(count + 1, queueSize(st.base, id) - (st.base.buildings[id]?.queue.length ?? 0) || 1);
-    else if (t.dataset.act === 'less') count = Math.max(1, count - 1);
-    else if (t.dataset.act === 'go') {
-      const res = t.dataset.res as ResourceId;
-      api.close();
-      if (!st.fetch(res)) console.log('[craft] во дворе нет', res);
-      return;
+      fix = 0;
     }
     render(true);
   });
+  const fade = (el: HTMLElement) => {
+    el.classList.toggle('more-l', el.scrollLeft > 2);
+    el.classList.toggle('more-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+  root.addEventListener('scroll', (e) => {
+    const el = e.target as HTMLElement;
+    if (el.matches('.cw-tabs, .cw-ribbon')) fade(el);
+  }, true);
 
   window.addEventListener('keydown', (e) => {
     if (!id || root.hidden) return;
+    const click = (sel: string) => root.querySelector<HTMLButtonElement>(sel)?.click();
     if (e.code === 'Escape') {
       e.stopImmediatePropagation();
-      api.close();
+      if (where) {
+        where = null;
+        render(true);
+      } else api.close();
       return;
     }
-    const recipes = recipesOf(id).filter((r) => tabOf(r) === tab);
-    const n = Number(e.key);
-    if (n >= 1 && n <= recipes.length) pick = recipes[n - 1];
-    else if (e.code === 'Enter') return doIt();
+    if (where) return;
+    if (e.code === 'Enter') click('.cw-go');
+    else if (e.code === 'KeyR') click('[data-act="where"]');
     else if (e.code === 'KeyQ' || e.code === 'KeyE') {
-      const tabs = [...new Set(recipesOf(id).map(tabOf))];
-      tab = tabs[(tabs.indexOf(tab) + (e.code === 'KeyE' ? 1 : tabs.length - 1)) % tabs.length];
-      pick = null;
-    } else if (e.code === 'KeyR') {
-      root.querySelector<HTMLElement>('[data-act="go"]')?.click();
-      return;
-    } else return;
+      const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')];
+      const at = tabs.findIndex((x) => x.dataset.tab === tab);
+      tabs[(at + (e.code === 'KeyE' ? 1 : tabs.length - 1)) % tabs.length]?.click();
+    } else {
+      const list = [...root.querySelectorAll<HTMLElement>(tab === 'repair' ? '[data-fix]' : '.cw-cell[data-pick]')];
+      const at = list.findIndex((x) => x.classList.contains('on'));
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.code];
+      const n = Number(e.key);
+      if (step) list[(Math.max(at, 0) + step + list.length) % list.length]?.click();
+      else if (n >= 1 && n <= list.length) list[n - 1].click();
+      else return;
+    }
+    e.preventDefault();
     e.stopPropagation();
-    count = 1;
-    render(true);
   }, true);
+
+  device.onChange(() => render(true));
 
   const api: CraftWindow = {
     open(next) {
       if (id !== next) {
+        tab = null;
         pick = null;
         count = 1;
+        fix = 0;
       }
+      where = null;
       id = next;
       root.hidden = false;
       document.body.classList.add('cw-open');
@@ -330,6 +575,7 @@ export function createCraftWindow(layer: HTMLElement, st: Stations, opts: { onCl
     close() {
       if (!id) return;
       id = null;
+      where = null;
       root.hidden = true;
       document.body.classList.remove('cw-open');
       clearInterval(timer);

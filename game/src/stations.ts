@@ -653,7 +653,9 @@ export class Stations {
     else if (b && Object.keys(b.ready).length) {
       const [recipe] = Object.keys(b.ready) as RecipeId[];
       kind = 'ready';
-      html = `${img(recipe)}${CHECK}`;
+      // бирка с названием постройки (C_home_ready): сколько заданий готово
+      const n = Object.values(b.ready).reduce<number>((a, k) => a + k!, 0);
+      html = `<span>${name}</span><b>Забрать ${n}</b>`;
       label = `${name}: готово, ${ITEM_NAME[recipe]}. Забрать`;
       at = this.point(v, 'ready') ?? this.point(v, 'bubble');
     } else if (b && b.queue.length) {
@@ -676,7 +678,7 @@ export class Stations {
     const key = kind + html;
     if (key !== v.jetonKey) {
       v.jetonKey = key;
-      el.className = `st-jeton ${kind}`;
+      el.className = `st-jeton ${kind}${kind === 'ready' ? ' tag' : ''}`;
       el.innerHTML = html;
       el.setAttribute('aria-label', label);
     }
@@ -764,15 +766,14 @@ function img(name: string) {
   const u = iconUrl(name);
   return u ? `<img src="${u}" alt="">` : `<i class="st-noicon">${silhouette(name, 24)}</i>`;
 }
-const CHECK = '<svg class="st-check" width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-ready"/></svg>';
-const MOON = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-moon"/></svg>';
+const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
 /** Кольцо прогресса вокруг молотка стройки */
 function ring(k: number) {
   const r = 9, c = 2 * Math.PI * r;
   return `<svg class="st-ring" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">` +
-    `<circle cx="12" cy="12" r="${r}" fill="none" stroke="#D8C9A6" stroke-width="3"/>` +
-    `<circle cx="12" cy="12" r="${r}" fill="none" stroke="#231C15" stroke-width="3" stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)"/>` +
-    `<svg x="5" y="5" width="14" height="14" viewBox="0 0 48 48"><use href="#j-build"/></svg></svg>`;
+    `<circle cx="12" cy="12" r="${r}" fill="none" stroke="var(--ui-hair-2)" stroke-width="3"/>` +
+    `<circle cx="12" cy="12" r="${r}" fill="none" stroke="var(--ui-tier-4)" stroke-width="3" stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)"/>` +
+    `<path d="M8 8h6l3 3-2 2-1-1h-1v5h-2v-5H8z" fill="currentColor"/></svg>`;
 }
 
 // ---------- вид из данных (Моды 3): запись постройки в реестре главнее таблиц ниже ----------
