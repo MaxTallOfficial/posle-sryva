@@ -90,6 +90,11 @@ export class IsoCamera {
     this.lookAt(new Vector3(v.x, this.cam.target.y, v.z));
     this.resume(true);
   }
+  /** Плавно подвести кадр к точке на земле и стоять там, пока камеру не тронут или не позовёт герой */
+  panTo(v: Vector3) {
+    const to = new Vector3(v.x, this.cam.target.y, v.z);
+    this.follow = () => to;
+  }
   /** Настройка «Камера за героем»: выключена — камера, сдвинутая пальцем, к герою сама не возвращается */
   autoFollow = true;
   /** Снова следовать за героем (герой пошёл), масштаб не трогаем; force — пробел, двойной тап, переход */

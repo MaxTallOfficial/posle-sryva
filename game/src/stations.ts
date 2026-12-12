@@ -308,6 +308,9 @@ export class Stations {
     this.views.set(id, view);
     this.ghost = view;
     this.d.placer.focus(item);
+    // свободное место может оказаться у края экрана — подвести кадр к призраку
+    const r = this.d.placer.rectOf(item);
+    this.d.camera.panTo(new Vector3((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2));
     await this.show(view, 1);
     this.changed();
     return true;
