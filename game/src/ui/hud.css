@@ -156,9 +156,9 @@ body.dev-pc .hh-stick, .jh:has(.st-base:not([hidden])) .hh-stick { visibility: h
 .jh .bb .bb-done { position: absolute; right: calc(24px + var(--xr)); top: calc(16px + var(--xt)); width: 100px; }
 .bb-left { position: absolute; left: calc(24px + var(--xl)); bottom: calc(16px + var(--xb)); }
 .bb-right { position: absolute; right: calc(24px + var(--xr)); bottom: calc(16px + var(--xb)); display: flex; gap: 12px; }
-.jh .bb .bb-cancel { width: 120px; }
-.jh .bb .bb-rot { width: 140px; }
-.jh .bb .bb-ok { width: 168px; background: var(--ui-action); color: var(--ui-ink); box-shadow: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.jh .bb .bb-cancel { min-width: 120px; }
+.jh .bb .bb-rot { min-width: 140px; }
+.jh .bb .bb-ok { min-width: 168px; background: var(--ui-action); color: var(--ui-ink); box-shadow: none; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
 .jh .bb .bb-ok[aria-disabled='true'] { background: #262B1A; color: #9EA568; }
 .bb kbd { display: none; min-width: 22px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font: 500 var(--t13)/18px var(--ui-mono); opacity: .7; }
 body.dev-pc .bb kbd { display: inline-block; }

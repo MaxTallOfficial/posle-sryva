@@ -7,6 +7,7 @@ import type { Opened } from '../saveStore';
 import { iconUrl } from '../stations';
 import { itemArt } from './itemArt';
 import { serverNow } from '../net';
+import { device } from '../device';
 
 const T = {
   title: 'Торговый терминал',
@@ -71,6 +72,7 @@ export function createTradeWindow(
     const at = new Date(nextReset(now));
     // время сброса — по Москве (sim/trade.ts), а не по часам устройства
     const time = at.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' });
+    const scroll = [...back.querySelectorAll('section')].map((x) => x.scrollTop);
     back.innerHTML = `<div class="hp-pop tr-pop" role="dialog" aria-modal="true" aria-labelledby="tr-title">
       <header><h3 id="tr-title">${T.title}</h3><span class="tr-credits">${sh.credits} кр.</span><button type="button" class="hp-x" data-act="close" aria-label="${T.close}">×</button></header>
       <div class="tr-cols">
@@ -79,15 +81,20 @@ export function createTradeWindow(
       </div>
     </div>`;
     fit();
+    back.querySelectorAll('section').forEach((x, i) => (x.scrollTop = scroll[i] ?? 0));
   }
 
-  /** окно целиком на экране, без прокрутки: уменьшаем, пока не влезет */
+  /** Просторный экран — окно целиком без прокрутки. Телефон и окно, где пришлось бы ужимать (кнопки стали бы
+   *  мельче 44 px, ТЗ 2.0, §3), — на весь экран в натуральную величину, колонки листаются. */
   function fit() {
     const b = back.querySelector<HTMLElement>('.tr-pop');
     if (!b) return;
     b.style.transform = 'none';
+    back.classList.remove('full');
     const k = Math.min(1.15, (innerWidth - 16) / b.offsetWidth, (innerHeight - 16) / b.offsetHeight);
-    b.style.transform = `scale(${k})`;
+    const full = device.touch || k < 1;
+    back.classList.toggle('full', full);
+    if (!full) b.style.transform = `scale(${k})`;
   }
 
   back.addEventListener('pointerdown', (e) => {
@@ -106,6 +113,11 @@ export function createTradeWindow(
     render();
   });
   addEventListener('resize', () => !back.hidden && fit());
+  addEventListener('keydown', (e) => {
+    if (back.hidden || e.code !== 'Escape') return;
+    e.stopImmediatePropagation();
+    api.close();
+  }, true);
 
   const api: TradeWindow = {
     open() {

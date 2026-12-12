@@ -9,6 +9,7 @@ import type { Opened } from '../saveStore';
 import { serverNow } from '../net';
 import { device } from '../device';
 import { onPrefs, prefs } from './prefs';
+import { aimCraft } from './craft';
 import { itemArt, silhouette } from './itemArt';
 import './theme.css';
 import './storage.css';
@@ -557,7 +558,9 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
       if (!it) return;
       if (act === 'where') {
         close();
-        return d.where(it.id, itemLinks(it.id));
+        aimCraft(it.id);
+        d.where(it.id, itemLinks(it.id));
+        return aimCraft(null);
       }
       if (act === 'lock') {
         d.save.act({ t: 'lock', item: it.id, on: !locked(it) });

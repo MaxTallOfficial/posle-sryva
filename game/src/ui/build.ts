@@ -3,7 +3,7 @@
 import { BUILDINGS, entries, type BuildingId } from '../sim/index.ts';
 import type { BedScene } from '../bedScene';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
-import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration } from '../strings';
+import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration, levelNeed } from '../strings';
 import { ui } from './hudIcons';
 import './theme.css';
 import './hud.css';
@@ -87,7 +87,9 @@ export function createBuildBar(
         dim = false;
       } else {
         let why: string = REASON[c.reason];
-        if (c.reason === 'requires' && def.requires) why += ` ${BUILDING_NAME[def.requires.building].toLowerCase()}`;
+        // выше первого уровня называем и уровень: постройка может уже стоять («Нужен верстак ур. 2»)
+        const req = c.reason === 'requires' ? def.requires : undefined;
+        if (req) why = req.level > 1 ? levelNeed(req) : `${why} ${BUILDING_NAME[req.building].toLowerCase()}`;
         body = status('lock', why);
       }
       return card(`data-id="${id}"`, BUILDING_NAME[id], buildingIcon(id, 1), body, st.has(id) || !c.ok, dim, BUILDING_NOTE[id]);

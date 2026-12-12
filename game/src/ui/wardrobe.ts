@@ -12,6 +12,7 @@ import { device } from '../device';
 import { itemArt, silhouette, slotShape } from './itemArt';
 import { serverNow } from '../net';
 import { onPrefs, prefs } from './prefs';
+import { aimCraft } from './craft';
 import heroFemale from '../../ui-lab/ui2/asset/hero_f.png?url';
 import heroMale from '../../ui-lab/ui2/asset/hero_m.png?url';
 import './theme.css';
@@ -903,7 +904,9 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     else if (act === 'no') ask = null;
     else if (act === 'where') {
       close();
-      return d.where?.(id as ResourceId, itemLinks(id as ResourceId));
+      aimCraft(id!);
+      d.where?.(id as ResourceId, itemLinks(id as ResourceId));
+      return aimCraft(null);
     } else if (act === 'dye' && want) ask = { kind: 'dye', id: want };
     else if ((act === 'replace' || act === 'remove') && edit) {
       ask = { kind: act, on: edit.kind, n: edit.n };
