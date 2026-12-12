@@ -24,7 +24,7 @@ import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantl
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
-import { makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
+import { cleanName, makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
 /** Сколько клеток от центра может стоять вещь: участок 96 × 80 м по 1 м с запасом. */
 const MAX_CELL = 80
@@ -49,6 +49,7 @@ export type Action =
   | { t: 'sell_tool'; tool: number }
   | { t: 'lock'; item: string; on: boolean }
   | { t: 'seen'; items: string[] }
+  | { t: 'player_name'; name: string }
   | { t: 'calendar_claim' }
   | { t: 'repair'; target: RepairTarget }
   | ({ t: 'fight_end' } & FightReport)
@@ -110,6 +111,7 @@ export type ActResult =
   | ({ t: 'sell_tool' } & SellToolResult)
   | { t: 'lock' }
   | { t: 'seen' }
+  | { t: 'player_name' }
   | ({ t: 'calendar_claim' } & CalendarResult)
   | ({ t: 'repair' } & RepairResult)
   | { t: 'fight_end' }
@@ -218,6 +220,8 @@ export function badAction(a: unknown): string | null {
       return Number.isInteger(x.tool) && (x.tool as number) >= 0 ? null : 'инструмент'
     case 'lock':
       return (has(RESOURCES, x.item) || has(TOOLS, x.item)) && typeof x.on === 'boolean' ? null : 'замок'
+    case 'player_name':
+      return typeof x.name === 'string' && x.name.length <= 64 ? null : 'имя'
     case 'seen':
       return Array.isArray(x.items) && x.items.length <= 500 && x.items.every((id) => typeof id === 'string') ? null : 'новое'
     case 'fight_end': {
@@ -381,6 +385,9 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     case 'lock':
       setLocked(s, a.item, a.on)
       return { t: 'lock' }
+    case 'player_name':
+      s.name = cleanName(a.name)
+      return { t: 'player_name' }
     case 'seen':
       markSeen(s, a.items)
       return { t: 'seen' }

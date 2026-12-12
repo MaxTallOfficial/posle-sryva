@@ -2,7 +2,7 @@
 // Сервер главный и считает сам (ТЗ 9.5): игра применяет действие сразу, кладёт его в очередь и раз в 0,5 с
 // отправляет очередь с отпечатком своего состояния. Не сошлось — берём состояние сервера.
 // Нет сервера — игра идёт на часах и хранилище браузера; очередь копится и уйдёт при следующем входе.
-import { registry, type Action, type Stamped } from './sim/index.ts';
+import { DEFAULT_PLAYER_NAME, registry, type Action, type Stamped } from './sim/index.ts';
 
 const ACCOUNT_KEY = 'account';
 /** одно прежнее убежище этого устройства (Сценарии — правила, «Главное меню») */
@@ -16,7 +16,7 @@ const MAX_OUTBOX = 5000;
 /** сколько отправлять за раз (сервер принимает до 400) */
 const BATCH = 300;
 
-interface Account { id: string; token: string }
+interface Account { id: string; token: string; name?: string }
 interface Sync { version: number; outbox: Stamped[]; overflow?: boolean }
 
 let offset = 0;
@@ -237,8 +237,11 @@ export async function claimCode(code: string, key: string): Promise<'ok' | 'bad'
   return 'ok';
 }
 
-/** Есть ли куда вернуться после ввода кода */
-export const hasPreviousShelter = (): boolean => readJson<Account>(PREV_KEY) !== null;
+/** Прежнее убежище для строки «Прежнее убежище: имя»; null — возвращаться некуда */
+export function previousShelter(): { name: string } | null {
+  const p = readJson<Account>(PREV_KEY);
+  return p ? { name: p.name || DEFAULT_PLAYER_NAME } : null;
+}
 
 /** Вернуться в прежнее убежище; нынешнее становится прежним. true — перезагрузить игру */
 export async function returnShelter(key: string): Promise<'ok' | 'none' | 'offline'> {
@@ -256,7 +259,7 @@ async function switchTo(next: Account, key: string) {
   timer = 0;
   await flush();
   const cur = readJson<Account>(ACCOUNT_KEY);
-  if (cur && cur.id !== next.id) writeJson(PREV_KEY, cur);
+  if (cur && cur.id !== next.id) writeJson(PREV_KEY, { ...cur, name: readJson<{ name?: string }>(saveKey || key)?.name ?? '' });
   writeJson(ACCOUNT_KEY, next);
   localStorage.removeItem(saveKey || key);
   // до перезагрузки ничего не слать, и уход со страницы не должен вернуть старую очередь

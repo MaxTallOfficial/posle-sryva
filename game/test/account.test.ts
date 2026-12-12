@@ -1,4 +1,4 @@
-// Смена убежища по коду: прежнее помнится, к нему можно вернуться (net.ts).
+// Смена убежища по коду: прежнее помнится с именем игрока, к нему можно вернуться (net.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -12,13 +12,14 @@ Object.assign(globalThis, {
 });
 
 test('код меняет убежище, прежнее остаётся и возвращается', async () => {
-  const { claimCode, hasPreviousShelter, returnShelter } = await import('../src/net.ts');
+  const { claimCode, previousShelter, returnShelter } = await import('../src/net.ts');
   mem.set('account', JSON.stringify({ id: 'a', token: '1' }));
-  assert.equal(hasPreviousShelter(), false);
+  mem.set('shelter', JSON.stringify({ name: 'Марта' }));
+  assert.equal(previousShelter(), null);
   assert.equal(await returnShelter('shelter'), 'none');
   assert.equal(await claimCode('123456', 'shelter'), 'ok');
   assert.equal(JSON.parse(mem.get('account')!).id, 'b');
-  assert.equal(hasPreviousShelter(), true);
+  assert.equal(previousShelter()?.name, 'Марта');
   assert.equal(await returnShelter('shelter'), 'ok');
   assert.equal(JSON.parse(mem.get('account')!).id, 'a');
   assert.equal(JSON.parse(mem.get('account.prev')!).id, 'b');

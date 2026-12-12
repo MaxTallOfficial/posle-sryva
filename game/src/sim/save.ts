@@ -54,6 +54,8 @@ export interface Shelter {
   wardrobe: Wardrobe
   /** Ящик-хранилище (sim/stash.ts): вещь → штук. */
   stash: Record<string, number>
+  /** Имя игрока из конструктора и настроек; пусто — «Выживший» (playerName). */
+  name: string
   /** Пришедшее по видам (sim/stock.ts) и вещи с замком «Не продавать». */
   got: Record<string, Got>
   locked: string[]
@@ -97,7 +99,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, got: {}, locked: [], calendar: makeCalendar(), repair: null,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, name: '', got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
 
@@ -129,6 +131,7 @@ export function serializeShelter(s: Shelter): string {
     ...(s.repair ? { repair: s.repair } : {}),
     ...(Object.keys(s.got).length ? { got: s.got } : {}),
     ...(s.locked.length ? { locked: s.locked } : {}),
+    ...(s.name ? { name: s.name } : {}),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -195,6 +198,7 @@ export function parseShelter(text: string, now: number): ParseResult {
       // поля нет в записях до 2026-12-12 (календарь): ни одного захода
       calendar: raw.calendar === undefined ? makeCalendar() : readCalendar(raw.calendar),
       repair: raw.repair === undefined ? null : readRepair(raw.repair),
+      name: typeof raw.name === 'string' ? cleanName(raw.name) : '',
       got: raw.got === undefined ? {} : readGot(raw.got),
       locked: raw.locked === undefined ? [] : list(raw.locked, 'замки').map((x) => (typeof x === 'string' && anyKey(x) ? x : fail('замки'))),
     }
@@ -446,6 +450,12 @@ function readQuick(v: unknown): Quick {
   })
   return q
 }
+
+export const PLAYER_NAME_MAX = 16
+export const DEFAULT_PLAYER_NAME = 'Выживший'
+/** Пробелы по краям и подряд убраны, не длиннее 16 знаков. */
+export const cleanName = (name: string): string => [...name.replace(/\s+/g, ' ').trim()].slice(0, PLAYER_NAME_MAX).join('').trim()
+export const playerName = (s: Shelter): string => s.name || DEFAULT_PLAYER_NAME
 
 function readGot(v: unknown): Record<string, Got> {
   const out: Record<string, Got> = {}

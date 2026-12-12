@@ -1,7 +1,7 @@
 // Склад: «новое», замок, продажа инструмента (sim/stock.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, badAction, makeShelter, makeTool, parseShelter, serializeShelter, unseen } from '../src/sim/index.ts';
+import { act, badAction, makeShelter, makeTool, parseShelter, playerName, serializeShelter, unseen } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 12, 12);
 
@@ -40,4 +40,13 @@ test('инструмент продаётся за половину матери
   worn.left = 0;
   s.base.tools.push(worn);
   assert.equal((act(s, { t: 'sell_tool', tool: 1 }, T0) as { credits: number }).credits, 1);
+});
+
+test('имя игрока чистится, режется до 16 и переживает сохранение; пустое — «Выживший»', () => {
+  const s = makeShelter();
+  assert.equal(playerName(s), 'Выживший');
+  act(s, { t: 'player_name', name: '  Марта   из  депо и окрестностей ' }, T0);
+  assert.equal(s.name, 'Марта из депо и');
+  const back = parseShelter(serializeShelter(s), T0);
+  assert.ok(back.ok && back.shelter.name === s.name);
 });
