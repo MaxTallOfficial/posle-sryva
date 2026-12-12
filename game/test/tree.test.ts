@@ -38,6 +38,7 @@ test('медпункт и кухня: рецепты этапа 2', () => {
   const s = rich();
   s.base.buildings.medbay = built(1);
   s.base.buildings.kitchen = built(1);
+  s.base.masters = { medbay: 1 };
   for (const id of ['med_kit', 'med_tonic', 'med_bandage_bay', 'food_carrot_salad', 'food_corn_porridge', 'food_pumpkin_stew'] as const)
     assert.deepEqual(canEnqueue(s.base, s.storage, id, 1, T0), { ok: true }, id);
   assert.deepEqual(RECIPES.med_bandage_bay.gives.items, { med_bandage: 5 });

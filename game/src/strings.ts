@@ -23,6 +23,7 @@ export const REASON = {
   queue_full: 'Очередь полна',
   not_built: 'Сначала почини верстак',
   low_level: 'Сначала улучши постройку',
+  no_master: 'Нужен мастер',
   max_level: 'Последний уровень',
   after_tutorial: 'После обучения',
   requires: 'Нужен',

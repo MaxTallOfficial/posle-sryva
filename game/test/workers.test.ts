@@ -115,3 +115,25 @@ test('мастер сам встаёт в свою свободную масте
   act(s, { t: 'scrap_worker', id: s.staff[0].id }, T0 + 8 * H);
   assert.deepEqual(s.staff.map((x) => x.at), [{ workshop: 'forge' }]);
 });
+
+test('зарядка не сжигает остаток: сутки добавляются к тому, что есть', () => {
+  const s = rich();
+  const w = woodcutter(s);
+  act(s, { t: 'charge_worker', id: w.id }, T0 + 3 * H);
+  act(s, { t: 'charge_worker', id: w.id }, T0 + 4 * H);
+  assert.equal(w.chargeUntil, T0 + 3 * H + 48 * H);
+});
+
+test('кузница без кузнеца рецепт не берёт; с кузнецом очередь 2 и есть детали', () => {
+  const s = rich();
+  s.base.buildings.forge = built(1);
+  const make = () => why(act(s, { t: 'enqueue', recipe: 'smith_frame_1', count: 1 }, T0 + 4 * H));
+  assert.equal(make(), 'no_master');
+  assert.equal(ok(act(s, { t: 'assemble', role: 'worker_smith' }, T0)), true);
+  act(s, { t: 'assembled' }, T0 + 3 * H);
+  assert.equal(make(), undefined);
+  assert.equal(make(), undefined);
+  assert.equal(make(), 'queue_full');
+  const r = parseShelter(serializeShelter(s), T0 + 4 * H);
+  assert.ok(r.ok && r.shelter.base.masters?.forge === 1);
+});

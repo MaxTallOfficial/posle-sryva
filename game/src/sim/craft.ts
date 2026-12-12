@@ -1,5 +1,6 @@
 // Очереди станков и стройка. Время (now, мс) всегда приходит снаружи: состояние досчитывается
 // до now по отметкам времени, поэтому всё идёт и без игрока, а размер шага не влияет на итог.
+import workers from '../../content/core/workers.json' with { type: 'json' }
 import { BUILDINGS, RECIPES, TUTORIAL_ITEM_MS, type BuildingId, type LevelDef, type RecipeDef, type RecipeId } from './craftData.ts'
 import type { ResourceId, Yield } from './data.ts'
 import { RESOURCES } from './content.ts'
@@ -30,7 +31,13 @@ export interface Base {
   buildings: Partial<Record<BuildingId, Building>>
   construction: Construction | null
   tools: Tool[]
+  /** уровень мастера в мастерской; выводится из работников (settleMasters), в запись не идёт */
+  masters?: Partial<Record<BuildingId, number>>
 }
+
+/** мастерские, которые без мастера ничего не делают, и очередь мастера ур. 1 */
+const WORKSHOPS = new Set<string>(Object.values(workers as Record<string, { workshop?: string }>).flatMap((w) => w.workshop ?? []))
+const MASTER_QUEUE = 2
 
 export function makeBase(tutorial = true): Base {
   return { tutorial, buildings: {}, construction: null, tools: [] }
@@ -82,7 +89,7 @@ export function endTutorial(base: Base, now: number): void {
   base.tutorial = false
 }
 
-export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'low_level' | 'queue_full' | 'no_resources' }
+export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'no_master' | 'low_level' | 'queue_full' | 'no_resources' }
 
 /** Можно ли поставить count вещей в очередь — без списания. Для окна: та же причина, что даст enqueue. */
 export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count: number, now: number): EnqueueResult {
@@ -91,8 +98,11 @@ export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count
   const r: RecipeDef = RECIPES[recipe]
   const b = base.buildings[r.building]
   if (!b) return { ok: false, reason: 'not_built' }
-  if (b.level < (r.level ?? 1)) return { ok: false, reason: 'low_level' }
-  if (b.queue.length + count > levelDef(r.building, b.level).queue) return { ok: false, reason: 'queue_full' }
+  const shop = WORKSHOPS.has(r.building)
+  const level = shop ? base.masters?.[r.building] : b.level
+  if (!level) return { ok: false, reason: 'no_master' }
+  if (level < (r.level ?? 1)) return { ok: false, reason: 'low_level' }
+  if (b.queue.length + count > (shop ? MASTER_QUEUE : levelDef(r.building, b.level).queue)) return { ok: false, reason: 'queue_full' }
   if (!storage.hasAll(times(r.cost, count)) || !anyOf(storage, r, count)) return { ok: false, reason: 'no_resources' }
   return { ok: true }
 }

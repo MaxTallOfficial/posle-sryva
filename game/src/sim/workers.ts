@@ -1,5 +1,5 @@
 // Работники (ТЗ этапа 2, раздел 3): сборка на станке, заряд, добыча по прошедшему времени, места.
-// Мастерам пока не нужны заряд и место в очереди: мастерские работают без них, пока нет их окон.
+// Мастерские (кузница, медпункт) без мастера рецептов не берут; заряд мастеру не нужен.
 import data from '../../content/core/workers.json' with { type: 'json' }
 import type { Shelter } from './save.ts'
 import type { ResourceId, Yield } from './data.ts'
@@ -99,10 +99,12 @@ export function takeAssembled(s: Shelter, now: number): WorkerResult {
 
 /** Мастера расставлять не нужно: свободная своя мастерская занимается сама, иначе он ждёт в резерве. */
 export function settleMasters(s: Shelter): void {
+  delete s.base.masters
   for (const w of s.staff) {
     const shop = WORKERS[w.role].workshop
-    if (!shop || w.at !== 'reserve' || !s.base.buildings[shop]) continue
-    if (!s.staff.some((x) => typeof x.at === 'object' && 'workshop' in x.at && x.at.workshop === shop)) w.at = { workshop: shop }
+    if (!shop || !s.base.buildings[shop]) continue
+    if (w.at === 'reserve' && !s.staff.some((x) => typeof x.at === 'object' && 'workshop' in x.at && x.at.workshop === shop)) w.at = { workshop: shop }
+    if (w.at !== 'reserve') (s.base.masters ??= {})[shop] = w.level
   }
 }
 
@@ -144,7 +146,7 @@ export function chargeWorker(s: Shelter, id: string, now: number, random: () => 
   s.storage.take({ bat_lead: 1 })
   // простоял без заряда — ходка начинается заново
   if (w.chargeUntil < now) w.since = now
-  w.chargeUntil = now + CHARGE_MS
+  w.chargeUntil = Math.max(now, w.chargeUntil) + CHARGE_MS
   return { ok: true, taken }
 }
 

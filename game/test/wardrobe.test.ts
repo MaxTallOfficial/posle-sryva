@@ -139,6 +139,7 @@ test('мачете с кузницы после «Забрать» попада�
   const s = withWardrobe();
   s.base.buildings.forge = { level: 1, queue: [], headEndsAt: null, ready: {} };
   s.storage.addAll({ res_iron: 4, res_planks: 1 });
+  s.base.masters = { forge: 1 };
   assert.equal(act(s, { t: 'enqueue', recipe: 'wpn_machete', count: 1 }, T0).ok, true);
   const later = T0 + 3600 * 1000;
   act(s, { t: 'collect', building: 'forge' }, later);

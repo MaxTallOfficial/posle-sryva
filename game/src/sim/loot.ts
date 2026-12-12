@@ -16,19 +16,19 @@ const PARTS: ResourceId[] = ['part_frame_1', 'part_drive_1', 'part_control_1']
 const TABLES = {
   /** остов бытовой машины: одна находка быстрым обыском */
   mower: {
-    finds: [1, 1], core: 0.06,
-    rows: [[50, SCRAP, 2, 4], [25, ['res_wire'], 2, 4], [15, ['part_control_1'], 1, 1], [10, ['part_drive_1'], 1, 1]] as Row[],
+    finds: [1, 1], core: 0.1, lead: 1.5,
+    rows: [[50, SCRAP, 2, 4], [10, ['res_wire'], 2, 4], [15, ['part_control_1'], 1, 1], [10, ['part_drive_1'], 1, 1]] as Row[],
   },
   toolbox: {
-    finds: [1, 3], core: 0,
+    finds: [1, 3], core: 0, lead: 1.5,
     rows: [[22, SCRAP, 3, 6], [15, ['res_wire'], 2, 4], [12, ['part_drive_1'], 1, 1], [8, ['kit_repair'], 1, 1], [8, ['res_iron'], 2, 4]] as Row[],
   },
   panel: {
-    finds: [1, 2], core: 0.03,
+    finds: [1, 2], core: 0.05, chip: 0.1,
     rows: [[25, ['res_wire'], 2, 5], [24, ['part_control_1'], 1, 2], [15, ['res_copper'], 2, 4]] as Row[],
   },
   household: {
-    finds: [1, 2], core: 0, meds: 0.05,
+    finds: [1, 2], core: 0, meds: 0.15,
     rows: [[18, ['res_cloth', 'res_flax'], 2, 4], [15, SCRAP, 2, 4], [14, ['seed_potato', 'seed_carrot'], 2, 4], [10, ['food_canned'], 1, 2], [8, ['med_bandage'], 1, 2], [5, ['ammo_scrap'], 5, 10]] as Row[],
   },
   cargo: {
@@ -162,10 +162,14 @@ function roll(kind: keyof typeof TABLES, random: () => number): Yield {
   for (let i = 0; i < finds; i++) {
     let at = random() * total
     const [, items, min, max] = table.rows.find((r) => (at -= r[0]) < 0) ?? table.rows[0]
-    addTo(found, { [items[Math.floor(random() * items.length)]]: min + Math.floor(random() * (max - min + 1)) })
+    const id = items[Math.floor(random() * items.length)]
+    const n = min + Math.floor(random() * (max - min + 1))
+    // свинец — только из добычи, поэтому в остовах и ящиках его кладут щедрее прочего лома
+    addTo(found, { [id]: id === 'res_scrap_lead' && 'lead' in table ? Math.round(n * table.lead) : n })
   }
   if (table.core && random() < table.core) addTo(found, { core_simple: 1 })
   if ('meds' in table && random() < table.meds) addTo(found, { res_meds: 1 })
+  if ('chip' in table && random() < table.chip) addTo(found, { part_chip: 1 })
   return found
 }
 

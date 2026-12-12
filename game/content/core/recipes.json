@@ -176,6 +176,24 @@
       }
     }
   },
+  "smith_frame_1": {
+    "building": "forge",
+    "cost": {"res_planks": 10, "res_iron": 4},
+    "sec": 1800,
+    "gives": {"items": {"part_frame_1": 1}}
+  },
+  "smith_drive_1": {
+    "building": "forge",
+    "cost": {"res_iron": 4, "res_cable": 6},
+    "sec": 2700,
+    "gives": {"items": {"part_drive_1": 1}}
+  },
+  "smith_control_1": {
+    "building": "forge",
+    "cost": {"part_chip": 2, "res_cable": 4},
+    "sec": 3600,
+    "gives": {"items": {"part_control_1": 1}}
+  },
   "part_frame_1": {
     "building": "workbench",
     "cost": {

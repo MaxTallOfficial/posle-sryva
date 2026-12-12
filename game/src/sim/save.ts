@@ -1,5 +1,6 @@
 import { LOOT_SPOTS, type Sortie } from './loot.ts'
 // Состояние убежища и его запись в строку. Здесь нет ни localStorage, ни часов: строку и время дают снаружи.
+import { settleMasters } from './workers.ts'
 import { TASKS, TASK_SLOTS, makeTasks, type Tasks, type Week } from './tasks.ts'
 import { advance, makeBase, type Base, type Building, type Construction } from './craft.ts'
 import { BUILDINGS, RECIPES, type BuildingId, type RecipeDef, type RecipeId } from './craftData.ts'
@@ -249,6 +250,7 @@ export function parseShelter(text: string, now: number): ParseResult {
     // снаряжение со склада переезжает в гардероб, когда он построен (старые записи, мод вернулся)
     unstashGear(shelter)
     settleGear(shelter)
+    settleMasters(shelter)
     return { ok: true, shelter }
   } catch (e) {
     return { ok: false, reason: 'broken', detail: e instanceof Error ? e.message : String(e) }
