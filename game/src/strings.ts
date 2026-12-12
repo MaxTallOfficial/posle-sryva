@@ -34,6 +34,8 @@ export const REASON = {
 
 /** Кому из мастеров не хватает места в мастерской (ТЗ этапа 2). */
 export const NO_MASTER: Partial<Record<string, string>> = { forge: 'Нужен кузнец', medbay: 'Нужен медик' };
+/** Мастер на месте, но разряжен: кнопка ведёт в его карточку. */
+export const DRY_MASTER: Partial<Record<string, string>> = { forge: 'Зарядить кузнеца', medbay: 'Зарядить медика' };
 
 /** «38 мин», «1 ч 5 мин», «12 с». */
 export function duration(ms: number): string {

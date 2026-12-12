@@ -15,7 +15,7 @@ import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { ui } from './hudIcons';
 import { counted } from './gain';
 import { itemArt, silhouette } from './itemArt';
-import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, NO_MASTER, REASON, duration, levelNeed } from '../strings';
+import { BUILDING_NAME, BUILDING_NOTE, DRY_MASTER, HOW, ITEM_NAME, NODE_NAME, NO_MASTER, REASON, duration, levelNeed } from '../strings';
 
 const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -380,8 +380,9 @@ export function createCraftWindow(
         ? `<div class="cw-step"><button type="button" data-act="less" data-k="less" aria-label="Меньше"${count > 1 ? '' : ' disabled'}>−</button><b class="m">${count}</b><button type="button" data-act="more" data-k="more" aria-label="Больше"${count < room ? '' : ' disabled'}>+</button></div>`
         : '';
       // «Нужен кузнец» — кнопка к станку, а не строка (макет C_s_forge_nomaster)
-      const hire = !got.ok && got.reason === 'no_master' && opts.master && NO_MASTER[r.building]
-        ? `<button type="button" class="cw-hire" data-act="master" data-k="master">${LOCK}${NO_MASTER[r.building]}</button>` : '';
+      const need = got.ok ? undefined : got.reason === 'no_master' ? NO_MASTER[r.building] : got.reason === 'no_charge' ? DRY_MASTER[r.building] : undefined;
+      const hire = need && opts.master
+        ? `<button type="button" class="cw-hire" data-act="master" data-k="master">${!got.ok && got.reason === 'no_charge' ? '' : LOCK}${need}</button>` : '';
       let note = '';
       if (!got.ok && !hire) {
         if (got.reason === 'queue_full') note = slots.length && !ready.length ? `<b>Очередь полна.</b> Место через ${left}` : `<b>${REASON.queue_full}.</b>${left ? ` Место через ${left}` : ''}`;

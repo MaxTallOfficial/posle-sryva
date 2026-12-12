@@ -555,7 +555,9 @@ async function load() {
     save,
     master: (building) => {
       const role = (Object.keys(WORKERS) as WorkerRole[]).find((r) => WORKERS[r].workshop === building);
-      if (save.shelter.base.buildings.assembly_rig) workersWin?.openRig(role);
+      const master = save.shelter.staff?.find((w) => w.role === role && w.at !== 'reserve');
+      if (master) workersWin?.openCard(master.id); // мастер на месте, но без заряда
+      else if (save.shelter.base.buildings.assembly_rig) workersWin?.openRig(role);
       else rigCard();
     },
   });
