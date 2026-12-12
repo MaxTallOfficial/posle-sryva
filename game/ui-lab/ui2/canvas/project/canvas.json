@@ -442,6 +442,13 @@
    "w": 1280,
    "x": 8752,
    "y": 3750
+  },
+  "C_chest_store_scroll.dc.html": {
+   "h": 390,
+   "title": "C · Ящик-хранилище, прокрутка",
+   "w": 844,
+   "x": 7392,
+   "y": 4560
   }
  },
  "createdOnFiles": {
@@ -503,6 +510,7 @@
   "C_hub.dc.html",
   "C_icons2.dc.html",
   "C_chest_store.dc.html",
+  "C_chest_store_scroll.dc.html",
   "C_chest_pc.dc.html",
   "C_storage_pc.dc.html",
   "C_map.dc.html",
