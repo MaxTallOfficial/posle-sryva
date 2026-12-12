@@ -1,0 +1,114 @@
+// Добыча вылазки: находки, рюкзак, смерть и тело (sim/loot.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { LOOT_SPOTS, act, badAction, bagSize, bagUsed, makeShelter, parseShelter, serializeShelter, slotDurability, type Shelter } from '../src/sim/index.ts';
+
+const T0 = Date.UTC(2026, 11, 12, 12);
+const alive = { wear: { weapon1: 0, weapon2: 0, armor: 0 }, used: {}, dead: false };
+const dead = { ...alive, dead: true };
+const sum = (r?: Record<string, number>) => Object.values(r ?? {}).reduce((a, b) => a + b, 0);
+const start = (s: Shelter) => act(s, { t: 'fight_start' }, T0);
+const loot = (s: Shelter, spot: number) => act(s, { t: 'loot', spot }, T0 + 10_000);
+const stored = (s: Shelter, items: Record<string, number>) => Object.entries(items).every(([id, n]) => s.storage.count(id as never) >= n);
+
+test('находка ложится в рюкзак, а на склад — только по возвращении живым', () => {
+  const s = makeShelter(7);
+  const before = serializeShelter(s);
+  start(s);
+  const r = loot(s, 0);
+  assert.ok(r.t === 'loot' && sum(r.items) > 0);
+  assert.deepEqual(s.sortie?.bag, r.items);
+  assert.equal(JSON.parse(serializeShelter(s)).storage && JSON.stringify(JSON.parse(serializeShelter(s)).storage), JSON.stringify(JSON.parse(before).storage));
+  act(s, { t: 'fight_end', ...alive }, T0 + 20_000);
+  assert.ok(stored(s, r.items));
+  assert.equal(s.sortie, null);
+});
+
+test('одно место обыскивается один раз, без вылазки и раньше 3 секунд — ничего', () => {
+  const s = makeShelter(7);
+  assert.deepEqual(loot(s, 0), { t: 'loot', items: {} });
+  start(s);
+  assert.deepEqual(act(s, { t: 'loot', spot: 0 }, T0 + 1000), { t: 'loot', items: {} });
+  assert.ok(sum((loot(s, 0) as { items: Record<string, number> }).items) > 0);
+  assert.deepEqual(loot(s, 0), { t: 'loot', items: {} });
+});
+
+test('ящик на своей локации одноразовый, остовы — каждый заход', () => {
+  const s = makeShelter(7);
+  const crate = LOOT_SPOTS.findIndex((p) => p.kind !== 'mower');
+  start(s);
+  assert.ok(sum((loot(s, crate) as { items: Record<string, number> }).items) > 0);
+  act(s, { t: 'fight_end', ...alive }, T0);
+  start(s);
+  assert.deepEqual(loot(s, crate), { t: 'loot', items: {} });
+  assert.ok(sum((loot(s, 0) as { items: Record<string, number> }).items) > 0);
+});
+
+test('смерть: рюкзак на теле, в следующий заход его можно вернуть; ящик не пропадает', () => {
+  const s = makeShelter(7);
+  start(s);
+  const found = (loot(s, 0) as { items: Record<string, number> }).items;
+  act(s, { t: 'fight_end', ...dead }, T0 + 20_000);
+  assert.deepEqual(s.body, found);
+  const back = parseShelter(serializeShelter(s), T0);
+  assert.ok(back.ok);
+  assert.deepEqual(back.shelter.body, found);
+  start(s);
+  assert.deepEqual(act(s, { t: 'loot_body' }, T0), { t: 'loot', items: found });
+  assert.equal(s.body, null);
+  act(s, { t: 'fight_end', ...alive }, T0);
+  assert.ok(stored(s, found));
+});
+
+test('новая смерть: старый рюкзак пропадает', () => {
+  const s = makeShelter(7);
+  start(s);
+  loot(s, 0);
+  act(s, { t: 'fight_end', ...dead }, T0);
+  start(s);
+  act(s, { t: 'fight_end', ...dead }, T0);
+  assert.equal(s.body, null);
+});
+
+test('чужие места и лишние поля не проходят проверку', () => {
+  assert.equal(badAction({ t: 'loot', spot: 0 }), null);
+  assert.notEqual(badAction({ t: 'loot', spot: 99 }), null);
+  assert.notEqual(badAction({ t: 'loot', spot: 0.5 }), null);
+  assert.equal(badAction({ t: 'fight_start' }), null);
+  assert.equal(badAction({ t: 'loot_body' }), null);
+});
+
+test('смерть: оружие в руках теряет четверть прочности', () => {
+  const s = makeShelter();
+  s.storage.addAll({ wpn_machete: 1 });
+  act(s, { t: 'equip', item: 'wpn_machete' }, T0);
+  const max = slotDurability(s, 'weapon1')!.max;
+  start(s);
+  act(s, { t: 'fight_end', ...dead }, T0);
+  assert.equal(slotDurability(s, 'weapon1')!.left, max - Math.ceil(max / 4));
+});
+
+test('три остова и пять мест обыска', () => {
+  assert.equal(LOOT_SPOTS.filter((p) => p.kind === 'mower').length, 3);
+  assert.equal(LOOT_SPOTS.length, 8);
+});
+
+test('рюкзак полон: лишнее не берётся, ответ «не влезает»', () => {
+  const s = makeShelter(7);
+  start(s);
+  s.sortie!.bag = { res_logs: 20 * bagSize(s) };
+  const r = loot(s, 0);
+  assert.ok(r.t === 'loot' && r.full === true);
+  assert.equal(bagUsed(s.sortie!.bag), bagSize(s));
+});
+
+test('выход отдаёт итоги; уход через меню оставляет найденное на теле', () => {
+  const s = makeShelter(7);
+  start(s);
+  const found = (loot(s, 0) as { items: Record<string, number> }).items;
+  assert.deepEqual(act(s, { t: 'fight_end', ...alive }, T0), { t: 'fight_end', items: found });
+  start(s);
+  const next = (loot(s, 1) as { items: Record<string, number> }).items;
+  assert.deepEqual(act(s, { t: 'fight_end', ...alive, quit: true }, T0), { t: 'fight_end', items: {} });
+  assert.deepEqual(s.body, next);
+});

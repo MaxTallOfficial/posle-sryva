@@ -1,3 +1,4 @@
+import { LOOT_SPOTS, endSortie, search, startSortie, takeBody, type SpotLoot } from './loot.ts'
 // Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
 // сервер применяет то же действие этим же кодом и сверяет итог: так добычу, износ и таймеры считает сервер,
 // а не присланное сохранение. Здесь нет ни часов, ни Math.random: время — в действии, случай — из shelter.rng.
@@ -53,6 +54,9 @@ export type Action =
   | { t: 'calendar_claim' }
   | { t: 'repair'; target: RepairTarget }
   | ({ t: 'fight_end' } & FightReport)
+  | { t: 'fight_start' }
+  | { t: 'loot'; spot: number }
+  | { t: 'loot_body' }
   | { t: 'repair_kit'; slot: GearSlot }
   | { t: 'stash_put'; item: string; n: number }
   | { t: 'stash_take'; item: string; n: number }
@@ -114,7 +118,9 @@ export type ActResult =
   | { t: 'player_name' }
   | ({ t: 'calendar_claim' } & CalendarResult)
   | ({ t: 'repair' } & RepairResult)
-  | { t: 'fight_end' }
+  | { t: 'fight_end'; items: Yield }
+  | { t: 'fight_start' }
+  | ({ t: 'loot' } & SpotLoot)
   | ({ t: 'repair_kit' } & KitResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
@@ -224,13 +230,18 @@ export function badAction(a: unknown): string | null {
       return typeof x.name === 'string' && x.name.length <= 64 ? null : 'имя'
     case 'seen':
       return Array.isArray(x.items) && x.items.length <= 500 && x.items.every((id) => typeof id === 'string') ? null : 'новое'
+    case 'fight_start':
+    case 'loot_body':
+      return null
+    case 'loot':
+      return Number.isInteger(x.spot) && (x.spot as number) >= 0 && (x.spot as number) < LOOT_SPOTS.length ? null : 'обыск'
     case 'fight_end': {
       const count = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10_000
       const w = x.wear as Record<string, unknown> | null
       if (!w || !count(w.weapon1) || !count(w.weapon2) || !count(w.armor) || typeof x.dead !== 'boolean') return 'бой'
       const used = x.used as Record<string, unknown> | null
       const ok = !!used && typeof used === 'object' && Object.entries(used).every(([id, n]) => (id === AMMO || Object.values(HEAL_ITEM).includes(id as 'med_kit')) && count(n))
-      return ok ? null : 'бой'
+      return ok && (x.quit === undefined || typeof x.quit === 'boolean') ? null : 'бой'
     }
     case 'repair': {
       const g = x.target as Record<string, unknown> | null
@@ -395,13 +406,21 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'calendar_claim', ...claimCalendar(s, now) }
     case 'repair':
       return { t: 'repair', ...startRepair(s, a.target, now) }
+    case 'fight_start':
+      startSortie(s, now)
+      return { t: 'fight_start' }
+    case 'loot':
+      return { t: 'loot', ...search(s, a.spot, now, shelterRng(s)) }
+    case 'loot_body':
+      return { t: 'loot', items: takeBody(s) }
     case 'fight_end': {
+      const items = endSortie(s, a.dead ? 'dead' : a.quit ? 'quit' : 'exit')
       applyFightWear(s, a.wear, a.dead)
       for (const [id, n] of Object.entries(a.used)) {
         const take = Math.min(n, s.storage.count(id as ResourceId))
         if (take > 0) s.storage.take({ [id]: take } as Partial<Record<ResourceId, number>>)
       }
-      return { t: 'fight_end' }
+      return { t: 'fight_end', items }
     }
     case 'repair_kit':
       return { t: 'repair_kit', ...useRepairKit(s, a.slot) }

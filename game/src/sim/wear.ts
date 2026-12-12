@@ -104,9 +104,11 @@ export function applyFightWear(s: Shelter, w: { weapon1: number; weapon2: number
     const d = slotDurability(s, slot)
     if (d && n > 0) s.wardrobe.left[slot] = Math.max(0, d.left - n)
   }
-  cut('weapon1', w.weapon1)
-  cut('weapon2', w.weapon2)
-  for (const slot of ARMOR_SLOTS) cut(slot, w.armor + (dead ? Math.ceil((slotDurability(s, slot)?.max ?? 0) * DEATH_WEAR) : 0))
+  // смерть: надетое и оружие в руках остаются, но теряют четверть прочности
+  const death = (slot: GearSlot): number => (dead ? Math.ceil((slotDurability(s, slot)?.max ?? 0) * DEATH_WEAR) : 0)
+  cut('weapon1', w.weapon1 + death('weapon1'))
+  cut('weapon2', w.weapon2 + death('weapon2'))
+  for (const slot of ARMOR_SLOTS) cut(slot, w.armor + death(slot))
 }
 
 export type KitResult = { ok: true; left: number } | { ok: false; reason: 'none' | 'nothing' }
