@@ -124,11 +124,15 @@ body.dev-pc .mn-keys { position: absolute; left: 0; right: 0; bottom: calc(48px 
 .uw:not(.pc) .st-reset kbd { display: none; }
 
 /* аккаунт (C_settings_account) */
+.st-row.st-name { flex: none; justify-content: flex-start; margin-bottom: 14px; }
+.uw-layer .uw .st-input { flex: 0 1 260px; min-width: 0; height: 48px; box-sizing: border-box; margin: 0; padding: 0 14px; border: 0; border-radius: 0;
+  background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-line-strong); color: var(--ui-light); font: 400 max(16px, calc(15px * var(--fk, 1))) var(--ui-font); user-select: text; -webkit-user-select: text; }
+.uw-layer .uw .st-input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--ui-action); }
 .st-lead { flex: none; font-size: var(--t16); line-height: 1.45; }
-.st-lead + button { align-self: flex-start; margin-top: 12px !important; }
-.st-lead.next { margin-top: 22px !important; }
-.st-hint { flex: none; margin-top: 6px !important; font-size: var(--t13); color: var(--ui-muted); }
-.st-ver { flex: none; margin-top: auto !important; padding-top: 12px; align-self: flex-end; font: 400 var(--t13)/44px var(--ui-mono); color: var(--ui-muted); }
+.st-lead + button { align-self: flex-start; margin-top: 8px !important; }
+.st-lead.next { margin-top: 14px !important; }
+.st-hint { flex: none; margin-top: 4px !important; font-size: var(--t13); color: var(--ui-muted); }
+.st-ver { position: absolute; right: 0; bottom: 0; font: 400 var(--t13)/18px var(--ui-mono); color: var(--ui-muted); }
 
 .st-keys { display: none; position: absolute; left: calc(44px + var(--xl)); bottom: 20px; align-items: center; gap: 8px; color: var(--ui-muted); }
 .uw.pc .st-keys { display: flex; }
@@ -163,6 +167,7 @@ body.dev-pc .mn-keys { position: absolute; left: 0; right: 0; bottom: calc(48px 
 .ac-cells input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; padding: 0; opacity: 0; font-size: 16px; }
 .ac-cells:focus-within i.at { box-shadow: inset 0 0 0 2px var(--ui-action); }
 .uw-layer .uw .ac-row .uw-pb { height: 60px; min-width: 160px; font-size: max(14px, calc(17px * var(--fk, 1))); }
+.ac-prev { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: -4px; font-size: var(--t16); }
 .ac-side { flex: 1 1 170px; max-width: 320px; font-size: var(--t15); line-height: 1.45; color: var(--ui-muted); }
 .ac-err { flex: none; min-height: 20px; color: var(--ui-red); }
 .ac-off { font-size: var(--t16); }

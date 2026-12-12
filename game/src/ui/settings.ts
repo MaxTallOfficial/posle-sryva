@@ -5,6 +5,7 @@ import pkg from '../../package.json';
 import { DEFAULTS, TEXT_SIZES, fps, prefs, quality, setPrefs, type Prefs } from './prefs';
 import { SET_ICONS } from './settingsIcons';
 import { askAccount } from './account';
+import { PLAYER_NAME_MAX, playerName, type Action, type Shelter } from '../sim/index.ts';
 import { bindScale } from './winScale';
 import './theme.css';
 import './menu.css';
@@ -36,6 +37,7 @@ export const SETT = {
   fps: 'Кадров в секунду',
   vibe: 'Вибрация',
   follow: 'Камера за героем',
+  name: 'Имя',
   giveLead: 'Продолжить на другом телефоне или компьютере',
   transfer: 'Перенести игру',
   takeLead: 'Уже есть убежище на другом устройстве',
@@ -62,7 +64,14 @@ export interface SettingsWindow {
   readonly isOpen: boolean;
 }
 
-export function createSettings(root: HTMLElement, d: { back(): void; transfer(): void }): SettingsWindow {
+/** Сохранение — для строки имени на вкладке «Аккаунт»; без него строки нет */
+export interface NameSave {
+  readonly shelter: Shelter;
+  act(a: Action): unknown;
+  save(): void;
+}
+
+export function createSettings(root: HTMLElement, d: { back(): void; transfer(): void; save?: NameSave }): SettingsWindow {
   const layer = document.createElement('div');
   layer.className = 'uw-layer st-layer';
   layer.hidden = true;
@@ -113,7 +122,9 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
       case 'control':
         return (device.touch ? toggle('vibe', SETT.vibe) : '') + toggle('follow', SETT.follow);
       case 'account':
-        return `<p class="st-lead">${SETT.giveLead}</p>
+        return (d.save ? `<label class="st-row st-name"><span class="st-lab">${SETT.name}</span>
+          <input class="st-input" data-name="player" maxlength="${PLAYER_NAME_MAX}" autocomplete="off" enterkeyhint="done"></label>` : '') +
+          `<p class="st-lead">${SETT.giveLead}</p>
           <button type="button" class="uw-lb" data-act="give">${SETT.transfer}</button>
           <p class="st-lead next">${SETT.takeLead}</p>
           <button type="button" class="uw-gb" data-act="take">${SETT.take}</button>
@@ -137,6 +148,8 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
         ? `<button type="button" class="st-reset" data-act="reset" ${canReset ? '' : 'disabled'}><span>${SETT.reset}</span>${kbd('R')}</button>`
         : ''}</div>
       <div class="st-keys">${kbd('Esc')}<span>${SETT.back}</span></div>`;
+    const input = box.querySelector<HTMLInputElement>('.st-input');
+    if (input) input.value = playerName(d.save!.shelter);
     if (refocus) box.querySelector<HTMLElement>(refocus)?.focus();
   }
 
@@ -150,8 +163,25 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
     if (val) val.textContent = String(v);
     setPrefs({ [k]: v } as Partial<Prefs>);
   });
+  /** Имя из поля — в сохранение; пустое поле вернёт «Выживший» */
+  function commitName() {
+    const input = box.querySelector<HTMLInputElement>('.st-input');
+    if (!input || !d.save || input.value === playerName(d.save.shelter)) return;
+    d.save.act({ t: 'player_name', name: input.value });
+    d.save.save();
+    input.value = playerName(d.save.shelter);
+  }
   box.addEventListener('change', (e) => {
-    if ((e.target as HTMLElement).dataset.range) render();
+    const t = e.target as HTMLElement;
+    if (t.dataset.range) render();
+    else if (t.classList.contains('st-input')) commitName();
+  });
+  // набор имени не должен двигать героя
+  box.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (!t.classList.contains('st-input')) return;
+    e.stopPropagation();
+    if (e.code === 'Enter') t.blur();
   });
   box.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
@@ -216,6 +246,7 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
     render();
   }
   function close() {
+    commitName();
     layer.hidden = true;
     document.body.classList.remove('mn-open');
   }

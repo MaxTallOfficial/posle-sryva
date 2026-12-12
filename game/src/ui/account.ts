@@ -1,7 +1,7 @@
 // Аккаунт без пароля: перенос на другое устройство по коду и заслон «Игра открыта на другом устройстве»
 // (Интерфейс 9.4). Интерфейс 2.0: макеты C_menu_other, C_menu_other_confirm и C_s_offline.
 
-import { claimCode, linkCode, net } from '../net';
+import { claimCode, linkCode, net, previousShelter, returnShelter } from '../net';
 import { bindScale } from './winScale';
 import './theme.css';
 import './menu.css';
@@ -15,7 +15,9 @@ const T = {
   takeLabel: 'Код переноса',
   enter: 'Войти',
   askTitle: 'Сменить убежище?',
-  askHint: 'Убежище на этом устройстве заменится',
+  askHint: 'Прежнее не пропадёт: это устройство его помнит',
+  previous: (name: string) => `Прежнее убежище: ${name}`,
+  goBack: 'Вернуться',
   cancel: 'Отмена',
   change: 'Сменить',
   offline: 'Нет связи с сервером. Перенос недоступен.',
@@ -89,10 +91,15 @@ export function createAccountUi(root: HTMLElement, saveKey: string) {
   function take(error = '') {
     asking = false;
     box.setAttribute('aria-label', T.takeTitle);
+    const prev = previousShelter();
     box.innerHTML = head(T.takeTitle) + (net.online
       ? `<div class="ac-main"><div class="ac-row">${cells(T.takeLabel, true)}<button type="button" class="uw-pb" data-act="enter">${T.enter}</button>
-          <p class="ac-side">${T.takeHint}</p></div><p class="ac-err" aria-live="polite">${error}</p></div>`
+          <p class="ac-side">${T.takeHint}</p></div>${prev
+          ? `<div class="ac-prev"><span></span><button type="button" class="uw-sb" data-act="return">${T.goBack}</button></div>` : ''}<p class="ac-err" aria-live="polite">${error}</p></div>`
       : offline);
+    // имя приходит с сервера — только текстом
+    const label = box.querySelector('.ac-prev span');
+    if (label) label.textContent = T.previous(prev!.name);
     const input = box.querySelector<HTMLInputElement>('input');
     if (!input) return;
     const enter = box.querySelector<HTMLButtonElement>('[data-act=enter]')!;
@@ -129,6 +136,11 @@ export function createAccountUi(root: HTMLElement, saveKey: string) {
       const c = await linkCode();
       if (c) fill(box, c);
       else box.querySelector<HTMLElement>('.ac-side')!.textContent = T.offline;
+    } else if (act === 'return') {
+      b.disabled = true;
+      const r = await returnShelter(saveKey);
+      if (r === 'ok') location.reload();
+      else take(r === 'offline' ? T.offline : '');
     } else if (act === 'move') {
       b.disabled = true;
       const r = await claimCode(code, saveKey);
