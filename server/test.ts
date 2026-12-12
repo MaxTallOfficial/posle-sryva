@@ -143,3 +143,18 @@ test('игра с чужим отпечатком реестра в мир не 
     srv.close();
   }
 });
+
+test('за прокси: лимит новых аккаунтов считается по адресу игрока из X-Forwarded-For', async () => {
+  const srv = createServer((q, r) => void handle(q, r)).listen(0);
+  const port = (srv.address() as { port: number }).port;
+  const create = async (ip: string) => (await fetch(`http://localhost:${port}/api/account`, { method: 'POST', headers: { 'x-forwarded-for': ip } })).status;
+  try {
+    for (let i = 0; i < 10; i++) assert.equal(await create('203.0.113.5'), 200);
+    assert.equal(await create('203.0.113.5'), 429);
+    // чужая подпись впереди списка не считается: берётся то, что дописал свой прокси
+    assert.equal(await create('198.51.100.1, 203.0.113.5'), 429);
+    assert.equal(await create('203.0.113.6'), 200);
+  } finally {
+    srv.close();
+  }
+});

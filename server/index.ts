@@ -92,7 +92,13 @@ function newCode(id: string) {
   codes.set(c, { id, until: Date.now() + CODE_TTL });
   return c;
 }
-// подбор кода: не больше 10 попыток в минуту с адреса
+/** Адрес игрока: за своим прокси (запрос с этой же машины) — последний из X-Forwarded-For. */
+function clientIp(req: IncomingMessage): string {
+  const peer = req.socket.remoteAddress ?? '?';
+  const fwd = String(req.headers['x-forwarded-for'] ?? '').split(',').pop()!.trim();
+  return fwd && /^(127\.|::1$|::ffff:127\.)/.test(peer) ? fwd : peer;
+}
+// подбор кода и новые аккаунты: не больше 10 в минуту с адреса
 const tries = new Map<string, { n: number; since: number }>();
 function tooMany(ip: string) {
   const t = tries.get(ip);
@@ -169,6 +175,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
         return send(res, 200, { mods: WORLD.mods, hash: WORLD.hash });
 
       case 'POST /api/account': {
+        if (tooMany('new ' + clientIp(req))) return send(res, 429, { error: 'slow_down' });
         const { a, token } = newAccount();
         return send(res, 200, { id: a.id, token });
       }
@@ -235,7 +242,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
         return send(res, 200, { code: newCode(a.id), ttl: CODE_TTL });
       }
       case 'POST /api/link/claim': {
-        if (tooMany(req.socket.remoteAddress ?? '?')) return send(res, 429, { error: 'slow_down' });
+        if (tooMany(clientIp(req))) return send(res, 429, { error: 'slow_down' });
         const b = (await body(req)) as { code?: string };
         const c = codes.get(String(b.code ?? '').replace(/\D/g, ''));
         if (!c || c.until < Date.now()) return send(res, 404, { error: 'code' });
@@ -257,5 +264,6 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
 }
 
 if (import.meta.main) {
-  createServer((req, res) => void handle(req, res)).listen(PORT, () => console.log(`[server] http://localhost:${PORT}`));
+  // HOST=127.0.0.1 на настоящем сервере: снаружи — только через прокси с HTTPS
+  createServer((req, res) => void handle(req, res)).listen(PORT, process.env.HOST, () => console.log(`[server] http://localhost:${PORT}`));
 }

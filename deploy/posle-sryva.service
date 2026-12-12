@@ -1,0 +1,19 @@
+[Unit]
+Description=После Срыва: сервер игры
+After=network.target
+
+[Service]
+User=posle
+# DEV не задаётся: кнопки отладки сервер не принимает
+Environment=HOST=127.0.0.1 PORT=8787 DATA_DIR=/var/lib/posle-sryva
+ExecStart=/usr/bin/node /opt/posle-sryva/app/server/index.ts
+Restart=always
+RestartSec=2
+StateDirectory=posle-sryva
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

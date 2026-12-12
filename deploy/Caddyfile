@@ -1,0 +1,15 @@
+# HTTPS Caddy получает сам. DOMAIN подставляет setup.sh.
+DOMAIN {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		root * /opt/posle-sryva/web
+		# файлы с отпечатком в имени не меняются, остальное переспрашивается
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

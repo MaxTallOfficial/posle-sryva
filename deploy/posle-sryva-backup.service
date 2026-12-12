@@ -1,0 +1,6 @@
+[Unit]
+Description=После Срыва: копия данных
+
+[Service]
+Type=oneshot
+ExecStart=/opt/posle-sryva/deploy/backup.sh
