@@ -40,6 +40,11 @@
 .wd-saved { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
 .wd-saved:empty { display: none; }
 .sw.wd .wd-saved button { flex: none; }
+.sw.wd:not(.pc) .wd-looks .wd-saved { flex: 0 1 auto; overflow: hidden; }
+.sw.wd .wd-looks .wd-saved button[hidden] { display: none; }
+.sw.wd .wd-looks .wd-next { flex: none; padding: 0; font-size: 20px; color: var(--ui-light); }
+.wd-list.snap { scroll-snap-type: y mandatory; }
+.wd-list.snap > .wd-row { scroll-snap-align: start; }
 .wd-saved.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .sw.wd:not(.pc) .wd-add:disabled { display: none; }
 .sw.wd.pc .wd-looks > div { flex-wrap: wrap; }
@@ -187,6 +192,23 @@
 .sw.wd:not(.pc) .wd-card.four > * { flex: 1 1 0; min-width: 0; }
 .sw.wd:not(.pc) .wd-card.four button { width: 100%; padding-left: 4px; padding-right: 4px; }
 .sw.wd.pc .wd-card.four .wd-break, .sw.wd.pc .wd-card.four .wd-sell { flex-basis: 160px; }
+
+/* вопрос про краситель — на месте ряда цветов */
+.wd-dye-ask { min-height: 50px; }
+.wd-dye-ask > span { flex: 1; min-width: 0; }
+.wd-dye-ask b { display: block; font-size: var(--t15); line-height: 18px; font-weight: 600; }
+.wd-dye-ask small { display: block; font-size: var(--t13); line-height: 16px; color: var(--ui-muted); }
+.sw.wd .wd-dye-ask .sw-no, .sw.wd .wd-dye-ask .sw-go { flex: none; width: auto; height: 44px; padding: 0 16px; }
+
+/* что в комплекте, который удаляют или заменяют */
+.wd-inside { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: 8px 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-content: start; }
+.wd-inside li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--t13); line-height: 16px; }
+.wd-inside .sw-plate { flex: none; }
+.wd-inside .sw-plate svg { position: relative; width: var(--img); height: var(--img); }
+.wd-edit > .sw-ask { flex: none; margin-bottom: 8px; }
+
+/* «Чинится · N мин» переносится в две строки, когда тесно */
+.sw.wd .wd-mend:disabled { opacity: .55; line-height: 17px; white-space: normal; }
 
 /* ---------- все свойства ---------- */
 .wd-stats { position: absolute; z-index: 6; left: calc(var(--hero-x) + var(--xl)); top: 60px; width: 420px; max-height: calc(100% - 68px); display: flex; flex-direction: column; padding: 0 16px 4px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 14px 30px rgba(0, 0, 0, .6); }

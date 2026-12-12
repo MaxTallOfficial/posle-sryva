@@ -9,6 +9,7 @@ import {
 } from '../sim/index.ts';
 import type { Opened } from '../saveStore';
 import { device } from '../device';
+import { itemArt, silhouette, slotShape } from './itemArt';
 import { serverNow } from '../net';
 import { onPrefs, prefs } from './prefs';
 import heroFemale from '../../ui-lab/ui2/asset/hero_f.png?url';
@@ -43,7 +44,8 @@ export const WT = {
   noSale: 'Не продаётся',
   keep: 'Оставить',
   replace: 'Заменить',
-  askSell: (name: string, cr: number) => `${name} — продать за ${cr.toLocaleString('ru-RU')} кр.?`,
+  askSell: (name: string) => `${name} — продать?`,
+  sellFor: 'Продать за',
   askDismantle: (name: string) => `${name} — разобрать?`,
   noteSell: 'Обратно не вернуть.',
   noteDismantle: 'Вернётся половина материалов.',
@@ -67,7 +69,7 @@ export const WT = {
   armor: 'Броня',
   cuts: 'режет',
   damage: 'урона',
-  dmg1: 'Урон оружия 1',
+  dmg1: 'Урон (оружие 1)',
   speed: 'Скорость',
   pack: 'Рюкзак',
   places: (n: number) => `+${n} ${placeWord(n)}`,
@@ -81,6 +83,7 @@ export const WT = {
   keys: { back: 'Назад', tabs: 'Вкладки', drag: 'Перетащить', wear: 'Надеть' },
   where: 'Где взять?',
   from: 'Откуда',
+  nextSaved: 'Показать следующие',
   // прикид: броня и цвета
   armorShort: 'Броня',
   armorShow: 'Показывать броню',
@@ -92,7 +95,7 @@ export const WT = {
   dyeFrom: 'Нужен краситель. Его варят на швейном столе',
   openDye: 'Открыть',
   askDye: (name: string) => `Открыть цвет «${name}»?`,
-  noteDye: 'Банка красителя потратится, цвет останется навсегда.',
+  noteDye: 'Краситель потратится',
   // сохранённое
   nameHint: 'Как назвать? Например, «Свалка»',
   saveName: 'Сохранить',
@@ -109,7 +112,7 @@ export const WT = {
   have: 'Есть',
   time: 'Время',
   mending: 'Чинится',
-  stillMending: (t: string) => `Чинится, ещё ${t}`,
+  mendingLeft: (t: string) => `Чинится · ${t.replace(/(\d) /g, '$1\u00a0')}`,
   lack: (list: string) => `Не хватает: ${list}`,
   station: (name: string, level: number) => `Нужна постройка: ${name}, ур. ${level}`,
   busy: 'Сейчас чинится другая вещь',
@@ -173,27 +176,6 @@ const ICON = {
   shield: (s: number) => svg(s, '<path d="M16 3l11 4v8c0 7-4.6 11.4-11 14C9.6 26.4 5 22 5 15V7z" fill="#A8B5C3"/><path d="M16 3v26C9.6 26.4 5 22 5 15V7z" fill="#7F8DA0"/>'),
 };
 
-// рисунки мест и вещей из макета: у вещи без значка — рисунок её вида
-const INK = '<g stroke="#06090D" stroke-width="1.1" stroke-linejoin="round">';
-const SHAPE: Partial<Record<GearKind, string>> = {
-  helm: `${INK}<path d="M4 21.5c0-8 5.3-13.5 12-13.5s12 5.5 12 13.5z" fill="#C9A23A"/><path d="M16 8c6.6 0 12 5.5 12 13.5h-8c0-7-1.6-11.6-4-13.5z" fill="#000" opacity=".22" stroke="none"/><path d="M2 21.5h28l-1.5 3.4H3.5z" fill="#7E6A2A"/><path d="M14 8.2l2-2.4 2 2.4v13.3h-4z" fill="#8D959E"/><path d="M7.2 12.8l3.4 1.2v7.5H6.6zM24.8 12.8l-3.4 1.2v7.5h4.8z" fill="#8D959E"/></g>`,
-  body: `${INK}<path d="M9 4.5l7 2.5 7-2.5 5 3-1.6 7.5.6 13.5H5l.6-13.5L4 7.5z" fill="#5D5844"/><path d="M8.2 11.5h15.6l-.4 4.6H8.6zM8.4 16h15.2l-.3 4.6H8.7zM8.6 20.5h14.8l-.3 4.6H8.9z" fill="#B7C2CC"/><path d="M10 4.3l6 2.4 6-2.4 1.6 3.4-7.6 2.9-7.6-2.9z" fill="#B7C2CC"/></g>`,
-  boots: `${INK}<path d="M6 3.5h9v13.5l9.6 3.6c2.4.9 3.4 2.4 3.4 4.4V27H6z" fill="#3A3F4A"/><path d="M5 25.5h24v4H5z" fill="#1B1F26"/><path d="M8 4.5h8.4c.8 3.6.8 9-.2 13H8.6c-1.2-4-1.4-9.4-.6-13z" fill="#7C8AA8"/><path d="M21.6 19.5c2.8.6 5 2 5.8 4.4l-5.8.4z" fill="#7C8AA8"/></g>`,
-  pack: `${INK}<path d="M12 8V5h8v3" fill="none" stroke="#8A7A58" stroke-width="2.4"/><path d="M7 12c0-3 3-5 9-5s9 2 9 5l1 16H6z" fill="#CDB98E"/><path d="M10 18h12v7H10z" fill="#A8946A"/></g>`,
-  weapon: `${INK}<path d="M4 24l4 4 7-7-4-4z" fill="#5C4632"/><path d="M11 17l4 4L29 7V3h-4z" fill="#B7C2CC"/></g>`,
-  fit_head: `${INK}<path d="M5 20c0-8 4.8-13 11-13s11 5 11 13z" fill="#4E7FA8"/><path d="M4 19h24v6H4z" fill="#3A6488"/><circle cx="16" cy="5.4" r="2.6" fill="#E8EDF2"/></g>`,
-  fit_face: `${INK}<path d="M9 10.5c2.4-2.6 4.6-3.6 7-3.6s4.6 1 7 3.6l-1 9.6c-1.4 3-3.6 4.4-6 4.4s-4.6-1.4-6-4.4z" fill="#C9D0D6"/><circle cx="7" cy="18" r="5" fill="#3E4650"/><circle cx="25" cy="18" r="5" fill="#3E4650"/><path d="M13.4 21h5.2v4.6h-5.2z" fill="#5D6670"/></g>`,
-  fit_top: `${INK}<path d="M11 4l5 3 5-3 6 3 3 15-4 1-1.4-8.6V29H7.4V14.4L6 23l-4-1L5 7z" fill="#6B7A4A"/><path d="M11 4l5 6 5-6 1.6 2.4L16 13 9.4 6.4z" fill="#4B5734"/></g><path d="M9.6 17h4M18.4 17h4" stroke="#C6A24A" stroke-width="1.6"/>`,
-  fit_bottom: `${INK}<path d="M7 4h18l2 25h-7.6L16 13l-3.4 16H5z" fill="#3E4B5C"/><path d="M7 4h18v3.6H7z" fill="#2C3643"/><path d="M6.4 14h5v6h-5.6zM26 14h-5v6h5.6z" fill="#4E5D70"/></g>`,
-  fit_feet: `${INK}<path d="M3 15c3 0 5-2 6.4-5l9.6 6.6c3 1.6 7 2 9.4 3.4 1.6 1 1.6 3.6 1.6 5.6H3z" fill="#E6E9EC"/><path d="M3 23.4h27v4.4H3z" fill="#C64B3C"/></g>`,
-  fit_acc: `${INK}<path d="M9.5 2h13l-1.4 8.5h-10.2zM10.9 21.5h10.2l1.4 8.5h-13z" fill="#7A5C3E"/><circle cx="16" cy="16" r="10" fill="#C9D2DB"/><circle cx="16" cy="16" r="7.2" fill="#16202A"/></g><path d="M16 10.4V16l4 2.4" stroke="#F2F6FA" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-};
-
-// значки снаряжения, которых нет в общем наборе значков игры (файлы рюкзаков названы по старым ключам)
-const FILES = import.meta.glob<string>('../../../art/export/icons/{wpn_,gun_,pack_,ar_,cl_}*_128.png', { eager: true, query: '?url', import: 'default' });
-const ART: Record<string, string> = { bp_cloth: 'pack_cloth', bp_dural: 'pack_dural', bp_titan: 'pack_ti' };
-const artUrl = (id: string): string | undefined => FILES[`../../../art/export/icons/${ART[id] ?? id}_128.png`];
-
 export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   const back = document.createElement('div');
   back.className = 'sw-back';
@@ -213,6 +195,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   let ask: Ask = null;
   let stats = false;
   let fix = false; // открыт ремонт выбранной вещи
+  const page: Partial<Record<PresetKind, number>> = {}; // пролистанная страница комплектов и образов
   let edit: { kind: PresetKind; n: number } | null = null; // имя, замена и удаление сохранённого
   let zone = 0;
   let want: string | null = null; // тронутый закрытый цвет
@@ -273,10 +256,8 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   }
 
   const pic = (id: string, size: number) => {
-    const u = d.icon(id) ?? artUrl(id);
-    if (u) return `<img src="${u}" alt="" draggable="false">`;
-    const kind = gearKind(id);
-    return svg(size, (kind && SHAPE[kind]) || '');
+    const u = d.icon(id) ?? itemArt(id);
+    return u ? `<img src="${u}" alt="" draggable="false">` : silhouette(id, size);
   };
   /** рамка и точки тира; у одежды тира нет — плашка нейтральная */
   const plate = (id: string) => {
@@ -323,7 +304,9 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   function sources(id: ResourceId): string {
     const links = itemLinks(id);
     if (!links.from.length) return '';
-    return `<small class="wd-from">${WT.from}: ${esc(links.from.map((x) => x.name).slice(0, 3).join(', '))}</small>${d.where ? `<button type="button" class="sw-link" data-act="where" data-id="${esc(id)}">${WT.where}</button>` : ''}`;
+    // кнопка сама показывает источники; строка — только когда вести некуда
+    return d.where ? `<button type="button" class="sw-link" data-act="where" data-id="${esc(id)}">${WT.where}</button>`
+      : `<small class="wd-from">${WT.from}: ${esc(links.from.map((x) => x.name).slice(0, 3).join(', '))}</small>`;
   }
 
   /** для пустого места: откуда берётся самая простая вещь этого вида */
@@ -344,7 +327,6 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       <div class="wd-dur"><span>${WT.durability} <span class="m">${Math.max(0, left)}</span> ${WT.of} <span class="m">${max}</span></span><i class="sw-bar${left <= 0 ? ' worn' : ''}"><b style="width:${max ? Math.max(0, Math.round((left / max) * 100)) : 0}%"></b></i></div>`;
     const wrap = (body: string) => `<section class="wd-stats wd-fix" aria-label="${WT.repair}">${head}${body}</section>`;
     const job = s().repair;
-    if (job && mending(sel, slot)) return wrap(`<p class="wd-note">${WT.stillMending(span(job.endsAt - serverNow()))}</p>`);
     const q = repairQuote(s(), repairTarget(sel, slot));
     if (!q.ok) {
       const r = RECIPES[sel.id as keyof typeof RECIPES];
@@ -364,12 +346,19 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   const lookName = (kind: PresetKind, n: number) => presetName(s(), kind, n) ?? (kind === 'outfits' ? WT.outfitName : WT.setName)(n + 1);
 
   function editPanel({ kind, n }: { kind: PresetKind; n: number }) {
-    return `<section class="wd-stats wd-edit" aria-label="${esc(lookName(kind, n))}">
-      <header><h2>${esc(lookName(kind, n))}</h2><span></span><button type="button" class="sw-ico" data-act="edit" aria-label="${WT.closeAll}">${ICON.close}</button></header>
+    const head = `<header><h2>${esc(lookName(kind, n))}</h2><span></span><button type="button" class="sw-ico" data-act="edit" aria-label="${WT.closeAll}">${ICON.close}</button></header>`;
+    const wrap = (body: string) => `<section class="wd-stats wd-edit" aria-label="${esc(lookName(kind, n))}">${head}${body}</section>`;
+    if (ask?.kind === 'remove' || ask?.kind === 'replace') {
+      const gone = ask.kind === 'remove';
+      // что внутри — чтобы было видно, что пропадёт
+      const inside = (Object.values(s().wardrobe[kind][n] ?? {}) as string[]).map((id) => `<li>${plate(id)}<span>${esc(nameOf(id as ResourceId))}</span></li>`).join('');
+      return wrap(`<ul class="wd-inside">${inside}</ul>${askBlock(esc(gone ? WT.askRemove(lookName(kind, n)) : WT.askReplace(lookName(kind, n))),
+        gone ? WT.noteRemove : WT.noteReplace, gone ? WT.remove : WT.replace, gone)}`);
+    }
+    return wrap(`
       <input class="wd-input" type="text" maxlength="${NAME_MAX}" enterkeyhint="done" placeholder="${WT.nameHint}" aria-label="${WT.nameHint}" value="${esc(presetName(s(), kind, n) ?? '')}">
       <button type="button" class="sw-go" data-act="rename">${WT.saveName}</button>
-      <div class="wd-edit-acts"><button type="button" class="sw-no" data-act="replace">${WT.replaceWorn}</button><button type="button" class="wd-break" data-act="remove">${WT.remove}</button></div>
-    </section>`;
+      <div class="wd-edit-acts"><button type="button" class="sw-no" data-act="replace">${WT.replaceWorn}</button><button type="button" class="wd-break" data-act="remove">${WT.remove}</button></div>`);
   }
 
   // ---------- цвета ----------
@@ -377,7 +366,12 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   function paint(row: Row) {
     const set = s().wardrobe.colors[row.id] ?? [];
     const now = set[zone] ?? null;
-    const zones = [0, 1].map((z) => `<button type="button" role="tab" aria-selected="${z === zone}" data-zone="${z}"><i class="wd-chip${set[z] ? '' : ' none'}" style="--c:${hexOf(set[z]) ?? 'transparent'}"></i><span><small>${WT.zone[z]}</small><b>${colorName(set[z])}</b></span></button>`).join('');
+    const asked = ask?.kind === 'dye' ? ask.id : null;
+    // пока спрашивают про краситель, в выбранной зоне уже виден будущий цвет
+    const zones = [0, 1].map((z) => {
+      const c = asked && z === zone ? asked : set[z];
+      return `<button type="button" role="tab" aria-selected="${z === zone}" data-zone="${z}"><i class="wd-chip${c ? '' : ' none'}" style="--c:${hexOf(c) ?? 'transparent'}"></i><span><small>${WT.zone[z]}</small><b>${colorName(c)}</b></span></button>`;
+    }).join('');
     const swatch = (id: string) => {
       const open = !id || colorOpen(s(), id);
       return `<button type="button" class="wd-swatch${id ? '' : ' none'}${open ? '' : ' closed'}${want === id && !open ? ' want' : ''}" style="--c:${hexOf(id) ?? 'transparent'}" data-color="${id}" aria-pressed="${(now ?? '') === id}" aria-label="${colorName(id)}${open ? '' : `, ${WT.needDye.toLowerCase()}`}">${(now ?? '') === id ? ICON.check : open ? '' : ICON.lock}</button>`;
@@ -392,7 +386,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     return `<div class="wd-card wd-paint">
       <div class="wd-paint-head"><button type="button" class="wd-paint-name" data-row="${esc(row.key)}">${plate(row.id)}<b>${esc(nameOf(row.id))}</b></button><button type="button" class="sw-go" data-act="${row.on ? 'off' : 'wear'}">${row.on ? WT.off : WT.wear}${enter}</button></div>
       <div class="wd-zones" role="tablist">${zones}</div>
-      <div class="wd-colors"><div class="wd-saved wd-swatches" data-scroll="colors" role="group" aria-label="${WT.colors}">${['', ...Object.keys(FREE_COLORS), ...Object.keys(DYES)].map(swatch).join('')}</div>${note ? `<div class="wd-dye">${note}</div>` : ''}</div>
+      ${asked ? `<div class="wd-colors wd-dye-ask" role="alertdialog"><span><b>${esc(WT.askDye(colorName(asked)))}</b><small>${WT.noteDye}</small></span><button type="button" class="sw-no" data-act="no">${WT.keep}</button><button type="button" class="sw-go" data-act="yes">${WT.openDye}</button></div>` : `<div class="wd-colors"><div class="wd-saved wd-swatches" data-scroll="colors" role="group" aria-label="${WT.colors}">${['', ...Object.keys(FREE_COLORS), ...Object.keys(DYES)].map(swatch).join('')}</div>${note ? `<div class="wd-dye">${note}</div>` : ''}</div>`}
     </div>`;
   }
 
@@ -480,22 +474,22 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   // ---------- карточка ----------
   const sellPrice = (id: ResourceId) => (RESOURCES[id].unique ? null : gearSellPrice(id, wearShare(s(), id)));
   const canDismantle = (id: ResourceId) => !RESOURCES[id].unique && Object.hasOwn(RECIPES, id);
-  const askBlock = (title: string, note: string, yes: string) =>
-    `<div class="sw-ask" role="alertdialog"><b>${esc(title)}</b><span>${note}</span><div><button type="button" class="sw-no" data-act="no">${WT.keep}</button><button type="button" class="sw-go" data-act="yes">${yes}</button></div></div>`;
+  /** title и yes — готовая разметка; danger — необратимое: кнопка красная */
+  const askBlock = (title: string, note: string, yes: string, danger = false) =>
+    `<div class="sw-ask" role="alertdialog"><b>${title}</b><span>${note}</span><div><button type="button" class="sw-no" data-act="no">${WT.keep}</button><button type="button" class="sw-go${danger ? ' danger' : ''}" data-act="yes">${yes}</button></div></div>`;
+  /** спрашиваем только про надетое и вещи второго тира и выше (ТЗ гардероба) */
+  const precious = (row: Row) => row.on || (gearStats(row.id)?.tier ?? 0) >= 2;
 
   function card(sel: Row | undefined) {
     const wrap = (inner: string, cls = '') => `<div class="wd-card${cls}">${inner}</div>`;
-    if (ask?.kind === 'replace') return wrap(askBlock(WT.askReplace(lookName(ask.on, ask.n)), WT.noteReplace, WT.replace), ' ask');
-    if (ask?.kind === 'remove') return wrap(askBlock(WT.askRemove(lookName(ask.on, ask.n)), WT.noteRemove, WT.remove), ' ask');
-    if (ask?.kind === 'dye') return wrap(askBlock(WT.askDye(colorName(ask.id)), WT.noteDye, WT.openDye), ' ask');
     // у прикида кнопки — в раскрытой вещи списка
     if (!sel || tab === 'fit') return '';
     const name = esc(nameOf(sel.id));
     if (ask) {
       const worn = sel.on ? `${WT.noteWorn} ` : '';
       return wrap(ask.kind === 'sell'
-        ? askBlock(WT.askSell(nameOf(sel.id), sellPrice(sel.id) ?? 0), worn + WT.noteSell, WT.sell)
-        : askBlock(WT.askDismantle(nameOf(sel.id)), worn + WT.noteDismantle, WT.dismantle), ' ask');
+        ? askBlock(esc(WT.askSell(nameOf(sel.id))), worn + WT.noteSell, `${WT.sellFor} <span class="m">${num(sellPrice(sel.id) ?? 0)}</span> ${ICON.coin}`)
+        : askBlock(esc(WT.askDismantle(nameOf(sel.id))), worn + WT.noteDismantle, WT.dismantle, true), ' ask');
     }
     const enter = box.classList.contains('pc') ? '<kbd>Enter</kbd>' : '';
     const main = `<button type="button" class="sw-go" data-act="${sel.on ? 'off' : 'wear'}">${sel.on ? WT.off : WT.wear}${enter}</button>`;
@@ -504,9 +498,55 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     const price = sel.on ? null : sellPrice(sel.id);
     const locked = !sel.on && isLocked(s(), sel.id);
     const why = sel.on ? WT.takeOffFirst : locked ? WT.locked : price === null ? WT.noSale : '';
-    const mend = broken ? `<button type="button" class="wd-mend" data-act="fix">${WT.mend}</button>` : '';
+    const job = s().repair;
+    const mend = !broken ? '' : job && mending(sel, slotOf[tab])
+      ? `<button type="button" class="wd-mend" disabled><span data-left>${WT.mendingLeft(span(job.endsAt - serverNow()))}</span></button>`
+      : `<button type="button" class="wd-mend" data-act="fix">${WT.mend}</button>`;
     return wrap(`<button type="button" class="wd-break" data-act="dismantle" ${canDismantle(sel.id) ? '' : 'disabled'}>${WT.dismantle}</button>
       <span class="wd-sell"><button type="button" data-act="sell" ${price === null || locked ? 'disabled' : ''}>${WT.sell}</button><small>${why}</small></span>${mend}${main}`, broken ? ' full four' : ' full');
+  }
+
+  /** комплекты на телефоне — целыми кнопками: что не влезло, листается стрелкой, без обрезанных надписей */
+  function paginate(row: HTMLElement) {
+    const kind = row.dataset.scroll as PresetKind;
+    const all = [...row.querySelectorAll<HTMLElement>('button')];
+    if (all.length < 2 || row.scrollWidth <= row.clientWidth + 1) return;
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'wd-next';
+    next.dataset.act = 'next';
+    next.dataset.kind = kind;
+    next.setAttribute('aria-label', WT.nextSaved);
+    next.textContent = '›';
+    row.after(next);
+    const room = row.clientWidth;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const pages: HTMLElement[][] = [[]];
+    let used = 0;
+    for (const b of all) {
+      const w = Math.min(room, b.offsetWidth);
+      if (used && used + gap + w > room) {
+        pages.push([]);
+        used = 0;
+      }
+      used += (used ? gap : 0) + w;
+      pages[pages.length - 1].push(b);
+    }
+    // не листали — показываем страницу с надетым
+    const worn = pages.findIndex((list) => list.some((b) => b.getAttribute('aria-pressed') === 'true'));
+    const at = (page[kind] ?? Math.max(0, worn)) % pages.length;
+    next.dataset.page = String((at + 1) % pages.length);
+    all.forEach((b) => (b.hidden = !pages[at].includes(b)));
+  }
+
+  /** список не режет строку снизу: остаток высоты уходит в отступ */
+  function wholeRows(list: HTMLElement) {
+    const row = list.querySelector<HTMLElement>('.wd-row');
+    if (!row || list.querySelector('.wd-paint')) return;
+    const rest = list.clientHeight % row.offsetHeight;
+    // не хватает пары точек — строку не жертвуем
+    if (row.offsetHeight - rest > 4) list.style.marginBottom = `${rest}px`;
+    list.classList.add('snap');
   }
 
   // ---------- отрисовка ----------
@@ -528,15 +568,15 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     const aside = new Map([...box.querySelectorAll<HTMLElement>('[data-scroll]')].map((e) => [e.dataset.scroll, e.scrollLeft]));
     const old = box.querySelector<HTMLInputElement>('.wd-input');
     const typing = old && document.activeElement === old ? { value: old.value, at: old.selectionStart ?? old.value.length } : null;
-    if (fix && (!sel || !damaged(sel, slot))) fix = false;
+    if (fix && (!sel || !damaged(sel, slot) || mending(sel, slot))) fix = false;
     const panel = edit ? editPanel(edit) : fix && sel ? repairPanel(sel) : stats ? statsPanel(sel) : '';
 
     const tabs = `<div class="wd-tabs">${pc ? '<kbd>Q</kbd>' : ''}<div class="sw-tabs" role="tablist">${(Object.keys(WT.tabs) as Tab[])
       .map((t) => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${t}" data-label="${WT.tabs[t]}"><span>${WT.tabs[t]}</span></button>`).join('')}</div>${pc ? '<kbd>E</kbd>' : ''}</div>`;
     const slots = SLOTS[tab].map((x) => {
       const id = worn[x];
-      const shape = x === 'pack' ? artUrl('bp_cloth') : x === 'weapon1' ? artUrl('gun_zip_revolver') : x === 'weapon2' ? artUrl('wpn_machete') : undefined;
-      const img = id ? pic(id, pc ? 36 : 26) : shape ? `<img src="${shape}" alt="" draggable="false">` : svg(pc ? 36 : 26, SHAPE[kindOf(x)] ?? '');
+      const shape = x === 'pack' ? itemArt('bp_cloth') : x === 'weapon1' ? itemArt('gun_zip_revolver') : x === 'weapon2' ? itemArt('wpn_machete') : undefined;
+      const img = id ? pic(id, pc ? 36 : 26) : shape ? `<img src="${shape}" alt="" draggable="false">` : slotShape(kindOf(x), pc ? 36 : 26);
       return `<button type="button" class="wd-slot${x === slot ? ' on' : ''}${id ? '' : ' empty'}" data-slot="${x}" aria-pressed="${x === slot}" aria-label="${WT.slot[x]}: ${id ? esc(nameOf(id)) : WT.emptySlot}">${img}${WT.slot[x]}</button>`;
     }).join('');
     const by = byName || isFitSlot(slot) ? WT.by.name : WT.by[measureOf(slot)];
@@ -571,6 +611,10 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       ${pc ? panel : ''}`;
 
     for (const row of box.querySelectorAll<HTMLElement>('[data-scroll]')) {
+      if (!pc && row.dataset.scroll !== 'colors') {
+        paginate(row);
+        continue;
+      }
       const was = aside.get(row.dataset.scroll);
       if (was !== undefined) row.scrollLeft = was;
       // выбранный цвет виден сразу, даже если он в конце ряда
@@ -587,6 +631,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       input.setSelectionRange(typing.at, typing.at);
     }
     const listEl = box.querySelector<HTMLElement>('.wd-list');
+    if (listEl) wholeRows(listEl);
     if (listEl) {
       listEl.scrollTop = scroll;
       // карточка с вопросом выше — выбранная строка остаётся на виду
@@ -640,6 +685,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   }
 
   function keep(kind: 'sets' | 'outfits', n: number) {
+    delete page[kind];
     const r = d.save.act({ t: kind === 'sets' ? 'set_save' : 'outfit_save', n });
     if (!r.ok) return d.say(WT.fail);
     done();
@@ -837,6 +883,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       ask = null;
       if (b.getAttribute('aria-pressed') === 'true') return openEdit(b);
       edit = null;
+      delete page[look as PresetKind];
       apply(look as PresetKind, Number(n));
     } else if (save) keep(save as PresetKind, Number(n));
     else if (act === 'close') return close();
@@ -845,6 +892,8 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       stats = !stats;
       fix = false;
       edit = null;
+    } else if (act === 'next') {
+      page[b.dataset.kind as PresetKind] = Number(b.dataset.page);
     } else if (act === 'fix') {
       fix = !fix;
       stats = false;
@@ -858,7 +907,6 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     } else if (act === 'dye' && want) ask = { kind: 'dye', id: want };
     else if ((act === 'replace' || act === 'remove') && edit) {
       ask = { kind: act, on: edit.kind, n: edit.n };
-      edit = null;
     }
     else if (act === 'sort') {
       byName = !byName;
@@ -872,10 +920,12 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       if (act === 'yes' && ask?.kind === 'replace') {
         const { on, n: at } = ask;
         ask = null;
+        edit = null;
         keep(on, at);
       } else if (act === 'yes' && ask?.kind === 'remove') {
         const { on, n: at } = ask;
         ask = null;
+        edit = null;
         if (d.save.act({ t: 'preset_remove', kind: on, n: at }).ok) done();
       } else if (act === 'yes' && ask?.kind === 'dye') {
         const to = ask.id as ResourceId;
@@ -890,7 +940,10 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       }
       else if (act === 'wear') wear(sel.id, slotOf[tab]);
       else if (act === 'off') takeOff(slotOf[tab]);
-      else if (act === 'sell' || act === 'dismantle') ask = { kind: act };
+      else if (act === 'sell' || act === 'dismantle') {
+        if (precious(sel)) ask = { kind: act };
+        else remove(sel, act);
+      }
       else if (act === 'yes' && (ask?.kind === 'sell' || ask?.kind === 'dismantle')) {
         const kind = ask.kind;
         ask = null;
@@ -933,6 +986,14 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     }
   }, true);
 
+  setInterval(() => {
+    const left = back.hidden ? null : box.querySelector('[data-left]');
+    if (!left) return;
+    const job = s().repair;
+    if (job) left.textContent = WT.mendingLeft(span(job.endsAt - serverNow()));
+    else render();
+  }, 5000);
+
   function open() {
     tab = 'gear';
     slotOf.gear = 'body';
@@ -948,6 +1009,8 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     layout();
     box.innerHTML = '';
     render();
+    // комплекты раскладываются по ширине букв — когда шрифт догрузился, раскладываем заново
+    if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => !back.hidden && render());
   }
   function close() {
     if (back.hidden) return;

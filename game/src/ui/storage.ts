@@ -9,6 +9,7 @@ import type { Opened } from '../saveStore';
 import { serverNow } from '../net';
 import { device } from '../device';
 import { onPrefs, prefs } from './prefs';
+import { itemArt, silhouette } from './itemArt';
 import './theme.css';
 import './storage.css';
 
@@ -28,10 +29,9 @@ export const ST = {
   cancel: 'Отмена',
   more: 'Подробнее',
   fold: 'Свернуть',
-  from: 'Откуда',
   to: 'Идёт на',
   price: 'Цена',
-  each: (p: number) => `${p.toLocaleString('ru-RU')} кр. за штуку`,
+  each: 'за штуку',
   was: (p: number) => `было ${p}`,
   where: 'Где взять?',
   sell: 'Продать',
@@ -215,8 +215,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   const inTab = (it: Item, t: Tab) => t === 'all' || (t === 'rare' ? !it.tool && isRare(it.id as ResourceId) : groupOf(it.id) === t);
   const tierOf = (it: Item) => (it.tool ? Math.min(4, TOOLS[it.tool.def].tier) : 0);
   const pic = (id: ResourceId | ToolId) => {
-    const u = d.icon(id);
-    return u ? `<img src="${u}" alt="" draggable="false">` : `<span class="sw-noicon">${esc(nameOf(id)[0] ?? '?')}</span>`;
+    const u = d.icon(id) ?? itemArt(id);
+    return u ? `<img src="${u}" alt="" draggable="false">` : silhouette(id, 50);
   };
   const wear = (t: Tool) => `<i class="sw-bar${t.left <= 5 ? ' worn' : ''}"><b style="width:${Math.round((t.left / TOOLS[t.def].durability) * 100)}%"></b></i>`;
 
@@ -250,13 +250,26 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     return [...list].sort(chain);
   }
 
-  function grid(list: Item[]) {
-    if (!list.length) return `<div class="sw-empty">${ICON.empty}<b>${ST.notFound}</b></div>`;
+  /** разделы сетки с вещами в том порядке, в котором они стоят на экране */
+  function sections(list: Item[]) {
     const sorted = ordered(list);
     // «Ценное» идёт вперемешку по разделам, в остальных вкладках — разделы по порядку
     const groups = GROUPS.map(([g, name]) => [name, sorted.filter((it) => groupOf(it.id) === g)] as const).filter(([, l]) => l.length);
     // «Новые сверху»: выше тот раздел, куда пришло позже
     if (sort === 'fresh') groups.sort((a, b) => arrived(b[1][0]) - arrived(a[1][0]));
+    return groups;
+  }
+
+  /** вещь рядом в том же разделе: на неё переходит выбор, когда эту продали */
+  function neighbor(it: Item): Item | undefined {
+    const row = sections(visible()).find(([, l]) => l.some((x) => x.key === it.key))?.[1] ?? [];
+    const at = row.findIndex((x) => x.key === it.key);
+    return row[at + 1] ?? row[at - 1];
+  }
+
+  function grid(list: Item[]) {
+    if (!list.length) return `<div class="sw-empty">${ICON.empty}<b>${ST.notFound}</b></div>`;
+    const groups = sections(list);
     const legend = list.some(locked) ? `<span class="sw-legend">${ICON.nosell(14)}${ST.lock}</span>` : '';
     return `<div class="sw-grid">${groups.map(([name, l], i) => `<div class="sw-label"><span>${name}</span><i></i>${i === 0 ? legend : ''}${i === 0 && !selecting && list.some(sellable) ? `<button type="button" data-act="select">${ST.pickMany}</button>` : ''}</div>${l.map(cell).join('')}`).join('')}</div>`;
   }
@@ -292,11 +305,10 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const line = (k: string, v: string) => `<div class="sw-line"><span>${k}</span><em>${v}</em></div>`;
     let rows = '';
     if (it.tool) rows += line(ST.power, String(TOOLS[it.tool.def].power));
-    rows += line(ST.from, esc(links.from.map((x) => x.name).slice(0, 3).join(', ') || ST.dash));
     rows += line(ST.to, esc(links.to.slice(0, 4).join(', ') || ST.dash));
     if (!it.tool && priced(it)) {
       const p = unitPrice(s(), it.id as ResourceId, serverNow());
-      rows += line(ST.price, `${ST.each(p.price)}${p.dropped ? ` <small>↓ ${ST.was(RESOURCES[it.id as ResourceId].sell!)}</small>` : ''}`);
+      rows += line(ST.price, `${num(p.price)} ${ICON.coin(14)} ${ST.each}${p.dropped ? ` <small>↓ ${ST.was(RESOURCES[it.id as ResourceId].sell!)}</small>` : ''}`);
     }
     return `<div class="sw-info">${rows}</div>`;
   }
@@ -353,7 +365,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const tabs = TABS.filter(([t]) => t === 'all' || all.some((it) => inTab(it, t)));
     if (!tabs.some(([t]) => t === tab)) tab = 'all';
     const list = visible();
-    if (!picked || !list.some((it) => it.key === picked)) picked = ordered(list)[0]?.key ?? null;
+    // пустая строка — выбор снят нарочно, первую вещь не подставляем
+    if (picked !== '' && (!picked || !list.some((it) => it.key === picked))) picked = ordered(list)[0]?.key ?? null;
     for (const k of marked) if (!all.some((it) => it.key === k && sellable(it))) marked.delete(k);
     const pc = box.classList.contains('pc');
 
@@ -592,10 +605,12 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
 
   function sell(it: Item) {
     asking = false;
+    const near = neighbor(it);
     if (it.tool) {
       const credits = sellTool(it);
       if (credits) {
-        picked = null; // номера инструментов сдвинулись
+        // номера инструментов после проданного сдвигаются на один
+        picked = !near ? '' : near.tool && toolAt(near) > toolAt(it) ? `tool:${toolAt(near) - 1}` : near.key;
         done(ST.sold(1, nameOf(it.id), credits));
       }
       return render();
@@ -603,6 +618,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const r = trade(it.id as ResourceId, Math.min(count, it.n));
     if (r.sold) {
       count = 1;
+      if (!items().some((x) => x.key === it.key)) picked = near?.key ?? '';
       done(ST.sold(r.sold, nameOf(it.id), r.credits));
     }
     render();
@@ -616,7 +632,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
       if (!marked.has(it.key) || !sellable(it)) continue;
       credits += it.tool ? sellTool(it) : trade(it.id as ResourceId, it.n).credits;
     }
-    picked = null;
+    if (picked?.startsWith('tool:') || !items().some((x) => x.key === picked)) picked = '';
     selecting = false;
     marked.clear();
     if (credits) done(ST.soldMany(credits));
@@ -649,6 +665,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     layout();
     box.innerHTML = '';
     render();
+    // ширина вкладок меняется, когда догружается шрифт
+    document.fonts.ready.then(fadeTabs);
     if (id && picked) seen([id]);
     if (id) box.querySelector('.sw-cell.on')?.scrollIntoView({ block: 'nearest' });
   }

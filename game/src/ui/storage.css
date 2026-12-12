@@ -100,7 +100,6 @@
 .sw .sw-cell.off { cursor: default; }
 .sw .sw-cell.off::before { box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
 .sw .sw-cell.off img { opacity: .3; filter: grayscale(1); }
-.sw-noicon { position: relative; font: 600 var(--t16) var(--ui-head); color: var(--ui-muted); }
 .sw-bar { position: relative; display: block; height: 4px; background: var(--ui-track); }
 .sw-bar b { display: block; height: 100%; background: var(--ui-light); }
 .sw-bar.worn b { background: var(--ui-red); }
@@ -173,6 +172,7 @@
 }
 @media (max-width: 760px) {
   .sw:not(.pc) .sw-side { padding-left: 16px; } /* «Оставить» и «Продать за N» в один ряд */
+  .sw:not(.pc) .sw-tabs button { padding: 0 7px; } /* шесть вкладок целиком, с «Урожаем» */
 }
 @media (max-height: 380px) {
   .sw:not(.pc) .sw-side { padding-bottom: calc(16px + var(--xb)); }
@@ -194,3 +194,10 @@
 .sw-links { flex-wrap: wrap; column-gap: 16px; }
 .sw-desc { margin: 0; font-size: var(--t15); line-height: 1.4; color: var(--ui-muted); }
 .sw-side:not(.open) .sw-desc { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* нет значка — серый силуэт по виду вещи */
+.sw .sw-shape { color: #56667A; }
+.sw .sw-cell .sw-shape, .sw .sw-plate .sw-shape { position: relative; width: var(--img); height: var(--img); }
+
+/* необратимое — красная кнопка */
+.sw .sw-ask .sw-go.danger { background: var(--ui-red); color: var(--ui-ink); }
