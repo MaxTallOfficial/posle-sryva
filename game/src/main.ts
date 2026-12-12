@@ -1069,16 +1069,18 @@ load()
   });
 
 // для отладки из консоли браузера
-Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, hud, setHero, holdItem, toolsHeroUrl, toolsUrl, itemsP0Url });
-Object.defineProperty(window, 'mower', { get: () => mower });
-Object.defineProperty(window, 'bench', { get: () => bench });
-Object.defineProperty(window, 'hero', { get: () => hero });
-Object.defineProperty(window, 'heroModel', { get: () => heroModel });
-Object.defineProperty(window, 'gather', { get: () => gather });
-Object.defineProperty(window, 'stations', { get: () => stations });
-Object.defineProperty(window, 'craft', { get: () => craft });
-Object.defineProperty(window, 'tut', { get: () => tut });
-Object.defineProperty(window, 'beds', { get: () => beds });
+if (import.meta.env.DEV) {
+  Object.assign(window, { scene, camera, iso, grid, placer, setBuild, look, OUTLINE, toggleNight, setMowerState, hud, setHero, holdItem, toolsHeroUrl, toolsUrl, itemsP0Url });
+  Object.defineProperty(window, 'mower', { get: () => mower });
+  Object.defineProperty(window, 'bench', { get: () => bench });
+  Object.defineProperty(window, 'hero', { get: () => hero });
+  Object.defineProperty(window, 'heroModel', { get: () => heroModel });
+  Object.defineProperty(window, 'gather', { get: () => gather });
+  Object.defineProperty(window, 'stations', { get: () => stations });
+  Object.defineProperty(window, 'craft', { get: () => craft });
+  Object.defineProperty(window, 'tut', { get: () => tut });
+  Object.defineProperty(window, 'beds', { get: () => beds });
+}
 
 // снимки HUD в headless Chrome: /?shot — сразу «Играть», /?shot&open — с раскрытой лентой (только режим разработки)
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('shot')) {

@@ -569,7 +569,8 @@ export class VisitScene {
 
   /** E и «Копать»: ближайший невыкопанный клад; с кнопки — в любом месте двора, по E — рядом (3 м) */
   digNearest(anywhere = false): boolean {
-    if (!this.where) return false;
+    // открыт вопрос «Уйти домой?» — под ним не копаем
+    if (!this.where || this.ask) return false;
     const p = this.d.hero.position;
     const c = this.clads.filter((k) => !k.mound).sort((a, b) => Vector3.DistanceSquared(a.at, p) - Vector3.DistanceSquared(b.at, p))[0];
     if (!c) this.d.gain.say(VT.allDug);
