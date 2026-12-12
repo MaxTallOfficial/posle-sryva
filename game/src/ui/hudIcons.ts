@@ -10,6 +10,7 @@ const P = {
   close: '<path d="M6 9l3-3 7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7z" fill="#DCE4EC"/>',
   check: '<path d="M4.6 16.6l3-3 5.4 5.4L24.4 7.6l3 3L13 25z" fill="currentColor"/>',
   lock: '<path d="M10.4 14v-3.4a5.6 5.6 0 0 1 11.2 0V14" stroke="#7F8DA0" stroke-width="3" fill="none"/><path d="M7 14h18v13H7z" fill="#DCE4EC"/><path d="M15 18.6h2v4.4h-2z" fill="#3B4757"/>',
+  bag: '<path d="M12.6 6.4a3.4 3.4 0 0 1 6.8 0" stroke="#7F8DA0" stroke-width="2.2" fill="none"/><path d="M5 12.4C5 8.8 8.6 6 16 6s11 2.8 11 6.4V26a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#DCE4EC"/><path d="M5 12.4C5 8.8 8.6 6 16 6s11 2.8 11 6.4v4.4C23.6 18 20 18.6 16 18.6S8.4 18 5 16.8z" fill="#7F8DA0"/><path d="M10 21.4h12V27H10z" fill="#7F8DA0"/><path d="M14.6 16.6h2.8v3.6h-2.8z" fill="#3B4757"/><path d="M3 15v8M29 15v8" stroke="#7F8DA0" stroke-width="2.4" stroke-linecap="round"/>',
   rotate: '<path d="M25 16a9 9 0 1 1-3-6.7" stroke="#DCE4EC" stroke-width="3.4" fill="none"/><path d="M25.6 4v8.6H17z" fill="#DCE4EC"/>',
 };
 

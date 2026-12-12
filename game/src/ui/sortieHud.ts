@@ -46,7 +46,7 @@ const MARKUP = `
 <button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>
 <div class="sh-modal" hidden>
 <div class="sh-menu" role="dialog" aria-label="Меню вылазки"><h2>Меню вылазки</h2><button type="button" class="sh-yes sh-go">Продолжить</button><button type="button" class="sh-no sh-quit">Уйти</button></div>
-<div class="sh-ask" role="alertdialog" aria-label="Уйти с вылазки?" hidden><h2>Уйти с вылазки?</h2><p>Бой начнётся заново.<br>Потраченные патроны и&nbsp;лекарства не&nbsp;вернутся, износ&nbsp;останется</p><div><button type="button" class="sh-no sh-leave">Уйти</button><button type="button" class="sh-yes sh-stay">Остаться</button></div></div>
+<div class="sh-ask" role="alertdialog" aria-label="Уйти с вылазки?" hidden><h2>Уйти с вылазки?</h2><p>Найденное останется на&nbsp;теле у&nbsp;места.<br>Потраченные патроны и&nbsp;лекарства не&nbsp;вернутся, износ&nbsp;останется</p><div><button type="button" class="sh-no sh-leave">Уйти</button><button type="button" class="sh-yes sh-stay">Остаться</button></div></div>
 </div>`;
 
 /** Кнопка боя: срабатывает по нажатию (click у второго пальца, пока первый на стике, не приходит); click — для клавиатуры. */
