@@ -18,7 +18,7 @@
 .sh .m { font-family: var(--ui-mono); }
 
 .sh button {
-  position: absolute; margin: 0; border: 0; padding: 0; pointer-events: auto; cursor: pointer;
+  position: absolute; margin: 0; border: 0; border-radius: 0; padding: 0; pointer-events: auto; cursor: pointer;
   font-family: var(--ui-font); line-height: normal; color: var(--ui-light); touch-action: none;
 }
 
@@ -44,8 +44,8 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 /* здоровье */
 .sh-hp { position: absolute; right: calc(130px + var(--xr)); top: calc(16px + var(--xt)); width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sh-bar {
-  --fill: var(--ui-light);
-  display: block; width: 10px; height: 64px; box-shadow: 0 0 0 1.5px var(--ui-ink);
+  --fill: var(--ui-green); /* не белая: полное здоровье не должно читаться пустой рамкой */
+  display: block; width: 10px; height: 64px; box-shadow: 0 0 0 3px var(--ui-ink);
   background: repeating-linear-gradient(0deg, transparent 0 6px, var(--ui-ink) 6px 7px), linear-gradient(0deg, var(--fill) var(--p, 100%), var(--ui-track) 0);
 }
 .sh-hp > svg { width: 22px; height: 22px; filter: var(--ui-icon-halo); }
@@ -55,7 +55,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 
 /* строка состояния под верхним рядом */
 .sh-state {
-  position: absolute; left: calc(332px + var(--xl)); top: calc(68px + var(--xt)); height: 30px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
+  position: absolute; left: min(332px + var(--xl), 100% - 374px); top: calc(68px + var(--xt)); height: 30px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
   background: var(--ui-plate); box-shadow: inset 0 0 0 1.5px var(--ui-red); font-size: 15px; font-weight: 600; white-space: nowrap;
 }
 .sh-state.warn { box-shadow: inset 0 0 0 1.5px var(--ui-orange); }
@@ -63,7 +63,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 
 /* смена оружия */
 .sh .sh-swap {
-  right: calc(24px + var(--xr)); bottom: calc(174px + var(--xb)); width: 96px; height: 54px; padding: 0 10px; clip-path: var(--ui-cut);
+  right: calc(24px + var(--xr)); bottom: calc(174px + var(--xb)); min-width: 96px; height: 54px; padding: 0 8px; clip-path: var(--ui-cut);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: 500;
   background: var(--ui-orange-bg); box-shadow: inset 0 -3px 0 var(--ui-orange);
 }
@@ -128,12 +128,13 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 .sh.pc .sh-hp { right: calc(190px + var(--xr)); }
 .sh.pc .sh-bar { width: 12px; height: 120px; background: repeating-linear-gradient(0deg, transparent 0 11px, var(--ui-ink) 11px 12px), linear-gradient(0deg, var(--fill) var(--p, 100%), var(--ui-track) 0); }
 .sh.pc .sh-hp > svg { width: 24px; height: 24px; }
-.sh.pc .sh-state { left: calc(374px + var(--xl)); }
+.sh.pc .sh-state { left: 374px; }
 .sh.pc .sh-heal {
   right: calc(24px + var(--xr)); bottom: auto; width: 56px; height: 56px; border-radius: 0; box-shadow: inset 0 -3px 0 var(--ui-green);
 }
-.sh.pc .sh-bandage { top: calc(236px + var(--xt)); }
-.sh.pc .sh-medkit { top: calc(302px + var(--xt)); }
+/* в низком окне карманы поднимаются и не наезжают на карточку оружия */
+.sh.pc .sh-bandage { top: min(236px, 100% - 226px); }
+.sh.pc .sh-medkit { top: min(302px, 100% - 160px); }
 .sh.pc .sh-heal img { width: 36px; height: 36px; }
 .sh.pc .sh-heal::before {
   content: attr(data-k); position: absolute; left: 3px; top: 3px; min-width: 18px; height: 18px; background: var(--ui-ink);
@@ -163,22 +164,22 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
 .sh-modal h2 { margin: 0; }
-.sh .sh-modal button { position: relative; height: 48px; }
+.sh .sh-modal button { position: relative; height: 52px; }
 .sh .sh-yes {
   background: var(--ui-action); color: var(--ui-ink); font-size: 16px; font-weight: 600; white-space: nowrap;
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
 }
-.sh .sh-no { background: none; box-shadow: inset 0 0 0 1px var(--ui-red); color: var(--ui-red); font-size: 15px; font-weight: 600; }
+.sh .sh-no { background: none; box-shadow: inset 0 0 0 1px var(--ui-red); color: var(--ui-red); font-size: 16px; font-weight: 600; }
 .sh-menu { position: absolute; left: 50%; top: calc(16px + var(--xt)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .sh-menu h2 { font: 600 20px/28px var(--ui-head); white-space: nowrap; }
 .sh .sh-menu button { width: 264px; }
-.sh .sh-menu .sh-quit { margin-top: 6px; height: 44px; }
+.sh .sh-menu .sh-quit { margin-top: 6px; }
 .sh-ask {
   position: absolute; left: 50%; top: 50%; width: 380px; transform: translate(-50%, -50%); margin-top: -4px; padding: 20px 24px 24px;
   display: flex; flex-direction: column; gap: 14px; background: #1D2734; box-shadow: inset 0 0 0 1px #374657, 0 12px 32px rgba(0, 0, 0, .5);
 }
 .sh-ask h2 { font-size: 18px; font-weight: 600; }
-.sh-ask p { margin: 0; font-size: 15px; line-height: 21px; color: var(--ui-muted); }
+.sh-ask p { margin: 0; font-size: 15px; line-height: 21px; color: var(--ui-muted); text-wrap: balance; }
 .sh-ask > div { display: flex; gap: 12px; margin-top: 6px; }
 .sh .sh-ask button { flex: 1; padding: 0 20px; }
 .sh.pc .sh-menu { top: 50%; transform: translate(-50%, -50%); }
