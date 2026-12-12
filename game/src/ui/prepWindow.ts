@@ -148,7 +148,7 @@ export function createPrepWindow(d: PrepDeps): PrepWindow {
     const can = picked !== '' && picked !== cur && haveGear(s(), picked) > 0;
     const tiles = list.map((id) =>
       `<button type="button" class="pr-tile" data-pick="${id}" aria-pressed="${id === picked}" style="${tierStyle(id)}">
-        ${art(d, id, weaponPick ? 60 : 64)}<b>${esc(weaponPick ? nameOf(id) : nameOf(id).split(' ')[0])}</b><small>${where(x, id)}</small></button>`).join('');
+        ${art(d, id, weaponPick ? 60 : 56)}<b>${esc(nameOf(id))}</b><small>${where(x, id)}</small></button>`).join('');
     return `${header({ title: SLOT[x]!, sub: PT.title, back: true, close: true, credits: s().credits })}
       <div class="so-body so-cols pr-pick${weaponPick ? ' weapon' : ''}">
         <section class="so-panel"><h2 class="so-title">${weaponPick || x === 'pack' ? PT.askTake : PT.askWear}</h2>

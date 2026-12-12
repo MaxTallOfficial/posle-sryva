@@ -15,7 +15,11 @@
 .so-panel { flex: 1 1 372px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
 .so-grow { flex: 1; }
 .so-none { margin: auto; padding: 16px; color: var(--ui-muted); text-align: center; }
-.so-grid { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); justify-content: start; align-content: start; }
+/* сетка ячеек: высота — целое число рядов, поэтому ряд не режется краем; прокрутка тоже встаёт по рядам */
+.so-rows { flex: 1 1 0; min-height: var(--cell, 64px); margin: 16px 0; container-type: size; }
+.so-grid { max-height: calc(round(down, 100cqh + var(--rg), var(--cell) + var(--rg)) - var(--rg)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; scroll-snap-type: y mandatory;
+  display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); row-gap: var(--rg); justify-content: start; align-content: start; }
+.so-grid > * { scroll-snap-align: start; }
 .so-hole { display: block; width: var(--cell); height: var(--cell); background: var(--ui-well); box-shadow: inset 0 0 0 1px var(--ui-hair); }
 .so .sw-plate .sw-shape, .so .sw-cell .sw-shape { width: var(--img); height: var(--img); }
 .so-title { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 24px 0; }
@@ -24,13 +28,13 @@
 .so-ph { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 12px 20px 0; }
 .so-ph p { font-size: var(--t13); line-height: 17px; color: var(--ui-muted); }
 .so-ph .so-warn { color: var(--ui-orange); }
-.so-ph .sw-shape { width: 36px; height: 36px; }
-.so-found { --cell: 56px; gap: 14px; margin: 16px 18px; max-width: calc(5 * 56px + 4 * 14px); }
-.so-pack { --cell: 60px; gap: 12px; margin: 16px 12px; max-width: calc(5 * 60px + 4 * 12px); }
+.so-ph img { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.so-found { --cell: 56px; --rg: 14px; column-gap: 14px; margin: 0 18px; max-width: calc(5 * 56px + 4 * 14px); }
+.so-pack { --cell: 60px; --rg: 12px; column-gap: 10px; margin: 0 12px; max-width: calc(5 * 60px + 4 * 10px + 8px); }
 .so-bagview { gap: 16px; padding-top: 17px; padding-bottom: calc(24px + var(--xb)); padding-left: calc(44px + var(--xl)); padding-right: calc(24px + var(--xr)); }
 .so-bagview > .so-panel:first-child { flex-basis: 424px; }
 .so-bagview .so-title { padding: 12px 26px 0; font-size: var(--t15); }
-.so-bagview .so-pack { gap: 12px; margin: 16px 26px; padding: 3px; margin-left: 35px; max-width: calc(5 * 60px + 4 * 12px + 6px); }
+.so-bagview .so-pack { margin: 0 26px 0 35px; padding: 3px; scroll-padding: 3px; max-height: calc(round(down, 100cqh - 6px + var(--rg), var(--cell) + var(--rg)) - var(--rg) + 6px); max-width: calc(5 * 60px + 4 * 12px + 14px); }
 .so-card { flex: 0 1 336px; padding: 16px 20px 20px; gap: 12px; }
 .so-card > * { flex: none; }
 .so-card > .so-grow { flex: 1; }
@@ -44,11 +48,12 @@
 .so-results .so-cols { gap: 16px; }
 .so-results .so-panel:first-child { flex-basis: 424px; }
 .so-results .so-side { flex: 0 1 340px; padding: 16px 20px 20px; gap: 10px; }
+.so-results .so-side.so-free { display: flex; flex-direction: column; justify-content: flex-end; padding: 0; }
 .so-side > * { flex: none; }
 .so-side > .so-grow, .so-side > .so-kept { flex: 1 0 auto; }
-.so-loot-got { --cell: 64px; gap: 12px 16px; margin: 16px 24px; max-width: calc(5 * 64px + 4 * 16px); }
-.so-body-bag { --cell: 64px; gap: 12px 16px; margin: 18px 24px 12px; max-width: calc(4 * 64px + 3 * 16px); }
-.so-foot { flex: none; margin-top: auto !important; padding: 0 20px 16px 24px; color: var(--ui-muted); line-height: 21px; }
+.so-loot-got { --cell: 64px; --rg: 12px; column-gap: 10px; margin: 0 22px; max-width: calc(5 * 64px + 4 * 10px + 12px); }
+.so-body-bag { --cell: 64px; --rg: 12px; column-gap: 10px; margin: 0 22px; max-width: calc(5 * 64px + 4 * 10px + 12px); }
+.so-foot { flex: none; padding: 0 20px 16px 24px; color: var(--ui-muted); line-height: 21px; }
 .so-kept { display: flex; align-items: center; color: var(--ui-muted); line-height: 21px; }
 .so-wear li { display: flex; align-items: center; gap: 12px; height: 44px; box-shadow: inset 0 -1px 0 var(--ui-hair); }
 .so-wear img, .so-wear .sw-shape { width: 40px; height: 40px; flex: none; object-fit: contain; }
@@ -93,8 +98,8 @@
 .pr-tiles { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; padding: 6px 20px 16px; }
 .so .pr-tile { width: 136px; height: 128px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
 .so .pr-tile[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ui-action); }
-.pr-tile img, .pr-tile .sw-shape { width: 64px; height: 64px; object-fit: contain; }
-.pr-tile b { max-width: 100%; font-weight: 600; line-height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pr-tile img, .pr-tile .sw-shape { width: 56px; height: 56px; object-fit: contain; }
+.pr-tile b { max-width: 100%; padding: 0 6px; font-size: var(--t13); font-weight: 600; line-height: 16px; text-wrap: balance; }
 .pr-tile small { font-size: var(--t13); line-height: 16px; color: var(--ui-muted); }
 .pr-pick.weapon > .so-panel:first-child { flex-basis: 468px; }
 .pr-pick.weapon > .so-card { flex-basis: 312px; padding: 20px; }
@@ -128,9 +133,14 @@
 @media (max-width: 760px) {
   .so:not(.pc).so-loot .so-body { padding-left: calc(24px + var(--xl)); padding-right: calc(24px + var(--xr)); }
   .so:not(.pc).so-loot .so-cols:not(.so-bagview) { gap: 16px; }
-  .so:not(.pc) .so-found { gap: 10px; margin: 16px 8px; }
-  .so:not(.pc) .so-loot-got { gap: 10px; margin: 16px 20px; }
-  .so:not(.pc).so-loot .so-cols:not(.so-bagview) .so-pack { gap: 8px; margin: 16px 3px; }
+  .so:not(.pc) .so-found { --rg: 10px; column-gap: 10px; margin: 0 8px; }
+  .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --rg: 8px; column-gap: 8px; margin: 0 16px; }
+  .so:not(.pc).so-loot .so-bagview .so-pack { column-gap: 8px; margin: 0 14px; }
+  /* 740: ячейки 56 — пять в ряд и три ряда без прокрутки */
+  .so:not(.pc) .so-pack, .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --cell: 56px; }
+  .so:not(.pc) .so-pack > *, .so:not(.pc) .so-loot-got > *, .so:not(.pc) .so-body-bag > * { --cell: 56px !important; --img: 40px !important; }
+  .so:not(.pc) .so-rows { margin: 10px 0; }
+  .so:not(.pc).so-loot .so-cols:not(.so-bagview) .so-pack { --rg: 8px; column-gap: 8px; margin: 0 3px; }
 }
 
 /* ---------- карта: C_map_art_b; ПК — C_map_pc (карточка 360) ---------- */
@@ -141,8 +151,8 @@
 .so-map .sw-top button { pointer-events: auto; }
 .mp-area { position: absolute; left: 0; right: calc(var(--mp-card) + var(--xr)); top: 16px; bottom: 0; overflow: hidden; container-type: size; }
 /* картинка закрывает всё поле; по бокам режется так, чтобы метки остались в кадре */
-.mp-world { --w: max(100cqw, 100cqh * 664 / 374); position: absolute; width: var(--w); height: calc(var(--w) * 374 / 664);
-  left: clamp(100cqw - var(--w), 50cqw - var(--w) * 324 / 664, 0px); top: clamp(100cqh - var(--w) * 374 / 664, 50cqh - var(--w) * 187 / 664, 0px); }
+.mp-world { --w: min(max(100cqw, 100cqh * 664 / 374), 100cqw * 664 / 560); position: absolute; width: var(--w); height: calc(var(--w) * 374 / 664);
+  left: clamp(100cqw - var(--w), 50cqw - var(--w) * 330 / 664, 0px); top: calc(50cqh - var(--w) * 187 / 664); }
 .mp-world img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
 .so .mp-mark { position: absolute; transform: translateX(-50%); min-width: 44px; height: 48px; display: flex; flex-direction: column; align-items: center; }
 .mp-mark svg { flex: none; }
@@ -166,7 +176,7 @@
 .mp-skulls i.on { color: var(--ui-red); }
 .mp-loot { margin: 2px -8px 0; padding: 8px; background: var(--ui-panel-2); }
 .mp-loot > div { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
-.mp-foes > div { display: flex; gap: 24px; }
+.mp-foes > div { display: flex; justify-content: center; gap: 24px; }
 .mp-foes { margin-top: 10px; }
 .mp-foes > div { margin-top: 2px; }
 .mp-card span em { font-style: normal; font-size: var(--t13); line-height: 16px; text-align: center; white-space: nowrap; }

@@ -1,7 +1,6 @@
 // Окно обыска и рюкзак в поле, Интерфейс 2.0: ui-lab/ui2 C_s_loot, C_s_loot_bag.
 // Находки в рюкзак кладёт sim (search), окно их показывает. Рюкзак — shelter.sortie.bag.
-import { LOOT_SPOTS, RESOURCES, bagSize, bagUsed, type ResourceId, type SpotLoot } from '../sim/index.ts';
-import { silhouette } from './itemArt';
+import { LOOT_SPOTS, RESOURCES, bagSize, bagUsed, registry, type ResourceId, type SpotLoot } from '../sim/index.ts';
 import {
   KT, art, cells, esc, header, hole, nameOf, num, sortieShell, stacks, tierStyle, type SortieWinDeps,
 } from './sortieKit';
@@ -16,6 +15,13 @@ const LT = {
 const SPOT: Record<(typeof LOOT_SPOTS)[number]['kind'], string> = {
   mower: 'Остов косилки', toolbox: 'Ящик с инструментом', panel: 'Электрощит', household: 'Бытовой шкаф', cargo: 'Грузовой контейнер',
 };
+
+/** вид места — рендер модели из art/export/icons */
+const BOXES = import.meta.glob<string>('../../../art/export/icons/{mower_wreck,toolbox_old,supply_box,stash_box_1,loot_container}_128.png', { eager: true, query: '?url', import: 'default' });
+const BOX: Record<(typeof LOOT_SPOTS)[number]['kind'], string> = {
+  mower: 'mower_wreck', toolbox: 'toolbox_old', panel: 'supply_box', household: 'stash_box_1', cargo: 'loot_container',
+};
+const boxPic = (id: string) => `<img src="${registry().icons[id] ?? BOXES[`../../../art/export/icons/${id}_128.png`] ?? ''}" alt="">`;
 
 export interface LootWindow {
   /** результат обыска (SortieDeps.onLoot); spot — номер места из LOOT_SPOTS, если известен */
@@ -44,12 +50,12 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
     return `${header({ title: LT.title, close: true })}
       <div class="so-body so-cols">
         <section class="so-panel">
-          ${panelHead(kind ? SPOT[kind] : LT.found, r.full ? LT.full : found.length ? '' : LT.empty, !!r.full, silhouette('', 36))}
-          <div class="so-grid so-found">${cells(d, found, 10, 56, 40)}</div>
+          ${panelHead(kind ? SPOT[kind] : LT.found, r.full ? LT.full : found.length ? '' : LT.empty, !!r.full, boxPic(kind ? BOX[kind] : 'supply_box'))}
+          <div class="so-rows"><div class="so-grid so-found">${cells(d, found, 10, 56, 40)}</div></div>
         </section>
         <section class="so-panel">
           ${panelHead(KT.bag, places(), bagUsed(bag()) >= size)}
-          <div class="so-grid so-pack">${cells(d, stacks(bag()), size, 60, 44)}</div>
+          <div class="so-rows"><div class="so-grid so-pack">${cells(d, stacks(bag()), size, 60, 44)}</div></div>
         </section>
       </div>`;
   }
@@ -65,7 +71,7 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
     const desc = sel ? RESOURCES[sel[0] as ResourceId]?.desc ?? '' : '';
     return `${header({ title: KT.bag, close: true })}
       <div class="so-body so-cols so-bagview">
-        <section class="so-panel"><h2 class="so-title">${places()}</h2><div class="so-grid so-pack">${grid}</div></section>
+        <section class="so-panel"><h2 class="so-title">${places()}</h2><div class="so-rows"><div class="so-grid so-pack">${grid}</div></div></section>
         <section class="so-panel so-card">${sel
           ? `<div class="so-item">${art(d, sel[0], 64)}<div><h2>${esc(nameOf(sel[0]))}</h2></div></div>${desc ? `<p>${esc(desc)}</p>` : ''}`
           : `<p class="so-none">${LT.empty}</p>`}</section>

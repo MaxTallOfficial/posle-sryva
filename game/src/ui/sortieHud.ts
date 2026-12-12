@@ -6,6 +6,7 @@ import './sortieHud.css';
 import type { CombatActions, CombatHud, CombatView } from '../sortieScene';
 import { RESOURCES, registry } from '../sim';
 import { device } from '../device';
+import { ui } from './hudIcons';
 import { onPrefs, prefs } from './prefs';
 
 const WEAPON_ICONS = import.meta.glob<string>('../../../art/export/icons/{wpn,gun}_*_128.png', { eager: true, query: '?url', import: 'default' });
@@ -35,6 +36,7 @@ const PAUSE = svg('0 0 32 32', '<path d="M9 7h5v18H9zM18 7h5v18h-5z" fill="#DCE4
 const MARKUP = `
 <div class="sh-bl" aria-hidden="true" hidden></div>
 <button type="button" class="sh-pause" aria-label="Меню вылазки">${PAUSE}</button>
+<button type="button" class="sh-bag" aria-label="Рюкзак">${ui('bag', 22)}<span class="sh-bag-n m" hidden></span><span class="sh-bag-name">Рюкзак</span><kbd class="m">Tab</kbd></button>
 <div class="sh-stick" aria-hidden="true"><i></i></div>
 <div class="sh-hp" role="img"><span class="sh-bar"></span>${HEART}<span>Жизнь</span></div>
 <div class="sh-state" role="status" hidden></div>
@@ -79,6 +81,13 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   press(bandage, () => actions.onHeal('bandage'));
   press(medkit, () => actions.onHeal('medkit'));
   press(crouch, () => actions.onCrouch());
+  const bagBtn = $('.sh-bag');
+  press(bagBtn, () => actions.onBag());
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'Tab' || e.repeat || root.hidden || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
+    e.preventDefault();
+    actions.onBag();
+  });
 
   // ---------- меню вылазки и подтверждение ухода (C_s_pause, C_s_pause_abandon). Бой под ним идёт дальше ----------
   const modal = $('.sh-modal'), menu = $('.sh-menu'), ask = $('.sh-ask');
@@ -95,10 +104,10 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   $('.sh-leave').addEventListener('click', () => { open(null); actions.onLeave(); });
   // Esc при открытом окне закрывает его; при закрытом клавиша, как и раньше, уходит сцене
   addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape' || root.hidden || modal.hidden) return;
+    if (e.code !== 'Escape' || e.repeat || root.hidden || (modal.hidden && document.body.classList.contains('cw-open'))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    open(ask.hidden ? null : 'menu');
+    open(modal.hidden ? 'menu' : ask.hidden ? null : 'menu');
   }, true);
 
   // ---------- размер и устройство ----------
@@ -233,6 +242,15 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       setWeapon(view);
       setHeal('bandage', bandage, 'med_bandage', view.heals.med_bandage, view.bleeding ? ' Кровотечение — перевяжись' : '');
       setHeal('medkit', medkit, 'med_kit', view.heals.med_kit, '');
+      // занято/всего мест — когда сцена их отдаёт; без числа на кнопке слово «Рюкзак»
+      const bag = (view as CombatView & { bag?: [used: number, size: number] }).bag;
+      on('bag', bag?.join('/') ?? '', () => {
+        const n = bagBtn.querySelector<HTMLElement>('.sh-bag-n')!;
+        n.hidden = !bag;
+        n.textContent = bag?.join('/') ?? '';
+        bagBtn.classList.toggle('counted', !!bag);
+        bagBtn.setAttribute('aria-label', bag ? `Рюкзак: занято ${bag[0]} мест из ${bag[1]}` : 'Рюкзак');
+      });
       on('crouch', view.crouch, () => crouch.setAttribute('aria-pressed', String(view.crouch)));
     },
     show(visible) {

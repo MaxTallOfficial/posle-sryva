@@ -46,10 +46,9 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
       <div class="so-body so-cols">
         <section class="so-panel">
           <h2 class="so-title">${RT.loot}</h2>
-          ${list.length ? `<div class="so-grid so-loot-got">${cells(d, list, 10, 64, 48)}</div>` : `<p class="so-none">${RT.none}</p>`}
+          ${list.length ? `<div class="so-rows"><div class="so-grid so-loot-got">${cells(d, list, 10, 64, 48)}</div></div>` : `<p class="so-none">${RT.none}</p>`}
         </section>
-        <section class="so-panel so-side">
-          <i class="so-grow"></i>
+        <section class="so-side so-free">
           ${d.again ? `<button type="button" class="sw-no" data-act="again">${RT.again}</button>` : ''}
           ${home}
         </section>
@@ -67,7 +66,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
       <div class="so-body so-cols">
         <section class="so-panel">
           <h2 class="so-title">${ui('bag', 22)}${list.length ? RT.body : RT.emptyBag}</h2>
-          ${list.length ? `<div class="so-grid so-body-bag">${cells(d, list, 8, 64, 48)}</div><p class="so-foot">${esc(RT.back(place))}</p>` : ''}
+          ${list.length ? `<div class="so-rows"><div class="so-grid so-body-bag">${cells(d, list, 8, 64, 48)}</div></div><p class="so-foot">${esc(RT.back(place))}</p>` : ''}
         </section>
         <section class="so-panel so-side">
           ${worn ? `<h2>${RT.wear}</h2><ul class="so-wear">${worn}</ul>` : ''}
