@@ -2,6 +2,7 @@
 // с клавишами ПК и жестами телефона: тот же экран на весь размер, что у настроек (Интерфейс 2.0).
 
 import { device } from '../device';
+import { RESOURCES } from '../sim';
 import { bindScale } from './winScale';
 import './theme.css';
 import './menu.css';
@@ -50,6 +51,16 @@ const CRAFT: Group = {
     [['R'], 'Улучшить'],
   ],
 };
+/** клавиши — из ui/stashWindow.ts */
+const STASH: Group = {
+  title: 'Окно ящика',
+  rows: [
+    [['F'], 'Взять всё из ящика'],
+    [['R'], 'Положить всё в ящик'],
+    [['Shift + клик'], 'Переложить всю стопку'],
+    [['Ctrl + клик'], 'Переложить половину'],
+  ],
+};
 /** клавиши — из sortieScene.ts и ui/sortieHud.ts; названия действий — как на кнопках вылазки */
 const SORTIE: Group = {
   title: 'Вылазка',
@@ -59,10 +70,11 @@ const SORTIE: Group = {
     [['Q'], 'Сменить оружие'],
     [['3'], 'Бинт'],
     [['4'], 'Аптечка'],
+    [['5'], RESOURCES.med_tonic.name],
     [['C'], 'Пригнуться'],
     [['V'], 'Поесть'],
     [['R'], 'Починить снаряжение'],
-    [['Tab'], 'Рюкзак'],
+    [['Tab'], 'Открыть или закрыть рюкзак'],
     [['Esc'], 'Меню вылазки'],
   ],
 };
@@ -151,7 +163,7 @@ export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null,
   pop.append(box);
   bindScale(box);
   function render() {
-    const cols = device.touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE], [ACT, CRAFT], [BUILD, SORTIE]];
+    const cols = device.touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE, STASH], [ACT, CRAFT], [BUILD, SORTIE]];
     box.innerHTML = `<header class="uw-top">
         <button type="button" class="uw-back" data-act="back" aria-label="${MN.back}">←</button>
         <h1>${MN.keys}</h1>

@@ -123,9 +123,26 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 }
 .sh-drop svg { width: 13px; height: 13px; }
 
-/* ремнабор — левее бинта; на ПК над карманами */
+/* бодрящий состав — левее бинта, ремнабор за ним; на ПК под аптечкой */
+.sh .sh-tonic {
+  right: calc(260px + var(--xr)); bottom: calc(80px + var(--xb)); width: 116px; height: 52px; padding: 0 6px; display: flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 600; text-align: left; background: var(--ui-green-bg); box-shadow: inset 0 0 0 2px var(--ui-green); clip-path: var(--ui-cut);
+}
+.sh-tonic img { width: 30px; height: 30px; object-fit: contain; }
+.sh-tonic > span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 15px; }
+.sh-tonic small { font-size: 13px; font-weight: 400; }
+.sh-tonic kbd { display: none; }
+.sh .sh-tonic.on { box-shadow: inset 0 0 0 2px var(--ui-light); }
+.sh .sh-tonic:disabled { opacity: .45; cursor: default; }
+.sh.pc .sh-tonic {
+  right: calc(24px + var(--xr)); bottom: auto; top: min(368px, 100% - 160px); width: 160px; height: 56px; padding: 0 8px; clip-path: none; box-shadow: inset 0 -3px 0 var(--ui-green);
+}
+.sh.pc .sh-tonic.on { box-shadow: inset 0 0 0 2px var(--ui-light); }
+.sh.pc .sh-tonic kbd { display: inline-block; padding: 0 5px; font: 500 13px/20px var(--ui-mono); color: var(--ui-soft); box-shadow: inset 0 0 0 1px #4A586A; }
+
+/* ремнабор */
 .sh .sh-kit {
-  right: calc(260px + var(--xr)); bottom: calc(80px + var(--xb)); min-width: 116px; height: 52px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
+  right: calc(384px + var(--xr)); bottom: calc(80px + var(--xb)); min-width: 116px; height: 52px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
   font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; background: var(--ui-green-bg); box-shadow: inset 0 0 0 2px var(--ui-green); clip-path: var(--ui-cut);
 }
 .sh-kit img { width: 32px; height: 32px; object-fit: contain; }
@@ -177,9 +194,9 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
   right: calc(24px + var(--xr)); bottom: auto; width: 56px; height: 56px; border-radius: 0; box-shadow: inset 0 -3px 0 var(--ui-green);
 }
 /* в низком окне карманы поднимаются и не наезжают на карточку оружия */
-.sh.pc .sh-bandage { top: min(236px, 100% - 226px); }
-.sh.pc .sh-medkit { top: min(302px, 100% - 160px); }
-.sh.pc .sh-kit { right: calc(24px + var(--xr)); bottom: auto; top: min(168px, 100% - 294px); height: 56px; clip-path: none; box-shadow: inset 0 -3px 0 var(--ui-green); }
+.sh.pc .sh-bandage { top: min(236px, 100% - 292px); }
+.sh.pc .sh-medkit { top: min(302px, 100% - 226px); }
+.sh.pc .sh-kit { right: calc(24px + var(--xr)); bottom: auto; top: min(168px, 100% - 360px); height: 56px; clip-path: none; box-shadow: inset 0 -3px 0 var(--ui-green); }
 .sh.pc .sh-heal img { width: 36px; height: 36px; }
 .sh.pc .sh-heal::before {
   content: attr(data-k); position: absolute; left: 3px; top: 3px; min-width: 18px; height: 18px; background: var(--ui-ink);

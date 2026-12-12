@@ -42,6 +42,12 @@
 .so-bagview .so-title { align-self: center; width: var(--gw); padding: 12px 0 0; font-size: var(--t15); }
 .so-bagview .so-rows { align-items: center; }
 .so-bagview .so-pack { grid-template-columns: repeat(5, var(--cell)); margin: 0; max-width: none; padding: 3px; scroll-padding: 3px; scrollbar-gutter: stable both-edges; }
+.so-bagview .so-carried { flex: none; align-self: center; overflow: visible; margin-top: 2px; }
+/* с карманами поджимаемся по высоте, чтобы у находок на телефоне остались два ряда */
+.so-bagview .so-panel:has(.so-carried) .so-title { padding-top: 8px; }
+.so:not(.pc) .so-bagview .so-panel:has(.so-carried) .so-rows { margin: 4px 0; }
+/* короткое сообщение HUD («Вы сыты») — поверх окна, а не под ним */
+body:has(> .sw-back:not([hidden]) > .so-loot) .jh { z-index: 13; }
 .so-card { flex: 0 1 336px; padding: 16px 20px 20px; gap: 12px; }
 .so-card > * { flex: none; }
 .so-card > .so-grow { flex: 1; }

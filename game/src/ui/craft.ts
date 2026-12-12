@@ -15,7 +15,7 @@ import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { ui } from './hudIcons';
 import { counted } from './gain';
 import { itemArt, silhouette } from './itemArt';
-import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, duration, levelNeed } from '../strings';
+import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, NO_MASTER, REASON, duration, levelNeed } from '../strings';
 
 const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -380,7 +380,7 @@ export function createCraftWindow(
       if (!got.ok) {
         if (got.reason === 'queue_full') note = slots.length && !ready.length ? `<b>Очередь полна.</b> Место через ${left}` : `<b>${REASON.queue_full}.</b>${left ? ` Место через ${left}` : ''}`;
         else if (got.reason === 'low_level') note = esc(levelNeed(r));
-        else if (got.reason !== 'no_resources') note = REASON[got.reason];
+        else if (got.reason !== 'no_resources') note = got.reason === 'no_master' ? NO_MASTER[r.building] ?? REASON.no_master : REASON[got.reason];
       }
       const noteHtml = note ? `<p class="cw-status">${note}</p>` : '';
       if (pc) {

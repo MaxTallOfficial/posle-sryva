@@ -8,8 +8,10 @@ import { KIT_ID, MAX_FOOD, RESOURCES, registry, type GearSlot } from '../sim';
 import { device } from '../device';
 import { ui } from './hudIcons';
 import { itemArt } from './itemArt';
+import { carried } from './carried';
 import { onPrefs, prefs } from './prefs';
 
+const TONIC_ID = 'med_tonic';
 const WEAPON_ICONS = import.meta.glob<string>('../../../art/export/icons/{wpn,gun}_*_128.png', { eager: true, query: '?url', import: 'default' });
 const weaponIcon = (id: string): string => registry().icons[id] ?? WEAPON_ICONS[`../../../art/export/icons/${id}_128.png`] ?? '';
 const healIcon = (id: string): string => registry().icons[id] ?? `${import.meta.env.BASE_URL}ui/${id}.png`;
@@ -48,6 +50,7 @@ const MARKUP = `
 <button type="button" class="sh-swap">${SWAP_BTN}<img alt=""><span></span></button>
 <button type="button" class="sh-heal sh-bandage" data-k="3"><img alt=""><span class="sh-drop" aria-hidden="true" hidden>${DROP}</span></button>
 <button type="button" class="sh-heal sh-medkit" data-k="4"><img alt=""></button>
+<button type="button" class="sh-tonic" aria-keyshortcuts="5"><img alt=""><span><span></span><small></small></span><kbd>5</kbd></button>
 <button type="button" class="sh-kit" hidden><img alt=""><span><span>Починить</span><small></small></span><kbd>R</kbd></button>
 <button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
 <button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
@@ -97,6 +100,16 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     if (e.code !== 'KeyR' || e.repeat || root.hidden || kit.hidden || !slot || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
     actions.onKit(slot);
   });
+  // бодрящий состав: перезарядка общая с лечением и проверяется в sim; повторно — продлевает действие
+  const tonic = $<HTMLButtonElement>('.sh-tonic');
+  tonic.querySelector('img')!.src = registry().icons[TONIC_ID] ?? itemArt(TONIC_ID) ?? '';
+  tonic.querySelector('span > span')!.textContent = nameOf(TONIC_ID);
+  press(tonic, () => actions.onUse(TONIC_ID));
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'Digit5' || e.repeat || root.hidden || tonic.disabled || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
+    actions.onUse(TONIC_ID);
+  });
+  carried.use = (id) => actions.onUse(id);
   const bagBtn = $('.sh-bag');
   press(bagBtn, () => actions.onBag());
   addEventListener('keydown', (e) => {
@@ -257,6 +270,23 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     });
   };
 
+  const setTonic = (view: CombatView) => {
+    const left = view.buffs.find((b) => b.id === 'hunger_slow')?.left ?? 0;
+    const min = Math.ceil(left / 60);
+    on('tonic', `${view.tonics}|${min}`, () => {
+      tonic.disabled = view.tonics <= 0;
+      tonic.classList.toggle('on', min > 0); // остаток времени словами — в плашке эффекта под полосами
+      tonic.querySelector('small')!.textContent = `${view.tonics} шт.`;
+      tonic.setAttribute('aria-label', `${nameOf(TONIC_ID)}, ${view.tonics} шт.${min > 0 ? ` Действует, ещё ${min} мин` : ''}`);
+    });
+  };
+
+  // остатки всех карманов отдаёт сцена (pockets); пока поля нет — только то, что HUD знает точно
+  const setCarried = (view: CombatView) => {
+    carried.items = (view as CombatView & { pockets?: Record<string, number> }).pockets
+      ?? { ...view.heals, [TONIC_ID]: view.tonics, ...(view.eat ? { [view.eat.id]: view.eat.count } : {}) };
+  };
+
   const setWeapon = (view: CombatView) => {
     const id = view.weapon?.id ?? '';
     const other = view.weapon2 ?? '';
@@ -299,6 +329,8 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       setWeapon(view);
       setKit(view);
       setFood(view);
+      setTonic(view);
+      setCarried(view);
       setHeal('bandage', bandage, 'med_bandage', view.heals.med_bandage, view.bleeding ? ' Кровотечение — перевяжись' : '');
       setHeal('medkit', medkit, 'med_kit', view.heals.med_kit, '');
       // занято/всего мест — когда сцена их отдаёт; слово «Рюкзак» на кнопке всегда

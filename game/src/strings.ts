@@ -31,6 +31,9 @@ export const REASON = {
   no_room: 'Здесь не встанет',
 } as const;
 
+/** Кому из мастеров не хватает места в мастерской (ТЗ этапа 2). */
+export const NO_MASTER: Partial<Record<string, string>> = { forge: 'Нужен кузнец', medbay: 'Нужен медик' };
+
 /** «38 мин», «1 ч 5 мин», «12 с». */
 export function duration(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));

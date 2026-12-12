@@ -52,6 +52,10 @@ export interface GainHud {
   say(text: string, icon?: string): void;
 }
 
+let current: GainHud | undefined;
+/** та же бумажка из окна, у которого нет своей ссылки на HUD */
+export const sayGain = (text: string, icon?: string): void => current?.say(text, icon);
+
 export function createGainHud(root: HTMLElement): GainHud {
   const group = document.createElement('div');
   group.className = 'jh-gain';
@@ -109,7 +113,7 @@ export function createGainHud(root: HTMLElement): GainHud {
     s.timer = window.setTimeout(() => drop(key), LIFE_MS);
   }
 
-  return {
+  return current = {
     gain: (id, n, total) => show(id, id, n, (sum) => `+${sum} ${word(id, sum)}`, `на складе ${total}`),
     say: (text, icon) => show('say:' + text, icon, 0, () => text, ''),
   };
