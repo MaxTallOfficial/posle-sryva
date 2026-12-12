@@ -160,6 +160,8 @@ export class SortieScene {
       onLeave: () => this.leave(true),
       onBag: () => this.d.onBag?.(),
     }) ?? null;
+    // закрыли или перезагрузили игру посреди боя — это «Уйти»: траты, износ и найденное записываются
+    addEventListener('pagehide', (e) => { if (!e.persisted && this.fight) this.leave(true); });
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
       // открыто меню вылазки — удар, аптечки и смена оружия молчат

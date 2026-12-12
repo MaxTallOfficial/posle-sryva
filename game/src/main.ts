@@ -951,17 +951,17 @@ window.addEventListener('keydown', (e) => {
   const idle = e.code === 'Escape' && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
     !document.body.classList.contains('cw-open') && !document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x');
   if (idle) return help.show();
-  // ` — отладочная панель (ночь, состояние косилки, верстак)
-  if (e.code === 'Backquote') {
+  // ` — отладочная панель (ночь, состояние косилки, верстак); только в разработке
+  if (import.meta.env.DEV && e.code === 'Backquote') {
     const dbg = document.getElementById('hud')!;
     dbg.hidden = !dbg.hidden;
   }
-  if (e.code === 'KeyN') toggleNight();
+  if (import.meta.env.DEV && e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') iso.home();
   // E — взаимодействие с ближайшей вещью (в окне постройки E листает вкладки)
   if (e.code === 'Escape' && visit?.friendsOpen) visit.closeFriends();
   else if (e.code === 'Escape' && visit?.where) visit.askLeave();
-  if (e.code === 'KeyE' && !e.repeat && visit?.where) visit.digNearest();
+  if (e.code === 'KeyE' && !e.repeat && visit?.where) visit.digNearest(true);
   else if (e.code === 'KeyE' && !e.repeat && !building && !placer.carrying && !document.body.classList.contains('cw-open')) {
     const it = nearestUsable();
     if (it) useItem(it);
@@ -974,7 +974,8 @@ window.addEventListener('keydown', (e) => {
   // R — в стройке и при переносе повернуть объект на 90°; B — крышка ящика.
   // Верстак чинится и работает через окно (очередь в sim/), отдельных клавиш больше нет
   if (e.code === 'KeyR' && (building || placer.busy)) placer.rotate();
-  // H — другой герой, T — следующий предмет, Y — следующая анимация
+  // дальше отладка: H — другой герой, T — следующий предмет, Y — следующая анимация
+  if (!import.meta.env.DEV) return;
   if (e.code === 'KeyH') void setHero(heroId === 'female' ? 'male' : 'female');
   if (e.code === 'KeyT') void holdItem(...TEST_ITEMS[(testItem = (testItem + 1) % TEST_ITEMS.length)]);
   if (e.code === 'KeyY' && heroModel) {

@@ -50,6 +50,8 @@ const LOOT_REFILL = 2 * 3600_000
 export interface Sortie { at: number; bag: Yield; searched: number[] }
 
 export const startSortie = (s: Shelter, now: number): void => {
+  // прошлую вылазку оборвали (закрыли игру) — это уход: найденное остаётся лежать там
+  endSortie(s, 'quit')
   // ящики пополняются раз в 2 часа по серверным часам
   const slot = Math.floor(now / LOOT_REFILL)
   if (s.lootSlot !== slot) {

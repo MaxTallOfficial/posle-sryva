@@ -179,3 +179,12 @@ test('уход через меню не стирает прежний рюкза
   act(s, { t: 'fight_end', ...alive, quit: true }, T0);
   assert.deepEqual(s.body, { res_logs: 5, res_iron: 3 });
 });
+
+test('вылазка оборвалась перезагрузкой: в следующий заход найденное лежит на теле', () => {
+  const s = makeShelter(7);
+  start(s);
+  const found = got(loot(s, 0));
+  start(s);
+  assert.deepEqual(s.body, found);
+  assert.deepEqual(s.sortie?.bag, {});
+});
