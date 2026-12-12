@@ -122,3 +122,59 @@ def new_wheel(part, segs=20, inset=0.004):
             for lp in f.loops: lp[uvw].uv = u if u is not None else (UVS if abs(f.normal.x) > 0.9 else UVT)
     print('NEWWHEEL r', round(r, 3), 'w', round(w, 3), 'C', [round(c, 3) for c in C])
     return W, C
+
+
+# ---------------------------------------------------------------- пачка 4, часть 2 (worker_smith_1, worker_medic_1, warden_drone, att_*)
+def tex_sampler(mat, bm):
+    """цвет текстуры в центре UV грани: f → (r, g, b) — для выбора граней по цвету (шина, стекло, полоса)"""
+    import bpy, numpy as np
+    img = next(n.image for n in mat.node_tree.nodes if n.bl_idname == 'ShaderNodeTexImage' and n.image)
+    W, H = img.size; px = np.empty(W * H * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(H, W, 4)
+    uvl = bm.loops.layers.uv.active
+
+    def col(f):
+        u = sum((l[uvl].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+        x = min(W - 1, max(0, int((u.x % 1) * W))); y = min(H - 1, max(0, int((u.y % 1) * H)))
+        return tuple(px[y, x, :3])
+    return col
+
+
+def empty_like(bm):
+    """пустой bmesh с теми же слоями (UV)"""
+    D = bm.copy(); bmesh.ops.delete(D, geom=list(D.verts), context='VERTS'); return D
+
+
+def slot_box(like, lo, hi, t, open_side, uv_out, uv_in):
+    """гнездо батареи: открытая коробка из пяти пластин толщиной t, открыта стороной open_side ('+y', '-z' …).
+    uv_out — UV точки снаружи (сталь), uv_in — внутри (тёмное). Возвращает bmesh."""
+    from fix_kit import box
+    B = empty_like(like); uvl = B.loops.layers.uv.active
+    lo, hi = Vector(lo), Vector(hi); a = 'xyz'.index(open_side[1]); sgn = 1 if open_side[0] == '+' else -1
+    plates = []
+    for ax in range(3):
+        for s in (-1, 1):
+            if ax == a and s == sgn: continue
+            l, h = lo.copy(), hi.copy()
+            if s < 0: h[ax] = lo[ax] + t
+            else: l[ax] = hi[ax] - t
+            plates.append((l, h))
+    c = (lo + hi) / 2
+    for l, h in plates:
+        for f in box(B, l, h):
+            pc = f.calc_center_median(); inner = (c - pc).dot(f.normal) > 0
+            for lp in f.loops: lp[uvl].uv = uv_in if inner else uv_out
+    return B
+
+
+def glass_mat(name, rgba=(0.72, 0.82, 0.86, 0.28)):
+    """полупрозрачное стекло (alpha blend) отдельным материалом"""
+    import bpy
+    m = bpy.data.materials.new(name); m.use_backface_culling = False
+    b = next(n for n in m.node_tree.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled')
+    b.inputs['Base Color'].default_value = (*rgba[:3], 1); b.inputs['Alpha'].default_value = rgba[3]
+    b.inputs['Roughness'].default_value = 0.15
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: pass
+    try: m.blend_method = 'BLEND'
+    except Exception: pass
+    return m

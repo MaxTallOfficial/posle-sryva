@@ -27,6 +27,8 @@
 #   art/source/lib/brun.sh art/source/lib/building_shots_full.py art/export/garage_2.glb cells=5x7 out=<папка>
 #   art/source/lib/brun.sh art/source/lib/icon_render.py art/export/garage_2.glb kind=building
 #   art/source/lib/brun.sh art/source/garage_1/check_vehicle.py garage_2 out=<папка>   (вездеход в проёме и на veh_slot)
+# Приёмка 2026-12-12: кран-балка спрятана внутрь, дверь и окно сзади закрыты блоками, справа от ворот — тракторная шина.
+# Пересборка с выгрузкой: art/source/tripo/garage_2_fix.py
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix
 
@@ -221,13 +223,13 @@ B.add('plinth_ends', K.merge(*[K.box((A - 0.22 - (DX + 0.14), PT, PZ), (s * (A -
 B.add('plinth_cap', K.merge(*[K.box((0.36, YB - YF + 0.36, 0.04), (s * (A - PT / 2 + 0.08), (YF + YB) / 2, PZ + 0.015)) for s in (-1, 1)]),
       m['zinc'], 'Details')
 B.add('floor', K.box((2 * A - 0.4, YB - YF, 0.1), (0, (YF + YB) / 2, 0.05)), m['floor'], uvw=0.6)
-B.add('apron', K.box((6.2, 1.97, 0.1), (0, -5.1 + 0.985, 0.05), r=0.03), m['apron'])
+B.add('apron', K.box((7.9, 1.97, 0.1), (0.1, -5.1 + 0.985, 0.05), r=0.03), m['apron'])
 
 # ---------- обшивка: гофрированный дюраль снаружи, изнанка внутри ----------
 B.add('shell', strip(YF, YB + 0.05), m['shell'], noocc=1)
 B.add('shell_inner', K.merge(strip(YF + 0.02, YB - 0.02, d=-0.05, flip=True, t0=0.0, t1=0.3, n=12),
                              strip(YF + 0.02, YB - 0.02, d=-0.05, flip=True, t0=0.7, t1=1.0, n=12)), m['shell_in'], uvw=0.3, noocc=1)
-B.add('arch_ribs', K.merge(*[arch_sweep(y, 0.0, 0.11, 0.12, n=40) for y in RIBS]), m['rib'])
+B.add('arch_ribs', K.merge(*[arch_sweep(y, 0.0, 0.11, 0.12, n=32) for y in RIBS]), m['rib'])
 B.add('arch_trim', K.merge(arch_sweep(YF - 0.03, -0.07, 0.05, 0.08, n=48), arch_sweep(YB + 0.06, -0.07, 0.05, 0.08, n=48)), m['rib'])
 B.add('rib_feet', K.merge(*[K.box((0.2, 0.26, 0.07), (s * (A + 0.02), y, PZ + 0.065)) for y in RIBS for s in (-1, 1)]), m['steel_x'], 'Details')
 # заплата из белой панели корпорации на восточном скате, заклёпки по краю
@@ -241,15 +243,21 @@ B.add('patch_edge', K.merge(*[arch_sweep(y, 0.0, 0.04, 0.055, n=8, t0=PT0, t1=PT
 B.add('front_wall', end_wall(YF, door=(DX + 0.12, DZ + 0.05), normal=-1), m['wall'], noocc=1)
 B.add('back_wall', end_wall(YB + 0.04, normal=1), m['wall'], noocc=1)
 B.add('back_wall_in', end_wall(YB - 0.03, normal=-1), m['shell_in'], uvw=0.35, noocc=1)
-# сзади: дверь с козырьком и окно
-B.add('back_door', K.box((0.96, 0.06, 2.05), (1.8, YB + 0.17, 1.1), r=0.012), K2.mat_x('steel_mz', name='B_back_door', dirt=0.5, extra=C.rust_low(0.4)))
-B.add('back_door_frame', K.merge(K.box((1.16, 0.12, 0.1), (1.8, YB + 0.17, 2.18)), *[K.box((0.1, 0.12, 2.2), (1.8 + s * 0.53, YB + 0.17, 1.1)) for s in (-1, 1)]), m['steel_z'])
-B.add('back_canopy', K.box((1.3, 0.2, 0.03), (1.8, YB + 0.17, 2.32), rot=(-14, 0, 0)), m['zinc'])
-B.add('back_door_hw', K.merge(K.box((0.05, 0.05, 0.2), (1.42, YB + 0.22, 1.1), r=0.01),
-                              *[K.box((0.14, 0.03, 0.06), (2.2, YB + 0.21, z)) for z in (0.5, 1.7)]), m['graphite'], 'Details')
-B.add('back_window', K.box((1.3, 0.03, 0.9), (-1.2, YB + 0.06, 3.1)), m['win'])
-B.add('back_window_frame', K.merge(*[K.box((1.44, 0.09, 0.07), (-1.2, YB + 0.085, z)) for z in (2.62, 3.1, 3.58)],
-                                   *[K.box((0.07, 0.09, 1.0), (x, YB + 0.085, 3.1)) for x in (-1.88, -1.2, -0.52)]), m['steel_x'], 'Details')
+# сзади: блочная стенка (приёмка 2026-12-12: дверь и окно закрыты блоками — в запретах)
+K.PAL['blk'] = (K.PAL['concrete_c'][0], '#B9A98E') + tuple(K.PAL['concrete_c'][2:])
+m['blk'] = K2.mat_x('blk', name='B_blocks', dirt=0.55, z=(0.0, 0.5))
+BKH, BKN = 0.35, 7                                # высота ряда, рядов
+BKX = arch_x(BKH * BKN) - 0.04
+blocks = []
+for j in range(BKN):
+    x = -BKX
+    w = 0.84 if j % 2 == 0 else 0.42
+    while x < BKX - 0.05:
+        x1 = min(x + w, BKX)
+        blocks.append(K.box((x1 - x - 0.022, 0.16, BKH - 0.022), ((x + x1) / 2, YB + 0.12, BKH * (j + 0.5))))
+        x, w = x1, 0.84
+B.add('back_blocks', K.merge(*blocks), m['blk'])
+B.add('back_mortar', K.box((2 * BKX - 0.02, 0.12, BKH * BKN - 0.02), (0, YB + 0.11, BKH * BKN / 2)), m['plinth_x'])
 
 # ---------- рулонные ворота ----------
 GY = YF - 0.1
@@ -260,7 +268,7 @@ HR = 0.24
 HZ = DZ + 0.2
 B.add('door_hood', K.merge(K.cyl((-(DX + 0.2), YF - 0.23, HZ), (DX + 0.2, YF - 0.23, HZ), HR),
                            K.box((2 * DX + 0.4, 0.22, 0.3), (0, YF - 0.11, HZ + 0.07))), m['zinc'])
-B.add('hood_bands', K.merge(*[C.ring((x, YF - 0.23, HZ), HR + 0.008, 0.07, 0.018, 'X') for x in (-1.3, 1.3)],
+B.add('hood_bands', K.merge(*[C.ring((x, YF - 0.23, HZ), HR + 0.008, 0.07, 0.018, 'X', 20) for x in (-1.3, 1.3)],
                             *[K.disc((s * (DX + 0.21), YF - 0.23, HZ), HR + 0.025, 0.03, 'X') for s in (-1, 1)]), m['steel_x'])
 B.node('door_roll', (0, GY, DZ))
 cur = bmesh.new()                                    # полотно из ламелей: профиль в плоскости YZ, вытянут по X
@@ -301,20 +309,17 @@ B.add('lamp_glass', IT.xf(K.box((0.42, 0.02, 0.22), (0, -0.105, 0)), Matrix.Tran
 
 # ---------- жёлтая кран-балка: внутри вдоль ангара и наружу через фасад ----------
 CZ = 5.75                      # балка поднята: крюк в покое (поза по умолчанию) — низ 4,64 м, над вездеходом 4,35
-CY0, CY1 = -5.0, YB - 0.35
+CY0, CY1 = YF + 0.35, YB - 0.35              # балка вся внутри: наружу не торчит (приёмка 2026-12-12)
 B.add('crane_beam', K.merge(K.box((0.1, CY1 - CY0, 0.34), (0, (CY0 + CY1) / 2, CZ)),
                             K.box((0.3, CY1 - CY0, 0.045), (0, (CY0 + CY1) / 2, CZ - 0.19)),
                             K.box((0.3, CY1 - CY0, 0.045), (0, (CY0 + CY1) / 2, CZ + 0.19))), m['yellow'])
 B.add('beam_stop', K.box((0.34, 0.1, 0.44), (0, CY0 + 0.05, CZ), r=0.015), m['haz_y'])
-B.add('beam_plate', K.merge(*[K.box((0.56, 0.04, 0.08), (0, YF - 0.02, CZ + dz)) for dz in (-0.27, 0.27)],
-                            *[K.box((0.1, 0.04, 0.62), (s * 0.23, YF - 0.02, CZ)) for s in (-1, 1)]), m['steel_x'])
-B.add('crane_ties', K.merge(*[K.cyl((s * 0.4, YF - 0.04, 5.95), (s * 0.1, CY0 + 0.3, CZ + 0.15), 0.022) for s in (-1, 1)]), m['steel_x'])
 # тележка с электроталью (crane) и подвес с крюком (crane_hook)
-CY = -4.2
+CY = YF + 1.2
 B.node('crane', (0, CY, CZ - 0.21))
 B.add('crane_trolley', K.merge(K.box((0.44, 0.46, 0.1), (0, CY, CZ - 0.3), r=0.015),
                                *[K.box((0.05, 0.42, 0.3), (s * 0.2, CY, CZ - 0.16), r=0.012) for s in (-1, 1)]), m['graphite'], 'crane')
-B.add('crane_wheels', K.merge(*[K.disc((s * 0.235, CY + dy, CZ - 0.13), 0.07, 0.03, 'X') for s in (-1, 1) for dy in (-0.13, 0.13)]), m['steel_x'], 'crane')
+B.add('crane_wheels', K.merge(*[K.box((0.03, 0.12, 0.12), (s * 0.235, CY + dy, CZ - 0.13)) for s in (-1, 1) for dy in (-0.13, 0.13)]), m['steel_x'], 'crane')
 B.add('crane_hoist', K.merge(C.lathe([(0.15, 0.0), (0.17, 0.03), (0.17, 0.4), (0.15, 0.43)], (-0.28, CY, CZ - 0.53), 'X'),
                              K.box((0.24, 0.3, 0.3), (0.28, CY, CZ - 0.53), r=0.03)), m['hoist'], 'crane')
 HB = 5.0                        # подвес поднят: «опущен» — анимация игры (сдвиг crane_hook по −Z до 1,3 м)
@@ -328,10 +333,10 @@ B.add('crane_hook', hook, m['graphite'], 'crane_hook')
 # ---------- турбодефлектор на коньке ----------
 VY = 3.0
 B.add('roof_vent', K2.lathe_at([(0.2, 0.0), (0.2, 0.16), (0.14, 0.18), (0.14, 0.22), (0.24, 0.28), (0.29, 0.38), (0.26, 0.5), (0.14, 0.58), (0.0, 0.6)],
-                               (0, VY, PZ + HA - 0.03), 64), m['vent'])
+                               (0, VY, PZ + HA - 0.03), 24), m['vent'], nocull=1)
 
 # ---------- стойка силовых модулей под козырьком (восток у фасада) ----------
-MX, MY = 3.05, YF - 0.62
+MX, MY = -3.2, YF - 0.62                          # слева от ворот: справа — шина
 B.add('mod_canopy', K.merge(*[K.box((0.06, 0.06, 2.2), (MX + dx, MY - 0.42, 1.1)) for dx in (-0.46, 0.46)],
                             *[K.box((0.06, 0.9, 0.06), (MX + dx, MY + 0.03, 2.2)) for dx in (-0.46, 0.46)]), m['steel_z'])
 B.add('mod_canopy_sheet', K.box((1.1, 1.08, 0.03), (MX, MY + 0.05, 2.29), rot=(6, 0, 0), r=0.008), m['zinc'])
@@ -346,7 +351,7 @@ for z in (0.14, 0.86):
         for dy in (-0.12, 0.12):                     # две ручки сверху
             hand += [K.box((0.022, 0.022, 0.07), (x + dx, MY + dy, z + 0.49)) for dx in (-0.07, 0.07)]
             hand.append(K.box((0.165, 0.026, 0.026), (x, MY + dy, z + 0.53)))
-        term += [C.lathe([(0.026, 0.0), (0.026, 0.04)], (x + dx, MY - 0.23, z + 0.29), 'Y', 16) for dx in (-0.1, 0.1)]
+        term += [K.box((0.046, 0.04, 0.046), (x + dx, MY - 0.25, z + 0.29)) for dx in (-0.1, 0.1)]
         lights.append(K.box((0.14, 0.02, 0.05), (x, MY - 0.236, z + 0.2)))
 B.add('modules', K.merge(*mods), m['mod_y'])
 B.add('module_stripes', K.merge(*strp), m['hz_k'], 'Details')
@@ -361,6 +366,22 @@ WX = -2.85
 B.add('bench', K.merge(K.box((0.6, 1.8, 0.06), (WX, -1.6, 1.0)), K.box((0.52, 1.7, 0.86), (WX, -1.6, 0.54))), m['steel_x'])
 B.add('cans', K.merge(*[K.box((0.2, 0.34, 0.46), (WX + 0.04, -1.2 - 0.42 * k, 1.26), r=0.03) for k in range(3)]),
       K2.mat_x('hz_y', name='B_can_ochre', dirt=0.0, extra=lambda nt, p, n, c: mixc(nt, 1.0, c, (0.62, 0.5, 0.45, 1.0), 'MULTIPLY')))
+
+# ---------- большая тракторная шина справа от ворот: примета 2-го уровня (приёмка 2026-12-12) ----------
+TR, TRI, TW = 0.95, 0.50, 0.58                    # наружный и внутренний радиус, ширина
+TM = Matrix.Translation((3.05, YF - 0.55, 0.1 + TR + 0.05)) @ Matrix.Rotation(math.radians(22), 4, 'Z') @ Matrix.Rotation(math.radians(-4), 4, 'X')
+h = TW / 2
+prof = [(TRI, -h * 0.72), (TRI + 0.05, -h * 0.95), (TR - 0.2, -h * 1.04), (TR - 0.07, -h * 0.94), (TR, -h * 0.7),
+        (TR, h * 0.7), (TR - 0.07, h * 0.94), (TR - 0.2, h * 1.04), (TRI + 0.05, h * 0.95), (TRI, h * 0.72), (TRI, -h * 0.72)]
+tyre = [IT.xf(C.lathe(prof, (0, 0, 0), 'Y', 28, cap0=False, cap1=False), TM)]
+for k in range(16):                               # грунтозацепы ёлочкой
+    a = 2 * math.pi * k / 16
+    for sd in (-1, 1):
+        Mk = TM @ Matrix.Rotation(a + (0.5 * math.pi / 16 if sd > 0 else 0), 4, 'Y') @ Matrix.Translation((0, sd * h * 0.47, TR + 0.02)) @ Matrix.Rotation(math.radians(sd * 32), 4, 'Z')
+        tyre.append(IT.xf(K.box((0.125, TW * 0.6, 0.09), (0, 0, 0)), Mk))
+B.add('tyre', K.merge(*tyre), m['rubber'])
+B.add('tyre_bead', K.merge(*[IT.xf(C.lathe([(TRI + 0.06, sd * (h * 0.97)), (TRI + 0.13, sd * (h * 1.06)), (TRI + 0.2, sd * (h * 0.99))], (0, 0, 0), 'Y', 28, cap0=False, cap1=False), TM)
+                             for sd in (-1, 1)]), m['graphite'])
 
 # ---------- пустышки ----------
 B.empty('veh_slot', (0.0, 1.0, 0.1), (0, 0, 0))

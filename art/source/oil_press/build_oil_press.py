@@ -1,8 +1,8 @@
 # Маслобойня — oil_press (Каталог 2.3): винтовой пресс. Светлая дощатая П-рама из толстого бруса на промасленных
 # лежнях; в центре — короб пресса (клеть из вертикальных реек на железных обручах) на поддоне-жёлобе; сквозь
 # верхнюю балку идёт тёмный железный винт с нажимным диском, наверху — колесо-ворот со спицами; моторчик на
-# балке крутит ворот через цепь; из жёлоба медная трубка сливает масло в бутыль; справа полка с бутылями
-# золотистого масла (out_bottles, 3 ступени), слева мешки рапса (герой «загружает» — высыпает мешок в короб).
+# балке крутит ворот через цепь; из жёлоба медная трубка выведена к низкой пустой полке справа (бутыли, мешки,
+# бидоны и стеллаж — в запретах, убраны 2026-12-12).
 # Площадка по Каталогу 4 × 3 м → 3 × 2 клетки (4,5 × 3 м). Фасад — юг (−Y). Высота 2,6 м (колесо-ворот).
 # Круг качества 2026-12-06: K.hq (круглое 64: винт, нажимной диск, ворот, поддон, бутыли, моторчик, трубка),
 # клеть — орех wood_walnut, мешки — переплетение (два и открытый), обручи — плоские полосы 64, бидон у пресса;
@@ -11,6 +11,9 @@
 # Износ «рабочее»: лежни и низ стоек тёмные, промасленные.
 # Подвижное («идёт работа»): screw — винт с диском опускается и крутится (ось Z), wheel — колесо-ворот (дочерний
 # узел винта, крутится вместе с ним); drip — капля из трубки (эффект игры).
+#
+# Приёмка 2026-12-12: убраны мешки, бутыли, бидоны, стеллаж; справа низкая пустая полка под концом трубки.
+# Пересборка с выгрузкой и значком: art/source/tripo/oil_press_fix.py
 #
 # Запуск (из корня репозитория):
 #   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
@@ -36,40 +39,39 @@ m = K.mats('plank', 'plank_v', 'old', 'old_h', 'dark', 'iron_c', 'steel', 'steel
 rnd = random.Random(61)
 B.node('Details')
 
-PX, PY = -0.45, 0.22                   # ось винта
-UX = 0.62                              # полуразнос стоек
+PX, PY = -0.65, 0.12                   # ось винта
+UX = 0.9                               # полуразнос стоек
 BZ0, BZ1 = 2.0, 2.3                    # верхняя балка
 
 # ---------- лежни и помост ----------
-B.add('sills', K.merge(K.beam((PX - 1.0, PY - 0.32, 0.09), (PX + 1.0, PY - 0.32, 0.09), 0.2, 0.18),
-                       K.beam((PX - 1.0, PY + 0.32, 0.09), (PX + 1.0, PY + 0.32, 0.09), 0.2, 0.18)), m['dark'])
-B.add('deck', K.merge(*[K.box((1.45, 0.17, 0.06), (PX, PY - 0.42 + k * 0.17, 0.21)) for k in range(6)]), m['old_h'])
+B.add('sills', K.merge(*[K.beam((PX - 1.3, PY + dy, 0.09), (PX + 1.3, PY + dy, 0.09), 0.24, 0.18) for dy in (-0.92, 0.0, 0.92)]), m['dark'])
+B.add('deck', K.merge(*[K.box((2.5, 0.205, 0.06), (PX, PY - 1.05 + k * 0.21, 0.21)) for k in range(11)]), m['old_h'])
 
 # ---------- П-рама: стойки и верхняя балка, подкосы ----------
 fr = []
 for s in (-1, 1):
-    fr.append(K.beam((PX + s * UX, PY, 0.18), (PX + s * UX, PY, BZ1 + 0.06), 0.22, r=0.015))
-    fr.append(K.beam((PX + s * (UX + 0.45), PY, 0.18), (PX + s * UX, PY, 0.95), 0.1, 0.12))
-fr.append(K.beam((PX - UX - 0.22, PY, (BZ0 + BZ1) / 2), (PX + UX + 0.22, PY, (BZ0 + BZ1) / 2), 0.26, BZ1 - BZ0, r=0.015))
+    fr.append(K.beam((PX + s * UX, PY, 0.18), (PX + s * UX, PY, BZ1 + 0.06), 0.3, r=0.02))
+    fr.append(K.beam((PX + s * (UX + 0.34), PY, 0.18), (PX + s * UX, PY, 0.95), 0.12, 0.14))
+fr.append(K.beam((PX - UX - 0.28, PY, (BZ0 + BZ1) / 2), (PX + UX + 0.28, PY, (BZ0 + BZ1) / 2), 0.36, BZ1 - BZ0, r=0.02))
 fr.append(K.beam((PX - UX, PY, BZ0 - 0.4), (PX - UX + 0.35, PY, BZ0 - 0.02), 0.09, 0.1))
 fr.append(K.beam((PX + UX, PY, BZ0 - 0.4), (PX + UX - 0.35, PY, BZ0 - 0.02), 0.09, 0.1))
 B.add('frame', K.merge(*fr), m['plank_v'])
-B.add('frame_feet', K.merge(*[K.box((0.25, 0.25, 0.3), (PX + s * UX, PY, 0.33)) for s in (-1, 1)]), m['dark'])
+B.add('frame_feet', K.merge(*[K.box((0.34, 0.34, 0.3), (PX + s * UX, PY, 0.33)) for s in (-1, 1)]), m['dark'])
 # стальные накладки-пластины на стыках балки
-B.add('plates', K.merge(*[K.box((0.3, 0.29, 0.02), (PX + s * UX, PY - 0.125 - 0.01, (BZ0 + BZ1) / 2)) for s in (-1, 1)],
-                        K.box((0.22, 0.3, 0.06), (PX, PY, BZ1 + 0.03))), m['iron_c'])
+B.add('plates', K.merge(*[K.box((0.38, 0.29, 0.02), (PX + s * UX, PY - 0.18 + 0.135, (BZ0 + BZ1) / 2)) for s in (-1, 1)],
+                        K.box((0.3, 0.4, 0.06), (PX, PY, BZ1 + 0.03))), m['iron_c'])
 
 # ---------- жёлоб-поддон с носиком и короб-клеть ----------
 TZ = 0.3
-tray = geo.bm_lathe([(0.0, 0.0), (0.46, 0.0), (0.5, 0.1), (0.46, 0.1), (0.42, 0.03), (0.0, 0.03)], seg=18)
+tray = geo.bm_lathe([(0.0, 0.0), (0.68, 0.0), (0.73, 0.1), (0.68, 0.1), (0.63, 0.03), (0.0, 0.03)], seg=22)
 geo.move(tray, Vector((PX, PY, TZ - 0.05)))
-B.add('tray', K.merge(tray, K.box((0.12, 0.3, 0.06), (PX, PY - 0.58, TZ + 0.0), rot=(-8, 0, 0))), m['steel'])
-B.add('tray_oil', K.disc((PX, PY, TZ - 0.005), 0.42, 0.01, 'Z', 18), m['oil'])
-CR, CZ0, CZ1 = 0.34, TZ, 1.05
+B.add('tray', K.merge(tray, K.box((0.14, 0.3, 0.06), (PX, PY - 0.8, TZ + 0.0), rot=(-8, 0, 0))), m['steel'])
+B.add('tray_oil', K.disc((PX, PY, TZ - 0.005), 0.63, 0.01, 'Z', 22), m['oil'])
+CR, CZ0, CZ1 = 0.54, TZ, 1.15
 slats = []
-for k in range(14):
-    a = 2 * math.pi * k / 14
-    slats.append(K.box((0.1, 0.035, CZ1 - CZ0), (PX + CR * math.cos(a), PY + CR * math.sin(a), (CZ0 + CZ1) / 2),
+for k in range(20):
+    a = 2 * math.pi * k / 20
+    slats.append(K.box((0.11, 0.045, CZ1 - CZ0), (PX + CR * math.cos(a), PY + CR * math.sin(a), (CZ0 + CZ1) / 2),
                        rot=(0, 0, math.degrees(a) + 90)))
 B.add('cage', K.merge(*slats), m['walnut'])
 hoops = []
@@ -84,16 +86,16 @@ B.add('mash', K.disc((PX, PY, CZ1 - 0.2), CR - 0.02, 0.06, 'Z', 14), m['burlap']
 
 # ---------- винт с нажимным диском (screw) и колесо-ворот (wheel) ----------
 B.node('screw', (PX, PY, BZ1))
-B.add('screw_rod', K.merge(K.cyl((PX, PY, CZ1 - 0.08), (PX, PY, 2.55), 0.055, 10),
-                           IT.bm_helix(CZ1 + 0.1, BZ0 - 0.02, 0.06, 0.1, 0.018, seg=4, ppt=10, cx=PX, cy=PY)),
+B.add('screw_rod', K.merge(K.cyl((PX, PY, CZ1 - 0.08), (PX, PY, 2.55), 0.09, 10),
+                           IT.bm_helix(CZ1 + 0.1, BZ0 - 0.02, 0.095, 0.12, 0.026, seg=4, ppt=10, cx=PX, cy=PY)),
       m['iron_c'], 'screw')
 B.add('press_plate', K.merge(K.disc((PX, PY, CZ1 - 0.13), CR - 0.04, 0.08, 'Z', 16),
-                             K.cyl((PX, PY, CZ1 - 0.1), (PX, PY, CZ1 + 0.02), 0.09, 10)), m['dark'], 'screw')
+                             K.cyl((PX, PY, CZ1 - 0.1), (PX, PY, CZ1 + 0.02), 0.15, 10)), m['dark'], 'screw')
 WZ = 2.47
 B.node('wheel', (PX, PY, WZ), parent='screw')
-B.add('wheel', K.merge(KP.spoked_wheel((PX, PY, WZ), 0.46, 0.03, 6, axis='Z', seg=22, hub_r=0.1),
-                       *[K.cyl((PX + 0.46 * math.cos(a), PY + 0.46 * math.sin(a), WZ),
-                               (PX + 0.46 * math.cos(a), PY + 0.46 * math.sin(a), WZ + 0.12), 0.022, 6)
+B.add('wheel', K.merge(KP.spoked_wheel((PX, PY, WZ), 0.68, 0.045, 6, axis='Z', seg=26, hub_r=0.15),
+                       *[K.cyl((PX + 0.68 * math.cos(a), PY + 0.68 * math.sin(a), WZ),
+                               (PX + 0.68 * math.cos(a), PY + 0.68 * math.sin(a), WZ + 0.12), 0.03, 6)
                          for a in (0.3, 0.3 + 2.094, 0.3 + 4.189)]), m['iron_c'], 'wheel')
 B.add('wheel_sprocket', K.disc((PX, PY, WZ - 0.07), 0.15, 0.03, 'Z', 16), m['steel'], 'wheel')
 
@@ -110,55 +112,26 @@ B.add('motor_cable', K.tube([(MX + 0.1, PY + 0.08, BZ1 + 0.15), (PX + UX + 0.12,
                              (PX + UX + 0.12, PY + 0.12, 0.3), (PX + UX + 0.5, PY + 0.5, 0.02)], 0.012, 5),
       m['rubber'], 'Details')
 
-# ---------- медная трубка из носика в бутыль-приёмник ----------
-SPX, SPY = PX, PY - 0.72
-B.add('copper_pipe', K.tube([(SPX, PY - 0.62, TZ - 0.02), (SPX, SPY, TZ - 0.04), (SPX + 0.4, SPY - 0.05, 0.42),
-                             (SPX + 0.9, SPY - 0.08, 0.42), (SPX + 1.0, SPY - 0.08, 0.36)], 0.03, 8), m['copper'])
-JX, JY = SPX + 1.0, SPY - 0.08
-jug = KP.bottle((JX, JY, 0.0), 0.13, 0.36, 12)
-B.add('jug', jug, m['oil'])
-fun = geo.bm_lathe([(0.03, 0.0), (0.1, 0.09), (0.09, 0.09), (0.02, 0.0)], seg=10)
-geo.move(fun, Vector((JX, JY, 0.34)))
-B.add('jug_funnel', fun, m['copper'], 'Details')
+# ---------- медные трубки из носика: концы над пустой низкой полкой ----------
+SX, SY = 1.31, PY - 0.02
+JX, JY = SX - 0.1, PY - 0.9
+B.add('copper_pipe', K.merge(*[K.tube([(PX + dx, PY - 0.9, TZ - 0.02), (PX + dx, PY - 1.0 - dx * 0.6, 0.42), (PX + 0.75, PY - 1.04 - dx * 0.6, 0.52),
+                                       (JX - 0.25, JY + dx, 0.52), (JX, JY + dx, 0.45)], 0.035, 8) for dx in (-0.06, 0.06)]), m['copper'])
 
-# ---------- полка с бутылями справа (out_bottles, 3 ступени) ----------
-SX, SY = 1.55, -0.2
-B.add('shelf', K.merge(*[K.box((0.95, 0.36, 0.035), (SX, SY, z)) for z in (0.3, 0.75, 1.2)],
-                       *[K.beam((SX + dx, SY + dy, 0), (SX + dx, SY + dy, 1.32), 0.06) for dx in (-0.43, 0.43) for dy in (-0.14, 0.14)]),
+# ---------- низкая пустая полка справа (приёмка 2026-12-12: мешки, бутыли, бидоны и стеллаж — в запретах) ----------
+B.add('shelf', K.merge(*[K.box((0.24, 2.2, 0.06), (SX + dx, SY, 0.34)) for dx in (-0.45, -0.2, 0.05, 0.3)],
+                       *[K.box((0.13, 0.13, 0.31), (SX + dx, SY + dy, 0.155)) for dx in (-0.5, 0.36) for dy in (-0.98, 0.98)],
+                       *[K.box((0.9, 0.09, 0.09), (SX - 0.07, SY + dy, 0.265)) for dy in (-0.98, 0.98)]),
       m['plank'])
-B.node('out_bottles', (SX, SY, 0.32))
-for s, z in enumerate((0.32, 0.77, 1.22)):
-    nd = 'out_bottles_%d' % (s + 1)
-    B.node(nd, (SX, SY, z), parent='out_bottles')
-    # две бутыли на ступень (64 сегмента, пробка — две верхние полосы того же тела, материал 1)
-    bts = []
-    for k in range(2):
-        r_, h_ = 0.075, 0.3
-        b_ = geo.bm_lathe([(0.0, 0.0), (r_, 0.0), (r_, h_ * 0.62), (r_ * 0.36, h_ * 0.8), (r_ * 0.34, h_ * 0.96),
-                           (r_ * 0.4, h_ * 1.08), (0.0, h_ * 1.09)], seg=64, mats=[0, 0, 0, 0, 1, 1])
-        geo.move(b_, Vector((SX - 0.2 + k * 0.38 + (s % 2) * 0.06, SY + (0.03 if k % 2 else -0.03), z)))
-        bts.append(b_)
-    B.add(nd, K.merge(*bts), [m['oil'], m['dark']], nd, smooth=True)
+B.node('out_bottles', (SX, SY, 0.37))                  # узлы готового остаются пустыми: геометрии нет
+for s in range(3):
+    B.node('out_bottles_%d' % (s + 1), (SX, SY - 0.5 + 0.5 * s, 0.37), parent='out_bottles')
 
-# ---------- мешки рапса слева ----------
-KX, KY = -1.78, -0.25
-B.add('sacks', K.merge(KP.sack((KX, KY - 0.35, 0.0), 0.42, 0.32, 0.55, yaw=10, seed=1),
-                       KP.sack((KX + 0.05, KY + 0.15, 0.0), 0.44, 0.34, 0.6, yaw=-8, seed=2)), m['burlap'], smooth=True)
-op = KP.sack((KX + 0.42, KY - 0.85, 0.0), 0.46, 0.36, 0.45, yaw=0, tie=False, seed=4)
-B.add('sack_open', op, m['burlap'], smooth=True)
-seeds = geo.bm_ico(0.18, 1, squash=0.45)
-geo.move(seeds, Vector((KX + 0.42, KY - 0.85, 0.44)))
-B.add('seeds', seeds, m['coal'], 'Details')
-
-# ---------- бидон у пресса, моток верёвки на стойке ----------
-can = geo.bm_lathe([(0.0, 0.0), (0.14, 0.0), (0.14, 0.32), (0.1, 0.38), (0.06, 0.4), (0.06, 0.44), (0.0, 0.44)], seg=64)
-geo.move(can, Vector((PX - UX - 0.35, PY - 0.55, 0.0)))
-B.add('milk_can', can, m['tin'], smooth=True)
 # ---------- пустышки ----------
-B.empty('use', (-1.05, -1.2, 0), K.FACE_N)
+B.empty('use', (PX - 0.4, -1.55, 0), K.FACE_N)
 B.empty('bubble', (PX, PY, 3.15))
-B.empty('ready', (SX - 0.1, SY - 0.55, 1.95))
-B.empty('drip', (JX, JY, 0.4))
+B.empty('ready', (SX - 0.1, SY - 0.6, 1.95))
+B.empty('drip', (JX, JY, 0.45))
 B.empty('fill', (PX, PY, CZ1 + 0.1))
 
 KP.tris_by_node(B)

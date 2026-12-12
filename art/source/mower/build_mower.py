@@ -60,7 +60,7 @@ toon.set_space(BASE)          # узоры износа — в координа�
 DW, DL = 0.70, 0.78            # дека: ширина, длина
 Z0, Z1, RR, DOME = 0.075, 0.215, 0.045, 0.03
 RPLAN, TAPER = 0.11, 0.08
-SEG, STEP = 4, 0.07
+SEG, STEP = (2, 0.10) if WRECK else (4, 0.07)      # остов: сетка грубее — около 3000 треугольников
 STRIP_A = (25.0, 75.0)         # световая полоса — на скруглении плеча деки (градусы от стенки к верху)
 RW = dict(R=0.165, w=0.09, x=0.385, y=0.255)    # задние колёса
 FW = dict(R=0.125, w=0.075, x=0.38, y=-0.255)   # передние колёса
@@ -651,10 +651,10 @@ def quad_uv(pts, uvs=((0, 0), (1, 0), (1, 1), (0, 1))):
 
 
 # ---------- дека, юбка, световая полоса ----------
-bm = geo.bm_shell(DW, DL, RPLAN, Z0, Z1, RR, DOME, taper=TAPER, seg=SEG, rround=3, rtop=4, step=STEP, niches=NICHES)
+bm = geo.bm_shell(DW, DL, RPLAN, Z0, Z1, RR, DOME, taper=TAPER, seg=SEG, rround=rv(3, 2), rtop=rv(4, 3), step=STEP, niches=NICHES)
 geo.mark_cull_rect(bm, -0.13, 0.13, 0.02, 0.30, zmin=0.2)          # площадка под мотором не видна
 deck = part('Deck', bm, M_DECK, BODY, 'Body', uvw=1.25)
-LIGHTS.append(part('LightStrip', light_strip(*STRIP_A), [M_SKIRT, M_LIGHT], BODY, 'Body', uvw=0.6, smooth=True,
+LIGHTS.append(part('LightStrip', light_strip(*STRIP_A, rows=rv(4, 2)), [M_SKIRT, M_LIGHT], BODY, 'Body', uvw=0.6, smooth=True,
                    wnormal=False, keep_uv=0 if WRECK else 1))
 
 
@@ -691,7 +691,11 @@ def wheel_bm(R, w, mirror):
             (0.56 * R, w / 2), (0.50 * R, w / 2 + 0.010), (0.12 * R, w / 2 + 0.016), (0.0, w / 2 + 0.012)]
     mats = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]
     edges = [0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0]
-    bm = geo.bm_lathe(prof, seg=20, axis='X', mats=mats, edges=edges, cap0=False, cap1=False)
+    if WRECK:          # остов: без промежуточных точек фаски и накладки колпака
+        keep = (0, 1, 2, 4, 5, 7, 8, 10, 11)
+        prof = [prof[i] for i in keep]
+        mats, edges = [[m_[i] for i in keep[:-1]] for m_ in (mats, edges)]      # на полосу между точками
+    bm = geo.bm_lathe(prof, seg=rv(20, 12), axis='X', mats=mats, edges=edges, cap0=False, cap1=False)
     if mirror:
         geo.xform(bm, Matrix.Diagonal((-1, 1, 1, 1)))
         bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
@@ -702,7 +706,7 @@ for nm, W_, sx in (('Wheel_FL', FW, 1), ('Wheel_FR', FW, -1), ('Wheel_RL', RW, 1
     part(nm, wheel_bm(W_['R'], W_['w'], sx < 0), [M_TIRE, M_HUB], PV[nm], nm, uvw=0.7, keep_bottom=1,
          uv_mirror_of=('Wheel_FL' if nm == 'Wheel_FR' else 'Wheel_RL' if nm == 'Wheel_RR' else ''))
     # ось-заглушка от борта к ступице (корпус)
-    part('Axle', geo.bm_cyl(0.022, 0.07, 10, 'X'), M_GRAPH, BODY, 'Body', uvw=0.3,
+    part('Axle', geo.bm_cyl(0.022, 0.07, rv(10, 8), 'X'), M_GRAPH, BODY, 'Body', uvw=0.3,
          loc=(sx * (W_['x'] - 0.06), W_['y'], W_['R']))
 
 # ---------- мотор: графитовый блок под кожухом, за ним — радиатор шире кожуха с горячей решёткой (слабое место) ----------
@@ -760,27 +764,27 @@ WEAK = RAD_C + path[1].lerp(path[2], 0.5)
 
 # кожух мотора — акцент линейки (кобальт), отлетает на половине здоровья; шарнир — задний нижний край
 CD = COVER['y1'] - COVER['y0']
-bm = geo.bm_roundbox((COVER['w'], CD, COVER['h']), 0.05, cuts=(1, 1, 0))
+bm = geo.bm_roundbox((COVER['w'], CD, COVER['h']), 0.05, seg=rv(2, 1), cuts=(1, 1, 0))
 geo.dome(bm, 0.22, hz=COVER['h'] / 2)
 geo.move(bm, (0, -CD / 2, COVER['h'] / 2))
 part('MotorCover', bm, M_COVER, PV['MotorCover'], 'MotorCover', uvw=1.2, shrink_down=1)
 # регулятор на моторе торчит из кожуха; кольцо Ø0.20 сверху и по ободу — круговой сигнал состояния
 KR = 0.10
 prof = [(KR, 0.38), (KR, 0.452)]
-bm = geo.bm_lathe(prof, seg=24, axis='Z', cap0=False, cap1=False)
-geo.merge_into(bm, geo.bm_lathe([(0.055, 0.466), (0.0, 0.468)], seg=24, axis='Z', cap0=False, cap1=False))
+bm = geo.bm_lathe(prof, seg=rv(24, 12), axis='Z', cap0=False, cap1=False)
+geo.merge_into(bm, geo.bm_lathe([(0.055, 0.466), (0.0, 0.468)], seg=rv(24, 12), axis='Z', cap0=False, cap1=False))
 part('Knob', bm, M_KNOB, BODY, 'Body', uvw=0.6, loc=(KNOB_C[0], KNOB_C[1], 0))
 ring_prof = [(KR, 0.452), (KR, 0.466), (KR - 0.003, 0.4735), (KR - 0.010, 0.477), (0.062, 0.477), (0.057, 0.4735),
              (0.055, 0.466)]
-LIGHTS.append(part('KnobRing', lathe_uv(ring_prof, 24), M_LIGHT, BODY, 'Body', uvw=0.5, loc=(KNOB_C[0], KNOB_C[1], 0),
+LIGHTS.append(part('KnobRing', lathe_uv(ring_prof[::2] if WRECK else ring_prof, rv(24, 12)), M_LIGHT, BODY, 'Body', uvw=0.5, loc=(KNOB_C[0], KNOB_C[1], 0),
                    keep_uv=0 if WRECK else 1))
-part('KnobGrip', geo.bm_roundbox((0.026, 0.108, 0.022), 0.006, seg=1), M_RUBBER, DET, 'Details', uvw=0.4,
+part('KnobGrip', geo.bm_roundbox((0.026, 0.108, 0.022), rv(0.006, 0.0), seg=1), M_RUBBER, DET, 'Details', uvw=0.4,
      loc=(KNOB_C[0], KNOB_C[1], 0.478))
 
 # ---------- голова на шее: экран-лицо — отдельная сетка ----------
 HP = PV['HeadPivot']
 neck = geo.bm_lathe([(0.062, 0.0), (0.05, 0.015), (0.045, 0.025), (0.045, NECK_H + 0.01), (0.0, NECK_H + 0.01)],
-                    seg=14, axis='Z', cap0=False)
+                    seg=rv(14, 9), axis='Z', cap0=False)
 part('Neck', neck, M_RUBBER, HP, 'Head', uvw=0.5)
 sw, shh, sz = SCREEN['w'], SCREEN['h'], SCREEN['z']
 bm = geo.bm_roundbox(SH, 0.03, seg=2, extra=((-sw / 2, sw / 2), None, (sz - shh / 2, sz + shh / 2)))
@@ -807,9 +811,9 @@ LIGHTS.append(part('Face', quad_uv([HEAD_M @ Vector(p) for p in ((-sw / 2, yf, s
 ANT_LOC = HEAD_M @ Vector((0.165, -0.02, SH[2] / 2 - 0.004))
 ANT_ROT = (Matrix.Rotation(HEAD_TILT, 4, 'X') @ Matrix.Rotation(math.radians(12), 4, 'Y')).to_euler()
 PV['Antenna'] = pivot('Antenna', ANT_LOC, ANT_ROT, parent=HP)
-abm = geo.bm_lathe([(0.026, -0.01), (0.026, 0.012), (0.016, 0.022), (0.016, 0.20), (0.0, 0.20)], seg=12,
+abm = geo.bm_lathe([(0.026, -0.01), (0.026, 0.012), (0.016, 0.022), (0.016, 0.20), (0.0, 0.20)], seg=rv(12, 7),
                    axis='Z', cap0=True)
-geo.merge_into(abm, geo.move(geo.bm_ico(0.032, 2), (0, 0, 0.215)))
+geo.merge_into(abm, geo.move(geo.bm_ico(0.032, rv(2, 1)), (0, 0, 0.215)))
 part('Antenna', abm, M_RUBBER, PV['Antenna'], 'Head' if WRECK else 'Antenna', uvw=0.6, shrink_down=1)
 
 # ---------- мешок: графитовая ткань, жёсткая светлая крышка, сухая трава торчит из щели ----------
@@ -902,31 +906,25 @@ for sx in (-1, 1):                                           # из боково
 part('Straw', straw, M_STRAW, BAGP, 'Bag', uvw=0.35, smooth=False, wnormal=False, keep_bottom=1)
 
 # ---------- ручка: 39°, поперечина шире корпуса — видна при езде от камеры; крепится ниже световой полосы ----------
-HB = dict(y0=0.37, z0=0.16, y1=1.02, z1=rv(0.685, 0.47))
+HB = dict(y0=0.37, z0=0.16, y1=1.02, z1=rv(0.685, 0.74))   # остов: ручка стоит (приёмка 2026-12-12)
 ang = math.degrees(math.atan2(HB['z1'] - HB['z0'], HB['y1'] - HB['y0']))
 print('HANDLE ANGLE', round(ang, 1))
 KINK = (-0.33, 0.70, HB['z0'] + (0.70 - HB['y0']) * (HB['z1'] - HB['z0']) / (HB['y1'] - HB['y0']) - 0.025)
 part('HandleL', geo.bm_tube([(0.31, HB['y0'], HB['z0']), (0.322, 0.70, HB['z0'] + 0.33 * (HB['z1'] - HB['z0']) / 0.65),
                              (0.335, HB['y1'], HB['z1'])], 0.024), M_HANDLE, BODY, 'Body', uvw=0.5)
-if WRECK:   # правая труба переломилась у изгиба, поперечина свисла до земли
-    part('HandleR', geo.bm_tube([(-0.31, HB['y0'], HB['z0']), KINK], 0.024), M_HANDLE, BODY, 'Body', uvw=0.5)
-    part('Crossbar', geo.bm_tube([(0.41, HB['y1'], HB['z1']), (0.0, 1.03, HB['z1'] - 0.16), (-0.42, 1.02, 0.03)],
-                                 0.024, seg=10), M_HANDLE, BODY, 'Body', uvw=0.5)
-    GRIPS = (1,)
-else:
-    part('HandleR', geo.bm_tube([(-0.31, HB['y0'], HB['z0']), KINK, (-0.335, HB['y1'], HB['z1'])], 0.024),
-         M_HANDLE, BODY, 'Body', uvw=0.5)     # правая труба погнута
-    part('Crossbar', geo.bm_tube([(-0.41, HB['y1'], HB['z1']), (0.41, HB['y1'], HB['z1'])], 0.024, seg=10),
-         M_HANDLE, BODY, 'Body', uvw=0.5)
-    GRIPS = (-1, 1)
+part('HandleR', geo.bm_tube([(-0.31, HB['y0'], HB['z0']), KINK, (-0.335, HB['y1'], HB['z1'])], 0.024),
+     M_HANDLE, BODY, 'Body', uvw=0.5)     # правая труба погнута
+part('Crossbar', geo.bm_tube([(-0.41, HB['y1'], HB['z1']), (0.41, HB['y1'], HB['z1'])], 0.024, seg=10),
+     M_HANDLE, BODY, 'Body', uvw=0.5)
+GRIPS = (-1, 1)
 for sx in GRIPS:
     part('Grip', geo.bm_lathe([(0.0, 0.0), (0.03, 0.002), (0.034, 0.012), (0.034, 0.098), (0.03, 0.108), (0.0, 0.11)],
-                              seg=12, axis='X'), M_RUBBER, BODY, 'Body', uvw=0.5,
+                              seg=rv(12, 8), axis='X'), M_RUBBER, BODY, 'Body', uvw=0.5,
          loc=(sx * 0.39 + (0 if sx > 0 else -0.11), HB['y1'], HB['z1']))
-    part('HandleJoint', geo.bm_ico(0.031, 2), M_HANDLE, BODY, 'Body', uvw=0.3, loc=(sx * 0.335, HB['y1'], HB['z1']),
+    part('HandleJoint', geo.bm_ico(0.031, rv(2, 1)), M_HANDLE, BODY, 'Body', uvw=0.3, loc=(sx * 0.335, HB['y1'], HB['z1']),
          wnormal=False)
 for sx in (-1, 1):
-    part('HandleBracket', geo.bm_roundbox((0.03, 0.09, 0.10), 0.01, seg=1), M_GRAPH, BODY, 'Body', uvw=0.3,
+    part('HandleBracket', geo.bm_roundbox((0.03, 0.09, 0.10), rv(0.01, 0.0), seg=1), M_GRAPH, BODY, 'Body', uvw=0.3,
          loc=(sx * 0.315, 0.36, 0.15))
 part('HandleKink', geo.bm_ico(0.028, 1), M_HANDLE, BODY, 'Body', uvw=0.2, loc=KINK, wnormal=False)
 
@@ -957,7 +955,7 @@ for i in range(len(pts)):
     db.faces.new((bot[i], bot[j], top[j], top[i]))
 bmesh.ops.recalc_face_normals(db, faces=db.faces[:])
 part('Disc', db, M_STEEL, BL, 'Blades', uvw=0.9, smooth=False)
-part('DiscHub', geo.bm_lathe([(0.07, 0.0), (0.07, 0.022), (0.06, 0.03), (0.02, 0.03), (0.0, 0.026)], seg=16),
+part('DiscHub', geo.bm_lathe([(0.07, 0.0), (0.07, 0.022), (0.06, 0.03), (0.02, 0.03), (0.0, 0.026)], seg=rv(16, 10)),
      M_KNOB, BL, 'Blades', uvw=0.4)
 wrap = bmesh.new()
 for a0, arc in ((-100, 46), (25, 30), (150, 38)):          # −90° — вперёд, в выступающей части
@@ -965,8 +963,9 @@ for a0, arc in ((-100, 46), (25, 30), (150, 38)):          # −90° — впе�
     am = math.radians(a0 + arc * 0.6)
     tip = Vector((0.29 * math.cos(am), 0.29 * math.sin(am), 0.0))
     geo.merge_into(wrap, blade_fan(tip, (math.cos(am) - 0.6 * math.sin(am), math.sin(am) + 0.6 * math.cos(am), -0.2),
-                                   3, 0.07, 0.008, 0.02, 0.8, rnd))
-part('WrappedGrass', wrap, M_WRAP, BL, 'Blades', uvw=0.5, smooth=False, wnormal=False, keep_bottom=1)
+                                   rv(3, 2), 0.07, 0.008, 0.02, 0.8, rnd))
+if not WRECK:                     # у остова травы нет (приёмка 2026-12-12)
+    part('WrappedGrass', wrap, M_WRAP, BL, 'Blades', uvw=0.5, smooth=False, wnormal=False, keep_bottom=1)
 
 # ---------- мелочи: без внутренних линий ----------
 for sx in (-1, 1):
@@ -974,7 +973,8 @@ for sx in (-1, 1):
         x = sx * 0.255
         z, nrm = geo.surface_z(deck, x, y)
         rot = Vector((0, 0, 1)).rotation_difference(nrm).to_euler()
-        part('Bolt', geo.bm_lathe([(0.022, -0.004), (0.022, 0.006), (0.017, 0.011), (0.0, 0.011)], seg=12),
+        if not WRECK:                    # остов: мелочь не тянет на треугольники
+            part('Bolt', geo.bm_lathe([(0.022, -0.004), (0.022, 0.006), (0.017, 0.011), (0.0, 0.011)], seg=12),
              M_BOLT, DET, 'Details', uvw=0.4, loc=(x, y, z), rot=rot)
     # рычаг регулировки высоты у заднего колеса (на крыше деки, выше световой полосы не выходит)
     z, nrm = geo.surface_z(deck, sx * 0.272, 0.13)
@@ -1001,8 +1001,8 @@ stk = part('Sticker', sb, M_STICKER, DET, 'Details', uvw=2.2, loc=(st_c.x, st_c.
 # Наклейка рисуется в своих координатах: повернём их обратно, чтобы полосы шли вдоль наклейки
 stk.data.transform(Matrix.Rotation(-st_a, 4, 'Z'))
 stk.rotation_euler = (0, 0, st_a)
-# трава в швах деки
-for (x, y), n in (((0.185, 0.23), 7), ((-0.23, 0.33), 6), ((0.24, -0.06), 5)):
+# трава в швах деки (у остова нет: приёмка 2026-12-12)
+for (x, y), n in () if WRECK else (((0.185, 0.23), 7), ((-0.23, 0.33), 6), ((0.24, -0.06), 5)):
     z, nrm = geo.surface_z(deck, x, y)
     part('Tuft', tuft(n, 0.075, 0.007, rnd), M_TUFT, DET, 'Details', uvw=0.35, loc=(x, y, z - 0.004), smooth=False,
          wnormal=False, keep_bottom=1)
@@ -1145,41 +1145,8 @@ if WRECK:
         for o in desc(PV[nm]):
             if o.type == 'MESH':
                 o['node'] = 'Body'
-    # трава насквозь: высокие пучки из земли вокруг деки и колёс — отдельный узел Loose (на земле, без перекоса;
-    # игра не обводит его контуром), кустики в швах деки и вьюнок — в Details
+    # приёмка 2026-12-12: трава вокруг, кустики, вьюнок и цветы убраны; узел Loose остаётся пустым (игра его знает)
     PV['Loose'] = pivot('Loose', parent=ROOT)
-    og = []
-    grow = [((0.47, -0.06), 8, 0.34), ((0.47, 0.12), 7, 0.30), ((0.46, 0.40), 8, 0.34), ((-0.47, -0.18), 7, 0.32),
-            ((-0.47, 0.24), 8, 0.36), ((-0.16, -0.47), 6, 0.26), ((0.0, 0.50), 8, 0.34), ((-0.28, 0.64), 6, 0.28),
-            ((0.36, 0.78), 7, 0.26), ((-0.40, 0.96), 6, 0.26)]
-    for (x, y), n, L in grow:
-        og.append(part('TallGrass', tuft(n, L, 0.011, rnd, lean=(0.08, 0.38)), M_TALL, PV['Loose'], 'Loose', uvw=0.3,
-                       loc=(x, y, -0.01), smooth=False, wnormal=False, keep_bottom=1))
-    for (x, y), n in (((0.10, -0.10), 7), ((-0.22, 0.08), 6), ((0.20, 0.30), 6)):
-        z, nrm = geo.surface_z(deck, x, y)
-        og.append(part('Tuft', tuft(n, 0.15, 0.009, rnd, lean=(0.15, 0.45)), M_TALL, DET, 'Details', uvw=0.3,
-                       loc=(x, y, z - 0.004), smooth=False, wnormal=False, keep_bottom=1))
-    # вьюнок: по левой трубе ручки и поперечине, через деку к регулятору, по шее головы
-    hl0 = Vector((0.31, HB['y0'], HB['z0'])); hl1 = Vector((0.335, HB['y1'], HB['z1']))
-    v1 = [Vector((0.40, 0.42, 0.0)), Vector((0.36, 0.40, 0.08))] + helix(hl0 + Vector((0, 0.02, 0.01)), hl1, 0.034, 3.5, 30)
-    cb0, cb1 = Vector((0.41, HB['y1'], HB['z1'])), Vector((0.0, 1.03, HB['z1'] - 0.16))
-    v1 += helix(cb0.lerp(cb1, 0.25), cb0.lerp(cb1, 0.85), 0.034, 2.0, 14)[1:]
-    v2 = [Vector((0.47, -0.08, 0.0)), Vector((0.42, -0.06, 0.10)), Vector((0.37, -0.05, 0.215))]
-    for x, y in ((0.30, -0.02), (0.24, 0.0), (0.19, 0.03)):
-        v2.append(Vector((x, y, deck_z(x, y) + 0.008)))
-    v3 = [Vector((-0.46, 0.30, 0.0)), Vector((-0.40, 0.30, 0.12)), Vector((-0.355, 0.28, 0.225))]
-    for x, y in ((-0.28, 0.22), (-0.20, 0.19), (-0.14, 0.20)):
-        v3.append(Vector((x, y, deck_z(x, y) + 0.008)))
-    vines = [v1, v2, v3]
-    for vp in vines:
-        og.append(part('Vine', vine_path(vp), M_VINE, DET, 'Details', uvw=0.25, wnormal=False))
-        og.append(part('Leaves', leaves_along(vp, 0.075, 0.055, rnd), M_LEAF, DET, 'Details', uvw=0.3, smooth=False,
-                       wnormal=False, keep_bottom=1))
-    fb = bmesh.new()
-    for p_, d_ in ((v1[12], (0.5, 0.2, 1.0)), (v1[24], (-0.3, 0.4, 1.0)), (v2[5], (0.2, -0.6, 1.0)),
-                   (v2[-3], (0.6, 0.1, 0.8)), (v3[4], (-0.4, -0.3, 1.0))):
-        geo.merge_into(fb, flower(p_, d_))
-    og.append(part('Flowers', fb, M_FLOWER, DET, 'Details', uvw=0.3, wnormal=False, keep_bottom=1))
     # голова поникла и чуть повёрнута, антенна свисла — так остов и выгружается
     PV['HeadPivot'].rotation_euler = (math.radians(24), 0, math.radians(8.6))
     PV['Antenna'].rotation_euler = (Euler(ANT_ROT).to_matrix() @ Matrix.Rotation(math.radians(72), 3, 'X')).to_euler()
@@ -1216,6 +1183,11 @@ for nm, (loc, rot, par) in EMPTIES.items():
     geo.empty('pv.' + nm, par, loc, rot, props={'export_empty': nm})
 
 # ---------- состав модели ----------
+if WRECK:
+    _n = {}
+    for o in [o for o in desc(ROOT) if o.type == 'MESH']:
+        _n[o.name.split('.')[0]] = _n.get(o.name.split('.')[0], 0) + sum(len(p.vertices) - 2 for p in o.data.polygons)
+    print('WRECK_TRIS', sorted(_n.items(), key=lambda t: -t[1]))
 MOWER_MESHES = [o for o in desc(ROOT) if o.type == 'MESH']
 DETAILS = [o for o in MOWER_MESHES if o.get('node') == 'Details']
 LOOSE = [o for o in MOWER_MESHES if o.get('node') == 'Loose']      # трава на земле у остова: без контура, как в игре

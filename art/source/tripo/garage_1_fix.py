@@ -162,21 +162,23 @@ for f in s:
         l[B.loops.layers.uv.active].uv = A.uv('shade', 0.5 + 0.5 * math.cos(an), (3.10 - p.z) / 0.14)
 paint(B, cp, lambda f, c, ax: ('dark', solid(0)))
 
-# ---------------------------------------------------------------- шины: три без дисков, 0,8 × 0,3 м, грунтозацепы
+# ---------------------------------------------------------------- шины: три без дисков, Ø0,9, стопка 0,75 м, грунтозацепы (приёмка 2026-12-12)
+SR, SH = 0.45 / 0.40, 0.25 / 0.30          # профиль ниже задан в долях шины 0,8 × 0,3
 NS = 48
-PROF = [(0.19, 0.04, 0), (0.25, 0.0, 0), (0.35, 0.004, 0), (0.385, 0.05, 1), (0.40, 0.15, 2), (0.385, 0.25, 1),
-        (0.35, 0.296, 0), (0.25, 0.30, 0), (0.19, 0.26, 0)]
+PROF = [(0.19, 0.05, 0), (0.24, 0.0, 0), (0.32, 0.008, 0), (0.385, 0.06, 1), (0.40, 0.15, 2), (0.385, 0.24, 1),
+        (0.32, 0.292, 0), (0.24, 0.30, 0), (0.19, 0.25, 0)]        # плечи круглее: между шинами видна щель
 TX, TY = 3.55, -2.2
 uvl = B.loops.layers.uv.active
 for k in range(3):
-    z0 = GZ0 + 0.3 * k; ph = k
+    z0 = GZ0 + 0.3 * SH * k; ph = k
+    ox, oy = ((0.0, 0.0), (-0.035, 0.02), (0.02, -0.025))[k]          # стопка сложена неровно
     V = []
     for i in range(NS):
         an = 2 * math.pi * (i + 0.7 * k) / NS; ring = []
         for r, z, kn in PROF:
-            if kn == 1: r -= 0.03 * ((i // 2 + ph + (z > 0.15)) % 2)          # грунтозацепы на плечах вразбежку
+            if kn == 1: r -= 0.04 * ((i // 2 + ph + (z > 0.15)) % 2)          # грунтозацепы на плечах вразбежку
             if kn == 2: r -= 0.0
-            ring.append(B.verts.new((TX + r * math.cos(an), TY + r * math.sin(an), z0 + z)))
+            ring.append(B.verts.new((TX + ox + r * SR * math.cos(an), TY + oy + r * SR * math.sin(an), z0 + z * SH)))
         V.append(ring)
     npf = len(PROF)
     for i in range(NS):
@@ -191,7 +193,7 @@ for k in range(3):
                 qq = (V[i] if ii is not None else V[j]).index(l.vert)
                 if tread: l[uvl].uv = A.uv('tread', col / NS, (qq - 2) / 4)
                 else:
-                    p = l.vert.co; l[uvl].uv = A.uv('ttop', 0.5 + (p.x - TX) / 0.8, 0.5 + (p.y - TY) / 0.8)
+                    p = l.vert.co; l[uvl].uv = A.uv('ttop', 0.5 + (p.x - TX - ox) / 0.9, 0.5 + (p.y - TY - oy) / 0.9)
 bmesh.ops.recalc_face_normals(B, faces=B.faces[:])
 
 # ---------------------------------------------------------------- створки

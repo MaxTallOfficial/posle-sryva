@@ -75,8 +75,6 @@ m['fr'] = K2.mat_x('fr', name='B_fr', dirt=0.4, extra=K2.sheen('#8E98A2', 0.25, 
 m['cab'] = K2.mat_x('cab', name='B_cab', dirt=0.0)
 K.PAL['dk'] = ('steel_millscale', '#6A7075', 0.12, 1.2, dict(under='#8E959A', fade='#777D82'), dict(along='X', contrast=0.3, bump=0.05))
 m['deck'] = MK.add_bump(K2.mat_x('dk', name='B_deck', dirt=0.0, extra=MK.diamond_extra(0.13, 0.6, '#A8AFB4')), MK.diamond_h(0.13), 1.6)
-m['sign'] = K2.mat_x('cab', name='B_sign', dirt=0.0, extra=MK.decal_extra(MK.miner_emblem(col='#E9E4D4'), (TX - 0.42, 0, 2.63), (1, 0, 0), (0, 0, 1), 0.84, 0.84, (1, -1)),
-                      spec=dict(hi=30.0, keep=None, contrast=0.4))
 m['slab'] = K2.mat_x('slab', name='B_slab', dirt=0.2, z=(0.0, 0.1))
 m['sleeper'] = K2.mat_x('sleeper', name='B_sleeper', dirt=0.3)
 m['rail'] = K2.mat_x('rail', name='B_rail', dirt=0.0, extra=K2.sheen('#E4EAEE', 0.3, 0.72, 0.97))
@@ -136,10 +134,7 @@ for a, b in zip(LV[:-1], LV[1:]):
         sk.append(MK.corr_quad(A0, A1, B0_, B1_, FN[i], 9, 0.035))
 B.add('cladding', K.merge(*sk), m['clad'])
 
-# щит с горным знаком над воротами — плоский, на профлисте рисунок рвался бы по волнам
-ys = TY - hw(2.6) - 0.05
-B.add('sign', K.box((1.0, 0.03, 0.96), (TX, ys, 3.05), r=0.01), m['sign'])
-B.add('sign_bolts', MK.hexbolts([(TX + a * 0.45, ys - 0.015, 3.05 + b * 0.43) for a in (-1, 1) for b in (-1, 1)], (0, -1, 0), 0.022, 0.014), m['clad'], 'Details')
+# (щит с горным знаком над воротами убран по приёмке 2026-12-12: эмблема — в запретах)
 
 # ---------- ворота: стойки, жёлто-чёрная балка, темнота ствола ----------
 fy = TY - H0
@@ -353,23 +348,10 @@ for s in (-1, 1):
         wh.append(w_)
 B.add('cart_wheels', K.merge(*wh), m['iron'], 'minecart')
 B.add('cart_axles', K.merge(*[K.HQ['raw_tube']([(TX - GA, MY + d * 0.3, RT + WR), (TX + GA, MY + d * 0.3, RT + WR)], 0.03, 16, cap=False) for d in (-1, 1)]), m['iron'], 'minecart')
-r5 = random.Random(5)
-ch = {'ore_fe': [], 'ore_cu': [], 'stone': []}
-for i in range(5):
-    for j in range(3):
-        r = r5.uniform(0.1, 0.145)
-        b_ = K2.chunk(r, r5, squash=0.85, jitter=0.2)
-        u, v = (i - 2) / 2, (j - 1)
-        geo.move(b_, Vector((TX + v * 0.21 + r5.uniform(-0.03, 0.03), MY + u * 0.36 + r5.uniform(-0.03, 0.03), TZ0 + TH - 0.06 + 0.13 * (1 - 0.6 * u * u - 0.4 * v * v))))
-        ch[('ore_fe', 'ore_fe', 'stone', 'ore_fe', 'ore_cu')[(i * 3 + j) % 5]].append(b_)
-for k, v in ch.items():
-    B.add('cart_' + k, K.merge(*v), m[k], 'minecart', smooth=False)
-B.add('cart_fill', K.box((TW1 - 0.1, TL - 0.1, 0.02), (TX, MY, TZ0 + TH - 0.09)), m['earth'], 'minecart')
+B.add('cart_fill', K.box((TW1 - 0.14, TL - 0.14, 0.02), (TX, MY, TZ0 + 0.09)), m['tub'], 'minecart')   # пустое дно: руда — в запретах
 
-# ---------- кучка руды ----------
+# ---------- место под готовую руду: пусто, кучу кладёт игра ----------
 OX, OY = 1.42, -0.95
-MK.ore_pile(B, 'ore_pile', (OX, OY, 0.0), 0.42, 0.36, random.Random(23),
-            [(m['stone'], 3), (m['ore_fe'], 5), (m['ore_cu'], 5), (m['coal'], 4)], m['earth'])
 
 # ---------- пустышки ----------
 B.empty('use', (0.85, -1.75, 0), K.FACE_N)

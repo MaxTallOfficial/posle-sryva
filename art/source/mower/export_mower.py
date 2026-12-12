@@ -75,7 +75,7 @@ def lin(h):
     return tuple(((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in srgb(h)) + (1.0,)
 
 
-GLASS, UNLIT, CRACK = srgb('#121418'), srgb('#262B30'), srgb('#5A626C')
+GLASS, UNLIT, CRACK = srgb('#121418'), srgb('#262B30'), srgb('#AEB6C0' if WRECK else '#5A626C')   # остов: трещины видны
 
 # ---------- рожицы: 12×6, 1 пиксель = 1 точка, белое — горит (общие для косилки и остова) ----------
 if not WRECK:
@@ -158,13 +158,13 @@ for m in bpy.data.materials:              # имена материалов пр
     if m.name in ('Mower', 'MowerFace', 'MowerLight', 'MowerVent'):
         m.name = 'src.' + m.name
 M_ATLAS = BK.atlas_material('Mower', img_col, img_nrm)
-crk = F.crack_mask(384, 192, F.CRACKS_WRECK if WRECK else F.CRACKS, 1.6)[..., None]
-glass = dots(np.zeros((F.ROWS, F.COLS), dtype=np.float32), 32, off=UNLIT, bg=GLASS)
+crk = F.crack_mask(384, 192, F.CRACKS_WRECK if WRECK else F.CRACKS, 3.4 if WRECK else 1.6)[..., None]
+glass = dots(np.zeros((F.ROWS, F.COLS), dtype=np.float32), 32, off=GLASS if WRECK else UNLIT, bg=GLASS)   # остов: экран чёрный, без точек
 glass[..., :3] = glass[..., :3] * (1 - crk * 0.85) + np.array(CRACK) * crk * 0.85
 face_base = BK.image_from_array('mower_face_glass', glass)
 BK.save_png(face_base, os.path.join(PREVIEW, 'mower_face_glass.png'))
 face_emit = BK.image_from_array('mower_face_emp' if WRECK else 'mower_face_idle',
-                                dots(matrix(F.FACES['emp' if WRECK else 'idle']), 32, on=(1, 1, 1), off=(0, 0, 0), bg=(0, 0, 0)))
+                                dots(matrix(F.FACES['emp' if WRECK else 'idle']), 32, on=(0, 0, 0) if WRECK else (1, 1, 1), off=(0, 0, 0), bg=(0, 0, 0)))
 M_FACE = BK.emissive_material('MowerFace', None, face_emit, 0.0 if WRECK else EMIT_STRENGTH, base_img=face_base,
                               roughness=0.3)
 white = BK.image_from_array('mower_light_white', np.ones((4, 4, 4), dtype=np.float32))
@@ -211,6 +211,11 @@ left = [c['src'] for c in copies if c['node'] not in groups]
 assert not left, 'детали без узла: %s' % left
 for name, parent, pv in TREE:
     group = groups[name]
+    if WRECK and name == 'Loose' and not group:                # травы у остова нет (приёмка 2026-12-12): узел остаётся пустым
+        e = bpy.data.objects.new(name, None)
+        BK.place(e, BK.frame_of(pivots[pv]), frames[parent], objs[parent], exp)
+        objs[name], tris[name] = e, 0
+        continue
     assert group, name
     j = BK.join(group, name, mat_for)
     fr = BK.frame_of(pivots[pv])

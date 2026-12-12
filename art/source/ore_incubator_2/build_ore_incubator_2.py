@@ -3,8 +3,9 @@
 # зашиты треугольными панелями — дюраль разных листов и две белые панели корпорации, юг и восток открыты: ванны видны с
 # игровой камеры. Внутри — 4 круглые ванны из тёмной легированной стали с голубым светящимся рассолом (акцент); над каждой —
 # медная траверса с электродом, на нём нарастает друза октаэдров (crystal_1…4). Наверху — вытяжной колпак.
-# В углах площадки вне купола: северо-восток — стойка литиевых батарей (белые корпуса, янтарные огоньки; рецепт:
-# 10 лития, 20 дюраля), юго-запад — синяя бочка рассола с насосом. Число ванн = числу ячеек (4).
+# Внутри, сзади по центру — стойка литиевых батарей 5 × 2 и две медные шины к анодным пластинам в ваннах.
+# Приёмка 2026-12-12: кристаллы (узлы crystal_1…4 остались пустыми) и синяя бочка убраны, стойка внесена под купол.
+# Пересборка с выгрузкой: art/source/tripo/ore_incubator_2_fix.py. Число ванн = числу ячеек (4).
 # Площадка 5 × 4 м → 3 × 3 клетки (4,5 × 4,5 м), как у ур. 1. Фасад — юг (−Y). Высота 3,5 м.
 # Круг качества 2026-12-07: K.hq() + K2.install_hq() + плитки PAL_P2_T (литой бетон, прокат с окалиной, медный лист,
 # белая порошковая краска, оцинковка); круглое 64 (мелочь 32/16); выгрузка 2048/1024.
@@ -261,15 +262,15 @@ bmesh.ops.reverse_faces(inn, faces=inn.faces[:])
 B.add('dome_panels_in', inn, m['dural_in'], uvw=0.6, noocc=1)
 # вытяжной колпак на макушке
 ZT = ZR + 0.04 + HD
-B.add('vent_cap', C.lathe([(0.2, -0.04), (0.2, 0.03), (0.13, 0.05), (0.13, 0.2), (0.29, 0.22), (0.29, 0.25), (0.1, 0.36), (0.0, 0.37)], (0, 0, ZT), cap0=False), m['zinc'])
+B.add('vent_cap', C.lathe([(0.2, -0.14), (0.2, 0.03), (0.13, 0.05), (0.13, 0.22), (0.29, 0.22), (0.29, 0.25), (0.1, 0.36), (0.0, 0.37)], (0, 0, ZT), seg=32, cap0=False), m['zinc'], nocull=1)
 
 # ---------- 4 круглые ванны с голубым рассолом ----------
 for k, (bx, by) in enumerate(VATS):
     n = k + 1
-    vat = C.lathe([(VR - 0.02, 0.0), (VR, 0.03), (VR, VH - 0.04)], (bx, by, FZ), cap0=False, cap1=False)
-    inner = C.lathe([(VR - 0.045, VH), (VR - 0.045, VH - 0.16)], (bx, by, FZ), cap0=False, cap1=False)
+    vat = C.lathe([(VR - 0.02, 0.0), (VR, 0.03), (VR, VH - 0.04)], (bx, by, FZ), seg=32, cap0=False, cap1=False)
+    inner = C.lathe([(VR - 0.045, VH), (VR - 0.045, VH - 0.16)], (bx, by, FZ), seg=32, cap0=False, cap1=False)
     B.add('vat_%d' % n, K.merge(vat, inner), m['alloy_z'])
-    B.add('vat_rim_%d' % n, C.lathe([(VR, VH - 0.045), (VR + 0.045, VH - 0.04), (VR + 0.045, VH), (VR - 0.045, VH)], (bx, by, FZ), cap0=False, cap1=False), m['alloy_x'])
+    B.add('vat_rim_%d' % n, C.lathe([(VR, VH - 0.045), (VR + 0.045, VH - 0.04), (VR + 0.045, VH), (VR - 0.045, VH)], (bx, by, FZ), seg=32, cap0=False, cap1=False), m['alloy_x'])
     nd = 'brine_%d' % n
     B.node(nd, (bx, by, LZ))
     B.add(nd, C.lathe([(VR - 0.04, 0.0), (0.0, 0.001)], (bx, by, LZ), cap0=False), m['brine'], nd, uvw=1.0, nocull=1, scroll=0.75)
@@ -282,42 +283,37 @@ for k, (bx, by) in enumerate(VATS):
                                                  C.rtube([(0, 0, tz), (0, 0, LZ - 0.02)], 0.035, 16)), M), M, m['copper'])
     nd = 'crystal_%d' % n
     B.node(nd, (bx, by, tz + 0.02))
-    # друза вытянутых четырёхгранных призм на траверсе (ур. 2 — столбики, ур. 1 — шестигранные, ур. 3 — иглы)
-    dr = [I.druse((0.02, 0, tz - 0.04), 0.56 + 0.04 * (k % 3), 9, seed=20 * n, spread=0.12, kind='column', lean=34),
-          I.druse((0.31, 0.0, tz - 0.02), 0.3, 5, seed=20 * n + 1, spread=0.07, kind='column', lean=30),
-          I.druse((-0.31, 0.0, tz - 0.02), 0.33, 5, seed=20 * n + 2, spread=0.07, kind='column', lean=30),
-          I.druse((0, 0, tz - 0.02), 0.26, 5, seed=20 * n + 3, spread=0.08, kind='column', lean=36, M=Matrix.Rotation(math.pi, 4, 'X'))]
-    B.add(nd, IT.xf(K.merge(*dr), M), m['ore'], nd, smooth=False, uvw=1.0)
+    # анод: тёмная пластина стоймя вдоль внутренней стороны ванны, короткий провод от медной шины
+    sx = 1 if bx > 0 else -1
+    ax = bx - sx * (VR - 0.1)
+    B.add('anode_%d' % n, K.box((0.035, 0.46, 0.3), (ax, by, LZ + 0.03), r=0.008), m['graphite'])
+    B.add('anode_wire_%d' % n, C.rtube(K2.spline([(0.1 * sx, by, FZ + 0.1), (ax - sx * 0.13, by, FZ + VH + 0.12), (ax - sx * 0.04, by, FZ + VH + 0.14), (ax, by, LZ + 0.16)], 3), 0.022, 8), m['copper'])
     B.empty('cell_%d' % n, (bx, by, tz + 0.1))
 # распределительный стояк в центре: столб и четыре трубки к ваннам
-B.add('manifold', K.merge(C.lathe([(0.11, 0.0), (0.11, 0.9), (0.06, 0.97), (0.0, 0.98)], (0, 0, FZ), cap0=False, seg=64),
+B.add('manifold', K.merge(C.lathe([(0.11, 0.0), (0.11, 0.9), (0.06, 0.97), (0.0, 0.98)], (0, 0, FZ), cap0=False, seg=24),
                           *[C.rtube(K2.spline([(0.0, 0.0, FZ + 0.8), (bx * 0.26, by * 0.26, FZ + 0.88), (bx * 0.44, by * 0.44, FZ + 0.86), (bx * 0.5, by * 0.5, FZ + VH - 0.06)], 3), 0.032, 10) for bx, by in VATS]), m['zinc'])
-B.add('manifold_valves', K.merge(*[C.wheel((bx * 0.3, by * 0.3, FZ + 0.96), 0.065, 'Z', seg=24) for bx, by in VATS]), m['barrel'], 'Details')
+B.add('manifold_valves', K.merge(*[C.wheel((bx * 0.3, by * 0.3, FZ + 0.96), 0.065, 'Z', seg=14, rseg=4) for bx, by in VATS]), m['barrel'], 'Details')
 
-# ---------- стойка литиевых батарей: северо-восточный угол ----------
-SX, SY, SW, SD = 1.69, 1.84, 0.72, 0.42
-B.add('battery_rack', K.merge(*[K.box((0.045, 0.045, 1.5), (SX + sx * (SW / 2 - 0.02), SY + sy * (SD / 2 - 0.02), 0.75)) for sx in (-1, 1) for sy in (-1, 1)],
-                              *[K.box((SW, SD, 0.035), (SX, SY, z)) for z in (0.12, 0.58, 1.04)]), m['steel_z'])
-B.add('battery_roof', K.box((SW + 0.12, SD + 0.14, 0.035), (SX, SY - 0.01, 1.53), r=0.01, rot=(5, 0, 0)), m['dural0'])
+# ---------- стойка литиевых батарей: внутри купола, сзади по центру; 5 рядов по 2 (приёмка 2026-12-12) ----------
+SX, SY, SW, SD, SH = 0.0, 1.34, 0.72, 0.3, 1.9
+B.add('battery_rack', K.merge(*[K.box((0.045, 0.045, SH), (SX + sx * (SW / 2 - 0.02), SY + sy * (SD / 2 - 0.02), FZ + SH / 2)) for sx in (-1, 1) for sy in (-1, 1)],
+                              *[K.box((SW, SD, 0.03), (SX, SY, FZ + 0.1 + 0.36 * j)) for j in range(5)],
+                              K.box((SW + 0.04, SD + 0.04, 0.05), (SX, SY, FZ + SH))), m['steel_z'])
 bats, caps, leds = [], [], []
-K.HQ['bevel_seg'] = 1                                  # девять одинаковых корпусов: фаска в 1 сегмент
-for z in (0.14, 0.6, 1.06):
-    for k in range(3):
-        x = SX - 0.215 + k * 0.215
-        bats.append(K.box((0.195, SD - 0.06, 0.37), (x, SY - 0.01, z + 0.185), r=0.02))
-        caps.append(K.box((0.2, SD - 0.055, 0.05), (x, SY - 0.01, z + 0.31)))
-        leds.append(K.box((0.11, 0.012, 0.035), (x, SY - SD / 2 + 0.014, z + 0.2)))
+K.HQ['bevel_seg'] = 1
+for j in range(5):
+    z = FZ + 0.115 + 0.36 * j
+    for x in (-0.163, 0.163):
+        caps.append(K.box((0.29, 0.21, 0.035), (SX + x, SY - 0.03, z + 0.0175)))
+        bats.append(K.box((0.29, 0.21, 0.2), (SX + x, SY - 0.03, z + 0.135), r=0.035))
+        leds.append(K.box((0.14, 0.012, 0.028), (SX + x, SY - 0.138, z + 0.13)))
 K.HQ['bevel_seg'] = 2
 B.add('batteries', K.merge(*bats), m['white'])
 B.add('battery_bands', K.merge(*caps), m['graphite'], 'Details')
 B.add('battery_leds', K.merge(*leds), m['led'], 'Details')
-B.add('battery_cable', C.rtube(K2.spline([(SX - 0.2, SY - 0.1, 1.46), (SX - 0.5, SY - 0.2, 1.2), (1.18, 1.62, 0.75), (1.05, 1.45, ZR + 0.05), (0.95, 1.2, FZ + 0.03), (0.8, 1.1, FZ + 0.03)], 4), 0.028, 10), m['rubber'], 'Details')
-
-# ---------- синяя бочка рассола с насосом: юго-западный угол ----------
-QX, QY = -1.78, -1.78
-B.add('barrel', C.lathe([(0.29, 0.0), (0.29, 0.3), (0.272, 0.33), (0.29, 0.36), (0.29, 0.62), (0.25, 0.71), (0.0, 0.72)], (QX, QY, 0.0), cap0=False), m['barrel'])
-B.add('barrel_pump', K.merge(C.lathe([(0.06, 0.0), (0.06, 0.03), (0.035, 0.04), (0.035, 0.2), (0.07, 0.21), (0.07, 0.34), (0.0, 0.36)], (QX + 0.08, QY + 0.06, 0.72), seg=32, cap0=False)), m['graphite'])
-B.add('barrel_hose', C.rtube(K2.spline([(QX + 0.1, QY + 0.06, 0.86), (QX + 0.26, QY + 0.2, 0.96), (-1.36, -1.42, 0.72), (-1.22, -1.28, ZR + 0.02), (-1.05, -1.02, FZ + VH + 0.06), (-0.98, -0.94, FZ + VH - 0.08)], 4), 0.032, 12), m['rubber'], 'Details')
+# две плоские медные шины вдоль глубины: от стойки к ваннам
+B.add('busbars', K.merge(*[K.box((0.06, 2.0, 0.035), (x, 0.22, FZ + 0.09)) for x in (-0.1, 0.1)],
+                         *[K.box((0.26, 0.07, 0.07), (0, y, FZ + 0.035)) for y in (-0.7, 0.2, 1.1)]), m['copper'])
 
 # ---------- пустышки ----------
 B.empty('use', (0.25, -2.15, 0), K.FACE_N)
