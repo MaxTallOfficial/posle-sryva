@@ -73,3 +73,9 @@ body:not(.started) #hud { display: none; }
   touch-action: none;
 }
 .grid-rotate[hidden] { display: none; }
+
+/* красные края при кровотечении (healthFx.ts) */
+.bleed-edge { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 12vmin 3vmin rgba(190, 20, 20, .75); animation: bleed-pulse 1.1s ease-in-out infinite; }
+.bleed-edge[hidden] { display: none; }
+@keyframes bleed-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .bleed-edge { animation: none; } }
