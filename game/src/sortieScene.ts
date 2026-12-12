@@ -43,6 +43,8 @@ export interface CombatView {
   heals: { med_bandage: number; med_kit: number };
   /** бодрящие составы в кармане; действие идёт — в buffs с id 'hunger_slow' */
   tonics: number;
+  /** всё, что взято в карманы, и сколько осталось */
+  pockets: Record<string, number>;
   /** ремнаборы в запасе и слот оружия в руке */
   kits: number;
   slot: GearSlot;
@@ -592,6 +594,7 @@ export class SortieScene {
       mag: gearStats(id)?.mag === undefined ? null : { left: gearStats(id)!.mag! - f.shots, size: gearStats(id)!.mag! },
       heals: { med_bandage: stock(f, HEAL_ITEM.bandage), med_kit: stock(f, HEAL_ITEM.medkit) },
       tonics: stock(f, 'med_tonic'),
+      pockets: Object.fromEntries(Object.keys(f.s.sortie?.pockets ?? {}).map((id) => [id, stock(f, id)])),
       kits: stock(f, KIT_ID),
       slot: f.slot,
       bag: [bagUsed(this.d.save.shelter.sortie?.bag ?? {}), bagSize(this.d.save.shelter)],
