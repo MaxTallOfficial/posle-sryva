@@ -14,6 +14,10 @@ NEST = {
     'loom_1': {'heddle_front': 'heddles', 'heddle_back': 'heddles'},
     'stonecutter_1': {'disc': 'base'},
     'stonecutter_2': {'disc': 'bridge_head'},
+    'smelter_3': {'arm_swing': 'arm_lift', 'electrodes': 'arm_swing', 'lid': 'arm_swing', 'skip_bucket': 'skip',
+                  'mouth_glow': 'tap'},
+    'stonecutter_3': {'head_drop': 'head_carriage', 'disc': 'head_drop'},
+    'workbench_3': {'grinder_2': 'grinder'},
 }
 
 
@@ -529,8 +533,274 @@ def yard_pole(objs, body):
     block(0.30, 0.35, 1.07, 1.20, 0.012, red)
 
 
+def uv_near(o, at):
+    """UV грани o, ближайшей к точке at: пятно фактуры модели для деталей, построенных заново."""
+    f = min(o.data.polygons, key=lambda f: (f.center - Vector(at)).length)
+    uv = o.data.uv_layers.active.data
+    return sum((uv[i].uv for i in f.loop_indices), Vector((0, 0))) / f.loop_total
+
+
+def paint_from(o, like, at, spread=0.004):
+    """Деталь o берёт материал модели like и пятно атласа у точки at (своих карт нет)."""
+    mid = uv_near(like, at)
+    o.data.materials.clear()
+    o.data.materials.append(like.data.materials[0])
+    uv = (o.data.uv_layers.active or o.data.uv_layers.new(name=like.data.uv_layers.active.name)).data
+    for p in o.data.polygons:
+        p.material_index = 0
+        for n, i in enumerate(p.loop_indices):
+            a = 2 * math.pi * n / p.loop_total
+            uv[i].uv = mid + Vector((math.cos(a), math.sin(a))) * spread
+
+
+def glow(name, color, strength=3.0):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = steel(name, color)
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Emission Color'].default_value = (*[c ** 2.2 for c in color], 1)
+    b.inputs['Emission Strength'].default_value = strength
+    return m
+
+
+def smelter_3(objs, body):
+    """Стрела с электродами и крышкой, котёл на цапфах, барабан лебёдки, скип с бадьёй, свечение."""
+    flatten(body)
+    P = Vector((0.0, 0.43, 0.0))                      # ось котла и крышки (верх кладки)
+    COL = Vector((-1.26, 0.66, 3.24))                 # ось колонны, низ втулки стрелы
+    rad = lambda p: math.hypot(p.x - P.x, p.y - P.y)
+    spout = lambda p: p.y < -0.17 and abs(p.x) < 0.25 and p.z < 1.93      # носок — часть котла, не крышки
+    metal = uv_near(body, (-1.26, 0.45, 3.6))         # пятно чугуна балки
+    bisect(body, 2, 1.81, (-0.72, 0.72, -0.3, 1.15, 1.7, 1.92))
+    bisect(body, 2, COL.z, (-1.55, -0.98, 0.2, 1.15, 3.12, 3.36))
+    bisect(body, 0, -0.71, (-0.82, -0.6, 0.15, 1.0, 1.9, 2.55))          # фланец колена у трубы
+    rods = (Vector((-0.24, 0.46, 0)), Vector((0.03, 0.31, 0)), Vector((0.24, 0.56, 0)))
+
+    def upper(f):
+        c = f.calc_center_median()
+        if c.z > COL.z:
+            return c.x < 0.75
+        return c.z > 1.81 and -0.71 < c.x < 0.72 and not spout(c) and c.y > -0.45
+
+    group = take(objs, body, 'group', upper)
+    sleeve = take(objs, group, 'arm_lift', lambda f: f.calc_center_median().x < -1.04 and f.calc_center_median().z < 4.02)
+
+    def electrode(f):
+        c = f.calc_center_median()
+        return 1.96 < c.z < 3.43 and min(math.hypot(c.x - r.x, c.y - r.y) for r in rods) < 0.155
+
+    electrodes = take(objs, group, 'electrodes', electrode)
+    lid = take(objs, group, 'lid', lambda f: (c := f.calc_center_median()).z < 3.43
+               and (rad(c) < 0.70 if c.z < 2.05 else -0.72 < c.x < 0.60))
+    rest = take(objs, group, 'rest', lambda f: f.calc_center_median().z < 3.43)   # опора троса и прочее — в корпус
+    group.name = 'arm_swing'
+    dark = steel('sm3_inside', (0.1, 0.085, 0.075))
+
+    def pot(f):
+        c = f.calc_center_median()
+        if spout(c) and 1.55 < c.z and c.y < -0.17:
+            return True
+        if not 0.6 < c.z < 1.812:
+            return False
+        if c.z < 1.36:
+            return rad(c) < 0.585 and abs(c.x) < 0.56
+        return rad(c) < 0.70 and abs(c.x) < 0.585
+
+    tap = take(objs, body, 'tap', pot)
+    cap(tap, 2, 1.81, (-0.75, 0.75, -0.3, 1.2, 1.79, 1.83), dark)
+    cap(lid, 2, 1.81, (-0.75, 0.75, -0.3, 1.2, 1.79, 1.83), dark)
+    for o in (sleeve, body):
+        cap(o, 2, COL.z, (-1.55, -0.98, 0.2, 1.15, 3.22, 3.26))
+    cap(lid, 0, -0.71, (-0.72, -0.7, 0.15, 1.0, 1.9, 2.55), dark)
+    cap(body, 0, -0.71, (-0.72, -0.7, 0.15, 1.0, 1.9, 2.55), dark)
+    for o in (lid, electrodes):
+        strip_materials(o)
+    # колонна продолжается внутри втулки: стрела поднимается на 0,5 м и не повисает в воздухе
+    ring = [v.co for v in body.data.vertices if 3.05 < v.co.z < 3.2 and v.co.x < -1.0 and v.co.y > 0.2]
+    lo = [min(v[i] for v in ring) for i in range(2)]
+    hi = [max(v[i] for v in ring) for i in range(2)]
+    post = cylinder(objs, 'post', ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 3.58),
+                    min(hi[0] - lo[0], hi[1] - lo[1]) * 0.55, 0.72, 2, dark, 4)
+    post.data.transform(Matrix.Rotation(math.pi / 4, 4, 'Z'))
+    paint_from(post, body, (-1.26, 0.45, 3.6))
+    join(objs, [body, post, rest], body.name)
+    origin(sleeve, COL)
+    origin(group, (COL.x, COL.y, 3.6))
+    origin(electrodes, (0.01, 0.45, 3.3))
+    origin(lid, (0.0, 0.43, 1.81))
+    origin(tap, (0.0, 0.43, 1.58))                     # цапфы, ось X
+
+    # лебёдка: барабан Tripo — рваный комок между щёк, строится заново с канатом (пятно каната с модели)
+    u = Vector((0.906, -0.423, 0.0))
+    at = Vector((0.755, -0.272, 0.33))
+    rope_uv_at = at + Vector((u.y, -u.x, 0)) * 0.11
+    f = min(body.data.polygons, key=lambda f: (f.center - rope_uv_at).length)
+    uvs = body.data.uv_layers.active.data
+    rope = sum((uvs[i].uv for i in f.loop_indices), Vector((0, 0))) / f.loop_total
+
+    def drum_face(f):
+        c = f.calc_center_median() - at
+        along = c.dot(u)
+        return abs(along) < 0.068 and (c - u * along).length < 0.135 and c.z > -0.11
+
+    old = take(objs, body, 'old_drum', drum_face)
+    objs.remove(old)
+    bpy.data.objects.remove(old)
+    bm = bmesh.new()
+    layer = bm.loops.layers.uv.new(body.data.uv_layers.active.name)
+    turn = Vector((0, 0, 1)).rotation_difference(u).to_matrix()
+    profile = [(-0.085, 0.03)] + [(-0.072 + 0.0096 * i, 0.112 if i % 2 else 0.096) for i in range(16)] + [(0.085, 0.03)]
+    rings = [[bm.verts.new(at + turn @ Vector((r * math.cos(2 * math.pi * k / 14), r * math.sin(2 * math.pi * k / 14), h)))
+              for k in range(14)] for h, r in profile]
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        for k in range(14):
+            face = bm.faces.new((a[k], a[(k + 1) % 14], b[(k + 1) % 14], b[k]))
+            for loop, (du, dv) in zip(face.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                loop[layer].uv = rope + Vector(((du - 0.5) * 0.004, (dv - 0.5) * 0.004 + (0.003 if i % 2 else 0)))
+    # выступ вала: по нему видно, что барабан крутится
+    peg = bmesh.ops.create_cube(bm, size=1)['verts']
+    for v in peg:
+        v.co = at + turn @ Vector((v.co.x * 0.035 + 0.03, v.co.y * 0.035, v.co.z * 0.20))
+    for face in {f for v in peg for f in v.link_faces}:
+        for loop in face.loops:
+            loop[layer].uv = metal
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    drum = add_object(objs, 'winch_drum', bm, [body.data.materials[0]])
+    origin(drum, at)
+
+    # скип: бадья Tripo над рельсами — отдельным узлом; тележка у Tripo слита с рельсами рваными клочьями,
+    # поэтому она снимается целиком и строится заново: две оси, четыре колеса, рама
+    rail = lambda y: 0.37 + (1.84 if y > -0.92 else 1.2) * (y + 0.92)      # верхняя грань рельса
+
+    def above(lift, x0=0.655, x1=0.975):
+        return lambda f: all(x0 < v.co.x < x1 and v.co.y < -0.73 and v.co.z < 0.73 and v.co.z - rail(v.co.y) > lift
+                             for v in f.verts)
+
+    pick_tub, pick_cart = above(0.03), above(-0.01)
+    bucket = take(objs, body, 'skip_bucket', lambda f: pick_tub(f) and f.calc_center_median().z > 0.36)
+    old = take(objs, body, 'old_cart', pick_cart)
+    objs.remove(old)
+    bpy.data.objects.remove(old)
+    parts = []
+    for y, z in ((-1.035, 0.29), (-0.925, 0.43)):
+        parts.append(cylinder(objs, 'axle', (0.815, y, z), 0.018, 0.25, 0, dark, 8))
+        for x in (0.70, 0.93):
+            parts.append(cylinder(objs, 'wheel', (x, y, z), 0.062, 0.035, 0, dark, 12))
+            parts.append(cylinder(objs, 'cap', (x + (0.022 if x > 0.8 else -0.022), y, z), 0.022, 0.016, 0, dark, 8))
+    for x in (0.745, 0.885):
+        bar = cylinder(objs, 'bar', (x, -0.98, 0.36), 0.022, 0.17, 2, dark, 8)
+        bar.data.transform(Matrix.Rotation(math.radians(-38), 4, 'X'))
+        parts.append(bar)
+    for o in parts:
+        paint_from(o, body, (-1.26, 0.45, 3.6))
+    skip = join(objs, parts, 'skip')
+    skip.data.transform(skip.matrix_world)             # origin() ждёт вершины в мировых координатах
+    skip.matrix_world = Matrix.Identity(4)
+    origin(skip, (0.81, -0.8, 0.6))                    # skip_low: игра ведёт узел к skip_high
+    origin(bucket, (0.81, -0.86, 0.38))
+
+    # свечение: расплав под крышкой и в носке
+    melt = glow('sm3_arc_glow', (1.0, 0.55, 0.16))
+    cylinder(objs, 'arc_glow', (0.0, 0.43, 1.816), 0.47, 0.008, 2, melt, 20)
+    cylinder(objs, 'mouth_glow', (0.0, -0.30, 1.80), 0.085, 0.012, 2, melt, 10)
+
+
+def stonecutter_3(objs, body):
+    """Каретка с головкой и кругом, ролики, кран с ручкой, шланг, кабель, коробка привода."""
+    flatten(body)
+
+    def part(name, box, faces=None):
+        return take(objs, body, name, islands(body, box, faces))
+
+    disc = part('disc', (-0.45, 0.71, -0.035, 0.19, 0.66, 1.81))
+    origin(disc, (0.12, 0.08, 1.24))
+    drop = part('head_drop', (-0.67, 0.91, -0.035, 0.41, 1.20, 2.07))
+    origin(drop, (0.12, 0.2, 1.8))
+    carriage = part('head_carriage', (-0.52, 0.75, -0.06, 0.70, 1.44, 2.45))
+    origin(carriage, (0.12, 0.35, 2.0))
+    hose = part('hose_water', (-1.07, -0.42, 0.40, 0.70, 1.60, 2.10))
+    origin(hose, (-1.02, 0.58, 1.66))                  # конец у крана: тянется за кареткой
+    cable = part('cable_power', (0.66, 1.44, 0.28, 0.47, 1.74, 2.07))
+    origin(cable, (1.37, 0.38, 1.98))                  # конец у башни
+    drive = part('drive_box', (1.19, 1.90, 0.14, 0.68, 1.30, 2.12))
+    origin(drive, (1.52, 0.38, 1.34))
+    for i, x in enumerate((-1.30, -0.92, -0.53, -0.14, 0.24, 0.61)):
+        roller = part(f'roller_{i + 1}', (x - 0.14, x + 0.14, -0.50, -0.10, 0.50, 0.73))
+        lo, hi = bbox(roller)
+        origin(roller, (lo + hi) / 2)
+
+    # кран: у Tripo только колено — ручка-рычаг с шаром перед ним, поворачивается на 90° вокруг Y
+    at = Vector((-1.065, 0.47, 1.585))
+    brass = (-1.3, -0.42, 0.62)
+    stem = cylinder(objs, 'stem', (at.x, at.y + 0.04, at.z), 0.028, 0.08, 1, steel('sc3_tmp', (0.4, 0.3, 0.2)), 10)
+    nut = cylinder(objs, 'nut', at, 0.045, 0.035, 1, steel('sc3_tmp', (0.4, 0.3, 0.2)), 8)
+    bar = cylinder(objs, 'bar', (at.x + 0.085, at.y - 0.015, at.z), 0.019, 0.19, 0, steel('sc3_tmp', (0.4, 0.3, 0.2)), 8)
+    knob = cylinder(objs, 'knob', (at.x + 0.19, at.y - 0.015, at.z), 0.036, 0.055, 0, steel('sc3_tmp', (0.4, 0.3, 0.2)), 10)
+    for o in (stem, nut, bar, knob):
+        o.data.materials.clear()
+        o.data.materials.append(body.data.materials[0])
+        paint_from(o, body, brass)
+    join(objs, [nut, stem, bar, knob], 'water_valve')
+
+
+def workbench_3(objs, body):
+    """Два круга точила (правый ведёт левый), маховик тисков с воротком, лампочка."""
+    flatten(body)
+    right = islands(body, (-0.575, -0.365, -0.875, -0.375, 0.835, 1.325))
+    right -= islands(body, (-0.57, -0.38, -0.49, -0.36, 1.02, 1.29))          # задний упор — неподвижен
+    right -= islands(body, (-0.57, -0.40, -0.61, -0.52, 1.26, 1.34))          # скоба кожуха
+    left = islands(body, (-1.095, -0.895, -0.875, -0.395, 0.835, 1.335))
+    left -= islands(body, (-1.07, -0.90, -0.63, -0.57, 1.25, 1.35))
+    left -= islands(body, (-1.08, -0.89, -0.47, -0.37, 1.02, 1.14))
+    left -= islands(body, (-0.92, -0.89, -0.44, -0.40, 1.09, 1.13))
+    wheel = take(objs, body, 'grinder', right)
+    # номера граней после первого выреза другие: левый круг ищется заново
+    left = islands(body, (-1.095, -0.895, -0.875, -0.395, 0.835, 1.335))
+    left -= islands(body, (-1.07, -0.90, -0.63, -0.57, 1.25, 1.35))
+    left -= islands(body, (-1.08, -0.89, -0.47, -0.37, 1.02, 1.14))
+    left -= islands(body, (-0.92, -0.89, -0.44, -0.40, 1.09, 1.13))
+    wheel2 = take(objs, body, 'grinder_2', left)
+    origin(wheel, (-0.47, -0.63, 1.082))                # общая ось X: игра крутит grinder, второй круг — дочерний
+    origin(wheel2, (-0.995, -0.63, 1.082))
+    vise = take(objs, body, 'vise', islands(body, (0.97, 1.17, -1.06, -0.935, 0.50, 1.01)))
+    origin(vise, (1.07, -0.97, 0.90))                   # ось винта вдоль Y
+    lamp = take(objs, body, 'lamp', islands(body, (0.0, 0.22, 0.06, 0.27, 1.78, 2.02)))
+    origin(lamp, (0.115, 0.165, 1.90))
+
+
+def workbench_4(objs, body):
+    """Рука лупы (поворот вокруг вертикали у основания), маховик тисков с воротком, точка лампы под навесом."""
+    flatten(body)
+    dark = steel('wb4_cut', (0.16, 0.15, 0.14))
+    mag_box = (0.98, 1.31, -0.28, 0.10, 0.95, 1.16)
+    vise_box = (0.90, 1.25, -1.05, -0.82, 0.45, 0.99)
+    bisect(body, 2, 1.06, mag_box)
+    bisect(body, 1, -0.868, vise_box)
+
+    def arm(f):
+        return all(0.45 < v.co.x < 1.295 and -0.86 < v.co.y < 0.07 and 1.0595 < v.co.z < 1.75 for v in f.verts)
+
+    mag = take(objs, body, 'magnifier', arm)
+
+    def screw(f):
+        c = f.calc_center_median()
+        return c.y < -0.868 and 0.93 < c.x < 1.20 and 0.50 < c.z < 0.97
+
+    vise = take(objs, body, 'vise', screw)
+    for o in (body, mag):
+        cap(o, 2, 1.06, mag_box, dark)
+    for o in (body, vise):
+        cap(o, 1, -0.868, vise_box, dark)
+    low = [v.co for v in mag.data.vertices if v.co.z < 1.0605]
+    origin(mag, sum(low, Vector()) / len(low))
+    origin(vise, (1.05, -0.90, 0.85))
+    point(objs, 'lamp', (0.2, -0.35, 1.92))             # лампочки на картинке нет: только место света
+
+
 PARTS = {f.__name__: f for f in (workbench_1, workbench_2, forge, kitchen, loom_1, stonecutter_1, stonecutter_2,
-                                   toolbox_old, yard_pole)}
+                                   toolbox_old, yard_pole, smelter_3, stonecutter_3,
+                                   workbench_3, workbench_4)}
 
 
 def split(key, objs):
