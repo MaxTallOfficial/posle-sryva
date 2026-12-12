@@ -529,6 +529,15 @@ async function load() {
   });
   stations = st;
   craft = createCraftWindow(hud.root, st);
+  // «Где взять?» склада и гардероба ведёт к точке, станку или торговцу
+  const where: NonNullable<Parameters<typeof createStorageWindow>[0]['where']> = (id, links) => {
+    const node = links.from.find((x) => x.kind === 'node');
+    const rec = links.from.find((x) => x.kind === 'recipe' && save.shelter.base.buildings[x.building]);
+    if (node && st.fetch(id as ResourceId)) return;
+    if (rec && rec.kind === 'recipe') return craft?.open(rec.building);
+    if (links.from.some((x) => x.kind === 'trade')) return trade?.open();
+    gain.say(links.from[0] ? `Нужно: ${links.from[0].name.toLowerCase()}` : 'Во дворе этого нет');
+  };
   wardWin = createWardrobeWindow({
     layer: hud.root, save,
     icon: (id) => iconUrl(id),
@@ -539,9 +548,10 @@ async function load() {
       tut?.sync();
     },
     say: (t) => gain.say(t, 'coin'),
+    where,
   });
   if (import.meta.env.DEV) Object.assign(window, { wardrobe: () => wardWin });
-  // склад — своё окно (ТЗ «Склад и настройки», макет A2); «Где взять?» ведёт к точке, станку или торговцу
+  // склад — своё окно (ТЗ «Склад и настройки», макет A2)
   storeWin = createStorageWindow({
     layer: hud.root, save,
     icon: (id) => iconUrl(id),
@@ -551,14 +561,7 @@ async function load() {
       tut?.sync();
     },
     say: (t) => gain.say(t, 'coin'),
-    where: (id, links) => {
-      const node = links.from.find((x) => x.kind === 'node');
-      const rec = links.from.find((x) => x.kind === 'recipe' && save.shelter.base.buildings[x.building]);
-      if (node && st.fetch(id as ResourceId)) return;
-      if (rec && rec.kind === 'recipe') return craft?.open(rec.building);
-      if (links.from.some((x) => x.kind === 'trade')) return trade?.open();
-      gain.say(links.from[0] ? `Нужно: ${links.from[0].name.toLowerCase()}` : 'Во дворе этого нет');
-    },
+    where,
   });
   buildBar = createBuildBar(hud.root, st, {
     done: () => setBuild(false), rotate: () => placer.rotate(), beds: () => beds, credits: () => save.shelter.credits,
