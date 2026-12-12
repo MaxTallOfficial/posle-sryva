@@ -112,3 +112,20 @@ test('выход отдаёт итоги; уход через меню оста�
   assert.deepEqual(act(s, { t: 'fight_end', ...alive, quit: true }, T0), { t: 'fight_end', items: {} });
   assert.deepEqual(s.body, next);
 });
+
+test('ящики пополняются с новыми игровыми сутками (05:00 МСК)', () => {
+  const s = makeShelter(7);
+  const crate = LOOT_SPOTS.findIndex((p) => p.kind !== 'mower');
+  const at = (now: number) => {
+    act(s, { t: 'fight_start' }, now);
+    const r = act(s, { t: 'loot', spot: crate }, now + 10_000) as { items: Record<string, number> };
+    act(s, { t: 'fight_end', ...alive }, now + 20_000);
+    return sum(r.items);
+  };
+  const before = Date.UTC(2026, 11, 13, 1, 0); // 04:00 МСК
+  assert.ok(at(before - 3_600_000) > 0);
+  assert.equal(at(before), 0);
+  assert.ok(at(before + 3_600_000 + 60_000) > 0);
+  const back = parseShelter(serializeShelter(s), before + 7_200_000);
+  assert.ok(back.ok && back.shelter.lootDay === s.lootDay);
+});
