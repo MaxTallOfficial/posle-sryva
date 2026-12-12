@@ -372,6 +372,20 @@
    "w": 844,
    "h": 390,
    "title": "C · Убежище 6: меню"
+  },
+  "C_bag_weapon.dc.html": {
+   "x": 0,
+   "y": -1500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Рюкзак: выбор оружия"
+  },
+  "C_bag_item.dc.html": {
+   "x": 924,
+   "y": -1500,
+   "w": 844,
+   "h": 390,
+   "title": "C · Рюкзак: выбор предмета"
   }
  },
  "createdOnFiles": {
@@ -459,7 +473,9 @@
   "C_home_chest.dc.html",
   "C_home_radio.dc.html",
   "C_home_feed.dc.html",
-  "C_home_menu.dc.html"
+  "C_home_menu.dc.html",
+  "C_bag_weapon.dc.html",
+  "C_bag_item.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
