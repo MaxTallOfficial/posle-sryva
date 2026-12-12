@@ -1,0 +1,160 @@
+// Работники (ТЗ этапа 2, раздел 3): сборка на станке, заряд, добыча по прошедшему времени, места.
+// Мастерам пока не нужны заряд и место в очереди: мастерские работают без них, пока нет их окон.
+import data from '../../content/core/workers.json' with { type: 'json' }
+import type { Shelter } from './save.ts'
+import type { ResourceId, Yield } from './data.ts'
+import { MAP_POINTS, NODES, PLOTS, type BuildingId } from './content.ts'
+import { isOpenAt, isPlotOpen, spotAt, type PlotId } from './plots.ts'
+
+export type WorkerRole = keyof typeof data
+export interface WorkerDef {
+  name: string
+  rig: number
+  sec: number
+  cost: Yield
+  /** добытчик: что носит, штука за ходку длиной trip секунд */
+  gathers?: ResourceId
+  trip?: number
+  extra?: Partial<Record<ResourceId, number>>
+  /** мастер: в какой постройке стоит */
+  workshop?: BuildingId
+}
+export const WORKERS = data as unknown as Record<WorkerRole, WorkerDef>
+
+export interface Cell { i: number; j: number }
+export interface Worker {
+  id: string
+  role: WorkerRole
+  level: number
+  at: 'reserve' | Cell | { workshop: BuildingId }
+  /** множитель длины ходки от дальности до ресурса: 1…2 */
+  k: number
+  chargeUntil: number
+  /** с какого времени считается текущая ходка */
+  since: number
+  pile: Yield
+}
+export interface Assembly { role: WorkerRole; endsAt: number }
+
+export const RING = 12
+const NEAR = 4
+export const CHARGE_MS = 24 * 3600_000
+export const SLOT_PRICES = [5000, 15000, 45000]
+
+export const isPosted = (w: Worker): w is Worker & { at: Cell } => typeof w.at === 'object' && 'i' in w.at
+export const workerSlots = (s: Shelter): number => Math.min(12, 6 + Object.keys(PLOTS).filter((p) => !PLOTS[p as PlotId].start && isPlotOpen(s, p as PlotId)).length) + s.slotsBought
+
+/** Сколько метров от клетки до ближайшей открытой точки ресурса; Infinity — нет. */
+export function reach(s: Shelter, role: WorkerRole, cell: Cell): number {
+  const need = WORKERS[role].gathers
+  const at = spotAt(cell)
+  let best = Infinity
+  for (const p of MAP_POINTS) {
+    if (!need || !(need in NODES[p.def].yield) || !isOpenAt(s, p.at)) continue
+    best = Math.min(best, Math.hypot(p.at[0] - at[0], p.at[1] - at[1]))
+  }
+  return best
+}
+
+/** Досчитать кучку добытчика: пока заряд не кончился, штука за ходку. */
+export function accrue(w: Worker, now: number, random: () => number): void {
+  const def = WORKERS[w.role]
+  if (!isPosted(w) || !def.gathers) return
+  const trip = def.trip! * 1000 * w.k
+  const trips = Math.floor((Math.min(now, w.chargeUntil) - w.since) / trip)
+  if (trips <= 0) return
+  w.since += trips * trip
+  w.pile[def.gathers] = (w.pile[def.gathers] ?? 0) + trips
+  for (const [id, chance] of Object.entries(def.extra ?? {}) as [ResourceId, number][])
+    for (let i = 0; i < trips; i++) if (random() < chance) w.pile[id] = (w.pile[id] ?? 0) + 1
+}
+
+export type WorkerResult =
+  | { ok: true }
+  | { ok: false; reason: 'no_rig' | 'low_rig' | 'no_workshop' | 'busy' | 'not_ready' | 'no_resources' | 'no_worker' | 'no_slots' | 'role_limit' | 'too_far' | 'no_credits' }
+
+const no = (reason: Exclude<WorkerResult, { ok: true }>['reason']): WorkerResult => ({ ok: false, reason })
+
+export function assemble(s: Shelter, role: WorkerRole, now: number): WorkerResult {
+  const def = WORKERS[role]
+  const rig = s.base.buildings.assembly_rig?.level ?? 0
+  if (!rig) return no('no_rig')
+  if (rig < def.rig) return no('low_rig')
+  if (def.workshop && !s.base.buildings[def.workshop]) return no('no_workshop')
+  if (s.assembly) return no('busy')
+  if (!s.storage.hasAll(def.cost)) return no('no_resources')
+  s.storage.take(def.cost)
+  s.assembly = { role, endsAt: now + def.sec * 1000 }
+  return { ok: true }
+}
+
+export function takeAssembled(s: Shelter, now: number): WorkerResult {
+  if (!s.assembly || s.assembly.endsAt > now) return no('not_ready')
+  let n = 1
+  while (s.staff.some((w) => w.id === 'w' + n)) n++
+  s.staff.push({ id: 'w' + n, role: s.assembly.role, level: 1, at: 'reserve', k: 1, chargeUntil: 0, since: now, pile: {} })
+  s.assembly = null
+  return { ok: true }
+}
+
+const find = (s: Shelter, id: string) => s.staff.find((w) => w.id === id)
+
+/** Поставить добытчика на точку дома. */
+export function postWorker(s: Shelter, id: string, place: Cell, now: number, random: () => number): WorkerResult {
+  const w = find(s, id)
+  if (!w || WORKERS[w.role].workshop) return no('no_worker')
+  const others = s.staff.filter((x) => x !== w && isPosted(x))
+  if (!isPosted(w) && others.length >= workerSlots(s)) return no('no_slots')
+  if (others.filter((x) => x.role === w.role).length >= 2) return no('role_limit')
+  const d = WORKERS[w.role].gathers ? reach(s, w.role, place) : 0
+  if (d > RING) return no('too_far')
+  accrue(w, now, random)
+  w.at = { i: place.i, j: place.j }
+  w.k = d <= NEAR ? 1 : 1 + (d - NEAR) / (RING - NEAR)
+  w.since = now
+  return { ok: true }
+}
+
+/** Забрать кучку; вернуть, что легло на склад. */
+export function collectWorker(s: Shelter, id: string, now: number, random: () => number): Yield {
+  const w = find(s, id)
+  if (!w) return {}
+  accrue(w, now, random)
+  const taken = w.pile
+  w.pile = {}
+  s.storage.addAll(taken)
+  return taken
+}
+
+/** Батарея: сутки работы, заодно забирает кучку. */
+export function chargeWorker(s: Shelter, id: string, now: number, random: () => number): WorkerResult & { taken?: Yield } {
+  const w = find(s, id)
+  if (!w) return no('no_worker')
+  if (!s.storage.has('bat_lead', 1)) return no('no_resources')
+  const taken = collectWorker(s, id, now, random)
+  s.storage.take({ bat_lead: 1 })
+  // простоял без заряда — ходка начинается заново
+  if (w.chargeUntil < now) w.since = now
+  w.chargeUntil = now + CHARGE_MS
+  return { ok: true, taken }
+}
+
+/** Разбор: половина каждой детали (не меньше одной); ядро и материалы не возвращаются. */
+export function scrapWorker(s: Shelter, id: string, now: number, random: () => number): WorkerResult {
+  if (!find(s, id)) return no('no_worker')
+  collectWorker(s, id, now, random)
+  const w = find(s, id)!
+  for (const [item, n] of Object.entries(WORKERS[w.role].cost) as [ResourceId, number][])
+    if (item.startsWith('part_')) s.storage.add(item, Math.max(1, Math.floor(n / 2)))
+  s.staff.splice(s.staff.indexOf(w), 1)
+  return { ok: true }
+}
+
+export function buySlot(s: Shelter): WorkerResult {
+  const price = SLOT_PRICES[s.slotsBought]
+  if (price === undefined) return no('no_slots')
+  if (s.credits < price) return no('no_credits')
+  s.credits -= price
+  s.slotsBought++
+  return { ok: true }
+}

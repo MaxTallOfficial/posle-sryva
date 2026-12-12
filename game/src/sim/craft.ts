@@ -1,7 +1,8 @@
 // Очереди станков и стройка. Время (now, мс) всегда приходит снаружи: состояние досчитывается
 // до now по отметкам времени, поэтому всё идёт и без игрока, а размер шага не влияет на итог.
 import { BUILDINGS, RECIPES, TUTORIAL_ITEM_MS, type BuildingId, type LevelDef, type RecipeDef, type RecipeId } from './craftData.ts'
-import type { Yield } from './data.ts'
+import type { ResourceId, Yield } from './data.ts'
+import { RESOURCES } from './content.ts'
 import { makeTool, type Tool } from './gather.ts'
 import { entries, type Storage } from './storage.ts'
 
@@ -92,7 +93,7 @@ export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count
   if (!b) return { ok: false, reason: 'not_built' }
   if (b.level < (r.level ?? 1)) return { ok: false, reason: 'low_level' }
   if (b.queue.length + count > levelDef(r.building, b.level).queue) return { ok: false, reason: 'queue_full' }
-  if (!storage.hasAll(times(r.cost, count))) return { ok: false, reason: 'no_resources' }
+  if (!storage.hasAll(times(r.cost, count)) || !anyOf(storage, r, count)) return { ok: false, reason: 'no_resources' }
   return { ok: true }
 }
 
@@ -103,9 +104,26 @@ export function enqueue(base: Base, storage: Storage, recipe: RecipeId, count: n
   const r: RecipeDef = RECIPES[recipe]
   const b = base.buildings[r.building]!
   storage.take(times(r.cost, count))
+  storage.take(anyOf(storage, r, count)!)
   for (let i = 0; i < count; i++) b.queue.push(recipe)
   b.headEndsAt ??= now + itemMs(base, r.building, b, b.queue[0], now)
   return { ok: true }
+}
+
+/** Что списать за costAny: добирает нужное число любыми вещами с таким началом ключа; null — не хватает. */
+function anyOf(storage: Storage, r: RecipeDef, count: number): Yield | null {
+  const out: Yield = {}
+  for (const [prefix, n] of Object.entries(r.costAny ?? {})) {
+    let left = n * count
+    for (const id of Object.keys(RESOURCES) as ResourceId[]) {
+      if (!left || !id.startsWith(prefix)) continue
+      const k = Math.min(left, storage.count(id))
+      if (k) out[id] = k
+      left -= k
+    }
+    if (left) return null
+  }
+  return out
 }
 
 function times(cost: Yield, count: number): Yield {

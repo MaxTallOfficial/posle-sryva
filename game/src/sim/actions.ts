@@ -24,6 +24,7 @@ import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
+import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell } from './workers.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { cleanName, makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
@@ -44,6 +45,13 @@ export type Action =
   | { t: 'dig'; id: string; place: Spot }
   | { t: 'plant'; id: string; crop: CropId }
   | { t: 'harvest'; id: string }
+  | { t: 'assemble'; role: WorkerRole }
+  | { t: 'assembled' }
+  | { t: 'post_worker'; id: string; place: Cell }
+  | { t: 'charge_worker'; id: string }
+  | { t: 'collect_worker'; id: string }
+  | { t: 'scrap_worker'; id: string }
+  | { t: 'buy_slot' }
   | { t: 'sell'; id: string }
   /** продать снаряжение из гардероба торговцу */
   | { t: 'sell_gear'; item: string }
@@ -111,6 +119,13 @@ export type ActResult =
   | { t: 'dig'; ok: boolean; reason?: string; price?: number; toolBroke?: boolean }
   | { t: 'plant'; ok: boolean }
   | { t: 'harvest'; ok: boolean; gained: Yield }
+  | ({ t: 'assemble' } & WorkerResult)
+  | ({ t: 'assembled' } & WorkerResult)
+  | ({ t: 'post_worker' } & WorkerResult)
+  | ({ t: 'charge_worker' } & WorkerResult & { taken?: Yield })
+  | { t: 'collect_worker'; ok: true; taken: Yield }
+  | ({ t: 'scrap_worker' } & WorkerResult)
+  | ({ t: 'buy_slot' } & WorkerResult)
   | { t: 'sell'; ok: boolean; credits: number }
   | ({ t: 'sell_gear' } & SellGearResult)
   | ({ t: 'sell_tool' } & SellToolResult)
@@ -198,6 +213,17 @@ export function badAction(a: unknown): string | null {
     case 'place':
     case 'dig':
       return isId(x.id) && isSpot(x.place) ? null : 'место'
+    case 'assemble':
+      return has(WORKERS, x.role) ? null : 'роль'
+    case 'assembled':
+    case 'buy_slot':
+      return null
+    case 'post_worker':
+      return isId(x.id) && isSpot(x.place) ? null : 'место'
+    case 'charge_worker':
+    case 'collect_worker':
+    case 'scrap_worker':
+      return isId(x.id) ? null : 'работник'
     case 'plant':
       return isId(x.id) && has(CROPS, x.crop) ? null : 'посадка'
     case 'harvest':
@@ -331,6 +357,20 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     }
     case 'enqueue':
       return { t: 'enqueue', ...enqueue(s.base, s.storage, a.recipe, a.count, now) }
+    case 'assemble':
+      return { t: a.t, ...assemble(s, a.role, now) }
+    case 'assembled':
+      return { t: a.t, ...takeAssembled(s, now) }
+    case 'post_worker':
+      return { t: a.t, ...postWorker(s, a.id, a.place, now, rng) }
+    case 'charge_worker':
+      return { t: a.t, ...chargeWorker(s, a.id, now, rng) }
+    case 'collect_worker':
+      return { t: a.t, ok: true, taken: collectWorker(s, a.id, now, rng) }
+    case 'scrap_worker':
+      return { t: a.t, ...scrapWorker(s, a.id, now, rng) }
+    case 'buy_slot':
+      return { t: a.t, ...buySlot(s) }
     case 'collect': {
       const taken = collect(s.base, s.storage, a.building, now)
       recordCraft(s, taken)

@@ -15,6 +15,7 @@ import type { Got } from './stock.ts'
 import type { RepairJob } from './wear.ts'
 import { makeCalendar, type CalendarState } from './calendar.ts'
 import { makeWardrobe, isFitSlot, migrateKeys, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
+import { WORKERS, type Assembly, type Worker, type WorkerRole } from './workers.ts'
 import { unstashGear } from './stash.ts'
 import { makeQuick, QUICK_SLOTS, quickKind, type Quick } from './quick.ts'
 
@@ -67,6 +68,10 @@ export interface Shelter {
   lootSlot: number
   /** Имя игрока из конструктора и настроек; пусто — «Выживший» (playerName). */
   name: string
+  /** работники, сборка на станке и докупленные места */
+  staff: Worker[]
+  assembly: Assembly | null
+  slotsBought: number
   /** Пришедшее по видам (sim/stock.ts) и вещи с замком «Не продавать». */
   got: Record<string, Got>
   locked: string[]
@@ -110,7 +115,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, looted: [], lootLeft: {}, lootSlot: 0, name: '', got: {}, locked: [], calendar: makeCalendar(), repair: null,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
 
@@ -143,6 +148,9 @@ export function serializeShelter(s: Shelter): string {
     ...(Object.keys(s.got).length ? { got: s.got } : {}),
     ...(s.locked.length ? { locked: s.locked } : {}),
     ...(s.name ? { name: s.name } : {}),
+    ...(s.staff.length ? { staff: s.staff } : {}),
+    ...(s.assembly ? { assembly: s.assembly } : {}),
+    ...(s.slotsBought ? { slotsBought: s.slotsBought } : {}),
     ...(s.sortie ? { sortie: s.sortie } : {}),
     ...(s.body ? { body: s.body } : {}),
     ...(s.looted.length ? { looted: s.looted } : {}),
@@ -220,6 +228,10 @@ export function parseShelter(text: string, now: number): ParseResult {
       looted: readSpots(raw.looted),
       lootLeft: isRecord(raw.lootLeft) ? Object.fromEntries(Object.entries(raw.lootLeft).filter(([, v]) => isRecord(v)).map(([k, v]) => [k, readBag(v as Record<string, unknown>)])) : {},
       lootSlot: typeof raw.lootSlot === 'number' ? raw.lootSlot : 0,
+      // полей нет в записях до 2026-12-13 (работники); роль убранного мода не появляется
+      staff: raw.staff === undefined ? [] : readStaff(raw.staff),
+      assembly: isRecord(raw.assembly) && Object.hasOwn(WORKERS, String(raw.assembly.role)) ? { role: raw.assembly.role as WorkerRole, endsAt: int(raw.assembly.endsAt, 'сборка') } : null,
+      slotsBought: raw.slotsBought === undefined ? 0 : int(raw.slotsBought, 'места'),
       name: typeof raw.name === 'string' ? cleanName(raw.name) : '',
       got: raw.got === undefined ? {} : readGot(raw.got),
       locked: raw.locked === undefined ? [] : list(raw.locked, 'замки').map((x) => (typeof x === 'string' && anyKey(x) ? x : fail('замки'))),
@@ -492,6 +504,20 @@ function readGot(v: unknown): Record<string, Got> {
     out[id] = { n: int(r.n, 'новое'), at: int(r.at, 'новое') }
   }
   return out
+}
+
+function readStaff(v: unknown): Worker[] {
+  return list(v, 'работники').map((x) => {
+    const w = obj(x, 'работник')
+    const role = String(w.role) as WorkerRole
+    const at = w.at === 'reserve' ? 'reserve' as const : obj(w.at, 'работник')
+    if (typeof w.id !== 'string' || !Object.hasOwn(WORKERS, role) || typeof w.k !== 'number' || !(w.k >= 1 && w.k <= 2)) fail('работник')
+    return {
+      id: w.id as string, role, level: int(w.level, 'работник'),
+      at: at === 'reserve' ? at : 'workshop' in at ? { workshop: at.workshop as BuildingId } : { i: Number(at.i) | 0, j: Number(at.j) | 0 },
+      k: w.k as number, chargeUntil: Number(w.chargeUntil) || 0, since: Number(w.since) || 0, pile: readYield(w.pile, 'кучка', {}),
+    }
+  })
 }
 
 function readRepair(v: unknown): RepairJob | null {

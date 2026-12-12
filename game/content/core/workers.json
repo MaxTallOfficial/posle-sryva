@@ -1,0 +1,8 @@
+{
+  "worker_woodcutter": {"name": "Дровосек", "rig": 1, "gathers": "res_logs", "trip": 1800, "sec": 7200, "cost": {"part_frame_1": 1, "part_drive_1": 1, "part_control_1": 1, "res_planks": 40, "core_simple": 1}},
+  "worker_mason": {"name": "Каменщик", "rig": 1, "gathers": "res_stone", "trip": 2160, "sec": 7200, "cost": {"part_frame_1": 1, "part_drive_1": 1, "part_control_1": 1, "res_blocks": 40, "core_simple": 1}},
+  "worker_smith": {"name": "Кузнец", "rig": 1, "workshop": "forge", "sec": 10800, "cost": {"part_frame_1": 1, "part_drive_1": 1, "part_control_1": 1, "res_iron": 30, "core_simple": 1}},
+  "worker_gardener": {"name": "Огородник", "rig": 2, "sec": 10800, "cost": {"part_frame_1": 1, "part_drive_1": 2, "part_control_1": 1, "res_planks": 30, "core_simple": 1}},
+  "worker_scrapper": {"name": "Разборщик", "rig": 2, "gathers": "res_scrap_iron", "trip": 2160, "extra": {"res_wire": 0.1, "part_chip": 0.03}, "sec": 10800, "cost": {"part_frame_1": 1, "part_drive_1": 1, "part_control_1": 2, "res_iron": 40, "core_simple": 1}},
+  "worker_medic": {"name": "Медик", "rig": 2, "workshop": "medbay", "sec": 10800, "cost": {"part_frame_1": 1, "part_drive_1": 1, "part_control_1": 2, "res_planks": 20, "core_simple": 1}}
+}

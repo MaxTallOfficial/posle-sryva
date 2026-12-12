@@ -111,6 +111,8 @@ export interface RecipeDef {
   id: string
   building: string
   cost: Yield
+  /** сверх cost: столько любых вещей с таким началом ключа (батарея — 10 культур) */
+  costAny?: Record<string, number>
   /** Время на одну вещь в очереди при скорости 1, мс. */
   ms: number
   /** Что выходит: ресурсы на склад или инструмент герою. */
@@ -417,7 +419,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     else if ('items' in g) gives = { items: yieldOf(check(errors, `recipes/${id}/gives`, g), 'items', 1) }
     else errors.push(`recipes/${id}/gives: нужно items или tool`)
     reg.recipes[id] = {
-      id, building: c.ref('building', (k) => k in reg.buildings, 'постройки'), cost: yieldOf(c, 'cost'),
+      id, building: c.ref('building', (k) => k in reg.buildings, 'постройки'), cost: yieldOf(c, 'cost'), ...(isObj(r) && isObj(r.costAny) ? { costAny: r.costAny as Record<string, number> } : {}),
       ms: c.num('sec', 0, 30 * 86400) * 1000, gives,
       ...(r.level === undefined ? {} : { level: c.int('level', 1, 100) }),
     }
