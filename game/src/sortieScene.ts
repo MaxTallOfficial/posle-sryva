@@ -148,7 +148,8 @@ export class SortieScene {
     }) ?? null;
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
-      if (!this.fight || e.repeat) return;
+      // открыто меню вылазки — удар, аптечки и смена оружия молчат
+      if (!this.fight || e.repeat || document.querySelector('.sh-modal:not([hidden])')) return;
       if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.attack(); }
       else if (e.code === 'KeyQ') switchWeapon(this.fight);
       else if (e.code === 'Digit3') useHeal(this.fight, 'bandage');
