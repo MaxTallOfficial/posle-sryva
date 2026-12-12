@@ -42,6 +42,7 @@ export function gearKind(id: string): GearKind | null {
   const k = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id
   if (/^(wpn_|gun_)/.test(k)) return 'weapon'
   if (/^pack_skin/.test(k)) return null // чехол рюкзака по умолчанию — часть героя
+  if (k === 'bp_fragment') return null // обрывок чертежа, не рюкзак
   if (/^bp_/.test(k)) return 'pack'
   const arm = /^ar_[a-z]+_(helm|body|boots)$/.exec(k)
   if (arm) return arm[1] === 'helm' ? 'helm' : arm[1] as 'body' | 'boots'

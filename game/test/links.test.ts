@@ -9,6 +9,10 @@ test('разделы склада по ключу вещи', () => {
   assert.equal(categoryOf('ammo_scrap' as ResourceId), 'weapons')
   assert.equal(categoryOf('med_bandage' as ResourceId), 'food')
   assert.equal(categoryOf('seed_potato' as ResourceId), 'harvest')
+  assert.equal(categoryOf('bp_cloth' as ResourceId), 'gear')
+  assert.equal(categoryOf('ar_iron_body' as ResourceId), 'gear')
+  assert.equal(categoryOf('cl_cap' as ResourceId), 'gear')
+  assert.equal(categoryOf('bp_fragment' as ResourceId), 'parts')
 })
 
 test('доски: с лесопилки, идут на постройки', () => {

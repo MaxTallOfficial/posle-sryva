@@ -41,7 +41,7 @@ export const ST = {
   notFound: 'Ничего не нашлось',
   dash: '—',
   cat: {
-    all: 'Все', materials: 'Материалы', parts: 'Детали', tools: 'Инструменты', weapons: 'Оружие', food: 'Припасы', harvest: 'Огород',
+    all: 'Все', materials: 'Материалы', parts: 'Детали', tools: 'Инструменты', weapons: 'Оружие', gear: 'Снаряжение', food: 'Припасы', harvest: 'Огород',
   } as Record<'all' | Category, string>,
 };
 

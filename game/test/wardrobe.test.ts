@@ -16,6 +16,7 @@ function withWardrobe() {
 test('вид снаряжения по ключу: оружие, броня, рюкзак, одежда; ресурсы — не снаряжение', () => {
   assert.equal(gearKind('wpn_pipe'), 'weapon');
   assert.equal(gearKind('gun_zip_revolver'), 'weapon');
+  assert.equal(gearKind('bp_fragment'), null);
   assert.equal(gearKind('ar_iron_helm'), 'helm');
   assert.equal(gearKind('ar_titan_body'), 'body');
   assert.equal(gearKind('ar_cloth_boots'), 'boots');

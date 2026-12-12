@@ -1,14 +1,18 @@
 // Склад (ТЗ «Склад и настройки», 1.2 и 1.4): раздел вещи и связи «откуда берётся / на что идёт» — по таблицам игры.
 // Одна функция на всё: окно склада, ссылка «Где взять?» и потом гид в меню.
 import { BUILDING_DEFS, BUILDING_NAME, CROPS, ITEM_NAME, NODES, NODE_NAME, PLOTS, RECIPES, RESOURCES, TOOLS, type BuildingId, type NodeId, type RecipeId, type ResourceId, type ToolId } from './content.ts'
+import { gearKind } from './wardrobe.ts'
 
-export const CATEGORIES = ['materials', 'parts', 'tools', 'weapons', 'food', 'harvest'] as const
+export const CATEGORIES = ['materials', 'parts', 'tools', 'weapons', 'gear', 'food', 'harvest'] as const
 export type Category = (typeof CATEGORIES)[number]
 
 /** Раздел склада по ключу вещи (у вещей модов — по той же приставке после «мод:»). */
 export function categoryOf(id: ResourceId | ToolId): Category {
   if (id in TOOLS) return 'tools'
   const k = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id
+  // броня, одежда и рюкзаки (bp_cloth) — снаряжение; bp_fragment — обрывок чертежа, это деталь
+  const gear = gearKind(id)
+  if (gear !== null && gear !== 'weapon') return 'gear'
   if (/^(part_|core_|bp_)/.test(k)) return 'parts'
   if (/^(gun_|wpn_|ammo_)/.test(k)) return 'weapons'
   if (/^(food_|med_)/.test(k)) return 'food'
