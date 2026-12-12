@@ -14,6 +14,7 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
+import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
@@ -41,6 +42,7 @@ export type Action =
   | { t: 'sell'; id: string }
   /** продать снаряжение из гардероба торговцу */
   | { t: 'sell_gear'; item: string }
+  | { t: 'calendar_claim' }
   | { t: 'stash_put'; item: string; n: number }
   | { t: 'stash_take'; item: string; n: number }
   /** торговый терминал: купить у торговца, продать со склада */
@@ -90,6 +92,7 @@ export type ActResult =
   | { t: 'harvest'; ok: boolean; gained: Yield }
   | { t: 'sell'; ok: boolean; credits: number }
   | ({ t: 'sell_gear' } & SellGearResult)
+  | ({ t: 'calendar_claim' } & CalendarResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
   | ({ t: 'buy' } & TradeResult)
@@ -174,6 +177,8 @@ export function badAction(a: unknown): string | null {
     case 'dismantle':
     case 'sell_gear':
       return has(RESOURCES, x.item) ? null : 'снаряжение'
+    case 'calendar_claim':
+      return null
     case 'stash_put':
     case 'stash_take':
       return has(RESOURCES, x.item) && Number.isInteger(x.n) && (x.n as number) > 0 ? null : 'ящик'
@@ -313,6 +318,8 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'equip', ...equip(s, a.item, a.slot) }
     case 'sell_gear':
       return { t: 'sell_gear', ...sellGear(s, a.item) }
+    case 'calendar_claim':
+      return { t: 'calendar_claim', ...claimCalendar(s, now) }
     case 'stash_put':
       return { t: 'stash_put', ...stashPut(s, a.item, a.n) }
     case 'stash_take':

@@ -1,0 +1,33 @@
+{
+  "repeatCredits": 200,
+  "days": [
+    {"credits": 50},
+    {"items": {"res_planks": 10}},
+    {"items": {"med_bandage": 2}},
+    {"items": {"res_iron": 5}},
+    {"items": {"food_baked_potato": 5}},
+    {"items": {"res_blocks": 10}},
+    {"credits": 150, "items": {"res_cloth": 3}},
+    {"credits": 80},
+    {"items": {"res_planks": 15}},
+    {"items": {"ammo_scrap": 20}},
+    {"items": {"res_iron": 8}},
+    {"items": {"med_kit": 1}},
+    {"items": {"res_blocks": 15}},
+    {"credits": 200, "items": {"kit_repair": 1}},
+    {"credits": 100},
+    {"items": {"res_cloth": 5}},
+    {"items": {"med_bandage": 3}},
+    {"items": {"res_iron": 10}},
+    {"items": {"res_copper": 5}},
+    {"items": {"res_planks": 20}},
+    {"items": {"dye_raspberry": 1}, "once": ["dye_raspberry"]},
+    {"credits": 120},
+    {"items": {"res_blocks": 20}},
+    {"items": {"ammo_scrap": 30}},
+    {"items": {"med_kit": 2}},
+    {"items": {"res_copper": 8}},
+    {"items": {"kit_repair": 1}},
+    {"credits": 300, "items": {"cl_beanie": 1}, "once": ["cl_beanie"]}
+  ]
+}

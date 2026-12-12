@@ -10,6 +10,7 @@ import { NEIGHBORS, registry, type NeighborId } from './content.ts'
 import { anyKey } from './registry.ts'
 import { makeTrade, type Trade } from './trade.ts'
 import type { Visits } from './visits.ts'
+import { makeCalendar, type CalendarState } from './calendar.ts'
 import { makeWardrobe, isFitSlot, migrateKeys, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
 import { makeQuick, QUICK_SLOTS, quickKind, type Quick } from './quick.ts'
 
@@ -51,6 +52,8 @@ export interface Shelter {
   wardrobe: Wardrobe
   /** Ящик-хранилище (sim/stash.ts): вещь → штук. */
   stash: Record<string, number>
+  /** Календарь заходов (sim/calendar.ts): день последней награды и сколько их забрано. */
+  calendar: CalendarState
 }
 
 /** Сырые записи сохранения с ключами, которых нет в реестре. */
@@ -87,7 +90,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {},
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, calendar: makeCalendar(),
   }
 }
 
@@ -115,6 +118,7 @@ export function serializeShelter(s: Shelter): string {
     ...(s.quick.some((q) => q !== null) ? { quick: s.quick } : {}),
     ...(wardrobeEmpty(s.wardrobe) ? {} : { wardrobe: s.wardrobe }),
     ...(Object.keys(s.stash).length ? { stash: s.stash } : {}),
+    ...(s.calendar.n ? { calendar: s.calendar } : {}),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -178,6 +182,8 @@ export function parseShelter(text: string, now: number): ParseResult {
       wardrobe: raw.wardrobe === undefined ? makeWardrobe() : readWardrobe(raw.wardrobe, L.storage),
       // поля нет в записях до 2026-12-11 (ящик). Вещь мода, которой нет, возвращается в потерянное
       stash: raw.stash === undefined ? {} : readStash(raw.stash, L.storage),
+      // поля нет в записях до 2026-12-12 (календарь): ни одного захода
+      calendar: raw.calendar === undefined ? makeCalendar() : readCalendar(raw.calendar),
     }
     advance(shelter.base, now)
     // снаряжение со склада переезжает в гардероб, когда он построен (старые записи, мод вернулся)
@@ -426,6 +432,11 @@ function readQuick(v: unknown): Quick {
     if (Object.hasOwn(RESOURCES, x) && quickKind(x as ResourceId) !== null) q[i] = x as ResourceId
   })
   return q
+}
+
+function readCalendar(v: unknown): CalendarState {
+  const r = obj(v, 'календарь')
+  return { day: int(r.day, 'календарь'), n: int(r.n, 'календарь') }
 }
 
 function readStash(v: unknown, lostStorage: Record<string, number>): Record<string, number> {

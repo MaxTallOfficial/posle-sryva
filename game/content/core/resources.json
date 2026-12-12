@@ -236,5 +236,17 @@
   },
   "cl_cap": {
     "name": "Кепка"
+  },
+  "med_kit": {
+    "name": "Аптечка"
+  },
+  "kit_repair": {
+    "name": "Ремонтный набор"
+  },
+  "dye_raspberry": {
+    "name": "Малина"
+  },
+  "cl_beanie": {
+    "name": "Вязаная шапка"
   }
 }
