@@ -13,6 +13,7 @@ import { device } from '../device';
 import type { Opened } from '../saveStore';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { ui } from './hudIcons';
+import { counted } from './gain';
 import { itemArt, silhouette } from './itemArt';
 import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, duration, levelNeed } from '../strings';
 
@@ -22,7 +23,8 @@ const num = (n: number) => n.toLocaleString('ru-RU');
 
 const itemName = (id: string) => (ITEM_NAME as Record<string, string>)[id] ?? id;
 const tierOf = (id: string) => Math.min(4, TOOLS[id as ToolId]?.tier ?? gearStats(id)?.tier ?? 0);
-const tier = (id: string) => `style="--q:var(--ui-tier-${tierOf(id)});--d:${tierOf(id)}"`;
+// у самодельных (тир 0) точка тоже есть — пустая (data-t0)
+const tier = (id: string) => `style="--q:var(--ui-tier-${tierOf(id)});--d:${tierOf(id)}"${tierOf(id) ? '' : ' data-t0'}`;
 
 function pic(id: string, size: number) {
   const u = iconUrl(id) ?? itemArt(id);
@@ -104,6 +106,7 @@ export function createCraftWindow(
   let where: ResourceId | null = null;
   let shownKey = '';
   let shownTab: Tab | null = null;
+  let shownPick: RecipeId | 'upgrade' | null = null;
   let timer = 0;
 
   const recipesOf = (b: BuildingId) => (Object.keys(RECIPES) as RecipeId[]).filter((r) => RECIPES[r].building === b);
@@ -237,7 +240,7 @@ export function createCraftWindow(
     for (const s of srcs) {
       if (s.kind === 'recipe') {
         const built = !!st.base.buildings[s.building];
-        const cost = entries(RECIPES[s.recipe].cost).map(([r, k]) => `${low(ITEM_NAME[r])} ×${k}`).join(', ');
+        const cost = entries(RECIPES[s.recipe].cost).map(([r, k]) => counted(r, k!)).join(', ');
         rows.push(row(s.name, `Из: ${cost}`,
           built ? `<button type="button" class="cw-btn" data-act="make" data-recipe="${s.recipe}">Открыть</button>` : `<span class="cw-locked">${ui('lock', 16)}Не построено</span>`, !built));
       } else if (s.kind === 'crop') rows.push(row(s.name, 'Урожай с грядки'));
@@ -273,19 +276,22 @@ export function createCraftWindow(
     const c = base.construction?.building === bid ? base.construction : null;
 
     // --- готовое и очередь ---
-    const readyRow = (r: RecipeId, n: number, more: number) => `<div class="cw-ready">${pic(made(r).id, 32)}<div><span>Из очереди</span><b>${esc(itemName(made(r).id))}${n * made(r).n > 1 ? ` ×${num(n * made(r).n)}` : ''}${more ? ` и ещё ${more}` : ''}</b></div><button type="button" class="cw-take" data-act="take">Забрать</button></div>`;
+    const readyRow = (r: RecipeId, n: number, more: number) => `<div class="cw-ready">${pic(made(r).id, 32)}<div><span>Готово</span><b>${esc(itemName(made(r).id))}${n * made(r).n > 1 ? ` ×${num(n * made(r).n)}` : ''}${more ? ` и ещё ${more}` : ''}</b></div><button type="button" class="cw-take" data-act="take">Забрать</button></div>`;
     const bar = (k: number) => `<div class="cw-bar"><i style="width:${(k * 100).toFixed(1)}%"></i></div>`;
     const progress = slots[0] ? Math.min(1, Math.max(0, (now - slots[0].startsAt) / Math.max(1, slots[0].endsAt - slots[0].startsAt))) : 0;
     const left = slots[0] ? duration(slots[0].endsAt - now) : '';
+    // счётчик — только незаконченное; готовое идёт отдельной строкой «Готово»
+    const counter = `Очередь ${slots.length} из ${size}`;
+    const queueLine = size ? `<p class="cw-qn cw-qline">${counter}</p>` : '';
     const queueRow = () => {
-      const shown = slots.slice(0, 5);
-      return `<div class="cw-queue"><span>Очередь</span>${shown.map((s, i) => `<span class="cw-slot"><button type="button" data-pick="${s.recipe}" data-k="q${i}" class="${i === 0 ? 'on' : ''}" aria-label="${esc(itemName(made(s.recipe).id))}">${pic(made(s.recipe).id, 34)}</button>${i === 0 ? bar(progress) : ''}</span>`).join('')}${slots.length > 5 ? `<em>+${slots.length - 5}</em>` : ''}${slots.length < size ? `<em>ещё ${left}</em>` : ''}</div>`;
+      if (!slots.length) return queueLine;
+      const shown = slots.slice(0, slots.length > 5 ? 4 : 5);
+      return `<div class="cw-queue"><span class="cw-q-head"><span>Очередь</span><b>${slots.length} из ${size}</b><span>ещё ${left}</span></span>${shown.map((s, i) => `<span class="cw-slot"><button type="button" data-pick="${s.recipe}" data-k="q${i}" class="${i === 0 ? 'on' : ''}" aria-label="${esc(itemName(made(s.recipe).id))}">${pic(made(s.recipe).id, 34)}</button>${i === 0 ? bar(progress) : ''}</span>`).join('')}${slots.length > shown.length ? `<em>+${slots.length - shown.length}</em>` : ''}</div>`;
     };
     const pcQueue = () => {
-      if (!ready.length && !slots.length) return '';
-      const done = ready.map(([r, n]) => `<div class="cw-qr">${pic(made(r).id, 36)}<div><span>${esc(itemName(made(r).id))}${n * made(r).n > 1 ? ` ×${num(n * made(r).n)}` : ''}</span></div><button type="button" class="cw-take light" data-act="take">Забрать</button></div>`).join('');
+      const done = ready.map(([r, n]) => `<div class="cw-qr">${pic(made(r).id, 36)}<div><small>Готово</small><span>${esc(itemName(made(r).id))}${n * made(r).n > 1 ? ` ×${num(n * made(r).n)}` : ''}</span></div><button type="button" class="cw-take light" data-act="take">Забрать</button></div>`).join('');
       const wait = slots.slice(0, 6).map((s, i) => `<div class="cw-qr">${pic(made(s.recipe).id, 36)}<div><span>${esc(itemName(made(s.recipe).id))}</span>${i === 0 ? bar(progress) : ''}</div><em>ещё ${duration(s.endsAt - now)}</em></div>`).join('');
-      return `${done}${wait}${slots.length > 6 ? `<p class="cw-qn">и ещё ${slots.length - 6}</p>` : ''}`;
+      return `${done}${size ? `<p class="cw-qn">${counter}</p>` : ''}${wait}${slots.length > 6 ? `<p class="cw-qn">и ещё ${slots.length - 6}</p>` : ''}`;
     };
 
     // --- рецепты ---
@@ -311,7 +317,9 @@ export function createCraftWindow(
       }).join('') + (next ? `<div class="cw-group"><p>&nbsp;</p><div>${tile(c ? 'Строится' : 'Улучшить', c ? duration(c.endsAt - now) : `до ур. ${level + 1}`, null)}</div></div>` : '');
       recipes = `<div class="cw-groups" data-scroll="list">${recipes}</div>`;
     } else {
-      recipes = `<div class="cw-ribbon" data-scroll="list">${open.map(cell).join('')}${closedLevels.map((lv) => tile(...lockTitle(lv), 'lock')).join('')}${upTile}</div>`;
+      // ближайшая плитка уровня — вне прокрутки, край экрана её не режет
+      const [pinned = '', ...rest] = [...closedLevels.map((lv) => tile(...lockTitle(lv), 'lock')), upTile].filter(Boolean);
+      recipes = `<div class="cw-ribrow"><div class="cw-ribbon" data-scroll="list">${open.map(cell).join('')}${rest.join('')}</div>${pinned}</div>`;
     }
 
     // --- крупный вид ---
@@ -356,7 +364,7 @@ export function createCraftWindow(
       if (pc) {
         info = `<div class="cw-info"><h2>${esc(title)}</h2>${meta}<div class="cw-tierline" ${tier(m.id)}></div>${statsTable(m.id)}${out}</div>`;
         body = `${table(r.cost, count)}<div class="cw-time"><span>Время: ${timeOf(pick)}</span>${stepper}</div><div class="cw-act">${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}
-          ${size ? `<p class="cw-qn">Очередь ${slots.length} из ${size}</p>` : ''}${pcQueue()}`;
+          ${pcQueue()}`;
         side = `<div class="cw-scroll" data-scroll="side">${body}</div>`;
       } else {
         side = `<div class="cw-scroll" data-scroll="side"><h2>${esc(title)}</h2>${meta}${statsTable(m.id)}${out}${table(r.cost, count)}</div>
@@ -374,7 +382,7 @@ export function createCraftWindow(
           <span><b>${esc(itemName(m.id))}</b><span>Прочность ${num(m.left)} из ${num(m.max)}</span><span class="cw-dur"><i style="width:${((m.left / m.max) * 100).toFixed(1)}%"></i></span></span>
           ${m.until !== null ? `<em>Чинится, ещё ${duration(m.until)}</em>` : worn ? '<em class="warn">На износе</em>' : ''}</button>`;
       }).join('');
-      mid = `<div class="cw-mends" data-scroll="list">${rows}</div>`;
+      mid = `<div class="cw-mends" data-scroll="list">${rows}</div>${pc ? '' : queueLine}`;
       const m = broken[fix];
       const s = opts.save!.shelter;
       const q = repairQuote(s, m.target);
@@ -394,19 +402,17 @@ export function createCraftWindow(
     } else if (pc) {
       mid = `${viewer}${recipes}`;
     } else {
-      const strip = ready.length ? readyRow(ready[0][0], ready[0][1], ready.length - 1) : slots.length ? queueRow() : '';
+      const strip = (ready.length ? readyRow(ready[0][0], ready[0][1], ready.length - 1) : '') + queueRow();
       mid = `${viewer}${strip}${recipes}`;
     }
 
     // --- шапка ---
     const credits = opts.save ? `<span class="cw-cr">${ui('coin', 18)}<b class="m">${num(opts.save.shelter.credits)}</b></span>` : '';
-    // число очереди — в шапке, только если ряда очереди на экране нет
-    const queueNote = !pc && size && (ready.length || !slots.length || tab === 'repair') ? `<span class="cw-qn">Очередь ${slots.length} из ${size}</span>` : '';
     const nav = tabs.length > 1
-      ? `<nav class="cw-tabs" role="tablist" data-scroll="tabs">${pc ? '<kbd>Q</kbd>' : ''}${tabs.map((t) => {
+      ? `<div class="cw-tabwrap"><nav class="cw-tabs" role="tablist" data-scroll="tabs">${pc ? '<kbd>Q</kbd>' : ''}${tabs.map((t) => {
           const label = t === 'gear' && all.some((r) => tabOf(r) === 'gear' && !made(r).id.startsWith('ar_')) ? 'Снаряжение' : TAB[t];
           return `<button type="button" role="tab" data-tab="${t}" data-k="tab-${t}" data-label="${label}" aria-selected="${t === tab}">${label}</button>`;
-        }).join('')}${pc ? '<kbd>E</kbd>' : ''}</nav>`
+        }).join('')}${pc ? '<kbd>E</kbd>' : ''}</nav></div>`
       : '';
     const keys = pc
       ? `<footer class="cw-keys"><span><kbd>Esc</kbd> Назад</span>${tabs.length > 1 ? '<span><kbd>Q</kbd><kbd>E</kbd> Вкладки</span>' : ''}<span><kbd>←</kbd><kbd>→</kbd> Выбрать</span><span><kbd>Enter</kbd> ${tab === 'repair' ? 'Починить' : 'Сделать'}</span></footer>`
@@ -416,7 +422,7 @@ export function createCraftWindow(
         <button type="button" class="cw-ico cw-back" data-act="close" aria-label="Назад">${ui('back', 18)}</button>
         <div class="cw-title"><h1>${esc(BUILDING_NAME[bid])}</h1><span>ур. ${level}</span></div>
         ${nav}
-        <div class="cw-right">${queueNote}${credits}${closeButton('close', 'Закрыть')}</div>
+        <div class="cw-right">${credits}${closeButton('close', 'Закрыть')}</div>
       </header>
       <div class="cw-main${tab === 'repair' ? ' mending' : ''}">
         <div class="cw-mid">${mid}</div>
@@ -456,9 +462,12 @@ export function createCraftWindow(
       const at = scroll.get(el.dataset.scroll!);
       if (at) [el.scrollLeft, el.scrollTop] = at;
     }
-    // выбранная вкладка всегда видна; у обрезанного ряда края гаснут
-    if (tab !== shownTab) root.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // выбранные вкладка и ячейка ленты всегда видны; у обрезанного ряда края гаснут
+    const seen = { block: 'nearest', inline: 'nearest' } as const;
+    if (tab !== shownTab) root.querySelector('[aria-selected="true"]')?.scrollIntoView(seen);
+    if (pick !== shownPick || tab !== shownTab) root.querySelector('.cw-ribbon .on')?.scrollIntoView(seen);
     shownTab = tab;
+    shownPick = pick;
     root.querySelectorAll<HTMLElement>('.cw-tabs, .cw-ribbon').forEach(fade);
     if (focus) root.querySelector<HTMLElement>(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
   }

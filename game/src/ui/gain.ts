@@ -39,6 +39,9 @@ function word(id: ResourceId, n: number) {
   return d === 1 && h !== 11 ? w[0] : d >= 2 && d <= 4 && (h < 12 || h > 14) ? w[1] : w[2];
 }
 
+/** «3 лома железа»; у слова без форм — «железо ×3» */
+export const counted = (id: ResourceId, n: number) => (WORDS[id] ? `${n} ${word(id, n)}` : `${word(id, n)} ×${n}`);
+
 const LIFE_MS = 3500;
 const ROOM = 340; // две бумажки рядом, px макета
 

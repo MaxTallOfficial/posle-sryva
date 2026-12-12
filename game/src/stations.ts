@@ -185,6 +185,8 @@ export class Stations {
   private ghost: View | null = null;
   private feedKey = '';
   scale = 1;
+  /** шапка и кнопки HUD в этом кадре (и уже опущенные бирки): бирки под них не заезжают */
+  private keepOut: { left: number; right: number; bottom: number }[] = [];
   /** лента HUD изменилась */
   onFeed: ((feed: FeedEntry[]) => void) | null = null;
   /** что-то изменилось в постройках — окно перерисуется */
@@ -368,6 +370,7 @@ export class Stations {
     this.sync(false);
     const now = this.now();
     this.scale = Number(getComputedStyle(this.d.layer).getPropertyValue('--s')) || 1;
+    this.keepOut = [...this.d.layer.querySelectorAll('.hh-top, .hh-menu, .hh-bell')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
     for (const v of this.views.values()) {
       v.t += dt;
       const b = this.base.buildings[v.id];
@@ -666,7 +669,7 @@ export class Stations {
       at = this.point(v, 'bubble');
     } else if (b && BUILDINGS[v.id][b.level - 1].queue > 0) {
       kind = 'idle';
-      html = MOON;
+      html = `${MOON}<span>Пусто</span>`;
       label = `${name}: очередь пуста`;
       at = this.point(v, 'bubble');
     }
@@ -684,7 +687,19 @@ export class Stations {
     }
     const s = this.project(at);
     el.hidden = !s;
-    if (s) el.style.transform = `translate(${s.x}px, ${s.y}px) scale(${this.scale})`;
+    if (s) el.style.transform = `translate(${s.x}px, ${this.below(el, s)}px) scale(${this.scale})`;
+  }
+
+  /** Низ бирки по вертикали: не выше края экрана и ниже шапки HUD, если попадает под неё */
+  private below(el: HTMLElement, at: { x: number; y: number }) {
+    const half = (el.offsetWidth * this.scale) / 2, h = el.offsetHeight * this.scale;
+    const left = at.x - half, right = at.x + half;
+    let y = Math.max(at.y, h + 8);
+    for (const r of this.keepOut) {
+      if (right > r.left - 4 && left < r.right + 4 && y - h < r.bottom + 8) y = r.bottom + 8 + h;
+    }
+    if (y !== at.y) this.keepOut.push({ left, right, bottom: y });
+    return y;
   }
 
   private jetonTap(v: View) {
