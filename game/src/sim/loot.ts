@@ -63,7 +63,7 @@ export function pocketLimit(id: string): number {
   return use || id === AMMO || id === KIT_ID ? stack(id) : 0
 }
 
-/** Что берётся с собой: выбранное в «Сборах»; ничего не выбрано — лечение, патроны, еда, ремнабор, состав. */
+/** Что берётся с собой: выбранное в «Сборах»; ничего не выбрано — лечение, патроны, еда, ремнабор (составу нужна своя кнопка). */
 function fillPockets(s: Shelter): Yield {
   const pockets: Yield = {}
   const take = (id: ResourceId): boolean => {
@@ -80,7 +80,7 @@ function fillPockets(s: Shelter): Yield {
   const gun = [s.wardrobe.equipped.weapon1, s.wardrobe.equipped.weapon2].some((id) => id && gearStats(id)?.mag !== undefined)
   const food = Object.values(RESOURCES).filter((r) => r.use?.food).map((r) => r.id as ResourceId)
     .sort((a, b) => s.storage.count(b) - s.storage.count(a))[0]
-  const order = [HEAL_ITEM.bandage, HEAL_ITEM.medkit, ...(gun ? [AMMO] : []), food, KIT_ID, 'med_tonic'] as ResourceId[]
+  const order = [HEAL_ITEM.bandage, HEAL_ITEM.medkit, ...(gun ? [AMMO] : []), food, KIT_ID] as ResourceId[]
   let used = 0
   for (const id of order) if (used < POCKETS && id && take(id)) used++
   return pockets
