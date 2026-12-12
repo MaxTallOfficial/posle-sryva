@@ -1,48 +1,57 @@
-// Окно «Склад» (ТЗ «Склад и настройки», раздел 1; макет A2 «Кассетница»).
-// Слева закладки разделов, в середине лоток с ячейками, справа карточка выбранной вещи: откуда, на что идёт, цена, продажа.
-// Продажа — тем же действием sim, что у торговца (trade_sell). На ПК окно по центру экрана.
+// Окно «Склад», Интерфейс 2.0, вариант C: ui-lab/ui2 C_storage, _sort, _select и их _pc.
+// Сверху название и разделы с сортировкой, слева сетка вещей, справа выбранная вещь и продажа; в режиме выбора — продажа пачкой.
+// Показано только то, что есть в sim. Продажа — тем же действием, что у торговца (trade_sell).
 import {
-  CATEGORIES, ITEM_NAME, MAX_TRADE, RESOURCES, TOOLS, categoryOf, entries, isRare, itemLinks, sellQuote, unitPrice,
+  ITEM_NAME, MAX_TRADE, RECIPES, RESOURCES, TOOLS, categoryOf, entries, isRare, itemLinks, sellQuote, unitPrice,
   type Category, type Links, type ResourceId, type Shelter, type Tool, type ToolId,
 } from '../sim/index.ts';
 import type { Opened } from '../saveStore';
 import { serverNow } from '../net';
-import { STORE_ICONS } from './storeIcons';
+import { device } from '../device';
+import { onPrefs, prefs } from './prefs';
+import './theme.css';
 import './storage.css';
 
 // тексты черновые — вычитывает копирайтер (design/Голос игры.md)
 export const ST = {
   title: 'Склад',
-  search: 'Поиск',
+  back: 'Назад',
   close: 'Закрыть',
-  cr: 'кр.',
-  pcs: (n: number) => `${n.toLocaleString('ru-RU')} шт.`,
+  search: 'Найти на складе',
+  cr: 'кредитов',
+  pcs: 'шт.',
+  sortBy: 'Сортировка',
+  sort: { chain: 'Сырьё и изделия', name: 'По названию', count: 'По количеству' },
+  pickMany: 'Выбрать вещи',
+  picked: 'Выбранное',
+  cancel: 'Отмена',
+  more: 'Подробнее',
+  fold: 'Свернуть',
   from: 'Откуда',
   to: 'Идёт на',
   price: 'Цена',
-  each: (p: number) => `${p.toLocaleString('ru-RU')} кр. за штуку`,
+  each: (p: number) => `${p.toLocaleString('ru-RU')} кр. за штуку`,
   was: (p: number) => `было ${p}`,
   where: 'Где взять?',
   sell: 'Продать',
-  all: 'Всё',
-  less: 'Меньше',
-  more: 'Больше',
+  sellFor: 'Продать за',
+  less: 'Меньше. Удержи, чтобы убавлять по 5',
+  plus: 'Больше. Удержи, чтобы добавлять по 5',
   noSale: 'Не продаётся',
-  ask: (n: number, name: string) => `${name}${n > 1 ? `, ${n.toLocaleString('ru-RU')} шт.` : ''} — продать?`,
+  ask: (n: number, name: string) => `${name}${n > 1 ? `, ${n.toLocaleString('ru-RU')} шт.` : ''} — продать?`,
+  askMany: 'Продать выбранное?',
   rare: 'Редкая вещь. Обратно не купить.',
+  rareMany: 'Среди вещей есть редкие. Обратно не купить.',
   no: 'Оставить',
   sold: (n: number, name: string, cr: number) =>
-    `Продано: ${name.charAt(0).toLowerCase()}${name.slice(1)} ×${n.toLocaleString('ru-RU')}, +${cr.toLocaleString('ru-RU')} кр.`,
+    `Продано: ${name.charAt(0).toLowerCase()}${name.slice(1)} ×${n.toLocaleString('ru-RU')}, +${cr.toLocaleString('ru-RU')} кр.`,
+  soldMany: (cr: number) => `Продано, +${cr.toLocaleString('ru-RU')} кр.`,
   durability: 'Прочность',
   power: 'Сила',
-  hits: (n: number) => (n <= 5 ? `Хватит на ${n} ${n === 1 ? 'удар' : n < 5 ? 'удара' : 'ударов'}` : ''),
+  hits: (n: number) => (n <= 5 ? `Хватит на ${n} ${n === 1 ? 'удар' : n > 0 && n < 5 ? 'удара' : 'ударов'}` : ''),
   empty: 'Склад пуст',
-  emptyHint: 'Всё, что добудешь, ляжет сюда',
   notFound: 'Ничего не нашлось',
   dash: '—',
-  cat: {
-    all: 'Все', materials: 'Материалы', parts: 'Детали', tools: 'Инструменты', weapons: 'Оружие', gear: 'Снаряжение', food: 'Припасы', harvest: 'Огород',
-  } as Record<'all' | Category, string>,
 };
 
 export interface StorageDeps {
@@ -63,21 +72,74 @@ export interface StorageWindow {
 }
 
 type Item = { key: string; id: ResourceId | ToolId; n: number; tool?: Tool };
+type Tab = 'all' | 'materials' | 'parts' | 'use' | 'tools' | 'harvest' | 'rare' | 'weapons' | 'gear';
+type Sort = keyof typeof ST.sort;
+
+/** Разделы в порядке макета; оружие и снаряжение (их место в гардеробе) видны, только если лежат на складе. */
+const TABS: [Tab, string][] = [
+  ['all', 'Всё'], ['materials', 'Материалы'], ['parts', 'Детали'], ['use', 'Расходники'], ['tools', 'Инструменты'],
+  ['harvest', 'Урожай'], ['rare', 'Ценное'], ['weapons', 'Оружие'], ['gear', 'Снаряжение'],
+];
+const GROUPS = TABS.filter(([t]) => t !== 'all' && t !== 'rare');
+const OF_CATEGORY: Record<Category, Tab> = { materials: 'materials', parts: 'parts', tools: 'tools', weapons: 'weapons', gear: 'gear', food: 'use', harvest: 'harvest' };
+
+const SORT_KEY = 'storage.sort';
+const loadSort = (): Sort => {
+  try {
+    const v = localStorage.getItem(SORT_KEY);
+    return v && v in ST.sort ? (v as Sort) : 'chain';
+  } catch {
+    return 'chain';
+  }
+};
+
+/** патроны — расходники (ТЗ склада 1.2), остальное — по разделу sim */
+const groupOf = (id: ResourceId | ToolId): Tab => (/(^|:)ammo_/.test(id) ? 'use' : OF_CATEGORY[categoryOf(id)]);
+
+/** «Сырьё и изделия»: за вещью идёт то, что из неё делают (по первому материалу рецепта), в порядке таблиц. */
+function chainOrder(): Map<string, number> {
+  const made = new Map<string, string[]>();
+  const products = new Set<string>();
+  for (const r of Object.values(RECIPES)) {
+    const base = Object.keys(r.cost)[0];
+    if (!base) continue;
+    for (const g of 'items' in r.gives ? Object.keys(r.gives.items) : [r.gives.tool]) {
+      if (g === base) continue;
+      made.set(base, [...(made.get(base) ?? []), g]);
+      products.add(g);
+    }
+  }
+  const out = new Map<string, number>();
+  const visit = (id: string) => {
+    if (out.has(id)) return;
+    out.set(id, out.size);
+    for (const g of made.get(id) ?? []) visit(g);
+  };
+  const all = [...Object.keys(RESOURCES), ...Object.keys(TOOLS)];
+  for (const id of all) if (!products.has(id)) visit(id);
+  for (const id of all) visit(id);
+  return out;
+}
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** поиск без учёта регистра, «е» = «ё» (ТЗ 1.3) */
 const norm = (t: string) => t.toLowerCase().replace(/ё/g, 'е');
-const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const SVG = {
-  search: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="#231C15" stroke-width="2.6"/><path d="M14.5 14.5L20 20" stroke="#231C15" stroke-width="3" stroke-linecap="round"/></svg>',
-  close: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#EFE4CC" stroke-width="3" stroke-linecap="round"/></svg>',
-  minus: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h14" stroke="#231C15" stroke-width="3" stroke-linecap="round"/></svg>',
-  plus: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" stroke="#231C15" stroke-width="3" stroke-linecap="round"/></svg>',
-  coin: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#E8B14A" stroke="#231C15" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#9A6A2C" stroke-width="1.8"/></svg>',
-  lock: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
-  crack: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z" fill="#F3E8CC" stroke="#231C15" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17v.5" stroke="#231C15" stroke-width="2.4" stroke-linecap="round"/></svg>',
-  empty: '<svg aria-hidden="true" width="56" height="56" viewBox="0 0 48 48"><path d="M6 18l18-9 18 9v20l-18 9-18-9z" fill="#3A473D" stroke="#111512" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 18l18 9 18-9M24 27v20" fill="none" stroke="#111512" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 13.5l18 9" stroke="#BDB39C" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+/** на ячейке: до 9 999 целиком, дальше «12,4 тыс.» */
+const short = (n: number) => (n < 10_000 ? String(n) : `${(Math.floor(n / 100) / 10).toLocaleString('ru-RU')} тыс.`);
+
+const svg = (w: number, h: number, box: string, body: string) => `<svg width="${w}" height="${h}" viewBox="${box}" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  back: svg(20, 20, '0 0 32 32', '<path d="M14 6L4 16l10 10v-6.4h14v-7.2H14z" fill="#DCE4EC"/>'),
+  close: svg(16, 16, '0 0 32 32', '<path d="M7 9.4L9.4 7 16 13.6 22.6 7 25 9.4 18.4 16l6.6 6.6-2.4 2.4-6.6-6.6L9.4 25 7 22.6l6.6-6.6z" fill="#DCE4EC"/>'),
+  search: svg(18, 18, '0 0 32 32', '<circle cx="14" cy="14" r="8.4" fill="none" stroke="#DCE4EC" stroke-width="3.4"/><path d="M20 20l7 7" stroke="#DCE4EC" stroke-width="4" stroke-linecap="round"/>'),
+  coin: (s: number) => svg(s, s, '0 0 32 32', '<ellipse cx="16" cy="18.4" rx="12" ry="10.6" fill="#A8661C"/><ellipse cx="16" cy="15.6" rx="12" ry="10.6" fill="#FFC24D"/><ellipse cx="16" cy="15.6" rx="8.4" ry="7.2" fill="none" stroke="#E0952B" stroke-width="1.6"/><path d="M11.6 17.6a4.4 4.4 0 0 1 8.8 0" stroke="#6E3F0E" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+  check: svg(16, 16, '0 0 32 32', '<path d="M4.6 16.6l3-3 5.4 5.4L24.4 7.6l3 3L13 25z" fill="currentColor"/>'),
+  down: svg(12, 8, '0 0 12 8', '<path d="M1 1.5l5 5 5-5" fill="none" stroke="#DCE4EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  tick: svg(16, 12, '0 0 16 12', '<path d="M1.5 6.5l4 4 9-9" fill="none" stroke="#EEF3F8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  empty: svg(56, 56, '0 0 48 48', '<path d="M6 18l18-9 18 9v20l-18 9-18-9z M6 18l18 9 18-9 M24 27v20" fill="none" stroke="#8291A5" stroke-width="2.5" stroke-linejoin="round"/>'),
 };
+const COIN_BADGE = `<span class="sw-coin">${ICON.coin(16)}</span>`;
 
 export function createStorageWindow(d: StorageDeps): StorageWindow {
   const back = document.createElement('div');
@@ -89,186 +151,387 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   box.setAttribute('aria-label', ST.title);
   back.append(box);
   d.layer.append(back);
-  back.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    if (e.target === back) close();
-  });
+  back.addEventListener('pointerdown', (e) => e.stopPropagation());
 
-  let tab: 'all' | Category = 'all';
+  let tab: Tab = 'all';
+  let sort: Sort = loadSort();
   let query = '';
+  let searching = false; // поле поиска на телефоне раскрывается по значку
   let picked: string | null = null;
   let count = 1;
   let asking = false;
-  let cols = 6; // ячеек в ряду лотка: по ширине окна, мерится после отрисовки
+  let details = false;
+  let menu = false;
+  let selecting = false;
+  const marked = new Set<string>();
   const s = (): Shelter => d.save.shelter;
 
+  // ---------- размер и устройство ----------
+  const layout = () => {
+    const pc = !device.touch;
+    const [w, h] = pc ? [1280, 720] : [844, 390];
+    // не меньше 1: цели не мельче 44 px даже в маленьком окне
+    const scale = Math.max(1, Math.min(1.6, innerWidth / w, innerHeight / h) * (prefs.ui / 100));
+    back.style.setProperty('--s', scale.toFixed(4));
+    box.classList.toggle('pc', pc);
+  };
+  const relayout = () => {
+    layout();
+    if (!back.hidden) render();
+  };
+  addEventListener('resize', layout);
+  device.onChange(relayout);
+  onPrefs(layout);
+  layout();
+
+  // ---------- вещи ----------
   function items(): Item[] {
     const out: Item[] = [];
     for (const [id, n] of entries(s().storage.snapshot())) if (n > 0) out.push({ key: id, id, n });
     s().base.tools.forEach((t, i) => out.push({ key: `tool:${i}`, id: t.def, n: 1, tool: t }));
     return out;
   }
-
   const nameOf = (id: ResourceId | ToolId) => ITEM_NAME[id] ?? id;
-  const pic = (id: string, size = 48) => {
+  const sellable = (it: Item) => !it.tool && !!RESOURCES[it.id as ResourceId]?.sell;
+  const inTab = (it: Item, t: Tab) => t === 'all' || (t === 'rare' ? !it.tool && isRare(it.id as ResourceId) : groupOf(it.id) === t);
+  const tierOf = (it: Item) => (it.tool ? Math.min(4, TOOLS[it.tool.def].tier) : 0);
+  const pic = (id: ResourceId | ToolId) => {
     const u = d.icon(id);
-    return u ? `<img src="${u}" alt="" width="${size}" height="${size}">` : `<span class="sw-noicon">${esc(nameOf(id as ResourceId)[0] ?? '?')}</span>`;
+    return u ? `<img src="${u}" alt="" draggable="false">` : `<span class="sw-noicon">${esc(nameOf(id)[0] ?? '?')}</span>`;
   };
+  const wear = (t: Tool) => `<i class="sw-bar${t.left <= 5 ? ' worn' : ''}"><b style="width:${Math.round((t.left / TOOLS[t.def].durability) * 100)}%"></b></i>`;
 
-  function cell(it: Item, sel: boolean) {
-    const t = it.tool;
-    const bar = t ? `<i class="sw-bar"><b style="width:${Math.round((t.left / TOOLS[t.def].durability) * 100)}%"></b></i>` : '';
-    const badge = t ? '' : `<em>${num(it.n)}</em>`;
-    return `<button type="button" class="sw-cell${sel ? ' on' : ''}${t && t.left <= 5 ? ' worn' : ''}" data-key="${esc(it.key)}" aria-label="${esc(nameOf(it.id))}${t ? '' : `, ${it.n}`}" aria-pressed="${sel}">${pic(it.id)}${badge}${bar}</button>`;
+  /** плашка вещи: рамка тира, точки тира, число */
+  function plate(it: Item, inner = '') {
+    const tier = tierOf(it);
+    const n = it.tool ? '' : ` data-n="${short(it.n)}"`;
+    return { attrs: `style="--q:var(--ui-tier-${tier});--d:${tier}"${n}`, html: `${pic(it.id)}${it.tool ? wear(it.tool) : ''}${inner}` };
   }
 
-  function toolRow(it: Item, sel: boolean) {
-    const t = it.tool!;
-    const max = TOOLS[t.def].durability;
-    return `<button type="button" class="sw-row${sel ? ' on' : ''}${t.left <= 5 ? ' worn' : ''}" data-key="${esc(it.key)}" aria-pressed="${sel}">
-      <span class="sw-rowpic">${pic(it.id, 40)}</span>
-      <span class="sw-rowmid"><b>${esc(nameOf(it.id))}</b><i class="sw-bar"><b style="width:${Math.round((t.left / max) * 100)}%"></b></i></span>
-      <span class="sw-rowdur">${t.left <= 5 ? SVG.crack : ''}<b>${t.left}</b>&nbsp;/ ${max}</span></button>`;
+  function cell(it: Item) {
+    const on = !selecting && it.key === picked;
+    const mark = selecting && marked.has(it.key);
+    const off = selecting && !sellable(it);
+    const p = plate(it, `${on ? '<i class="sw-v"></i>' : ''}${mark ? `<span class="sw-mark">${ICON.check}</span>` : ''}`);
+    const label = `${nameOf(it.id)}${it.tool ? `, прочность ${it.tool.left} из ${TOOLS[it.tool.def].durability}` : `, ${it.n}`}${off ? `, ${ST.noSale.toLowerCase()}` : ''}`;
+    const state = selecting ? `role="checkbox" aria-checked="${mark}"${off ? ' aria-disabled="true"' : ''}` : `aria-pressed="${on}"`;
+    return `<button type="button" class="sw-cell${on ? ' on' : ''}${mark ? ' mark' : ''}${off ? ' off' : ''}" data-key="${esc(it.key)}" ${state} aria-label="${esc(label)}" title="${esc(nameOf(it.id))}" ${p.attrs}>${p.html}</button>`;
   }
 
-  function tray(list: Item[]) {
-    const sel = picked;
-    if (!list.length) {
-      const all = items().length === 0;
-      return `<div class="sw-empty">${SVG.empty}<b>${all ? ST.empty : ST.notFound}</b>${all ? `<span>${ST.emptyHint}</span>` : ''}</div>`;
-    }
-    if (tab === 'tools') return `<div class="sw-rows">${list.map((it) => toolRow(it, it.key === sel)).join('')}</div>`;
-    const groups = CATEGORIES.map((c) => [c, list.filter((it) => categoryOf(it.id) === c)] as const).filter(([, l]) => l.length);
-    return groups.map(([c, l]) => {
-      // пустые гнёзда добивают ряд, чтобы лоток выглядел кассетницей
-      const pad = (cols - (l.length % cols)) % cols;
-      return `<div class="sw-group"><span class="sw-label">${ST.cat[c]}&nbsp;· ${l.length}</span><div class="sw-grid">${l.map((it) => cell(it, it.key === sel)).join('')}${'<span class="sw-hole"></span>'.repeat(pad)}</div></div>`;
+  function ordered(list: Item[]): Item[] {
+    const rank = chainOrder();
+    const chain = (a: Item, b: Item) => (rank.get(a.id) ?? rank.size) - (rank.get(b.id) ?? rank.size);
+    if (sort === 'name') return [...list].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), 'ru'));
+    if (sort === 'count') return [...list].sort((a, b) => b.n - a.n || chain(a, b));
+    return [...list].sort(chain);
+  }
+
+  function grid(list: Item[]) {
+    if (!list.length) return `<div class="sw-empty">${ICON.empty}<b>${ST.notFound}</b></div>`;
+    const sorted = ordered(list);
+    // «Ценное» идёт вперемешку по разделам, в остальных вкладках — разделы по порядку
+    const groups = GROUPS.map(([g, name]) => [name, sorted.filter((it) => groupOf(it.id) === g)] as const).filter(([, l]) => l.length);
+    return `<div class="sw-grid">${groups.map(([name, l], i) => `<div class="sw-label"><span>${name}</span><i></i>${i === 0 && !selecting && list.some(sellable) ? `<button type="button" data-act="select">${ST.pickMany}</button>` : ''}</div>${l.map(cell).join('')}`).join('')}</div>`;
+  }
+
+  // ---------- правая часть ----------
+  const askBlock = (title: string, note: string) =>
+    `<div class="sw-ask" role="alertdialog"><b>${esc(title)}</b><span>${note}</span><div><button type="button" class="sw-no" data-act="no">${ST.no}</button><button type="button" class="sw-go" data-act="yes">${ST.sell}</button></div></div>`;
+
+  function sumOf(): number {
+    const now = serverNow();
+    return items().filter((it) => marked.has(it.key)).reduce((a, it) => a + sellQuote(s(), it.id as ResourceId, it.n, now), 0);
+  }
+
+  function chosen() {
+    const list = ordered(items().filter((it) => marked.has(it.key)));
+    const thumbs = list.map((it) => {
+      const p = plate(it);
+      return `<span class="sw-plate" role="img" aria-label="${esc(`${nameOf(it.id)}, ${it.n}`)}" ${p.attrs}>${p.html}</span>`;
     }).join('');
+    const rare = list.some((it) => isRare(it.id as ResourceId));
+    const foot = asking
+      ? askBlock(ST.askMany, rare ? ST.rareMany : '')
+      : `<div class="sw-foot"><button type="button" class="sw-no" data-act="cancel">${ST.cancel}</button><button type="button" class="sw-go" data-act="sellMany" ${list.length ? '' : 'disabled'}>${ST.sellFor} <span class="m">${num(sumOf())}</span> ${COIN_BADGE}</button></div>`;
+    return `<aside class="sw-side"><h2>${ST.picked}</h2><div class="sw-thumbs">${thumbs}</div>${foot}</aside>`;
+  }
+
+  const sumOne = (it: Item) => sellQuote(s(), it.id as ResourceId, count, serverNow());
+
+  function info(it: Item) {
+    const links = itemLinks(it.id);
+    const line = (k: string, v: string) => `<div class="sw-line"><span>${k}</span><em>${v}</em></div>`;
+    let rows = '';
+    if (it.tool) rows += line(ST.power, String(TOOLS[it.tool.def].power));
+    rows += line(ST.from, esc(links.from.map((x) => x.name).slice(0, 3).join(', ') || ST.dash));
+    rows += line(ST.to, esc(links.to.slice(0, 4).join(', ') || ST.dash));
+    if (sellable(it)) {
+      const p = unitPrice(s(), it.id as ResourceId, serverNow());
+      rows += line(ST.price, `${ST.each(p.price)}${p.dropped ? ` <small>↓ ${ST.was(RESOURCES[it.id as ResourceId].sell!)}</small>` : ''}`);
+    }
+    return `<div class="sw-info">${rows}</div>`;
   }
 
   function card(it: Item | undefined) {
-    if (!it) return '<div class="sw-card sw-card-empty"></div>';
-    const links = itemLinks(it.id);
-    const from = links.from.map((x) => x.name).slice(0, 3).join(', ') || ST.dash;
-    const to = links.to.slice(0, 4).join(', ') || ST.dash;
-    const head = (sub: string) => `<div class="sw-head"><span class="sw-bigpic">${pic(it.id)}</span><span class="sw-title"><b>${esc(nameOf(it.id))}</b><span>${sub}</span></span></div>`;
-    const where = links.from.length ? `<button type="button" class="sw-where" data-act="where">${ST.where}</button>` : '';
-    const rowsLinks = `<div class="sw-line"><span>${ST.from}</span><em>${esc(from)}</em>${where}</div><div class="sw-line"><span>${ST.to}</span><em>${esc(to)}</em></div>`;
+    if (!it) return '<aside class="sw-side"></aside>';
+    const tier = tierOf(it);
+    const head = `<div class="sw-head"><span class="sw-plate big" style="--q:var(--ui-tier-${tier});--d:${tier}">${pic(it.id)}</span><h2>${esc(nameOf(it.id))}</h2></div>`;
+    let state = '';
     if (it.tool) {
       const t = it.tool, max = TOOLS[t.def].durability, hits = ST.hits(t.left);
-      return `<div class="sw-card">${head(hits ? `${SVG.crack}${hits}` : ST.pcs(1))}
-        <div class="sw-line"><span>${ST.durability}</span><i class="sw-bar wide"><b style="width:${Math.round((t.left / max) * 100)}%"></b></i><em class="r"><b>${t.left}</b>&nbsp;/ ${max}</em></div>
-        <div class="sw-line"><span>${ST.power}</span><em>${TOOLS[t.def].power}</em></div>
-        <hr>${rowsLinks}
-        <button type="button" class="sw-nosale" disabled>${SVG.lock}${ST.noSale}</button></div>`;
+      state = `<div class="sw-wear"><span>${ST.durability}</span>${wear(t)}<span class="m">${t.left} / ${max}</span></div>${hits ? `<p class="sw-warn">${hits}</p>` : ''}`;
     }
-    const id = it.id as ResourceId;
-    const base = RESOURCES[id]?.sell;
-    if (!base) return `<div class="sw-card">${head(ST.pcs(it.n))}${rowsLinks}<hr><button type="button" class="sw-nosale" disabled>${SVG.lock}${ST.noSale}</button></div>`;
-    const now = serverNow();
-    const p = unitPrice(s(), id, now);
-    count = Math.max(1, Math.min(count, it.n, MAX_TRADE));
-    const sum = sellQuote(s(), id, count, now);
-    const price = `${ST.each(p.price)}${p.dropped ? ` <small class="down">↓ ${ST.was(base)}</small>` : ''}`;
-    const confirm = asking
-      ? `<div class="sw-ask" role="alertdialog"><b>${esc(ST.ask(count, nameOf(id)))}</b><span>${ST.rare}</span><div><button type="button" class="j-btn dark" data-act="no"><b>${ST.no}</b></button><button type="button" class="j-btn amber" data-act="yes"><b>${ST.sell}</b></button></div></div>`
-      : '';
-    return `<div class="sw-card">${head(ST.pcs(it.n))}${rowsLinks}<hr>
-      <div class="sw-line"><span>${ST.price}</span><em>${price}</em></div>
-      <div class="sw-sell">
-        <span class="sw-step"><button type="button" data-act="less" aria-label="${ST.less}" ${count <= 1 ? 'disabled' : ''}>${SVG.minus}</button><b role="spinbutton" aria-valuenow="${count}">${count}</b><button type="button" data-act="more" aria-label="${ST.more}" ${count >= Math.min(it.n, MAX_TRADE) ? 'disabled' : ''}>${SVG.plus}</button></span>
-        <button type="button" class="sw-all" data-act="all">${ST.all}</button>
-        <b class="sw-sum">${num(sum)}&nbsp;${ST.cr}</b>
-      </div>
-      <button type="button" class="sw-go" data-act="sell">${ST.sell}</button>${confirm}</div>`;
+    const toggle = `<button type="button" class="sw-link" data-act="details" aria-expanded="${details}">${details ? ST.fold : ST.more}</button>`;
+    // «Где взять?» — в той же строке, чтобы всё помещалось в карточку телефона
+    const where = details && itemLinks(it.id).from.length ? `<button type="button" class="sw-link" data-act="where">${ST.where}</button>` : '';
+    let foot: string;
+    if (!sellable(it)) foot = `<div class="sw-foot"><button type="button" class="sw-no sw-nosale" disabled>${ST.noSale}</button></div>`;
+    else {
+      const max = Math.min(it.n, MAX_TRADE);
+      count = Math.max(1, Math.min(count, max));
+      foot = asking
+        ? askBlock(ST.ask(count, nameOf(it.id)), ST.rare)
+        : `<div class="sw-sell">
+          <button type="button" class="sw-step" data-step="-1" aria-label="${ST.less}" ${count <= 1 ? 'disabled' : ''}>−</button>
+          <span class="sw-qty" role="spinbutton" aria-valuenow="${count}"><b class="m">${count}</b><small>${ST.pcs}</small></span>
+          <button type="button" class="sw-step" data-step="1" aria-label="${ST.plus}" ${count >= max ? 'disabled' : ''}>+</button>
+          <button type="button" class="sw-go" data-act="sell">${ST.sellFor} <span class="m" data-sum>${num(sumOne(it))}</span> ${COIN_BADGE}</button>
+        </div>`;
+    }
+    return `<aside class="sw-side${details ? ' open' : ''}">${head}<div class="sw-body">${state}<div class="sw-links">${toggle}${where}</div>${details ? info(it) : ''}</div>${foot}</aside>`;
   }
 
-  function render(keepSearch = false) {
+  // ---------- отрисовка ----------
+  function visible() {
     const all = items();
-    const has = new Set(all.map((it) => categoryOf(it.id)));
-    if (tab !== 'all' && !has.has(tab)) tab = 'all';
     const q = norm(query.trim());
-    const list = all.filter((it) => (tab === 'all' || categoryOf(it.id) === tab) && (!q || norm(nameOf(it.id)).includes(q)));
-    if (!picked || !list.some((it) => it.key === picked)) picked = list[0]?.key ?? null;
-    const sel = list.find((it) => it.key === picked);
-    const tabs = (['all', ...CATEGORIES] as const).filter((c) => c === 'all' || has.has(c));
-    const searchEl = box.querySelector<HTMLInputElement>('.sw-search input');
-    const focused = keepSearch && document.activeElement === searchEl;
-    const caret = searchEl?.selectionStart ?? query.length;
+    return all.filter((it) => inTab(it, tab) && (!q || norm(nameOf(it.id)).includes(q)));
+  }
+
+  function render() {
+    const all = items();
+    const tabs = TABS.filter(([t]) => t === 'all' || all.some((it) => inTab(it, t)));
+    if (!tabs.some(([t]) => t === tab)) tab = 'all';
+    const list = visible();
+    if (!picked || !list.some((it) => it.key === picked)) picked = ordered(list)[0]?.key ?? null;
+    for (const k of marked) if (!all.some((it) => it.key === k && sellable(it))) marked.delete(k);
+    const pc = box.classList.contains('pc');
+
+    const old = box.querySelector<HTMLInputElement>('.sw-search input');
+    const focused = old && document.activeElement === old;
+    const caret = old?.selectionStart ?? query.length;
+    const scroll = box.querySelector('.sw-list')?.scrollTop ?? 0;
+    const tabScroll = box.querySelector('.sw-tabs')?.scrollLeft ?? 0;
+
+    const field = `<label class="sw-search">${ICON.search}<input type="text" enterkeyhint="search" placeholder="${ST.search}" aria-label="${ST.search}" value="${esc(query)}">${pc ? '<kbd>/</kbd>' : ''}</label>`;
+    const find = pc ? field
+      : `${searching ? field : ''}<button type="button" class="sw-ico" data-act="search" aria-label="${ST.search}" aria-expanded="${searching}">${ICON.search}</button>`;
+    const options = (Object.keys(ST.sort) as Sort[]).map((k) => `<button type="button" role="option" aria-selected="${k === sort}" data-sort="${k}">${ST.sort[k]}${k === sort ? ICON.tick : ''}</button>`).join('');
+
     box.innerHTML = `
       <header class="sw-top">
-        <b class="sw-name">${ST.title}</b>
-        <label class="sw-search">${SVG.search}<input type="search" placeholder="${ST.search}" value="${esc(query)}" aria-label="${ST.search}"></label>
-        <span class="sw-cr">${SVG.coin}<b>${num(s().credits)}</b><small>${ST.cr}</small></span>
-        <button type="button" class="sw-x" data-act="close" aria-label="${ST.close}">${SVG.close}</button>
+        <button type="button" class="sw-ico" data-act="back" aria-label="${ST.back}">${ICON.back}</button>
+        <h1>${ST.title}</h1>
+        <span class="sw-right">${find}
+          <span class="sw-cr" role="img" aria-label="${s().credits} ${ST.cr}">${ICON.coin(18)}<b class="m">${num(s().credits)}</b></span>
+          <button type="button" class="sw-ico" data-act="close" aria-label="${ST.close}">${ICON.close}</button></span>
       </header>
-      <nav class="sw-tabs" role="tablist">${tabs.map((c) => `<button type="button" role="tab" aria-selected="${c === tab}" data-tab="${c}">${STORE_ICONS[c] ?? ''}<span>${ST.cat[c]}</span></button>`).join('')}</nav>
-      <div class="sw-tray">${tray(list)}</div>
-      ${card(sel)}`;
-    const grid = box.querySelector<HTMLElement>('.sw-grid');
-    const n = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : cols;
-    if (n !== cols && n > 0) {
-      cols = n;
-      box.querySelector('.sw-tray')!.innerHTML = tray(list);
-    }
+      ${all.length ? `<div class="sw-filters">
+        <div class="sw-tabs" role="tablist">${tabs.map(([t, name]) => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${t}">${name}</button>`).join('')}</div>
+        <button type="button" class="sw-sort" data-act="menu" aria-haspopup="listbox" aria-expanded="${menu}" aria-label="${ST.sortBy}: ${ST.sort[sort]}"><span><small>${ST.sortBy}</small><b>${ST.sort[sort]}</b></span>${ICON.down}</button>
+      </div>
+      <div class="sw-main">
+        <div class="sw-left"><div class="sw-list">${grid(list)}</div>${pc ? `<div class="sw-keys"><kbd>Esc</kbd> ${ST.back}</div>` : ''}</div>
+        ${selecting ? chosen() : card(list.find((it) => it.key === picked))}
+      </div>
+      ${menu ? `<div class="sw-veil" data-act="menu"></div><div class="sw-menu" role="listbox" aria-label="${ST.sortBy}">${options}</div>` : ''}`
+      : `<div class="sw-empty">${ICON.empty}<b>${ST.empty}</b></div>`}`;
+
+    const listEl = box.querySelector('.sw-list');
+    if (listEl) listEl.scrollTop = scroll;
+    const tabsEl = box.querySelector('.sw-tabs');
+    if (tabsEl) tabsEl.scrollLeft = tabScroll;
     if (focused) {
-      const inp = box.querySelector<HTMLInputElement>('.sw-search input')!;
-      inp.focus();
-      inp.setSelectionRange(caret, caret);
+      const inp = box.querySelector<HTMLInputElement>('.sw-search input');
+      inp?.focus();
+      inp?.setSelectionRange(caret, caret);
     }
   }
+
+  // ---------- действия ----------
+  /** счётчик меняется на месте: кнопку под пальцем нельзя перерисовывать, пока её держат */
+  function step(delta: number) {
+    const it = items().find((x) => x.key === picked);
+    if (!it) return;
+    const max = Math.min(it.n, MAX_TRADE);
+    count = Math.max(1, Math.min(max, count + delta));
+    const q = box.querySelector('.sw-qty');
+    if (!q) return;
+    q.setAttribute('aria-valuenow', String(count));
+    q.querySelector('b')!.textContent = String(count);
+    box.querySelector('[data-sum]')!.textContent = num(sumOne(it));
+    box.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = count <= 1;
+    box.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = count >= max;
+  }
+
+  let wait = 0, repeat = 0, held = false;
+  const release = () => {
+    clearTimeout(wait);
+    clearInterval(repeat);
+  };
+  box.addEventListener('pointerdown', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-step]');
+    held = false;
+    release();
+    if (!b || e.button !== 0) return;
+    const dir = Number(b.dataset.step);
+    wait = window.setTimeout(() => {
+      held = true;
+      step(dir * 5);
+      repeat = window.setInterval(() => step(dir * 5), 200);
+    }, 450);
+  });
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  // долгое касание не должно открывать системное меню
+  box.addEventListener('contextmenu', (e) => e.preventDefault());
 
   box.addEventListener('input', (e) => {
     const t = e.target as HTMLInputElement;
     if (!t.matches('.sw-search input')) return;
     query = t.value;
-    render(true);
-  });
-  box.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('button');
-    if (!b) return;
-    if (b.dataset.tab) {
-      tab = b.dataset.tab as typeof tab;
-      picked = null;
-      asking = false;
-      return render();
-    }
-    if (b.dataset.key) {
-      if (picked !== b.dataset.key) count = 1;
-      picked = b.dataset.key;
-      asking = false;
-      return render();
-    }
-    const it = items().find((x) => x.key === picked);
-    const act = b.dataset.act;
-    if (act === 'close') return close();
-    if (!it) return;
-    const max = Math.min(it.n, MAX_TRADE);
-    if (act === 'less') count = Math.max(1, count - 1);
-    else if (act === 'more') count = Math.min(max, count + 1);
-    else if (act === 'all') count = max;
-    else if (act === 'where') {
-      close();
-      return d.where(it.id, itemLinks(it.id));
-    } else if (act === 'sell') {
-      if (isRare(it.id as ResourceId) && !asking) asking = true;
-      else return sell(it);
-    } else if (act === 'yes') return sell(it);
-    else if (act === 'no') asking = false;
+    asking = false;
     render();
   });
 
+  /** шаг назад: вопрос → список сортировки → выбор вещей → подробности → поиск → закрыть */
+  function goBack() {
+    if (asking) asking = false;
+    else if (menu) menu = false;
+    else if (selecting) {
+      selecting = false;
+      marked.clear();
+    } else if (details) details = false;
+    else if (searching || query) {
+      searching = false;
+      query = '';
+    } else return close();
+    render();
+  }
+
+  box.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button, .sw-veil');
+    if (!b) return;
+    const { tab: t, key, sort: so, step: st, act } = b.dataset;
+    if (st) {
+      // после удержания отпускание даёт ещё один click — его не считаем
+      if (!held || e.detail === 0) step(Number(st));
+      held = false;
+      return;
+    }
+    if (t) {
+      tab = t as Tab;
+      picked = null;
+      asking = false;
+      count = 1;
+      render();
+      box.querySelector('.sw-list')!.scrollTop = 0;
+      return;
+    }
+    if (so) {
+      sort = so as Sort;
+      menu = false;
+      try {
+        localStorage.setItem(SORT_KEY, sort);
+      } catch {
+        /* без хранилища выбор живёт до перезагрузки */
+      }
+      return render();
+    }
+    if (key) {
+      if (selecting) {
+        const it = items().find((x) => x.key === key);
+        if (!it || !sellable(it)) return;
+        if (!marked.delete(key)) marked.add(key);
+      } else if (picked !== key) {
+        picked = key;
+        count = 1;
+      }
+      asking = false;
+      return render();
+    }
+    if (act === 'close') return close();
+    if (act === 'back') return goBack();
+    if (act === 'menu') menu = !menu;
+    else if (act === 'search') {
+      searching = !searching;
+      if (!searching) query = '';
+      render();
+      if (searching) box.querySelector<HTMLInputElement>('.sw-search input')?.focus();
+      return;
+    } else if (act === 'select') {
+      selecting = true;
+      details = false;
+      asking = false;
+      marked.clear();
+    } else if (act === 'cancel') {
+      selecting = false;
+      marked.clear();
+    } else if (act === 'no') asking = false;
+    else if (act === 'details') details = !details;
+    else if (act === 'sellMany') {
+      if (items().some((it) => marked.has(it.key) && isRare(it.id as ResourceId))) asking = true;
+      else return sellMany();
+    } else if (act === 'yes' && selecting) return sellMany();
+    else {
+      const it = items().find((x) => x.key === picked);
+      if (!it) return;
+      if (act === 'where') {
+        close();
+        return d.where(it.id, itemLinks(it.id));
+      }
+      if (act === 'sell' && isRare(it.id as ResourceId)) asking = true;
+      else if (act === 'sell' || act === 'yes') return sell(it);
+    }
+    render();
+  });
+
+  /** продать n штук пачками не больше MAX_TRADE; возвращает, сколько ушло и за сколько */
+  function trade(id: ResourceId, n: number) {
+    let sold = 0, credits = 0;
+    while (sold < n) {
+      const part = Math.min(n - sold, MAX_TRADE);
+      const r = d.save.act({ t: 'trade_sell', item: id, count: part });
+      if (r.t !== 'trade_sell' || !r.ok) break;
+      sold += part;
+      credits += r.credits;
+    }
+    return { sold, credits };
+  }
+
+  function done(text: string) {
+    d.save.save();
+    d.say(text);
+    d.changed();
+  }
+
   function sell(it: Item) {
     asking = false;
-    const id = it.id as ResourceId;
-    const n = Math.min(count, it.n);
-    const r = d.save.act({ t: 'trade_sell', item: id, count: n });
-    if (r.t === 'trade_sell' && r.ok) {
-      d.save.save();
-      d.say(ST.sold(n, nameOf(id), r.credits));
+    const r = trade(it.id as ResourceId, Math.min(count, it.n));
+    if (r.sold) {
       count = 1;
-      d.changed();
+      done(ST.sold(r.sold, nameOf(it.id), r.credits));
     }
+    render();
+  }
+
+  function sellMany() {
+    asking = false;
+    let credits = 0;
+    for (const it of items()) if (marked.has(it.key) && sellable(it)) credits += trade(it.id as ResourceId, it.n).credits;
+    selecting = false;
+    marked.clear();
+    if (credits) done(ST.soldMany(credits));
     render();
   }
 
@@ -276,12 +539,12 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     if (back.hidden) return;
     if (e.code === 'Escape') {
       e.stopImmediatePropagation();
-      if (asking) {
-        asking = false;
-        render();
-      } else close();
+      e.preventDefault();
+      goBack();
     } else if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
       e.preventDefault();
+      searching = true;
+      render();
       box.querySelector<HTMLInputElement>('.sw-search input')?.focus();
     }
   }, true);
@@ -289,15 +552,20 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   function open(id?: ResourceId | ToolId) {
     tab = 'all';
     query = '';
-    asking = false;
+    searching = asking = details = menu = selecting = false;
+    marked.clear();
     count = 1;
     picked = id ? items().find((it) => it.id === id)?.key ?? null : null;
     back.hidden = false;
     document.body.classList.add('cw-open');
+    layout();
+    box.innerHTML = '';
     render();
+    if (id) box.querySelector('.sw-cell.on')?.scrollIntoView({ block: 'nearest' });
   }
   function close() {
     if (back.hidden) return;
+    release();
     back.hidden = true;
     document.body.classList.remove('cw-open');
   }

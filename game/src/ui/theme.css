@@ -16,6 +16,21 @@
   --ui-line-strong: #5A687A;
   --ui-track: #3A4757;
 
+  /* сплошные панели окон на весь экран */
+  --ui-panel: #111821;
+  --ui-panel-2: #17202B;
+  --ui-panel-on: #243140;
+  --ui-hair: #263241;
+  --ui-hair-2: #374657;
+  --ui-well: #0F151D;
+  /* цвет тира вещи: рамка ячейки (ТЗ 2.0, 3.3) */
+  --ui-tier-0: #8E99A8;
+  --ui-tier-1: #5ED36A;
+  --ui-tier-2: #4D9DFF;
+  --ui-tier-2p: #B27DFF;
+  --ui-tier-3: #FF9040;
+  --ui-tier-4: #35E3D0;
+
   --ui-red: #FF5A5F;
   --ui-green-bg: #1E6131;
   --ui-green: #5ED36A;
