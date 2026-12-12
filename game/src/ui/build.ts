@@ -1,19 +1,21 @@
 // Режим «Строить», Интерфейс 2.0 (макеты ui-lab/ui2: C_s_build, _place, _place_no): каталог построек,
 // потом «Поставить / Отмена» для новой. Правила — в sim/craft.ts и stations.ts. Тексты черновые.
-import { BUILDINGS, entries, type BuildingId } from '../sim/index.ts';
+import { BUILDINGS, CROPS, entries, type BuildingId } from '../sim/index.ts';
 import type { BedScene } from '../bedScene';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration, levelNeed } from '../strings';
+import { buildList } from './buildOrder.ts';
 import { ui } from './hudIcons';
 import './theme.css';
 import './hud.css';
 
-const ORDER: BuildingId[] = ['storage', 'sawmill', 'smelter', 'loom', 'kitchen', 'stonecutter', 'assembly_rig', 'forge', 'wardrobe'];
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const credits = (n: number) => {
   const d = n % 10, h = n % 100;
   return `${n.toLocaleString('ru-RU')} ${d === 1 && h !== 11 ? 'кредит' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'кредита' : 'кредитов'}`;
 };
+/** что растёт на грядке — по реестру культур */
+const cropList = () => Object.values(CROPS).flatMap((c) => Object.keys(c.yield)).map((k) => ITEM_NAME[k as keyof typeof ITEM_NAME].toLowerCase()).join(', ');
 const art = (src: string | null | undefined) => (src ? `<img src="${src}" alt="">` : '<span class="bb-noimg"></span>');
 const btn = (act: string, cls: string, html: string, key = '', off = false) =>
   `<button type="button" class="${cls}" data-act="${act}"${off ? ' aria-disabled="true"' : ''}>${html}${key ? `<kbd>${key}</kbd>` : ''}</button>`;
@@ -71,7 +73,7 @@ export function createBuildBar(
       `<button type="button" class="bb-card${dim ? ' dim' : ''}" ${attr} title="${esc(title)}"${off ? ' aria-disabled="true"' : ''}>
         ${art(src)}<span class="bb-name">${esc(name)}</span>${body}</button>`;
     const status = (icon: 'check' | 'lock', text: string) => `<span class="bb-state">${ui(icon, 14)}<span>${esc(text)}</span></span>`;
-    const cards = ORDER.map((id) => {
+    const cards = buildList().map((id) => {
       const def = BUILDINGS[id][0];
       const c = st.check(id);
       const time = st.base.tutorial && def.tutorial ? 'сразу' : duration(def.ms);
@@ -97,7 +99,7 @@ export function createBuildBar(
     const bedCard = offer ? card('data-bed="1"', 'Грядка', iconUrl('bed'), offer.why
       ? status('lock', offer.why)
       : `<span class="bb-cost${opts.credits() >= offer.price ? '' : ' lack'}">${credits(offer.price)}</span><span class="bb-time">сразу</span>`,
-      !!offer.why, !!offer.why, 'картофель и морковь, где угодно') : '';
+      !!offer.why, !!offer.why, `${cropList()}, где угодно`) : '';
     const scroll = root.querySelector('.bb-strip')?.scrollLeft ?? 0;
     root.innerHTML = `<div class="bb-title">${btn('done', 'bb-back', ui('back', 20))}<h2>Стройка</h2></div>
       <div class="bb-money">${ui('coin', 20)}<span>${opts.credits().toLocaleString('ru-RU')}</span></div>

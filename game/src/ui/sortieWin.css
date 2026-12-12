@@ -85,6 +85,7 @@
 .pr-guns h2 { margin-bottom: -4px; }
 .pr-arm h2 { margin-bottom: -3px; }
 .pr-pockets h2 { margin-bottom: 8px; }
+.so .pr-slot { display: flex; }
 .so .pr-row { display: flex; align-items: center; gap: 14px; padding: 0 14px; text-align: left; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
 .pr-row img, .pr-row .sw-shape, .pr-row svg { flex: none; object-fit: contain; }
 .pr-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -116,6 +117,9 @@
 .pr-tile > * { flex: none; }
 .pr-pick.weapon .pr-tile img, .pr-pick.weapon .pr-tile .sw-shape { width: 60px; height: 60px; }
 .pr-pick.weapon .pr-tile b { font-weight: 500; }
+/* карман: названия еды бывают в две строки; кнопки карточки с зазором, как в C_bag_item */
+.so .pr-pick.weapon.pocket .pr-tile { height: 128px; }
+.pr-pick.pocket .so-card .sw-go { margin-top: 12px; }
 .pr-stat { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 36px; box-shadow: inset 0 -1px 0 var(--ui-hair); }
 .pr-stat span { color: var(--ui-muted); }
 .pr-stat b { font-weight: 600; white-space: nowrap; }
@@ -135,6 +139,7 @@
   .so:not(.pc) .pr-bag { height: 72px; margin-top: 12px; }
   .so:not(.pc) .pr-pick.weapon .pr-tiles { gap: 12px 16px; padding-bottom: 8px; }
   .so:not(.pc) .pr-pick.weapon .pr-tile { height: 96px; }
+  .so:not(.pc) .pr-pick.weapon.pocket .pr-tile { height: 112px; }
   .so:not(.pc) .pr-pick.weapon .pr-tile img, .so:not(.pc) .pr-pick.weapon .pr-tile .sw-shape { width: 48px; height: 48px; }
 }
 /* узкий телефон (740): пять ячеек в ряд, как в макете, — за счёт зазоров */

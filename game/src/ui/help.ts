@@ -27,6 +27,7 @@ const ACT: Group = {
   rows: [
     [['Клик по вещи'], 'Подойти и взаимодействовать'],
     [['E'], 'Взаимодействовать с ближайшей вещью'],
+    [['I'], 'Открыть или закрыть склад'],
     [['Клик при работе'], 'Поставить в очередь, до 3 вещей'],
     [['Esc'], 'Закрыть окно'],
   ],
@@ -47,6 +48,22 @@ const CRAFT: Group = {
     [['Enter'], 'Сделать'],
     [['Q', 'E'], 'Листать вкладки'],
     [['R'], 'Улучшить'],
+  ],
+};
+/** клавиши — из sortieScene.ts и ui/sortieHud.ts; названия действий — как на кнопках вылазки */
+const SORTIE: Group = {
+  title: 'Вылазка',
+  rows: [
+    [['Пробел', 'J'], 'Атаковать'],
+    [['Клик'], 'Атаковать в сторону курсора'],
+    [['Q'], 'Сменить оружие'],
+    [['3'], 'Бинт'],
+    [['4'], 'Аптечка'],
+    [['C'], 'Пригнуться'],
+    [['V'], 'Поесть'],
+    [['R'], 'Починить снаряжение'],
+    [['Tab'], 'Рюкзак'],
+    [['Esc'], 'Меню вылазки'],
   ],
 };
 const T_MOVE: Group = {
@@ -134,7 +151,7 @@ export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null,
   pop.append(box);
   bindScale(box);
   function render() {
-    const cols = device.touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE], [ACT, CRAFT], [BUILD]];
+    const cols = device.touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE], [ACT, CRAFT], [BUILD, SORTIE]];
     box.innerHTML = `<header class="uw-top">
         <button type="button" class="uw-back" data-act="back" aria-label="${MN.back}">←</button>
         <h1>${MN.keys}</h1>

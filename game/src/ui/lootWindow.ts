@@ -7,7 +7,10 @@ import {
 
 const LT = {
   title: 'Обыск',
-  found: 'Находки',
+  /** рюкзак, оставшийся на месте гибели (loc.bag) */
+  body: 'Рюкзак павшего',
+  taken: 'Взято в рюкзак',
+  rest: 'Взято в рюкзак. Остальное не влезло',
   empty: 'Пусто',
   full: 'Не влезает: рюкзак полон',
 };
@@ -47,10 +50,12 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
     const kind = spot === undefined ? undefined : LOOT_SPOTS[spot]?.kind;
     const found = stacks(r.items);
     const size = bagSize(d.save.shelter);
+    // без номера места обыскали свой рюкзак с тела; найденное sim уже положил в рюкзак — так и пишем
+    const note = found.length ? (r.full ? LT.rest : LT.taken) : r.full ? LT.full : LT.empty;
     return `${header({ title: LT.title, close: true })}
       <div class="so-body so-cols">
         <section class="so-panel">
-          ${panelHead(kind ? SPOT[kind] : LT.found, r.full ? LT.full : found.length ? '' : LT.empty, !!r.full, boxPic(kind ? BOX[kind] : 'supply_box'))}
+          ${panelHead(kind ? SPOT[kind] : LT.body, note, !!r.full, boxPic(kind ? BOX[kind] : 'supply_box'))}
           <div class="so-rows"><div class="so-grid so-found">${cells(d, found, 10, 60, 44)}</div></div>
         </section>
         <section class="so-panel">
