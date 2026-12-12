@@ -1,7 +1,7 @@
 // Строки окон производства и стройки. Тексты черновые: финальные даст копирайтер (design/Голос игры.md).
 // Имена предметов совпадают с файлами art/export/icons.
 import { ITEM_NAME } from './sim/content.ts';
-import type { RecipeId } from './sim/index.ts';
+import { RECIPES, type RecipeId } from './sim/index.ts';
 
 // Имена ресурсов, инструментов, построек и точек — в content/core/*.json (поле name, у построек ещё note):
 // их, как и остальные данные, может поменять мод.
@@ -42,7 +42,12 @@ export function duration(ms: number): string {
 
 /** Имя рецепта: что получится. */
 export function recipeName(id: RecipeId): string {
-  return ITEM_NAME[id];
+  return ITEM_NAME[recipeItem(id)];
+}
+/** Вещь рецепта: у второго рецепта той же вещи (бинты в медпункте) свой id. */
+export function recipeItem(id: RecipeId) {
+  const g = RECIPES[id].gives;
+  return ('tool' in g ? g.tool : Object.keys(g.items)[0]) as keyof typeof ITEM_NAME;
 }
 
 /** Первая буква строчной: название шага или предмета внутри фразы */

@@ -36,7 +36,7 @@ import {
   BUILDINGS, RECIPES, advance, canBuild, entries, schedule,
   type Base, type BuildCheck, type BuildResult, type BuildingId, type EnqueueResult, type RecipeId, type ResourceId,
 } from './sim/index.ts';
-import { BUILDING_NAME, ITEM_NAME, MSG, duration } from './strings';
+import { BUILDING_NAME, ITEM_NAME, MSG, duration, recipeName, recipeItem } from './strings';
 import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
@@ -44,11 +44,11 @@ import { serverNow } from './net';
 
 // ---------- данные ----------
 const MODELS = import.meta.glob<string>(
-  '../../art/export/{storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
+  '../../art/export/{storage,kitchen,forge,medbay,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
   { query: '?url', import: 'default', eager: true },
 );
 const ICONS = import.meta.glob<string>(
-  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
+  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,medbay,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
   { query: '?url', import: 'default', eager: true },
 );
 /** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
@@ -81,6 +81,7 @@ export const CELLS: Record<BuildingId, [number, number]> = {
   kitchen: [3, 2],
   assembly_rig: [4, 3],
   forge: [3, 3],
+  medbay: [4, 3],
   wardrobe: [2, 1],
   stash_box: [2, 1],
 };
@@ -659,13 +660,13 @@ export class Stations {
       // бирка с названием постройки (C_home_ready): сколько заданий готово
       const n = Object.values(b.ready).reduce<number>((a, k) => a + k!, 0);
       html = `<span>${name}</span><b>Забрать ${n}</b>`;
-      label = `${name}: готово, ${ITEM_NAME[recipe]}. Забрать`;
+      label = `${name}: готово, ${recipeName(recipe)}. Забрать`;
       at = this.point(v, 'ready') ?? this.point(v, 'bubble');
     } else if (b && b.queue.length) {
       const [s] = schedule(this.base, v.id, now);
       kind = 'work';
       html = `${img(s.recipe)}<b>${duration(s.endsAt - now)}</b>`;
-      label = `${name}: ${ITEM_NAME[s.recipe]}, ${duration(s.endsAt - now)}`;
+      label = `${name}: ${recipeName(s.recipe)}, ${duration(s.endsAt - now)}`;
       at = this.point(v, 'bubble');
     } else if (b && BUILDINGS[v.id][b.level - 1].queue > 0) {
       kind = 'idle';
@@ -746,14 +747,14 @@ export class Stations {
       const [s] = b.queue.length ? schedule(this.base, id, now) : [];
       if (s) {
         out.push({
-          id: id + '.work', icon: 'clock', img: iconUrl(s.recipe), title: ITEM_NAME[s.recipe], sub: name,
-          right: { kind: 'timer', text: duration(s.endsAt - now) }, label: `${BUILDING_NAME[id]}: ${ITEM_NAME[s.recipe]}, ${duration(s.endsAt - now)}`,
+          id: id + '.work', icon: 'clock', img: iconUrl(recipeItem(s.recipe)), title: recipeName(s.recipe), sub: name,
+          right: { kind: 'timer', text: duration(s.endsAt - now) }, label: `${BUILDING_NAME[id]}: ${recipeName(s.recipe)}, ${duration(s.endsAt - now)}`,
         });
       }
       for (const [recipe, n] of Object.entries(b.ready) as [RecipeId, number][]) {
         out.push({
-          id: `${id}.ready.${recipe}`, icon: 'ready', img: iconUrl(recipe), title: n > 1 ? `${ITEM_NAME[recipe]} ×${n}` : ITEM_NAME[recipe],
-          sub: 'готово', ready: true, label: `${BUILDING_NAME[id]}: ${ITEM_NAME[recipe]} готово`, building: id,
+          id: `${id}.ready.${recipe}`, icon: 'ready', img: iconUrl(recipeItem(recipe)), title: n > 1 ? `${recipeName(recipe)} ×${n}` : recipeName(recipe),
+          sub: 'готово', ready: true, label: `${BUILDING_NAME[id]}: ${recipeName(recipe)} готово`, building: id,
         });
       }
     }

@@ -83,7 +83,8 @@
         "queue": 10,
         "speed": 1,
         "sec": 900
-      }
+      },
+      {"cost": {"res_planks": 40, "res_blocks": 20, "res_iron": 10}, "tutorial": false, "queue": 20, "speed": 1.5, "sec": 1800}
     ]
   },
   "smelter": {
@@ -149,7 +150,8 @@
         "queue": 0,
         "speed": 1,
         "sec": 3600
-      }
+      },
+      {"cost": {"res_planks": 120, "res_blocks": 80, "res_iron": 40}, "tutorial": false, "queue": 0, "speed": 1, "sec": 14400}
     ]
   },
   "forge": {
@@ -202,5 +204,6 @@
       { "cost": { "res_planks": 14, "res_iron": 4 }, "tutorial": false, "requires": { "building": "workbench", "level": 2 }, "queue": 0, "speed": 1, "sec": 300 },
       { "cost": { "res_planks": 20, "res_iron": 8, "res_cloth": 2 }, "tutorial": false, "requires": { "building": "workbench", "level": 3 }, "queue": 0, "speed": 1, "sec": 600 }
     ]
-  }
+  },
+  "medbay": {"name": "Медпункт", "note": "бинты, аптечки, составы", "levels": [{"cost": {"res_planks": 40, "res_blocks": 20, "res_iron": 10, "res_cloth": 10}, "tutorial": false, "requires": {"building": "assembly_rig", "level": 2}, "queue": 5, "speed": 1, "sec": 7200}]}
 }

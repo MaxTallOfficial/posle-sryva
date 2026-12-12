@@ -23,6 +23,7 @@ import type { Opened } from './saveStore';
 import {
   bedPhase, canDig, canMoveBed, digPrice, growth, seedFor, sellPrice,
   type Bed, type Shelter,
+ CROPS,
 } from './sim/index.ts';
 import { iconUrl, type Stations } from './stations';
 import { duration, ITEM_NAME, low, MSG } from './strings';
@@ -60,7 +61,7 @@ interface View {
 
 const OUTLINE_ID = 60;
 const CROP_IMG = () => `<img src="${iconUrl('bed_planted') ?? ''}" alt="">`;
-const cropName = (bed: Bed) => (bed.crop === 'carrot' ? ITEM_NAME.crop_carrot : ITEM_NAME.crop_potato);
+const cropName = (bed: Bed) => ITEM_NAME[Object.keys(CROPS[bed.crop ?? 'potato'].yield)[0] as keyof typeof ITEM_NAME];
 const TOP = 0.32; // ботва в полный рост — треть куста лещины, ~0,5 м (ТЗ 7.3: высота 0,15–0,5)
 const REASON = { no_shovel: MSG.needShovel, no_credits: MSG.noCredits, exists: MSG.bedExists } as const;
 

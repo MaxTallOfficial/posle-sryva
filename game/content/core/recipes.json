@@ -357,5 +357,11 @@
         "bp_cloth": 1
       }
     }
-  }
+  },
+  "food_carrot_salad": {"building": "kitchen", "cost": {"crop_carrot": 2}, "sec": 120, "gives": {"items": {"food_carrot_salad": 1}}},
+  "food_corn_porridge": {"building": "kitchen", "cost": {"crop_corn": 2, "crop_potato": 1}, "sec": 240, "gives": {"items": {"food_corn_porridge": 1}}},
+  "food_pumpkin_stew": {"building": "kitchen", "cost": {"crop_pumpkin": 1, "crop_carrot": 1}, "sec": 360, "gives": {"items": {"food_pumpkin_stew": 1}}},
+  "med_bandage_bay": {"building": "medbay", "cost": {"res_cloth": 2}, "sec": 120, "gives": {"items": {"med_bandage": 5}}},
+  "med_kit": {"building": "medbay", "cost": {"med_bandage": 2, "herb_chamomile": 1, "res_meds": 1}, "sec": 300, "gives": {"items": {"med_kit": 1}}},
+  "med_tonic": {"building": "medbay", "cost": {"herb_chamomile": 2, "crop_corn": 1}, "sec": 300, "gives": {"items": {"med_tonic": 1}}}
 }

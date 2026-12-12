@@ -24,7 +24,7 @@ const TABLES = {
     rows: [[25, ['res_wire'], 2, 5], [24, ['part_control_1'], 1, 2], [15, ['res_copper'], 2, 4]] as Row[],
   },
   household: {
-    finds: [1, 2], core: 0,
+    finds: [1, 2], core: 0, meds: 0.05,
     rows: [[18, ['res_cloth', 'res_flax'], 2, 4], [15, SCRAP, 2, 4], [14, ['seed_potato', 'seed_carrot'], 2, 4], [10, ['food_canned'], 1, 2], [8, ['med_bandage'], 1, 2], [5, ['ammo_scrap'], 5, 10]] as Row[],
   },
   cargo: {
@@ -119,6 +119,7 @@ function roll(kind: keyof typeof TABLES, random: () => number): Yield {
     addTo(found, { [items[Math.floor(random() * items.length)]]: min + Math.floor(random() * (max - min + 1)) })
   }
   if (table.core && random() < table.core) addTo(found, { core_simple: 1 })
+  if ('meds' in table && random() < table.meds) addTo(found, { res_meds: 1 })
   return found
 }
 

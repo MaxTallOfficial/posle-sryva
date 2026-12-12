@@ -12,5 +12,8 @@
       "crop_carrot": 4
     },
     "sec": 1800
-  }
+  },
+  "corn": {"seed": "seed_corn", "yield": {"crop_corn": 3}, "sec": 3600},
+  "pumpkin": {"seed": "seed_pumpkin", "yield": {"crop_pumpkin": 1}, "sec": 14400},
+  "chamomile": {"seed": "seed_chamomile", "yield": {"herb_chamomile": 2}, "sec": 5400}
 }
