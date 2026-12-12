@@ -12,7 +12,7 @@ const CLASSES: readonly ArmorClass[] = ['light', 'armored', 'heavy', 'super']
 export interface Enemy {
   name: string
   hp: number
-  /** урон по герою за удар (у опрыскивателя — облаком, пока одним ударом) */
+  /** урон по герою за удар; с cloud — в секунду, пока герой в облаке */
   dmg: number
   armor: ArmorClass
   bleeds?: boolean
@@ -30,6 +30,8 @@ export interface Enemy {
   lose?: number
   leash?: number
   attack: { kind: 'touch' | 'cone' | 'shot' | 'circle'; reach: number; angle?: number; windup: number; pause: number }
+  /** облако на месте удара: сколько секунд держится и на сколько травит */
+  cloud?: { sec: number; poison: number }
   /** рывок по прямой: с какого расстояния начинает, длина, скорость */
   rush?: { min: number; max: number; length: number; speed: number; windup?: number; dmg?: number }
 }

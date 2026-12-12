@@ -7,7 +7,7 @@ export const HERO_RADIUS = 0.35
 /** Следующий замах по герою — не раньше чем через столько после удара (§3.2, одна атака за раз). */
 export const ATTACK_GAP = 0.7
 
-export type Mode = 'idle' | 'chase' | 'windup' | 'rush' | 'pause' | 'return'
+export type Mode = 'idle' | 'chase' | 'windup' | 'rush' | 'spray' | 'pause' | 'return'
 
 export interface Machine extends Point {
   id: number
@@ -23,15 +23,17 @@ export interface Machine extends Point {
   lost: number
   rushing: boolean
   struck: boolean
+  /** на сколько секунд отравить героя в этом шаге (0 — нет): сцена передаёт в poison() */
+  poison: number
   broken?: { sensor?: boolean; drive?: boolean }
 }
 
-export interface Hero extends Point { moving: boolean; crouch: boolean; visible: boolean }
+export interface Hero extends Point { moving: boolean; crouch: boolean; visible: boolean; poisoned?: boolean }
 /** Очередь атак: кто сейчас замахивается и сколько ждать следующему. */
 export interface Director { busy: number | null; cool: number }
 
 export const makeMachine = (id: number, at: Point, face: Point = { x: 0, z: 1 }): Machine =>
-  ({ id, x: at.x, z: at.z, face, home: { x: at.x, z: at.z }, last: { x: at.x, z: at.z }, mode: 'idle', speed: 0, t: 0, lost: 0, rushing: false, struck: false })
+  ({ id, x: at.x, z: at.z, face, home: { x: at.x, z: at.z }, last: { x: at.x, z: at.z }, mode: 'idle', speed: 0, t: 0, lost: 0, rushing: false, struck: false, poison: 0 })
 export const makeDirector = (): Director => ({ busy: null, cool: 0 })
 export const tickDirector = (d: Director, dt: number): void => { d.cool = Math.max(0, d.cool - dt) }
 
@@ -88,6 +90,7 @@ function release(m: Machine, d: Director, def: Enemy): void {
 
 /** Шаг машины. Возвращает урон по герою, если в этот шаг она попала, иначе 0. */
 export function stepMachine(m: Machine, def: Enemy, hero: Hero, d: Director, dt: number): number {
+  m.poison = 0
   const sees = notices(m, def, hero)
   m.lost = sees ? 0 : m.lost + dt
   if (sees) m.last = { x: hero.x, z: hero.z }
@@ -109,7 +112,7 @@ export function stepMachine(m: Machine, def: Enemy, hero: Hero, d: Director, dt:
       const rush = !!def.rush && far >= def.rush.min && far <= def.rush.max
       const near = far <= def.attack.reach
       const aimed = def.attack.kind === 'circle' || Math.abs(angleTo(m, hero)) < 0.35
-      if ((rush || near) && aimed && hero.visible && d.busy === null && d.cool === 0) {
+      if ((rush || near) && aimed && hero.visible && !(def.cloud && hero.poisoned) && d.busy === null && d.cool === 0) {
         d.busy = m.id
         m.mode = 'windup'
         m.rushing = rush
@@ -125,6 +128,7 @@ export function stepMachine(m: Machine, def: Enemy, hero: Hero, d: Director, dt:
       // направление удара зафиксировано в начале замаха: от него уходят шагом
       if ((m.t -= dt) > 0) return 0
       if (m.rushing) { m.mode = 'rush'; m.t = def.rush!.length; return 0 }
+      if (def.cloud) { m.mode = 'spray'; m.t = def.cloud.sec; return 0 }
       release(m, d, def)
       return hits(m, def, hero) ? def.dmg : 0
     case 'rush': {
@@ -136,6 +140,14 @@ export function stepMachine(m: Machine, def: Enemy, hero: Hero, d: Director, dt:
       if (!m.struck && dist(m, hero) <= def.attack.reach) { m.struck = true; dmg = def.rush!.dmg ?? def.dmg }
       if (m.t <= 1e-9) release(m, d, def)
       return dmg
+    }
+    case 'spray': {
+      // облако стоит там, куда пшикнули: вышел из конуса — не задевает
+      const step = Math.min(dt, m.t)
+      const inside = hits(m, def, hero)
+      if (inside) m.poison = def.cloud!.poison
+      if ((m.t -= step) <= 1e-9) release(m, d, def)
+      return inside ? def.dmg * step : 0
     }
     case 'pause':
       if ((m.t -= dt) <= 0) m.mode = 'chase'

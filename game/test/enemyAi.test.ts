@@ -1,7 +1,7 @@
 // Поведение машин (sim/enemyAi.ts): зрение и слух, погоня, замах, рывок, одна атака за раз.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENEMIES, makeMachine, makeDirector, tickDirector, stepMachine, notices, type Hero, type Machine, type Director, type Enemy } from '../src/sim/index.ts';
+import { ENEMIES, makeMachine, makeDirector, tickDirector, stepMachine, notices, type Hero, type Machine, type Director, type Enemy, makeHealth, tickHealth, poison, poisonSpeed } from '../src/sim/index.ts';
 
 const hero = (x: number, z: number, o: Partial<Hero> = {}): Hero => ({ x, z, moving: false, crouch: false, visible: true, ...o });
 const mower = ENEMIES.mower;
@@ -54,6 +54,20 @@ test('замахивается по герою только одна', () => {
   run(b, mower, h, d, 0.2);
   assert.equal(a.mode, 'windup');
   assert.equal(b.mode, 'chase');
+});
+
+test('облако опрыскивателя: 2 с по 6 в секунду, травит; отравленного новым не поливает', () => {
+  const m = makeMachine(1, { x: 0, z: 0 });
+  const d = makeDirector();
+  const h = hero(0, 4);
+  const hp = makeHealth();
+  let dmg = 0;
+  for (let i = 0; i < 80; i++) { tickDirector(d, 0.05); tickHealth(hp, 0.05); dmg += stepMachine(m, ENEMIES.sprayer, { ...h, poisoned: hp.poisonLeft > 0 }, d, 0.05); if (m.poison) poison(hp, m.poison); }
+  assert.ok(Math.abs(dmg - 12) < 0.4, String(dmg));
+  assert.ok(hp.poisonLeft > 0);
+  assert.equal(poisonSpeed(hp), 1 / 1.5);
+  run(m, ENEMIES.sprayer, hero(0, 4, { poisoned: true }), d, 5);
+  assert.notEqual(m.mode, 'windup');
 });
 
 test('бросает погоню без видимости и возвращается на место', () => {
