@@ -176,5 +176,21 @@
 }
 @media (max-height: 380px) {
   .sw:not(.pc) .sw-side { padding-bottom: calc(16px + var(--xb)); }
+  .sw:not(.pc) .sw-side:not(.open) .sw-desc { -webkit-line-clamp: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .sw .sw-cell { transition: none; } }
+
+/* новое с прошлого раза: жёлтая мигающая точка */
+.sw-new { position: absolute; left: 6px; top: 6px; z-index: 2; width: 8px; height: 8px; border-radius: 50%; background: #FFD23F; box-shadow: 0 0 0 1.5px var(--ui-ink), 0 0 5px 1px rgba(255, 210, 63, .6); animation: sw-beat 1.4s ease-in-out infinite; }
+.sw-new::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #FFD23F; animation: sw-ring 1.4s ease-out infinite; }
+@keyframes sw-beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.15); } }
+@keyframes sw-ring { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sw-new, .sw-new::after { animation: none; } .sw-new::after { opacity: 0; } }
+
+/* «Не продавать»: значок на ячейке, подпись у разделителя, галочка в карточке */
+.sw-lock { position: absolute; right: 3px; top: 3px; z-index: 1; line-height: 0; }
+.sw-legend { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sw .sw-keep { min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: var(--t15); font-weight: 500; white-space: nowrap; }
+.sw-links { flex-wrap: wrap; column-gap: 16px; }
+.sw-desc { margin: 0; font-size: var(--t15); line-height: 1.4; color: var(--ui-muted); }
+.sw-side:not(.open) .sw-desc { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

@@ -2,7 +2,7 @@
 // Сверху название и разделы с сортировкой, слева сетка вещей, справа выбранная вещь и продажа; в режиме выбора — продажа пачкой.
 // Показано только то, что есть в sim. Продажа — тем же действием, что у торговца (trade_sell).
 import {
-  ITEM_NAME, MAX_TRADE, RECIPES, RESOURCES, TOOLS, categoryOf, entries, isRare, itemLinks, sellQuote, unitPrice,
+  ITEM_NAME, MAX_TRADE, RECIPES, RESOURCES, TOOLS, categoryOf, entries, isLocked, isRare, itemLinks, sellQuote, toolSellPrice, unitPrice, unseen,
   type Category, type Links, type ResourceId, type Shelter, type Tool, type ToolId,
 } from '../sim/index.ts';
 import type { Opened } from '../saveStore';
@@ -21,7 +21,8 @@ export const ST = {
   cr: 'кредитов',
   pcs: 'шт.',
   sortBy: 'Сортировка',
-  sort: { chain: 'Сырьё и изделия', name: 'По названию', count: 'По количеству' },
+  sort: { chain: 'Сырьё и изделия', name: 'По названию', count: 'По количеству', fresh: 'Новые сверху' },
+  chainHint: 'Сырьё рядом с тем, что из него делают',
   pickMany: 'Выбрать вещи',
   picked: 'Выбранное',
   cancel: 'Отмена',
@@ -52,6 +53,11 @@ export const ST = {
   empty: 'Склад пуст',
   notFound: 'Ничего не нашлось',
   dash: '—',
+  lock: 'Не продавать',
+  locked: 'Отмечено «Не продавать»',
+  mending: 'Чинится',
+  fresh: 'Новое',
+  freshCount: (n: number) => `Новых с прошлого раза: ${n}`,
 };
 
 export interface StorageDeps {
@@ -137,6 +143,8 @@ const ICON = {
   check: svg(16, 16, '0 0 32 32', '<path d="M4.6 16.6l3-3 5.4 5.4L24.4 7.6l3 3L13 25z" fill="currentColor"/>'),
   down: svg(12, 8, '0 0 12 8', '<path d="M1 1.5l5 5 5-5" fill="none" stroke="#DCE4EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'),
   tick: svg(16, 12, '0 0 16 12', '<path d="M1.5 6.5l4 4 9-9" fill="none" stroke="#EEF3F8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  nosell: (s: number) => svg(s, s, '0 0 32 32', '<circle cx="16" cy="16" r="11.5" fill="none" stroke="#DCE4EC" stroke-width="3"/><path d="M12.6 17.4a3.4 3.4 0 0 1 6.8 0" stroke="#DCE4EC" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M6.6 25.4L25.4 6.6" stroke="#0A0E13" stroke-width="7" stroke-linecap="round"/><path d="M6.6 25.4L25.4 6.6" stroke="#DCE4EC" stroke-width="3" stroke-linecap="round"/>'),
+  box: (on: boolean) => svg(20, 20, '0 0 20 20', `<rect x="2" y="2" width="16" height="16" fill="${on ? '#DCE4EC' : 'none'}" stroke="#DCE4EC" stroke-width="2"/>${on ? '<path d="M5 10.5l3.4 3.4L15 7" fill="none" stroke="#0A0E13" stroke-width="2.6"/>' : ''}`),
   empty: svg(56, 56, '0 0 48 48', '<path d="M6 18l18-9 18 9v20l-18 9-18-9z M6 18l18 9 18-9 M24 27v20" fill="none" stroke="#8291A5" stroke-width="2.5" stroke-linejoin="round"/>'),
 };
 const COIN_BADGE = `<span class="sw-coin">${ICON.coin(16)}</span>`;
@@ -192,7 +200,18 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     return out;
   }
   const nameOf = (id: ResourceId | ToolId) => ITEM_NAME[id] ?? id;
-  const sellable = (it: Item) => !it.tool && !!RESOURCES[it.id as ResourceId]?.sell;
+  /** номер инструмента в мастерской: по нему его продают */
+  const toolAt = (it: Item) => Number(it.key.slice(5));
+  const mending = (it: Item) => {
+    const job = s().repair;
+    return !!it.tool && !!job && 'tool' in job && job.key === it.id;
+  };
+  /** у вещи есть цена продажи — тогда ей есть смысл ставить «Не продавать» */
+  const priced = (it: Item) => (it.tool ? toolSellPrice(s(), toolAt(it)) !== null : !!RESOURCES[it.id as ResourceId]?.sell);
+  const locked = (it: Item) => isLocked(s(), it.id);
+  const sellable = (it: Item) => priced(it) && !locked(it) && !mending(it);
+  /** дорогое продаётся с вопросом: редкие вещи и инструменты второго тира и выше */
+  const precious = (it: Item) => (it.tool ? TOOLS[it.tool.def].tier >= 2 : isRare(it.id as ResourceId));
   const inTab = (it: Item, t: Tab) => t === 'all' || (t === 'rare' ? !it.tool && isRare(it.id as ResourceId) : groupOf(it.id) === t);
   const tierOf = (it: Item) => (it.tool ? Math.min(4, TOOLS[it.tool.def].tier) : 0);
   const pic = (id: ResourceId | ToolId) => {
@@ -212,17 +231,22 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const on = !selecting && it.key === picked;
     const mark = selecting && marked.has(it.key);
     const off = selecting && !sellable(it);
-    const p = plate(it, `${on ? '<i class="sw-v"></i>' : ''}${mark ? `<span class="sw-mark">${ICON.check}</span>` : ''}`);
-    const label = `${nameOf(it.id)}${it.tool ? `, прочность ${it.tool.left} из ${TOOLS[it.tool.def].durability}` : `, ${it.n}`}${off ? `, ${ST.noSale.toLowerCase()}` : ''}`;
+    const lock = locked(it);
+    const fresh = unseen(s(), it.id);
+    const p = plate(it, `${fresh ? `<b class="sw-new" title="${ST.freshCount(fresh)}"></b>` : ''}${lock ? `<span class="sw-lock" title="${ST.lock}">${ICON.nosell(18)}</span>` : ''}${on ? '<i class="sw-v"></i>' : ''}${mark ? `<span class="sw-mark">${ICON.check}</span>` : ''}`);
+    const label = `${nameOf(it.id)}${it.tool ? `, прочность ${it.tool.left} из ${TOOLS[it.tool.def].durability}` : `, ${it.n}`}${fresh ? `, ${ST.fresh.toLowerCase()}` : ''}${lock ? `, ${ST.lock.toLowerCase()}` : off ? `, ${ST.noSale.toLowerCase()}` : ''}`;
     const state = selecting ? `role="checkbox" aria-checked="${mark}"${off ? ' aria-disabled="true"' : ''}` : `aria-pressed="${on}"`;
     return `<button type="button" class="sw-cell${on ? ' on' : ''}${mark ? ' mark' : ''}${off ? ' off' : ''}" data-key="${esc(it.key)}" ${state} aria-label="${esc(label)}" title="${esc(nameOf(it.id))}" ${p.attrs}>${p.html}</button>`;
   }
+
+  const arrived = (it: Item) => s().got[it.id]?.at ?? 0;
 
   function ordered(list: Item[]): Item[] {
     const rank = chainOrder();
     const chain = (a: Item, b: Item) => (rank.get(a.id) ?? rank.size) - (rank.get(b.id) ?? rank.size);
     if (sort === 'name') return [...list].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), 'ru'));
     if (sort === 'count') return [...list].sort((a, b) => b.n - a.n || chain(a, b));
+    if (sort === 'fresh') return [...list].sort((a, b) => arrived(b) - arrived(a) || chain(a, b));
     return [...list].sort(chain);
   }
 
@@ -231,7 +255,10 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const sorted = ordered(list);
     // «Ценное» идёт вперемешку по разделам, в остальных вкладках — разделы по порядку
     const groups = GROUPS.map(([g, name]) => [name, sorted.filter((it) => groupOf(it.id) === g)] as const).filter(([, l]) => l.length);
-    return `<div class="sw-grid">${groups.map(([name, l], i) => `<div class="sw-label"><span>${name}</span><i></i>${i === 0 && !selecting && list.some(sellable) ? `<button type="button" data-act="select">${ST.pickMany}</button>` : ''}</div>${l.map(cell).join('')}`).join('')}</div>`;
+    // «Новые сверху»: выше тот раздел, куда пришло позже
+    if (sort === 'fresh') groups.sort((a, b) => arrived(b[1][0]) - arrived(a[1][0]));
+    const legend = list.some(locked) ? `<span class="sw-legend">${ICON.nosell(14)}${ST.lock}</span>` : '';
+    return `<div class="sw-grid">${groups.map(([name, l], i) => `<div class="sw-label"><span>${name}</span><i></i>${i === 0 ? legend : ''}${i === 0 && !selecting && list.some(sellable) ? `<button type="button" data-act="select">${ST.pickMany}</button>` : ''}</div>${l.map(cell).join('')}`).join('')}</div>`;
   }
 
   // ---------- правая часть ----------
@@ -241,7 +268,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
 
   function sumOf(): number {
     const now = serverNow();
-    return items().filter((it) => marked.has(it.key)).reduce((a, it) => a + sellQuote(s(), it.id as ResourceId, it.n, now), 0);
+    return items().filter((it) => marked.has(it.key))
+      .reduce((a, it) => a + (it.tool ? toolSellPrice(s(), toolAt(it)) ?? 0 : sellQuote(s(), it.id as ResourceId, it.n, now)), 0);
   }
 
   function chosen() {
@@ -250,14 +278,14 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
       const p = plate(it);
       return `<span class="sw-plate" role="img" aria-label="${esc(`${nameOf(it.id)}, ${it.n}`)}" ${p.attrs}>${p.html}</span>`;
     }).join('');
-    const rare = list.some((it) => isRare(it.id as ResourceId));
+    const rare = list.some(precious);
     const foot = asking
       ? askBlock(ST.askMany, rare ? ST.rareMany : '', sumOf())
       : `<div class="sw-foot"><button type="button" class="sw-no" data-act="cancel">${ST.cancel}</button><button type="button" class="sw-go" data-act="sellMany" ${list.length ? '' : 'disabled'}>${forSum(sumOf())}</button></div>`;
     return `<aside class="sw-side"><h2>${ST.picked}</h2><div class="sw-thumbs">${thumbs}</div>${foot}</aside>`;
   }
 
-  const sumOne = (it: Item) => sellQuote(s(), it.id as ResourceId, count, serverNow());
+  const sumOne = (it: Item) => (it.tool ? toolSellPrice(s(), toolAt(it)) ?? 0 : sellQuote(s(), it.id as ResourceId, count, serverNow()));
 
   function info(it: Item) {
     const links = itemLinks(it.id);
@@ -266,7 +294,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     if (it.tool) rows += line(ST.power, String(TOOLS[it.tool.def].power));
     rows += line(ST.from, esc(links.from.map((x) => x.name).slice(0, 3).join(', ') || ST.dash));
     rows += line(ST.to, esc(links.to.slice(0, 4).join(', ') || ST.dash));
-    if (sellable(it)) {
+    if (!it.tool && priced(it)) {
       const p = unitPrice(s(), it.id as ResourceId, serverNow());
       rows += line(ST.price, `${ST.each(p.price)}${p.dropped ? ` <small>↓ ${ST.was(RESOURCES[it.id as ResourceId].sell!)}</small>` : ''}`);
     }
@@ -283,25 +311,34 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
       state = `<div class="sw-wear"><span>${ST.durability}</span>${wear(t)}<span class="m">${t.left} / ${max}</span></div>${hits ? `<p class="sw-warn">${hits}</p>` : ''}`;
     }
     const toggle = `<button type="button" class="sw-link" data-act="details" aria-expanded="${details}">${details ? ST.fold : ST.more}</button>`;
-    // «Где взять?» — в той же строке, чтобы всё помещалось в карточку телефона
+    // «Где взять?» — в той же строке, чтобы всё помещалось в карточку телефона; замок в подробностях уступает ей место
     const where = details && itemLinks(it.id).from.length ? `<button type="button" class="sw-link" data-act="where">${ST.where}</button>` : '';
+    const lock = !details && priced(it)
+      ? `<button type="button" class="sw-keep" data-act="lock" aria-pressed="${locked(it)}">${ICON.box(locked(it))}${ST.lock}</button>` : '';
+    const text = it.tool ? undefined : RESOURCES[it.id as ResourceId]?.desc;
+    const desc = text ? `<p class="sw-desc">${esc(text)}</p>` : '';
+    const dead = (label: string) => `<div class="sw-foot"><button type="button" class="sw-no sw-nosale" disabled>${label}</button></div>`;
     let foot: string;
-    // инструмент: строки нет — в правилах причины нет (продажу инструментов в sim ещё не завели)
-    if (it.tool) foot = '';
-    else if (!sellable(it)) foot = `<div class="sw-foot"><button type="button" class="sw-no sw-nosale" disabled>${ST.noSale}</button></div>`;
-    else {
+    if (mending(it)) foot = dead(ST.mending);
+    else if (!priced(it)) foot = dead(ST.noSale);
+    else if (it.tool) {
+      foot = asking
+        ? askBlock(ST.ask(1, nameOf(it.id)), ST.rare, sumOne(it))
+        : `<div class="sw-sell"><button type="button" class="sw-go" data-act="sell" ${locked(it) ? 'disabled' : ''}>${forSum(sumOne(it))}</button></div>`;
+    } else {
       const max = Math.min(it.n, MAX_TRADE);
       count = Math.max(1, Math.min(count, max));
+      const off = locked(it);
       foot = asking
         ? askBlock(ST.ask(count, nameOf(it.id)), ST.rare, sumOne(it))
         : `<div class="sw-sell">
-          <button type="button" class="sw-step" data-step="-1" aria-label="${ST.less}" ${count <= 1 ? 'disabled' : ''}>−</button>
+          <button type="button" class="sw-step" data-step="-1" aria-label="${ST.less}" ${off || count <= 1 ? 'disabled' : ''}>−</button>
           <span class="sw-qty" role="spinbutton" aria-valuenow="${count}"><b class="m">${count}</b><small>${ST.pcs}</small></span>
-          <button type="button" class="sw-step" data-step="1" aria-label="${ST.plus}" ${count >= max ? 'disabled' : ''}>+</button>
-          <button type="button" class="sw-go" data-act="sell">${forSum(sumOne(it))}</button>
+          <button type="button" class="sw-step" data-step="1" aria-label="${ST.plus}" ${off || count >= max ? 'disabled' : ''}>+</button>
+          <button type="button" class="sw-go" data-act="sell" ${off ? 'disabled' : ''}>${forSum(sumOne(it))}</button>
         </div>`;
     }
-    return `<aside class="sw-side${details ? ' open' : ''}">${head}<div class="sw-body">${state}<div class="sw-links">${toggle}${where}</div>${details ? info(it) : ''}</div>${foot}</aside>`;
+    return `<aside class="sw-side${details ? ' open' : ''}">${head}<div class="sw-body">${desc}${state}<div class="sw-links">${toggle}${where}${lock}</div>${details ? info(it) : ''}</div>${foot}</aside>`;
   }
 
   // ---------- отрисовка ----------
@@ -329,7 +366,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const field = `<label class="sw-search">${ICON.search}<input type="text" enterkeyhint="search" placeholder="${ST.search}" aria-label="${ST.search}" value="${esc(query)}">${pc ? '<kbd>/</kbd>' : ''}</label>`;
     const find = pc ? field
       : searching ? field : `<button type="button" class="sw-ico" data-act="search" aria-label="${ST.search}">${ICON.search}</button>`;
-    const options = (Object.keys(ST.sort) as Sort[]).map((k) => `<button type="button" role="option" aria-selected="${k === sort}" data-sort="${k}">${ST.sort[k]}${k === sort ? ICON.tick : ''}</button>`).join('');
+    const options = (Object.keys(ST.sort) as Sort[]).map((k) => `<button type="button" role="option" aria-selected="${k === sort}" data-sort="${k}"${k === 'chain' ? ` title="${ST.chainHint}"` : ''}>${ST.sort[k]}${k === sort ? ICON.tick : ''}</button>`).join('');
 
     box.innerHTML = `
       <header class="sw-top">
@@ -465,13 +502,17 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
       return render();
     }
     if (key) {
+      const it = items().find((x) => x.key === key);
       if (selecting) {
-        const it = items().find((x) => x.key === key);
+        if (it && locked(it)) return d.say(ST.locked);
         if (!it || !sellable(it)) return;
         if (!marked.delete(key)) marked.add(key);
-      } else if (picked !== key) {
-        picked = key;
-        count = 1;
+      } else {
+        if (picked !== key) {
+          picked = key;
+          count = 1;
+        }
+        if (it) seen([it.id]);
       }
       asking = false;
       return render();
@@ -495,7 +536,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     } else if (act === 'no') asking = false;
     else if (act === 'details') details = !details;
     else if (act === 'sellMany') {
-      if (items().some((it) => marked.has(it.key) && isRare(it.id as ResourceId))) asking = true;
+      if (items().some((it) => marked.has(it.key) && precious(it))) asking = true;
       else return sellMany();
     } else if (act === 'yes' && selecting) return sellMany();
     else {
@@ -505,7 +546,12 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
         close();
         return d.where(it.id, itemLinks(it.id));
       }
-      if (act === 'sell' && isRare(it.id as ResourceId)) asking = true;
+      if (act === 'lock') {
+        d.save.act({ t: 'lock', item: it.id, on: !locked(it) });
+        d.save.save();
+        asking = false;
+        d.changed();
+      } else if (act === 'sell' && precious(it)) asking = true;
       else if (act === 'sell' || act === 'yes') return sell(it);
     }
     render();
@@ -524,14 +570,36 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     return { sold, credits };
   }
 
+  /** карточку открыли или окно закрыли — точка «новое» гаснет */
+  function seen(ids: string[]) {
+    const fresh = [...new Set(ids)].filter((id) => unseen(s(), id) > 0);
+    if (!fresh.length) return;
+    d.save.act({ t: 'seen', items: fresh });
+    d.save.save();
+    d.changed();
+  }
+
   function done(text: string) {
     d.save.save();
     d.say(text);
     d.changed();
   }
 
+  function sellTool(it: Item) {
+    const r = d.save.act({ t: 'sell_tool', tool: toolAt(it) });
+    return r.t === 'sell_tool' && r.ok ? r.credits : 0;
+  }
+
   function sell(it: Item) {
     asking = false;
+    if (it.tool) {
+      const credits = sellTool(it);
+      if (credits) {
+        picked = null; // номера инструментов сдвинулись
+        done(ST.sold(1, nameOf(it.id), credits));
+      }
+      return render();
+    }
     const r = trade(it.id as ResourceId, Math.min(count, it.n));
     if (r.sold) {
       count = 1;
@@ -543,7 +611,12 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   function sellMany() {
     asking = false;
     let credits = 0;
-    for (const it of items()) if (marked.has(it.key) && sellable(it)) credits += trade(it.id as ResourceId, it.n).credits;
+    // с конца: после продажи инструмента номера следующих сдвигаются
+    for (const it of items().reverse()) {
+      if (!marked.has(it.key) || !sellable(it)) continue;
+      credits += it.tool ? sellTool(it) : trade(it.id as ResourceId, it.n).credits;
+    }
+    picked = null;
     selecting = false;
     marked.clear();
     if (credits) done(ST.soldMany(credits));
@@ -576,11 +649,13 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     layout();
     box.innerHTML = '';
     render();
+    if (id && picked) seen([id]);
     if (id) box.querySelector('.sw-cell.on')?.scrollIntoView({ block: 'nearest' });
   }
   function close() {
     if (back.hidden) return;
     release();
+    seen(items().map((it) => it.id));
     back.hidden = true;
     document.body.classList.remove('cw-open');
   }
