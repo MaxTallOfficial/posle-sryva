@@ -632,11 +632,11 @@ async function load() {
     },
     say: (who, text, button, ok) => t.line(who, text, button, ok),
   });
-  sortie = makeSortie(t, (text) => gain.say(text, 'wpn_pipe'));
+  sortie = makeSortie(t, (text, icon) => gain.say(text, icon ?? 'wpn_pipe'));
 }
 // ---------- вылазка «Полигон»: бой ----------
 const { sortie: SORTIE_WIDTH, default: DEFAULT_WIDTH } = ISO.frame_width_m;
-function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string) => void) {
+function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: string) => void) {
   const hidden = new Map<HTMLElement, string>();
   return new SortieScene({
     scene, canvas, hero: hero!, root: heroRoot, model: () => heroModel, save: opened!, toonify,

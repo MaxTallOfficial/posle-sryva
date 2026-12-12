@@ -1,4 +1,4 @@
-// Вылазка «Полигон»: бой с машинами (ТЗ боя §5, Вылазки и бой §15.1). Правила — sim/fight.ts, здесь только 3D и ввод.
+// Вылазка на Свалку техники: бой, обыск и выход; с машинами бой (ТЗ боя §5, Вылазки и бой §15.1). Правила — sim/fight.ts, здесь только 3D и ввод.
 // Боевые кнопки и полоски героя рисует HUD интерфейса (CombatHud); клавиатура и мышь работают и без него.
 import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
@@ -11,6 +11,8 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import mowerUrl from '../../art/export/mower.glb?url';
 import { Mower, loadMowerFaces } from './mower';
+import toolboxUrl from '../../art/export/toolbox_old.glb?url';
+import supplyBoxUrl from '../../art/export/supply_box.glb?url';
 import { createGround } from './ground';
 import type { Hero, Rect } from './hero';
 import type { HeroModel } from './heroModel';
@@ -18,6 +20,7 @@ import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   swing, switchWeapon, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
+  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, entries, type SpotLoot,
 } from './sim';
 
 export interface CombatView {
@@ -51,7 +54,11 @@ export interface SortieDeps {
   homeAt(): Vector3;
   /** убрать или вернуть HUD убежища */
   yardHud(on: boolean): void;
-  say(text: string): void;
+  say(text: string, icon?: string): void;
+  /** окно обыска; без него — строка на каждую находку */
+  onLoot?(found: SpotLoot): void;
+  /** «Итоги» и «Герой пал»; items — что легло на склад */
+  onResult?(r: { items: Partial<Record<string, number>>; dead: boolean; quit: boolean }): void;
   hud?: (actions: CombatActions) => CombatHud;
 }
 
@@ -60,14 +67,28 @@ const HALF = 13;
 const SPEED = 3.6, CROUCH_SPEED = 1.5;
 /** момент попадания после начала замаха, с */
 const HIT_AT = { melee: 0.25, gun: 0.08 };
-const WIN_PAUSE = 3, DEATH_PAUSE = 2.5;
+const DEATH_PAUSE = 2.5;
+/** обыск: стоять рядом столько секунд, не дальше LOOT_RADIUS */
+const LOOT_SEC = 2, LOOT_RADIUS = 1.6;
+/** ящики по номерам LOOT_SPOTS после трёх остовов; тело и выход */
+const BOXES: { at: Point; url: string; yaw: number }[] = [
+  { at: { x: CENTER.x - 9, z: CENTER.z - 7 }, url: toolboxUrl, yaw: 0.6 },
+  { at: { x: CENTER.x + 8, z: CENTER.z - 8 }, url: toolboxUrl, yaw: -0.5 },
+  { at: { x: CENTER.x - 10, z: CENTER.z + 2 }, url: toolboxUrl, yaw: 1.5 },
+  { at: { x: CENTER.x + 10, z: CENTER.z - 1 }, url: supplyBoxUrl, yaw: -1.4 },
+  { at: { x: CENTER.x, z: CENTER.z - 10 }, url: supplyBoxUrl, yaw: 0.2 },
+];
+const BODY_AT = { x: CENTER.x - 4, z: CENTER.z + 6 };
+const EXIT_AT = { x: CENTER.x, z: CENTER.z + 10.5 };
+const EXIT_RADIUS = 1.6;
 const BAR_W = 0.8;
 // косилки стоят выше героя на экране и смотрят от него: можно подкрасться со спины
 const FOES = [
   { kind: 'mower' as const, at: { x: CENTER.x + 5.8, z: CENTER.z + 3.5 }, face: { x: 0.7, z: -0.7 } },
   { kind: 'mower' as const, at: { x: CENTER.x + 0.3, z: CENTER.z - 2 }, face: { x: 0.7, z: -0.7 } },
+  { kind: 'mower' as const, at: { x: CENTER.x - 6, z: CENTER.z - 5 }, face: { x: 0.7, z: 0.7 } },
 ];
-const TEXT = { win: 'Машины выключены', dead: 'Героя вырубили', noAmmo: 'Нет патронов', broken: 'Оружие сломано' };
+const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', noAmmo: 'Нет патронов', broken: 'Оружие сломано' };
 
 interface Body { mower: Mower; bar: TransformNode; fill: Mesh; shown: number; last: number }
 
@@ -82,6 +103,13 @@ export class SortieScene {
   private crouch = false;
   private aim: Point | null = null;
   private ground: Mesh | null = null;
+  private boxes: TransformNode[] = [];
+  private bodyBox: TransformNode | null = null;
+  private exit: Mesh | null = null;
+  private lootBar: { bar: TransformNode; fill: Mesh } | null = null;
+  private looting = { spot: -2, left: 0 };
+  private cleared = false;
+  private enteredAt = 0;
 
   constructor(private d: SortieDeps) {
     this.hud = d.hud?.({
@@ -89,7 +117,7 @@ export class SortieScene {
       onSwitch: () => this.fight && switchWeapon(this.fight),
       onHeal: (k) => this.fight && useHeal(this.fight, k),
       onCrouch: () => (this.crouch = !this.crouch),
-      onLeave: () => this.leave(),
+      onLeave: () => this.leave(true),
     }) ?? null;
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
@@ -99,7 +127,6 @@ export class SortieScene {
       else if (e.code === 'Digit3') useHeal(this.fight, 'bandage');
       else if (e.code === 'Digit4') useHeal(this.fight, 'medkit');
       else if (e.code === 'KeyC') this.crouch = !this.crouch;
-      else if (e.code === 'Escape') setTimeout(() => this.leave()); // после всех слушателей, иначе тот же Esc откроет меню
     });
     // мышь: удар в сторону курсора (ходьба — WASD); касания уходят стику как обычно
     d.canvas.addEventListener('pointerdown', (e) => {
@@ -116,7 +143,10 @@ export class SortieScene {
   get active(): boolean { return this.fight !== null; }
   get health() { return this.fight?.health; }
   /** машины для коллизий героя */
-  circles() { return this.fight ? alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })) : []; }
+  circles() {
+    if (!this.fight) return [];
+    return [...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
+  }
 
   async enter(): Promise<void> {
     if (this.fight || this.busy) return;
@@ -125,6 +155,14 @@ export class SortieScene {
       if (!this.ready) await this.load();
       for (const a of weaponsToArm(this.d.save.shelter)) this.d.save.act({ t: 'equip', item: a.item as never, slot: a.slot });
       this.fight = makeFight(this.d.save.shelter, FOES);
+      this.d.save.act({ t: 'fight_start' });
+      const s = this.d.save.shelter;
+      this.boxes.forEach((b, i) => b.setEnabled(!s.looted.includes(FOES.length + i)));
+      this.bodyBox?.setEnabled(s.body !== null);
+      this.exit?.setEnabled(true);
+      this.looting = { spot: -2, left: 0 };
+      this.cleared = false;
+      this.enteredAt = performance.now();
       this.bodies.forEach((b, i) => {
         const f = this.fight!.foes[i];
         b.mower.holder.setEnabled(true);
@@ -146,15 +184,25 @@ export class SortieScene {
       this.d.jump(this.d.root.position);
       this.d.yardHud(false);
       this.hud?.show(true);
+      this.d.say(TEXT.exit);
     } finally {
       this.busy = false;
     }
   }
 
-  /** Домой: потраченное и стёртое уходит одним действием. */
-  leave(): void {
+  /** Домой: потраченное и стёртое уходит одним действием; quit — через меню, найденное остаётся на месте. */
+  leave(quit = false): void {
     if (!this.fight) return;
-    this.d.save.act({ t: 'fight_end', ...report(this.fight) });
+    const dead = this.fight.health.hp <= 0;
+    const r = this.d.save.act({ t: 'fight_end', ...report(this.fight), quit });
+    const items = 'items' in r ? r.items : {};
+    this.d.save.save();
+    if (this.d.onResult) this.d.onResult({ items, dead, quit });
+    else this.sayItems(items);
+    this.lootBar?.bar.setEnabled(false);
+    this.exit?.setEnabled(false);
+    this.bodyBox?.setEnabled(false);
+    for (const b of this.boxes) b.setEnabled(false);
     this.fight = null;
     for (const b of this.bodies) { b.mower.setState('idle'); b.mower.holder.setEnabled(false); b.bar.setEnabled(false); }
     this.hud?.show(false);
@@ -183,6 +231,18 @@ export class SortieScene {
       this.d.outline(asset.meshes.filter(isDetail), 1, true);
       this.bodies.push({ mower, ...this.makeBar(i), shown: 0, last: 0 });
     }
+    for (const b of BOXES) this.boxes.push(await this.prop(b.url, b.at, b.yaw, 1));
+    this.bodyBox = await this.prop(supplyBoxUrl, BODY_AT, 0.9, 0.55);
+    this.lootBar = this.makeBar(FOES.length);
+    const mat = new StandardMaterial('sortieExit', scene);
+    mat.disableLighting = true;
+    mat.emissiveColor = new Color3(0.35, 0.75, 0.3);
+    mat.alpha = 0.55;
+    this.exit = MeshBuilder.CreateDisc('sortieExit', { radius: EXIT_RADIUS, tessellation: 40 }, scene);
+    this.exit.material = mat;
+    this.exit.rotation.x = Math.PI / 2;
+    this.exit.position.set(EXIT_AT.x, 0.03, EXIT_AT.z);
+    this.exit.isPickable = false;
     this.ready = true;
   }
 
@@ -204,6 +264,79 @@ export class SortieScene {
     };
     plane(`foeBarBack${i}`, BAR_W + 0.04, 0.11, new Color3(0.09, 0.08, 0.07), 0);
     return { bar, fill: plane(`foeBarFill${i}`, BAR_W, 0.07, new Color3(0.86, 0.26, 0.18), -0.005) };
+  }
+
+  private async prop(url: string, at: Point, yaw: number, scale: number): Promise<TransformNode> {
+    const asset = await ImportMeshAsync(url, this.d.scene, { pluginExtension: '.glb' });
+    this.d.toonify(asset.meshes);
+    const holder = new TransformNode('sortieProp', this.d.scene);
+    asset.meshes[0].parent = holder;
+    holder.position.set(at.x, 0, at.z);
+    holder.rotation.y = yaw;
+    holder.scaling.setAll(scale);
+    for (const m of asset.meshes) {
+      // батареи и лампа ящика с припасами — из обучения
+      if (/bat_\d|lamp$/.test(m.name)) m.setEnabled(false);
+      m.receiveShadows = true;
+      this.d.shadow(m);
+    }
+    this.d.outline(asset.meshes.filter((m) => m.getTotalVertices() > 0), 1);
+    return holder;
+  }
+
+  private sayItems(items: Partial<Record<string, number>>): void {
+    for (const [id, n] of entries(items)) this.d.say(`${ITEM_NAME[id] ?? id} × ${n}`, id);
+  }
+
+  /** Что можно обыскать прямо здесь: номер места, -1 — своё тело, null — ничего. */
+  private nearSpot(f: Fight, p: Point): { spot: number; at: Point } | null {
+    const s = this.d.save.shelter;
+    const done = s.sortie?.searched ?? [];
+    const near = (at: Point): boolean => Math.hypot(at.x - p.x, at.z - p.z) < LOOT_RADIUS;
+    if (s.body && near(BODY_AT)) return { spot: -1, at: BODY_AT };
+    for (let i = 0; i < LOOT_SPOTS.length; i++) {
+      if (done.includes(i) || s.looted.includes(i)) continue;
+      const foe = i < FOES.length ? f.foes[i] : null;
+      if (foe && foe.hp > 0) continue;
+      const at = foe ? foe.m : BOXES[i - FOES.length].at;
+      if (near(at)) return { spot: i, at };
+    }
+    return null;
+  }
+
+  /** Обыск идёт сам, пока герой стоит рядом. */
+  private loot(f: Fight, dt: number): void {
+    const bar = this.lootBar;
+    if (!bar) return;
+    // сервер не считает обыск в первые секунды захода
+    const early = performance.now() - this.enteredAt < LOOT_AFTER;
+    const near = early || this.d.hero.isMoving ? null : this.nearSpot(f, this.d.root.position);
+    if (!near) {
+      this.looting.spot = -2;
+      bar.bar.setEnabled(false);
+      return;
+    }
+    if (this.looting.spot !== near.spot) this.looting = { spot: near.spot, left: LOOT_SEC };
+    this.looting.left -= dt;
+    const share = 1 - Math.max(0, this.looting.left) / LOOT_SEC;
+    bar.bar.setEnabled(true);
+    bar.bar.position.set(near.at.x, 1.4, near.at.z);
+    bar.fill.scaling.x = Math.max(0.001, share);
+    bar.fill.position.x = -(BAR_W * (1 - share)) / 2;
+    if (this.looting.left > 0) return;
+    bar.bar.setEnabled(false);
+    this.looting.spot = -2;
+    const r = near.spot < 0 ? this.d.save.act({ t: 'loot_body' }) : this.d.save.act({ t: 'loot', spot: near.spot });
+    if (near.spot < 0) {
+      this.bodyBox?.setEnabled(false);
+      this.d.say(TEXT.body);
+    }
+    if (!('items' in r)) return;
+    const found: SpotLoot = { items: r.items, full: 'full' in r ? r.full : undefined };
+    if (this.d.onLoot) return this.d.onLoot(found);
+    this.sayItems(found.items);
+    if (found.full) this.d.say(TEXT.full);
+    else if (!entries(found.items).length) this.d.say(TEXT.empty);
   }
 
   private attack(): void {
@@ -245,9 +378,13 @@ export class SortieScene {
       this.ending = DEATH_PAUSE;
       this.d.model()?.play('knockdown');
       this.d.say(TEXT.dead);
-    } else if (!alive(f).length) {
-      this.ending = WIN_PAUSE;
-      this.d.say(TEXT.win);
+    } else {
+      if (!this.cleared && !alive(f).length) {
+        this.cleared = true;
+        this.d.say(TEXT.win);
+      }
+      this.loot(f, dt);
+      if (Math.hypot(p.x - EXIT_AT.x, p.z - EXIT_AT.z) < EXIT_RADIUS) this.leave();
     }
   }
 
