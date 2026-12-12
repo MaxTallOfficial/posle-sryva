@@ -20,7 +20,7 @@ export interface Pack {
 export type Yield = Partial<Record<string, number>>
 
 /** Что даёт еда или лекарство в вылазке (ТЗ — этап 2 беты, 1). */
-export interface UseDef { food?: number; hp?: number; sec?: number; stops?: 'bleed'[]; buff?: 'hunger_slow'; dur?: number }
+export interface UseDef { food?: number; hp?: number; sec?: number; stops?: 'bleed'[]; buff?: 'hunger_slow'; dur?: number; /** сколько секунд применяется; нет — 2 */ take?: number }
 
 export interface ResourceDef {
   use?: UseDef
@@ -622,7 +622,7 @@ function readUse(errors: string[], path: string, raw: unknown): UseDef {
   const c = check(errors, path, raw as Record<string, unknown>)
   const r = (raw ?? {}) as Record<string, unknown>
   const out: UseDef = {}
-  for (const key of ['food', 'hp', 'sec', 'dur'] as const) {
+  for (const key of ['food', 'hp', 'sec', 'dur', 'take'] as const) {
     const n = c.opt(key, 1, 100000)
     if (n !== undefined) out[key] = n
   }

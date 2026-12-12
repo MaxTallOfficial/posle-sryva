@@ -29,7 +29,7 @@ import type { HeroModel } from './heroModel';
 import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
-  pickFood, useItem, useSpeed, swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
+  pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, bagUsed, bagSize, entries, type SpotLoot,
 } from './sim';
 
@@ -56,7 +56,7 @@ export interface CombatView {
   buffs: { id: string; left: number }[];
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана: состав */ onUse(id: string): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
+export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана; отказ — незачем (здоровье полное, сыты) */ onUse(id: string): 'full_hp' | 'full' | null; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
 
 export interface SortieDeps {
@@ -166,7 +166,12 @@ export class SortieScene {
       onCrouch: () => (this.crouch = !this.crouch),
       onKit: (slot) => this.useKit(slot),
       onEat: () => this.eat(),
-      onUse: (id) => this.fight && this.ending < 0 && useItem(this.fight, id),
+      onUse: (id) => {
+        if (!this.fight || this.ending >= 0) return null;
+        const why = useRefusal(this.fight, id);
+        if (!why) useItem(this.fight, id);
+        return why;
+      },
       onLeave: () => this.leave(true),
       onBag: () => this.d.onBag?.(),
     }) ?? null;

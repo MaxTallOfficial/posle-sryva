@@ -1,7 +1,7 @@
 // Сытость и еда в вылазке (ТЗ — этап 2 беты, 1).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, badAction, makeFight, makeShelter, pickFood, quickKind, report, stepFight, useItem, useSpeed, stock } from '../src/sim/index.ts';
+import { act, badAction, makeFight, makeShelter, pickFood, quickKind, report, stepFight, useItem, useRefusal, useSpeed, stock } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 12, 12);
 const still = { x: 0, z: 0, moving: false, crouch: false, visible: true };
@@ -18,7 +18,7 @@ test('сытость 100 тает за 1200 с, потом здоровье уб
   assert.ok(Math.abs(f.health.hp - 90) < 0.2);
 });
 
-test('картошка: сытость сразу, здоровье за 10 с, на секунду вдвое медленнее, перезарядка общая с бинтом', () => {
+test('картошка: сытость сразу, здоровье за 10 с, две секунды вдвое медленнее, перезарядка общая с бинтом', () => {
   const { s, f } = bag({ food_baked_potato: 1, med_bandage: 1 });
   f.health.food = 50;
   f.health.hp = 50;
@@ -26,9 +26,11 @@ test('картошка: сытость сразу, здоровье за 10 с, 
   assert.equal(f.health.food, 65);
   assert.equal(useSpeed(f), 0.5);
   assert.equal(useItem(f, 'med_bandage'), false);
-  run(f, 1.1);
+  run(f, 1.9);
+  assert.equal(useSpeed(f), 0.5);
+  run(f, 0.2);
   assert.equal(useSpeed(f), 1);
-  run(f, 10);
+  run(f, 9);
   assert.ok(Math.abs(f.health.hp - 55) < 0.2);
   assert.equal(useItem(f, 'med_bandage'), true);
   assert.equal(badAction({ t: 'fight_end', ...report(f) }), null);
@@ -66,4 +68,19 @@ test('бодрящий состав: сытость тает в 0,7 раза, п
 
 test('ромашка в быстрый слот не идёт', () => {
   assert.equal(quickKind('herb_chamomile'), null);
+});
+
+test('аптечка применяется 4 с, и всё это время другое не применить; отказ называет причину', () => {
+  const { f } = bag({ med_kit: 2, food_baked_potato: 1 });
+  assert.equal(useRefusal(f, 'med_kit'), 'full_hp');
+  assert.equal(useRefusal(f, 'food_baked_potato'), 'full');
+  f.health.hp = 20;
+  assert.equal(useRefusal(f, 'med_kit'), null);
+  assert.equal(useItem(f, 'med_kit'), true);
+  run(f, 3.5);
+  assert.equal(useSpeed(f), 0.5);
+  assert.equal(useItem(f, 'med_kit'), false);
+  run(f, 0.6);
+  assert.equal(useSpeed(f), 1);
+  assert.equal(useItem(f, 'med_kit'), true);
 });

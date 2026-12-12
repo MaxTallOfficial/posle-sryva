@@ -97,6 +97,15 @@ export function takeAssembled(s: Shelter, now: number): WorkerResult {
   return { ok: true }
 }
 
+/** Мастера расставлять не нужно: свободная своя мастерская занимается сама, иначе он ждёт в резерве. */
+export function settleMasters(s: Shelter): void {
+  for (const w of s.staff) {
+    const shop = WORKERS[w.role].workshop
+    if (!shop || w.at !== 'reserve' || !s.base.buildings[shop]) continue
+    if (!s.staff.some((x) => typeof x.at === 'object' && 'workshop' in x.at && x.at.workshop === shop)) w.at = { workshop: shop }
+  }
+}
+
 const find = (s: Shelter, id: string) => s.staff.find((w) => w.id === id)
 
 /** Поставить добытчика на точку дома. */

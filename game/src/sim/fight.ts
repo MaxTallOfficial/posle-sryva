@@ -18,7 +18,7 @@ export const HEAL_COOLDOWN = 3
 export const HEAL_ITEM = { bandage: 'med_bandage', medkit: 'med_kit' } as const
 export type HealKind = keyof typeof HEAL_ITEM
 /** еда и лекарство в ходу: секунду герой вдвое медленнее */
-const USE_SEC = 1, USE_SLOW = 0.5
+const USE_SEC = 2, USE_SLOW = 0.5
 export type WeaponSlot = 'weapon1' | 'weapon2'
 
 export interface Foe { kind: EnemyId; m: Machine; hp: number; /** броня героя уже стёрта этим облаком */ sprayed: boolean }
@@ -148,9 +148,16 @@ export function useItem(f: Fight, item: string): boolean {
   if (!use || f.healCool > 0 || stock(f, item) < 1 || !canUse(f.health, use)) return false
   f.used[item] = (f.used[item] ?? 0) + 1
   applyUse(f.health, use)
-  f.healCool = HEAL_COOLDOWN
-  f.using = USE_SEC
+  f.using = use.take ?? USE_SEC
+  f.healCool = Math.max(HEAL_COOLDOWN, f.using) // пока применяется одно, другое не начать
   return true
+}
+
+/** Почему вещь сейчас незачем применять: «Здоровье полное» или «Вы сыты»; null — применить есть смысл. */
+export function useRefusal(f: Fight, item: string): 'full_hp' | 'full' | null {
+  const use = Object.hasOwn(RESOURCES, item) ? RESOURCES[item as keyof typeof RESOURCES].use : undefined
+  if (!use || canUse(f.health, use)) return null
+  return use.food ? 'full' : 'full_hp'
 }
 
 export const useHeal = (f: Fight, kind: HealKind): boolean => useItem(f, HEAL_ITEM[kind])
