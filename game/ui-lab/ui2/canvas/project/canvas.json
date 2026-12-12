@@ -2,478 +2,226 @@
  "v": 3,
  "attachments": {},
  "boards": {
-  "A_chest_loot.dc.html": {
-   "h": 390,
-   "title": "A · Ящик: добыча",
-   "w": 844,
-   "x": 6468,
-   "y": 300
-  },
-  "A_chest_open.dc.html": {
-   "h": 390,
-   "title": "A · Ящик: глитч",
-   "w": 844,
-   "x": 5544,
-   "y": 300
-  },
-  "A_craft.dc.html": {
-   "h": 390,
-   "title": "A · Крафт",
-   "w": 844,
-   "x": 4620,
-   "y": 300
-  },
-  "A_craft_pc.dc.html": {
-   "h": 720,
-   "title": "A · ПК: крафт",
-   "w": 1280,
-   "x": 11036,
-   "y": 300
-  },
-  "A_hud_home.dc.html": {
-   "h": 390,
-   "title": "A · Убежище",
-   "w": 844,
-   "x": 0,
-   "y": 300
-  },
-  "A_hud_sortie.dc.html": {
-   "h": 390,
-   "title": "A · Вылазка",
-   "w": 844,
-   "x": 924,
-   "y": 300
-  },
-  "A_hud_sortie_pc.dc.html": {
-   "h": 720,
-   "title": "A · ПК: вылазка",
-   "w": 1280,
-   "x": 8316,
-   "y": 300
-  },
-  "A_icons.dc.html": {
-   "h": 720,
-   "title": "A · Значки",
-   "w": 1280,
-   "x": 14076,
-   "y": 300
-  },
-  "A_kit.dc.html": {
-   "h": 1000,
-   "title": "A · Компоненты",
-   "w": 1600,
-   "x": 12396,
-   "y": 300
-  },
-  "A_storage.dc.html": {
-   "h": 390,
-   "title": "A · Склад",
-   "w": 844,
-   "x": 1848,
-   "y": 300
-  },
-  "A_wardrobe.dc.html": {
-   "h": 390,
-   "title": "A · Гардероб: снаряжение",
-   "w": 844,
-   "x": 2772,
-   "y": 300
-  },
-  "A_wardrobe_outfit.dc.html": {
-   "h": 390,
-   "title": "A · Гардероб: прикид",
-   "w": 844,
-   "x": 3696,
-   "y": 300
-  },
-  "A_wardrobe_pc.dc.html": {
-   "h": 720,
-   "title": "A · ПК: гардероб",
-   "w": 1280,
-   "x": 9676,
-   "y": 300
-  },
-  "A_weekly.dc.html": {
-   "h": 390,
-   "title": "A · Награды недели",
-   "w": 844,
-   "x": 7392,
-   "y": 300
-  },
-  "B_chest_loot.dc.html": {
-   "h": 390,
-   "title": "B · Ящик: добыча",
-   "w": 844,
-   "x": 6468,
-   "y": 1820
-  },
-  "B_chest_open.dc.html": {
-   "h": 390,
-   "title": "B · Ящик: глитч",
-   "w": 844,
-   "x": 5544,
-   "y": 1820
-  },
-  "B_craft.dc.html": {
-   "h": 390,
-   "title": "B · Крафт",
-   "w": 844,
-   "x": 4620,
-   "y": 1820
-  },
-  "B_craft_pc.dc.html": {
-   "h": 720,
-   "title": "B · ПК: крафт",
-   "w": 1280,
-   "x": 11036,
-   "y": 1820
-  },
-  "B_hud_home.dc.html": {
-   "h": 390,
-   "title": "B · Убежище",
-   "w": 844,
-   "x": 0,
-   "y": 1820
-  },
-  "B_hud_sortie.dc.html": {
-   "h": 390,
-   "title": "B · Вылазка",
-   "w": 844,
-   "x": 924,
-   "y": 1820
-  },
-  "B_hud_sortie_pc.dc.html": {
-   "h": 720,
-   "title": "B · ПК: вылазка",
-   "w": 1280,
-   "x": 8316,
-   "y": 1820
-  },
-  "B_icons.dc.html": {
-   "h": 720,
-   "title": "B · Значки",
-   "w": 1280,
-   "x": 14076,
-   "y": 1820
-  },
-  "B_kit.dc.html": {
-   "h": 1000,
-   "title": "B · Компоненты",
-   "w": 1600,
-   "x": 12396,
-   "y": 1820
-  },
-  "B_storage.dc.html": {
-   "h": 390,
-   "title": "B · Склад",
-   "w": 844,
-   "x": 1848,
-   "y": 1820
-  },
-  "B_wardrobe.dc.html": {
-   "h": 390,
-   "title": "B · Гардероб: снаряжение",
-   "w": 844,
-   "x": 2772,
-   "y": 1820
-  },
-  "B_wardrobe_outfit.dc.html": {
-   "h": 390,
-   "title": "B · Гардероб: прикид",
-   "w": 844,
-   "x": 3696,
-   "y": 1820
-  },
-  "B_wardrobe_pc.dc.html": {
-   "h": 720,
-   "title": "B · ПК: гардероб",
-   "w": 1280,
-   "x": 9676,
-   "y": 1820
-  },
-  "B_weekly.dc.html": {
-   "h": 390,
-   "title": "B · Награды недели",
-   "w": 844,
-   "x": 7392,
-   "y": 1820
-  },
-  "C_chest_loot-0wpl.dc.html": {
-   "h": 390,
-   "title": "C · Ящик: добыча copy",
-   "w": 844,
-   "x": 6468,
-   "y": 3850
-  },
   "C_chest_loot.dc.html": {
    "h": 390,
    "title": "C · Подарок за заход",
    "w": 844,
    "x": 6468,
-   "y": 3340
+   "y": 300
   },
   "C_chest_open.dc.html": {
    "h": 390,
    "title": "C · Ящик: глитч",
    "w": 844,
    "x": 5544,
-   "y": 3340
+   "y": 300
   },
   "C_craft.dc.html": {
    "h": 390,
    "title": "C · Крафт",
    "w": 844,
    "x": 4620,
-   "y": 3340
+   "y": 300
   },
   "C_craft_pc.dc.html": {
    "h": 720,
    "title": "C · ПК: крафт",
    "w": 1280,
    "x": 11036,
-   "y": 3340
+   "y": 300
   },
   "C_hub.dc.html": {
    "h": 390,
    "title": "C · Планшет — хаб разделов",
    "w": 844,
    "x": 15436,
-   "y": 3340
+   "y": 300
   },
   "C_hud_home.dc.html": {
    "h": 390,
    "title": "C · Убежище",
    "w": 844,
    "x": 0,
-   "y": 3340
-  },
-  "C_hud_sortie.dc.html": {
-   "h": 390,
-   "title": "C · Вылазка",
-   "w": 844,
-   "x": 924,
-   "y": 3340
-  },
-  "C_hud_sortie_pc.dc.html": {
-   "h": 720,
-   "title": "C · ПК: вылазка",
-   "w": 1280,
-   "x": 8316,
-   "y": 3340
+   "y": 300
   },
   "C_icons.dc.html": {
    "h": 720,
    "title": "C · Значки",
    "w": 1280,
    "x": 14076,
-   "y": 3340
+   "y": 300
   },
   "C_icons2.dc.html": {
    "h": 740,
    "title": "C · Значки 2.0 с сайта ассетов",
    "w": 1600,
    "x": 16360,
-   "y": 3340
+   "y": 300
   },
   "C_kit.dc.html": {
    "h": 1000,
    "title": "C · Компоненты",
    "w": 1600,
    "x": 12396,
-   "y": 3340
+   "y": 300
   },
   "C_storage.dc.html": {
    "h": 390,
    "title": "C · Склад",
    "w": 844,
    "x": 1848,
-   "y": 3340
+   "y": 300
   },
   "C_wardrobe.dc.html": {
    "h": 390,
    "title": "C · Гардероб: снаряжение",
    "w": 844,
    "x": 2772,
-   "y": 3340
+   "y": 300
   },
   "C_wardrobe_outfit.dc.html": {
    "h": 390,
    "title": "C · Гардероб: прикид (названия вещей — черновик)",
    "w": 844,
    "x": 3696,
-   "y": 3340
+   "y": 300
   },
   "C_wardrobe_pc.dc.html": {
    "h": 720,
    "title": "C · ПК: гардероб",
    "w": 1280,
    "x": 9676,
-   "y": 3340
+   "y": 300
   },
   "C_weekly.dc.html": {
    "h": 390,
    "title": "C · Награды недели",
    "w": 844,
    "x": 7392,
-   "y": 3340
+   "y": 300
   },
   "ref_01.dc.html": {
    "h": 544,
    "title": "Реф. 01",
    "w": 675,
    "x": 0,
-   "y": -900
+   "y": 1930
   },
   "ref_02.dc.html": {
    "h": 544,
    "title": "Реф. 02",
    "w": 360,
    "x": 755,
-   "y": -900
+   "y": 1930
   },
   "ref_03.dc.html": {
    "h": 544,
    "title": "Реф. 03",
    "w": 854,
    "x": 1195,
-   "y": -900
+   "y": 1930
   },
   "ref_04.dc.html": {
    "h": 544,
    "title": "Реф. 04",
    "w": 457,
    "x": 2129,
-   "y": -900
+   "y": 1930
   },
   "ref_05.dc.html": {
    "h": 544,
    "title": "Реф. 05",
    "w": 360,
    "x": 2666,
-   "y": -900
+   "y": 1930
   },
   "ref_06.dc.html": {
    "h": 544,
    "title": "Реф. 06",
    "w": 672,
    "x": 3106,
-   "y": -900
+   "y": 1930
   },
   "ref_07.dc.html": {
    "h": 544,
    "title": "Реф. 07",
    "w": 640,
    "x": 3858,
-   "y": -900
+   "y": 1930
   },
   "ref_08.dc.html": {
    "h": 544,
    "title": "Реф. 08",
    "w": 854,
    "x": 4578,
-   "y": -900
+   "y": 1930
   },
   "ref_09.dc.html": {
    "h": 544,
    "title": "Реф. 09",
    "w": 854,
    "x": 5512,
-   "y": -900
+   "y": 1930
   },
   "ref_10.dc.html": {
    "h": 544,
    "title": "Реф. 10",
    "w": 854,
    "x": 6446,
-   "y": -900
+   "y": 1930
   },
   "ref_11.dc.html": {
    "h": 544,
    "title": "Реф. 11",
    "w": 853,
    "x": 7380,
-   "y": -900
+   "y": 1930
   },
   "C_chest_store.dc.html": {
    "x": 7392,
-   "y": 3850,
+   "y": 810,
    "w": 844,
    "h": 390,
    "title": "C · Ящик-хранилище"
   },
   "C_chest_pc.dc.html": {
    "x": 5108,
-   "y": 3850,
+   "y": 810,
    "w": 1280,
    "h": 720,
    "title": "C · ПК: ящик-хранилище"
   },
   "C_map.dc.html": {
    "x": 18040,
-   "y": 3340,
+   "y": 300,
    "w": 844,
    "h": 390,
    "title": "C · Карта Полигона"
   },
   "C_map_pc.dc.html": {
    "x": 18964,
-   "y": 3340,
+   "y": 300,
    "w": 1280,
    "h": 720,
    "title": "C · ПК: карта Полигона"
   },
-  "C_sortie2_a.dc.html": {
-   "h": 390,
-   "title": "Вылазка 2 · A «По делу»",
-   "w": 844,
-   "x": 0,
-   "y": 4800
-  },
-  "C_sortie2_a_calm.dc.html": {
-   "h": 390,
-   "title": "Вылазка 2 · A спокойно и перезарядка",
-   "w": 844,
-   "x": 924,
-   "y": 4800
-  },
-  "C_sortie2_b.dc.html": {
-   "h": 390,
-   "title": "Вылазка 2 · B «На герое»",
-   "w": 844,
-   "x": 1848,
-   "y": 4800
-  },
   "C_sortie2_c.dc.html": {
    "h": 390,
-   "title": "Вылазка 2 · C «Прибор и одна кнопка»",
+   "title": "C · Вылазка",
    "w": 844,
-   "x": 2772,
-   "y": 4800
-  },
-  "C_sortie2_a_pc.dc.html": {
-   "h": 720,
-   "title": "Вылазка 2 · ПК A",
-   "w": 1280,
-   "x": 0,
-   "y": 5300
-  },
-  "C_sortie2_b_pc.dc.html": {
-   "h": 720,
-   "title": "Вылазка 2 · ПК B",
-   "w": 1280,
-   "x": 1380,
-   "y": 5300
+   "x": 924,
+   "y": 300
   },
   "C_sortie2_c_pc.dc.html": {
    "h": 720,
-   "title": "Вылазка 2 · ПК C",
+   "title": "C · ПК: вылазка",
    "w": 1280,
-   "x": 2760,
-   "y": 5300
+   "x": 8316,
+   "y": 300
   },
   "C_storage_pc.dc.html": {
    "x": 200,
-   "y": 3850,
+   "y": 810,
    "w": 1280,
    "h": 720,
    "title": "C · ПК: склад"
@@ -494,29 +242,13 @@
   "t_c"
  ],
  "notes": {
-  "t_a": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "A · Полевой планшет — графит, янтарь, нижний док, три зоны",
-   "w": 240,
-   "x": 0,
-   "y": 40
-  },
-  "t_b": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "B · Трафарет и краска — олива, оранжевый, рейка слева, слоты кольцом",
-   "w": 240,
-   "x": 0,
-   "y": 1560
-  },
   "t_c": {
    "kind": "title1",
    "maxW": 8000,
    "text": "C · Терминал Опекуна — холодный, лимонный, хаб-планшет, списки",
    "w": 240,
    "x": 0,
-   "y": 3080
+   "y": 40
   },
   "t_ref": {
    "kind": "title1",
@@ -524,7 +256,7 @@
    "text": "Референсы пользователя",
    "w": 240,
    "x": 0,
-   "y": -1160
+   "y": 1670
   }
  },
  "order": [
@@ -539,36 +271,7 @@
   "ref_09.dc.html",
   "ref_10.dc.html",
   "ref_11.dc.html",
-  "B_hud_home.dc.html",
-  "B_hud_sortie.dc.html",
-  "B_storage.dc.html",
-  "B_wardrobe.dc.html",
-  "B_wardrobe_outfit.dc.html",
-  "B_craft.dc.html",
-  "B_chest_open.dc.html",
-  "B_chest_loot.dc.html",
-  "B_weekly.dc.html",
-  "B_hud_sortie_pc.dc.html",
-  "B_wardrobe_pc.dc.html",
-  "B_craft_pc.dc.html",
-  "B_kit.dc.html",
-  "B_icons.dc.html",
-  "A_hud_home.dc.html",
-  "A_hud_sortie.dc.html",
-  "A_storage.dc.html",
-  "A_wardrobe.dc.html",
-  "A_wardrobe_outfit.dc.html",
-  "A_craft.dc.html",
-  "A_chest_open.dc.html",
-  "A_chest_loot.dc.html",
-  "A_weekly.dc.html",
-  "A_hud_sortie_pc.dc.html",
-  "A_wardrobe_pc.dc.html",
-  "A_craft_pc.dc.html",
-  "A_kit.dc.html",
-  "A_icons.dc.html",
   "C_hud_home.dc.html",
-  "C_hud_sortie.dc.html",
   "C_storage.dc.html",
   "C_wardrobe.dc.html",
   "C_wardrobe_outfit.dc.html",
@@ -576,25 +279,18 @@
   "C_chest_open.dc.html",
   "C_chest_loot.dc.html",
   "C_weekly.dc.html",
-  "C_hud_sortie_pc.dc.html",
   "C_wardrobe_pc.dc.html",
   "C_craft_pc.dc.html",
   "C_kit.dc.html",
   "C_icons.dc.html",
   "C_hub.dc.html",
   "C_icons2.dc.html",
-  "C_chest_loot-0wpl.dc.html",
   "C_chest_store.dc.html",
   "C_chest_pc.dc.html",
   "C_storage_pc.dc.html",
   "C_map.dc.html",
   "C_map_pc.dc.html",
-  "C_sortie2_a.dc.html",
-  "C_sortie2_a_calm.dc.html",
-  "C_sortie2_b.dc.html",
   "C_sortie2_c.dc.html",
-  "C_sortie2_a_pc.dc.html",
-  "C_sortie2_b_pc.dc.html",
   "C_sortie2_c_pc.dc.html"
  ],
  "pages": [],
