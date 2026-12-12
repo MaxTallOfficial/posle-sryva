@@ -14,7 +14,6 @@ import type { Opened } from '../saveStore';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { ui } from './hudIcons';
 import { counted } from './gain';
-import { watchGoals } from './goalsCard';
 import { itemArt, silhouette } from './itemArt';
 import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, duration, levelNeed } from '../strings';
 
@@ -103,8 +102,6 @@ export function createCraftWindow(
   root.hidden = true;
   root.setAttribute('role', 'dialog');
   layer.append(root);
-  const save = opts.save;
-  if (save) watchGoals(() => save.shelter);
   // касания окна не доходят до мира; пока палец на кнопке, перерисовка по таймеру ждёт
   let held = false;
   root.addEventListener('pointerdown', (e) => {
