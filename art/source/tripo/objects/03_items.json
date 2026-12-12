@@ -2558,8 +2558,8 @@
   "what_en": "Sealed glass ampoule held in a protective metal frame, standing upright",
   "parts": [
    "one thick cylindrical glass ampoule in the centre",
-   "one even fill of silvery-blue gel inside the ampoule, from bottom to top, not glowing",
-   "one light metal frame around the glass: exactly four thick vertical bars joining the two end caps, at front-left, front-right, back-left and back-right, so the gel is open to view from all four sides",
+   "one even fill of silvery-blue gel inside the ampoule, from bottom to top, the gel itself faintly luminous, no light around the object",
+   "one light metal cage around the glass: exactly four thick vertical bars joining the two end caps, at front-left, front-right, back-left and back-right, so the gel is open to view from all four sides",
    "exactly two dark round end caps, one at the top and one at the bottom, holding the glass and the bars"
   ],
   "proportions": "height is three times the thickness. Each end cap is a sixth of the height. The glass shows between the bars on at least half of its surface.",
@@ -2571,7 +2571,6 @@
   "wear": "slight",
   "forbid": [
    "green gel",
-   "glow",
    "halo",
    "needle",
    "cross",
@@ -2599,7 +2598,7 @@
   "layout_en": "Overall 5.5 cm across and 16 cm tall, standing upright on its bottom cap. End caps: two dark discs 5.5 cm across and 2.7 cm tall, at the bottom and at the top. Glass ampoule: between the caps, 4 cm across, 10.6 cm tall, filled evenly with gel. Frame: four vertical bars 0.7 cm thick at the front-left, front-right, back-left and back-right, standing just outside the glass and joining the two caps.",
   "iso_en": "The gel-filled glass is seen between the bars from the front and from the right, the two dark caps at the top and bottom.",
   "fix_ru": "только раскладка",
-  "check_en": "exactly four vertical bars at the corners joining the two dark caps; the gel visible between the bars from every side; no glow, no needle"
+  "check_en": "exactly four vertical bars at the corners joining the two dark caps; the gel visible between the bars from every side; the gel faintly luminous, no halo, no needle"
  },
  {
   "id": "food_baked_potato",
@@ -3206,7 +3205,7 @@
    "one shallow round bowl of smooth matte light clay with a thick rim, undamaged, at the bottom",
    "one heap of large fresh oval leaves filling the bowl and rising in the centre, every leaf in two tones of the same unnatural bright teal-green"
   ],
-  "proportions": "width : depth : height = 21 : 21 : 13. The bowl is the lower half of the height, the leaves are the upper half. Leaves are large, about ten visible in each view.",
+  "proportions": "width : depth : height = 21 : 21 : 13. The bowl is the lower half of the height, the leaves are the upper half. Leaves are large, about twelve visible.",
   "tones": [
    "clay bowl",
    "deep shadows between the leaves",
@@ -3235,7 +3234,7 @@
    "grip_r"
   ],
   "note": "Тонов в карточке нет, выведены из описания посуды. Размер выведен: настоящий образец ≈ ⌀ 14 × 8,5 см, ×1,5 («Каталог» 1.5 и 3.7). Сине-зелёный оттенок выбран нами: в карточке «яркая зелень неестественного оттенка».",
-  "layout_en": "Overall 21 cm across and 13 cm tall. Bowl: on the ground, 21 cm across, 6.5 cm tall, thick rim. Leaves: heaped in the bowl, overhanging the rim slightly, rising to 13 cm in the centre; large oval leaves, about 15 visible from above.",
+  "layout_en": "Overall 21 cm across and 13 cm tall. Bowl: on the ground, 21 cm across, 6.5 cm tall, thick rim. Leaves: heaped in the bowl, overhanging the rim slightly, rising to 13 cm in the centre; large oval leaves, about twelve visible.",
   "iso_en": "The light clay bowl with the heap of large teal-green leaves seen from above, its rim visible all around.",
   "fix_ru": "только раскладка",
   "function_en": "A clay bowl of mutant greens: the hero holds the bowl in one hand and eats the leaves with the fingers. Shown full.",
@@ -3319,7 +3318,7 @@
   "what_en": "Dark round canteen-like flask with a short neck, standing upright, closed",
   "parts": [
    "one near-black painted flask with a round body flattened from front to back, a small flat bottom and one short neck, plain on all sides",
-   "one narrow pale silvery ring around the short neck, not glowing",
+   "one narrow faintly luminous pale silvery ring around the short neck, no light around the object",
    "one light brown cork stopper in the neck, on top"
   ],
   "proportions": "width : depth : height = 15 : 10 : 21. The round body is the lower 70 percent. The silvery ring is half as high as the neck.",
@@ -3330,7 +3329,6 @@
   ],
   "wear": "slight",
   "forbid": [
-   "glow",
    "halo",
    "leather strap",
    "label",
@@ -3360,7 +3358,7 @@
   "iso_en": "The round dark body seen from the front-right, the short neck with the pale silvery ring and the cork on top.",
   "fix_ru": "только раскладка",
   "function_en": "A dark round flask: the hero holds it by the body, pulls out the cork and drinks. Shown closed, standing upright.",
-  "check_en": "round body flattened front to back; the pale silvery ring around the short neck; light cork on top; no glow, no strap"
+  "check_en": "round body flattened front to back; the pale silvery ring around the short neck; light cork on top; no halo, no strap"
  },
  {
   "id": "bat_lead",
