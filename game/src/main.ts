@@ -821,7 +821,15 @@ const hud = createHud(canvas, {
 });
 const account = createAccountUi(hud.root, SAVE_KEY);
 // меню «≡» и настройки — размытый слой (макет A2); перенос на другое устройство — в «Настройки → Аккаунт»
-const settings = createSettings(hud.root, { back: () => help.show(), transfer: () => account.open() });
+// настройки создаются раньше сохранения: берём его в момент обращения
+const nameSave = {
+  get shelter() {
+    return opened!.shelter;
+  },
+  act: (a: Parameters<Opened['act']>[0]) => opened!.act(a),
+  save: () => opened!.save(),
+};
+const settings = createSettings(hud.root, { back: () => help.show(), transfer: () => account.open(), save: nameSave });
 const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'), { settings: () => settings.open() });
 // настройки применяются сразу (ТЗ «Склад и настройки», 2.2)
 onPrefs((p) => {
