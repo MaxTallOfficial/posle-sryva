@@ -39,3 +39,6 @@ os.makedirs(PREVIEW, exist_ok=True)
 items = bpy.context.scene['items'].split(',')
 IT.export_group('items_p1b', items, os.path.join(ROOT_DIR, 'art', 'export', 'items_p1b.glb'), PREVIEW, size=2048,
                 nsize=1024, margin_px=3, fast_pack=False, samples=(8, 32), glow={'LanternGlass': 'LanternGlow'}, emit_strength=2.0)
+# точка «кромка диска» не должна зваться как узел disc (задача 8 ревизии)
+import runpy
+runpy.run_path(os.path.join(ROOT_DIR, 'art', 'source', 'tripo', 'tool_cutter_1_fix.py'))

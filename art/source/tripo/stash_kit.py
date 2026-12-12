@@ -111,7 +111,9 @@ def finish(root, mat, parts, points, out, lid_angle=OPEN):
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5)
         bmesh.ops.triangulate(b, faces=b.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY')
         check_open(nm, b); node(b, nm, [mat], root, Vector(piv))
-    bpy.data.objects['lid'].rotation_euler.x = lid_angle
+    # в файле ящик закрыт (открывает игра), цепь и стойка под открытую крышку спрятаны — см. close_default.py
+    for nm in ('lid_chain', 'lid_stay'):
+        if nm in parts: bpy.data.objects[nm].scale = (0.001,) * 3
     for nm, p in points.items(): empty(nm, root, Vector(p))
     for m in bpy.data.materials: m.use_backface_culling = False
     bpy.context.view_layer.update()

@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(HERE + '/../../..')
 EXPORT = ROOT + '/art/export'
 # вещи, чью модель игра берёт не из <id>.glb
-MODEL_FILE = {'terminal': 'terminal_v2', 'fence_old_a': 'yard_sources', 'fence_old_b': 'yard_sources'}
+MODEL_FILE = {'terminal': 'terminal_v2', 'cable_drum': 'cable_reel', 'fence_old_a': 'yard_sources', 'fence_old_b': 'yard_sources'}
 
 
 def load_json(path):

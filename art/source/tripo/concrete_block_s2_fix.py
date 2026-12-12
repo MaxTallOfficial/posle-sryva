@@ -1,11 +1,13 @@
 """concrete_block_s2 — приёмка 2026-12-12: глубина 0,37 при 0,8; концы каркаса не лежат на земле.
 Второго куска бетона справа в модели нет (только слева) — удалять нечего. Бетон растянут по глубине до 0,8;
 прутья и петли построены заново: каркас 0,8 м провисает вправо, все четыре конца на земле; UV — от старых
-прутьев. art/source/lib/brun.sh art/source/tripo/concrete_block_s2_fix.py"""
+прутьев. 2026-12-13: бетон светлее (concrete_tone) и точка hit. art/source/lib/brun.sh art/source/tripo/concrete_block_s2_fix.py"""
 import bpy, bmesh, sys, os, math
 from mathutils import Vector
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import nb_kit as N
+from concrete_tone import lighten
+from station_parts import steel
 
 KEY, RR, HR = 'concrete_block_s2', 0.037, 0.028
 o = N.load(KEY)
@@ -36,7 +38,8 @@ assert len(cage) == 7, len(cage)
 rod = max((c for c in cage if c[2][0] - c[1][0] > 1.0), key=lambda c: c[2][0] - c[1][0])[0]
 faces = {f for v in rod for f in v.link_faces}
 uvs = [[l[uv].uv.copy() for l in f.loops] for f in sorted(faces, key=lambda f: -f.calc_area())]
-mat = next(iter(faces)).material_index
+body.data.materials.append(steel('rebar_rust', (0.62, 0.35, 0.19)))   # прутья того же цвета, что у целого блока
+mat = len(body.data.materials) - 1
 bmesh.ops.delete(bm, geom=[v for g, _, _ in cage for v in g], context='VERTS')
 
 half = max(abs(v.co.y) for v in concrete)
@@ -96,5 +99,13 @@ for x in (-0.05, 0.27, 0.58):
     V = lambda p, dy, dz: p + Vector((0, dy, dz))
     tube([V(tl, c, 0), V(tr, -c, 0), V(tr, 0, -c), V(br, 0, c), V(br, -c, 0), V(bl, c, 0), V(bl, 0, c), V(tl, 0, -c)],
          HR, 4, closed=True)
+bm.faces.index_update()
+stone = sorted({f.index for v in concrete for f in v.link_faces})
 bm.transform(mw.inverted()); bm.to_mesh(body.data); bm.free()
+lighten(body, stone)
+hit = bpy.data.objects.new('hit', None)
+bpy.context.scene.collection.objects.link(hit)
+hit.parent = body.parent
+top = max(v.co.z for v in body.data.vertices if (mw @ v.co).x < -0.45)
+hit.location = (-0.62, -0.34, top)
 N.save(KEY)

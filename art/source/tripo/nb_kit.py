@@ -1,14 +1,26 @@
 """Общее для правок приёмки 2026-12-12 «не бета»: вход — готовая модель art/concept/tripo/<id>/<id>.glb
 (не меняется), выход — art/export/<id>.glb, поэтому повторный запуск даёт тот же результат."""
-import bpy, bmesh, math
+import bpy, bmesh, math, os, subprocess, tempfile
 from mathutils import Vector
 
 ROOT = '/Users/maxtall/Farm/art'
 
 
+def local(path):
+    """Если на диске только указатель git-lfs (модель выгружена), развернуть копию во временной папке."""
+    with open(path, 'rb') as f:
+        data = f.read(200)
+    if not data.startswith(b'version https://git-lfs'):
+        return path
+    full = os.path.join(tempfile.mkdtemp(), os.path.basename(path))
+    with open(full, 'wb') as f:
+        subprocess.run(['git', '-C', ROOT, 'lfs', 'smudge'], input=data, stdout=f, check=True)
+    return full
+
+
 def load(key):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=f'{ROOT}/concept/tripo/{key}/{key}.glb')
+    bpy.ops.import_scene.gltf(filepath=local(f'{ROOT}/concept/tripo/{key}/{key}.glb'))
     bpy.context.view_layer.update()
     return {o.name: o for o in bpy.context.scene.objects}
 

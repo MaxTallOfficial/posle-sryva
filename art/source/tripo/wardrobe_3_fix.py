@@ -168,4 +168,5 @@ for d in (oL, oR, oL2, oR2):
     print('SWING after height', d.name, swing_hits(_bvh_body(body), d, -1 if d.name.startswith('door_l') else 1, angles=range(5, 101, 5)) or 'чисто')
 decimate_to(bpy.data.objects['hangers'], 1300); decimate_to(bpy.data.objects['boots'], 500)
 trim_body(body)                               # остаток бюджета 15000 — корпусу
+oR.rotation_euler = (0, 0, 0)  # в файле дверцы закрыты, открывает игра (close_default.py)
 finish(OUT)

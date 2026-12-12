@@ -9,7 +9,7 @@ import bpy, sys, json, os
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import vise_split
+import station_parts, vise_split
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # art/
 CONTRACT = f'{ROOT}/source/tripo/export_stations.json'
@@ -139,6 +139,7 @@ def export(key):
     bpy.context.view_layer.update()
     new = bounds(objs)
     vise_split.split(key, objs)  # тиски верстаков 0 и 1: узлы, которые двигает workbench.ts
+    station_parts.split(key, objs)  # остальные подвижные части, слитые Tripo
 
     nodes = {n['name']: n for n in old['nodes']}
     base = f'{key}.base' if f'{key}.base' in nodes else None
@@ -192,6 +193,15 @@ def export(key):
         p = made.get(parent) or made[key]
         keep = o.matrix_world.copy()
         o.parent = p
+        o.matrix_parent_inverse = Matrix()
+        bpy.context.view_layer.update()
+        o.matrix_world = keep
+        bpy.context.view_layer.update()
+
+    shorts = {short(o.name): o for o in made.values()}
+    for child, par in station_parts.NEST.get(key, {}).items():
+        o, keep = shorts[child], shorts[child].matrix_world.copy()
+        o.parent = shorts[par]
         o.matrix_parent_inverse = Matrix()
         bpy.context.view_layer.update()
         o.matrix_world = keep

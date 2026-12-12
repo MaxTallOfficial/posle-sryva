@@ -62,4 +62,5 @@ scale_height(root, 2.1)                       # высота по записи 2
 for d in [o for o in bpy.data.objects if o.name.startswith('door')]:
     print('SWING after height', d.name, swing_hits(_bvh_body(body), d, -1 if d.name.startswith('door_l') else 1, angles=range(5, 101, 5)) or 'чисто')
 trim_body(body)
+oR.rotation_euler = (0, 0, 0)  # в файле дверцы закрыты, открывает игра (close_default.py)
 finish(OUT)

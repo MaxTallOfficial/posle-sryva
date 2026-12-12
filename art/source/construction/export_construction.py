@@ -8,3 +8,6 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'construction.blend')) if not bpy.data.filepath.endswith('construction.blend') else None
 K.export_hq('construction', '/private/tmp/claude-501/s/218699006980/scratchpad/bld0/construction/maps')
+# секция лесов — новая модель (задача 8 ревизии), иначе выгрузка вернула бы старую
+import runpy
+runpy.run_path(os.path.join(HERE, '..', 'tripo', 'construction_merge.py'))
