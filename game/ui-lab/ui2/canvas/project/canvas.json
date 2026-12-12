@@ -1177,6 +1177,20 @@
    "title": "C · ПК: награды недели",
    "x": 1360,
    "y": 16150
+  },
+  "C_s_worker_place_far.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Расстановка: рядом нет деревьев",
+   "x": 3696,
+   "y": 15610
+  },
+  "C_s_worker_place_beds.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Расстановка огородника",
+   "x": 4620,
+   "y": 15610
   }
  },
  "createdOnFiles": {
@@ -1375,6 +1389,8 @@
   "C_s_worker_card.dc.html",
   "C_s_worker_card_nobat.dc.html",
   "C_s_worker_place_no.dc.html",
+  "C_s_worker_place_far.dc.html",
+  "C_s_worker_place_beds.dc.html",
   "C_weekly_gift.dc.html",
   "C_weekly_last.dc.html",
   "C_weekly_done.dc.html",
