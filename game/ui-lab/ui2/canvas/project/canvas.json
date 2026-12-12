@@ -386,6 +386,27 @@
    "w": 844,
    "h": 390,
    "title": "C · Рюкзак: выбор предмета"
+  },
+  "C_tasks.dc.html": {
+   "h": 390,
+   "title": "C · Поручения",
+   "w": 844,
+   "x": 7392,
+   "y": 1950
+  },
+  "C_coll.dc.html": {
+   "h": 390,
+   "title": "C · Коллекции",
+   "w": 844,
+   "x": 8316,
+   "y": 1950
+  },
+  "C_coll_full.dc.html": {
+   "h": 390,
+   "title": "C · Коллекции, набор собран",
+   "w": 844,
+   "x": 9240,
+   "y": 1950
   }
  },
  "createdOnFiles": {
@@ -475,7 +496,10 @@
   "C_home_feed.dc.html",
   "C_home_menu.dc.html",
   "C_bag_weapon.dc.html",
-  "C_bag_item.dc.html"
+  "C_bag_item.dc.html",
+  "C_tasks.dc.html",
+  "C_coll.dc.html",
+  "C_coll_full.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
