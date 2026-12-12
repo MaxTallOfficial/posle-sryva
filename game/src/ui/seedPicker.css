@@ -1,0 +1,35 @@
+/* Полоска «Что посадить»: макет C_s_beds (844×390), Интерфейс 2.0. Числа — из макета в его пикселях, масштаб — --s.
+   Полоса 160: шапка 44, ячейки 84; мир сверху виден, тап по нему закрывает. */
+.sp-back { position: fixed; inset: 0; z-index: 12; pointer-events: auto; overflow: hidden; }
+.sp-back[hidden] { display: none; }
+.sp {
+  --xl: max(0px, calc(env(safe-area-inset-left, 0px) / var(--s) - 24px));
+  --xr: max(0px, calc(env(safe-area-inset-right, 0px) / var(--s) - 24px));
+  --xb: max(0px, calc(env(safe-area-inset-bottom, 0px) / var(--s) - 16px));
+  --t13: max(13px, calc(13px * var(--fk, 1))); --t15: max(13px, calc(15px * var(--fk, 1))); --t16: max(14px, calc(16px * var(--fk, 1)));
+  position: absolute; left: 0; bottom: 0; width: calc(100vw / var(--s));
+  transform: scale(var(--s)); transform-origin: 0 100%;
+  background: rgba(13, 18, 25, .94); color: var(--ui-light); font: 400 var(--t15)/1.35 var(--ui-font); font-variant-numeric: tabular-nums;
+}
+.sp * { box-sizing: border-box; }
+.sp button { margin: 0; border: 0; border-radius: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.sp button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: -2px; }
+.sp svg { display: block; flex: none; }
+
+/* на широком экране — по центру, шириной в свои ячейки */
+.sp-strip { max-width: calc(var(--n) * 406px + 32px); margin: 0 auto; padding: 8px var(--xr) calc(16px + var(--xb)) var(--xl); display: flex; flex-direction: column; gap: 8px; }
+.sp-head { height: 44px; padding: 0 12px 0 24px; display: flex; align-items: center; justify-content: space-between; }
+.sp h2 { margin: 0; font: 600 max(16px, calc(18px * var(--fk, 1))) var(--ui-head); white-space: nowrap; }
+.sp .sp-close { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+
+.sp-row { display: flex; gap: 16px; padding: 0 24px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding: 0 24px; }
+.sp .sp-card { flex: 1 0 320px; max-width: 390px; min-width: max-content; min-height: 84px; padding: 0 16px; display: flex; align-items: center; gap: 16px;
+  text-align: left; white-space: nowrap; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
+.sp-card > img, .sp-card > svg { width: 56px; height: 56px; object-fit: contain; flex: none; }
+.sp-card > svg { color: var(--ui-muted); }
+.sp-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 18px; }
+.sp-text b { font-size: var(--t16); font-weight: 600; }
+.sp-text span { font-size: var(--t13); color: var(--ui-muted); }
+.sp .sp-card.none { background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.sp-card.none > img, .sp-card.none > svg { opacity: .4; filter: grayscale(1); }
+.sp .sp-where { margin-left: auto; height: 48px; padding: 0 14px; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-weight: 600; white-space: nowrap; }
