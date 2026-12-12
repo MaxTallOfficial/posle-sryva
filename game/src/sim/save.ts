@@ -59,7 +59,7 @@ export interface Shelter {
   sortie: Sortie | null
   /** рюкзак на теле после смерти в вылазке */
   body: Yield | null
-  /** ящики локации, уже вынесенные домой в сутки lootSlot (номера мест LOOT_SPOTS) */
+  /** ящики локации, уже вынесенные домой в двухчасовой отрезок lootSlot (номера мест LOOT_SPOTS) */
   looted: number[]
   lootSlot: number
   /** Имя игрока из конструктора и настроек; пусто — «Выживший» (playerName). */

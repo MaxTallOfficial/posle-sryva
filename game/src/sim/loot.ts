@@ -2,7 +2,6 @@
 // смерть оставляет его на теле. Числа — из таблиц Лута; чего в игре ещё нет (платы, масло, кредиты), пропущено.
 import type { Shelter } from './save.ts'
 import { bagSize } from './look.ts'
-import { gameDay } from './calendar.ts'
 import type { ResourceId, Yield } from './data.ts'
 
 type Row = [weight: number, items: ResourceId[], min: number, max: number]
@@ -46,13 +45,15 @@ export const bagUsed = (bag: Yield): number => Object.entries(bag).reduce((a, [i
 
 /** раньше машину не выключить: обыск в первые секунды захода не считается */
 export const LOOT_AFTER = 3000
+const LOOT_REFILL = 2 * 3600_000
 
 export interface Sortie { at: number; bag: Yield; searched: number[] }
 
 export const startSortie = (s: Shelter, now: number): void => {
-  // ящики пополняются раз в игровые сутки (05:00 МСК)
-  if (s.lootDay !== gameDay(now)) {
-    s.lootDay = gameDay(now)
+  // ящики пополняются раз в 2 часа по серверным часам
+  const slot = Math.floor(now / LOOT_REFILL)
+  if (s.lootSlot !== slot) {
+    s.lootSlot = slot
     s.looted = []
   }
   s.sortie = { at: now, bag: {}, searched: [] }
