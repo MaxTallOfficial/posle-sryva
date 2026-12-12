@@ -1,0 +1,30 @@
+/* Интерфейс 2.0: общие токены окон и HUD (макеты ui-lab/ui2, вариант C). Только переменные, без правил.
+   Шрифты Onest и IBM Plex Mono: файлов в проекте пока нет, работают запасные (или установленные в системе).
+   Когда файлы лягут в public/fonts, здесь же добавить @font-face с этими именами семейств. */
+:root {
+  --ui-font: 'Onest', system-ui, sans-serif;
+  --ui-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+  --ui-ink: #0A0E13;
+  --ui-light: #EEF3F8;
+  --ui-soft: #DCE4EC;
+  --ui-muted: #A8B5C3;
+  --ui-dim: #8291A5;
+  --ui-plate: rgba(13, 18, 25, .9);
+  --ui-line: #3A4A5C;
+  --ui-line-strong: #5A687A;
+  --ui-track: #3A4757;
+
+  --ui-red: #FF5A5F;
+  --ui-green-bg: #1E6131;
+  --ui-green: #5ED36A;
+  --ui-orange-bg: #7A3B10;
+  --ui-orange: #FF9040;
+  --ui-action: #E8F23C;
+
+  /* срезанный правый верхний угол плашек */
+  --ui-cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  /* обводка текста и значков поверх мира */
+  --ui-text-halo: 0 0 2px #0A0E13, 0 0 2px #0A0E13, 0 1px 1px #0A0E13;
+  --ui-icon-halo: drop-shadow(0 0 1px #0A0E13) drop-shadow(0 1px 1px #0A0E13);
+}

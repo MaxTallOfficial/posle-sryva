@@ -1,0 +1,212 @@
+// HUD вылазки, Интерфейс 2.0, вариант C «Прибор и одна кнопка»: ui-lab/ui2 C_sortie2_c, _bleed, _hp50, _hp1, _pc.
+// Показано только то, что есть в CombatView; остальные места макета пустые (см. ТЗ боя), чтобы потом ничего не переезжало.
+// Обесцвечивание мира делает healthFx.ts, кольцо и полоски машин — сцена.
+import './theme.css';
+import './sortieHud.css';
+import type { CombatActions, CombatHud, CombatView } from '../sortieScene';
+import { RESOURCES, registry } from '../sim';
+import { device } from '../device';
+import { onPrefs, prefs } from './prefs';
+
+const WEAPON_ICONS = import.meta.glob<string>('../../../art/export/icons/{wpn,gun}_*_128.png', { eager: true, query: '?url', import: 'default' });
+const weaponIcon = (id: string): string => registry().icons[id] ?? WEAPON_ICONS[`../../../art/export/icons/${id}_128.png`] ?? '';
+const healIcon = (id: string): string => registry().icons[id] ?? `${import.meta.env.BASE_URL}ui/${id}.png`;
+const nameOf = (id: string): string => (RESOURCES as Record<string, { name: string } | undefined>)[id]?.name ?? id;
+
+/** «Взять мачете», «Взять трубу»; длинное имя — по последнему слову («топор»), иначе не влезает в кнопку. */
+function takeLabel(id: string): string {
+  const full = nameOf(id).toLowerCase();
+  const short = full.length > 9 ? full.split(' ').pop()! : full;
+  return `Взять ${short.replace(/а$/, 'у').replace(/я$/, 'ю')}`;
+}
+
+// пороги плашки: красная полоса и «почти нет» ниже 30 % (ТЗ боя), «половина» — от 50 %
+const LOW = 0.3, HALF = 0.5;
+const STICK_R = 52, STICK_DEAD = 10; // как в ui/stick.ts
+
+const svg = (box: string, body: string, attrs = '') => `<svg viewBox="${box}" aria-hidden="true"${attrs}>${body}</svg>`;
+const HEART = svg('0 0 32 32', '<path d="M16 28C8 22 3 17.4 3 11.6A6.4 6.4 0 0 1 16 8a6.4 6.4 0 0 1 13 3.6C29 17.4 24 22 16 28z" fill="#EEF3F8"/><path d="M7 11.4a3.6 3.6 0 0 1 3-3.4" stroke="#8291A5" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+const DROP = svg('0 0 32 32', '<path d="M16 3c4.6 6.4 8 11 8 15.4a8 8 0 0 1-16 0C8 14 11.4 9.4 16 3z" fill="#FF5A5F"/><path d="M12 18.6a4 4 0 0 0 3 3.6" stroke="#FFC2C4" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+const SWAP_CARD = svg('0 0 32 32', '<path d="M3 9h17V4l9 7-9 7v-5H3z" fill="#DCE4EC"/><path d="M29 23H12v5l-9-7 9-7v5h17z" fill="#8291A5"/>');
+const SWAP_BTN = svg('0 0 16 16', '<path d="M2 5h10M9.5 2 13 5l-3.5 3M14 11H4M6.5 8 3 11l3.5 3" fill="none" stroke="#EEF3F8" stroke-width="1.6"/>');
+
+const MARKUP = `
+<div class="sh-bl" aria-hidden="true" hidden></div>
+<div class="sh-stick" aria-hidden="true"><i></i></div>
+<div class="sh-hp" role="img"><span class="sh-bar"></span>${HEART}<span>Жизнь</span></div>
+<div class="sh-state" role="status" hidden></div>
+<button type="button" class="sh-swap">${SWAP_BTN}<img alt=""><span></span></button>
+<button type="button" class="sh-heal sh-bandage" data-k="3"><img alt=""><span class="sh-drop" aria-hidden="true" hidden>${DROP}</span></button>
+<button type="button" class="sh-heal sh-medkit" data-k="4"><img alt=""></button>
+<button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
+<button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
+<button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>`;
+
+/** Кнопка боя: срабатывает по нажатию (click у второго пальца, пока первый на стике, не приходит); click — для клавиатуры. */
+function press(el: HTMLElement, fn: () => void): void {
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // без фокуса: пробел остаётся ударом, а не повтором кнопки
+    fn();
+  });
+  el.addEventListener('click', (e) => { if (e.detail === 0) fn(); });
+}
+
+export function makeSortieHud(actions: CombatActions): CombatHud {
+  const root = document.createElement('div');
+  root.className = 'sh';
+  root.hidden = true;
+  root.innerHTML = MARKUP;
+  document.body.append(root);
+
+  const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as unknown as T;
+  const veil = $('.sh-bl'), stick = $('.sh-stick'), knob = $('.sh-stick i');
+  const hpBox = $('.sh-hp'), bar = $('.sh-bar'), state = $('.sh-state');
+  const swap = $<HTMLButtonElement>('.sh-swap'), card = $<HTMLButtonElement>('.sh-card'), attack = $('.sh-attack');
+  const bandage = $<HTMLButtonElement>('.sh-bandage'), medkit = $<HTMLButtonElement>('.sh-medkit'), drop = $('.sh-drop');
+  const crouch = $('.sh-crouch');
+
+  press(attack, () => actions.onAttack());
+  press(swap, () => actions.onSwitch());
+  press(card, () => actions.onSwitch());
+  press(bandage, () => actions.onHeal('bandage'));
+  press(medkit, () => actions.onHeal('medkit'));
+  press(crouch, () => actions.onCrouch());
+
+  // ---------- размер и устройство ----------
+  let scale = 1;
+  const layout = () => {
+    const pc = !device.touch;
+    const [w, h] = pc ? [1280, 720] : [844, 390];
+    scale = Math.max(0.9, Math.min(1.6, innerWidth / w, innerHeight / h)) * (prefs.ui / 100);
+    root.style.setProperty('--s', scale.toFixed(4));
+    root.classList.toggle('pc', pc);
+  };
+  addEventListener('resize', layout);
+  device.onChange(layout);
+  onPrefs(layout);
+  layout();
+
+  // ---------- стик под пальцем (только картинка; движение ведёт ui/stick.ts) ----------
+  let finger = -1, x0 = 0, y0 = 0, live = false;
+  const rest = () => {
+    finger = -1;
+    live = false;
+    stick.style.cssText = knob.style.cssText = '';
+  };
+  addEventListener('pointerdown', (e) => {
+    if (root.hidden || finger >= 0 || e.pointerType === 'mouse' || !(e.target instanceof HTMLCanvasElement) || e.clientX >= innerWidth / 2) return;
+    finger = e.pointerId;
+    x0 = e.clientX;
+    y0 = e.clientY;
+  }, true);
+  addEventListener('pointermove', (e) => {
+    if (e.pointerId !== finger) return;
+    let dx = e.clientX - x0, dy = e.clientY - y0;
+    const d = Math.hypot(dx, dy);
+    if (!live && d < STICK_DEAD) return;
+    if (!live) {
+      live = true;
+      stick.style.cssText = `left:${x0 / scale - 48}px;top:${y0 / scale - 48}px;bottom:auto`;
+    }
+    const k = d > STICK_R ? STICK_R / d : 1;
+    knob.style.cssText = `left:${28 + (dx * k) / scale}px;top:${28 + (dy * k) / scale}px`;
+  }, true);
+  const lift = (e: PointerEvent) => { if (e.pointerId === finger) rest(); };
+  addEventListener('pointerup', lift, true);
+  addEventListener('pointercancel', lift, true);
+
+  // ---------- состояние ----------
+  const seen: Record<string, string> = {};
+  /** менять DOM, только когда значение другое: set зовётся каждый кадр */
+  const on = (key: string, value: string | number | boolean, apply: () => void) => {
+    const v = String(value);
+    if (seen[key] === v) return;
+    seen[key] = v;
+    apply();
+  };
+
+  const setHealth = (view: CombatView) => {
+    const share = view.maxHp > 0 ? view.hp / view.maxHp : 0;
+    const low = share < LOW;
+    const hp = Math.ceil(view.hp);
+    on('hp', `${hp}/${view.maxHp}`, () => {
+      bar.style.setProperty('--p', `${hp > 0 ? Math.max(4, Math.round(share * 100)) : 0}%`);
+      hpBox.setAttribute('aria-label', `Здоровье ${hp} из ${view.maxHp}`);
+    });
+    on('low', low, () => {
+      hpBox.classList.toggle('low', low);
+      medkit.classList.toggle('urge', low);
+    });
+    on('veil', low || view.bleeding, () => (veil.hidden = !(low || view.bleeding)));
+    on('bleed', view.bleeding, () => {
+      drop.hidden = !view.bleeding;
+      delete seen.bandage; // подпись кнопки зависит от крови
+    });
+    const banner = low ? 'low' : view.bleeding ? 'bleed' : share <= HALF ? 'half' : '';
+    on('banner', banner, () => {
+      state.hidden = !banner;
+      state.classList.toggle('warn', banner === 'half');
+      state.innerHTML = !banner ? '' : banner === 'bleed' ? `${DROP}Кровотечение` : `${HEART}${banner === 'low' ? 'Здоровья почти нет' : 'Здоровья половина'}`;
+    });
+  };
+
+  const setHeal = (key: string, btn: HTMLButtonElement, item: string, n: number, note: string) => {
+    on(key, `${n}`, () => {
+      btn.dataset.n = String(n);
+      btn.disabled = n <= 0;
+      btn.setAttribute('aria-label', `${nameOf(item)}, ${n} шт.${note}`);
+      const img = btn.querySelector('img')!;
+      const src = healIcon(item);
+      if (img.getAttribute('src') !== src) img.src = src;
+    });
+  };
+
+  const setWeapon = (view: CombatView) => {
+    const id = view.weapon?.id ?? '';
+    const other = view.weapon2 ?? '';
+    on('weapon', `${id}|${other}|${view.ammo}`, () => {
+      const ammo = view.ammo === null ? '' : String(view.ammo);
+      const name = id ? nameOf(id).toLowerCase() : '';
+      const rounds = ammo ? `, патронов ${ammo}` : '';
+      const set = (img: HTMLImageElement, item: string) => {
+        const src = item ? weaponIcon(item) : '';
+        img.hidden = !src;
+        if (src && img.getAttribute('src') !== src) img.src = src;
+      };
+      attack.setAttribute('aria-label', `Атака: ${name}${rounds}`);
+      set(attack.querySelector('img')!, id);
+      attack.querySelector('span')!.textContent = ammo;
+
+      swap.hidden = !other;
+      if (other) {
+        set(swap.querySelector('img')!, other);
+        swap.querySelector('span')!.textContent = takeLabel(other);
+        swap.setAttribute('aria-label', `Сменить на ${takeLabel(other).slice('Взять '.length)}`);
+      }
+
+      set(card.querySelector<HTMLImageElement>('.now')!, id);
+      set(card.querySelector<HTMLImageElement>('.next')!, other);
+      card.querySelector('.num')!.textContent = ammo;
+      card.querySelector<HTMLElement>('.hint')!.hidden = !other;
+      card.querySelector<HTMLElement>('.sh-key')!.hidden = !other;
+      card.disabled = !other;
+      card.setAttribute('aria-label', `${nameOf(id)}${rounds}${other ? `. Нажми — сменить на ${takeLabel(other).slice('Взять '.length)}` : ''}`);
+    });
+  };
+
+  return {
+    set(view) {
+      setHealth(view);
+      setWeapon(view);
+      setHeal('bandage', bandage, 'med_bandage', view.heals.med_bandage, view.bleeding ? ' Кровотечение — перевяжись' : '');
+      setHeal('medkit', medkit, 'med_kit', view.heals.med_kit, '');
+      on('crouch', view.crouch, () => crouch.setAttribute('aria-pressed', String(view.crouch)));
+    },
+    show(visible) {
+      root.hidden = !visible;
+      rest();
+      if (visible) layout();
+    },
+  };
+}
