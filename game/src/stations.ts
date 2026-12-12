@@ -18,6 +18,7 @@ import {
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
+import { itemArt, silhouette } from './ui/itemArt';
 import constructionUrl from '../../art/export/construction.glb?url';
 import type { IsoCamera } from './camera';
 import { dustCloud } from './fx';
@@ -51,7 +52,7 @@ const ICONS = import.meta.glob<string>(
   { query: '?url', import: 'default', eager: true },
 );
 /** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
-export const iconUrl = (name: string) => registry().icons[name] ?? ICONS[`../../art/export/icons/${name}_128.png`];
+export const iconUrl = (name: string) => registry().icons[name] ?? ICONS[`../../art/export/icons/${name}_128.png`] ?? itemArt(name);
 
 /** Модель уровня: файл с номером, без номера или ближайший уровень ниже, у которого модель есть */
 function modelUrl(id: BuildingId, level: number): string | undefined {
@@ -758,7 +759,7 @@ export class Stations {
 // ---------- жетоны: разметка ----------
 function img(name: string) {
   const u = iconUrl(name);
-  return u ? `<img src="${u}" alt="">` : `<i class="st-noicon">${ITEM_NAME[name as RecipeId]?.slice(0, 1) ?? '?'}</i>`;
+  return u ? `<img src="${u}" alt="">` : `<i class="st-noicon">${silhouette(name, 24)}</i>`;
 }
 const CHECK = '<svg class="st-check" width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-ready"/></svg>';
 const MOON = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-moon"/></svg>';
