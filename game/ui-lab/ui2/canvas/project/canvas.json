@@ -4,7 +4,7 @@
  "boards": {
   "C_chest_loot.dc.html": {
    "h": 390,
-   "title": "C · Подарок за заход",
+   "title": "C · Подарок за заход: ждёт",
    "w": 844,
    "x": 6468,
    "y": 300
@@ -309,6 +309,27 @@
    "w": 844,
    "h": 390,
    "title": "C · Сборы: сколько взять"
+  },
+  "C_gift_claimed.dc.html": {
+   "x": 3696,
+   "y": -200,
+   "w": 844,
+   "h": 390,
+   "title": "C · Подарок за заход: забран"
+  },
+  "C_gift_back.dc.html": {
+   "x": 4620,
+   "y": -200,
+   "w": 844,
+   "h": 390,
+   "title": "C · Подарок за заход: уже забран"
+  },
+  "C_gift_done.dc.html": {
+   "x": 5544,
+   "y": -200,
+   "w": 844,
+   "h": 390,
+   "title": "C · Подарок за заход: все 28"
   }
  },
  "createdOnFiles": {
@@ -387,7 +408,10 @@
   "C_sortie2_c_hp1.dc.html",
   "C_bag.dc.html",
   "C_prep.dc.html",
-  "C_prep_take.dc.html"
+  "C_prep_take.dc.html",
+  "C_gift_claimed.dc.html",
+  "C_gift_back.dc.html",
+  "C_gift_done.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
