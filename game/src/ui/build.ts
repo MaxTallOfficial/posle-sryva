@@ -6,7 +6,7 @@ import type { BedScene } from '../bedScene';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
 import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration } from '../strings';
 
-const ORDER: BuildingId[] = ['storage', 'sawmill', 'smelter', 'loom', 'kitchen', 'stonecutter', 'assembly_rig', 'forge'];
+const ORDER: BuildingId[] = ['storage', 'sawmill', 'smelter', 'loom', 'kitchen', 'stonecutter', 'assembly_rig', 'forge', 'wardrobe'];
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 export interface BuildBar {
@@ -48,7 +48,7 @@ export function createBuildBar(
     }
     if (p) {
       root.innerHTML = `<div class="bb-place">
-        <img src="${buildingIcon(p.id, 1) ?? ''}" alt="" width="40" height="40">
+        ${buildingIcon(p.id, 1) ? `<img src="${buildingIcon(p.id, 1)}" alt="" width="40" height="40">` : ''}
         <p><b>${esc(BUILDING_NAME[p.id])}</b><span>${p.loading ? 'Привозим материалы…' : p.fits ? 'Тащи на свободное место' : `${esc(REASON.no_room)}: клетки заняты или нет подхода спереди`}</span>${say ? `<em>${esc(say)}</em>` : ''}</p>
         <button type="button" class="j-btn dark" data-act="rot"><b>↻</b><kbd>R</kbd></button>
         <button type="button" class="j-btn dark" data-act="cancel"><b>Отмена</b><kbd>Esc</kbd></button>
@@ -72,8 +72,9 @@ export function createBuildBar(
         return `<span class="${ok ? '' : 'lack'}" title="${esc(ITEM_NAME[res])}">${u ? `<img src="${u}" alt="" width="18" height="18">` : ''}${n}</span>`;
       }).join('');
       const can = !has && c.ok;
+      const art = buildingIcon(id, 1);
       return `<button type="button" class="bb-card${can ? '' : ' off'}${has ? ' has' : ''}" data-id="${id}" ${can ? '' : 'aria-disabled="true"'}>
-        <img src="${buildingIcon(id, 1) ?? ''}" alt="" width="44" height="44">
+        ${art ? `<img src="${art}" alt="" width="44" height="44">` : '<span style="width:44px"></span>'}
         <span class="bb-col"><b>${esc(BUILDING_NAME[id])}</b><small>${esc(BUILDING_NOTE[id])}</small>
         <span class="bb-cost">${cost}</span>
         <small class="bb-why">${why ? esc(why) : st.base.tutorial && def.tutorial ? 'сразу' : esc(duration(def.ms))}</small></span>

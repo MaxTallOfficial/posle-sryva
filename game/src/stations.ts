@@ -43,11 +43,11 @@ import { serverNow } from './net';
 
 // ---------- данные ----------
 const MODELS = import.meta.glob<string>(
-  '../../art/export/{storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
+  '../../art/export/{storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
   { query: '?url', import: 'default', eager: true },
 );
 const ICONS = import.meta.glob<string>(
-  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
+  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
   { query: '?url', import: 'default', eager: true },
 );
 /** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
