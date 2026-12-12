@@ -5,6 +5,8 @@
 import { registry, type Action, type Stamped } from './sim/index.ts';
 
 const ACCOUNT_KEY = 'account';
+/** одно прежнее убежище этого устройства (Сценарии — правила, «Главное меню») */
+const PREV_KEY = 'account.prev';
 /** { version, outbox } — версия сервера, на которой стоит локальная запись, и действия после неё */
 const SYNC_SUFFIX = '.sync';
 const FLUSH_MS = 500;
@@ -231,11 +233,37 @@ export async function claimCode(code: string, key: string): Promise<'ok' | 'bad'
   const r = await api('POST', '/api/link/claim', { code }).catch(() => null);
   if (!r) return 'offline';
   if (r.code !== 200) return 'bad';
-  writeJson(ACCOUNT_KEY, r.data);
-  // своё убежище этого устройства заменяется убежищем аккаунта
-  localStorage.removeItem(saveKey || key);
-  writeJson(syncKey, { version: -1, outbox: [] });
+  await switchTo(r.data as unknown as Account, key);
   return 'ok';
+}
+
+/** Есть ли куда вернуться после ввода кода */
+export const hasPreviousShelter = (): boolean => readJson<Account>(PREV_KEY) !== null;
+
+/** Вернуться в прежнее убежище; нынешнее становится прежним. true — перезагрузить игру */
+export async function returnShelter(key: string): Promise<'ok' | 'none' | 'offline'> {
+  const prev = readJson<Account>(PREV_KEY);
+  if (!prev) return 'none';
+  if ((await api('GET', '/api/time').catch(() => null))?.code !== 200) return 'offline';
+  await switchTo(prev, key);
+  return 'ok';
+}
+
+/** Сменить убежище этого устройства: прежнее не пропадает — его ключ входа запомнен, запись хранит сервер */
+async function switchTo(next: Account, key: string) {
+  // несданные действия нынешнего убежища — на сервер, пока вход ещё его
+  clearTimeout(timer);
+  timer = 0;
+  await flush();
+  const cur = readJson<Account>(ACCOUNT_KEY);
+  if (cur && cur.id !== next.id) writeJson(PREV_KEY, cur);
+  writeJson(ACCOUNT_KEY, next);
+  localStorage.removeItem(saveKey || key);
+  // до перезагрузки ничего не слать, и уход со страницы не должен вернуть старую очередь
+  lost = true;
+  sync = { version: -1, outbox: [] };
+  syncKey = (saveKey || key) + SYNC_SUFFIX;
+  keepSync();
 }
 
 /** Кнопка «Сброс» в отладке: забыть очередь (запись сервера сбросит действие dev) */
