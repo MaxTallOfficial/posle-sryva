@@ -3,7 +3,7 @@
 import type { Yield } from '../sim/index.ts';
 import { ui } from './hudIcons';
 import {
-  PLACE, art, cells, esc, header, nameOf, sortieShell, stacks, wornDown, type SortieWinDeps,
+  PLACE, art, cells, esc, header, nameOf, sortieShell, stacks, watchRows, wornDown, type SortieWinDeps,
 } from './sortieKit';
 
 const RT = {
@@ -15,7 +15,8 @@ const RT = {
   fallen: 'Герой пал',
   body: 'Рюкзак остался на месте гибели',
   emptyBag: 'Рюкзак был пуст',
-  back: (place: string) => `Вернись за ним: Полигон → ${place}. Погибнешь снова — пропадёт`,
+  /** два предложения: на ПК каждое своей строкой */
+  back: (place: string) => [`Вернись за ним: Полигон → ${place}.`, 'Погибнешь снова — пропадёт'],
   wear: 'Прочность снизилась',
   kept: 'Оружие и броня на тебе',
 };
@@ -66,7 +67,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
       <div class="so-body so-cols">
         <section class="so-panel">
           <h2 class="so-title">${ui('bag', 22)}${list.length ? RT.body : RT.emptyBag}</h2>
-          ${list.length ? `<div class="so-rows"><div class="so-grid so-body-bag">${cells(d, list, 8, 64, 48)}</div></div><p class="so-foot">${esc(RT.back(place))}</p>` : ''}
+          ${list.length ? `<div class="so-rows"><div class="so-grid so-body-bag">${cells(d, list, 8, 64, 48)}</div></div><p class="so-foot">${RT.back(place).map((t) => `<span>${esc(t)}</span>`).join(' ')}</p>` : ''}
         </section>
         <section class="so-panel so-side">
           ${worn ? `<h2>${RT.wear}</h2><ul class="so-wear">${worn}</ul>` : ''}
@@ -91,6 +92,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
       shell.box.classList.toggle('so-fallen', r.dead);
       shell.box.setAttribute('aria-label', r.dead ? RT.fallen : RT.title);
       shell.box.innerHTML = r.dead ? fallen(by) : results(r.items);
+      watchRows(shell.box);
       shell.show();
     },
     close: () => shell.hide(),

@@ -1,12 +1,13 @@
 // HUD вылазки, Интерфейс 2.0, вариант C «Прибор и одна кнопка»: ui-lab/ui2 C_sortie2_c, _bleed, _hp50, _hp1, _pc.
-// Показано только то, что есть в CombatView; остальные места макета пустые (см. ТЗ боя), чтобы потом ничего не переезжало.
+// Сытость и «Поесть» — ТЗ этапа 2, §1. Показано только то, что есть в CombatView; остальные места макета пустые (см. ТЗ боя), чтобы потом ничего не переезжало.
 // Обесцвечивание мира делает healthFx.ts, кольцо и полоски машин — сцена.
 import './theme.css';
 import './sortieHud.css';
 import type { CombatActions, CombatHud, CombatView } from '../sortieScene';
-import { RESOURCES, registry } from '../sim';
+import { KIT_ID, MAX_FOOD, RESOURCES, registry, type GearSlot } from '../sim';
 import { device } from '../device';
 import { ui } from './hudIcons';
+import { itemArt } from './itemArt';
 import { onPrefs, prefs } from './prefs';
 
 const WEAPON_ICONS = import.meta.glob<string>('../../../art/export/icons/{wpn,gun}_*_128.png', { eager: true, query: '?url', import: 'default' });
@@ -28,6 +29,7 @@ const STICK_R = 52, STICK_DEAD = 10; // как в ui/stick.ts
 const svg = (box: string, body: string, attrs = '') => `<svg viewBox="${box}" aria-hidden="true"${attrs}>${body}</svg>`;
 const HEART = svg('0 0 32 32', '<path d="M16 28C8 22 3 17.4 3 11.6A6.4 6.4 0 0 1 16 8a6.4 6.4 0 0 1 13 3.6C29 17.4 24 22 16 28z" fill="#EEF3F8"/><path d="M7 11.4a3.6 3.6 0 0 1 3-3.4" stroke="#8291A5" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
 const DROP = svg('0 0 32 32', '<path d="M16 3c4.6 6.4 8 11 8 15.4a8 8 0 0 1-16 0C8 14 11.4 9.4 16 3z" fill="#FF5A5F"/><path d="M12 18.6a4 4 0 0 0 3 3.6" stroke="#FFC2C4" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+const FOOD = svg('0 0 32 32', '<path d="M3 15h26c0 7-5.4 12-13 12S3 22 3 15z" fill="#D9B36C"/><path d="M8 13c0-4 3.6-7 8-7s8 3 8 7z" fill="#9A6234"/><path d="M6 18.4c1.4 3.4 4.4 5.6 8 6" stroke="#F1D9A6" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
 const SWAP_CARD = svg('0 0 32 32', '<path d="M3 9h17V4l9 7-9 7v-5H3z" fill="#DCE4EC"/><path d="M29 23H12v5l-9-7 9-7v5h17z" fill="#8291A5"/>');
 const SWAP_BTN = svg('0 0 16 16', '<path d="M2 5h10M9.5 2 13 5l-3.5 3M14 11H4M6.5 8 3 11l3.5 3" fill="none" stroke="#EEF3F8" stroke-width="1.6"/>');
 
@@ -36,13 +38,17 @@ const PAUSE = svg('0 0 32 32', '<path d="M9 7h5v18H9zM18 7h5v18h-5z" fill="#DCE4
 const MARKUP = `
 <div class="sh-bl" aria-hidden="true" hidden></div>
 <button type="button" class="sh-pause" aria-label="Меню вылазки">${PAUSE}</button>
-<button type="button" class="sh-bag" aria-label="Рюкзак">${ui('bag', 22)}<span class="sh-bag-n m" hidden></span><span class="sh-bag-name">Рюкзак</span><kbd class="m">Tab</kbd></button>
+<button type="button" class="sh-bag" aria-label="Рюкзак">${ui('bag', 22)}<span class="sh-bag-t"><span>Рюкзак</span><span class="sh-bag-n" hidden></span></span><kbd class="m">Tab</kbd></button>
+<button type="button" class="sh-eat" hidden><img alt=""><span><span>Поесть</span><small></small></span><kbd>V</kbd></button>
 <div class="sh-stick" aria-hidden="true"><i></i></div>
+<div class="sh-food" role="img"><span class="sh-bar"></span>${FOOD}<span>Еда</span></div>
 <div class="sh-hp" role="img"><span class="sh-bar"></span>${HEART}<span>Жизнь</span></div>
 <div class="sh-state" role="status" hidden></div>
+<div class="sh-buffs" hidden></div>
 <button type="button" class="sh-swap">${SWAP_BTN}<img alt=""><span></span></button>
 <button type="button" class="sh-heal sh-bandage" data-k="3"><img alt=""><span class="sh-drop" aria-hidden="true" hidden>${DROP}</span></button>
 <button type="button" class="sh-heal sh-medkit" data-k="4"><img alt=""></button>
+<button type="button" class="sh-kit" hidden><img alt=""><span><span>Ремнабор</span><small></small></span></button>
 <button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
 <button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
 <button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>
@@ -70,10 +76,16 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
 
   const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as unknown as T;
   const veil = $('.sh-bl'), stick = $('.sh-stick'), knob = $('.sh-stick i');
-  const hpBox = $('.sh-hp'), bar = $('.sh-bar'), state = $('.sh-state');
+  const hpBox = $('.sh-hp'), bar = $('.sh-hp .sh-bar'), state = $('.sh-state');
+  const foodBox = $('.sh-food'), foodBar = $('.sh-food .sh-bar'), eat = $<HTMLButtonElement>('.sh-eat'), buffs = $('.sh-buffs');
+  press(eat, () => actions.onEat());
   const swap = $<HTMLButtonElement>('.sh-swap'), card = $<HTMLButtonElement>('.sh-card'), attack = $('.sh-attack');
   const bandage = $<HTMLButtonElement>('.sh-bandage'), medkit = $<HTMLButtonElement>('.sh-medkit'), drop = $('.sh-drop');
   const crouch = $('.sh-crouch');
+  const kit = $<HTMLButtonElement>('.sh-kit');
+  let slot: GearSlot | undefined;
+  kit.querySelector('img')!.src = registry().icons[KIT_ID] ?? itemArt(KIT_ID) ?? '';
+  press(kit, () => slot && actions.onKit(slot));
 
   press(attack, () => actions.onAttack());
   press(swap, () => actions.onSwitch());
@@ -200,6 +212,47 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     });
   };
 
+  const itemIcon = (id: string): string => registry().icons[id] ?? itemArt(id) ?? '';
+
+  const setFood = (view: CombatView) => {
+    const food = Math.ceil(view.food);
+    on('food', food, () => {
+      foodBar.style.setProperty('--p', `${food > 0 ? Math.max(4, Math.round((food / MAX_FOOD) * 100)) : 0}%`);
+      foodBox.classList.toggle('low', food <= 0);
+      foodBox.setAttribute('aria-label', `Сытость ${food} из ${MAX_FOOD}`);
+    });
+    on('eat', view.eat ? `${view.eat.id}|${view.eat.count}` : '', () => {
+      eat.hidden = !view.eat;
+      if (!view.eat) return;
+      eat.querySelector('img')!.src = itemIcon(view.eat.id);
+      eat.querySelector('small')!.textContent = `${view.eat.count} шт.`;
+      eat.setAttribute('aria-label', `Поесть: ${nameOf(view.eat.id)}, ${view.eat.count} шт.`);
+    });
+    // эффект: значок вещи, которая его даёт, слово и остаток; минуты вверх («3 мин»)
+    const list = view.buffs.map((b) => [b.id, Math.ceil(b.left / 60)] as const);
+    on('buffs', list.join(), () => {
+      buffs.hidden = !list.length;
+      buffs.innerHTML = list.map(([id, min]) => {
+        const item = Object.values(RESOURCES).find((r) => r.use?.buff === id);
+        const name = item?.name ?? id;
+        return `<div role="img" aria-label="${name}, ещё ${min} мин"><img src="${item ? itemIcon(item.id) : ''}" alt=""><span><span>${name}</span><small>${min} мин</small></span></div>`;
+      }).join('');
+    });
+  };
+
+  // ремнабор виден, только когда набор есть и оружие в руке изношено.
+  // kits и slot отдаёт сцена; пока их нет, кнопки нет
+  const setKit = (view: CombatView) => {
+    const { kits = 0, slot: held } = view as CombatView & { kits?: number; slot?: GearSlot };
+    const worn = !!view.weapon && view.weapon.durability < view.weapon.max;
+    slot = held;
+    on('kit', `${kits}|${held}|${worn}`, () => {
+      kit.hidden = !(held && worn && kits > 0);
+      kit.querySelector('small')!.textContent = `${kits} шт.`;
+      kit.setAttribute('aria-label', `Ремнабор, ${kits} шт. Починить оружие в руке`);
+    });
+  };
+
   const setWeapon = (view: CombatView) => {
     const id = view.weapon?.id ?? '';
     const other = view.weapon2 ?? '';
@@ -240,15 +293,16 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     set(view) {
       setHealth(view);
       setWeapon(view);
+      setKit(view);
+      setFood(view);
       setHeal('bandage', bandage, 'med_bandage', view.heals.med_bandage, view.bleeding ? ' Кровотечение — перевяжись' : '');
       setHeal('medkit', medkit, 'med_kit', view.heals.med_kit, '');
-      // занято/всего мест — когда сцена их отдаёт; без числа на кнопке слово «Рюкзак»
+      // занято/всего мест — когда сцена их отдаёт; слово «Рюкзак» на кнопке всегда
       const bag = (view as CombatView & { bag?: [used: number, size: number] }).bag;
       on('bag', bag?.join('/') ?? '', () => {
         const n = bagBtn.querySelector<HTMLElement>('.sh-bag-n')!;
         n.hidden = !bag;
-        n.textContent = bag?.join('/') ?? '';
-        bagBtn.classList.toggle('counted', !!bag);
+        n.textContent = bag ? `${bag[0]} из ${bag[1]}` : '';
         bagBtn.setAttribute('aria-label', bag ? `Рюкзак: занято ${bag[0]} мест из ${bag[1]}` : 'Рюкзак');
       });
       on('crouch', view.crouch, () => crouch.setAttribute('aria-pressed', String(view.crouch)));

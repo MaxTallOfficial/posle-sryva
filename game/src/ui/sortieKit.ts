@@ -48,6 +48,30 @@ export function stacks(bag: Yield): [string, number][] {
 export const cells = (d: SortieWinDeps, list: [string, number][], count: number, cell: number, img: number) =>
   list.map(([id, n]) => plate(d, id, n, cell, img)).join('') + Array.from({ length: Math.max(0, count - list.length) }, () => hole(cell)).join('');
 
+// ---------- ряды ячеек ----------
+/** сколько видно от следующего ряда, если все не влезли: иначе не понять, что список листается */
+const PEEK = 20;
+let rowsWatch: ResizeObserver | undefined;
+
+function fitRows(rows: HTMLElement): void {
+  const grid = rows.firstElementChild as HTMLElement | null;
+  const cell = grid?.firstElementChild as HTMLElement | null;
+  if (!grid || !cell) return;
+  grid.style.maxHeight = '';
+  const h = rows.clientHeight;
+  if (!h || grid.scrollHeight <= h + 1) return;
+  const style = getComputedStyle(grid);
+  const step = cell.offsetHeight + parseFloat(style.rowGap);
+  const edge = parseFloat(style.paddingTop) + PEEK;
+  grid.style.maxHeight = `${Math.min(h, Math.max(1, Math.floor((h - edge) / step)) * step + edge)}px`;
+}
+
+/** Звать после каждой новой разметки окна. */
+export function watchRows(box: HTMLElement): void {
+  rowsWatch ??= new ResizeObserver((list) => list.forEach((e) => fitRows(e.target as HTMLElement)));
+  box.querySelectorAll('.so-rows').forEach((rows) => rowsWatch!.observe(rows));
+}
+
 // ---------- износ: «было → стало» для «Герой пал» ----------
 const WORN: GearSlot[] = ['weapon1', 'weapon2', 'helm', 'body', 'boots'];
 let before: Partial<Record<GearSlot, { id: string; left: number }>> = {};

@@ -2,7 +2,7 @@
 // Находки в рюкзак кладёт sim (search), окно их показывает. Рюкзак — shelter.sortie.bag.
 import { LOOT_SPOTS, RESOURCES, bagSize, bagUsed, registry, type ResourceId, type SpotLoot } from '../sim/index.ts';
 import {
-  KT, art, cells, esc, header, hole, nameOf, num, sortieShell, stacks, tierStyle, type SortieWinDeps,
+  KT, art, cells, esc, header, hole, nameOf, num, sortieShell, stacks, tierStyle, watchRows, type SortieWinDeps,
 } from './sortieKit';
 
 const LT = {
@@ -51,7 +51,7 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
       <div class="so-body so-cols">
         <section class="so-panel">
           ${panelHead(kind ? SPOT[kind] : LT.found, r.full ? LT.full : found.length ? '' : LT.empty, !!r.full, boxPic(kind ? BOX[kind] : 'supply_box'))}
-          <div class="so-rows"><div class="so-grid so-found">${cells(d, found, 10, 56, 40)}</div></div>
+          <div class="so-rows"><div class="so-grid so-found">${cells(d, found, 10, 60, 44)}</div></div>
         </section>
         <section class="so-panel">
           ${panelHead(KT.bag, places(), bagUsed(bag()) >= size)}
@@ -80,6 +80,7 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
 
   function render() {
     shell.box.innerHTML = loot ? searchView(loot.r, loot.spot) : bagView();
+    watchRows(shell.box);
   }
 
   shell.box.addEventListener('click', (e) => {
@@ -88,7 +89,9 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
     if (el.dataset.act === 'close') shell.hide();
     else if (el.dataset.cell) {
       at = Number(el.dataset.cell);
+      const top = shell.box.querySelector('.so-grid')?.scrollTop ?? 0;
       render();
+      shell.box.querySelector('.so-grid')!.scrollTop = top; // выбор вещи не отматывает список наверх
     }
   });
 

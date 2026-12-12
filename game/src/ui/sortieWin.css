@@ -4,20 +4,25 @@
 .so h2 { font-family: var(--ui-font); font-size: var(--t16); line-height: 20px; } /* в макетах подписи панелей — не заголовочным */
 .so p { margin: 0; }
 .so ul { list-style: none; margin: 0; padding: 0; }
-.so .sw-top { padding-left: calc(24px + var(--xl)); }
-.so.so-loot .sw-top.so-nb, .so.so-results .sw-top { padding-left: calc(44px + var(--xl)); }
+/* один отступ: заголовок по левому краю панели (на ПК — у панели в середине окна) */
+.so { --in: 32px; }
+.so.so-prep { --in: 24px; }
+.so:not(.so-map) .sw-top { padding-left: calc(var(--in) + var(--xl)); }
+.so.pc:not(.so-map) .sw-top { padding-left: calc(max(0px, (100% - 892px) / 2) + var(--in) + var(--xl)); }
 .so-sub { min-width: 0; margin-left: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 44px; color: var(--ui-muted); }
 .so.pc .so-sub { line-height: 44px; }
 
-.so-body { position: relative; flex: 1; min-height: 0; width: 100%; padding: 11px calc(32px + var(--xr)) calc(16px + var(--xb)) calc(32px + var(--xl)); }
+.so-body { position: relative; flex: 1; min-height: 0; width: 100%; padding: 11px calc(var(--in) + var(--xr)) calc(16px + var(--xb)) calc(var(--in) + var(--xl)); }
 .so.pc .so-body { flex: 0 1 364px; width: min(100%, 892px); margin: auto; }
+/* на ПК окно растёт по содержимому: видны все ряды */
+.so.pc .so-body:has(.so-rows) { flex-basis: auto; min-height: min(364px, 100% - 57px); }
 .so-cols { display: flex; gap: 36px; }
 .so-panel { flex: 1 1 372px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
 .so-grow { flex: 1; }
 .so-none { margin: auto; padding: 16px; color: var(--ui-muted); text-align: center; }
-/* сетка ячеек: высота — целое число рядов, поэтому ряд не режется краем; прокрутка тоже встаёт по рядам */
-.so-rows { flex: 1 1 0; min-height: var(--cell, 64px); margin: 16px 0; container-type: size; }
-.so-grid { max-height: calc(round(down, 100cqh + var(--rg), var(--cell) + var(--rg)) - var(--rg)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; scroll-snap-type: y mandatory;
+/* сетка ячеек: не влезли все ряды — виден край следующего (sortieKit.watchRows) */
+.so-rows { flex: 1 1 auto; min-height: var(--cell, 64px); margin: 16px 0; display: flex; flex-direction: column; }
+.so-grid { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; scroll-snap-type: y mandatory;
   display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); row-gap: var(--rg); justify-content: start; align-content: start; }
 .so-grid > * { scroll-snap-align: start; }
 .so-hole { display: block; width: var(--cell); height: var(--cell); background: var(--ui-well); box-shadow: inset 0 0 0 1px var(--ui-hair); }
@@ -29,12 +34,14 @@
 .so-ph p { font-size: var(--t13); line-height: 17px; color: var(--ui-muted); }
 .so-ph .so-warn { color: var(--ui-orange); }
 .so-ph img { flex: none; width: 48px; height: 48px; object-fit: contain; }
-.so-found { --cell: 56px; --rg: 14px; column-gap: 14px; margin: 0 18px; max-width: calc(5 * 56px + 4 * 14px); }
-.so-pack { --cell: 60px; --rg: 12px; column-gap: 10px; margin: 0 12px; max-width: calc(5 * 60px + 4 * 10px + 8px); }
-.so-bagview { gap: 16px; padding-top: 17px; padding-bottom: calc(24px + var(--xb)); padding-left: calc(44px + var(--xl)); padding-right: calc(24px + var(--xr)); }
+/* ячейки ящика и рюкзака одного размера */
+.so-found, .so-pack { --cell: 60px; --rg: 12px; column-gap: 10px; margin: 0 12px; max-width: calc(5 * 60px + 4 * 10px + 8px); }
+.so-bagview { --gw: calc(5 * 60px + 4 * 10px); gap: 16px; padding-top: 17px; padding-bottom: calc(24px + var(--xb)); }
 .so-bagview > .so-panel:first-child { flex-basis: 424px; }
-.so-bagview .so-title { padding: 12px 26px 0; font-size: var(--t15); }
-.so-bagview .so-pack { margin: 0 26px 0 35px; padding: 3px; scroll-padding: 3px; max-height: calc(round(down, 100cqh - 6px + var(--rg), var(--cell) + var(--rg)) - var(--rg) + 6px); max-width: calc(5 * 60px + 4 * 12px + 14px); }
+/* сетка по центру панели, подпись — по её левому краю */
+.so-bagview .so-title { align-self: center; width: var(--gw); padding: 12px 0 0; font-size: var(--t15); }
+.so-bagview .so-rows { align-items: center; }
+.so-bagview .so-pack { grid-template-columns: repeat(5, var(--cell)); margin: 0; max-width: none; padding: 3px; scroll-padding: 3px; scrollbar-gutter: stable both-edges; }
 .so-card { flex: 0 1 336px; padding: 16px 20px 20px; gap: 12px; }
 .so-card > * { flex: none; }
 .so-card > .so-grow { flex: 1; }
@@ -54,19 +61,20 @@
 .so-loot-got { --cell: 64px; --rg: 12px; column-gap: 10px; margin: 0 22px; max-width: calc(5 * 64px + 4 * 10px + 12px); }
 .so-body-bag { --cell: 64px; --rg: 12px; column-gap: 10px; margin: 0 22px; max-width: calc(5 * 64px + 4 * 10px + 12px); }
 .so-foot { flex: none; padding: 0 20px 16px 24px; color: var(--ui-muted); line-height: 21px; }
+.so.pc .so-foot span { display: block; }
 .so-kept { display: flex; align-items: center; color: var(--ui-muted); line-height: 21px; }
 .so-wear li { display: flex; align-items: center; gap: 12px; height: 44px; box-shadow: inset 0 -1px 0 var(--ui-hair); }
 .so-wear img, .so-wear .sw-shape { width: 40px; height: 40px; flex: none; object-fit: contain; }
 .so-wear span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .so-wear b { flex: none; font-weight: 400; white-space: nowrap; }
 .so-fallen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 100% at 50% 50%, transparent 40%, rgba(120, 0, 10, .35)); }
-.so.so-fallen .sw-top { position: relative; padding-left: calc(32px + var(--xl)); gap: 16px; border-bottom-color: #5A2A32; }
+.so.so-fallen .sw-top { position: relative; gap: 16px; border-bottom-color: #5A2A32; }
 .so.so-fallen .sw-top h1 { color: var(--ui-red); font-size: max(18px, calc(20px * var(--fk, 1))); }
 .so-fallen .so-sub { margin-left: 0; }
 
 /* ---------- сборы ---------- */
 .so .pr-go { width: 112px; height: 44px; }
-.so .pr-body { padding: 13px calc(24px + var(--xr)) calc(16px + var(--xb)) calc(24px + var(--xl)); }
+.so .pr-body { padding-top: 13px; }
 .pr-cols { display: flex; align-items: flex-start; }
 .pr-cols section { display: flex; flex-direction: column; min-width: 0; }
 .pr-cols h2, .pr-pick .so-title { font-size: var(--t15); }
@@ -90,7 +98,7 @@
 .so .pr-bag { height: 84px; width: 100%; max-width: 392px; margin-top: 24px; padding: 0 16px; }
 
 /* выбор вещи на место */
-.pr-pick { gap: 16px; padding-left: calc(24px + var(--xl)); padding-right: calc(24px + var(--xr)); }
+.pr-pick { gap: 16px; }
 .pr-pick > .so-panel:first-child { flex-basis: 476px; }
 .pr-pick > .so-card { flex: 0 0 304px; padding: 16px 20px; gap: 0; }
 .pr-pick .so-item { margin-bottom: 12px; }
@@ -131,16 +139,16 @@
 }
 /* узкий телефон (740): пять ячеек в ряд, как в макете, — за счёт зазоров */
 @media (max-width: 760px) {
-  .so:not(.pc).so-loot .so-body { padding-left: calc(24px + var(--xl)); padding-right: calc(24px + var(--xr)); }
+  .so:not(.pc).so-loot { --in: 24px; }
   .so:not(.pc).so-loot .so-cols:not(.so-bagview) { gap: 16px; }
-  .so:not(.pc) .so-found { --rg: 10px; column-gap: 10px; margin: 0 8px; }
   .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --rg: 8px; column-gap: 8px; margin: 0 16px; }
-  .so:not(.pc).so-loot .so-bagview .so-pack { column-gap: 8px; margin: 0 14px; }
+  .so:not(.pc).so-loot .so-bagview { --gw: calc(5 * 56px + 4 * 8px); }
+  .so:not(.pc).so-loot .so-bagview .so-pack { column-gap: 8px; }
   /* 740: ячейки 56 — пять в ряд и три ряда без прокрутки */
-  .so:not(.pc) .so-pack, .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --cell: 56px; }
-  .so:not(.pc) .so-pack > *, .so:not(.pc) .so-loot-got > *, .so:not(.pc) .so-body-bag > * { --cell: 56px !important; --img: 40px !important; }
+  .so:not(.pc) .so-found, .so:not(.pc) .so-pack, .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --cell: 56px; }
+  .so:not(.pc) .so-found > *, .so:not(.pc) .so-pack > *, .so:not(.pc) .so-loot-got > *, .so:not(.pc) .so-body-bag > * { --cell: 56px !important; --img: 40px !important; }
   .so:not(.pc) .so-rows { margin: 10px 0; }
-  .so:not(.pc).so-loot .so-cols:not(.so-bagview) .so-pack { --rg: 8px; column-gap: 8px; margin: 0 3px; }
+  .so:not(.pc).so-loot .so-cols:not(.so-bagview) :is(.so-found, .so-pack) { --rg: 8px; column-gap: 8px; margin: 0 3px; }
 }
 
 /* ---------- карта: C_map_art_b; ПК — C_map_pc (карточка 360) ---------- */
