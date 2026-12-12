@@ -1079,6 +1079,104 @@
    "w": 844,
    "x": 4132,
    "y": 13760
+  },
+  "C_s_kitchen.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Кухня: что даёт блюдо",
+   "x": 0,
+   "y": 14590
+  },
+  "C_storage_food.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Склад: что даёт блюдо",
+   "x": 924,
+   "y": 14590
+  },
+  "C_s_forge_nomaster.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Кузница без кузнеца",
+   "x": 1848,
+   "y": 14590
+  },
+  "C_s_forge_parts.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Кузница с кузнецом: новые рецепты",
+   "x": 2772,
+   "y": 14590
+  },
+  "C_s_workers_reserve.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Работники: в резерве, поставить",
+   "x": 0,
+   "y": 15100
+  },
+  "C_s_workers_masters.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Работники: мастера",
+   "x": 924,
+   "y": 15100
+  },
+  "C_s_worker_card.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Работник на месте: зарядить и забрать",
+   "x": 1848,
+   "y": 15100
+  },
+  "C_s_worker_card_nobat.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Работник на месте: нет батареи",
+   "x": 2772,
+   "y": 15100
+  },
+  "C_s_worker_place_no.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Расставить добытчика: лимит роли",
+   "x": 0,
+   "y": 15610
+  },
+  "C_weekly_gift.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Неделя: подарок за заход",
+   "x": 924,
+   "y": 15610
+  },
+  "C_weekly_last.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Неделя: прошлая ждёт до среды",
+   "x": 1848,
+   "y": 15610
+  },
+  "C_weekly_done.dc.html": {
+   "h": 390,
+   "w": 844,
+   "title": "C · Неделя: всё забрано",
+   "x": 2772,
+   "y": 15610
+  },
+  "C_s_workers_pc.dc.html": {
+   "h": 720,
+   "w": 1280,
+   "title": "C · ПК: работники",
+   "x": 0,
+   "y": 16150
+  },
+  "C_weekly_pc.dc.html": {
+   "h": 720,
+   "w": 1280,
+   "title": "C · ПК: награды недели",
+   "x": 1360,
+   "y": 16150
   }
  },
  "createdOnFiles": {
@@ -1267,7 +1365,21 @@
   "C_s_rig_short.dc.html",
   "C_s_rig_busy.dc.html",
   "C_s_rig_ready.dc.html",
-  "C_s_rig_pc.dc.html"
+  "C_s_rig_pc.dc.html",
+  "C_s_kitchen.dc.html",
+  "C_storage_food.dc.html",
+  "C_s_forge_nomaster.dc.html",
+  "C_s_forge_parts.dc.html",
+  "C_s_workers_reserve.dc.html",
+  "C_s_workers_masters.dc.html",
+  "C_s_worker_card.dc.html",
+  "C_s_worker_card_nobat.dc.html",
+  "C_s_worker_place_no.dc.html",
+  "C_weekly_gift.dc.html",
+  "C_weekly_last.dc.html",
+  "C_weekly_done.dc.html",
+  "C_s_workers_pc.dc.html",
+  "C_weekly_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
