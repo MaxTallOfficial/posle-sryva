@@ -142,7 +142,8 @@ export type ActResult =
   | { t: 'fight_start' }
   | ({ t: 'loot' } & SpotLoot)
   | { t: 'set_pockets' }
-  | ({ t: 'task_claim' | 'week_claim' } & TaskClaim)
+  | ({ t: 'task_claim' } & TaskClaim)
+  | ({ t: 'week_claim' } & TaskClaim)
   | ({ t: 'repair_kit' } & KitResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
