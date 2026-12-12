@@ -1,6 +1,7 @@
 // HUD убежища, Интерфейс 2.0 (вариант C). Макеты ui-lab/ui2: C_hud_home, C_home_ready, C_home_feed, C_hub.
 // Шапка-островок, колокольчик со «Сводкой», кнопка-«планшет» с хабом разделов, «Забрать».
 // Уровня героя, счётчиков на плитках, событий и пометки «Новое» в sim нет — не показываем.
+import './goalsCard';
 import { DAY_MS, NIGHT_MS, type BuildingId } from '../sim/index.ts';
 import { device } from '../device';
 import { BUILDING_NAME } from '../strings';
@@ -21,6 +22,8 @@ export interface HudHandlers {
   hero(): void;
   credits(): void;
   entry(e: FeedEntry): void;
+  /** «Подарок за заход»; без него плитки в планшете нет */
+  gift?(): void;
 }
 
 // Заглушки: окон ещё нет — пишем в консоль.
@@ -44,7 +47,7 @@ const HUD = {
 
 // Картинки плиток — значки построек и героев из art/export/icons
 const ART = import.meta.glob<string>(
-  '../../../art/export/icons/{storage,construction_scaffold,worker_post,parcel,hero_female,hero_male}_128.png',
+  '../../../art/export/icons/{storage,construction_scaffold,worker_post,parcel,supply_box,hero_female,hero_male}_128.png',
   { eager: true, query: '?url', import: 'default' },
 );
 const tileArt = (name: string) => ART[`../../../art/export/icons/${name}_128.png`] ?? '';
@@ -56,6 +59,7 @@ const TILES: { name: string; art: string[] }[] = [
   { name: 'Работники', art: ['worker_post'] },
   { name: 'Задания', art: ['parcel'] },
   { name: 'Друзья', art: ['hero_female', 'hero_male'] },
+  { name: 'Подарок', art: ['supply_box'] },
 ];
 const SOON = 'Работники'; // раздела ещё нет — плитка приглушена
 
@@ -196,12 +200,13 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
     h.polygon();
   }, 'Полигон, в вылазку');
   const grid = el('div', 'hh-grid');
-  const tiles = TILES.map((t) => {
+  const tiles = TILES.filter((t) => t.name !== 'Подарок' || h.gift).map((t) => {
     const art = t.art.map((a) => `<img src="${tileArt(a)}" alt="">`).join('');
     // j-tab и aria-label — крючки обучения (highlightTab, showFriends в main.ts)
     const b = button(`j-tab hh-tile${t.art.length > 1 ? ' pair' : ''}`, `<span class="hh-art">${art}</span><span class="hh-name">${t.name}</span>`, () => {
       show(null);
       if (t.name === 'Задания' && st.goal) h.goal();
+      else if (t.name === 'Подарок') h.gift?.();
       else h.tab(t.name);
     }, t.name);
     if (t.name === SOON) b.classList.add('soon');

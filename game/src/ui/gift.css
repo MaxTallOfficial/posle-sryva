@@ -1,0 +1,51 @@
+/* Окно «Подарок за заход»: макеты C_chest_loot, C_gift_claimed, _back, _done (844×390), Интерфейс 2.0.
+   Окно, шапка, плашка вещи и главная кнопка — storage.css; здесь полоса дней и награды.
+   Числа — из макета в его пикселях, отсчёт по высоте — от низа шапки (53). */
+.gf .gf-body { position: relative; flex: 1; min-height: 0; }
+.gf ul, .gf ol { list-style: none; margin: 0; padding: 0; }
+.gf p { margin: 0; }
+
+/* ---------- полоса дней ---------- */
+.gf .gf-strip { position: absolute; left: calc(44px + var(--xl)); right: calc(24px + var(--xr)); top: 9px; display: flex; gap: 8px; }
+.gf-day { flex: 1; min-width: 0; height: 56px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); font-size: var(--t13); line-height: 18px; white-space: nowrap; color: var(--ui-muted); }
+.gf-day.on { background: var(--ui-panel-2); box-shadow: inset 0 0 0 2px var(--ui-light); color: var(--ui-light); }
+.gf-what { height: 24px; display: flex; align-items: center; gap: 8px; }
+.gf-what b { font-weight: 600; }
+.gf-one, .gf-got { display: flex; align-items: center; gap: 4px; }
+.gf-got { color: var(--ui-dim); }
+.gf .gf-one img { width: 24px; height: 24px; object-fit: contain; }
+.gf .gf-one .sw-shape { width: 24px; height: 24px; }
+
+/* ---------- награды ---------- */
+.gf .gf-prizes { position: absolute; left: 0; right: 0; top: 95px; display: flex; justify-content: center; align-items: flex-end; gap: 32px; }
+.gf-prizes.dim { opacity: .4; }
+.gf-prize { --cell: 96px; --img: 76px; position: relative; width: 180px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gf-prize.big { --cell: 116px; --img: 94px; }
+.gf-glow { position: absolute; left: 14px; top: -22px; width: 152px; height: calc(var(--cell) + 40px); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--q) 36%, transparent), transparent); }
+.gf .gf-prize .sw-plate::after { right: 5px; bottom: 2px; font: 600 18px var(--ui-mono); }
+.gf .gf-prize .sw-plate > svg { position: relative; }
+.gf-name { position: relative; font-size: var(--t16); line-height: 20px; font-weight: 600; white-space: nowrap; }
+
+.gf .gf-take { position: absolute; right: calc(24px + var(--xr)); bottom: calc(20px + var(--xb)); width: 220px; }
+.gf .gf-toast { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(20px + var(--xb)); height: 48px; padding: 0 20px;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-size: var(--t15); }
+.gf-toast i { display: flex; color: var(--ui-green); }
+
+/* уже забран и все получены */
+.gf-note { position: absolute; left: calc(44px + var(--xl)); right: calc(24px + var(--xr)); top: 87px; bottom: calc(24px + var(--xb));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.gf-note img { width: 96px; height: 96px; object-fit: contain; }
+.gf-note h2 { font-size: max(16px, calc(18px * var(--fk, 1))); line-height: 1.35; }
+.gf-note p { font-size: var(--t15); color: var(--ui-muted); }
+
+/* ПК: та же раскладка по центру, дни не растягиваются на всю ширину */
+.gf.pc .gf-strip { left: 50%; right: auto; transform: translateX(-50%); width: min(960px, calc(100% - 68px)); top: 16px; }
+.gf.pc .gf-prizes { top: max(102px, calc(50% - 74px)); }
+
+/* низкий телефон: награды выше, чтобы не задеть кнопку */
+@media (max-height: 380px) {
+  .gf:not(.pc) .gf-prizes { top: 84px; }
+  .gf:not(.pc) .gf-note { top: 75px; bottom: calc(16px + var(--xb)); }
+}
