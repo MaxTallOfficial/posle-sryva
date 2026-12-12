@@ -316,7 +316,10 @@ export function hearRadio(s: Shelter): Found {
   if (hasFlag(s, 'radio')) return { ok: false, reason: 'done' }
   if (currentStep(s)?.id !== 'radio') return { ok: false, reason: 'locked' }
   addFlag(s, 'radio')
-  return { ok: true, items: {}, credits: 0 }
+  // открыли щиток на том же столбе: единственная плата убежища (ТЗ убежища 2.4)
+  const items = { part_chip: 1, res_wire: 2 } as const
+  s.storage.addAll(items)
+  return { ok: true, items, credits: 0 }
 }
 
 /** Финал (ТЗ шага 11, раздел 2): Ефим отдаёт строительного робота, когда три клада у него выкопаны. */
@@ -335,7 +338,14 @@ export const TUTORIAL_YARD: Partial<Record<NodeId, number>> = {
   deadwood: 4,
   fence_section: 4,
   pallet_stack: 2,
-  mower_frame: 4,
+  mower_frame: 1,
+  tin_pile: 4,
+  old_machinery: 3,
+  car_body: 1,
+  truck_cab: 1,
+  battery_stack: 1,
+  cable_reel: 1,
+  concrete_block: 4,
   birch_young: 3,
   birch: 6,
   pine: 2,
