@@ -25,6 +25,8 @@ export interface CombatView {
   weapon: { id: string; durability: number; max: number } | null;
   weapon2: string | null;
   ammo: number | null;
+  /** в магазине и его размер; null у ближнего */
+  mag: { left: number; size: number } | null;
   heals: { med_bandage: number; med_kit: number };
   target: { name: string; hp: number; maxHp: number } | null;
 }
@@ -285,6 +287,7 @@ export class SortieScene {
       weapon: { id, durability: d?.left ?? 0, max: d?.max ?? 0 },
       weapon2: other,
       ammo: gearStats(id)?.mag === undefined ? null : stock(f, AMMO),
+      mag: gearStats(id)?.mag === undefined ? null : { left: gearStats(id)!.mag! - f.shots, size: gearStats(id)!.mag! },
       heals: { med_bandage: stock(f, HEAL_ITEM.bandage), med_kit: stock(f, HEAL_ITEM.medkit) },
       target: foe ? { name: ENEMIES[foe.kind].name, hp: foe.hp, maxHp: ENEMIES[foe.kind].hp } : null,
     };

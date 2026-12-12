@@ -69,6 +69,7 @@ import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
 import { SortieScene } from './sortieScene';
+import { makeSortieHud } from './ui/sortieHud';
 import { VisitScene } from './visitScene';
 import { touchPoint } from './ik';
 import type { Rect } from './hero';
@@ -605,6 +606,7 @@ async function load() {
 // ---------- вылазка «Полигон»: бой ----------
 const { sortie: SORTIE_WIDTH, default: DEFAULT_WIDTH } = ISO.frame_width_m;
 function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string) => void) {
+  const hidden = new Map<HTMLElement, string>();
   return new SortieScene({
     scene, canvas, hero: hero!, root: heroRoot, model: () => heroModel, save: opened!, toonify,
     outline: (m, g, noInner) => outline.add(m, g, noInner),
@@ -616,10 +618,21 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string) => void)
     jump: (p) => iso.jumpTo(p),
     zoom: (on) => iso.zoomTo(on ? SORTIE_WIDTH : DEFAULT_WIDTH, true),
     homeAt: () => t.gateFront(),
+    // лента сообщений живёт в том же слое и в бою остаётся
     yardHud: (on) => {
-      hud.root.style.display = on ? '' : 'none';
+      if (on) {
+        for (const [el, was] of hidden) el.style.display = was;
+        hidden.clear();
+        return;
+      }
+      for (const el of hud.root.children as HTMLCollectionOf<HTMLElement>) {
+        if (el.classList.contains('jh-gain')) continue;
+        hidden.set(el, el.style.display);
+        el.style.display = 'none';
+      }
     },
     say: gainSay,
+    hud: makeSortieHud,
   });
 }
 let walkWorld: import('./hero').WalkWorld | null = null;
