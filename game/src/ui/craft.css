@@ -299,13 +299,6 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
   padding: 2px 8px; border: 1.5px solid rgba(35, 28, 21, .4); border-radius: 10px; }
 
 /* Подсказка при первом входе (help.ts startHint) */
-.hp-hint { position: absolute; left: 50%; bottom: calc(max(0px, env(safe-area-inset-bottom)) + 84px * var(--s)); z-index: 8;
-  transform: translateX(-50%) scale(var(--s)); transform-origin: 50% 100%; pointer-events: auto;
-  max-width: calc(100vw / var(--s) - 40px); padding: 10px 16px; font: 600 calc(14px * var(--fk, 1))/calc(19px * var(--fk, 1)) var(--font); text-align: center;
-  color: var(--light); background: var(--plate); border: 2px solid var(--plate-line); border-radius: 6px;
-  box-shadow: 0 3px 0 rgba(10, 8, 6, .5); transition: opacity .5s; }
-.hp-hint.out { opacity: 0; }
-
 /* Стик телефона (ui/stick.ts): основание там, где коснулись */
 .st-base { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; width: 104px; height: 104px; margin: -52px 0 0 -52px;
   border-radius: 50%; background: rgba(10, 14, 19, .22); box-shadow: inset 0 0 0 1.5px rgba(238, 243, 248, .55);

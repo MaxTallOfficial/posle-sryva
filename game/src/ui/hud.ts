@@ -38,7 +38,7 @@ const stubs: HudHandlers = {
 const HUD = {
   menu: 'Меню', credits: 'Кредиты', toNight: 'До ночи', toDay: 'До утра', goals: 'Цели',
   feed: 'Сводка', news: 'новых', empty: 'Новостей нет', close: 'Закрыть', back: 'Назад',
-  tablet: 'Планшет', take: 'Забрать', takeAll: 'Забрать всё', ready: 'готово', show: 'Показать на дворе',
+  tablet: 'Планшет', take: 'Забрать', takeAll: 'Забрать всё', show: 'Показать на дворе',
   polygon: 'Полигон',
 };
 
@@ -122,7 +122,9 @@ function sky(night: boolean, timeLeft: string): string {
 
 /** Строка сводки: кто и что. */
 function line(e: FeedEntry): string {
-  if (e.ready && e.building) return `${BUILDING_NAME[e.building as BuildingId]}: ${lower(e.title)} — ${HUD.ready}`;
+  // «готово» не пишем: рядом кнопка «Забрать», а у идущей работы вместо неё время
+  if (e.ready && e.building) return `${BUILDING_NAME[e.building as BuildingId]}: ${lower(e.title)}`;
+  if (e.id === 'build' && e.sub === 'стройка') return `${e.title} строится`;
   if (e.id.endsWith('.work')) return `${upper(e.sub)}: ${lower(e.title)}`;
   return `${e.title}: ${e.sub}`;
 }
