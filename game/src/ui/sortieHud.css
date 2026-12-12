@@ -33,6 +33,14 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 @keyframes sh-beat { 0%, 100% { opacity: .55; } 20% { opacity: 1; } 35% { opacity: .7; } 50% { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) { .sh-bl { animation: none; opacity: .85; } }
 
+/* кнопка меню вылазки */
+.sh .sh-pause {
+  left: calc(44px + var(--xl)); top: calc(16px + var(--xt)); width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--ui-plate); box-shadow: inset 0 0 0 1px #2E3A49; clip-path: var(--ui-cut);
+}
+.sh-pause svg { width: 16px; height: 16px; }
+.sh.pc .sh-pause { left: 24px; }
+
 /* здоровье */
 .sh-hp { position: absolute; right: calc(130px + var(--xr)); top: calc(16px + var(--xt)); width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sh-bar {
@@ -90,6 +98,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 }
 .sh-attack img { width: 44px; height: 44px; object-fit: contain; }
 .sh-attack .m { font-size: 14px; font-weight: 600; color: var(--ui-ink); line-height: 16px; }
+.sh-attack .m small { font-size: 13px; opacity: .7; }
 .sh .sh-attack:active { filter: brightness(.9); }
 
 /* пригнуться */
@@ -143,6 +152,33 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 .sh-card .next { width: 26px; height: 26px; object-fit: contain; opacity: .85; }
 .sh-card .mid { display: flex; flex-direction: column; flex: 1; }
 .sh-card .num { font-size: 17px; font-weight: 600; line-height: 20px; }
+.sh-card .num small { font-size: 13px; color: var(--ui-dim); }
 .sh-card .hint { font-size: 15px; line-height: 19px; display: flex; align-items: center; gap: 4px; }
 .sh-card .hint svg { width: 14px; height: 14px; }
 .sh .sh-card:disabled { cursor: default; }
+
+/* ---------- меню вылазки и подтверждение ---------- */
+.sh-modal {
+  position: absolute; inset: 0; z-index: 10; pointer-events: auto; background: rgba(12, 15, 13, .6);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.sh-modal h2 { margin: 0; }
+.sh .sh-modal button { position: relative; height: 48px; }
+.sh .sh-yes {
+  background: var(--ui-action); color: var(--ui-ink); font-size: 16px; font-weight: 600; white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+.sh .sh-no { background: none; box-shadow: inset 0 0 0 1px var(--ui-red); color: var(--ui-red); font-size: 15px; font-weight: 600; }
+.sh-menu { position: absolute; left: 50%; top: calc(16px + var(--xt)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sh-menu h2 { font: 600 20px/28px var(--ui-head); white-space: nowrap; }
+.sh .sh-menu button { width: 264px; }
+.sh .sh-menu .sh-quit { margin-top: 6px; height: 44px; }
+.sh-ask {
+  position: absolute; left: 50%; top: 50%; width: 380px; transform: translate(-50%, -50%); margin-top: -4px; padding: 20px 24px 24px;
+  display: flex; flex-direction: column; gap: 14px; background: #1D2734; box-shadow: inset 0 0 0 1px #374657, 0 12px 32px rgba(0, 0, 0, .5);
+}
+.sh-ask h2 { font-size: 18px; font-weight: 600; }
+.sh-ask p { margin: 0; font-size: 15px; line-height: 21px; color: var(--ui-muted); }
+.sh-ask > div { display: flex; gap: 12px; margin-top: 6px; }
+.sh .sh-ask button { flex: 1; padding: 0 20px; }
+.sh.pc .sh-menu { top: 50%; transform: translate(-50%, -50%); }

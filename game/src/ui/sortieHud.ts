@@ -30,8 +30,11 @@ const DROP = svg('0 0 32 32', '<path d="M16 3c4.6 6.4 8 11 8 15.4a8 8 0 0 1-16 0
 const SWAP_CARD = svg('0 0 32 32', '<path d="M3 9h17V4l9 7-9 7v-5H3z" fill="#DCE4EC"/><path d="M29 23H12v5l-9-7 9-7v5h17z" fill="#8291A5"/>');
 const SWAP_BTN = svg('0 0 16 16', '<path d="M2 5h10M9.5 2 13 5l-3.5 3M14 11H4M6.5 8 3 11l3.5 3" fill="none" stroke="#EEF3F8" stroke-width="1.6"/>');
 
+const PAUSE = svg('0 0 32 32', '<path d="M9 7h5v18H9zM18 7h5v18h-5z" fill="#DCE4EC"/>');
+
 const MARKUP = `
 <div class="sh-bl" aria-hidden="true" hidden></div>
+<button type="button" class="sh-pause" aria-label="Меню вылазки">${PAUSE}</button>
 <div class="sh-stick" aria-hidden="true"><i></i></div>
 <div class="sh-hp" role="img"><span class="sh-bar"></span>${HEART}<span>Жизнь</span></div>
 <div class="sh-state" role="status" hidden></div>
@@ -40,7 +43,11 @@ const MARKUP = `
 <button type="button" class="sh-heal sh-medkit" data-k="4"><img alt=""></button>
 <button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
 <button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
-<button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>`;
+<button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>
+<div class="sh-modal" hidden>
+<div class="sh-menu" role="dialog" aria-label="Меню вылазки"><h2>Меню вылазки</h2><button type="button" class="sh-yes sh-go">Продолжить</button><button type="button" class="sh-no sh-quit">Уйти</button></div>
+<div class="sh-ask" role="alertdialog" aria-label="Уйти с вылазки?" hidden><h2>Уйти с вылазки?</h2><p>Бой начнётся заново, потраченное не вернётся</p><div><button type="button" class="sh-no sh-leave">Уйти</button><button type="button" class="sh-yes sh-stay">Остаться</button></div></div>
+</div>`;
 
 /** Кнопка боя: срабатывает по нажатию (click у второго пальца, пока первый на стике, не приходит); click — для клавиатуры. */
 function press(el: HTMLElement, fn: () => void): void {
@@ -72,6 +79,27 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   press(bandage, () => actions.onHeal('bandage'));
   press(medkit, () => actions.onHeal('medkit'));
   press(crouch, () => actions.onCrouch());
+
+  // ---------- меню вылазки и подтверждение ухода (C_s_pause, C_s_pause_abandon). Бой под ним идёт дальше ----------
+  const modal = $('.sh-modal'), menu = $('.sh-menu'), ask = $('.sh-ask');
+  const open = (what: 'menu' | 'ask' | null) => {
+    modal.hidden = !what;
+    menu.hidden = what !== 'menu';
+    ask.hidden = what !== 'ask';
+  };
+  press($('.sh-pause'), () => open('menu'));
+  // в окне — обычный click: действие после отпускания пальца, чтобы касание не провалилось в HUD убежища
+  $('.sh-go').addEventListener('click', () => open(null));
+  $('.sh-quit').addEventListener('click', () => open('ask'));
+  $('.sh-stay').addEventListener('click', () => open('menu'));
+  $('.sh-leave').addEventListener('click', () => { open(null); actions.onLeave(); });
+  // Esc при открытом окне закрывает его; при закрытом клавиша, как и раньше, уходит сцене
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape' || root.hidden || modal.hidden) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open(ask.hidden ? null : 'menu');
+  }, true);
 
   // ---------- размер и устройство ----------
   let scale = 1;
@@ -165,10 +193,13 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   const setWeapon = (view: CombatView) => {
     const id = view.weapon?.id ?? '';
     const other = view.weapon2 ?? '';
-    on('weapon', `${id}|${other}|${view.ammo}`, () => {
-      const ammo = view.ammo === null ? '' : String(view.ammo);
+    // как в макете «2/24»: в обойме / в запасе. view.ammo — все патроны, вместе с теми, что в обойме
+    const loaded = view.mag && view.ammo !== null ? Math.min(view.mag.left, view.ammo) : null;
+    const spare = loaded === null ? null : view.ammo! - loaded;
+    on('weapon', `${id}|${other}|${loaded}|${spare}`, () => {
+      const ammo = loaded === null ? '' : `${loaded}<small>/${spare}</small>`;
       const name = id ? nameOf(id).toLowerCase() : '';
-      const rounds = ammo ? `, патронов ${ammo}` : '';
+      const rounds = ammo ? `, в обойме ${loaded}, в запасе ${spare}` : '';
       const set = (img: HTMLImageElement, item: string) => {
         const src = item ? weaponIcon(item) : '';
         img.hidden = !src;
@@ -176,7 +207,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       };
       attack.setAttribute('aria-label', `Атака: ${name}${rounds}`);
       set(attack.querySelector('img')!, id);
-      attack.querySelector('span')!.textContent = ammo;
+      attack.querySelector('span')!.innerHTML = ammo;
 
       swap.hidden = !other;
       if (other) {
@@ -187,7 +218,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
 
       set(card.querySelector<HTMLImageElement>('.now')!, id);
       set(card.querySelector<HTMLImageElement>('.next')!, other);
-      card.querySelector('.num')!.textContent = ammo;
+      card.querySelector('.num')!.innerHTML = ammo;
       card.querySelector<HTMLElement>('.hint')!.hidden = !other;
       card.querySelector<HTMLElement>('.sh-key')!.hidden = !other;
       card.disabled = !other;
@@ -206,6 +237,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     show(visible) {
       root.hidden = !visible;
       rest();
+      open(null);
       if (visible) layout();
     },
   };

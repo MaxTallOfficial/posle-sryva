@@ -1,8 +1,9 @@
 /* Интерфейс 2.0: общие токены окон и HUD (макеты ui-lab/ui2, вариант C). Только переменные, без правил.
-   Шрифты Onest и IBM Plex Mono: файлов в проекте пока нет, работают запасные (или установленные в системе).
+   Шрифты Onest, Unbounded и IBM Plex Mono: файлов в проекте пока нет, работают запасные (или установленные в системе).
    Когда файлы лягут в public/fonts, здесь же добавить @font-face с этими именами семейств. */
 :root {
   --ui-font: 'Onest', system-ui, sans-serif;
+  --ui-head: 'Unbounded', var(--ui-font);
   --ui-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 
   --ui-ink: #0A0E13;
