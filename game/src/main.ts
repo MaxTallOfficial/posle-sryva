@@ -945,8 +945,10 @@ window.addEventListener('keydown', (e) => {
   // открыто меню или окно «Управление» — клавиши игры молчат; в поле ввода (поиск склада) — тоже:
   // в русской раскладке «ш» — та же клавиша, что I
   if (help.open || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
+  // в вылазке клавиши двора молчат: пробел там — удар (камера не прыгает), склад и стройка не открываются
+  if (sortie?.active) return;
   // Esc при закрытых окнах открывает меню (ТЗ «Склад и настройки», 2.1); состояние — до того, как другие ветки его поменяют
-  const idle = e.code === 'Escape' && !sortie?.active && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
+  const idle = e.code === 'Escape' && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
     !document.body.classList.contains('cw-open') && !document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x');
   if (idle) return help.show();
   // ` — отладочная панель (ночь, состояние косилки, верстак)
@@ -1020,7 +1022,7 @@ stateBtn.addEventListener('click', () => {
   const i = MOWER_STATES.indexOf(mower?.state ?? 'idle');
   setMowerState(MOWER_STATES[(i + 1) % MOWER_STATES.length]);
 });
-canvas.addEventListener('dblclick', () => iso.home());
+canvas.addEventListener('dblclick', () => sortie?.active || iso.home());
 
 const start = document.getElementById('start')!;
 /** «Подарок за заход» сам — при первом входе за игровой день, после обучения */
