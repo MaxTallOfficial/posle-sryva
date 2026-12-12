@@ -41,6 +41,8 @@ export interface CombatView {
   /** в магазине и его размер; null у ближнего */
   mag: { left: number; size: number } | null;
   heals: { med_bandage: number; med_kit: number };
+  /** бодрящие составы в кармане; действие идёт — в buffs с id 'hunger_slow' */
+  tonics: number;
   /** ремнаборы в запасе и слот оружия в руке */
   kits: number;
   slot: GearSlot;
@@ -54,7 +56,7 @@ export interface CombatView {
   buffs: { id: string; left: number }[];
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
+export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана: состав */ onUse(id: string): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
 
 export interface SortieDeps {
@@ -164,6 +166,7 @@ export class SortieScene {
       onCrouch: () => (this.crouch = !this.crouch),
       onKit: (slot) => this.useKit(slot),
       onEat: () => this.eat(),
+      onUse: (id) => this.fight && this.ending < 0 && useItem(this.fight, id),
       onLeave: () => this.leave(true),
       onBag: () => this.d.onBag?.(),
     }) ?? null;
@@ -583,6 +586,7 @@ export class SortieScene {
       ammo: gearStats(id)?.mag === undefined ? null : stock(f, AMMO),
       mag: gearStats(id)?.mag === undefined ? null : { left: gearStats(id)!.mag! - f.shots, size: gearStats(id)!.mag! },
       heals: { med_bandage: stock(f, HEAL_ITEM.bandage), med_kit: stock(f, HEAL_ITEM.medkit) },
+      tonics: stock(f, 'med_tonic'),
       kits: stock(f, KIT_ID),
       slot: f.slot,
       bag: [bagUsed(this.d.save.shelter.sortie?.bag ?? {}), bagSize(this.d.save.shelter)],
