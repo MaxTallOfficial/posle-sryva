@@ -19,6 +19,7 @@ import { AMMO, type FightReport } from './fight.ts'
 import { applyFightWear, settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
 import { holdings, isLocked, markSeen, noteArrivals, sellTool, setLocked, type SellToolResult } from './stock.ts'
 import { COLOR_ZONES, DYES, isColor, removePreset, renamePreset, setColor, unlockDye, type LookResult, type PresetKind } from './look.ts'
+import { LADDER, TASKS, addDeed, claimTask, claimWeek, refreshTasks, type ClaimResult as TaskClaim } from './tasks.ts'
 import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
@@ -66,6 +67,8 @@ export type Action =
   | { t: 'loot'; spot: number }
   | { t: 'loot_body' }
   | { t: 'set_pockets'; items: (string | null)[] }
+  | { t: 'task_claim'; tpl: string }
+  | { t: 'week_claim'; step: number; prev?: boolean }
   /** wear — износ, набранный в бою к этому мигу (ремнабор в вылазке) */
   | { t: 'repair_kit'; slot: GearSlot; wear?: { weapon1: number; weapon2: number; armor: number } }
   | { t: 'stash_put'; item: string; n: number }
@@ -139,6 +142,7 @@ export type ActResult =
   | { t: 'fight_start' }
   | ({ t: 'loot' } & SpotLoot)
   | { t: 'set_pockets' }
+  | ({ t: 'task_claim' | 'week_claim' } & TaskClaim)
   | ({ t: 'repair_kit' } & KitResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
@@ -269,6 +273,10 @@ export function badAction(a: unknown): string | null {
     case 'fight_start':
     case 'loot_body':
       return null
+    case 'task_claim':
+      return has(TASKS, x.tpl) ? null : 'задание'
+    case 'week_claim':
+      return Number.isInteger(x.step) && (x.step as number) >= 0 && (x.step as number) < LADDER.length && (x.prev === undefined || typeof x.prev === 'boolean') ? null : 'неделя'
     case 'set_pockets':
       return Array.isArray(x.items) && x.items.length === POCKETS && x.items.every((id) => id === null || (typeof id === 'string' && pocketLimit(id) > 0)) ? null : 'карманы'
     case 'loot':
@@ -314,13 +322,47 @@ const MOVABLE = new Set(['workbench', 'toolbox'])
  */
 export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): ActResult {
   settleRepair(s, now)
+  refreshTasks(s, now)
   const before = holdings(s)
   const r = actInner(s, a, now, opts)
+  countDeeds(s, a, r, before)
+  refreshTasks(s, now) // обучение могло закончиться этим действием
   noteArrivals(s, before, now)
   // снаряжение со склада — в гардероб, если он уже построен (сделано на станке, куплено, найдено)
   settleGear(s)
   return r
 }
+
+/** Что сделано этим действием — в поручения и дела недели (считается по тому, что реально прибавилось). */
+function countDeeds(s: Shelter, a: Action, r: ActResult, before: Map<string, number>): void {
+  if (r.t === 'bad') return
+  const after = holdings(s)
+  const gain = (id: string): number => Math.max(0, (after.get(id) ?? 0) - (before.get(id) ?? 0))
+  const gainOf = (re: RegExp): number => [...after.keys()].filter((id) => re.test(id)).reduce((n, id) => n + gain(id), 0)
+  const sum = (y: object | undefined): number => Object.values(y ?? {}).reduce((n: number, v) => n + (v as number), 0)
+  if (r.t === 'hit' || r.t === 'hand') {
+    if (r.t === 'hit' && r.ok && r.depleted && a.t === 'hit' && /^(birch|pine)/.test(a.def)) addDeed(s, 'chop', 1)
+    addDeed(s, 'stone', gain('res_stone'))
+  } else if (r.t === 'harvest' && r.ok) {
+    addDeed(s, 'harvest', 1)
+  } else if (r.t === 'collect' && a.t === 'collect') {
+    const n = sum(r.taken)
+    addDeed(s, 'craft', n)
+    if (a.building === 'workbench') addDeed(s, 'bench', n)
+    if (a.building === 'kitchen') addDeed(s, 'cook', gainOf(/^food_/))
+    if (a.building === 'smelter') addDeed(s, 'smelt', gain('res_iron'))
+    addDeed(s, 'battery', gain('bat_lead'))
+  } else if (a.t === 'fight_end' && r.t === 'fight_end') {
+    if (!a.quit) addDeed(s, 'sortie', 1)
+    addDeed(s, 'scrap', sum(Object.fromEntries(Object.entries(r.items).filter(([id]) => id.startsWith('res_scrap')))))
+    addDeed(s, 'mower', Math.min(FOES_MAX, Math.max(0, Math.floor(a.kills ?? 0))))
+  } else if (r.t === 'collect_worker' || r.t === 'charge_worker') {
+    addDeed(s, 'workers', sum((r as { taken?: object }).taken))
+  }
+}
+
+/** косилок на локации: больше за вылазку не победить */
+const FOES_MAX = 3
 
 function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResult {
   const bad = badAction(a)
@@ -461,6 +503,10 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'fight_start' }
     case 'loot':
       return { t: 'loot', ...search(s, a.spot, now, shelterRng(s)) }
+    case 'task_claim':
+      return { t: 'task_claim', ...claimTask(s, a.tpl, now) }
+    case 'week_claim':
+      return { t: 'week_claim', ...claimWeek(s, a.step, !!a.prev) }
     case 'set_pockets':
       s.pockets = a.items.slice()
       return { t: 'set_pockets' }

@@ -15,7 +15,7 @@ function nodeNames(model: string): string[] | null {
 
 /** движущихся узлов в модели нет — доделать в Blender (anim.md) */
 // у ящика-хранилища крышка в модели уже открыта: закрыть её — в Blender
-const NEEDS_BLENDER = ['stash_box_1', 'stash_box_2', 'stonecutter_2', 'workbench_5'];
+const NEEDS_BLENDER = ['stash_box_1', 'stash_box_2', 'workbench_5'];
 
 for (const model of ['storage', 'wardrobe_1', 'stash_box_1', 'stash_box_2', 'medbay', 'sawmill_1', 'sawmill_2', 'sawmill_3',
   'stonecutter_1', 'stonecutter_2', 'smelter_1', 'smelter_2', 'loom_1', 'kitchen', 'forge', 'assembly_rig_1', 'assembly_rig_2',

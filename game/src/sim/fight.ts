@@ -191,5 +191,5 @@ export function stepFight(f: Fight, hero: Omit<Hero, 'poisoned'>, dt: number): n
   return Math.max(0, before - f.health.hp)
 }
 
-export interface FightReport { wear: Fight['wear']; used: Record<string, number>; dead: boolean; /** ушёл через меню, а не через выход */ quit?: boolean }
-export const report = (f: Fight): FightReport => ({ wear: { ...f.wear }, used: { ...f.used }, dead: f.health.hp <= 0 })
+export interface FightReport { wear: Fight['wear']; used: Record<string, number>; dead: boolean; /** сколько машин победил */ kills?: number; /** ушёл через меню, а не через выход */ quit?: boolean }
+export const report = (f: Fight): FightReport => ({ wear: { ...f.wear }, used: { ...f.used }, dead: f.health.hp <= 0, kills: f.foes.filter((x) => x.hp <= 0).length })

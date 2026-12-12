@@ -30,3 +30,4 @@ export * from './combat.ts'
 export * from './enemyAi.ts'
 export * from './gear.ts'
 export * from './workers.ts';
+export * from './tasks.ts'

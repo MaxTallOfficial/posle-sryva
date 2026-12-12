@@ -1,5 +1,6 @@
 import { LOOT_SPOTS, type Sortie } from './loot.ts'
 // Состояние убежища и его запись в строку. Здесь нет ни localStorage, ни часов: строку и время дают снаружи.
+import { TASKS, TASK_SLOTS, makeTasks, type Tasks, type Week } from './tasks.ts'
 import { advance, makeBase, type Base, type Building, type Construction } from './craft.ts'
 import { BUILDINGS, RECIPES, type BuildingId, type RecipeDef, type RecipeId } from './craftData.ts'
 import { NODES, RESOURCES, TOOLS, type NodeDef, type NodeId, type ResourceId, type ToolId, type Yield } from './data.ts'
@@ -61,6 +62,8 @@ export interface Shelter {
   sortie: Sortie | null
   /** рюкзак на теле после смерти в вылазке */
   body: Yield | null
+  /** поручения и неделя */
+  tasks: Tasks
   /** что игрок положил по карманам в «Сборах» (4 ячейки); нет поля — берётся само */
   pockets?: (string | null)[]
   /** осмотренные ящики локации в двухчасовой отрезок lootSlot (номера мест LOOT_SPOTS) */
@@ -117,7 +120,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, tasks: makeTasks(), looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
 
@@ -155,6 +158,7 @@ export function serializeShelter(s: Shelter): string {
     ...(s.slotsBought ? { slotsBought: s.slotsBought } : {}),
     ...(s.sortie ? { sortie: s.sortie } : {}),
     ...(s.body ? { body: s.body } : {}),
+    ...(s.tasks.week.start ? { tasks: s.tasks } : {}),
     ...(s.pockets?.some(Boolean) ? { pockets: s.pockets } : {}),
     ...(s.looted.length ? { looted: s.looted } : {}),
     ...(s.lootSlot ? { lootSlot: s.lootSlot } : {}),
@@ -228,6 +232,7 @@ export function parseShelter(text: string, now: number): ParseResult {
       // вылазка: чего в записях нет — того нет; вещь убранного мода из рюкзака выпадает
       sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched), ...(isRecord(raw.sortie.pockets) ? { pockets: readBag(raw.sortie.pockets) } : {}) } : null,
       body: isRecord(raw.body) ? readBag(raw.body) : null,
+      tasks: readTasks(raw.tasks),
       ...(Array.isArray(raw.pockets) ? { pockets: raw.pockets.slice(0, 4).map((id) => (typeof id === 'string' && Object.hasOwn(RESOURCES, id) ? id : null)) } : {}),
       looted: readSpots(raw.looted),
       lootLeft: isRecord(raw.lootLeft) ? Object.fromEntries(Object.entries(raw.lootLeft).filter(([, v]) => isRecord(v)).map(([k, v]) => [k, readBag(v as Record<string, unknown>)])) : {},
@@ -372,6 +377,23 @@ function readBed(v: unknown, what: string): Bed {
   const r = obj(v, what)
   const crop = r.crop === null ? null : key(CROPS, r.crop, what)
   return { crop, readyAt: crop ? num(r.readyAt, what) : 0 }
+}
+
+/** Задания не критичны: что не читается — начинается заново, убежище из-за них не ломается */
+function readTasks(v: unknown): Tasks {
+  const out = makeTasks()
+  if (!isRecord(v)) return out
+  const n = (x: unknown) => (Number.isFinite(x) ? (x as number) : 0)
+  const week = (w: unknown): Week | null =>
+    isRecord(w)
+      ? { start: n(w.start), points: n(w.points), claimed: Array.isArray(w.claimed) ? w.claimed.map(n) : [], deeds: isRecord(w.deeds) ? Object.fromEntries(Object.entries(w.deeds).map(([k, x]) => [k, n(x)])) : {} }
+      : null
+  out.slots = (Array.isArray(v.slots) ? v.slots : []).filter(isRecord).filter((x) => Object.hasOwn(TASKS, x.tpl as string))
+    .slice(0, TASK_SLOTS).map((x) => ({ tpl: x.tpl as string, need: n(x.need), done: n(x.done), at: n(x.at) }))
+  out.nextAt = n(v.nextAt)
+  out.week = week(v.week) ?? out.week
+  out.prev = week(v.prev)
+  return out
 }
 
 function readProgress(v: unknown): Progress {

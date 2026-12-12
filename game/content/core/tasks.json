@@ -1,0 +1,35 @@
+{
+  "tasks": {
+    "t_chop": { "title": "Срубить деревья", "need": 6, "deed": "chop", "credits": 40, "items": { "res_planks": 8 } },
+    "t_stone": { "title": "Добыть камень", "need": 20, "deed": "stone", "credits": 30, "items": { "res_blocks": 4 } },
+    "t_harvest": { "title": "Собрать урожай", "need": 8, "deed": "harvest", "credits": 30, "items": { "seed_potato": 6 } },
+    "t_cook": { "title": "Сварить блюда", "need": 2, "deed": "cook", "credits": 30, "items": { "seed_corn": 4 }, "building": "kitchen" },
+    "t_craft": { "title": "Сделать на верстаке", "need": 3, "deed": "bench", "credits": 40, "items": { "res_iron": 5 } },
+    "t_smelt": { "title": "Выплавить железо", "need": 10, "deed": "smelt", "credits": 40, "items": { "res_wire": 4 }, "building": "smelter" },
+    "t_scrap": { "title": "Принести лом", "need": 10, "deed": "scrap", "credits": 60, "items": { "ammo_scrap": 5 } },
+    "t_mower": { "title": "Победить косилок", "need": 3, "deed": "mower", "credits": 60, "items": { "med_bandage": 2 } },
+    "t_battery": { "title": "Сделать батарею", "need": 1, "deed": "battery", "credits": 50, "items": { "res_copper": 2 }, "building": "assembly_rig" },
+    "t_workers": { "title": "Забрать у работников", "need": 30, "deed": "workers", "credits": 50, "items": { "res_planks": 10 }, "staff": true }
+  },
+  "deeds": {
+    "sortie": { "need": 3, "points": 150 },
+    "craft": { "need": 5, "points": 100 },
+    "tasks": { "need": 3, "points": 150 },
+    "mower": { "need": 10, "points": 250 },
+    "harvest": { "need": 30, "points": 150 },
+    "workers": { "need": 200, "points": 400 }
+  },
+  "taskPoints": 200,
+  "ladder": [
+    { "points": 200, "items": { "res_planks": 20 } },
+    { "points": 500, "items": { "med_bandage": 3 } },
+    { "points": 800, "items": { "bp_fragment": 1 } },
+    { "points": 1200, "items": { "dye_raspberry": 1 } },
+    { "points": 1600, "items": { "res_cloth": 4 } },
+    { "points": 2000, "credits": 200 },
+    { "points": 2500, "items": { "res_iron": 15 } },
+    { "points": 3000, "items": { "seed_pumpkin": 3 } },
+    { "points": 3500, "items": { "bp_fragment": 1 } },
+    { "points": 4000, "credits": 500, "items": { "bp_fragment": 2, "dye_raspberry": 1 } }
+  ]
+}
