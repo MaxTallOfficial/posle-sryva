@@ -530,3 +530,10 @@ export function stateHash(s: Shelter, at: number): string {
   }
   return (h >>> 0).toString(16).padStart(8, '0')
 }
+
+/** насколько старым сервер принимает действие (офлайн, обрыв связи): дальше — подмена времени */
+export const MAX_LAG = 3600_000
+
+/** Время действия на сервере: не раньше предыдущего, не позже настоящего и не старше MAX_LAG. */
+export const actionTime = (at: unknown, last: number, now: number): number =>
+  Math.min(now, Math.max(last, now - MAX_LAG, typeof at === 'number' && Number.isFinite(at) ? at : now))

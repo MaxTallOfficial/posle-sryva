@@ -66,6 +66,14 @@ export function wearShare(s: Shelter, id: string): number {
   return !list || max === undefined ? 1 : list[pick(list, false)] / max
 }
 
+/** Во сколько целых вещей идут n штук, которые продали бы следующими (самые убитые — первыми). */
+export function wearWorth(s: Shelter, id: string, n: number): number {
+  const max = maxDurability(id)
+  if (max === undefined) return n
+  const worn = [...(s.wardrobe.worn[id] ?? [])].sort((a, b) => a - b).slice(0, n)
+  return n - worn.length + worn.reduce((a, left) => a + left / max, 0)
+}
+
 /** Вещь надели: прочность копии переезжает в слот; снятая — обратно в запас. */
 export function wearSwap(s: Shelter, slot: GearSlot, prev: string | undefined, next: number | undefined): void {
   const was = s.wardrobe.left[slot]

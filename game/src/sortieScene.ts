@@ -78,6 +78,8 @@ export interface SortieDeps {
   say(text: string, icon?: string): void;
   /** окно обыска; без него — строка на каждую находку */
   onLoot?(found: SpotLoot, spot?: number): void;
+  /** «Обыск» или «Рюкзак» на весь экран: бой стоит (в общем бункере паузы не будет) */
+  paused?(): boolean;
   /** рюкзак из HUD боя */
   onBag?(): void;
   /** «Итоги» и «Герой пал»; items — что легло на склад */
@@ -510,6 +512,10 @@ export class SortieScene {
     const f = this.fight;
     if (!f) return;
     const p = this.d.root.position;
+    if (this.d.paused?.()) {
+      this.d.hero.speed = 0;
+      return;
+    }
     const dead = f.health.hp <= 0;
     this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health) * useSpeed(f);
     if (this.pending && (this.pending.left -= dt) <= 0) {

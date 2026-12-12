@@ -3,6 +3,7 @@
 // каждые 10 проданных единиц одного товара — минус 2%, но не ниже 30% от обычной (**решено**, Экон 2).
 import { RESOURCES, type ResourceId, type Yield } from './data.ts'
 import type { Shelter } from './save.ts'
+import { wearDrop, wearWorth } from './wear.ts'
 
 const DAY = 86_400_000
 /**
@@ -63,7 +64,8 @@ export function sellQuote(s: Shelter, id: ResourceId, n: number, now: number): n
   const sold = tradeDay(now) === s.trade.day ? s.trade.sold[id] ?? 0 : 0
   let sum = 0
   for (let i = 0; i < n; i++) sum += unitAt(base, sold + i)
-  return sum
+  // изношенное берут дешевле — на долю прочности
+  return Math.max(1, Math.floor((sum * wearWorth(s, id, n)) / n))
 }
 
 /** Цена одной штуки сейчас (для подписи) и упала ли она от продаж. */
@@ -108,6 +110,7 @@ export function sell(s: Shelter, id: ResourceId, n: number, now: number): TradeR
   const items: Yield = { [id]: n }
   if (!s.storage.take(items)) return { ok: false, reason: 'no_items' }
   t.sold[id] = (t.sold[id] ?? 0) + n
+  for (let i = 0; i < n; i++) wearDrop(s, id) // износ уходит с проданной вещью
   s.credits += credits
   return { ok: true, credits, items }
 }

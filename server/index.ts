@@ -9,7 +9,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { join, resolve } from 'node:path';
 import { makeShelter, parseShelter, serializeShelter } from '../game/src/sim/save.ts';
 import { loadWorld, modFile } from './world.ts';
-import { act, stateHash, type Action, type Stamped } from '../game/src/sim/actions.ts';
+import { act, actionTime, stateHash, type Action, type Stamped } from '../game/src/sim/actions.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
 /** Мир этого процесса: MODS=bigaxe,oakgrove MODS_DIR=game/public/mods; без MODS — официальный (Моды.md, 6) */
@@ -213,8 +213,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
         const pace = paceOf(a.id);
         let rejected = 0;
         for (const st of b.acts) {
-          // время действия — не раньше предыдущего и не позже настоящего
-          at = Math.min(now, Math.max(at, typeof st?.at === 'number' && Number.isFinite(st.at) ? st.at : now));
+          // время действия — не раньше предыдущего, не позже настоящего и не дальше часа от него
+          at = actionTime(st?.at, at, now);
           const x = st?.a as Action;
           if (!pace.allow(x, at)) {
             rejected++;

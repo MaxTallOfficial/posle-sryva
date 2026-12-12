@@ -94,16 +94,14 @@ export function search(s: Shelter, spot: number, now: number, random: () => numb
   const run = s.sortie
   const kind = LOOT_SPOTS[spot]?.kind
   if (!run || !kind || now - run.at < LOOT_AFTER || run.searched.includes(spot)) return { items: {} }
-  const crate = kind !== 'mower'
-  if (crate && s.looted.includes(spot)) return { items: {} }
+  // остовы, как ящики, дают добычу снова только после пополнения
+  if (s.looted.includes(spot)) return { items: {} }
   run.searched.push(spot)
-  const { items, rest } = fit(s, run.bag, (crate && s.lootLeft[spot]) || roll(kind, random))
-  if (crate) {
-    // осмотренный ящик не наполняется заново, чем бы ни кончилась вылазка; что не влезло — ждёт в нём
-    delete s.lootLeft[spot]
-    if (some(rest)) s.lootLeft[spot] = rest
-    else s.looted.push(spot)
-  }
+  const { items, rest } = fit(s, run.bag, s.lootLeft[spot] || roll(kind, random))
+  // осмотренное не наполняется заново, чем бы ни кончилась вылазка; что не влезло — ждёт на месте
+  delete s.lootLeft[spot]
+  if (some(rest)) s.lootLeft[spot] = rest
+  else s.looted.push(spot)
   return spotLoot(items, rest)
 }
 
