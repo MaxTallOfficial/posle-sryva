@@ -83,7 +83,7 @@ export function wares(): { id: ResourceId; price: number }[] {
 
 export type TradeResult =
   | { ok: true; credits: number; items: Yield }
-  | { ok: false; reason: 'not_sold' | 'not_bought' | 'no_credits' | 'no_items' | 'count' }
+  | { ok: false; reason: 'not_sold' | 'locked' | 'not_bought' | 'no_credits' | 'no_items' | 'count' }
 
 /** Купить n штук: кредиты списаны, вещи на складе. */
 export function buy(s: Shelter, id: ResourceId, n: number): TradeResult {

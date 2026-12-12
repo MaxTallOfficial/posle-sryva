@@ -22,6 +22,8 @@ export type Yield = Partial<Record<string, number>>
 export interface ResourceDef {
   id: string
   name: string
+  /** что это и зачем, одна строка для карточки склада */
+  desc?: string
   /** торговец продаёт за столько кредитов; нет — не продаёт */
   buy?: number
   /** торговец покупает за столько кредитов (до снижения от продаж); нет — не берёт */
@@ -361,7 +363,7 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     const buy = c.opt('buy', 1, 100000)
     const sell = c.opt('sell', 1, 100000)
     const gear = r.gear === undefined ? undefined : readGear(errors, `resources/${id}/gear`, r.gear)
-    reg.resources[id] = { id, name: c.str('name'), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}), ...(r.unique === undefined ? {} : { unique: c.bool('unique') }) }
+    reg.resources[id] = { id, name: c.str('name'), ...(r.desc === undefined ? {} : { desc: c.str('desc') }), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}), ...(r.unique === undefined ? {} : { unique: c.bool('unique') }) }
   }
   for (const [id, r] of Object.entries(merged.tools)) {
     const c = check(errors, `tools/${id}`, r)

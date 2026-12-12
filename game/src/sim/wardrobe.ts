@@ -206,7 +206,7 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
   return { ok: true, items }
 }
 
-export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' | 'unique' }
+export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' | 'unique' | 'locked' }
 
 /** Цена продажи снаряжения (q-028): половина суммы цен материалов рецепта с учётом износа, не меньше 1 и всегда ниже покупки; с ядром или доработкой — не продаётся. */
 export function gearSellPrice(id: string, wear = 1): number | null {

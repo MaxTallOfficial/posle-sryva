@@ -10,6 +10,7 @@ import { NEIGHBORS, registry, type NeighborId } from './content.ts'
 import { anyKey } from './registry.ts'
 import { makeTrade, type Trade } from './trade.ts'
 import type { Visits } from './visits.ts'
+import type { Got } from './stock.ts'
 import type { RepairJob } from './wear.ts'
 import { makeCalendar, type CalendarState } from './calendar.ts'
 import { makeWardrobe, isFitSlot, migrateKeys, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
@@ -53,6 +54,9 @@ export interface Shelter {
   wardrobe: Wardrobe
   /** Ящик-хранилище (sim/stash.ts): вещь → штук. */
   stash: Record<string, number>
+  /** Пришедшее по видам (sim/stock.ts) и вещи с замком «Не продавать». */
+  got: Record<string, Got>
+  locked: string[]
   /** Вещь в ремонте (sim/wear.ts). */
   repair: RepairJob | null
   /** Календарь заходов (sim/calendar.ts): день последней награды и сколько их забрано. */
@@ -93,7 +97,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, calendar: makeCalendar(), repair: null,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
 
@@ -123,6 +127,8 @@ export function serializeShelter(s: Shelter): string {
     ...(Object.keys(s.stash).length ? { stash: s.stash } : {}),
     ...(s.calendar.n ? { calendar: s.calendar } : {}),
     ...(s.repair ? { repair: s.repair } : {}),
+    ...(Object.keys(s.got).length ? { got: s.got } : {}),
+    ...(s.locked.length ? { locked: s.locked } : {}),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -189,6 +195,8 @@ export function parseShelter(text: string, now: number): ParseResult {
       // поля нет в записях до 2026-12-12 (календарь): ни одного захода
       calendar: raw.calendar === undefined ? makeCalendar() : readCalendar(raw.calendar),
       repair: raw.repair === undefined ? null : readRepair(raw.repair),
+      got: raw.got === undefined ? {} : readGot(raw.got),
+      locked: raw.locked === undefined ? [] : list(raw.locked, 'замки').map((x) => (typeof x === 'string' && anyKey(x) ? x : fail('замки'))),
     }
     advance(shelter.base, now)
     // снаряжение со склада переезжает в гардероб, когда он построен (старые записи, мод вернулся)
@@ -437,6 +445,16 @@ function readQuick(v: unknown): Quick {
     if (Object.hasOwn(RESOURCES, x) && quickKind(x as ResourceId) !== null) q[i] = x as ResourceId
   })
   return q
+}
+
+function readGot(v: unknown): Record<string, Got> {
+  const out: Record<string, Got> = {}
+  for (const [id, raw] of Object.entries(obj(v, 'новое'))) {
+    if (!anyKey(id)) fail('новое')
+    const r = obj(raw, 'новое')
+    out[id] = { n: int(r.n, 'новое'), at: int(r.at, 'новое') }
+  }
+  return out
 }
 
 function readRepair(v: unknown): RepairJob | null {

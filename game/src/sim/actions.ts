@@ -16,6 +16,7 @@ import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
 import { AMMO, HEAL_ITEM, type FightReport } from './fight.ts'
 import { applyFightWear, settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
+import { holdings, isLocked, markSeen, noteArrivals, sellTool, setLocked, type SellToolResult } from './stock.ts'
 import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
@@ -44,6 +45,9 @@ export type Action =
   | { t: 'sell'; id: string }
   /** продать снаряжение из гардероба торговцу */
   | { t: 'sell_gear'; item: string }
+  | { t: 'sell_tool'; tool: number }
+  | { t: 'lock'; item: string; on: boolean }
+  | { t: 'seen'; items: string[] }
   | { t: 'calendar_claim' }
   | { t: 'repair'; target: RepairTarget }
   | ({ t: 'fight_end' } & FightReport)
@@ -97,6 +101,9 @@ export type ActResult =
   | { t: 'harvest'; ok: boolean; gained: Yield }
   | { t: 'sell'; ok: boolean; credits: number }
   | ({ t: 'sell_gear' } & SellGearResult)
+  | ({ t: 'sell_tool' } & SellToolResult)
+  | { t: 'lock' }
+  | { t: 'seen' }
   | ({ t: 'calendar_claim' } & CalendarResult)
   | ({ t: 'repair' } & RepairResult)
   | { t: 'fight_end' }
@@ -187,6 +194,12 @@ export function badAction(a: unknown): string | null {
       return has(RESOURCES, x.item) ? null : 'снаряжение'
     case 'calendar_claim':
       return null
+    case 'sell_tool':
+      return Number.isInteger(x.tool) && (x.tool as number) >= 0 ? null : 'инструмент'
+    case 'lock':
+      return (has(RESOURCES, x.item) || has(TOOLS, x.item)) && typeof x.on === 'boolean' ? null : 'замок'
+    case 'seen':
+      return Array.isArray(x.items) && x.items.length <= 500 && x.items.every((id) => typeof id === 'string') ? null : 'новое'
     case 'fight_end': {
       const count = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10_000
       const w = x.wear as Record<string, unknown> | null
@@ -230,7 +243,9 @@ const MOVABLE = new Set(['workbench', 'toolbox'])
  */
 export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): ActResult {
   settleRepair(s, now)
+  const before = holdings(s)
   const r = actInner(s, a, now, opts)
+  noteArrivals(s, before, now)
   // снаряжение со склада — в гардероб, если он уже построен (сделано на станке, куплено, найдено)
   settleGear(s)
   return r
@@ -320,7 +335,7 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     case 'buy':
       return { t: 'buy', ...buy(s, a.item, a.count) }
     case 'trade_sell':
-      return { t: 'trade_sell', ...sell(s, a.item, a.count, now) }
+      return { t: 'trade_sell', ...(isLocked(s, a.item) ? { ok: false as const, reason: 'locked' as const } : sell(s, a.item, a.count, now)) }
     case 'open_plot':
       return { t: 'open_plot', ...openPlot(s, a.id) }
     case 'find': {
@@ -340,7 +355,15 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     case 'equip':
       return { t: 'equip', ...equip(s, a.item, a.slot) }
     case 'sell_gear':
-      return { t: 'sell_gear', ...sellGear(s, a.item) }
+      return { t: 'sell_gear', ...(isLocked(s, a.item) ? { ok: false as const, reason: 'locked' as const } : sellGear(s, a.item)) }
+    case 'sell_tool':
+      return { t: 'sell_tool', ...sellTool(s, a.tool) }
+    case 'lock':
+      setLocked(s, a.item, a.on)
+      return { t: 'lock' }
+    case 'seen':
+      markSeen(s, a.items)
+      return { t: 'seen' }
     case 'calendar_claim':
       return { t: 'calendar_claim', ...claimCalendar(s, now) }
     case 'repair':
@@ -393,7 +416,9 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
  */
 export function stateHash(s: Shelter, at: number): string {
   const r = parseShelter(serializeShelter(s), at)
-  const text = r.ok ? serializeShelter(r.shelter) : serializeShelter(s)
+  const x = r.ok ? r.shelter : s
+  // время прихода — только для сортировки: сервер прижимает часы игры к своим, в отпечаток оно не входит
+  const text = serializeShelter({ ...x, got: Object.fromEntries(Object.entries(x.got).map(([id, g]) => [id, { n: g.n, at: 0 }])) })
   let h = 0x811c9dc5
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i)
