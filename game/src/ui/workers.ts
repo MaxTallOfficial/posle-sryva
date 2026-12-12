@@ -65,7 +65,12 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
   card.setAttribute('role', 'dialog');
   veil.append(card);
   document.body.append(veil);
-  veil.addEventListener('pointerdown', (e) => e.stopPropagation());
+  // закрываем тапом мимо, только если нажатие началось здесь: на телефоне после открывшего карточку тапа приходит click
+  let pressed = false;
+  veil.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    pressed = e.target === veil;
+  });
   bindScale(card);
 
   const pic = (id: ResourceId) => {
@@ -158,6 +163,10 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     const bats = s().storage.count('bat_lead');
     return fact('Батареи на складе', num(bats), bats ? '' : 'none');
   };
+  const queueFact = (w: Worker) => {
+    const shop = workshopOf(w);
+    return shop ? fact('Очередь', `${s().base.buildings[shop]?.queue.length ?? 0} из ${MASTER_QUEUE}`) : '';
+  };
   const chargeButton = () => `<button type="button" class="sw-go" data-act="charge"${s().storage.count('bat_lead') ? '' : ' disabled'}>Зарядить</button>`;
   const noBattery = () => s().storage.count('bat_lead') ? ''
     : '<div class="wk-nobat"><span role="status">Не хватает: батарея</span><button type="button" data-act="where" data-res="bat_lead">Где взять?</button></div>';
@@ -171,9 +180,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     const master = !isGatherer(w);
     if (master) {
       facts = (w.at === 'reserve' ? `<p class="wk-about">${roleHint(w.role)}</p>` : '')
-        + chargeFact(w)
-        + (shop ? fact('Очередь', `${s().base.buildings[shop]?.queue.length ?? 0} из ${MASTER_QUEUE}`) : '')
-        + batFact();
+        + chargeFact(w) + queueFact(w) + batFact();
     } else if (w.at === 'reserve') facts = `<p class="wk-about">${roleHint(w.role)}</p>`;
     else facts = chargeFact(w) + fact('Добыто', yieldText(pileNow(w, now()))) + batFact();
     // мастер из резерва встаёт сам, когда мастерская свободна: кнопки «Поставить» у него нет
@@ -219,12 +226,14 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
   function cardHtml(w: Worker): string {
     const top = `<div class="wk-cardtop"><span><b>${WORKERS[w.role].name}</b><small>ур. ${w.level}</small></span>
       <button type="button" class="sw-ico" data-act="close" aria-label="Закрыть">${ui('close', 16)}</button></div>`;
-    const facts = chargeFact(w) + fact('Добыто', yieldText(pileNow(w, now()))) + batFact();
+    // мастер не добывает и не переставляется: у него заряд и очередь мастерской
+    const master = !isGatherer(w);
+    const facts = chargeFact(w) + (master ? queueFact(w) : fact('Добыто', yieldText(pileNow(w, now())))) + batFact();
     return `${top}${facts}
       <div class="wk-main-btn">${chargeButton()}</div>
       ${noBattery()}
       ${note ? `<p class="wk-why" role="status">${note}</p>` : ''}
-      <div class="wk-pair"><button type="button" class="wk-line" data-act="collect">Забрать</button><button type="button" class="wk-line" data-act="place">${MOVE_SVG}Переставить</button></div>`;
+      ${master ? '' : `<div class="wk-pair"><button type="button" class="wk-line" data-act="collect">Забрать</button><button type="button" class="wk-line" data-act="place">${MOVE_SVG}Переставить</button></div>`}`;
   }
 
   // ---------- отрисовка ----------
@@ -246,6 +255,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
   const keyOf = (el: HTMLElement) => [el.dataset.act, el.dataset.role, el.dataset.id, el.dataset.tab].join('|');
 
   function show(next: typeof view) {
+    pressed = false;
     if (next !== 'card') {
       veil.hidden = true;
       win.show();
@@ -326,7 +336,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
 
   function click(e: Event) {
     const t = e.target as HTMLElement;
-    if (t === veil) return close();
+    if (t === veil) return pressed ? close() : undefined;
     // подложка вопроса закрывает его только тапом мимо самого вопроса
     if (t.closest('.wk-dialog') && !t.closest('button')) return;
     const el = t.closest<HTMLElement>('button, .wk-veil');

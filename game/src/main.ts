@@ -843,6 +843,7 @@ iso.onTap = (x, y, e) => {
     return;
   }
   craft?.close();
+  if (yard?.tapMaster(x, y)) return;
   const item = placer.itemAt(x, y) ?? (e && e.pointerType !== 'mouse' ? nearTap(x, y) : null);
   if (item) return useItem(item);
   gather?.cancel();

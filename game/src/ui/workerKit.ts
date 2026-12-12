@@ -75,6 +75,8 @@ export function roleLock(s: Shelter, role: WorkerRole): string {
   const shop = def.workshop && !s.base.buildings[def.workshop];
   if (low) return `Нужен станок ур. ${def.rig}${shop ? ` и ${BUILDING_NAME[def.workshop!].toLowerCase()}` : ''}`;
   if (shop) return def.workshop === 'forge' ? 'Нужна кузница' : `Нужен ${BUILDING_NAME[def.workshop!].toLowerCase()}`;
+  // мастер один на мастерскую: место освобождает разбор (sim: has_master)
+  if (def.workshop && s.staff.some((w) => w.role === role)) return `${def.name} уже есть`;
   return '';
 }
 
@@ -86,13 +88,18 @@ export const placeName = (w: Worker): string => {
   return shop ? BUILDING_NAME[shop] : w.at === 'reserve' ? 'В резерве' : 'Убежище';
 };
 
-const days = (w: Worker, now: number) => {
-  const n = Math.ceil((w.chargeUntil - now) / 86_400_000);
-  return `${n} ${plural(n, ['день', 'дня', 'дней'])}`;
+/** остаток заряда добытчика — до часов, меньше часа — минутами */
+const chargeLeft = (ms: number) => {
+  if (ms < 3_600_000) return timeLeft(ms);
+  const h = Math.round(ms / 3_600_000);
+  if (h <= 24) return `${h} ч`;
+  const d = Math.floor(h / 24);
+  return `${d} ${plural(d, ['день', 'дня', 'дней'])}${h % 24 ? ` ${h % 24} ч` : ''}`;
 };
 export const charged = (w: Worker, now: number) => isGatherer(w) ? w.chargeUntil > now : !!w.charge;
-/** добытчику заряд — дни по часам, мастеру — остаток времени работы */
-export const chargeText = (w: Worker, now: number) => !charged(w, now) ? 'кончился' : `на ${isGatherer(w) ? days(w, now) : timeLeft(w.charge!)}`;
+/** добытчику заряд — по часам, мастеру — остаток времени работы; ещё не заряжали — просим батарею */
+export const chargeText = (w: Worker, now: number) => !charged(w, now) ? (w.chargeUntil ? 'кончился' : 'нужна батарея')
+  : `на ${isGatherer(w) ? chargeLeft(w.chargeUntil - now) : timeLeft(w.charge!)}`;
 export const stopped = (w: Worker, now: number) => isGatherer(w) && w.at !== 'reserve' && w.chargeUntil <= now;
 
 /** строка состояния в списке: warn — оранжевая */
@@ -101,7 +108,7 @@ export function status(s: Shelter, w: Worker, now: number): { text: string; warn
   const shop = workshopOf(w);
   // мастеру заряд не нужен (sim)
   if (shop) return { text: s.base.buildings[shop]?.queue.length ? 'Работает' : 'Свободен', warn: false };
-  return stopped(w, now) ? { text: 'Стоит, нужна батарея', warn: true } : { text: `Заряда на ${days(w, now)}`, warn: false };
+  return stopped(w, now) ? { text: 'Стоит, нужна батарея', warn: true } : { text: `Заряда на ${chargeLeft(w.chargeUntil - now)}`, warn: false };
 }
 
 /** кучка на сейчас — досчёт на копии, сохранение не трогаем (случайная добыча видна после «Забрать») */

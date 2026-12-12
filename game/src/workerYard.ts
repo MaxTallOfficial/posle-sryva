@@ -1,5 +1,5 @@
-// Работники во дворе: пост с роботом на клетке, знак «стоит без батареи» и расстановка с кольцами ресурса
-// (макеты C_s_worker_place*, C_s_worker_nobat). Дальность, отказы и места считает sim/workers.ts.
+// Работники во дворе: пост с роботом на клетке, мастер на worker_spot мастерской, знак «стоит без батареи» и расстановка
+// с кольцами ресурса (макеты C_s_worker_place*, C_s_worker_nobat). Дальность, отказы и места считает sim/workers.ts.
 import {
   Color3, DynamicTexture, LoadAssetContainerAsync, MeshBuilder, StandardMaterial, TransformNode, Vector3,
   type AbstractMesh, type AssetContainer, type Scene, type ShadowGenerator,
@@ -14,11 +14,11 @@ import { serverNow } from './net';
 import type { IsoCamera } from './camera';
 import type { Outline } from './outline';
 import type { Placeable, Placer } from './place';
-import { originCenter, worldToCell, type Cell, type Rot } from './grid';
+import { originCenter, rotY, worldToCell, type Cell, type Rot } from './grid';
 import { itemArt } from './ui/itemArt';
 import { ui } from './ui/hudIcons';
 import {
-  WHY, bedIcon, isGatherer, perDay, amount, roleCount, roleLimitText, stopped,
+  WHY, bedIcon, isGatherer, perDay, amount, roleCount, roleLimitText, stopped, workshopOf,
 } from './ui/workerKit';
 import './ui/workers.css';
 
@@ -64,21 +64,33 @@ export interface WorkerYard {
   tapGround(x: number, y: number): void;
   /** тап по поставленному работнику */
   tap(itemId: string): boolean;
+  /** тап по мастеру в мастерской; true — под пальцем он, открыта его карточка */
+  tapMaster(x: number, y: number): boolean;
   /** камера к работнику или постройке мастера; aside — px справа, занятые карточкой */
   show(id: string, aside?: number): void;
 }
 
-interface View {
+interface Body {
   node: TransformNode;
-  item: Placeable;
   meshes: AbstractMesh[];
-  badge: HTMLButtonElement;
   gone: boolean;
+}
+
+interface View extends Body {
+  item: Placeable;
+  badge: HTMLButtonElement;
+}
+
+/** мастер: в клетках не стоит, ходит за точкой worker_spot своей постройки */
+interface Master extends Body {
+  shop: string;
+  spot: TransformNode;
 }
 
 export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
   const s = (): Shelter => d.save.shelter;
   const views = new Map<string, View>();
+  const masters = new Map<string, Master>();
   const cache = new Map<string, Promise<AssetContainer>>();
   let slot = 0;
 
@@ -104,25 +116,39 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     return p;
   };
 
-  async function load(view: View, role: WorkerRole, id: number) {
-    const parts: [string, number][] = [['worker_post', -0.35], [`${role}_1`, 0.25]];
-    for (const [name, z] of parts) {
-      if (!modelUrl(name)) continue;
-      const box = await container(name);
-      if (view.gone) return;
-      const copy = box.instantiateModelsToScene((n) => n, false, { doNotInstantiate: true });
-      const holder = new TransformNode(`wy.${name}`, d.scene);
-      holder.parent = view.node;
-      holder.position.z = z;
-      for (const root of copy.rootNodes) root.parent = holder;
-      const meshes = holder.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
-      for (const m of meshes) {
-        d.shadows.addShadowCaster(m, false);
-        m.receiveShadows = true;
-      }
-      d.outline.add(meshes, id);
-      view.meshes.push(...meshes);
+  async function load(body: Body, name: string, id: number) {
+    if (!modelUrl(name)) return null;
+    const box = await container(name);
+    if (body.gone) return null;
+    const copy = box.instantiateModelsToScene((n) => n, false, { doNotInstantiate: true });
+    const holder = new TransformNode(`wy.${name}`, d.scene);
+    for (const root of copy.rootNodes) root.parent = holder;
+    // полуширина модели — пока держатель в начале координат и не повёрнут
+    const { min, max } = holder.getHierarchyBoundingVectors(true);
+    holder.parent = body.node;
+    const meshes = holder.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
+    for (const m of meshes) {
+      d.shadows.addShadowCaster(m, false);
+      m.receiveShadows = true;
     }
+    d.outline.add(meshes, id);
+    body.meshes.push(...meshes);
+    return { holder, half: Math.max(-min.x, max.x) };
+  }
+
+  /** робот с постом: столб сбоку от корпуса (ближе к камере), чтобы не проходил сквозь него */
+  async function loadPosted(view: View, role: WorkerRole, id: number) {
+    const robot = await load(view, `${role}_1`, id);
+    if (robot) robot.holder.position.z = 0.25;
+    const post = await load(view, 'worker_post', id);
+    if (post) post.holder.position.set(-((robot?.half ?? 0) + post.half + 0.04), 0, -0.35);
+  }
+
+  function release(body: Body) {
+    body.gone = true;
+    d.outline.remove(body.meshes);
+    for (const m of body.meshes) d.shadows.removeShadowCaster(m, false);
+    body.node.dispose(false, false);
   }
 
   function create(w: Worker, origin: Cell): View {
@@ -139,24 +165,56 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     badges.append(badge);
     const view: View = { node, item, meshes: [], badge, gone: false };
     views.set(w.id, view);
-    void load(view, w.role, OUTLINE_ID + (slot++ % 12));
+    void loadPosted(view, w.role, OUTLINE_ID + (slot++ % 12));
     return view;
   }
 
   function drop(id: string) {
     const v = views.get(id);
     if (!v) return;
-    v.gone = true;
     d.placer.remove(v.item);
-    d.outline.remove(v.meshes);
-    for (const m of v.meshes) d.shadows.removeShadowCaster(m, false);
-    v.node.dispose(false, false);
+    release(v);
     v.badge.remove();
     views.delete(id);
   }
 
+  const station = (shop: string) => d.placer.items.find((p) => p.id === 'st.' + shop)?.node;
+
+  /** мастера стоят в своих мастерских; модель постройки грузится позже — тогда на следующем проходе */
+  function syncMasters() {
+    const inShop = new Map(s().staff.flatMap((w) => {
+      const shop = workshopOf(w);
+      return shop ? [[w.id, { role: w.role, shop }] as const] : [];
+    }));
+    for (const [id, m] of masters) {
+      if (inShop.get(id)?.shop === m.shop && !m.spot.isDisposed()) continue;
+      release(m);
+      masters.delete(id);
+    }
+    for (const [id, { role, shop }] of inShop) {
+      if (masters.has(id)) continue;
+      const spot = station(shop)?.getChildTransformNodes(false).find((n) => n.name.endsWith('worker_spot'));
+      if (!spot) continue;
+      const m: Master = { node: new TransformNode(`worker.${id}`, d.scene), meshes: [], gone: false, shop, spot };
+      masters.set(id, m);
+      follow(m);
+      void load(m, `${role}_1`, OUTLINE_ID + (slot++ % 12));
+    }
+  }
+
+  function follow(m: Master) {
+    const home = station(m.shop);
+    m.node.setEnabled(!!home?.isEnabled());
+    if (!home) return;
+    home.computeWorldMatrix(true);
+    m.spot.computeWorldMatrix(true);
+    m.node.position.copyFrom(m.spot.getAbsolutePosition());
+    m.node.rotation.y = home.rotation.y;
+  }
+
   /** двор по сохранению: появились, переехали, разобраны */
   function sync() {
+    syncMasters();
     const posted = new Map(s().staff.filter(isPosted).map((w) => [w.id, w]));
     for (const [id] of views) if (!posted.has(id) && job?.id !== id) drop(id);
     for (const [id, w] of posted) {
@@ -197,10 +255,11 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
   bar.hidden = true;
   bar.innerHTML = `<div class="wy-top"><div class="wy-plate name"></div><div class="wy-plate count"></div></div>
     <p class="wy-say" role="status"></p>
-    <button type="button" class="wy-no">${ui('close', 16)}Отмена</button><button type="button" class="wy-ok">Готово</button>`;
+    <button type="button" class="wy-no">${ui('close', 16)}Отмена</button><button type="button" class="wy-rot">${ui('rotate', 20)}Повернуть<kbd>R</kbd></button><button type="button" class="wy-ok">Готово</button>`;
   document.body.append(bar);
   bar.querySelector('.wy-no')!.addEventListener('click', () => cancel());
   bar.querySelector('.wy-ok')!.addEventListener('click', () => done());
+  bar.querySelector('.wy-rot')!.addEventListener('click', () => rotate());
 
   // кольца дальности на земле: 4, 8, 12 м
   const tex = new DynamicTexture('wyRingsTex', { width: 1024, height: 1024 }, d.scene, true);
@@ -360,6 +419,16 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     sync();
   }
 
+  /** на 90°; клетка одна, место в сетке не меняется */
+  function rotate() {
+    if (!job) return;
+    // пока вещь в руке (долгое нажатие), поворачивает сам placer
+    if (d.placer.carrying) return d.placer.rotate();
+    const v = views.get(job.id)!;
+    v.item.rot = ((v.item.rot + 1) % 4) as Rot;
+    v.node.rotation.y = rotY(v.item.rot);
+  }
+
   function done() {
     if (!job?.ok) return;
     const v = views.get(job.id)!;
@@ -373,11 +442,12 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
   }
 
   addEventListener('keydown', (e) => {
-    if (!job || (e.code !== 'Escape' && e.code !== 'Enter')) return;
+    if (!job || (e.code !== 'Escape' && e.code !== 'Enter' && e.code !== 'KeyR')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.code === 'Escape') cancel();
-    else done();
+    else if (e.code === 'Enter') done();
+    else if (!e.repeat) rotate();
   }, true);
 
   // ---------- кадр ----------
@@ -413,6 +483,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
       }
       for (const m of marks) set(m.el, m.at);
     }
+    for (const m of masters.values()) follow(m);
     const hidden = !!job || d.away() || (document.body.classList.contains('cw-open') && !document.querySelector('.wk-cardback:not([hidden])'));
     const t = serverNow();
     for (const [id, v] of views) {
@@ -443,6 +514,16 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     tap(itemId) {
       if (!itemId.startsWith('worker.')) return false;
       d.card(itemId.slice(7));
+      return true;
+    },
+    tapMaster(x, y) {
+      if (!masters.size) return false;
+      const owner = (m: AbstractMesh) => [...masters].find(([, b]) => b.meshes.includes(m))?.[0];
+      // ближайшее под пальцем: мастер за крышей или другой вещью не нажимается
+      const hit = d.scene.pick(x, y, (m) => m.isEnabled() && m.isVisible && (!!owner(m) || d.placer.items.some((p) => m.isDescendantOf(p.node))));
+      const id = hit?.pickedMesh && owner(hit.pickedMesh);
+      if (!id) return false;
+      d.card(id);
       return true;
     },
     show(id, aside = 0) {

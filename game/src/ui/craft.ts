@@ -4,7 +4,7 @@
 import './theme.css';
 import './craft.css';
 import {
-  BUILDINGS, NODES, RECIPES, RESOURCES, TOOLS, canEnqueue, categoryOf, entries, gearStats, itemLinks, maxDurability,
+  BUILDINGS, MASTER_QUEUE, NODES, RECIPES, RESOURCES, TOOLS, WORKERS, canEnqueue, categoryOf, entries, gearStats, itemLinks, maxDurability,
   queueSize, repairQuote, schedule, slotDurability, wearShare, WORN_SHARE,
   type BuildingId, type Category, type GearSlot, type NodeDef, type NodeId, type RecipeId, type RepairTarget,
   type ResourceId, type ToolId, type Yield,
@@ -294,7 +294,9 @@ export function createCraftWindow(
     const list = all.filter((r) => tabOf(r) === tab);
     const open = list.filter((r) => needLevel(r) <= level);
     if (pick === null || (pick !== 'upgrade' && !list.includes(pick))) pick = open[0] ?? list[0] ?? 'upgrade';
-    const size = queueSize(base, bid);
+    // у мастерской очередь задаёт мастер, а не уровень постройки
+    const shop = Object.values(WORKERS).some((w) => w.workshop === bid);
+    const size = shop && queueSize(base, bid) ? MASTER_QUEUE : queueSize(base, bid);
     const slots = schedule(base, bid, now);
     const ready = Object.entries(base.buildings[bid]?.ready ?? {}) as [RecipeId, number][];
     const next = nextDef();
