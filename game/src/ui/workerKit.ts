@@ -76,7 +76,7 @@ export function roleLock(s: Shelter, role: WorkerRole): string {
   if (low) return `Нужен станок ур. ${def.rig}${shop ? ` и ${BUILDING_NAME[def.workshop!].toLowerCase()}` : ''}`;
   if (shop) return def.workshop === 'forge' ? 'Нужна кузница' : `Нужен ${BUILDING_NAME[def.workshop!].toLowerCase()}`;
   // мастер один на мастерскую: место освобождает разбор (sim: has_master)
-  if (def.workshop && s.staff.some((w) => w.role === role)) return `${def.name} уже есть`;
+  if (hasMaster(s, role)) return `${def.name} уже есть`;
   return '';
 }
 

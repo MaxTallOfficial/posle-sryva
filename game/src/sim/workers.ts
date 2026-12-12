@@ -79,13 +79,16 @@ export type WorkerResult =
 
 const no = (reason: Exclude<WorkerResult, { ok: true }>['reason']): WorkerResult => ({ ok: false, reason })
 
+/** Мастер этой роли уже собран: второй не нужен, место освобождает разбор. */
+export const hasMaster = (s: Shelter, role: WorkerRole): boolean => !!WORKERS[role].workshop && s.staff.some((w) => w.role === role)
+
 export function assemble(s: Shelter, role: WorkerRole, now: number): WorkerResult {
   const def = WORKERS[role]
   const rig = s.base.buildings.assembly_rig?.level ?? 0
   if (!rig) return no('no_rig')
   if (rig < def.rig) return no('low_rig')
   if (def.workshop && !s.base.buildings[def.workshop]) return no('no_workshop')
-  if (def.workshop && s.staff.some((w) => w.role === role)) return no('has_master') // мастер один на мастерскую
+  if (hasMaster(s, role)) return no('has_master') // мастер один на мастерскую
   if (s.assembly) return no('busy')
   if (!s.storage.hasAll(def.cost)) return no('no_resources')
   s.storage.take(def.cost)
