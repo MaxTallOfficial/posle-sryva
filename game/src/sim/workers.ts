@@ -151,6 +151,14 @@ export function tendBeds(s: Shelter, now: number): void {
   }
 }
 
+/** Пора ли досчитать огород: у заряженного огородника созрела грядка (чтобы сцена не ждала действий игрока). */
+export function gardenerDue(s: Shelter, now: number): boolean {
+  return s.staff.some((w) => w.role === 'worker_gardener' && isPosted(w) && bedsNear(s, w.at).slice(0, TEND_BEDS).some((id) => {
+    const bed = s.beds.get(id)!
+    return !!bed.crop && bed.readyAt <= Math.min(now, w.chargeUntil)
+  }))
+}
+
 /** Мастера расставлять не нужно: свободная своя мастерская занимается сама, иначе он ждёт в резерве. */
 export function settleMasters(s: Shelter): void {
   delete s.base.masters

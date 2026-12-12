@@ -69,7 +69,7 @@ import { openStash } from './ui/stashWindow';
 import { createGiftWindow, type GiftWindow } from './ui/gift';
 import { createWardrobeWindow, type WardrobeWindow } from './ui/wardrobe';
 import { createBuildBar, type BuildBar } from './ui/build';
-import { WORKERS, dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId, type WorkerRole } from './sim/index.ts';
+import { WORKERS, dayTime, minutesLeft, stateHash, gardenerDue, type BuildingId, type ResourceId, type WorkerRole } from './sim/index.ts';
 import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
@@ -686,6 +686,10 @@ async function load() {
 
   // ---------- грядки и обучение ----------
   const seedPicker = createSeedPicker({ save, icon: itemArt, layer: hud.root, plant: (id, crop) => beds?.plantAt(id, crop), where: () => trade?.open() });
+  // огородник собирает и сеет по времени, а не по действиям игрока
+  setInterval(() => {
+    if (!visit?.where && gardenerDue(save.shelter, serverNow())) save.act({ t: 'sync' });
+  }, 5000);
   beds = await BedScene.create({
     pickSeed: (id) => seedPicker.open(id),
     scene, placer, outline, shadows, toonify, hero, save, gain, stations: st,

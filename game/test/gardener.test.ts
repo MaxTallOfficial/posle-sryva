@@ -1,7 +1,7 @@
 // Огородник этапа 2 (ТЗ этапа 2, 3, п. 9): до 4 грядок в кольце, те же семена, урожай в кучку.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, makeShelter, parseShelter, serializeShelter, CROPS, type Shelter } from '../src/sim/index.ts';
+import { act, makeShelter, parseShelter, serializeShelter, gardenerDue, CROPS, type Shelter } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 13, 12);
 const H = 3600_000;
@@ -32,6 +32,8 @@ test('без грядок рядом огородника не поставит�
 test('собирает в кучку, сажает те же семена, ведёт не больше четырёх грядок', () => {
   const s = garden(5, 4);
   post(s);
+  assert.equal(gardenerDue(s, T0), false);
+  assert.equal(gardenerDue(s, T0 + ms), true);
   act(s, { t: 'sync' }, T0 + 2 * ms + 1);
   const pile = s.staff[0].pile;
   assert.equal(Object.values(pile)[0], 8 * per, 'две жатвы с четырёх грядок: четырёх семян хватило на один пересев');
