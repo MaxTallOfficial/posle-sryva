@@ -48,7 +48,7 @@ const MARKUP = `
 <button type="button" class="sh-swap">${SWAP_BTN}<img alt=""><span></span></button>
 <button type="button" class="sh-heal sh-bandage" data-k="3"><img alt=""><span class="sh-drop" aria-hidden="true" hidden>${DROP}</span></button>
 <button type="button" class="sh-heal sh-medkit" data-k="4"><img alt=""></button>
-<button type="button" class="sh-kit" hidden><img alt=""><span><span>Ремнабор</span><small></small></span></button>
+<button type="button" class="sh-kit" hidden><img alt=""><span><span>Починить</span><small></small></span><kbd>R</kbd></button>
 <button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
 <button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
 <button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>
@@ -93,6 +93,10 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   press(bandage, () => actions.onHeal('bandage'));
   press(medkit, () => actions.onHeal('medkit'));
   press(crouch, () => actions.onCrouch());
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyR' || e.repeat || root.hidden || kit.hidden || !slot || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
+    actions.onKit(slot);
+  });
   const bagBtn = $('.sh-bag');
   press(bagBtn, () => actions.onBag());
   addEventListener('keydown', (e) => {
@@ -235,7 +239,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       buffs.innerHTML = list.map(([id, min]) => {
         const item = Object.values(RESOURCES).find((r) => r.use?.buff === id);
         const name = item?.name ?? id;
-        return `<div role="img" aria-label="${name}, ещё ${min} мин"><img src="${item ? itemIcon(item.id) : ''}" alt=""><span><span>${name}</span><small>${min} мин</small></span></div>`;
+        return `<div role="img" aria-label="${name}, ещё ${min} мин"><img src="${item ? itemIcon(item.id) : ''}" alt=""><span><span>${name}</span><small>ещё ${min} мин</small></span></div>`;
       }).join('');
     });
   };
