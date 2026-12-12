@@ -177,6 +177,8 @@ export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null,
     }
   });
   addEventListener('keydown', (e) => {
+    // закрывший Esc дальше не идёт, иначе main.ts тут же откроет меню снова
+    if (e.code === 'Escape' && !(pop.hidden && menu.hidden)) e.stopImmediatePropagation();
     if (!pop.hidden && e.code === 'Escape') return closePop();
     if (menu.hidden) return;
     if (e.code === 'Escape') hideMenu();
