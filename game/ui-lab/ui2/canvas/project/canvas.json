@@ -225,6 +225,48 @@
    "w": 1280,
    "h": 720,
    "title": "C · ПК: склад"
+  },
+  "C_storage_select.dc.html": {
+   "x": 1848,
+   "y": 810,
+   "w": 844,
+   "h": 390,
+   "title": "C · Склад: выбор вещей"
+  },
+  "C_storage_sort.dc.html": {
+   "x": 2772,
+   "y": 810,
+   "w": 844,
+   "h": 390,
+   "title": "C · Склад: сортировка"
+  },
+  "C_storage_select_pc.dc.html": {
+   "x": 8316,
+   "y": 810,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: выбор вещей"
+  },
+  "C_storage_sort_pc.dc.html": {
+   "x": 9676,
+   "y": 810,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: сортировка"
+  },
+  "C_wardrobe_stats.dc.html": {
+   "x": 3696,
+   "y": 810,
+   "w": 844,
+   "h": 390,
+   "title": "C · Гардероб: все свойства"
+  },
+  "C_wardrobe_stats_pc.dc.html": {
+   "x": 11036,
+   "y": 810,
+   "w": 1280,
+   "h": 720,
+   "title": "C · ПК: все свойства"
   }
  },
  "createdOnFiles": {
@@ -291,7 +333,13 @@
   "C_map.dc.html",
   "C_map_pc.dc.html",
   "C_sortie2_c.dc.html",
-  "C_sortie2_c_pc.dc.html"
+  "C_sortie2_c_pc.dc.html",
+  "C_storage_select.dc.html",
+  "C_storage_sort.dc.html",
+  "C_storage_select_pc.dc.html",
+  "C_storage_sort_pc.dc.html",
+  "C_wardrobe_stats.dc.html",
+  "C_wardrobe_stats_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
