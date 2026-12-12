@@ -1,4 +1,5 @@
 // Бой с машинами: числа и формулы (design/Вылазки и бой.md §3 «Удар со спины», «Броня машин», §15). Без графики и ИИ.
+import enemies from '../../content/core/enemies.json' with { type: 'json' }
 import { armorOf, damageTaken } from './gear.ts'
 import { hurt, type Health } from './health.ts'
 import type { GearStats } from './registry.ts'
@@ -9,26 +10,32 @@ export type ArmorClass = NonNullable<GearStats['pierce']>
 const CLASSES: readonly ArmorClass[] = ['light', 'armored', 'heavy', 'super']
 
 export interface Enemy {
+  name: string
   hp: number
-  /** урон по герою за удар (у опрыскивателя — в секунду в облаке) */
+  /** урон по герою за удар (у опрыскивателя — облаком, пока одним ударом) */
   dmg: number
   armor: ArmorClass
   bleeds?: boolean
   /** спереди щит: урон проходит только со спины */
   shield?: boolean
+  /** ход м/с, разгон м/с², разворот °/с */
+  speed: number
+  accel: number
+  turn: number
+  /** зрение: метры и полный угол, °; слух: идущего и пригнувшегося, м */
+  sight: number
+  fov: number
+  hear: [number, number]
+  /** бросает погоню: секунд без видимости и метров от своего места; нет — не бросает */
+  lose?: number
+  leash?: number
+  attack: { kind: 'touch' | 'cone' | 'shot' | 'circle'; reach: number; angle?: number; windup: number; pause: number }
+  /** рывок по прямой: с какого расстояния начинает, длина, скорость */
+  rush?: { min: number; max: number; length: number; speed: number; windup?: number; dmg?: number }
 }
 
-/** Первый кусок прототипа (§15). */
-export const ENEMIES = {
-  mower: { hp: 60, dmg: 12, armor: 'light', bleeds: true },
-  sprayer: { hp: 30, dmg: 6, armor: 'light' },
-  courier: { hp: 40, dmg: 10, armor: 'light' },
-  dog: { hp: 35, dmg: 8, armor: 'light' },
-  guard_drone: { hp: 120, dmg: 10, armor: 'light' },
-  golem: { hp: 400, dmg: 25, armor: 'light' },
-  cleaner: { hp: 900, dmg: 35, armor: 'light' },
-  warden: { hp: 1200, dmg: 20, armor: 'light', shield: true },
-} as const satisfies Record<string, Enemy>
+/** Первый кусок прототипа: числа в content/core/enemies.json (ТЗ боя §15, §15.1). */
+export const ENEMIES = enemies as Record<'mower' | 'sprayer' | 'courier' | 'dog' | 'guard_drone' | 'golem' | 'cleaner' | 'warden', Enemy>
 export type EnemyId = keyof typeof ENEMIES
 
 export const BACK_MULT = 2
