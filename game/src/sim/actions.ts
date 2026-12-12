@@ -15,7 +15,7 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
-import { AMMO, HEAL_ITEM, type FightReport } from './fight.ts'
+import { AMMO, type FightReport } from './fight.ts'
 import { applyFightWear, settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
 import { holdings, isLocked, markSeen, noteArrivals, sellTool, setLocked, type SellToolResult } from './stock.ts'
 import { COLOR_ZONES, DYES, isColor, removePreset, renamePreset, setColor, unlockDye, type LookResult, type PresetKind } from './look.ts'
@@ -246,7 +246,7 @@ export function badAction(a: unknown): string | null {
     case 'fight_end': {
       if (!isWear(x.wear) || typeof x.dead !== 'boolean') return 'бой'
       const used = x.used as Record<string, unknown> | null
-      const ok = !!used && typeof used === 'object' && Object.entries(used).every(([id, n]) => (id === AMMO || Object.values(HEAL_ITEM).includes(id as 'med_kit')) && count(n))
+      const ok = !!used && typeof used === 'object' && Object.entries(used).every(([id, n]) => (id === AMMO || (Object.hasOwn(RESOURCES, id) && !!RESOURCES[id as ResourceId].use)) && count(n))
       return ok && (x.quit === undefined || typeof x.quit === 'boolean') ? null : 'бой'
     }
     case 'repair': {

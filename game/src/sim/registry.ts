@@ -19,7 +19,11 @@ export interface Pack {
 
 export type Yield = Partial<Record<string, number>>
 
+/** Что даёт еда или лекарство в вылазке (ТЗ — этап 2 беты, 1). */
+export interface UseDef { food?: number; hp?: number; sec?: number; stops?: 'bleed'[]; buff?: 'hunger_slow'; dur?: number }
+
 export interface ResourceDef {
+  use?: UseDef
   id: string
   name: string
   /** что это и зачем, одна строка для карточки склада */
@@ -364,7 +368,8 @@ export function buildRegistry(packs: readonly Pack[]): BuildResult {
     const buy = c.opt('buy', 1, 100000)
     const sell = c.opt('sell', 1, 100000)
     const gear = r.gear === undefined ? undefined : readGear(errors, `resources/${id}/gear`, r.gear)
-    reg.resources[id] = { id, name: c.str('name'), ...(r.desc === undefined ? {} : { desc: c.str('desc') }), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}), ...(r.unique === undefined ? {} : { unique: c.bool('unique') }) }
+    const use = r.use === undefined ? undefined : readUse(errors, `resources/${id}/use`, r.use)
+    reg.resources[id] = { id, ...(use ? { use } : {}), name: c.str('name'), ...(r.desc === undefined ? {} : { desc: c.str('desc') }), ...(buy !== undefined ? { buy } : {}), ...(sell !== undefined ? { sell } : {}), ...(gear ? { gear } : {}), ...(r.unique === undefined ? {} : { unique: c.bool('unique') }) }
   }
   for (const [id, r] of Object.entries(merged.tools)) {
     const c = check(errors, `tools/${id}`, r)
@@ -610,6 +615,26 @@ function fnv(s: string): string {
 
 const GEAR_NUMBERS = {
   tier: [1, 10], dmg: [0, 10000], rate: [0.05, 100], range: [0.5, 100], pellets: [1, 100], mag: [1, 1000], durability: [1, 100000], armor: [0, 1000], speed: [-1, 1], slots: [0, 100] } as const
+
+function readUse(errors: string[], path: string, raw: unknown): UseDef {
+  const c = check(errors, path, raw as Record<string, unknown>)
+  const r = (raw ?? {}) as Record<string, unknown>
+  const out: UseDef = {}
+  for (const key of ['food', 'hp', 'sec', 'dur'] as const) {
+    const n = c.opt(key, 1, 100000)
+    if (n !== undefined) out[key] = n
+  }
+  if (r.stops !== undefined) {
+    if (Array.isArray(r.stops) && r.stops.every((x) => x === 'bleed')) out.stops = r.stops as 'bleed'[]
+    else errors.push(`${path}/stops: можно только "bleed"`)
+  }
+  if (r.buff !== undefined) {
+    if (r.buff === 'hunger_slow') out.buff = r.buff
+    else errors.push(`${path}/buff: незнакомый бафф`)
+  }
+  if (out.hp && !out.sec) errors.push(`${path}/sec: здоровью нужно время`)
+  return out
+}
 
 function readGear(errors: string[], where: string, v: unknown): GearStats | undefined {
   if (!isObj(v)) {

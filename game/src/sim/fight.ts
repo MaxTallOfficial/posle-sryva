@@ -3,7 +3,7 @@
 import { ENEMIES, hitDamage, isBehind, strikeHero, type EnemyId } from './combat.ts'
 import { dropMachine, makeDirector, makeMachine, stepMachine, tickDirector, type Director, type Hero, type Machine } from './enemyAi.ts'
 import { armorOf, damageTaken, gearStats } from './gear.ts'
-import { HEALS, MAX_HP, heal, hurt, makeHealth, poison, tickHealth, type Health } from './health.ts'
+import { MAX_FOOD, applyUse, canUse, hurt, makeHealth, poison, tickHealth, type Health } from './health.ts'
 import { RESOURCES } from './content.ts'
 import { gearKind, haveGear } from './wardrobe.ts'
 import { aimWeapon, autoAim, type Point } from './target.ts'
@@ -16,7 +16,9 @@ export const AMMO = 'ammo_scrap'
 export const RELOAD_SEC = 1.5
 export const HEAL_COOLDOWN = 3
 export const HEAL_ITEM = { bandage: 'med_bandage', medkit: 'med_kit' } as const
-export type HealKind = keyof typeof HEALS
+export type HealKind = keyof typeof HEAL_ITEM
+/** еда и лекарство в ходу: секунду герой вдвое медленнее */
+const USE_SEC = 1, USE_SLOW = 0.5
 export type WeaponSlot = 'weapon1' | 'weapon2'
 
 export interface Foe { kind: EnemyId; m: Machine; hp: number; /** броня героя уже стёрта этим облаком */ sprayed: boolean }
@@ -30,6 +32,8 @@ export interface Fight {
   slot: WeaponSlot
   cool: number
   healCool: number
+  /** сколько секунд ещё ест или перевязывается */
+  using: number
   /** выстрелов в текущем магазине */
   shots: number
   target: number | null
@@ -44,7 +48,7 @@ export function makeFight(s: Shelter, foes: { kind: EnemyId; at: Point; face?: P
     foes: foes.map((f, i) => ({ kind: f.kind, m: makeMachine(i, f.at, f.face), hp: ENEMIES[f.kind].hp, sprayed: false })),
     director: makeDirector(),
     slot: s.wardrobe.equipped.weapon1 || !s.wardrobe.equipped.weapon2 ? 'weapon1' : 'weapon2',
-    cool: 0, healCool: 0, shots: 0, target: null,
+    cool: 0, healCool: 0, using: 0, shots: 0, target: null,
     wear: { weapon1: 0, weapon2: 0, armor: 0 },
     used: {},
   }
@@ -137,19 +141,34 @@ export function strike(f: Fight, target: number, hero: Point): { damage: number;
   return { damage, killed: foe.hp === 0 }
 }
 
-export function useHeal(f: Fight, kind: HealKind): boolean {
-  const item = HEAL_ITEM[kind]
-  if (f.health.hp <= 0 || f.healCool > 0 || (f.health.hp >= MAX_HP && !f.health.bleedLeft) || stock(f, item) < 1) return false
+/** Съесть или применить лекарство из запаса. */
+export function useItem(f: Fight, item: string): boolean {
+  const use = Object.hasOwn(RESOURCES, item) ? RESOURCES[item as keyof typeof RESOURCES].use : undefined
+  if (!use || f.healCool > 0 || stock(f, item) < 1 || !canUse(f.health, use)) return false
   f.used[item] = (f.used[item] ?? 0) + 1
-  heal(f.health, kind)
+  applyUse(f.health, use)
   f.healCool = HEAL_COOLDOWN
+  f.using = USE_SEC
   return true
+}
+
+export const useHeal = (f: Fight, kind: HealKind): boolean => useItem(f, HEAL_ITEM[kind])
+export const useSpeed = (f: Fight): number => (f.using > 0 ? USE_SLOW : 1)
+
+/** Что съест кнопка «Поесть»: самое лёгкое, что закрывает нехватку, а нет такого — самое сытное. */
+export function pickFood(f: Fight): string | null {
+  const need = MAX_FOOD - f.health.food
+  const food = Object.values(RESOURCES)
+    .filter((r) => r.use?.food && stock(f, r.id) > 0)
+    .sort((a, b) => a.use!.food! - b.use!.food!)
+  return (food.find((r) => r.use!.food! >= need) ?? food.at(-1))?.id ?? null
 }
 
 /** Шаг боя. Возвращает урон по герою за этот шаг. */
 export function stepFight(f: Fight, hero: Omit<Hero, 'poisoned'>, dt: number): number {
   f.cool = Math.max(0, f.cool - dt)
   f.healCool = Math.max(0, f.healCool - dt)
+  f.using = Math.max(0, f.using - dt)
   tickHealth(f.health, dt)
   if (f.health.hp <= 0) return 0
   tickDirector(f.director, dt)

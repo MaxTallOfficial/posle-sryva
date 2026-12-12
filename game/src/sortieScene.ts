@@ -27,7 +27,7 @@ import type { HeroModel } from './heroModel';
 import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
-  swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
+  pickFood, useItem, useSpeed, swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, entries, type SpotLoot,
 } from './sim';
 
@@ -39,9 +39,15 @@ export interface CombatView {
   /** в магазине и его размер; null у ближнего */
   mag: { left: number; size: number } | null;
   heals: { med_bandage: number; med_kit: number };
+  /** сытость 0–100 */
+  food: number;
+  /** кнопка «Поесть»: появляется ниже 30, если есть что */
+  eat: { id: string; count: number } | null;
+  /** баффы и сколько секунд осталось */
+  buffs: { id: string; left: number }[];
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
+export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
 
 export interface SortieDeps {
@@ -79,6 +85,7 @@ const SPEED = 3.6, CROUCH_SPEED = 1.5;
 const HIT_AT = { melee: 0.25, gun: 0.08 };
 const DEATH_PAUSE = 2.5;
 /** обыск: стоять рядом столько секунд, не дальше LOOT_RADIUS */
+const EAT_BELOW = 30;
 const LOOT_SEC = 2, LOOT_RADIUS = 1.6;
 /** ящики по номерам LOOT_SPOTS после трёх остовов; тело и выход */
 /** at — где стоять для обыска; модель и круги коллизии отдельно, если вещь большая */
@@ -113,7 +120,7 @@ const FOES = [
   { kind: 'mower' as const, at: { x: CENTER.x + 0.3, z: CENTER.z - 2 }, face: { x: 0.7, z: -0.7 } },
   { kind: 'mower' as const, at: { x: CENTER.x - 6, z: CENTER.z - 5 }, face: { x: 0.7, z: 0.7 } },
 ];
-const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', noAmmo: 'Нет патронов', broken: 'Оружие сломано' };
+const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', starve: 'Сытость на нуле: здоровье убывает. Пора поесть', noAmmo: 'Нет патронов', broken: 'Оружие сломано' };
 
 interface Body { mower: Mower; bar: TransformNode; fill: Mesh; shown: number; last: number }
 
@@ -144,6 +151,7 @@ export class SortieScene {
       onHeal: (k) => this.fight && useHeal(this.fight, k),
       onCrouch: () => (this.crouch = !this.crouch),
       onKit: (slot) => this.useKit(slot),
+      onEat: () => this.eat(),
       onLeave: () => this.leave(true),
       onBag: () => this.d.onBag?.(),
     }) ?? null;
@@ -156,6 +164,7 @@ export class SortieScene {
       else if (e.code === 'Digit3') useHeal(this.fight, 'bandage');
       else if (e.code === 'Digit4') useHeal(this.fight, 'medkit');
       else if (e.code === 'KeyC') this.crouch = !this.crouch;
+      else if (e.code === 'KeyV') this.eat();
     });
     // мышь: удар в сторону курсора (ходьба — WASD); касания уходят стику как обычно
     d.canvas.addEventListener('pointerdown', (e) => {
@@ -440,6 +449,17 @@ export class SortieScene {
     syncWear(f, this.d.save.shelter);
   }
 
+  private eatView(f: Fight): CombatView['eat'] {
+    const id = f.health.food < EAT_BELOW ? pickFood(f) : null;
+    return id ? { id, count: stock(f, id) } : null;
+  }
+
+  private eat(): void {
+    const f = this.fight;
+    const id = f && this.ending < 0 ? pickFood(f) : null;
+    if (f && id) useItem(f, id);
+  }
+
   private attack(): void {
     const f = this.fight;
     const model = this.d.model();
@@ -464,13 +484,15 @@ export class SortieScene {
     if (!f) return;
     const p = this.d.root.position;
     const dead = f.health.hp <= 0;
-    this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health);
+    this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health) * useSpeed(f);
     if (this.pending && (this.pending.left -= dt) <= 0) {
       strike(f, this.pending.target, p);
       this.pending = null;
     }
+    const fed = f.health.food > 0;
     const taken = stepFight(f, { x: p.x, z: p.z, moving: this.d.hero.isMoving, crouch: this.crouch, visible: !dead }, dt);
     if (taken >= 1 && f.health.hp > 0 && !this.pending) this.d.model()?.play('hit');
+    if (fed && f.health.food <= 0) this.d.say(TEXT.starve);
     this.bodies.forEach((b, i) => this.drawFoe(f, b, i, dt));
     this.hud?.set(this.view(f));
     if (this.ending >= 0) {
@@ -527,6 +549,9 @@ export class SortieScene {
       ammo: gearStats(id)?.mag === undefined ? null : stock(f, AMMO),
       mag: gearStats(id)?.mag === undefined ? null : { left: gearStats(id)!.mag! - f.shots, size: gearStats(id)!.mag! },
       heals: { med_bandage: stock(f, HEAL_ITEM.bandage), med_kit: stock(f, HEAL_ITEM.medkit) },
+      food: f.health.food,
+      eat: this.eatView(f),
+      buffs: Object.entries(f.health.buffs).map(([id, left]) => ({ id, left: left! })),
       target: foe ? { name: ENEMIES[foe.kind].name, hp: foe.hp, maxHp: ENEMIES[foe.kind].hp } : null,
     };
   }

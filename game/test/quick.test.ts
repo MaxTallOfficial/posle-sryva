@@ -7,7 +7,7 @@ const T0 = Date.UTC(2026, 11, 10, 12);
 
 test('вид вещи для слота: лечение и еда — да, брёвна — нет', () => {
   assert.equal(quickKind('med_bandage'), 'heal');
-  assert.equal(quickKind('herb_chamomile'), 'heal');
+  assert.equal(quickKind('herb_chamomile'), null);
   assert.equal(quickKind('food_baked_potato'), 'food');
   assert.equal(quickKind('res_logs'), null);
 });

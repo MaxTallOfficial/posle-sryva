@@ -12,7 +12,7 @@ export function quickKind(id: ResourceId): QuickKind | null {
   const k = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id
   // Каталог: med_stim, med_tonic, med_antistatic, med_antidote, med_burn_salve — бусты и противоядия, остальная медицина лечит
   if (/^med_(stim|tonic|antistatic|antidote|burn_salve)/.test(k)) return 'boost'
-  if (/^(med_|herb_chamomile)/.test(k)) return 'heal'
+  if (/^med_/.test(k)) return 'heal'
   if (/^food_/.test(k)) return 'food'
   if (/^thr_/.test(k)) return 'throw'
   return null
