@@ -8,7 +8,7 @@ const FILES = import.meta.glob<string>(
 /** вещь и файл значка названы по-разному */
 const ALIAS: Record<string, string> = {
   bp_cloth: 'pack_cloth', bp_dural: 'pack_dural', bp_titan: 'pack_ti', bp_fragment: 'bp_scrap_1',
-  crop_potato: 'res_potato', crop_carrot: 'res_carrot', herb_chamomile: 'res_chamomile',
+  crop_potato: 'res_potato', crop_carrot: 'res_carrot', crop_corn: 'res_corn', crop_pumpkin: 'res_pumpkin', herb_chamomile: 'res_chamomile',
 };
 
 export const itemArt = (id: string): string | undefined => FILES[`../../../art/export/icons/${ALIAS[id] ?? id}_128.png`];

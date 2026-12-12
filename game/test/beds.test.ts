@@ -53,12 +53,12 @@ test('посадка, рост минуту в обучении, сбор 4 ка
   assert.equal(s.storage.count('seed_potato'), 4)
 })
 
-test('после обучения картофель растёт 20 минут', () => {
+test('после обучения картофель растёт 10 минут', () => {
   const s = garden()
   endTutorial(s.base, T0)
   dig(s, 'a')
   const r = plant(s, 'a', 'potato', T0)
-  assert.ok(r.ok && r.readyAt === T0 + 20 * 60_000)
+  assert.ok(r.ok && r.readyAt === T0 + 10 * 60_000)
 })
 
 test('без семян не посадить; продать можно только пустую — за половину', () => {
