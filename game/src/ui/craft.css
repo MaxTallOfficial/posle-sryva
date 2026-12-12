@@ -217,56 +217,10 @@ body.cw-open .st-jetons { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .cw-hammer::before { animation: none; } }
 
-/* ---- лента стройки (временная) ---- */
-.bb {
-  position: absolute;
-  left: calc(env(safe-area-inset-left) + 84px * var(--s));
-  right: calc(max(0px, env(safe-area-inset-right)) + 8px * var(--s));
-  bottom: calc(max(0px, env(safe-area-inset-bottom)) + 8px * var(--s));
-  height: calc(110px * var(--s));
-  pointer-events: auto; z-index: 6;
-}
-.bb[hidden] { display: none; }
-.bb > div { transform: scale(var(--s)); transform-origin: 0 100%; width: calc(100% / var(--s)); height: 110px; position: absolute; left: 0; bottom: 0; box-sizing: border-box; }
-.bb kbd { display: none; margin-left: 4px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; align-items: center; justify-content: center; background: var(--tag); color: var(--ink); border: 2px solid var(--ink); border-bottom-width: 3px; border-radius: 4px; font: 600 calc(12px * var(--fk, 1))/1 var(--font); }
-@media (hover: hover) and (pointer: fine) { .bb kbd { display: inline-flex; } }
-.bb .bb-strip { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 4px 0; scrollbar-width: none; align-items: flex-end; width: calc(100% / var(--s) - 112px); }
-.bb .bb-side { position: absolute; right: 0; bottom: 4px; width: 104px; height: auto; left: auto; transform-origin: 100% 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.bb-side small { white-space: normal; text-align: right; font: 500 calc(12px * var(--fk, 1))/calc(14px * var(--fk, 1)) var(--font); color: var(--light); background: var(--plate); padding: 2px 8px; border-radius: 4px; }
-.bb-side .j-btn, .bb-place .j-btn { height: 44px; padding: 0 16px; }
-.bb .bb-card {
-  flex: none; width: 200px; height: 102px; padding: 8px; box-sizing: border-box;
-  display: flex; gap: 8px; text-align: left; align-items: flex-start;
-  background: var(--page); border: 2px solid var(--ink); border-radius: 6px;
-  box-shadow: 0 3px 0 rgba(10, 8, 6, .45);
-}
-.bb .bb-card.off { background: #D9CCAE; }
-.bb .bb-card.off > img { opacity: .55; }
-.bb .bb-card.has { border-style: dashed; }
-.bb .bb-card > img { flex: none; object-fit: contain; }
-.bb-col { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.bb-col b { font: 600 calc(14px * var(--fk, 1))/calc(16px * var(--fk, 1)) var(--font); }
-.bb-col small { font: 500 calc(12px * var(--fk, 1))/calc(14px * var(--fk, 1)) var(--font); color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.bb-cost { display: flex; gap: 6px; font: 600 calc(12px * var(--fk, 1))/calc(18px * var(--fk, 1)) var(--font); }
-.bb-cost span { display: flex; align-items: center; gap: 1px; }
-.bb-cost .lack { color: #9A2B1E; text-decoration: underline dotted; }
-.bb-why { color: var(--ink) !important; }
-.bb-place {
-  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-  height: 64px !important; bottom: 0;
-  background: var(--page); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 rgba(10, 8, 6, .45);
-}
-.bb-place p { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.bb-place b { font: 600 calc(14px * var(--fk, 1))/calc(16px * var(--fk, 1)) var(--font); }
-.bb-place span, .bb-place em { font: 500 calc(12px * var(--fk, 1))/calc(14px * var(--fk, 1)) var(--font); color: var(--ink-2); font-style: normal; }
-.bb-place em { color: #9A2B1E; }
-.bb .j-btn.off { background: #BDB096; color: #3B3328; border: 2px dashed #5C5142; border-radius: 6px; }
-/* стройка: лента и цель прячутся, лента стройки на их месте */
-body.bb-open .jh-feed, body.bb-open .jh-goal, body.bb-open .j-polygon { display: none; }
 .st-jetons .st-jeton::before { content: ''; position: absolute; inset: -6px; }
 
-/* окно открыто — лента, цель и «Полигон» прячутся (Интерфейс 6.1: видна только шапка) */
-body.cw-open .jh-feed, body.cw-open .jh-goal, body.cw-open .j-polygon { display: none; }
+/* открыто окно постройки или стройка — от HUD остаётся только меню (стройка — своя шапка) */
+body.cw-open .hh > :not(.hh-menu), body.cw-open .hh-over, body.bb-open .hh, body.bb-open .hh-over { display: none !important; }
 .cw-note { margin: 4px 0 8px; font: 400 calc(12px * var(--fk, 1))/calc(16px * var(--fk, 1)) var(--font); color: var(--ink-2); }
 .cw-all { display: flex; flex-wrap: wrap; gap: 12px 8px; padding: 4px 0 8px; }
 
@@ -277,12 +231,6 @@ body.cw-open .jh-feed, body.cw-open .jh-goal, body.cw-open .j-polygon { display:
 @keyframes ttBob { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .tt-pin svg { animation: none; } }
 body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
-
-.jh .j-tab.tt-hl { box-shadow: inset 0 0 0 3px var(--amber); }
-.jh .j-tab.tt-hl::after {
-  content: ''; position: absolute; right: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
-  border-radius: 50%; background: var(--amber); border: 2px solid var(--ink);
-}
 
 .tt-card, .tt-radio { position: absolute; pointer-events: auto; z-index: 7; color: var(--ink); }
 .tt-card[hidden], .tt-radio[hidden] { display: none; }
@@ -359,12 +307,11 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .hp-hint.out { opacity: 0; }
 
 /* Стик телефона (ui/stick.ts): основание там, где коснулись */
-.st-base { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; width: 120px; height: 120px; margin: -60px 0 0 -60px;
-  border-radius: 50%; background: rgba(30, 26, 23, .28); border: 2px solid rgba(239, 228, 204, .55);
+.st-base { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; width: 104px; height: 104px; margin: -52px 0 0 -52px;
+  border-radius: 50%; background: rgba(10, 14, 19, .22); box-shadow: inset 0 0 0 1.5px rgba(238, 243, 248, .55);
   display: flex; align-items: center; justify-content: center; }
 .st-base[hidden] { display: none; }
-.st-knob { width: 52px; height: 52px; border-radius: 50%; background: rgba(239, 228, 204, .9); border: 2px solid var(--ink);
-  box-shadow: 0 2px 0 rgba(10, 8, 6, .45); }
+.st-knob { width: 40px; height: 40px; border-radius: 50%; background: rgba(238, 243, 248, .75); }
 
 /* Номера очереди добычи над точками */
 .gq-n { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; width: 24px; height: 24px; margin: -26px 0 0 -12px;

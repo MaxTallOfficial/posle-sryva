@@ -2,7 +2,7 @@
 // с клавишами ПК и жестами телефона. Окно «Управление» масштабируется под экран целиком — без прокрутки.
 
 import { device } from '../device';
-import { SET_ICONS } from './settingsIcons';
+import './theme.css';
 import './menu.css';
 
 //   — неразрывный пробел после коротких предлогов (гайд «Голос игры», § 5).
@@ -79,7 +79,12 @@ const group = (g: Group) => `<section class="hp-group"><h4>${g.title}</h4><ul>${
   .map(([keys, what]) => `<li><span class="hp-keys">${keys.map((k) => `<kbd${k.length > 3 ? ' class="w"' : ''}>${k}</kbd>`).join('')}</span><span>${what}</span></li>`)
   .join('')}</ul></section>`;
 
-const ICON_FULL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#EFE4CC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// значки пунктов — из макета C_home_menu
+const svg = (body: string, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+const ICON_GEAR = svg('<circle cx="12" cy="12" r="6.5" fill="none" stroke="#8FB4FF" stroke-width="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M19.4 4.6l-2.8 2.8M7.4 16.6l-2.8 2.8" stroke="#8FB4FF" stroke-width="2.6"/>');
+const ICON_PAD = svg('<path d="M7 6h10a6 6 0 0 1 5 9.3c-1.2 2.1-3.7 2.5-5.3.7L15 14H9l-1.7 2c-1.6 1.8-4.1 1.4-5.3-.7A6 6 0 0 1 7 6z" fill="#FFC24D"/><path d="M7 8.5v4M5 10.5h4" stroke="#0A0E13" stroke-width="1.6"/><circle cx="16" cy="9.5" r="1.3" fill="#0A0E13"/><circle cx="18.3" cy="11.8" r="1.3" fill="#0A0E13"/>');
+const ICON_FULL = svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#DCE4EC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+const ICON_X = svg('<path d="M5.25 7.05L7.05 5.25 12 10.2l4.95-4.95 1.8 1.8L13.8 12l4.95 4.95-1.8 1.8L12 13.8l-4.95 4.95-1.8-1.8L10.2 12z" fill="#DCE4EC"/>', 20);
 const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
 // тексты меню черновые — вычитывает копирайтер
@@ -92,12 +97,12 @@ export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null,
   menu.hidden = true;
   const canFull = !!document.documentElement.requestFullscreen;
   const items = [
-    extra.settings ? `<button type="button" data-act="settings">${SET_ICONS.m_settings}<span>${MN.settings}</span></button>` : '',
-    `<button type="button" data-act="keys">${SET_ICONS.m_help}<span>${MN.keys}</span></button>`,
+    extra.settings ? `<button type="button" data-act="settings">${ICON_GEAR}<span>${MN.settings}</span></button>` : '',
+    `<button type="button" data-act="keys">${ICON_PAD}<span>${MN.keys}</span></button>`,
     canFull ? `<button type="button" data-act="full">${ICON_FULL}<span>${MN.full}</span></button>` : '',
   ].filter(Boolean);
   menu.innerHTML = `
-    <button type="button" class="mn-x" data-act="close" aria-label="${MN.close}">${SET_ICONS.m_close}${kbd('Esc')}</button>
+    <button type="button" class="mn-x" data-act="close" aria-label="${MN.close}">${ICON_X}${kbd('Esc')}</button>
     <nav class="mn-list">${items.join('')}</nav>
     <footer class="mn-keys">${kbd('↑')}${kbd('↓')}<span>${MN.pick}</span>${kbd('Enter')}<span>${MN.open}</span>${kbd('Esc')}<span>${MN.shut}</span></footer>`;
   menu.addEventListener('pointerdown', (e) => {

@@ -32,16 +32,5 @@ export interface HudState {
   feed: FeedEntry[];
 }
 
-export const hudState: HudState = {
-  level: 12,
-  credits: 100,
-  night: false,
-  timeLeft: '47 мин',
-  goal: { icon: 'plank', title: 'Станок', have: 34, need: 60, label: 'Цель: построить станок, доски 34 из 60. Открыть задания' },
-  feed: [
-    { id: 'water', icon: 'can', title: 'Грядки политы.', sub: 'Помощь: Ваня', right: { kind: 'hand', text: 'только что' }, label: 'Грядки политы. Помощь: Ваня' },
-    { id: 'iron', icon: 'iron', title: 'Железо', sub: 'плавильня', right: { kind: 'timer', text: '6 мин' }, label: 'Плавильня: железо, 6 минут' },
-    { id: 'potato', icon: 'potato', title: 'Картофель', sub: 'созрел', ready: true, label: 'Грядки: картофель созрел' },
-    { id: 'axe', icon: 'axe', title: 'Топор', sub: 'готов', ready: true, label: 'Верстак: топор готов' },
-  ],
-};
+/** Начальное состояние до первых данных из sim и stations. */
+export const hudState: HudState = { level: 1, credits: 0, night: false, timeLeft: '', goal: null, feed: [] };

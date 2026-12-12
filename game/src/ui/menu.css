@@ -48,6 +48,16 @@ body.dev-pc .mn-keys { position: absolute; left: 0; right: 0; bottom: calc(48px 
 .mn-keys span { margin: 0 20px 0 4px; }
 .mn-keys span:last-child { margin-right: 0; }
 
+/* пункты и крестик меню — макет C_home_menu (Интерфейс 2.0): столбик по центру, крестик справа сверху */
+.mn-layer.mn { color: var(--ui-light); font-family: var(--ui-font); }
+.jh .mn-layer.mn button { color: var(--ui-light); }
+.jh .mn-layer.mn button:focus-visible { outline-color: var(--ui-action); }
+.jh .mn .mn-x { left: auto; right: max(calc(24px * var(--k)), env(safe-area-inset-right)); top: calc(18px * var(--k)); }
+.mn .mn-list { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.jh .mn .mn-list button { width: calc(220px * var(--s)); padding: 0; font-family: var(--ui-font); }
+body.dev-pc .jh .mn .mn-list button { width: calc(320px * var(--k)); }
+.jh .mn .mn-list button:hover, body.dev-pc .jh .mn .mn-list button:focus-visible { color: var(--ui-action); }
+
 /* ---- настройки ---- */
 .st {
   position: absolute; left: 50%; top: 50%;

@@ -50,7 +50,7 @@ body.cw-open .pt-layer { display: none; }
   position: absolute; right: max(0px, env(safe-area-inset-right)); top: 0; width: 280px; height: 390px;
   transform: scale(var(--s)); transform-origin: 100% 0;
 }
-.pt-tag { position: absolute; left: 0; top: 56px; width: 268px; pointer-events: auto; filter: drop-shadow(0 3px 0 rgba(8, 10, 8, .45)); }
+.pt-tag { position: absolute; left: 0; top: 72px; width: 268px; pointer-events: auto; filter: drop-shadow(0 3px 0 rgba(8, 10, 8, .45)); }
 .pt-tag[hidden], .pt-record[hidden] { display: none; }
 .pt-paper {
   position: relative; box-sizing: border-box; padding: 16px 16px 16px 32px;
@@ -112,7 +112,6 @@ body.cw-open .pt-layer { display: none; }
 @media (prefers-reduced-motion: reduce) { .pt-record { animation: none; } }
 
 /* пока бирка открыта, раскрытая лента не наезжает на неё */
-body.pt-open .jh-feed .j-list, body.pt-open .jh-feed .j-strip { display: none !important; }
 
 /* много условий (рудник): без пояснения, строки плотнее — бирка не наезжает на «Готово» */
 .pt-paper.long .pt-note { display: none; }

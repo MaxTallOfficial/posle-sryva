@@ -1,14 +1,22 @@
-// Лента стройки (режим «Строить»): каталог построек, потом «Поставить / Отмена» для новой.
-// Временный слой: интерфейс будет переделан целиком, правила — в sim/craft.ts и stations.ts.
-// Интерфейс и уведомления 6.1 («нижняя панель меняется на ленту категорий и кнопки Готово и Отмена»). Тексты черновые.
+// Режим «Строить», Интерфейс 2.0 (макеты ui-lab/ui2: C_s_build, _place, _place_no): каталог построек,
+// потом «Поставить / Отмена» для новой. Правила — в sim/craft.ts и stations.ts. Тексты черновые.
 import { BUILDINGS, entries, type BuildingId } from '../sim/index.ts';
 import type { BedScene } from '../bedScene';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
-import { itemArt } from './itemArt';
 import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration } from '../strings';
+import { ui } from './hudIcons';
+import './theme.css';
+import './hud.css';
 
 const ORDER: BuildingId[] = ['storage', 'sawmill', 'smelter', 'loom', 'kitchen', 'stonecutter', 'assembly_rig', 'forge', 'wardrobe'];
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const credits = (n: number) => {
+  const d = n % 10, h = n % 100;
+  return `${n.toLocaleString('ru-RU')} ${d === 1 && h !== 11 ? 'кредит' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'кредита' : 'кредитов'}`;
+};
+const art = (src: string | null | undefined) => (src ? `<img src="${src}" alt="">` : '<span class="bb-noimg"></span>');
+const btn = (act: string, cls: string, html: string, key = '', off = false) =>
+  `<button type="button" class="${cls}" data-act="${act}"${off ? ' aria-disabled="true"' : ''}>${html}${key ? `<kbd>${key}</kbd>` : ''}</button>`;
 
 export interface BuildBar {
   show(on: boolean): void;
@@ -38,59 +46,66 @@ export function createBuildBar(
     const k = JSON.stringify([p, bp, sel, offer, opts.credits(), st.storage.snapshot(), Object.keys(st.base.buildings), busy, st.base.tutorial, say, busy ? Math.ceil((busy.endsAt - now) / 60000) : 0]);
     if (k === key) return;
     key = k;
+    const top = (name: string, parts: string[], note: string) =>
+      `<div class="bb-info"><b>${esc(name)}</b>${parts.join('')}</div>${note ? `<div class="bb-say" role="status">${ui('close', 14)}${esc(note)}</div>` : ''}`;
+    const cancel = (act: string) => `<div class="bb-left">${btn(act, 'bb-btn bb-cancel', `${ui('close', 14)}Отмена`, 'Esc')}</div>`;
     if (bp && offer) {
-      root.innerHTML = `<div class="bb-place">
-        <img src="${iconUrl('bed') ?? ''}" alt="" width="40" height="40">
-        <p><b>Грядка</b><span>${bp.fits ? `Цена: ${offer.price} кр. и одна копка лопатой` : 'Здесь не вскопать: клетка занята'}</span>${say ? `<em>${esc(say)}</em>` : ''}</p>
-        <button type="button" class="j-btn dark" data-act="bcancel"><b>Отмена</b><kbd>Esc</kbd></button>
-        <button type="button" class="j-btn ${bp.fits ? 'amber' : 'off'}" data-act="bok"><b>Вскопать</b><kbd>Enter</kbd></button>
-      </div>`;
+      root.innerHTML = `${top('Грядка', [`<span>${credits(offer.price)}</span>`, '<span class="dim">одна копка лопатой</span>'],
+        say || (bp.fits ? '' : 'Здесь не вскопать: клетка занята'))}
+        ${cancel('bcancel')}
+        <div class="bb-right">${btn('bok', 'bb-btn bb-ok', 'Вскопать', 'Enter', !bp.fits)}</div>`;
       return;
     }
     if (p) {
-      root.innerHTML = `<div class="bb-place">
-        ${buildingIcon(p.id, 1) ? `<img src="${buildingIcon(p.id, 1)}" alt="" width="40" height="40">` : ''}
-        <p><b>${esc(BUILDING_NAME[p.id])}</b><span>${p.loading ? 'Привозим материалы…' : p.fits ? 'Тащи на свободное место' : `${esc(REASON.no_room)}: клетки заняты или нет подхода спереди`}</span>${say ? `<em>${esc(say)}</em>` : ''}</p>
-        <button type="button" class="j-btn dark" data-act="rot"><b>↻</b><kbd>R</kbd></button>
-        <button type="button" class="j-btn dark" data-act="cancel"><b>Отмена</b><kbd>Esc</kbd></button>
-        <button type="button" class="j-btn ${p.fits ? 'amber' : 'off'}" data-act="ok"><b>Поставить</b><kbd>Enter</kbd></button>
-      </div>`;
+      const d = BUILDINGS[p.id][0];
+      const parts = entries(d.cost).map(([res, n]) => `<span>${esc(ITEM_NAME[res])} ${n}</span>`);
+      parts.push(`<span class="dim">${st.base.tutorial && d.tutorial ? 'сразу' : esc(duration(d.ms))}</span>`);
+      root.innerHTML = `${top(BUILDING_NAME[p.id], parts,
+        say || (p.loading ? 'Привозим материалы…' : p.fits ? '' : `${REASON.no_room}: клетки заняты или нет подхода спереди`))}
+        ${cancel('cancel')}
+        <div class="bb-right">${btn('rot', 'bb-btn bb-rot', `${ui('rotate', 20)}Повернуть`, 'R')}
+        ${btn('ok', 'bb-btn bb-ok', 'Поставить', 'Enter', !p.fits)}</div>`;
       return;
     }
+    const card = (attr: string, name: string, src: string | null | undefined, body: string, off: boolean, dim: boolean, title: string) =>
+      `<button type="button" class="bb-card${dim ? ' dim' : ''}" ${attr} title="${esc(title)}"${off ? ' aria-disabled="true"' : ''}>
+        ${art(src)}<span class="bb-name">${esc(name)}</span>${body}</button>`;
+    const status = (icon: 'check' | 'lock', text: string) => `<span class="bb-state">${ui(icon, 14)}<span>${esc(text)}</span></span>`;
     const cards = ORDER.map((id) => {
-      const has = st.has(id);
       const def = BUILDINGS[id][0];
       const c = st.check(id);
-      let why = '';
-      if (has) why = st.base.construction?.building === id ? 'строится' : 'уже есть';
-      else if (!c.ok && c.reason !== 'max_level') {
-        why = c.reason === 'no_resources' ? REASON.no_resources : REASON[c.reason];
-        if (c.reason === 'requires' && def.requires) why += `: ${BUILDING_NAME[def.requires.building].toLowerCase()}`;
-      }
-      const cost = entries(def.cost).map(([res, n]) => {
-        const ok = st.storage.count(res) >= n;
-        const u = iconUrl(res) ?? itemArt(res);
-        return `<span class="${ok ? '' : 'lack'}" title="${esc(ITEM_NAME[res])}">${u ? `<img src="${u}" alt="" width="18" height="18">` : ''}${n}</span>`;
+      const time = st.base.tutorial && def.tutorial ? 'сразу' : duration(def.ms);
+      const cost = () => entries(def.cost).map(([res, n]) => {
+        const have = st.storage.count(res);
+        return `<span class="bb-cost${have >= n ? '' : ' lack'}">${esc(ITEM_NAME[res])} ${n}${have >= n ? '' : `, есть ${have}`}</span>`;
       }).join('');
-      const can = !has && c.ok;
-      const art = buildingIcon(id, 1);
-      return `<button type="button" class="bb-card${can ? '' : ' off'}${has ? ' has' : ''}" data-id="${id}" ${can ? '' : 'aria-disabled="true"'}>
-        ${art ? `<img src="${art}" alt="" width="44" height="44">` : '<span style="width:44px"></span>'}
-        <span class="bb-col"><b>${esc(BUILDING_NAME[id])}</b><small>${esc(BUILDING_NOTE[id])}</small>
-        <span class="bb-cost">${cost}</span>
-        <small class="bb-why">${why ? esc(why) : st.base.tutorial && def.tutorial ? 'сразу' : esc(duration(def.ms))}</small></span>
-      </button>`;
+      let body: string;
+      let dim = true;
+      if (st.has(id)) body = status('check', st.base.construction?.building === id ? 'Строится' : 'Уже есть');
+      else if (c.ok || c.reason === 'no_resources' || c.reason === 'max_level') {
+        body = `${cost()}<span class="bb-time">${esc(time)}</span>`;
+        dim = false;
+      } else {
+        let why: string = REASON[c.reason];
+        if (c.reason === 'requires' && def.requires) why += ` ${BUILDING_NAME[def.requires.building].toLowerCase()}`;
+        body = status('lock', why);
+      }
+      return card(`data-id="${id}"`, BUILDING_NAME[id], buildingIcon(id, 1), body, st.has(id) || !c.ok, dim, BUILDING_NOTE[id]);
     }).join('');
-    const bedCard = offer ? `<button type="button" class="bb-card${offer.why ? ' off' : ''}" data-bed="1" ${offer.why ? 'aria-disabled="true"' : ''}>
-        <img src="${iconUrl('bed') ?? ''}" alt="" width="44" height="44">
-        <span class="bb-col"><b>Грядка</b><small>картофель и морковь, где угодно</small>
-        <span class="bb-cost"><span class="${opts.credits() >= offer.price ? '' : 'lack'}" title="Кредиты">${offer.price} кр.</span></span>
-        <small class="bb-why">${offer.why ? esc(offer.why) : 'одна копка лопатой'}</small></span>
-      </button>` : '';
-    const sell = sel ? `<button type="button" class="j-btn dark" data-act="sell"><b>Продать грядку: +${sel.price} кр.</b></button>` : '';
-    root.innerHTML = `<div class="bb-strip">${bedCard}${cards}</div>
-      <div class="bb-side">${sell}${busy ? `<small>Строится: ${esc(BUILDING_NAME[busy.building].toLowerCase())}, ${esc(duration(busy.endsAt - now))}</small>` : ''}
-      <button type="button" class="j-btn amber" data-act="done"><b>Готово</b><kbd>G</kbd></button></div>`;
+    const bedCard = offer ? card('data-bed="1"', 'Грядка', iconUrl('bed'), offer.why
+      ? status('lock', offer.why)
+      : `<span class="bb-cost${opts.credits() >= offer.price ? '' : ' lack'}">${credits(offer.price)}</span><span class="bb-time">сразу</span>`,
+      !!offer.why, !!offer.why, 'картофель и морковь, где угодно') : '';
+    const scroll = root.querySelector('.bb-strip')?.scrollLeft ?? 0;
+    root.innerHTML = `<div class="bb-title">${btn('done', 'bb-back', ui('back', 20))}<h2>Стройка</h2></div>
+      <div class="bb-money">${ui('coin', 20)}<span>${opts.credits().toLocaleString('ru-RU')}</span></div>
+      ${btn('done', 'bb-btn bb-done', 'Готово', 'G')}
+      <div class="bb-above">${sel ? btn('sell', 'bb-btn', `Продать грядку: +${sel.price} кр.`) : ''}
+      ${busy ? `<span class="bb-busy">Строится: ${esc(BUILDING_NAME[busy.building].toLowerCase())}, ${esc(duration(busy.endsAt - now))}</span>` : ''}
+      ${say ? `<span class="bb-busy">${esc(say)}</span>` : ''}</div>
+      <div class="bb-strip">${bedCard}${cards}</div>`;
+    root.querySelector('.bb-back')?.setAttribute('aria-label', 'Назад');
+    root.querySelector('.bb-strip')!.scrollLeft = scroll;
   }
 
   async function act(t: HTMLElement) {
@@ -99,7 +114,8 @@ export function createBuildBar(
     if (t.dataset.bed && !t.getAttribute('aria-disabled')) {
       st.cancelPlace();
       if (!beds?.place()) say = 'Нет свободного места рядом';
-    } else if (t.dataset.act === 'bok') {
+    } else if (t.getAttribute('aria-disabled')) return;
+    else if (t.dataset.act === 'bok') {
       const r = beds?.confirmPlace();
       if (r && !r.ok) say = r.why;
     } else if (t.dataset.act === 'bcancel') beds?.cancelPlace();
@@ -123,6 +139,11 @@ export function createBuildBar(
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-id],[data-act],[data-bed]');
     if (t) void act(t);
   });
+  // на ПК колесо листает карточки
+  root.addEventListener('wheel', (e) => {
+    const strip = root.querySelector('.bb-strip');
+    if (strip) strip.scrollLeft += e.deltaY;
+  }, { passive: true });
   window.addEventListener('keydown', (e) => {
     const bedPlacing = !!opts.beds()?.placing;
     if (root.hidden || (!st.placing && !bedPlacing)) return;

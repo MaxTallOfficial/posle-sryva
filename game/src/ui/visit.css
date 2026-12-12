@@ -8,8 +8,7 @@
   background-size: 200% 100%; animation: vs-road 1s linear infinite; }
 @keyframes vs-road { to { background-position: -200% 0; } }
 
-body.visiting .j-arm, body.visiting .jh-left, body.visiting .j-polygon, body.visiting .j-goal, body.visiting .j-slip, body.visiting .j-take, body.visiting .j-strip,
-body.visiting .j-feed-bottom, body.visiting .pt-layer, body.visiting .st-jeton, body.visiting .tt-pin, body.visiting .gq-n { display: none !important; }
+body.visiting .hh, body.visiting .hh-over, body.visiting .pt-layer, body.visiting .st-jeton, body.visiting .tt-pin, body.visiting .gq-n { display: none !important; }
 
 
 /* ---- общие детали ---- */

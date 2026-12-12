@@ -1,5 +1,5 @@
 /* Язык интерфейса «Журнал» — design/Интерфейс — визуальный язык.md.
-   Размеры — в px макета 844×390; группы масштабирует hud.ts через --s. */
+   Здесь только общее для старых окон; HUD — hud.css. Масштаб --s ставит hud.ts. */
 
 @font-face {
   font-family: 'Rubik';
@@ -69,89 +69,6 @@ body:not(.started) .jh { display: none; }
 .jh .j-ic { display: block; flex: none; filter: drop-shadow(0 2px 0 #0c090661); }
 .jh .j-ic.flat { filter: none; }
 
-/* ---- группы по углам: масштаб от высоты экрана ---- */
-.jh-group { position: absolute; transform: scale(var(--s)); }
-.jh-left { left: env(safe-area-inset-left); top: 0; width: 300px; transform-origin: 0 0; }
-.jh-goal { right: max(0px, env(safe-area-inset-right)); top: max(0px, env(safe-area-inset-top)); width: 164px; height: 52px; transform-origin: 100% 0; }
-.jh-feed { right: max(0px, env(safe-area-inset-right)); bottom: max(0px, env(safe-area-inset-bottom)); width: 280px; height: 390px; transform-origin: 100% 100%; }
-
-/* ---- металл ---- */
-.j-plate {
-  background: var(--plate);
-  border: 2px solid var(--plate-line);
-  box-sizing: border-box;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 240, .13), inset 0 -3px 0 rgba(0, 0, 0, .28), 0 3px 0 rgba(8, 10, 8, .4);
-}
-.j-rivet {
-  position: absolute;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #A7B1A3 0 1px, #59645A 1.5px);
-  border: 1.2px solid #101411;
-  box-sizing: content-box;
-}
-
-/* ---- корешок и рейка (Г-образная плита) ---- */
-.j-spine {
-  position: absolute; left: -2px; top: -2px;
-  width: 282px; height: 46px;
-  border-radius: 0 8px 8px 0;
-}
-.j-arm {
-  position: absolute; left: -2px; top: 40px; bottom: -4px;
-  width: 8px;
-  border-top: 0;
-  box-shadow: inset -2px 0 0 rgba(255, 255, 240, .10), 0 3px 0 rgba(8, 10, 8, .4);
-}
-.j-spine-row {
-  position: absolute; left: 0; top: 0; height: 44px;
-  display: flex; align-items: center; gap: 8px;
-  color: var(--light); white-space: nowrap;
-}
-.j-sq { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
-.j-sq > span {
-  width: 36px; height: 36px; box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center;
-}
-.j-menu > span { background: var(--btn-metal); border: 2px solid var(--plate-line); border-radius: 5px; box-shadow: inset 0 2px 0 rgba(255, 255, 240, .16); }
-.j-lvl > span { flex-direction: column; background: #1B211D; border: 1px solid #4D5A4F; border-radius: 4px; line-height: 1; }
-.j-lvl small { font: 500 12px/1 var(--font); color: var(--light-2); }
-.j-lvl b { font: 600 16px/1 var(--font); }
-.j-sep { flex: none; width: 2px; height: 24px; background: #18201A; box-shadow: 1px 0 0 rgba(255, 255, 240, .1); }
-.j-coin { height: 44px; display: flex; align-items: center; gap: 4px; }
-.j-num { font: 600 16px/16px var(--font); }
-.j-time { display: flex; align-items: center; gap: 4px; }
-
-/* ---- закладки ---- */
-.j-tab {
-  position: absolute; left: 6px;
-  width: 70px; height: 48px;
-  padding: 4px 8px !important;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  box-sizing: border-box;
-  border: 2px solid var(--ink) !important; border-left: 0 !important;
-  border-radius: 0 8px 8px 0 !important;
-  box-shadow: inset 0 0 0 1px rgba(80, 50, 20, .35), inset 0 -3px 0 rgba(90, 60, 25, .25), 2px 3px 0 rgba(10, 8, 6, .35);
-}
-.j-tab.odd { background: var(--kraft-2) !important; }
-.j-tab, .jh .j-tab { background: var(--kraft); }
-.j-tab span { font: 600 12px/12px var(--font); color: var(--ink); white-space: nowrap; }
-.j-tab:active { transform: translateX(2px); }
-
-.j-polygon {
-  position: absolute; left: 6px; bottom: 18px;
-  width: 130px; height: 48px;
-  padding: 0 12px !important;
-  display: flex; align-items: center; gap: 8px;
-  box-sizing: border-box; white-space: nowrap;
-  background: var(--amber) !important; color: var(--amber-ink) !important;
-  border: 2px solid #1B1610 !important; border-left: 0 !important;
-  border-radius: 0 12px 12px 0 !important;
-  box-shadow: inset 0 2px 0 #FFD892, inset 0 -4px 0 var(--amber-dark), 3px 4px 0 rgba(10, 8, 6, .45);
-}
-.j-polygon b { font: 700 16px/1 var(--font); }
-.j-polygon:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #FFD892, inset 0 -2px 0 var(--amber-dark), 3px 2px 0 rgba(10, 8, 6, .45); }
-
 /* ---- бумага ---- */
 .j-paper { position: absolute; filter: drop-shadow(0 3px 0 rgba(10, 8, 6, .38)); }
 .j-paper > i {
@@ -159,15 +76,6 @@ body:not(.started) .jh { display: none; }
   box-shadow: inset 0 0 0 1px rgba(80, 50, 20, .35), inset 0 0 8px rgba(110, 70, 30, .25);
 }
 .j-paper > button { position: absolute !important; inset: 0; }
-
-/* ---- жетон цели ---- */
-.j-goal { right: 8px; top: 8px; width: 224px; height: 44px; }
-.j-goal > i { background: var(--kraft); }
-.j-goal > button { padding: 0 8px !important; display: flex; align-items: center; gap: 8px; box-sizing: border-box; }
-.j-goal-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.j-goal-row { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; font: 600 14px/16px var(--font); }
-.j-goal-bar { height: 4px; background: #F0E2C2; box-shadow: inset 0 0 0 1px var(--ink); position: relative; }
-.j-goal-bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
 
 /* ---- кнопки ---- */
 .j-btn {
@@ -188,42 +96,6 @@ body:not(.started) .jh { display: none; }
 .j-btn.amber:active { box-shadow: inset 0 2px 0 #FFD892, 0 1px 0 #7A4A16; }
 .j-btn.dark:active { box-shadow: inset 0 2px 0 rgba(255, 255, 240, .16), 0 1px 0 #161B17; }
 .j-btn b { font: 700 16px/1 var(--font); }
-.j-count {
-  min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--amber-ink); color: var(--amber); border-radius: 4px; font: 700 14px/1 var(--font);
-}
-
-/* ---- лента ---- */
-.j-slip { right: 104px; bottom: 12px; width: 128px; height: 50px; }
-.j-slip > i { background: var(--page); }
-.j-slip > button { padding: 0 12px !important; display: flex; align-items: center; gap: 8px; box-sizing: border-box; }
-.j-slip-txt { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; text-align: left; }
-.j-slip-txt b { font: 600 16px/16px var(--font); }
-.j-slip-txt span { font: 500 12px/12px var(--font); color: var(--ink-2); }
-.j-take { position: absolute; right: 8px; bottom: 15px; width: 88px; height: 44px; }
-
-.j-feed-open .j-slip, .j-feed-open .j-take { display: none; }
-.j-list, .j-strip, .j-feed-bottom { display: none; }
-.j-feed-open .j-list, .j-feed-open .j-strip, .j-feed-open .j-feed-bottom { display: block; }
-
-.j-strip { position: absolute; right: -2px; bottom: 4px; width: 10px; height: 330px; background: var(--plate-dark); border-radius: 2px 0 0 2px; }
-.j-list { position: absolute; right: 8px; bottom: 94px; width: 260px; }
-.j-rec { position: relative !important; width: 260px; height: 52px; margin-top: 8px; animation: jIn .18s steps(3, end) both; }
-.j-rec > i { background: var(--page); }
-.j-rec.fresh > i { background: #F6EEDA; }
-.j-rec > button { padding: 0 12px !important; display: flex; align-items: center; gap: 8px; box-sizing: border-box; white-space: nowrap; text-align: left; }
-.j-rec-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.j-rec-col b { font: 600 14px/16px var(--font); }
-.j-rec-col span { display: flex; align-items: center; gap: 4px; font: 500 12px/12px var(--font); color: var(--ink-2); }
-.j-hand { font: 700 20px/1 var(--hand); color: var(--pen); white-space: nowrap; }
-.j-timer { display: flex; align-items: center; gap: 4px; font: 600 16px/1 var(--font); }
-.j-feed-bottom { position: absolute; right: 8px; bottom: 15px; width: 260px; height: 44px; }
-.j-feed-bottom > div { display: flex; gap: 8px; }
-.j-collapse { width: 44px; height: 44px; }
-.j-take-all { width: 208px; height: 44px; }
-
-@keyframes jIn { 0% { transform: translateX(24px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* ---- отладочная панель (клавиша `) ---- */
 #hud.debug {
@@ -236,8 +108,3 @@ body:not(.started) .jh { display: none; }
 }
 #hud.debug[hidden] { display: none; }
 #hud.debug::before { content: 'отладка'; align-self: center; font: 500 12px/1 var(--font); color: var(--light-2); padding: 0 4px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .j-rec { animation: none; }
-}
-.jh .j-pic { display: block; flex: none; width: 28px; height: 28px; object-fit: contain; }
