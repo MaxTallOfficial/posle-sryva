@@ -63,6 +63,7 @@ import { createTradeWindow, type TradeWindow } from './ui/trade';
 import { Stations, iconUrl } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createStorageWindow, type StorageWindow } from './ui/storage';
+import { createWardrobeWindow, type WardrobeWindow } from './ui/wardrobe';
 import { createBuildBar, type BuildBar } from './ui/build';
 import { dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId } from './sim/index.ts';
 import { MSG } from './strings';
@@ -519,11 +520,27 @@ async function load() {
     model: () => heroModel,
     camera: iso,
     layer: hud.root,
-    // сарай-склад открывает окно склада, остальные постройки — окно постройки
-    open: (id) => (id === 'storage' && save.shelter.base.buildings.storage ? storeWin?.open() : craft?.open(id)),
+    // сарай-склад и гардероб открывают свои окна, остальные постройки — окно постройки
+    open: (id) => {
+      if (id === 'storage' && save.shelter.base.buildings.storage) storeWin?.open();
+      else if (id === 'wardrobe' && save.shelter.base.buildings.wardrobe) wardWin?.open();
+      else craft?.open(id);
+    },
   });
   stations = st;
   craft = createCraftWindow(hud.root, st);
+  wardWin = createWardrobeWindow({
+    layer: hud.root, save,
+    icon: (id) => iconUrl(id),
+    hero: () => heroId,
+    changed: () => {
+      hud.set({ credits: save.shelter.credits });
+      buildBar?.refresh();
+      tut?.sync();
+    },
+    say: (t) => gain.say(t, 'coin'),
+  });
+  if (import.meta.env.DEV) Object.assign(window, { wardrobe: () => wardWin });
   // склад — своё окно (ТЗ «Склад и настройки», макет A2); «Где взять?» ведёт к точке, станку или торговцу
   storeWin = createStorageWindow({
     layer: hud.root, save,
@@ -648,6 +665,7 @@ let opened: Opened | null = null;
 let stations: Stations | null = null;
 let craft: CraftWindow | null = null;
 let storeWin: StorageWindow | null = null;
+let wardWin: WardrobeWindow | null = null;
 let buildBar: BuildBar | null = null;
 
 // ---------- тап и клик по сцене ----------
