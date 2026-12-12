@@ -79,19 +79,19 @@ export interface StorageWindow {
 }
 
 type Item = { key: string; id: ResourceId | ToolId; n: number; tool?: Tool };
-type Tab = 'all' | 'materials' | 'parts' | 'use' | 'tools' | 'harvest' | 'rare' | 'weapons' | 'gear';
-type Sort = keyof typeof ST.sort;
+export type Tab = 'all' | 'materials' | 'parts' | 'use' | 'tools' | 'harvest' | 'rare' | 'weapons' | 'gear';
+export type Sort = keyof typeof ST.sort;
 
 /** Разделы в порядке макета; оружие и снаряжение (их место в гардеробе) видны, только если лежат на складе. */
-const TABS: [Tab, string][] = [
+export const TABS: [Tab, string][] = [
   ['all', 'Всё'], ['materials', 'Материалы'], ['parts', 'Детали'], ['use', 'Расходники'], ['tools', 'Инструменты'],
   ['harvest', 'Урожай'], ['rare', 'Ценное'], ['weapons', 'Оружие'], ['gear', 'Снаряжение'],
 ];
 const GROUPS = TABS.filter(([t]) => t !== 'all' && t !== 'rare');
 const OF_CATEGORY: Record<Category, Tab> = { materials: 'materials', parts: 'parts', tools: 'tools', weapons: 'weapons', gear: 'gear', food: 'use', harvest: 'harvest' };
 
-const SORT_KEY = 'storage.sort';
-const loadSort = (): Sort => {
+export const SORT_KEY = 'storage.sort';
+export const loadSort = (): Sort => {
   try {
     const v = localStorage.getItem(SORT_KEY);
     return v && v in ST.sort ? (v as Sort) : 'chain';
@@ -101,10 +101,10 @@ const loadSort = (): Sort => {
 };
 
 /** патроны — расходники (ТЗ склада 1.2), остальное — по разделу sim */
-const groupOf = (id: ResourceId | ToolId): Tab => (/(^|:)ammo_/.test(id) ? 'use' : OF_CATEGORY[categoryOf(id)]);
+export const groupOf = (id: ResourceId | ToolId): Tab => (/(^|:)ammo_/.test(id) ? 'use' : OF_CATEGORY[categoryOf(id)]);
 
 /** «Сырьё и изделия»: за вещью идёт то, что из неё делают (по первому материалу рецепта), в порядке таблиц. */
-function chainOrder(): Map<string, number> {
+export function chainOrder(): Map<string, number> {
   const made = new Map<string, string[]>();
   const products = new Set<string>();
   for (const r of Object.values(RECIPES)) {
@@ -128,15 +128,15 @@ function chainOrder(): Map<string, number> {
   return out;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** поиск без учёта регистра, «е» = «ё» (ТЗ 1.3) */
 const norm = (t: string) => t.toLowerCase().replace(/ё/g, 'е');
-const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+export const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 /** на ячейке: до 9 999 целиком, дальше «12,4 тыс.» */
-const short = (n: number) => (n < 10_000 ? String(n) : `${(Math.floor(n / 100) / 10).toLocaleString('ru-RU')} тыс.`);
+export const short = (n: number) => (n < 10_000 ? String(n) : `${(Math.floor(n / 100) / 10).toLocaleString('ru-RU')} тыс.`);
 
 const svg = (w: number, h: number, box: string, body: string) => `<svg width="${w}" height="${h}" viewBox="${box}" aria-hidden="true">${body}</svg>`;
-const ICON = {
+export const ICON = {
   back: svg(20, 20, '0 0 32 32', '<path d="M14 6L4 16l10 10v-6.4h14v-7.2H14z" fill="#DCE4EC"/>'),
   close: svg(16, 16, '0 0 32 32', '<path d="M7 9.4L9.4 7 16 13.6 22.6 7 25 9.4 18.4 16l6.6 6.6-2.4 2.4-6.6-6.6L9.4 25 7 22.6l6.6-6.6z" fill="#DCE4EC"/>'),
   search: svg(18, 18, '0 0 32 32', '<circle cx="14" cy="14" r="8.4" fill="none" stroke="#DCE4EC" stroke-width="3.4"/><path d="M20 20l7 7" stroke="#DCE4EC" stroke-width="4" stroke-linecap="round"/>'),
@@ -658,6 +658,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
 
   function open(id?: ResourceId | ToolId) {
     tab = 'all';
+    sort = loadSort(); // порядок могли сменить в ящике
     query = '';
     searching = asking = details = menu = selecting = false;
     marked.clear();

@@ -1,0 +1,87 @@
+/* Окно «Ящик»: макеты C_chest_store, _scroll, _qty (844×390) и C_chest_pc (1280×720).
+   Шапка, вкладки, сортировка и плашки вещей — из storage.css (.sw), здесь только две половины и «сколько». */
+.sx { --cell: 64px; --img: 48px; --bg: var(--ui-panel); }
+.sx.pc { --cell: 72px; --img: 54px; }
+.sx:not(.pc) .sw-top { gap: 16px; }
+.sx:not(.pc) .sw-top > .sw-ico { margin-right: -8px; }
+.sx:not(.pc) .sw-tabs { flex: 0 1 auto; margin-left: 8px; }
+.sx:not(.pc) .sw-tabs button { padding: 0 12px; }
+
+.sx-main { flex: 1; min-height: 0; display: flex; gap: 36px; padding: 11px calc(32px + var(--xr)) calc(16px + var(--xb)) calc(32px + var(--xl)); }
+.sx.pc .sx-main { position: relative; justify-content: space-between; gap: 84px; padding: 14px calc(32px + var(--xr)) 0 calc(44px + var(--xl)); }
+.sx-side { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--bg); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.sx.pc .sx-side { max-width: 560px; }
+/* на ПК ящик — сам ящик: крышка с ручкой и уголки */
+.sx.pc .sx-box { --bg: #141A21; background: linear-gradient(#1A222C, var(--bg) 90px); box-shadow: inset 0 0 0 2px #3A4656, inset 0 0 0 6px var(--bg), inset 0 0 0 7px #2A3442; }
+.sx-corner { position: absolute; left: 0; top: 0; }
+.sx-corner:nth-of-type(2) { left: auto; right: 0; transform: rotate(90deg); }
+.sx-corner:nth-of-type(3) { top: auto; bottom: 0; transform: rotate(270deg); }
+.sx-corner:nth-of-type(4) { left: auto; top: auto; right: 0; bottom: 0; transform: rotate(180deg); }
+.sx-handle { position: absolute; left: 50%; top: 8px; width: 80px; height: 9px; margin-left: -40px; border-radius: 5px; background: var(--ui-ink); box-shadow: inset 0 1px 0 #2A3442; }
+.sx-swap { position: absolute; left: 50%; top: 208px; margin-left: -12px; pointer-events: none; }
+
+.sx-head { flex: none; display: flex; align-items: center; gap: 10px; height: 44px; margin: 12px 28px 6px; }
+.sx.pc .sx-head { gap: 14px; height: 60px; margin: 20px 68px 0; }
+.sx-head img { width: 36px; height: 36px; object-fit: contain; }
+.sx.pc .sx-head img { width: 60px; height: 60px; }
+.sx-head > div { flex: 1; min-width: 0; line-height: 20px; }
+.sx-head b { display: block; font-size: var(--t16); font-weight: 600; }
+.sx.pc .sx-head b, .sx.pc .sx-cap { font-size: max(16px, calc(18px * var(--fk, 1))); line-height: 24px; font-weight: 600; color: var(--ui-light); }
+.sx-cap { display: block; font-size: var(--t13); line-height: 17px; color: var(--ui-muted); }
+.sw .sx-btn { flex: none; height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; font-weight: 500;
+  background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
+.sw .sx-btn:disabled { color: var(--ui-dim); }
+
+/* сетка с прокруткой: затухание у краёв и свой ползунок */
+.sx-scroll { position: relative; flex: 1; min-height: 0; margin-bottom: 1px; }
+.sx.pc .sx-scroll { margin: 8px 42px 24px 58px; }
+.sx-view { height: 100%; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; padding: 8px 28px; }
+.sx.pc .sx-view { padding: 12px 10px; }
+.sx-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); gap: 10px 20px; }
+.sx.pc .sx-grid { gap: 16px; }
+.sx-hole { width: var(--cell); height: var(--cell); border: 2px dashed var(--ui-hair-2); }
+.sx.pc .sx-hole { border: 0; box-shadow: inset 0 0 0 1px var(--ui-hair); outline: 1px dashed #2E3A49; outline-offset: -7px; }
+.sx-fade { position: absolute; left: 0; right: 0; z-index: 5; display: none; pointer-events: none; }
+.sx-fade.up { top: 0; height: 20px; background: linear-gradient(var(--bg), transparent); }
+.sx-fade.down { bottom: 0; height: 28px; background: linear-gradient(transparent, var(--bg)); }
+.sx-track { position: absolute; right: 10px; top: 8px; bottom: 10px; z-index: 6; display: none; width: 4px; background: var(--ui-hair); }
+.sx-track b { position: absolute; left: 0; width: 4px; background: var(--ui-dim); }
+.sx-scroll.over .sx-track, .sx-scroll.more-up .sx-fade.up, .sx-scroll.more-down .sx-fade.down { display: block; }
+
+/* выбранная для «сколько», перетаскиваемая и цель перетаскивания */
+.sw .sw-cell.sx-on { outline: 2px solid var(--ui-action); outline-offset: 3px; }
+.sw .sw-cell.sx-taken { opacity: .35; }
+.sx.pc .sx-side.sx-target { outline: 2px dashed rgba(232, 242, 60, .5); outline-offset: -4px; }
+.sx-ghost { position: absolute; left: 0; top: 0; z-index: 9; pointer-events: none; }
+.sx-ghost .sw-plate { transform: rotate(-5deg); box-shadow: 0 12px 24px rgba(0, 0, 0, .6); opacity: .92; }
+.sx-ghost > b { position: absolute; left: 78px; top: 66px; padding: 8px 12px; white-space: nowrap; font-size: var(--t14); font-weight: 600;
+  background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 10px 24px rgba(0, 0, 0, .55); }
+
+/* ПК: «взять всё» и «положить всё» под половинами, ниже клавиши */
+.sx-actions { flex: none; display: flex; justify-content: space-between; align-items: center; height: 56px; margin: 20px calc(32px + var(--xr)) 20px calc(44px + var(--xl)); }
+.sw .sx-actions button { width: 190px; height: 52px; gap: 10px; font-size: var(--t16); }
+.sw .sx-actions .sw-go:disabled kbd { color: inherit; }
+.sw .sx-actions .sw-go kbd { color: inherit; box-shadow: inset 0 0 0 1px rgba(10, 14, 19, .5); }
+.sw .sx-keys { gap: 28px; font-size: var(--t16); }
+
+/* «сколько переложить» */
+.sx-veil { position: absolute; inset: 0; z-index: 10; display: flex; justify-content: center; align-items: flex-start; padding-top: 56px; background: rgba(6, 9, 13, .72); }
+.sx.pc .sx-veil { align-items: center; padding-top: 0; }
+.sx-dialog { width: 380px; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px;
+  background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 12px 32px rgba(0, 0, 0, .5); }
+.sx-what { display: flex; align-items: center; gap: 12px; }
+.sx-what img, .sx-what .sw-shape { width: 48px; height: 48px; object-fit: contain; }
+.sx-what b { min-width: 0; font-size: max(16px, calc(18px * var(--fk, 1))); font-weight: 600; }
+.sx-count { display: flex; align-items: center; gap: 8px; }
+.sw .sx-count button { flex: none; width: 56px; height: 56px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-size: 22px; user-select: none; -webkit-user-select: none; }
+.sw .sx-count button:disabled { opacity: .4; }
+.sw .sx-count .sx-max { width: 72px; margin-left: 8px; font-size: var(--t15); font-weight: 500; }
+.sx-count > span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.sx-count > span b { font-size: 28px; font-weight: 600; }
+.sx-count > span small { font-size: var(--t13); color: var(--ui-muted); }
+.sx-answer { display: flex; gap: 12px; }
+.sw .sx-answer .sx-btn { flex: 1; height: 52px; }
+.sw .sx-answer .sw-go { flex: 1.6; height: 52px; }
+
+/* отказы («Ящик полон») должны быть видны: бумажки HUD поднимаются над окном, пока оно открыто */
+.jh:has(> .sw-back:not([hidden]) > .sx) > .jh-gain { z-index: 13; pointer-events: none; }

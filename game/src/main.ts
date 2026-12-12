@@ -65,6 +65,7 @@ import { createTradeWindow, type TradeWindow } from './ui/trade';
 import { Stations, iconUrl } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createStorageWindow, type StorageWindow } from './ui/storage';
+import { openStash } from './ui/stashWindow';
 import { createGiftWindow, type GiftWindow } from './ui/gift';
 import { createWardrobeWindow, type WardrobeWindow } from './ui/wardrobe';
 import { createBuildBar, type BuildBar } from './ui/build';
@@ -526,10 +527,13 @@ async function load() {
     model: () => heroModel,
     camera: iso,
     layer: hud.root,
-    // сарай-склад и гардероб открывают свои окна, остальные постройки — окно постройки
+    // сарай-склад, гардероб и ящик открывают свои окна, остальные постройки — окно постройки
     open: (id) => {
       if (id === 'storage' && save.shelter.base.buildings.storage) storeWin?.open();
       else if (id === 'wardrobe' && save.shelter.base.buildings.wardrobe) wardWin?.open();
+      else if (id === 'stash_box' && save.shelter.base.buildings.stash_box) {
+        openStash({ layer: hud.root, save, icon: (i) => iconUrl(i), changed: () => { hud.set({ credits: save.shelter.credits }); buildBar?.refresh(); tut?.sync(); }, say: (t) => gain.say(t), upgrade: () => craft?.open('stash_box') });
+      }
       else craft?.open(id);
     },
   });
@@ -565,6 +569,7 @@ async function load() {
     },
     say: (t) => gain.say(t, 'coin'),
     where,
+    upgrade: () => craft?.open('wardrobe'),
   });
   if (import.meta.env.DEV) Object.assign(window, { wardrobe: () => wardWin });
   // склад — своё окно (ТЗ «Склад и настройки», макет A2)

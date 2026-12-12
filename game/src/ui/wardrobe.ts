@@ -18,6 +18,7 @@ import heroMale from '../../ui-lab/ui2/asset/hero_m.png?url';
 import './theme.css';
 import './storage.css';
 import './wardrobe.css';
+import { upgradeButton } from './upgradeButton';
 
 const placeWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'место' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'места' : 'мест');
 
@@ -131,6 +132,8 @@ export interface WardrobeDeps {
   where?(id: ResourceId, links: Links): void;
   changed(): void;
   say(text: string): void;
+  /** «Улучшить»: окно уже закрыто, открыть окно постройки */
+  upgrade?(): void;
 }
 
 export interface WardrobeWindow {
@@ -589,7 +592,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
         <button type="button" class="sw-ico" data-act="back" aria-label="${WT.back}">${ICON.back}</button>
         <h1>${WT.title}</h1>
         ${pc ? tabs : ''}
-        <span class="sw-right">
+        <span class="sw-right">${d.upgrade ? upgradeButton(s(), 'wardrobe') : ''}
           <span class="sw-cr" role="img" aria-label="${s().credits} ${WT.cr}">${ICON.coin}<b class="m">${num(s().credits)}</b></span>
           <button type="button" class="sw-ico" data-act="close" aria-label="${WT.close}">${ICON.close}</button></span>
       </header>
@@ -888,6 +891,10 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       apply(look as PresetKind, Number(n));
     } else if (save) keep(save as PresetKind, Number(n));
     else if (act === 'close') return close();
+    else if (act === 'upgrade') {
+      close();
+      return d.upgrade?.();
+    }
     else if (act === 'back') return goBack();
     else if (act === 'stats') {
       stats = !stats;
