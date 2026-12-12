@@ -203,6 +203,16 @@ body:has(> .sw-back:not([hidden]) > .so-loot) .jh { z-index: 13; }
 .mp-foes span { gap: 2px; color: var(--ui-muted); }
 .mp-loot img, .mp-loot .sw-shape { width: 44px; height: 44px; object-fit: contain; }
 .so .mp-card .sw-go { margin-top: auto; }
+/* убежище: работники и места (C_s_worker_slots) */
+.so .mp-card h3.mp-here { margin-top: 8px; font-size: var(--t15); line-height: 20px; color: var(--ui-light); }
+.so .mp-card .mp-slots { margin: 0 0 8px; font-size: var(--t13); line-height: 16px; color: #ffc24d; }
+.so .mp-card .mp-staff { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.mp-staff div { display: flex; align-items: center; gap: 10px; height: 40px; font-size: var(--t15); }
+.mp-staff img { width: 30px; height: 30px; object-fit: contain; }
+.mp-staff span { flex: 1; min-width: 0; }
+.mp-staff em { font-style: normal; color: var(--ui-muted); }
+.mp-home { display: flex; flex-direction: column; gap: 12px; }
+.so .mp-card .mp-home .sw-go { margin-top: 0; width: 100%; }
 @media (max-width: 760px) { .so-map:not(.pc) { --mp-card: 272px; } }
 @media (max-height: 380px) {
   .so:not(.pc) .mp-card { padding-top: 6px; padding-bottom: calc(12px + var(--xb)); }

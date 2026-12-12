@@ -61,7 +61,6 @@ const TILES: { name: string; art: string[] }[] = [
   { name: 'Друзья', art: ['hero_female', 'hero_male'] },
   { name: 'Подарок', art: ['supply_box'] },
 ];
-const SOON = 'Работники'; // раздела ещё нет — плитка приглушена
 
 // Карта на плитке «Полигон» — из C_hub (без значка события: событий в игре нет).
 const MAP = `<svg class="hh-map" viewBox="0 0 256 298" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -209,7 +208,6 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
       else if (t.name === 'Подарок') h.gift?.();
       else h.tab(t.name);
     }, t.name);
-    if (t.name === SOON) b.classList.add('soon');
     return b;
   });
   grid.append(...tiles);
@@ -261,6 +259,12 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
     take.setAttribute('aria-label', `${HUD.take}: ${n}`);
     const tasks = tiles[TILES.findIndex((t) => t.name === 'Задания')];
     tasks.classList.toggle('soon', !st.goal);
+    // «Работники» — после постройки станка; метка «Стоит 1» / «Стоят 2»
+    const staff = tiles[TILES.findIndex((t) => t.name === 'Работники')];
+    staff.classList.toggle('soon', !st.workers?.open);
+    staff.querySelector('.wk-badge')?.remove();
+    const idle = st.workers?.stopped;
+    if (idle) staff.insertAdjacentHTML('beforeend', `<span class="wk-badge">${idle === 1 ? 'Стоит' : 'Стоят'} ${idle}</span>`);
     hubCoin.innerHTML = `${ui('coin', 18)}<span>${money(st.credits)}</span>`;
     for (const id of seen) if (!st.feed.some((e) => e.ready && e.id === id)) seen.delete(id);
     if (!feed.hidden) {

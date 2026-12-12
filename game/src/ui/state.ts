@@ -30,6 +30,8 @@ export interface HudState {
   /** null — цели нет, плашка спрятана */
   goal: { icon: IconName; title: string; have: number; need: number; label: string } | null;
   feed: FeedEntry[];
+  /** плитка «Работники»: станок построен; сколько стоит без батареи */
+  workers?: { open: boolean; stopped: number };
 }
 
 /** Начальное состояние до первых данных из sim и stations. */

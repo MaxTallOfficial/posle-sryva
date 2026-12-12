@@ -91,11 +91,14 @@ interface Mend {
   until: number | null;
 }
 
+const LOCK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="6" width="10" height="7" fill="currentColor"/><path d="M4 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+
 export function createCraftWindow(
   layer: HTMLElement,
   st: Stations,
   // save нужен для вкладки «Ремонт», кредитов в шапке и сравнения с надетым
-  opts: { onClose?: () => void; onUpgrade?: () => void; save?: Opened } = {},
+  // master — «Нужен кузнец/медик»: открыть станок сборки на этой роли
+  opts: { onClose?: () => void; onUpgrade?: () => void; save?: Opened; master?: (building: BuildingId) => void } = {},
 ): CraftWindow {
   const root = document.createElement('div');
   root.className = 'cw';
@@ -376,8 +379,11 @@ export function createCraftWindow(
       const stepper = size > 1
         ? `<div class="cw-step"><button type="button" data-act="less" data-k="less" aria-label="Меньше"${count > 1 ? '' : ' disabled'}>−</button><b class="m">${count}</b><button type="button" data-act="more" data-k="more" aria-label="Больше"${count < room ? '' : ' disabled'}>+</button></div>`
         : '';
+      // «Нужен кузнец» — кнопка к станку, а не строка (макет C_s_forge_nomaster)
+      const hire = !got.ok && got.reason === 'no_master' && opts.master && NO_MASTER[r.building]
+        ? `<button type="button" class="cw-hire" data-act="master" data-k="master">${LOCK}${NO_MASTER[r.building]}</button>` : '';
       let note = '';
-      if (!got.ok) {
+      if (!got.ok && !hire) {
         if (got.reason === 'queue_full') note = slots.length && !ready.length ? `<b>Очередь полна.</b> Место через ${left}` : `<b>${REASON.queue_full}.</b>${left ? ` Место через ${left}` : ''}`;
         else if (got.reason === 'low_level') note = esc(levelNeed(r));
         else if (got.reason !== 'no_resources') note = got.reason === 'no_master' ? NO_MASTER[r.building] ?? REASON.no_master : REASON[got.reason];
@@ -385,12 +391,12 @@ export function createCraftWindow(
       const noteHtml = note ? `<p class="cw-status">${note}</p>` : '';
       if (pc) {
         info = `<div class="cw-info"><h2>${esc(title)}</h2>${meta}<div class="cw-tierline" ${tier(m.id)}></div>${statsTable(m.id)}${out}</div>`;
-        body = `${table(r.cost, count, pick)}<div class="cw-time"><span>Время: ${timeOf(pick)}</span>${stepper}</div><div class="cw-act">${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}
+        body = `${table(r.cost, count, pick)}<div class="cw-time"><span>Время: ${timeOf(pick)}</span>${stepper}</div><div class="cw-act">${hire}${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}
           ${pcQueue()}`;
         side = `<div class="cw-scroll" data-scroll="side">${body}</div>`;
       } else {
         side = `<div class="cw-scroll" data-scroll="side"><h2>${esc(title)}</h2>${meta}${statsTable(m.id)}${out}${table(r.cost, count, pick)}</div>
-          <div class="cw-act">${stepper}${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}`;
+          <div class="cw-act">${hire || stepper}${goButton('do', 'Сделать', got.ok)}</div>${noteHtml}`;
       }
     }
 
@@ -504,6 +510,11 @@ export function createCraftWindow(
     if (!id) return;
     const what = el.dataset.act;
     if (what === 'close') return api.close();
+    if (what === 'master') {
+      const building = id;
+      api.close();
+      return opts.master?.(building);
+    }
     if (what === 'do' && pick && pick !== 'upgrade') {
       if (st.enqueue(pick, count).ok) count = 1;
     } else if (what === 'build') {

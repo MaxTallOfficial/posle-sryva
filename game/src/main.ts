@@ -69,13 +69,15 @@ import { openStash } from './ui/stashWindow';
 import { createGiftWindow, type GiftWindow } from './ui/gift';
 import { createWardrobeWindow, type WardrobeWindow } from './ui/wardrobe';
 import { createBuildBar, type BuildBar } from './ui/build';
-import { dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId } from './sim/index.ts';
+import { WORKERS, dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId, type WorkerRole } from './sim/index.ts';
 import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
 import { SortieScene } from './sortieScene';
 import { makeSortieHud } from './ui/sortieHud';
 import { createMapWindow, type MapWindow } from './ui/mapWindow';
+import { createWorkersWindow, type WorkersWindow } from './ui/workers';
+import { createWorkerYard, type WorkerYard } from './workerYard';
 import { createPrepWindow } from './ui/prepWindow';
 import { createLootWindow } from './ui/lootWindow';
 import { createSortieResults } from './ui/sortieResults';
@@ -111,6 +113,7 @@ function setBuild(on: boolean) {
   placer.setBuild(on);
   iso.setBuildMode(on);
   if (on) craft?.close();
+  if (on) yard?.cancel();
   if (stations) stations.building = on;
   buildBar?.show(on);
 }
@@ -482,6 +485,7 @@ async function load() {
   if (import.meta.env.DEV) Object.assign(window, { health, aimRing, save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations, visitScene: () => visit, sortie: () => sortie });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
+  toast = (t) => gain.say(t);
   gather = await GatherScene.create({
     scene, placer, outline, shadows, toonify, hero, save,
     model: () => heroModel,
@@ -529,7 +533,8 @@ async function load() {
     layer: hud.root,
     // сарай-склад, гардероб и ящик открывают свои окна, остальные постройки — окно постройки
     open: (id) => {
-      if (id === 'storage' && save.shelter.base.buildings.storage) storeWin?.open();
+      if (id === 'assembly_rig' && save.shelter.base.buildings.assembly_rig) workersWin?.openRig();
+      else if (id === 'storage' && save.shelter.base.buildings.storage) storeWin?.open();
       else if (id === 'wardrobe' && save.shelter.base.buildings.wardrobe) wardWin?.open();
       else if (id === 'stash_box' && save.shelter.base.buildings.stash_box) {
         openStash({ layer: hud.root, save, icon: (i) => iconUrl(i), changed: () => { hud.set({ credits: save.shelter.credits }); buildBar?.refresh(); tut?.sync(); }, say: (t) => gain.say(t), upgrade: () => craft?.open('stash_box') });
@@ -538,7 +543,21 @@ async function load() {
     },
   });
   stations = st;
-  craft = createCraftWindow(hud.root, st, { save });
+  // «Нужен кузнец/медик»: станок на этой роли, а пока станка нет — его карточка в «Стройке»
+  const rigCard = () => {
+    setBuild(true);
+    const card = document.querySelector<HTMLElement>('.bb-card[data-id="assembly_rig"]');
+    card?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    card?.focus({ preventScroll: true });
+  };
+  craft = createCraftWindow(hud.root, st, {
+    save,
+    master: (building) => {
+      const role = (Object.keys(WORKERS) as WorkerRole[]).find((r) => WORKERS[r].workshop === building);
+      if (save.shelter.base.buildings.assembly_rig) workersWin?.openRig(role);
+      else rigCard();
+    },
+  });
   // «Где взять?» склада и гардероба ведёт к точке, станку или торговцу
   const where: NonNullable<Parameters<typeof createStorageWindow>[0]['where']> = (id, links) => {
     const node = links.from.find((x) => x.kind === 'node');
@@ -548,6 +567,35 @@ async function load() {
     if (links.from.some((x) => x.kind === 'trade')) return trade?.open();
     gain.say(links.from[0] ? `Нужно: ${links.from[0].name.toLowerCase()}` : 'Во дворе этого нет');
   };
+  // ---------- работники: станок сборки, список, посты во дворе ----------
+  const workersChanged = () => {
+    hud.set({ credits: save.shelter.credits });
+    buildBar?.refresh();
+    tut?.sync();
+  };
+  workersWin = createWorkersWindow({
+    save,
+    where,
+    changed: workersChanged,
+    say: (t) => gain.say(t),
+    upgrade: () => craft?.open('assembly_rig'),
+    show: (id) => yard?.show(id),
+    place: (id) => yard?.place(id),
+  });
+  yard = createWorkerYard({
+    scene, canvas, placer, iso, outline, shadows, toonify, save,
+    project: (p) => st.project(p),
+    freeSpot: (w, d) => st.freeSpot(w, d),
+    heroAt: () => heroRoot.position,
+    card: (id) => {
+      workersWin?.openCard(id);
+      yard?.show(id, document.querySelector('.wk-card')?.getBoundingClientRect().width);
+    },
+    say: (t) => gain.say(t),
+    changed: workersChanged,
+    away: () => building || !!visit?.where,
+    hud: (workers) => hud.set({ workers }),
+  });
   giftWin = createGiftWindow({
     layer: hud.root, save,
     icon: (id) => iconUrl(id),
@@ -658,7 +706,15 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
     tut?.sync();
   };
   const prep = createPrepWindow({ ...deps, changed, say: (text) => gainSay(text), start: () => void sortie?.enter(), back: () => mapWin?.open() });
-  mapWin = createMapWindow({ ...deps, go: () => prep.open() });
+  mapWin = createMapWindow({
+    ...deps, changed, go: () => prep.open(),
+    post: () => {
+      // один в резерве — сразу расстановка, несколько — выбрать в списке
+      const spare = opened!.shelter.staff.filter((w) => w.at === 'reserve' && !WORKERS[w.role].workshop);
+      if (spare.length === 1) yard?.place(spare[0].id);
+      else workersWin?.openList();
+    },
+  });
   const lootWin = createLootWindow(deps);
   const results = createSortieResults({ ...deps, again: () => prep.open() });
   return new SortieScene({
@@ -713,6 +769,10 @@ let storeWin: StorageWindow | null = null;
 let wardWin: WardrobeWindow | null = null;
 let giftWin: GiftWindow | null = null;
 let mapWin: MapWindow | null = null;
+let workersWin: WorkersWindow | null = null;
+let yard: WorkerYard | null = null;
+/** лента сообщений для кода вне загрузки сохранения */
+let toast: (text: string) => void = () => {};
 let buildBar: BuildBar | null = null;
 
 // ---------- тап и клик по сцене ----------
@@ -728,6 +788,7 @@ function interact(id: string) {
 }
 iso.onTap = (x, y, e) => {
   if (!hero || building || placer.carrying) return;
+  if (yard?.placing) return yard.tapGround(x, y);
   // в гостях — только ходьба: клады ловят свои жетоны
   if (visit?.where) {
     const g = iso.groundAt(x, y);
@@ -762,7 +823,7 @@ function nearTap(x: number, y: number): Placeable | null {
 /** Взаимодействие с вещью — тап по ней или E рядом */
 function useItem(item: Placeable) {
   if (!hero) return;
-  if (tut?.tap(item.id) || plots?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id)) return;
+  if (tut?.tap(item.id) || plots?.tap(item.id) || gather?.tap(item.id) || beds?.tap(item.id) || stations?.tap(item.id) || yard?.tap(item.id)) return;
   gather?.cancel();
   const r = placer.rectOf(item);
   if (item.id === 'terminal') {
@@ -836,6 +897,11 @@ const hud = createHud(canvas, {
     else if (name === 'Друзья') visit?.openFriends();
     // склад работает с первого бревна, ещё до сарая (ТЗ 1.1)
     else if (name === 'Склад') storeWin?.toggle();
+    else if (name === 'Работники') {
+      yard?.cancel();
+      if (opened?.shelter.base.buildings.assembly_rig) workersWin?.openList();
+      else toast('Сначала постройте станок сборки');
+    }
     else console.log('[hud] закладка:', name);
   },
   collectAll: () => stations?.collectAll(),
@@ -876,7 +942,7 @@ onPrefs((p) => {
 });
 // ---------- телефон: стик слева, номера очереди добычи ----------
 createStick(hud.root, iso, {
-  allowed: () => !!hero && !building && !placer.carrying,
+  allowed: () => !!hero && !building && !placer.carrying && !yard?.placing,
   move: (v) => {
     if (!hero) return;
     hero.stick = v;

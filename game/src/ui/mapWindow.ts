@@ -1,7 +1,10 @@
 // Карта «Окраина», Интерфейс 2.0: ui-lab/ui2 C_map_art_b (ПК — C_map_pc). Местность — картинка
 // public/ui/map_outskirts.webp, метки и подписи — по координатам доски. Открыта только Свалка техники.
-import { ENEMIES } from '../sim/index.ts';
-import { PLACE, art, esc, header, nameOf, sortieShell, type SortieWinDeps } from './sortieKit';
+import { ENEMIES, SLOT_PRICES, WORKERS, isPosted, workerSlots, type WorkerRole } from '../sim/index.ts';
+import { ui } from './hudIcons';
+import { PLACE, art, esc, header, nameOf, num, sortieShell, type SortieWinDeps } from './sortieKit';
+import { isGatherer, roleIcon } from './workerKit';
+import './workers.css';
 
 const MT = {
   title: 'Полигон',
@@ -13,6 +16,10 @@ const MT = {
   machines: 'Машины',
   go: 'Собраться',
   closed: 'Пока закрыто',
+  here: 'Работники здесь',
+  post: 'Поставить',
+  buy: 'Докупить за',
+  allSlots: 'Все места куплены',
 };
 
 /** x, y — пиксели доски 844×390; картинка на ней — left −52, top 16, 664×374 */
@@ -35,6 +42,9 @@ const MOWER = '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true
 export interface MapDeps extends SortieWinDeps {
   /** «Собраться»: открыть сборы */
   go(): void;
+  /** «Поставить» в убежище: расстановка во дворе или список */
+  post(): void;
+  changed(): void;
 }
 
 export interface MapWindow {
@@ -45,9 +55,39 @@ export interface MapWindow {
 
 export function createMapWindow(d: MapDeps): MapWindow {
   let picked = 'dump';
-  const shell = sortieShell('so-map', MT.title, () => shell.hide());
+  let ask = false;
+  let note = '';
+  const shell = sortieShell('so-map', MT.title, () => {
+    if (!ask) return shell.hide();
+    ask = false;
+    render();
+  });
+
+  /** «Убежище»: кто стоит и сколько мест (макет C_s_worker_slots) */
+  function homeCard(): string {
+    const s = d.save.shelter;
+    const posted = s.staff.filter(isPosted);
+    const total = workerSlots(s);
+    const roles = (Object.keys(WORKERS) as WorkerRole[]).map((r) => [r, posted.filter((w) => w.role === r).length] as const).filter(([, n]) => n);
+    const rows = roles.map(([r, n]) => `<div><img src="${roleIcon(r)}" alt=""><span>${WORKERS[r].name}</span><em>${n} шт.</em></div>`).join('');
+    const spare = s.staff.some((w) => w.at === 'reserve' && isGatherer(w));
+    const price = SLOT_PRICES[s.slotsBought];
+    return `<h2>${MT.home}</h2><h3 class="mp-here">${MT.here}</h3><p class="mp-slots">Мест ${posted.length} из ${total}</p>
+      <div class="mp-staff">${rows}</div>
+      <div class="mp-home">
+        <button type="button" class="sw-go" data-act="post"${spare && posted.length < total ? '' : ' disabled'}>${MT.post}</button>
+        ${note ? `<p class="wk-why" role="status">${note}</p>` : ''}
+        ${price === undefined ? `<p class="mp-closed">${MT.allSlots}</p>`
+          : `<button type="button" class="sw-go" data-act="buy" aria-label="Докупить место за ${num(price)} кредитов">${MT.buy} ${num(price)} ${ui('coin', 16)}</button>`}
+      </div>`;
+  }
+
+  const confirm = () => `<div class="wk-veil" data-act="keep"><div class="wk-dialog" role="dialog" aria-label="Докупить место">
+    <b>Ещё одно место за ${num(SLOT_PRICES[d.save.shelter.slotsBought])} кредитов?</b>
+    <div><button type="button" class="sw-no" data-act="keep">Отмена</button><button type="button" class="sw-go" data-act="dobuy">Купить</button></div></div></div>`;
 
   function card(): string {
+    if (picked === 'home') return homeCard();
     const p = PLACES.find((x) => x.id === picked)!;
     if (picked !== 'dump') return `<h2>${esc(p.name)}</h2><p class="mp-closed">${MT.closed}</p>`;
     const loot = DUMP_LOOT.map((id) => `<span>${art(d, id, 44)}<em>${esc(nameOf(id))}</em></span>`).join('');
@@ -70,26 +110,46 @@ export function createMapWindow(d: MapDeps): MapWindow {
         ${PLACES.map(marker).join('')}
       </div></div>
       ${header({ title: MT.title, sub: MT.zone, back: true, close: true, credits: d.save.shelter.credits })}
-      <aside class="mp-card">${card()}</aside>`;
+      <aside class="mp-card">${card()}</aside>${ask ? confirm() : ''}`;
   }
 
   shell.box.addEventListener('click', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-place]');
-    if (!el) return;
+    if (!el || (el as HTMLButtonElement).disabled) return;
+    if ((e.target as HTMLElement).closest('.wk-dialog') && !(e.target as HTMLElement).closest('button')) return;
     const { act, place } = el.dataset;
-    if (place === 'home' || act === 'back' || act === 'close') shell.hide();
+    note = '';
+    // до станка сборки тап по убежищу просто возвращает во двор
+    if (act === 'back' || act === 'close' || (place === 'home' && !d.save.shelter.base.buildings.assembly_rig)) shell.hide();
     else if (place) {
       picked = place;
       render();
     } else if (act === 'go') {
       shell.hide();
       d.go();
+    } else if (act === 'post') {
+      shell.hide();
+      d.post();
+    } else if (act === 'buy') {
+      const lack = SLOT_PRICES[d.save.shelter.slotsBought] - d.save.shelter.credits;
+      if (lack > 0) note = `Не хватает ${num(lack)} кредитов`;
+      else ask = true;
+      render();
+    } else if (act === 'keep' || act === 'dobuy') {
+      if (act === 'dobuy') {
+        d.save.act({ t: 'buy_slot' });
+        d.changed();
+      }
+      ask = false;
+      render();
     }
   });
 
   return {
     open() {
       picked = 'dump';
+      ask = false;
+      note = '';
       shell.show();
       render();
     },
