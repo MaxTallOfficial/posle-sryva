@@ -988,6 +988,55 @@
    "w": 844,
    "x": 1848,
    "y": 11810
+  },
+  "C_menu_first.dc.html": {
+   "h": 390,
+   "title": "C · Главное меню: первый запуск",
+   "w": 844,
+   "x": 0,
+   "y": 12400
+  },
+  "C_menu_return.dc.html": {
+   "h": 390,
+   "title": "C · Главное меню: повторный запуск",
+   "w": 844,
+   "x": 924,
+   "y": 12400
+  },
+  "C_menu_offline.dc.html": {
+   "h": 390,
+   "title": "C · Главное меню: нет связи",
+   "w": 844,
+   "x": 1848,
+   "y": 12400
+  },
+  "C_menu_other.dc.html": {
+   "h": 390,
+   "title": "C · Другое убежище: код",
+   "w": 844,
+   "x": 2772,
+   "y": 12400
+  },
+  "C_menu_other_confirm.dc.html": {
+   "h": 390,
+   "title": "C · Сменить убежище?",
+   "w": 844,
+   "x": 3696,
+   "y": 12400
+  },
+  "C_menu_first_pc.dc.html": {
+   "h": 720,
+   "title": "C · Главное меню: первый запуск, ПК",
+   "w": 1280,
+   "x": 0,
+   "y": 12920
+  },
+  "C_menu_return_pc.dc.html": {
+   "h": 720,
+   "title": "C · Главное меню: повторный, ПК",
+   "w": 1280,
+   "x": 1360,
+   "y": 12920
   }
  },
  "createdOnFiles": {
@@ -1163,7 +1212,14 @@
   "C_s_tut_hatch.dc.html",
   "C_s_tut_repair.dc.html",
   "C_s_worker_place.dc.html",
-  "C_s_worker_slots.dc.html"
+  "C_s_worker_slots.dc.html",
+  "C_menu_first.dc.html",
+  "C_menu_return.dc.html",
+  "C_menu_offline.dc.html",
+  "C_menu_other.dc.html",
+  "C_menu_other_confirm.dc.html",
+  "C_menu_first_pc.dc.html",
+  "C_menu_return_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
