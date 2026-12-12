@@ -786,13 +786,6 @@
    "x": 924,
    "y": 8750
   },
-  "C_s_workers_scrap.dc.html": {
-   "h": 390,
-   "title": "C · Разобрать работника?",
-   "w": 844,
-   "x": 1848,
-   "y": 8750
-  },
   "C_s_assemble.dc.html": {
    "h": 390,
    "title": "C · Сборка работника",
@@ -1200,7 +1193,6 @@
   "C_s_trade_friend.dc.html",
   "C_s_waiting.dc.html",
   "C_s_where.dc.html",
-  "C_s_workers_scrap.dc.html",
   "C_s_assemble.dc.html",
   "C_s_bag_full.dc.html",
   "C_s_build_progress.dc.html",
