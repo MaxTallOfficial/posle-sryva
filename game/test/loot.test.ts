@@ -113,7 +113,7 @@ test('выход отдаёт итоги; уход через меню оста�
   assert.deepEqual(s.body, next);
 });
 
-test('ящики пополняются с новыми игровыми сутками (05:00 МСК)', () => {
+test('ящики пополняются раз в 2 часа по часам сервера', () => {
   const s = makeShelter(7);
   const crate = LOOT_SPOTS.findIndex((p) => p.kind !== 'mower');
   const at = (now: number) => {
@@ -122,10 +122,10 @@ test('ящики пополняются с новыми игровыми сут�
     act(s, { t: 'fight_end', ...alive }, now + 20_000);
     return sum(r.items);
   };
-  const before = Date.UTC(2026, 11, 13, 1, 0); // 04:00 МСК
-  assert.ok(at(before - 3_600_000) > 0);
-  assert.equal(at(before), 0);
-  assert.ok(at(before + 3_600_000 + 60_000) > 0);
-  const back = parseShelter(serializeShelter(s), before + 7_200_000);
-  assert.ok(back.ok && back.shelter.lootDay === s.lootDay);
+  const edge = Date.UTC(2026, 11, 13, 10, 0); // чётный час UTC — граница двух часов
+  assert.ok(at(edge - 3_600_000) > 0);
+  assert.equal(at(edge - 60_000), 0);
+  assert.ok(at(edge + 60_000) > 0);
+  const back = parseShelter(serializeShelter(s), edge + 120_000);
+  assert.ok(back.ok && back.shelter.lootSlot === s.lootSlot);
 });

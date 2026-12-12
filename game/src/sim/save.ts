@@ -59,9 +59,9 @@ export interface Shelter {
   sortie: Sortie | null
   /** рюкзак на теле после смерти в вылазке */
   body: Yield | null
-  /** ящики локации, уже вынесенные домой в сутки lootDay (номера мест LOOT_SPOTS) */
+  /** ящики локации, уже вынесенные домой в сутки lootSlot (номера мест LOOT_SPOTS) */
   looted: number[]
-  lootDay: number
+  lootSlot: number
   /** Имя игрока из конструктора и настроек; пусто — «Выживший» (playerName). */
   name: string
   /** Пришедшее по видам (sim/stock.ts) и вещи с замком «Не продавать». */
@@ -107,7 +107,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, looted: [], lootDay: 0, name: '', got: {}, locked: [], calendar: makeCalendar(), repair: null,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, quick: makeQuick(), wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, looted: [], lootSlot: 0, name: '', got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
 
@@ -143,7 +143,7 @@ export function serializeShelter(s: Shelter): string {
     ...(s.sortie ? { sortie: s.sortie } : {}),
     ...(s.body ? { body: s.body } : {}),
     ...(s.looted.length ? { looted: s.looted } : {}),
-    ...(s.lootDay ? { lootDay: s.lootDay } : {}),
+    ...(s.lootSlot ? { lootSlot: s.lootSlot } : {}),
     // с какими модами записано (design/Моды.md, 2.3); сверку мира с сервером добавит этап М4
     mods: registry().mods,
     ...(lostEmpty(s.lost) ? {} : { lost: s.lost }),
@@ -214,7 +214,7 @@ export function parseShelter(text: string, now: number): ParseResult {
       sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched) } : null,
       body: isRecord(raw.body) ? readBag(raw.body) : null,
       looted: readSpots(raw.looted),
-      lootDay: typeof raw.lootDay === 'number' ? raw.lootDay : 0,
+      lootSlot: typeof raw.lootSlot === 'number' ? raw.lootSlot : 0,
       name: typeof raw.name === 'string' ? cleanName(raw.name) : '',
       got: raw.got === undefined ? {} : readGot(raw.got),
       locked: raw.locked === undefined ? [] : list(raw.locked, 'замки').map((x) => (typeof x === 'string' && anyKey(x) ? x : fail('замки'))),
