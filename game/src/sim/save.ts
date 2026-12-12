@@ -543,8 +543,8 @@ function readStaff(v: unknown): Worker[] {
     if (typeof w.id !== 'string' || !Object.hasOwn(WORKERS, role) || typeof w.k !== 'number' || !(w.k >= 1 && w.k <= 2)) fail('работник')
     return {
       id: w.id as string, role, level: int(w.level, 'работник'),
-      at: at === 'reserve' ? at : 'workshop' in at ? { workshop: at.workshop as BuildingId } : { i: Number(at.i) | 0, j: Number(at.j) | 0 },
-      k: w.k as number, chargeUntil: Number(w.chargeUntil) || 0, since: Number(w.since) || 0, pile: readYield(w.pile, 'кучка', {}),
+      at: at === 'reserve' ? at : 'workshop' in at ? { workshop: at.workshop as BuildingId } : { i: Number(at.i) | 0, j: Number(at.j) | 0, ...(Number(at.rot) | 0 ? { rot: Number(at.rot) | 0 } : {}) },
+      k: w.k as number, chargeUntil: Number(w.chargeUntil) || 0, since: Number(w.since) || 0, ...(Number(w.charge) > 0 ? { charge: Number(w.charge) } : {}), pile: readYield(w.pile, 'кучка', {}),
     }
   })
 }

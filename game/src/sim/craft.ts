@@ -37,7 +37,7 @@ export interface Base {
 
 /** мастерские, которые без мастера ничего не делают, и очередь мастера ур. 1 */
 const WORKSHOPS = new Set<string>(Object.values(workers as Record<string, { workshop?: string }>).flatMap((w) => w.workshop ?? []))
-const MASTER_QUEUE = 2
+export const MASTER_QUEUE = 2
 
 export function makeBase(tutorial = true): Base {
   return { tutorial, buildings: {}, construction: null, tools: [] }

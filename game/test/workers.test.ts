@@ -139,3 +139,26 @@ test('кузница без кузнеца рецепт не берёт; с ку
   const r = parseShelter(serializeShelter(s), T0 + 4 * H);
   assert.ok(r.ok && r.shelter.base.masters?.forge === 1);
 });
+
+test('поворот поставленного работника сохраняется', () => {
+  const s = rich();
+  const w = woodcutter(s);
+  assert.equal(ok(act(s, { t: 'post_worker', id: w.id, place: { ...cellAt(1), rot: 3 } }, T0 + 2 * H)), true);
+  const r = parseShelter(serializeShelter(s), T0 + 2 * H);
+  assert.ok(r.ok);
+  assert.equal((r.shelter.staff[0].at as { rot?: number }).rot, 3);
+});
+
+test('мастер копит заряд и тратит его только на свою очередь', () => {
+  const s = rich();
+  s.base.buildings.forge = built(1);
+  act(s, { t: 'assemble', role: 'worker_smith' }, T0);
+  act(s, { t: 'assembled' }, T0 + 3 * H);
+  const w = s.staff[0];
+  assert.equal(ok(act(s, { t: 'charge_worker', id: w.id }, T0 + 3 * H)), true);
+  assert.equal(w.charge, 24 * H);
+  act(s, { t: 'enqueue', recipe: 'smith_frame_1', count: 2 }, T0 + 4 * H);
+  assert.equal(w.charge, 23 * H);
+  const r = parseShelter(serializeShelter(s), T0 + 4 * H);
+  assert.ok(r.ok && r.shelter.staff[0].charge === 23 * H);
+});

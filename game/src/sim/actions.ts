@@ -25,7 +25,7 @@ import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
-import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters, tendBeds } from './workers.ts'
+import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters, tendBeds, spendMaster } from './workers.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { cleanName, makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
@@ -411,7 +411,12 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'hand', ok: true, ...r }
     }
     case 'enqueue':
-      return { t: 'enqueue', ...enqueue(s.base, s.storage, a.recipe, a.count, now) }
+    {
+      const r = enqueue(s.base, s.storage, a.recipe, a.count, now)
+      const def = RECIPES[a.recipe]
+      if (r.ok) spendMaster(s, def.building, a.count * def.ms)
+      return { t: 'enqueue', ...r }
+    }
     case 'assemble':
       return { t: a.t, ...assemble(s, a.role, now) }
     case 'assembled':

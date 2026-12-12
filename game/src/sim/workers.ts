@@ -31,6 +31,8 @@ export interface Worker {
   /** множитель длины ходки от дальности до ресурса: 1…2 */
   k: number
   chargeUntil: number
+  /** мастер: сколько миллисекунд работы осталось; тратится только на очередь его мастерской */
+  charge?: number
   /** с какого времени считается текущая ходка */
   since: number
   pile: Yield
@@ -38,7 +40,8 @@ export interface Worker {
 export interface Assembly { role: WorkerRole; endsAt: number }
 
 export const RING = 12
-const NEAR = 4
+/** ближе стольких метров до ресурса ходка самая короткая */
+export const NEAR = 4
 export const CHARGE_MS = 24 * 3600_000
 export const SLOT_PRICES = [5000, 15000, 45000]
 
@@ -98,7 +101,10 @@ export function takeAssembled(s: Shelter, now: number): WorkerResult {
   return { ok: true }
 }
 
-const TEND_BEDS = 4
+/** сколько грядок ведёт один огородник */
+export const TEND_BEDS = 4
+/** не больше стольких работников одной роли на точках */
+export const PER_ROLE = 2
 
 /** Грядки в кольце огородника, ближние первыми. */
 export function bedsNear(s: Shelter, cell: Cell): string[] {
@@ -156,19 +162,25 @@ export function settleMasters(s: Shelter): void {
   }
 }
 
+/** Мастер мастерской тратит заряд на поставленное в очередь. */
+export function spendMaster(s: Shelter, shop: BuildingId, ms: number): void {
+  const w = s.staff.find((x) => typeof x.at === 'object' && 'workshop' in x.at && x.at.workshop === shop)
+  if (w?.charge) w.charge = Math.max(0, w.charge - ms)
+}
+
 const find = (s: Shelter, id: string) => s.staff.find((w) => w.id === id)
 
 /** Поставить добытчика на точку дома. */
-export function postWorker(s: Shelter, id: string, place: Cell, now: number, random: () => number): WorkerResult {
+export function postWorker(s: Shelter, id: string, place: Cell & { rot?: number }, now: number, random: () => number): WorkerResult {
   const w = find(s, id)
   if (!w || WORKERS[w.role].workshop) return no('no_worker')
   const others = s.staff.filter((x) => x !== w && isPosted(x))
   if (!isPosted(w) && others.length >= workerSlots(s)) return no('no_slots')
-  if (others.filter((x) => x.role === w.role).length >= 2) return no('role_limit')
+  if (others.filter((x) => x.role === w.role).length >= PER_ROLE) return no('role_limit')
   const d = WORKERS[w.role].gathers ? reach(s, w.role, place) : w.role === 'worker_gardener' && !bedsNear(s, place).length ? Infinity : 0
   if (d > RING) return no('too_far')
   accrue(w, now, random)
-  w.at = { i: place.i, j: place.j }
+  w.at = { i: place.i, j: place.j, ...(place.rot ? { rot: place.rot } : {}) }
   w.k = d <= NEAR ? 1 : 1 + (d - NEAR) / (RING - NEAR)
   w.since = now
   return { ok: true }
@@ -192,6 +204,7 @@ export function chargeWorker(s: Shelter, id: string, now: number, random: () => 
   if (!s.storage.has('bat_lead', 1)) return no('no_resources')
   const taken = collectWorker(s, id, now, random)
   s.storage.take({ bat_lead: 1 })
+  if (WORKERS[w.role].workshop) w.charge = (w.charge ?? 0) + CHARGE_MS
   // простоял без заряда — ходка начинается заново
   if (w.chargeUntil < now) w.since = now
   w.chargeUntil = Math.max(now, w.chargeUntil) + CHARGE_MS
