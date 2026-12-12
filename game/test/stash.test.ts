@@ -1,7 +1,7 @@
 // Ящик-хранилище (sim/stash.ts): ячейки 20/30/40, вещь = ячейка, стопка ресурса = ячейка.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, makeShelter, parseShelter, serializeShelter, stashUsed, stashCapacity, gearSellPrice } from '../src/sim/index.ts';
+import { act, makeShelter, parseShelter, serializeShelter, stashUsed, stashCapacity, gearSellPrice, RESOURCES, type ResourceId } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 11, 12);
 
@@ -32,15 +32,36 @@ test('ресурсы стопкой: любое число — одна ячей
   assert.equal(s.stash.res_logs, undefined);
 });
 
-test('снаряжение: одна вещь — одна ячейка, переполнение отказ', () => {
+const res = (r: unknown) => r as { ok: boolean; reason?: string };
+
+test('снаряжение в ящик не кладётся', () => {
   const s = withStash();
-  s.storage.add('wpn_pipe', 25);
-  assert.equal((act(s, { t: 'stash_put', item: 'wpn_pipe', n: 20 }, T0) as { ok: boolean }).ok, true);
-  assert.equal(stashUsed(s), 20);
-  assert.deepEqual(act(s, { t: 'stash_put', item: 'wpn_pipe', n: 1 }, T0), { t: 'stash_put', ok: false, reason: 'full' });
+  s.storage.add('wpn_pipe', 2);
+  assert.deepEqual(act(s, { t: 'stash_put', item: 'wpn_pipe', n: 1 }, T0), { t: 'stash_put', ok: false, reason: 'bad_item' });
+  assert.equal(s.storage.count('wpn_pipe'), 2);
+});
+
+test('20 разных ресурсов заполняют ящик; 21-й не входит, в свою стопку докладывается; после улучшения всё на месте', () => {
+  const s = withStash();
+  const ids = Object.keys(RESOURCES).filter((id) => /^(res|food|seed|med|part)_/.test(id)).slice(0, 21) as ResourceId[];
+  assert.equal(ids.length, 21);
+  for (const id of ids) s.storage.add(id, 2);
+  for (const id of ids.slice(0, 20)) assert.equal(res(act(s, { t: 'stash_put', item: id, n: 1 }, T0)).ok, true);
+  assert.equal(res(act(s, { t: 'stash_put', item: ids[20], n: 1 }, T0)).reason, 'full');
+  assert.equal(res(act(s, { t: 'stash_put', item: ids[0], n: 1 }, T0)).ok, true);
   s.base.buildings.stash_box!.level = 2;
-  assert.equal((act(s, { t: 'stash_put', item: 'wpn_pipe', n: 5 }, T0) as { ok: boolean }).ok, true);
-  assert.equal(stashUsed(s), 25);
+  assert.equal(res(act(s, { t: 'stash_put', item: ids[20], n: 1 }, T0)).ok, true);
+  assert.equal(stashUsed(s), 21);
+  assert.equal(s.storage.count(ids[1]), 1);
+});
+
+test('старое сохранение со снаряжением в ящике: вещь уезжает из ящика на склад', () => {
+  const s = withStash();
+  s.stash.wpn_pipe = 2;
+  const back = parseShelter(serializeShelter(s), T0);
+  assert.ok(back.ok);
+  assert.deepEqual(back.shelter.stash, {});
+  assert.equal(back.shelter.storage.count('wpn_pipe'), 2);
 });
 
 test('нет столько вещей — отказ; забрать больше, чем лежит — отказ', () => {

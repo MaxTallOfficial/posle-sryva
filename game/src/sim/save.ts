@@ -15,6 +15,7 @@ import type { Got } from './stock.ts'
 import type { RepairJob } from './wear.ts'
 import { makeCalendar, type CalendarState } from './calendar.ts'
 import { makeWardrobe, isFitSlot, migrateKeys, settleGear, GEAR_SLOTS, wardrobeEmpty, type GearSlot, type Wardrobe } from './wardrobe.ts'
+import { unstashGear } from './stash.ts'
 import { makeQuick, QUICK_SLOTS, quickKind, type Quick } from './quick.ts'
 
 /** Меняется вместе с форматом; старые версии тогда нужно переводить в parseShelter. */
@@ -225,6 +226,7 @@ export function parseShelter(text: string, now: number): ParseResult {
     }
     advance(shelter.base, now)
     // снаряжение со склада переезжает в гардероб, когда он построен (старые записи, мод вернулся)
+    unstashGear(shelter)
     settleGear(shelter)
     return { ok: true, shelter }
   } catch (e) {
