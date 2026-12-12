@@ -36,10 +36,23 @@
   "faces": 15000,
   "credits": 65,
   "date": "2026-12-10",
-  "blender": "trolley>hoist>chain/hook, дно ямы, крыша до стен, угол помоста, точки"
+  "blender": "trolley>hoist>chain/hook, дно ямы, крыша до стен, угол помоста, точки",
+  "blender_2026-12-11": "глубина 5,17 → 3,90 внутри assembly_rig_2_fix.py: схлопнуты три полосы Body (стенки и пол без разрывов), крыша сжата равномерно, таль и тележка не тронуты; Body упрощён внутри скрипта, 9916 треугольников"
  },
  "assembly_rig_3": {
   "task": "01a26150-9896-7a1a-b09b-a3f31d45d024",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: assembly_rig_3_fix.py — собран заново (пол с ямой и лестницей, стены, щит с дисками, балка, таль trolley/hoist/chain/hook, рука arm_1…3, стол); 3924 тр."
+ },
+ "assembly_rig_4": {
+  "task": "01a26173-f871-7057-8abc-0ef896a69835",
   "route": "image",
   "family": "hd",
   "version": "v3.5-20261108",
@@ -58,7 +71,8 @@
   "texture": "2K",
   "faces": 4000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "правки в Blender: узлы, точки, дыры"
  },
  "att_saw_1": {
   "task": "01a260de-a431-7331-873c-30284fa0b3f9",
@@ -69,7 +83,8 @@
   "texture": "2K",
   "faces": 4000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "правки в Blender: узлы, точки, дыры"
  },
  "bat_lead": {
   "src": "ledger",
@@ -114,6 +129,18 @@
   "date": "2026-12-10",
   "blender": "2026-12-10 (перо, пробка, гайка): bobber_fix.py — сетка чистая; изнанка пера выровнена по цвету с лицом; точка line на верху пробки; 1964 тр."
  },
+ "bobber_2": {
+  "task": "01a26170-732e-7e84-949d-237a6bb67484",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: bobber_2_fix.py — корпус 4 см, антенна 0,5 см; низ перекрашен в белый, верх — в оранжевый с ровной границей (bobber_2_base.jpg); точка line; 1990 тр."
+ },
  "boss_warden": {
   "task": "01a25f66-896e-7a00-89bc-d406f7bfe21c",
   "route": "image",
@@ -134,6 +161,18 @@
   "date": "2026-12-08",
   "blender": "2026-12-10 («много полигонов»): 3 808 → 1 500 (decimate.py)"
  },
+ "bunker_alarm": {
+  "task": "01a2616c-66b5-76d3-a0c2-398eec3755dd",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 800,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "Blender: плита, колпак-узел beacon в клетке, сирена, раструб изнутри тёмный; 796 тр."
+ },
  "bunker_blast_door": {
   "task": "01a260fb-7a2b-735e-ae2b-1dba25da5e8f",
   "route": "image",
@@ -143,7 +182,8 @@
   "texture": "2K",
   "faces": 11000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "bunker_blast_door_fix.py: перекос снят, рама 0,62 и створка 0,22 с проёмом, ровный лист переда, штурвал в центре створки с новой шестернёй, рейка заново; узлы door, wheel, rack, bolts; точка use; 10927 тр., текстура 2048×3072"
  },
  "bunker_bunk": {
   "task": "01a26112-3b10-7404-bd44-b0d83fd085e2",
@@ -154,7 +194,8 @@
   "texture": "2K",
   "faces": 4000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "bunker_bunk_fix.py: собрано заново — стойки 0,1 м, рамы уголком 60 мм с накладками и болтами, тёмное железо; матрасы новые с краской матраса Tripo на прежних высотах; глубина 0,9; 1936 тр., текстура 2048×1024"
  },
  "bunker_console": {
   "task": "01a26112-419a-7be2-b70c-d1a1f8e63aa8",
@@ -165,7 +206,68 @@
   "texture": "2K",
   "faces": 4000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "bunker_console_fix.py: корпус, столешница (0,80) и панель (верх 1,30) заново ровными брусьями; 4 прибора 0,30/0,26, центры 1,10, шаг 0,42, циферблат с Tripo; телефон Tripo 0,25×0,12 у правого края в 0,15 перед панелью; железо #685850 с крупной ржавчиной; 3568 тр., текстура 2048×3072"
+ },
+ "bunker_door": {
+  "task": "01a2616c-4f5f-78ac-9865-03148f650fdc",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "Blender: рама, створка-узел door, петли, рычаги с двух сторон, полоса 0,1 м; 1500 тр."
+ },
+ "bunker_elevator": {
+  "task": "01a26960-bf81-7871-b825-b684b80e820d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "построен заново по записи: блок вдоль балки в пазу, створки gate_l/gate_r, рельсы, пульт; 5552 тр."
+ },
+ "bunker_lamp": {
+  "task": "01a2616c-6302-7403-be81-cf453fb4dad8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 600,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "Blender: корпус 0,1 м, трубки-узлы tube_1/2 перед ним, патроны, скобы; глубина 0,25; 600 тр."
+ },
+ "bunker_lockers": {
+  "task": "01a2616c-5bab-7963-9e69-bf935e982ddd",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4400,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "Blender: корпус, ножки, дверцы-узлы door_1..4 с ручками и табличками; 1020 тр."
+ },
+ "bunker_wall": {
+  "task": "01a2616c-489d-7972-87ae-19db0d6a810c",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1500,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "Blender: плита и плитка заново, текстура с картинки, 4 плитки сбиты; 960 тр."
  },
  "campfire": {
   "src": "ledger",
@@ -196,7 +298,8 @@
   "texture": "2K",
   "faces": 12000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "Blender: будка заново по раскладке (блоки, крыша 3,5, витрина и стеклянная дверь внутрь, стол с 5 колбами, труба до 5,0), куб Tripo (зеркало целой половины) на основании с топкой и потёками, бочка Tripo, медная труба, змеевик, носик, стеллаж; узлы door, steam, bubble_1–5, drip; 8208 тр."
  },
  "cleaner": {
   "task": "01a25f66-858a-74f8-bb7c-2fcfaa6f1eaa",
@@ -296,7 +399,7 @@
   "faces": 10000,
   "credits": 40,
   "date": "2026-12-10",
-  "blender": "узлы Wheel_FL/FR/RL/RR (колёса цилиндрами), Arm_L/Arm_R (руки прямо, зазор 3,5 см), Lid (петля слева); решётка на спине; courier_fix.py"
+  "blender": "узлы Wheel_FL/FR/RL/RR (колёса цилиндрами), Arm_L/Arm_R (руки прямо, зазор 3,5 см), Lid (петля слева); решётка на спине; courier_fix.py; 2026-12-12: упрощено в скрипте до 9942 тр. (decimate_to)"
  },
  "deadwood_a": {
   "src": "ledger",
@@ -316,6 +419,18 @@
   "faces": 1400,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "fence_junkyard": {
+  "task": "01a2616d-724a-77c2-afba-6e9daed3ff92",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 600,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: fence_junkyard_fix.py — собран заново (столбы post_l/post_r, рама, скобы, snap_l/snap_r); 424 тр."
  },
  "fence_old_a": {
   "task": "01a2579a-823b-79a4-adb8-13e724a6f8df",
@@ -381,7 +496,20 @@
   "texture": "4K",
   "faces": 15000,
   "credits": 65,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "2026-12-11: garage_1_fix.py — собран заново из простых тел, фактуры с картинки; 3492 тр."
+ },
+ "gate_junk_road": {
+  "task": "01a26176-9baa-7f29-9d5a-ee151ab78dc2",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 500,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: gate_junk_road_fix.py — собраны заново (столбы, створка leaf на петлях, use/snap_l/snap_r); 428 тр."
  },
  "guard_dog": {
   "task": "01a25f66-6cc0-7402-b3c2-a25a0d3f46ed",
@@ -393,7 +521,31 @@
   "faces": 10000,
   "credits": 40,
   "date": "2026-12-10",
-  "blender": "узлы HeadPivot→Jaw, Leg_*→Knee_*→Foot_*; задние лапы отражены — колени вперёд; guard_dog_fix.py"
+  "blender": "узлы HeadPivot→Jaw, Leg_*→Knee_*→Foot_*; задние лапы отражены — колени вперёд; guard_dog_fix.py; 2026-12-12: задние лапы не отражаются — скакательный сустав назад, как у Tripo и на картинке; упрощено в скрипте до 9935 тр."
+ },
+ "gun_pump_shotgun": {
+  "task": "01a26963-c19d-79b6-a4b9-33442bba0b02",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 8000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "построен заново по записи, текстура с картинки: 1,15×0,23×0,07, узел pump; 3272 тр."
+ },
+ "gun_steel_pistol": {
+  "task": "01a26547-1d4f-7e3c-b280-e74492c2aaa6",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 8000,
+  "credits": 65,
+  "date": "2026-12-11",
+  "blender": "gun_steel_pistol_fix.py: ширина 5 см, металл обесцвечен (без ржавчины), целик медный; узлы slide (затвор с мушкой и целиком), mag (пятка магазина), заплаты на срезах; точки grip_r (начало), muzzle, eject (справа), stow; 7958 тр."
  },
  "gun_zip_revolver": {
   "src": "ledger",
@@ -544,7 +696,20 @@
   "texture": "4K",
   "faces": 15000,
   "credits": 65,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "Blender: собран по раскладке 4×4×5 — от Tripo только бадья (повёрнута ушками влево-вправо, ось дужки, перекраска в атлас); заново А-рамы спереди и сзади с перекладинами 2,3 и боковыми брёвнами, шкив Ø1,0 (верх 5,0), ворот осью спереди назад с рукоятью и шкивом ремня, белый мотор на кронштейне, ремень, ствол-сруб 1,2 с обшивкой, дном и лестницей, ящик 0,9×0,7×0,45, жёлоб 1,2→0,55, канат 0,43 от боковых брёвен; атлас 2048 с картинки; 10326 треугольников (mine_headframe_1_fix.py)"
+ },
+ "mine_headframe_2": {
+  "task": "01a26586-90a7-78b2-a1db-998db7608de6",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-11",
+  "blender": "Blender: собран по раскладке 4×4×7 — башня светлой стали заново (2,4 → рама 1,8 на 5,8, раскосы, передняя нижняя панель открыта), шкив Ø1,0 на стойках (верх 7,0), будка 1,2×1,4×2,3 тёмная с прорезью, лебёдка осью спереди назад, трос общей касательной снаружи башни, борт ствола с обшивкой и лестницей, жёлоб на стойках переднего борта (1,5→0,6), ящик из досок, воздуховод 0,3 на 0,4 за задними ногами; от Tripo бадья (новая дужка) и вентилятор на земле; узлы sheave, winch, bucket, rope, chute, ore_fill; 13644 тр."
  },
  "night_hunter": {
   "task": "01a25f66-81f7-7cc5-9d6e-d9eff71e611e",
@@ -556,7 +721,7 @@
   "faces": 10000,
   "credits": 40,
   "date": "2026-12-10",
-  "blender": "решётка с кабелями перенесена на спину коробом, боковые закрыты панелями; узлы HeadPivot (ось Z), Leg_L/Leg_R→Knee_*→Foot_*; night_hunter_fix.py"
+  "blender": "решётка с кабелями перенесена на спину коробом, боковые закрыты панелями; узлы HeadPivot (ось Z), Leg_L/Leg_R→Knee_*→Foot_*; night_hunter_fix.py; 2026-12-12: переписано — решётки остаются на обоих боках (решение 2026-12-11), короба на спине и панелей нет; силуэт Tripo (корпус 0,46, визор 0,64, 2,4 м); упрощено в скрипте до 9942 тр."
  },
  "ore_incubator_1": {
   "task": "01a26150-9cc4-7897-af8a-55605967c825",
@@ -567,7 +732,8 @@
   "texture": "4K",
   "faces": 15000,
   "credits": 65,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "2026-12-11: ore_incubator_1_fix.py — собран заново (две ванны, шины, провода дугой с изоляторами, плёнка film); 5378 тр."
  },
  "overseer_post": {
   "task": "01a25ef5-5700-79b5-a1ad-8296a296e047",
@@ -739,7 +905,8 @@
   "texture": "2K",
   "faces": 15000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "security_drone_fix.py: 4 винта узлами Prop_* (диски 0,45, одна высота), турель заново шар 0,2 + ствол 0,6 м горизонтально (Gun), прожектор Eye на боковых цапфах: стекло DroneLight + новое кольцо; точки muzzle, beam; 14906 тр."
  },
  "sewing_table": {
   "task": "01a257ae-ed2c-7e70-ab9b-b971d773619a",
@@ -788,6 +955,42 @@
   "credits": 65,
   "date": "2026-12-09",
   "blender": "загиб рельсов прижат к цилиндру в 15 см снаружи края крышки (было впритык); газоотвод разрезан по фланцу у трубы — колено отдельно от раструба (smelter3_fix.py). Файл получен экспортом GLB: model_url Tripo не отдавал; 2026-12-10 (замечания «тросик пропал и кривой; на чём держится лестница»): старые рваные тросы и шкив сняты, новый шкив с щеками и осью; лебёдка перенесена к подножию рельсов (y −1,535); два ровных натянутых троса через ручей шкива — к дужке бадьи (с гильзой) и к барабану лебёдки; головка рельсов поставлена на правый бык на две стойки с плитами, поперечиной и связью; 14 780 → decimate 13 949 (smelter3_rope_ladder.py)"
+ },
+ "stash_box_1": {
+  "task": "01a265db-12e4-79a6-8fa7-21eaa179b1f1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: stash_box_1_fix.py (stash_kit.py) — собран заново, фактуры с картинки: корпус 1,6×0,9×1,0 (4 доски по 0,25), крышка 0,9 не масштабирована, узел lid (ось по заднему верхнему ребру, −100° открыта), петли на заднем ребре, lid_chain натянута, круглые шляпки гвоздей; точки use, bubble; 3352 тр., карта 1024"
+ },
+ "stash_box_2": {
+  "task": "01a265de-dd0e-7761-9359-544521f66075",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4800,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: stash_box_2_fix.py (stash_kit.py) — собран заново, фактуры с картинки: 1,9×1,0×1,1, три полосы корпуса (перед, дно, зад) и три полосы крышки с обеих сторон, 4 угловые накладки, узлы lid (−100°), lid_chain; точки use, bubble; 4704 тр., карта 1024"
+ },
+ "stash_box_3": {
+  "task": "01a265e2-fd8d-76e0-9b72-fb9bce93ce97",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 6000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: stash_box_3_fix.py (stash_kit.py) — собран заново, фактуры с картинки: 2,2×1,1×1,2, накладка на наружной стороне крышки, уплотнитель по краю, замок 0,2 м с дужкой в ушке, рёбра только спереди и сзади, ржавчина приглушена; узлы lid (−100°), lid_stay; точки use, bubble; 3448 тр., карта 1024"
  },
  "stone_pile": {
   "src": "ledger",
@@ -870,7 +1073,8 @@
   "texture": "2K",
   "faces": 4400,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "2026-12-11: supply_box_fix.py — собран заново (ящик с лотком на 6 ячеек, крышка lid, цепь, столб с фонарём); 2538 тр."
  },
  "terminal": {
   "task": "01a257ae-daa3-7350-8f82-27831a9ee14d",
@@ -882,6 +1086,18 @@
   "faces": 5000,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "token_terminal": {
+  "task": "01a2616c-5fb3-7336-a748-f59159053c32",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "Blender: цоколь, корпус, экран, монетник, лоток с крышкой-узлом flap; 676 тр."
  },
  "tool_axe_1": {
   "src": "ledger",
@@ -900,7 +1116,8 @@
   "texture": "2K",
   "faces": 4000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "2026-12-11: tool_axe_2_fix.py — узлы, топорище тоньше, клеймо с двух сторон после упрощения; 3978 тр."
  },
  "tool_axe_3": {
   "task": "01a26124-f8e2-7573-8507-380e4a55e6e3",
@@ -911,7 +1128,8 @@
   "texture": "2K",
   "faces": 4000,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "2026-12-11: tool_axe_3_fix.py — виток шнура снят, трубка тоньше и матовая, лезвие и высоты по fix_ru; 3968 тр."
  },
  "tool_axe_rusty": {
   "src": "ledger",
@@ -940,6 +1158,18 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "2026-12-10 (замечания fix_ru: диск плоскостью вперёд, ось из передней грани): tool_cutter_1_fix.py — редуктор заново по осям, диск Ø15 см на оси спереди — узел disc, кожух на нижней половине; батарея — эталон bat_lead_low ×0,85, узел battery; провода с втулками, полосы хомута на батарею; 3982 тр."
+ },
+ "tool_cutter_2p": {
+  "task": "01a26170-7715-74f3-a3af-37e5ac254d37",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11 (пропорции по записи): tool_cutter_2p_fix.py — корпус 5 см на оси, ширина 20 см; точки grip_r, grip_l, battery, nozzle, stow; 3906 тр."
  },
  "tool_lantern": {
   "task": "01a25f09-24f0-782d-bcaa-1a2010d520ad",
@@ -970,7 +1200,20 @@
   "texture": "2K",
   "faces": 4400,
   "credits": 40,
-  "date": "2026-12-11"
+  "date": "2026-12-11",
+  "blender": "2026-12-11: tool_pick_2_fix.py — накладка и нижний болт, клюв 0,5 м, рукоять тоньше, клеймо; 3976 тр."
+ },
+ "tool_pick_3": {
+  "task": "01a26170-7b91-7331-829f-804345b1cd1b",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11 (пропорции по записи): tool_pick_3_fix.py — голова 55 × 7,4 см, долото 4,5 см, рукоять 4,8 см; узлы head/haft_a/haft_b; точки grip_r, grip_l, tip, stow; 3977 тр."
  },
  "tool_pick_stone": {
   "src": "ledger",
@@ -992,6 +1235,18 @@
   "date": "2026-12-10",
   "blender": "2026-12-10 (катушка — узел на гвозде): tool_rod_1_fix.py — жердь Tripo (плоская доска) и рваная банка заменены: жердь круглая 2,2 м Ø5→1,5 см, банка Ø9,2 × 7,5 см с 6 витками нити — узел reel на оси гвоздя, гвоздь со шляпкой; пустышки rod_1…4; 2168 тр."
  },
+ "tool_rod_2": {
+  "task": "01a26174-21f4-7528-a619-fdeceec52d77",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: tool_rod_2_fix.py — собрана заново (трубки rod_1…4, кольца на ушках, катушка reel, ткань); 1392 тр."
+ },
  "tool_shovel_1": {
   "src": "ledger",
   "task": "01a254c0-e668-738f-a433-171964cd1930",
@@ -999,6 +1254,30 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "tool_shovel_2": {
+  "task": "01a26170-6d2a-738c-9d23-699933fb1fdc",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11 (пропорции по записи): tool_shovel_2_fix.py — D-ручка 13 × 14 см с окном, ткань 14–24 см, черенок 4,7 см, полотно 26 см; узлы head/haft_a/haft_b; точки grip_r, grip_l, blade, step, stow; 3976 тр."
+ },
+ "tool_shovel_2p": {
+  "task": "01a26170-803e-7546-9355-177f415630e1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11: tool_shovel_2p_fix.py — черенок 5 × 67 см и D-ручка 12 см построены заново, матовая тёмная резина с concept.png; подножка 25 × 2,5 см; бока полотна прямо к острию на 37,5 см; узлы head/haft_a/haft_b; точки grip_r, grip_l, blade, step, stow; 3280 тр."
  },
  "tool_shovel_wood": {
   "src": "ledger",
@@ -1041,7 +1320,8 @@
   "texture": "2K",
   "faces": 2000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "правки в Blender: узлы, точки, дыры"
  },
  "wardrobe_1": {
   "task": "01a25f66-74b3-767b-8bd2-7a0c0083edac",
@@ -1190,7 +1470,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "правки в Blender: узлы, точки, дыры"
  },
  "worker_post": {
   "task": "01a25f09-109f-7471-92b4-8b1c9f13f99e",
@@ -1225,7 +1506,8 @@
   "texture": "2K",
   "faces": 10000,
   "credits": 40,
-  "date": "2026-12-10"
+  "date": "2026-12-10",
+  "blender": "правки в Blender: узлы, точки, дыры"
  },
  "worker_woodcutter_1": {
   "task": "01a260de-88e7-7942-8b48-70bcf02673d4",
@@ -1266,6 +1548,18 @@
   "family": "smart_mesh",
   "credits": 110,
   "date": "2026-12-08"
+ },
+ "wpn_steel_blade": {
+  "task": "01a26170-83de-7155-9766-9892c9317bf1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-11",
+  "blender": "2026-12-11 (пропорции по записи): wpn_steel_blade_fix.py — клинок 63 × 10 × 1,9 см, гарда 14 × 5 × 3 см, рукоять 19 × 4 см; точки grip_r, blade, stow; 3772 тр."
  },
  "yard_pole": {
   "task": "01a2579a-9541-7082-b18a-88e286e8dc7c",

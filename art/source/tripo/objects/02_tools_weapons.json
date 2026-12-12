@@ -79,7 +79,10 @@
    "right": "narrow view: the thin bright cutting edge faces the viewer, the handle goes straight down below it, blue tape in the middle",
    "back": "mirrored front: cutting edge at the left end, flat end at the right; same tape, no crack on this side",
    "left": "narrow view: the flat rusty end of the head faces the viewer, cutting edge hidden behind it, handle and tape below"
-  }
+  },
+  "function_en": "Swung with both hands in a level side blow at waist height: the left hand at the bottom end of the handle, the right hand on the blue tape in the middle. The narrow edge points right, the direction of the blow. Drawn at rest, standing upright.",
+  "layout_en": "Overall 72 cm tall, standing upright, head at the top. Head: a narrow iron head across the top, about 20 cm wide; the cutting edge at its right end, widening only a little; the flat plain butt at its left end. Handle: straight, from the bottom end up into the head, entering it from below about one third in from the left end, its top end hidden in the head. Tape: one band of five wide blue turns around the middle of the handle, the closed crack on the front showing above and below it.",
+  "check_en": "one narrow head with the edge at the right and a flat butt at the left; handle top hidden in the head; exactly one band of blue tape in the middle of the handle; nothing opposite the edge"
  },
  {
   "id": "tool_axe_stone",
@@ -162,7 +165,10 @@
    "right": "narrow view: the sharp end of the stone faces the viewer, held between the two halves of the split stick like a thin slice; wire and twine around the stick; knot stub hidden",
    "back": "mirrored front: chipped point at the left, blunt end at the right, knot stub on the right of the handle",
    "left": "narrow view: the small blunt end of the stone faces the viewer between the two halves; knot stub in the middle of the handle pointing at the viewer"
-  }
+  },
+  "function_en": "Swung with both hands in a level side blow: the left hand at the bottom end of the stick, the right hand in the middle, below the knot stub. The chipped stone point faces right, the direction of the blow; the split halves of the stick and the wire hold the stone from both sides. Drawn at rest, standing upright.",
+  "layout_en": "Overall 70 cm tall, standing upright, stone at the top. Stick: gently crooked, from the bottom end up; its top end split into a front half and a back half, both halves sticking a little above the stone. Stone: clamped crosswise between the halves, its chipped point sticking far out to the right, its blunt end just showing at the left. Wire: three thick turns around both halves above the stone and three below it. Twine: three yellow turns over the lower wire. Knot stub: on the left side of the stick, about two thirds of the way up, above where the right hand holds.",
+  "check_en": "one stone clamped in the split, point to the right; wire above and below the stone; yellow twine only under the lower wire; one knot stub on the left side above the middle of the stick"
  },
  {
   "id": "tool_axe_1",
@@ -236,7 +242,10 @@
    "right": "narrow view: the long curved cutting edge faces the viewer as a thin bright line, hanging in front of the top of the handle; copper wire partly hidden behind it",
    "back": "mirrored front: blade and its hanging corner at the left, thick welded end with the same bolt hole at the right",
    "left": "narrow view: the thick flat welded end of the head faces the viewer, copper wire and handle below it, the blade is hidden behind"
-  }
+  },
+  "function_en": "Swung with both hands in a level side blow: the left hand at the bottom end of the plank handle, the right hand in the middle. The wide bearded edge faces right, the direction of the blow; the handle sits in the welded back of the head, held by the copper wire under it. Drawn at rest.",
+  "layout_en": "Overall 80 cm long, head at the top, blade pointing right. Head: about 30 cm wide; the thick welded back at the left with the round bolt hole near its top; the wide blade to the right, its lower corner hanging far down as a beard, a deep curve leading from it back to the handle. Handle: a straight plank with flat facets, from the bottom end up into the welded back of the head, its top end hidden in it. Copper wire: five loose turns around the handle right under the head.",
+  "check_en": "one bearded blade pointing right with its corner hanging down; one bolt hole in the welded back; handle top hidden in the head; copper wire only right under the head"
  },
  {
   "id": "tool_axe_2",
@@ -261,13 +270,13 @@
   "summary_ru": "Лесной топор с вытянутым носком: полотно из листовой стали зажато тёмными щёками на двух болтах. Примета — щёки с болтами и бирюзовая обмотка.",
   "what_en": "Two-handed forest axe with a bolted sheet steel blade",
   "parts": [
-   "one flat blade of light sheet steel at the top, pointing right, straight edges and even bevels; the upper corner of the cutting edge is stretched up into a long narrow toe, the lower corner is short",
+   "one flat blade of light sheet steel at the top, pointing right, straight edges and even bevels; the upper corner of the cutting edge is stretched up into a long narrow toe, the lower corner is short; its rear end lies between the cheek plates, resting on the top of the handle",
    "two dark steel cheek plates, one on the front and one on the back, overlapping both the rear part of the blade and the top of the handle",
-   "exactly two large dark bolts through both cheek plates, one above the other",
+   "exactly two large dark bolts through both cheek plates, one above the other: the upper one through the rear of the blade, the lower one through the top of the handle",
    "one straight handle from an even flat wooden plank",
    "turquoise cloth wrapped around the lower part of the handle, six wide turns"
   ],
-  "proportions": "total length 0.8, about 3.3 times the head width. Cheek plates cover the left half of the head. Handle and edge slightly thickened for a game.",
+  "proportions": "total length 0.8, about 3.3 times the head width. Cheek plates cover the left half of the head. Handle about one twentieth of the total length thick, 4 cm, edge slightly thickened for a game.",
   "tones": [
    "steel blade",
    "cheek plates and bolts",
@@ -324,11 +333,12 @@
    "back": "mirrored front: blade and long toe at the left, the same cheek plate with two bolts at the right",
    "left": "narrow view: the flat rear of the head faces the viewer, three layers: cheek plate, handle top, cheek plate; bolt heads stick out at the left and right"
   },
-  "function_en": "Swung with both hands, the left hand on the cloth at the bottom end, the right hand higher on the handle; the long toe of the blade bites into a trunk.",
-  "layout_en": "Overall 80 cm tall, standing upright, head at the top; head 24 cm wide left to right, 6 cm thick with the cheek plates. Handle: a flat plank 4 cm wide, its wide face to the front, from the bottom end straight up into the head, 6 cm from the left end of the head; its top end hidden between the cheek plates, flush with their top. Cheek plates: over the left 12 cm of the head, from 63 to 77 cm high, one on the front face and one on the back face. Bolts: in the middle of the cheek plate, one above the other, 6 cm apart. Blade: clamped between the plates and sticking out 12 cm to the right of them; the cutting edge at its right end is 17 cm tall, its upper corner pulled up into the narrow toe 3 cm above the plates, its lower corner short, level with the bottom of the plates. Cloth: six turns on the handle from 3 to 25 cm above the bottom end.",
+  "function_en": "Swung with both hands in a level side blow: the left hand on the cloth at the bottom end, the right hand in the middle of the handle. The blade edge with its long toe faces right, the direction of the blow. The two cheek plates sandwich the rear of the blade on top of the handle: the upper bolt goes through the blade, the lower bolt through the handle, so neither can slip out. Drawn at rest, standing upright.",
+  "layout_en": "Overall 80 cm tall, standing upright, head at the top; head 24 cm wide left to right, 6 cm thick with the cheek plates. Handle: a flat plank 4 cm wide, its wide face to the front, from the bottom end straight up to 69 cm, 6 cm from the left end of the head; its top end hidden between the cheek plates. Cheek plates: over the left 12 cm of the head, from 63 to 77 cm high, one on the front face and one on the back face. Blade: its rear end between the plates from 69 to 77 cm, resting on the top of the handle, sticking out 12 cm to the right of the plates; the cutting edge at its right end is 17 cm tall, its upper corner pulled up into the narrow toe 3 cm above the plates, its lower corner short, level with the bottom of the plates. Bolts: in the middle of the cheek plates, one at 73 cm through the blade and one at 66 cm through the handle. Cloth: six turns on the handle from 3 to 25 cm above the bottom end.",
   "iso_en": "The flat side of the head with both bolts and the whole outline of the blade with its long toe are seen clearly; the handle stands upright below it.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the axe standing upright with the head at the top and the blade pointing right, the flat side of the head facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной головы к зрителю."
+  "fix_ru": "Механика: оба болта стояли посередине щёк, там же, где верх топорища, — полотно ничем не держалось. Теперь хвост полотна лежит между щёк на торце топорища: верхний болт через полотно, нижний через топорище. После картинки (2026-12-11): Топорище и тканевую обмотку сузить по ширине до 5 см (сейчас почти 8); щёки не трогать. Цвет дерева топорища приглушить: насыщенность −25 %, к середине #966B49. Толщина головы со щеками 6 см: проверить, что голова не плоская. На полотне мелкий рельефный знак кузнеца, без читаемых букв и без логотипа (метка мастера), без отдельного decal.",
+  "check_en": "exactly two bolts one above the other, the upper through the blade, the lower through the handle; handle top hidden between the plates; blade with the long upper toe pointing right; cloth only at the bottom of the handle"
  },
  {
   "id": "tool_axe_2p",
@@ -356,9 +366,9 @@
    "straw-coloured heat tint near the cutting edge, turning into one blue band along it",
    "one wide shallow groove along the blade on the front and the same on the back",
    "one short square hammer face on the left end of the head",
-   "one straight handle entering the middle of the head from below, fully covered in dark rubber cut from an old tyre"
+   "one straight handle entering the head from below where the hammer end meets the blade, fully covered in dark rubber cut from an old tyre"
   ],
-  "proportions": "total length 0.85, about 3 times the head width. Blade takes two thirds of the head width, hammer end one third. Handle thick, slightly thickened for a game.",
+  "proportions": "total length 0.85, about 3 times the head width. Blade takes two thirds of the head width, hammer end one third. Handle about one twentieth of the total length thick, 4.5 cm.",
   "tones": [
    "straw-tinted steel near the edge",
    "steel head and dark rubber",
@@ -410,11 +420,12 @@
    "back": "mirrored front: crescent blade at the left, hammer end at the right, the same groove and blue band",
    "left": "narrow view: the flat square hammer face looks at the viewer, dark handle below, upper and lower corners of the crescent just show behind it"
   },
-  "function_en": "Swung with both hands to split logs: the crescent blade splits the wood, the hammer end drives wedges.",
+  "function_en": "Swung with both hands to split logs: the left hand at the bottom end, the right hand in the middle. The crescent blade faces right, the direction of the blow, and splits the wood; the square hammer face at the left drives wedges. The handle enters the head from below where the hammer end meets the blade, its top flush with the top of the head. Drawn at rest, standing upright.",
   "layout_en": "Overall 85 cm tall, standing upright, head at the top; head 28 cm wide left to right, 7 cm thick. Handle: round, 4.5 cm thick, fully in dark rubber, from the bottom end straight up into the head, its top flush with the top of the head, 10 cm from the left end of the head, where the hammer end meets the blade. Hammer end: the left 9 cm of the head, a square 7 by 7 cm face looking left, from 72 to 79 cm high. Blade: the right 19 cm of the head, getting thinner to the right like a wedge; the crescent cutting edge at the right end is 20 cm tall, from 65 to 85 cm high, its corners curving back to the left. Groove: one along the middle of the blade on the front face and one on the back face. Straw tint 4 cm in from the edge, the blue band 1.5 cm wide right along the edge.",
   "iso_en": "The flat side of the head with the groove, the crescent edge with its blue band and the square hammer end are seen clearly above the dark handle.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the axe standing upright with the head at the top and the blade pointing right, the flat side of the head facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной головы к зрителю."
+  "fix_ru": "Только раскладка; камера плоской стороной головы к зрителю. После картинки (2026-12-11): рукоять входит в голову снизу там, где обух-молоток переходит в лезвие (а не «в середину головы»), вся в тёмной резине из старой шины.",
+  "check_en": "crescent blade at the right with the blue band along its edge; square hammer face at the left; handle entering the head from below where the hammer end meets the blade, its top flush, fully in dark rubber; one groove on each flat side of the blade"
  },
  {
   "id": "tool_axe_3",
@@ -439,12 +450,12 @@
   "summary_ru": "Облегчённый титановый топор: полотно сужается в загнутый вниз «клюв», в нём три отверстия облегчения. Рукоять — цельная труба с оранжевым паракордом.",
   "what_en": "Light two-handed titanium axe with a pointed down-curved blade",
   "parts": [
-   "one thin blade of dark titanium with a blue-violet sheen at the top; it is fixed to the right side of the tube at its top end, points right and narrows to a single pointed tip curved downward, its lower edge is sharpened",
+   "one thin blade of dark titanium with a blue-violet sheen at the top; its rear end is one short sleeve closed around the top of the tube and capped on top; the blade points right and narrows to a single pointed tip curved downward; its outer curved edge, running from the top down to the tip, is sharpened",
    "exactly three round holes in a row through the blade",
    "one straight graphite tube handle, a single piece from end to end",
    "orange paracord wrapped around the lower part of the handle, eight thick turns"
   ],
-  "proportions": "total length 0.9, about 3.2 times the head width. Holes get smaller toward the tip. Handle and edge slightly thickened for a game.",
+  "proportions": "total length 0.9, about 3.2 times the head width. Holes get smaller toward the tip. Handle about one twenty-second of the total length thick, 4 cm, edge slightly thickened for a game.",
   "tones": [
    "highlights on titanium",
    "titanium and graphite tube",
@@ -461,7 +472,8 @@
    "handle end sticking out of the top",
    "separate tip of another metal",
    "more than three holes",
-   "weld seams"
+   "weld seams",
+   "blade stuck on the side of the tube without a sleeve"
   ],
   "moving": [
    {
@@ -499,11 +511,12 @@
    "back": "mirrored front: the tip curves down at the left end, the same three holes, tube at the right",
    "left": "narrow view: plain round tube from top to bottom with the orange cord, the thin blade hidden behind it"
   },
-  "function_en": "Swung with both hands; the sharpened lower edge of the down-curved beak chops, the point bites into wood.",
-  "layout_en": "Overall 90 cm tall, standing upright, blade at the top. Handle: a round graphite tube 4 cm thick from the bottom end to 90 cm, its top end level with the top of the blade. Blade: a thin plate 1 cm thick, fixed to the right side of the top of the tube from 72 to 88 cm high, sticking out 24 cm to the right; it narrows to the right and its pointed tip curves down to 74 cm high at the right end; the sharpened edge is its lower edge. Holes: three in one row along the middle of the blade, 4, 3 and 2 cm across, from the tube toward the tip, with at least 2 cm of metal between them. Paracord: eight thick turns on the tube from 3 to 30 cm above the bottom end.",
+  "function_en": "Swung with both hands in a level side blow: the left hand on the paracord at the bottom end, the right hand in the middle. The sharpened outer curve of the beak faces right, the direction of the blow, and chops; the down-curved point bites into wood. The blade holds on the tube by its closed sleeve. Drawn at rest, standing upright.",
+  "layout_en": "Overall 90 cm tall, standing upright, blade at the top. Handle: a round graphite tube 4 cm thick from the bottom end up to 89 cm. Sleeve: the rear end of the blade, a short closed ring 5.5 cm across around the top of the tube from 74 to 90 cm, capped on top. Blade: a thin plate 1 cm thick, coming out of the right side of the sleeve from 76 to 90 cm, sticking out 24 cm to the right; it narrows to the right and its pointed tip curves down to 76 cm high at the right end; the sharpened edge is its outer curve, from the top of the blade down to the tip. Holes: three in one row along the middle of the blade, 4, 3 and 2 cm across, from the sleeve toward the tip, with at least 2 cm of metal between them. Paracord: eight thick turns on the tube from 3 to 30 cm above the bottom end.",
   "iso_en": "The flat side of the thin blade with its three holes and the down-curved tip is seen clearly at the top of the straight tube.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the axe standing upright with the blade at the top pointing right, the flat side of the blade facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной полотна к зрителю."
+  "fix_ru": "Механика: полотно было «прикреплено к боку трубы» без крепежа, а заточена нижняя кромка клюва — при боковом ударе вперёд идёт незаточенная спинка. Теперь хвост полотна — замкнутая гильза вокруг верха трубы с крышкой; заточена внешняя дуга, смотрящая в сторону удара. Убрано противоречие «труба до 90 см, верх вровень с полотном 88». После картинки (2026-12-11): Паракорд: убрать один виток, оставить 8 витков от 3 до 30 см от нижнего конца. Полотно сжать по горизонтали до 0,85 от гильзы, чтобы вылет был 24 см; конец острия поднять до 76 см от низа. Трубу сузить до 5 см, гильзу до 6,5 см; крышку сохранить. Трубу перекрасить в матовый графит без сине-фиолетового отлива: отлив только у полотна.",
+  "check_en": "blade holds on the tube by a closed sleeve, no open tube end on top; the sharpened edge is the outer curve facing right; exactly three holes getting smaller toward the tip; orange cord only at the bottom"
  },
  {
   "id": "tool_pick_stone",
@@ -592,7 +605,10 @@
    "right": "narrow view: the point of the sharp stone faces the viewer between the two halves of the split stick, side turns of the wire around it, blue tape near the bottom",
    "back": "mirrored front: sharp stone to the left, blunt wedge to the right, another wire X over the middle",
    "left": "narrow view: the blunt end of the wedge stone faces the viewer between the two halves, blue tape near the bottom"
-  }
+  },
+  "function_en": "Swung with both hands from over the right shoulder down in front: the left hand on the blue tape at the bottom end, the right hand in the middle of the stick. The long sharp stone at the right strikes rock; the blunt stone at the left balances it. Both stones are clamped in the split top of the stick and lashed with an X of wire. Drawn at rest, standing upright.",
+  "layout_en": "Overall 80 cm tall, standing upright, head at the top in a clear T. Stick: straight, from the bottom end up; its top end split into a front half and a back half, both halves sticking a little above the stones. Head: 40 cm wide; the long sharp stone sticking out to the right, tapering to a point; the shorter blunt wedge stone sticking out to the left. Wire: one big X over the stones and the split on the front and one on the back. Tape: five blue turns near the bottom end.",
+  "check_en": "two stones in a clear T, the sharp one to the right, the blunt one to the left; one wire X on the front and one on the back; blue tape only near the bottom end"
  },
  {
   "id": "tool_pick_1",
@@ -676,7 +692,10 @@
    "right": "narrow view: the pick point faces the viewer in the centre, the wider adze blade shows a little behind it at both sides; clamp and square handle below",
    "back": "mirrored front: pick to the left, adze to the right, weld seams and clamp the same",
    "left": "narrow view: the wide horizontal edge of the adze faces the viewer, twice as wide as the handle; clamp and handle below"
-  }
+  },
+  "function_en": "Swung with both hands from over the right shoulder down in front: the left hand at the bottom end, the right hand in the middle. The four-sided pick at the right breaks rock and pries scrap; the adze at the left, its edge running front to back across the swing, chops roots. The handle sits in the forged socket, the ochre clamp under it. Drawn at rest, standing upright.",
+  "layout_en": "Overall 90 cm tall, standing upright, head at the top in a clear T, 50 cm wide. Socket: in the middle of the head, the handle entering it from below and hidden in it. Right arm: a four-sided pick, keeping its thickness, then narrowing to a bright point. Left arm: flattening into a short wide adze blade whose straight edge runs from front to back. Handle: a square bar with knife-cut facets from the bottom end up into the socket. Clamp: one narrow ochre pipe clamp right under the socket.",
+  "check_en": "pick point at the right, adze at the left with its edge running front to back; handle top hidden in the socket; one narrow ochre clamp right under the socket"
  },
  {
   "id": "tool_pick_2",
@@ -709,7 +728,7 @@
    "one straight wooden handle from a plank, ending under the head bar, between the cheek plates",
    "turquoise cloth wrapped around the lower part of the handle, six wide turns"
   ],
-  "proportions": "total length 0.9, head 0.5 wide: a little more than half of the length. Clear T shape, head almost straight, chisel side no wider than the bar. Handle slightly thickened for a game.",
+  "proportions": "total length 0.9, head 0.5 wide: a little more than half of the length. Clear T shape, head almost straight, chisel side no wider than the bar. Handle slim: about one twentieth of the total length thick, 4.5 cm.",
   "tones": [
    "steel head",
    "cheek plates and bolts",
@@ -762,17 +781,19 @@
    "back": "mirrored front: pick to the left, chisel to the right, the same cheek plate with two bolts",
    "left": "narrow view: the short vertical chisel edge faces the viewer between the two cheek plates; handle and cloth below"
   },
-  "function_en": "Swung with both hands overhead; the pick point breaks rock, the chisel side splits it.",
+  "function_en": "Swung with both hands from over the right shoulder down in front: the left hand on the cloth at the bottom end, the right hand in the middle. The pick point at the right breaks rock, the chisel at the left splits it. The cheek plates press the head bar onto the top of the handle: one bolt through the bar, one through the handle. Drawn at rest, standing upright.",
   "layout_en": "Overall 90 cm tall, standing upright, head at the top; head 50 cm wide left to right, 7 cm thick with the cheek plates. Handle: a flat plank 4.5 cm wide, its wide face to the front, centred under the head, from the bottom end up to 84 cm, ending right under the head bar between the cheek plates. Head bar: one straight bar 6 cm tall across the top from 84 to 90 cm, centred on the handle; the right 25 cm tapers to a point, the left 25 cm stays narrow and ends in a straight vertical chisel edge 5 cm tall. Cheek plates: 10 cm wide, centred, from 74 to 90 cm high, one on the front and one on the back, holding the bar and the top of the handle. Bolts: one through the bar at 87 cm, one through the handle at 78 cm. Cloth: six turns from 3 to 25 cm above the bottom end.",
   "iso_en": "The clear T: the long straight head across the top with the point to the right and the chisel to the left, the cheek plates with two bolts in the middle, the handle upright below.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the pickaxe standing upright with the head across the top, the flat side of the cheek plates facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной к зрителю."
+  "fix_ru": "Только раскладка; камера плоской стороной к зрителю. После картинки (2026-12-11): Переднюю щеку сделать сплошной пластиной 10 см шириной от 74 до 90 см: закрыть вырез над топорищем, нижний болт (78 см) посадить на щеку, как у tool_axe_2. Головной брус сжать по горизонтали к центру до 50 см во всю ширину; щёки не трогать, острие и долото сохранить. Топорище и обмотку сузить до 5–5,5 см. Цвет дерева приглушить: насыщенность −25 %, к #966B49.",
+  "check_en": "straight head bar across the top, point at the right, narrow chisel at the left; exactly two bolts, one through the bar and one through the handle below it; handle ends under the bar between the plates; cloth only at the bottom"
  },
  {
   "id": "tool_pick_2p",
   "name": "Кирка, тир 2+",
   "priority": "P2",
-  "status": "ready",
+  "status": "needs_decision",
+  "question": "Какой формы вторая сторона кирки 2+: узкое долото, как у pick_2 (взято пока), или другая? Решение пользователя, q-018.",
   "source": [
    "«Каталог» 3.1, таблица «Вид», строка «Кирка, 2+»",
    "«Каталог» 3.1, «Взаимодействие», строка «Кирки»: 0,95 / 0,55 м",
@@ -799,7 +820,7 @@
    "one handle fully covered in dark rubber cut from an old tyre",
    "one steel cap on the bottom end of the handle"
   ],
-  "proportions": "total length 0.95, head 0.55 wide: a little more than half of the length. Clear T shape, the pick side bends down much more than the chisel side. Handle slightly thickened for a game.",
+  "proportions": "total length 0.95, head 0.55 wide: a little more than half of the length. Clear T shape, the pick side bends down much more than the chisel side. Handle slim: about one twentieth of the total length thick, 4.5 cm.",
   "tones": [
    "rubbed edges and straw tint on the steel",
    "steel head and dark rubber",
@@ -836,7 +857,7 @@
    "tip",
    "stow"
   ],
-  "note": "Второй конец головы в карточке не описан: взято узкое долото, как у тира 2, — силуэтный тест требует Т, а побежалость «на концах». Толщина не задана: 0,06 м × 1,2 по приливу.",
+  "note": "Вид второй стороны кирки 2+ в Каталоге не назван: узкое долото, как у pick_2, ждёт подтверждения пользователя (q-018). Второй конец головы в карточке не описан: взято узкое долото, как у тира 2, — силуэтный тест требует Т, а побежалость «на концах». Толщина не задана: 0,06 м × 1,2 по приливу.",
   "materials": [
    "rubber",
    "alloy_steel"
@@ -847,11 +868,12 @@
    "back": "mirrored front: steep pick to the left, chisel to the right, the same thick middle and blue ends",
    "left": "narrow view: the blue chisel edge faces the viewer in front of the thick middle, rib on top; dark handle and steel cap below"
   },
-  "function_en": "Swung with both hands overhead; the down-curved pick point breaks rock, the chisel side splits it.",
+  "function_en": "Swung with both hands from over the right shoulder down in front: the left hand at the steel cap end, the right hand in the middle. The down-curved pick at the right breaks rock, the almost level chisel at the left splits it. The handle goes into the swelling from below and does not come out of the top. Drawn at rest, standing upright.",
   "layout_en": "Overall 95 cm tall, standing upright, head at the top; head 55 cm wide left to right. Handle: round, 4.5 cm thick, in dark rubber, centred under the head, from 4 cm up into the swelling; one steel cap on the bottom end, from 0 to 4 cm. Swelling: in the middle of the head, 12 cm wide, 10 cm tall and 7 cm thick, from 85 to 95 cm high, the handle enters it from below and does not come out of the top. Rib: along the top edge of the whole head. Pick: the right 22 cm, its point curving down to 80 cm high at the right end. Chisel: the left 22 cm, almost level, ending in a straight vertical edge 4 cm tall. Heat tint: the outer 8 cm of each end blue, straw toward the middle.",
   "iso_en": "The T shape with the steep down-curved pick to the right, the level chisel to the left and the thick middle; the rubber handle with its steel cap below.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the pickaxe standing upright with the head across the top, the flat side of the head facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной к зрителю."
+  "fix_ru": "Только раскладка; камера плоской стороной к зрителю.",
+  "check_en": "pick at the right curving down much more than the chisel at the left; handle enters the swelling from below, not out of the top; steel cap on the bottom end; blue tint on both ends"
  },
  {
   "id": "tool_pick_3",
@@ -883,7 +905,7 @@
    "one straight graphite tube handle fixed into the middle of the head from below",
    "orange paracord wrapped around the lower part of the handle, eight thick turns"
   ],
-  "proportions": "total length 0.95, head 0.55 wide: a little more than half of the length. Clear T shape. The tungsten cone takes one fifth of the head width. Handle slightly thickened for a game.",
+  "proportions": "total length 0.95, head 0.55 wide: a little more than half of the length. Clear T shape. The tungsten cone takes one fifth of the head width. Handle slim: a round tube 4 cm thick, about one twentieth of the total length.",
   "tones": [
    "highlights on titanium",
    "near-black tungsten and graphite tube",
@@ -922,7 +944,6 @@
   ],
   "note": "Число вырезов не задано: взято два, по одному на сторону. Второй конец головы не описан: долото, как у тира 2. Толщина не задана: 0,05 м × 1,2.",
   "materials": [
-   "cast_iron",
    "clean_steel",
    "rope",
    "titanium",
@@ -934,11 +955,12 @@
    "back": "mirrored front: black cone at the left end, chisel at the right end, the same two cutouts",
    "left": "narrow view: the chisel edge faces the viewer, cone hidden; tube and orange cord below"
   },
-  "function_en": "Swung with both hands overhead; the tungsten cone on the pick breaks hard rock, the chisel side splits it.",
+  "function_en": "Swung with both hands from over the right shoulder down in front: the left hand on the paracord at the bottom end, the right hand in the middle. The tungsten cone on the pick at the right breaks hard rock, the chisel at the left splits it. The tube goes into the head from below. Drawn at rest, standing upright.",
   "layout_en": "Overall 95 cm tall, standing upright, head at the top; head 55 cm wide left to right, 5 cm tall in the middle and 6 cm thick. Handle: a round graphite tube 4 cm thick, centred, from the bottom end up into the middle of the head, not coming out of the top. Cutouts: one long slot in each half of the head, 12 cm long and 2 cm tall, 3 cm from the tube, through from front to back. Pick: the right half, curving slightly down; the near-black cone is its last 11 cm, ending at 86 cm high; the crimped ring sits where the cone meets the titanium. Chisel: the left half, ending in a straight vertical edge 4 cm tall. Paracord: eight thick turns on the tube from 3 to 30 cm above the bottom end.",
   "iso_en": "The slim T head with its two slots, the black cone with its ring at the right end and the chisel at the left end; the tube with the orange cord below.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the pickaxe standing upright with the head across the top, the flat side of the head facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной к зрителю."
+  "fix_ru": "Только раскладка; камера плоской стороной к зрителю.\nПосле картинки (2026-12-11): Голову по X сжать в ~0,68 раза до 55 см.\nРукоять утончить до 4,5–5 см (≈ 1/20 длины).\nЛезвие долота сузить до 4–5 см.\nОстатки после Blender (2026-12-12), чинить позже: толщина по Y 7,5 см вместо 6.",
+  "check_en": "near-black cone only on the right end with one crimped ring; narrow chisel at the left; exactly two slots, one each side of the tube; tube does not come out of the top"
  },
  {
   "id": "tool_shovel_wood",
@@ -1029,7 +1051,11 @@
    "right": "narrow view: thin board at the left, stick touching it at the right, board thins to a wedge at the top; the round end of the T-handle faces the viewer at the bottom",
    "back": "the stick lies over the lower half of the board, wire bands around both, plain board above, blue end partly behind the stick; T-handle at the bottom",
    "left": "narrow view: thin board at the right, stick at the left; the round end of the T-handle faces the viewer at the bottom"
-  }
+  },
+  "function_en": "Held with the right hand on the T-handle at the bottom end and the left hand in the middle of the stick. The thin wedge edge of the board is pushed into the ground; the foot presses on the blue lower end of the board, left or right of the stick, then the soil is levered off. The board lies against the front of the stick, so prying pushes it onto the stick. Drawn at rest, standing upright, blade up.",
+  "layout_en": "Overall 120 cm tall, standing upright, board at the top. Board: a flat rectangle about 14 cm wide, the top quarter of the length; its upper end hewn into a thin wedge edge; its lower end painted blue. Stick: lying against the back of the board over its lower half, then straight down to the bottom end. Wire: lashing the board to the stick. T-handle: one short stick across the bottom end, lashed with four turns of wire.",
+  "check_en": "board on the front of the stick, wedge edge at the top; blue lower end with free board left and right of the stick for the foot; two wire bands board-to-stick; T-handle across the bottom end",
+  "fix_ru": "Blender: на картинке доска привязана к черенку одной обмоткой у верхнего конца черенка — при отвале земли она ходит как на шарнире. Добавить вторую обмотку из трёх витков проволоки над синим торцом (как в parts: две обмотки)."
  },
  {
   "id": "tool_shovel_1",
@@ -1112,7 +1138,10 @@
    "right": "narrow view: thin slightly curved blade edge at the top, its hollow side toward the left, pole behind it at the right; the round end of the T-handle faces the viewer",
    "back": "plain rusty bulging back of the blade, the pole end overlaps its lower middle, two rivet ends on the pole; T-handle at the bottom",
    "left": "narrow view: thin curved blade edge, hollow side toward the right, pole at the left; the round end of the T-handle faces the viewer"
-  }
+  },
+  "function_en": "Held with the right hand on the T-handle and the left hand in the middle of the shaft. The rounded point is pushed into the ground, the foot presses on the flat shoulder of the blade beside the shaft, then the soil is levered off. The blade is riveted to the front of the shaft with two nail rivets. Drawn at rest, standing upright, point up.",
+  "layout_en": "Overall 130 cm tall, standing upright, blade at the top, point up. Blade: cut from a road sign, about 25 cm wide, the top quarter of the length; rounded point up, straight shoulders at its lower edge, hollow side to the front. Shaft: a straight pole behind the blade, its top end reaching to the middle of the blade, two rivets through the lower middle of the blade into it. T-handle: one wooden crossbar at the bottom end.",
+  "check_en": "rounded point up, straight shoulders free left and right of the shaft for the foot; exactly two rivets one above the other; stripes only on the front; T-handle at the bottom"
  },
  {
   "id": "tool_shovel_2",
@@ -1129,7 +1158,7 @@
   "family": "smith",
   "kind": "tool",
   "size_m": [
-   0.25,
+   0.26,
    0.1,
    1.3
   ],
@@ -1143,7 +1172,7 @@
    "one closed D-shaped handle bent from steel tube at the bottom end",
    "turquoise cloth wrapped around the shaft right above the D-handle, five wide turns"
   ],
-  "proportions": "total length 1.3, about 5 times the blade width. The blade takes a little over one quarter of the length and is 1.4 times longer than wide. D-handle about half as wide as the blade. Shaft slightly thickened for a game.",
+  "proportions": "total length 1.3, about 5 times the blade width. The blade takes a little over one quarter of the length and is 1.4 times longer than wide. D-handle about half as wide as the blade. Shaft 4.5 cm thick, round, slim.",
   "tones": [
    "steel blade",
    "socket",
@@ -1198,11 +1227,12 @@
    "back": "smooth bulging back of the blade without rib, dark socket without rivets, shaft, cloth, the same open D-handle",
    "left": "narrow view: thin curved blade edge with the hollow side toward the right, the D-handle edge-on as one straight tube"
   },
-  "function_en": "Held with one hand on the D-handle and one on the shaft; the foot pushes on the blade shoulder to drive the point into the ground.",
+  "function_en": "Held with the right hand in the D-handle and the left hand in the middle of the shaft. The point is pushed into the ground, the foot presses on the straight blade shoulder beside the socket, then the soil is levered off. Drawn at rest, standing upright, point up.",
   "layout_en": "Overall 130 cm tall, standing upright, blade at the top, point up. Blade: 26 cm wide and 36 cm tall, from 94 to 130 cm; straight shoulders at 94 cm, sides narrowing to the point; curved so the hollow side faces the front, 3 cm deep; the rib runs up the middle of the front from the socket to near the point. Socket: from 80 to 94 cm, a tapered sleeve 6 cm wide at the blade and 4.5 cm at the bottom, two rivets on its front, one above the other. Shaft: round, 4.5 cm thick, from 14 to 80 cm. D-handle: from 0 to 14 cm, 13 cm wide, two arms from the shaft end down to one straight crossbar at the bottom, an open hole between them. Cloth: five turns on the shaft from 14 to 24 cm.",
   "iso_en": "The hollow front of the pointed blade with its rib, the socket with two rivets, the long shaft and the open D-handle at the bottom are all seen clearly.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the spade standing upright with the point at the top, the hollow front of the blade facing the viewer.",
-  "fix_ru": "Только раскладка; камера полым полотном к зрителю."
+  "fix_ru": "Только раскладка; камера полым полотном к зрителю.\nПосле картинки (2026-12-11): D-ручку сузить до 13 см и опустить до 14 см в высоту, окно открытым.\nПолосу ткани сжать до 14–24 см от верха черенка.\nОстатки после Blender (2026-12-12), чинить позже: толщина 10,7 см вместо 10.",
+  "check_en": "pointed blade with straight shoulders free beside the socket; exactly two rivets on the socket; closed D-handle at the bottom with an open hole; cloth right above the D-handle"
  },
  {
   "id": "tool_shovel_2p",
@@ -1230,7 +1260,7 @@
    "the right side edge of the blade sharpened to a bevel",
    "one wide flat foot step, a thick shelf standing out to the front and back, along the lower edge of the blade, to the right and left of the shaft",
    "blue heat tint along the cutting edges",
-   "one straight shaft fixed to the middle of the lower edge of the blade, covered in dark tyre rubber",
+   "one straight shaft fixed to the middle of the lower edge of the blade, covered in dark tyre rubber; the rubber-covered shaft goes straight up into the underside of the foot step, no separate socket or sleeve",
    "one closed D-shaped handle of thick dark rubber at the bottom end"
   ],
   "proportions": "total length 1.2, about 4.8 times the blade width, stockier than an ordinary spade. The blade takes a little under one third of the length. The foot step is as wide as the blade. Shaft and handle slightly thickened for a game.",
@@ -1283,11 +1313,12 @@
    "back": "mirrored front: the sharpened edge is at the left, foot step along the lower edge, dark shaft and D-handle",
    "left": "narrow view: the blunt thin edge faces the viewer, the end of the foot step sticks out to both sides; D-handle edge-on"
   },
-  "function_en": "Held with one hand on the D-handle and one on the shaft; the foot stands on the wide step to drive the sharp blade into the ground, the sharpened side edge chops roots.",
-  "layout_en": "Overall 120 cm tall, standing upright, blade at the top, point up. Blade: 25 cm wide and 37 cm tall, from 83 to 120 cm, its sides narrowing in straight lines to the point; the bevel runs along its right edge; blue tint along both edges. Foot step: along the whole lower edge of the blade at 81 to 83 cm, 25 cm wide, sticking out 4 cm to the front and 4 cm to the back, with the shaft coming out of its middle. Shaft: round, 4.5 cm thick, in dark rubber, from 14 to 81 cm, fixed to the middle of the step. D-handle: from 0 to 14 cm, 12 cm wide, thick dark rubber, two arms down to one straight crossbar at the bottom, an open hole between them.",
+  "function_en": "Held with the right hand in the D-handle and the left hand in the middle of the shaft. The foot stands on the wide step at the lower edge of the blade to drive the sharp point into the ground; the sharpened right edge chops roots. Drawn at rest, standing upright, point up.",
+  "layout_en": "Overall 120 cm tall, standing upright, blade at the top, point up. Blade: 25 cm wide and 37 cm tall, from 83 to 120 cm, its sides narrowing in straight lines to the point; the bevel runs along its right edge; blue tint along both edges. Foot step: along the whole lower edge of the blade at 81 to 83 cm, 25 cm wide, sticking out 4 cm to the front and 4 cm to the back, with the shaft coming out of its middle. Shaft: round, 4.5 cm thick, in dark rubber, from 14 to 81 cm, fixed to the middle of the step: the rubber-covered shaft goes straight up into the underside of the foot step, no separate socket or sleeve. D-handle: from 0 to 14 cm, 12 cm wide, thick dark rubber, two arms down to one straight crossbar at the bottom, an open hole between them.",
   "iso_en": "The pointed blade with the bevel along its right edge, the thick foot step sticking out under it to the front and back, the dark shaft and the D-handle are seen clearly.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the spade standing upright with the point at the top, the flat front of the blade facing the viewer and the foot step showing its top.",
-  "fix_ru": "Только раскладка; камера плоской стороной к зрителю, подножка видна сверху."
+  "fix_ru": "Только раскладка; камера плоской стороной к зрителю, подножка видна сверху.\nПосле картинки (2026-12-11): D-ручку сузить до 12 см шириной, окно открытым.\nПодножку сузить до ширины полотна 25 см и утончить до 2–2,5 см.\nЧеренок утончить до 5 см и удлинить до 67 см.\nЧеренок и D-ручку перекрасить в матовую тёмную резину, убрать спиральную фактуру.\nБока полотна свести к острию на длине 37 см.",
+  "check_en": "step along the whole lower edge of the blade, sticking out front and back; bevel only on the right edge; shaft in dark rubber from the middle of the step; closed rubber D-handle at the bottom"
  },
  {
   "id": "tool_rod_1",
@@ -1350,6 +1381,7 @@
    "grip_r",
    "grip_l",
    "tip",
+   "reel",
    "stow"
   ],
   "note": "Ширина с катушкой не задана: банка 0,075 м × 1,2 и гвоздь. Акцент карточки — белое перо — на поплавке. Вещь почти в 50 раз длиннее толщины: если Tripo сломает жердь, взять из генерации низ с катушкой, а жердь вытянуть в Blender. `stow` — по правилу «Каталог» 1.6.",
@@ -1364,11 +1396,12 @@
    "back": "mirrored front: the can sticks out to the left, nail head at its left end",
    "left": "narrow view: the pole in front, the edge of the round can shows behind it at both sides"
   },
-  "function_en": "Held at the thick lower end in both hands; the line is wound on the tin can turning on the nail and goes up to the tip.",
+  "function_en": "Held in both hands at the thick lower end: the right hand at the tin can reel, the left hand above it. The can turns on the nail and is wound by the fingers; the line goes from the can up along the pole to the tip. Cast over the right shoulder; the pole bends when a fish pulls. Drawn at rest, standing upright.",
   "layout_en": "Overall 2.2 m tall, standing upright, tip at the top. Pole: round, 5 cm thick at the bottom end, tapering evenly to 1.5 cm at the tip. Reel: one tin can 9 cm across and 7 cm long on the right side of the pole, its centre 37 cm above the bottom end, its round ends looking left and right; one nail goes through the centre of the can from right to left into the pole, its head on the right end of the can; the can stands 1 cm off the pole so it can turn. Thread: six thick turns around the middle of the can. Hands hold the pole below and above the can, from 5 to 60 cm; above that the pole is bare up to the tip.",
   "iso_en": "The whole length of the thin pole is in frame; near the bottom the can sticks out to the right with the thread turns and the nail head clearly seen.",
   "camera_en": "Seen from the front and slightly from above, the rod standing upright with the tip at the top and its whole length in frame, the can sticking out to the right.",
-  "fix_ru": "Только раскладка; камера спереди, удочка целиком в кадре."
+  "fix_ru": "Только раскладка; камера спереди, удочка целиком в кадре.",
+  "check_en": "one can on the right side of the pole turning on one horizontal nail, 1 cm off the pole; thread only on the can; no rings, no crank, no line at the tip; pole tapers evenly to a thin tip"
  },
  {
   "id": "bobber",
@@ -1426,10 +1459,11 @@
    "back": "the same as front: flat side of the feather, cork, thread, nut",
    "left": "the same as the right view: thin edge of the feather, cork, thread, nut"
   },
-  "function_en": "Floats on the water at the end of the line; the feather sticks up so the bite is seen.",
+  "function_en": "Floats upright on the water at the end of the line: the nut pulls the cork down so the feather stands up, and it dips when a fish bites. The line from the rod tip is tied to the top of the cork at the foot of the feather.",
   "layout_en": "Overall 20 cm tall, standing upright. Cork: a cylinder 3.5 cm across, from 3.5 to 10 cm high. Feather: its quill stuck into the middle of the top of the cork, the feather rising from 10 to 20 cm, the flat vane facing the front. Thread: a short thick piece from the middle of the bottom of the cork, 1.5 cm long. Nut: one hex nut 2.5 cm across hanging on the thread, from 0 to 2 cm high, centred under the cork.",
   "iso_en": "The flat vane of the feather, the cork under it and the nut hanging close below are all seen in one upright line.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "one cork with one white feather upright in its top; one hex nut close under the cork on a short thread; nothing else"
  },
  {
   "id": "tool_rod_2",
@@ -1454,12 +1488,12 @@
   "summary_ru": "Телескопическое удилище из стальных трубок с фабричной катушкой и кольцами-пропускниками. В покое складывается до 0,9 м.",
   "what_en": "Telescopic steel fishing rod with a factory reel, fully extended",
   "parts": [
-   "exactly four light steel tubes in one straight line, the thickest at the bottom, each next tube thinner and sliding out of the one below",
+   "exactly four light grey steel tubes in one straight line, the bottom tube only as thick as a thumb, each next tube a little thinner and sliding out of the one below",
    "exactly four metal line rings on the right side of the rod, one at the upper end of each tube",
    "one dark factory-made fishing reel on the right side of the thickest tube near its lower end, its crank handle on the front",
-   "turquoise cloth wrapped around the grip below and above the reel, six wide turns"
+   "turquoise cloth wrapped around the grip: two short bands of three wide turns each, one below and one above the reel"
   ],
-  "proportions": "total length 2.4, very long and thin; tubes are twice as thick as real ones. The thickest bottom tube is 0.9 of the 2.4 length, the other three are 0.5 each. The reel is 2.5 times wider than the thickest tube and sits at one tenth of the length from the bottom.",
+  "proportions": "A very slender rod: total length 2.4, the bottom tube is only as thick as a thumb, about 5 cm, each upper tube a little thinner; light grey steel tubes, not bronze. The bottom tube is 0.9 of the length, the other three 0.5 each. The reel sits low, 24 cm from the butt end, sticking out only a hand's width; the cloth wraps are two short bands at 8-18 cm and 30-40 cm from the butt. No end cap, no collars.",
   "tones": [
    "steel tubes",
    "reel",
@@ -1474,7 +1508,10 @@
    "loose fishing line",
    "curved rod",
    "second reel",
-   "cork grip"
+   "cork grip",
+   "end cap",
+   "collars",
+   "bronze"
   ],
   "separate": [
    "заводской оранжевый поплавок — `bobber_2`",
@@ -1494,29 +1531,31 @@
    "grip_r",
    "grip_l",
    "tip",
+   "reel",
    "stow"
   ],
   "variants": [
    "сложенная, 0,9 м («Каталог» 3.1, 4.2): колена вдвинуть друг в друга в Blender, отдельно не генерировать"
   ],
-  "conflicts": "В карточке акцент — оранжевый поплавок, а это отдельная модель; «Каталог» 1.9 даёт тиру 2 бирюзовую обмотку, ткань есть в рецепте. Самой удочке взята бирюза.",
-  "note": "Число трубок и колец не задано: взято четыре по костям `rod_1…4`. Вынос катушки: 0,13 м × 1,2. Нижнее колено 0,9 м, остальные по 0,5 м: так удочка складывается до 0,9 м по карточке.",
+  "conflicts": "В карточке акцент — оранжевый поплавок, а это отдельная модель; «Каталог» 1.9 даёт тиру 2 бирюзовую обмотку, ткань есть в рецепте. Самой удочке взята бирюза. Рецепт «Каталога» (537) и «Схемы» 9 даёт удочке одну доску, а на модели дерева нет: доска идёт на изготовление, на модели не видна.",
+  "note": "Число трубок и колец не задано: взято четыре по костям `rod_1…4`. Вынос катушки 9 см, ширина ладони (приёмка картинки 2026-12-11; прежнее 0,13 м × 1,2 вышло слишком выступающим). Толщина нижней трубки допустима ≈ 5 см (было 3,5 см; верхние по 4,4 / 3,8 / 3,2 см, «чуть тоньше»); цвет труб светло-серая сталь, не бронза; без торцевой заглушки и без муфт на стыках. Нижнее колено 0,9 м, остальные по 0,5 м: так удочка складывается до 0,9 м по карточке.",
   "materials": [
    "clean_steel",
    "cast_iron",
    "cloth"
   ],
   "views": {
-   "front": "four tubes in one line, thin tip up; four rings along the right side, dark reel at the lower right, crank on the side toward the viewer, turquoise cloth above and below the reel",
+   "front": "four tubes in one line, thin tip up; four rings along the right side, dark reel at the lower right, its crank handle on the front, turquoise cloth above and below the reel",
    "right": "narrow view: the rings and the reel face the viewer in front of the tubes, the crank sticks out to the left",
    "back": "mirrored front: rings along the left side, reel at the lower left, crank hidden behind the reel",
    "left": "narrow view: plain tubes and cloth in front, the reel shows a little behind them, the crank sticks out to the right"
   },
-  "function_en": "Held at the bottom tube with the cloth grip; the crank turns the reel, the line runs from the reel through the four rings to the tip.",
-  "layout_en": "Overall 2.4 m tall, standing upright, tip at the top, all four tubes in one straight line. Tubes: from 0 to 90 cm, 3.5 cm thick; from 90 to 140 cm, 2.8 cm; from 140 to 190 cm, 2.1 cm; from 190 to 240 cm, 1.4 cm. Rings: on the right side, one at the upper end of each tube, at 90, 140, 190 and 240 cm, each standing 2 cm off the tube. Reel: on the right side of the bottom tube, its foot fixed to the tube at 24 cm, the reel body 9 cm out to the right; its crank handle on the front of the reel. Cloth: on the bottom tube, three turns from 8 to 18 cm and three turns from 30 to 40 cm, below and above the reel foot.",
+  "function_en": "Held at the bottom tube: the right hand at the reel, the left hand above it. The crank on the front turns the reel; the line runs from the reel through the four rings on the right side to the tip. The tubes slide into each other to fold. Drawn at rest, fully extended, standing upright.",
+  "layout_en": "Overall 2.4 m tall, standing upright, tip at the top, all four tubes in one straight line. Tubes, light grey steel: from 0 to 90 cm, 5 cm thick; from 90 to 140 cm, 4.4 cm; from 140 to 190 cm, 3.8 cm; from 190 to 240 cm, 3.2 cm; no end cap on the butt and no collars at the joints. Rings: on the right side, one at the upper end of each tube, at 90, 140, 190 and 240 cm, each standing 2 cm off the tube. Reel: on the right side of the bottom tube, its foot fixed to the tube at 24 cm, the reel body 9 cm out to the right, a hand's width; its crank handle on the front of the reel. Cloth: on the bottom tube, two short bands, three turns from 8 to 18 cm and three turns from 30 to 40 cm, below and above the reel foot.",
   "iso_en": "The whole length of the rod is in frame; the four rings along its right side and the reel with its crank near the bottom are seen clearly.",
   "camera_en": "Seen from the front and slightly from above, the rod standing upright with the tip at the top and its whole length in frame, the rings and the reel on its right side.",
-  "fix_ru": "Только раскладка; камера спереди, удочка целиком в кадре."
+  "fix_ru": "Только раскладка; камера спереди, удочка целиком в кадре.\nПосле картинки (2026-12-11): 🔁 картинка переделывается: очень тонкое удилище, нижняя трубка толщиной с большой палец (≈ 5 см), верхние чуть тоньше; трубки светло-серой стали, не бронза; катушка низко, в 24 см от комля, выступает на ширину ладони; ткань двумя короткими полосами на 8–18 и 30–40 см от комля; без торцевой заглушки и без муфт.\nПосле картинки (2026-12-11): ✏️ картинка принята, правки в Blender (высоты от комля):\n1) Трубки построить заново цилиндрами светло-серой стали, текстуру с картинки: 0–0,90 м Ø5 см; 0,90–1,40 Ø4,4; 1,40–1,90 Ø3,8; 1,90–2,40 Ø3,2; общая длина 2,40 м; узлы rod_1…4 под кости и складывание до 0,9 м.\n2) Муфты на стыках удалить: каждое кольцо крепить коротким сварным ушком к верхнему концу своей трубки (0,90 / 1,40 / 1,90 / 2,40 м), кольцо в 2 см от трубки.\n3) Кольца повернуть на 90°: отверстие смотрит вдоль удилища вверх.\n4) Штырь над верхним кольцом срезать: кольцо на самом конце 2,40 м (там же точка tip).\n5) Катушку с пластиной опустить: центр крепления на 0,24 м; корпус уменьшить, правый край в 9 см от поверхности нижней трубки, ручка спереди; катушка отдельный узел reel, ось по оси барабана.\n6) Ткань: нижняя полоса 0,08–0,18 м, верхняя 0,30–0,40 м, по новому Ø5 см.\n7) Габарит size_m 0,16 × 0,10 × 2,40, низ на нуле.",
+  "check_en": "exactly four tubes in one straight line, each thinner going up; exactly four rings all on the right side, one at the top of each tube; one reel on the right side, crank on the front; cloth below and above the reel foot"
  },
  {
   "id": "bobber_2",
@@ -1572,10 +1611,11 @@
    "back": "same as front",
    "left": "same as front"
   },
-  "function_en": "Floats upright on the water at the end of the line, the orange half and antenna above the surface.",
+  "function_en": "Floats upright on the water at the end of the line, the orange half and antenna above the surface; the line from the rod tip is tied to the bottom end of the body.",
   "layout_en": "Overall 20 cm tall, standing upright. Body: a spindle 4 cm across at its widest, from 0 to 16 cm high, widest at 8 cm; white from 0 to 8 cm, orange from 8 to 16 cm, one level border at 8 cm. Antenna: one thin straight rod 0.5 cm thick on the top end, from 16 to 20 cm.",
   "iso_en": "The upright spindle with its level orange and white halves and the thin antenna on top.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.\nПосле картинки (2026-12-11): Сжать тело по X и Y в ~0,66 раза до 4 см в ширину, высоту 16 см оставить.\nГраницу цветов поставить на середину высоты (8 см белое / 8 см оранжевое).",
+  "check_en": "one spindle body, white below and orange above with one level border; one thin orange antenna on top; nothing else"
  },
  {
   "id": "tool_cutter_1",
@@ -1600,12 +1640,15 @@
   "what_en": "Homemade battery angle grinder built from a pipe and a tin can",
   "parts": [
    "one dark iron body from a short cut piece of thick pipe in the middle",
+   "one small dark toggle switch on the front of the pipe",
    "one electric motor right above the pipe with its copper winding exposed all around, eight thick turns",
-   "one thin round smooth-edged steel cutting disc at the top, its flat face to the front, its centre on a short axle held by the motor end",
+   "one small dark gear box on top of the motor; the short disc axle comes out of its front face",
+   "one thin round smooth-edged steel cutting disc in front of the gear box, its flat face to the front, on the axle",
    "one light guard cut from a tin can, a shallow half-round cover over the lower half of the disc, on its front, edge and back",
    "one short side handle sticking out to the left at the motor",
-   "one STANDARD BATTERY at the bottom end, upside down: its light cover with two copper terminals looks down, strap handle removed",
-   "one metal pipe clamp holding the battery on the pipe"
+   "one STANDARD BATTERY at the bottom end, upright: its light cover with two copper terminals at the top, against the lower end of the pipe, strap handle removed",
+   "two short thick dark wires from the terminals into the lower end of the pipe",
+   "one metal pipe clamp around the bottom of the pipe with two straps running down the battery sides, holding the battery"
   ],
   "proportions": "total length 0.55, twice the width with the side handle. Disc with guard takes one third of the length, motor and pipe over one third, battery the rest. The battery is twice as thick as the pipe. Everything in one straight line.",
   "tones": [
@@ -1641,12 +1684,14 @@
   "points": [
    "grip_r",
    "grip_l",
+   "disc",
+   "battery",
    "stow"
   ],
   "variants": [
    "потеря прочности: кожух мнётся, диск тускнеет; модель одна, износ показывает маска («Каталог» 1.4)"
   ],
-  "note": "Ширина и толщина не заданы: диск 0,15 м × 1,2, боковая ручка, батарея мотоцикла 0,13 м × 1,2. Порядок вдоль оси: диск на рабочем конце, батарея сзади (карточка), мотор между ними. Боковая ручка слева: её держит левая рука. `stow` — по «Каталог» 1.6. Ремешок `bat_lead` снят: батарея стоит клеммами вниз под хомутом.",
+  "note": "Ширина и толщина не заданы: диск 0,15 м × 1,2, боковая ручка, батарея мотоцикла 0,13 м × 1,2. Порядок вдоль оси: диск на рабочем конце, батарея сзади (карточка), мотор между ними. Боковая ручка слева: её держит левая рука. `stow` — по «Каталог» 1.6. Ремешок `bat_lead` снят: батарея стоит клеммами вниз под хомутом. 2026-12-10: батарея — эталон ×0,85 по модели; хомут с двумя полосами вниз по батарее, чтобы её держать.",
   "materials": [
    "iron",
    "clean_steel",
@@ -1663,10 +1708,11 @@
   "uses": [
    "bat_lead"
   ],
-  "function_en": "Held with the right hand on the pipe and the left on the side handle; the motor spins the disc, whose exposed upper half cuts metal.",
-  "layout_en": "Overall 55 cm tall, standing upright in one straight line, disc at the top. Battery: from 0 to 18 cm, 12 cm wide and 8 cm deep, terminals at the bottom. Clamp: one band around the top of the battery and the bottom of the pipe at 16 to 20 cm. Pipe: round, 6 cm thick, from 16 to 30 cm. Motor: round, 7 cm thick, from 30 to 39 cm, right on top of the pipe. Side handle: round, 3 cm thick, from the left side of the motor at 35 cm, 11 cm out to the left. Disc: 15 cm across and thin, its flat face to the front, its centre at 47 cm, its axle running front to back from a short bracket on top of the motor; the lowest point of the disc 1 cm above the motor. Guard: a half-round tin cover over the lower half of the disc, 1.5 cm from it, on its front, edge and back; the upper half of the disc is bare.",
+  "function_en": "Held with the right hand around the pipe, the thumb on the switch, and the left hand on the side handle. The battery feeds the motor through two short wires into the pipe; the motor turns the disc through the small gear box on its top. The bare upper half of the disc cuts metal; the tin guard covers the lower half toward the hands. Drawn switched off, the disc still.",
+  "layout_en": "Overall 55 cm tall, standing upright in one straight line, disc at the top. Battery: the STANDARD BATTERY at its own proportions, about 16 cm wide and 6 cm deep, from 0 to the clamp, its light cover with the two terminals on top, one terminal left and one right of the pipe. Wires: two short thick wires from the terminals into the lower end of the pipe. Clamp: one band around the top of the battery and the bottom of the pipe at 16 to 20 cm. Pipe: round, 6 cm thick, from 18 to 30 cm; the switch on its front at 25 cm. Motor: round, 7 cm thick, from 30 to 39 cm, right on top of the pipe. Side handle: round, 3 cm thick, from the left side of the motor at 35 cm, 11 cm out to the left. Gear box: 6 cm wide, 6 cm deep and 11 cm tall, on top of the motor from 39 to 50 cm; the axle comes out of its front face at 47 cm. Disc: 15 cm across and thin, its flat face to the front, 2 cm in front of the gear box, its centre at 47 cm, reaching from 39.5 to 54.5 cm. Guard: a half-round tin cover over the lower half of the disc, 1.5 cm from it, on its front, edge and back; the upper half of the disc is bare.",
   "iso_en": "The round disc with the guard over its lower half, the copper motor, the side handle, the pipe and the battery with its clamp are seen in one upright line.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Механика: ось диска шла спереди назад от «скобы» на моторе, а вал мотора стоит вдоль инструмента — диск нечем крутить; добавлен маленький угловой редуктор на моторе, диск на его оси спереди. Батарея стояла клеммами вниз, к мотору не подключена — теперь клеммами вверх к трубе, два коротких провода в трубу. Добавлен выключатель на трубе под большой палец. После картинки (2026-12-10, проверка в полный размер): диск с кожухом повёрнут плоскостью вправо, а по записи — плоскостью вперёд; ось выходит из правой грани редуктора вместо передней. В Blender повернуть диск, кожух и ось на 90° вокруг вертикали, чтобы диск смотрел вперёд, кожух — на нижней половине диска.",
+  "check_en": "battery, pipe, motor and gear box in one straight line; disc in front of the gear box, flat face to the front, axle front to back; guard only over the lower half of the disc; battery terminals up with two short wires into the pipe; side handle on the left"
  },
  {
   "id": "tool_cutter_2p",
@@ -1741,10 +1787,11 @@
    "back": "mirrored front: grip, trigger and cable stub to the left",
    "left": "narrow view: plain straight tube with the nozzle at the top, grip and trigger hidden behind it"
   },
-  "function_en": "Held like a pistol by the rubber grip, the finger on the trigger; the arc from the nozzle cuts metal. Shown standing nozzle up, so the grip points to the right.",
+  "function_en": "Held like a pistol: the right hand on the rubber grip, the finger on the trigger in front of it; the left hand holds the cable. The arc from the nozzle cuts metal. Drawn unlit, standing nozzle up, so the grip points to the right and slightly down and the trigger sits in the angle between grip and body.",
   "layout_en": "Overall 50 cm tall and 20 cm wide, standing nozzle up. Body: one straight round tube 5 cm thick from 0 to 42 cm. Nozzle: a ceramic cone from 42 to 50 cm, its small opening looking up; the blue tint on the body from 36 to 42 cm. Grip: 15 cm long and 4.5 cm thick, coming out of the right side of the body at its lower end, from 0 to 6 cm high, pointing right and slightly down. Trigger: on the right side of the body from 8 to 13 cm high, right above the grip, inside the angle between grip and body. Cable stub: 7 cm long and 2.5 cm thick, coming out of the right end of the grip, cut off straight.",
   "iso_en": "The upright tube with the pale nozzle on top, the dark grip pointing right at the bottom, the trigger above it and the cut cable stub at the grip end are seen clearly.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.\nПосле картинки (2026-12-11): Сжать по X и Y в ~0,62 раза под size_m 0,20 × 0,07 × 0,50, высоту 0,50 оставить.\nОстатки после Blender (2026-12-12), чинить позже: толщина 5,5 см вместо 7 (корпус круглый, 5 см).",
+  "check_en": "one straight body, nozzle at the top; grip at the lower end pointing right and slightly down; trigger above the grip in the angle between grip and body; one short cut cable stub from the end of the grip; no battery, no flame"
  },
  {
   "id": "tool_lantern",
@@ -1771,7 +1818,8 @@
    "one dark tin housing closely around the headlight: a short box with rounded corners and a round opening for the glass",
    "one miniature STANDARD BATTERY on the lower part of the back, cover up, strap handle removed",
    "dark wire tying the battery box to the housing at the back, four thick turns",
-   "one flat metal clamp clip for a backpack strap on the back, above the battery box"
+   "two short dark wires from the battery terminals into the back of the housing",
+   "one flat metal clamp clip for a backpack strap on the back, above the battery box, on a short spacer so it stands as far back as the battery box"
   ],
   "proportions": "width : depth : height = 0.18 : 0.14 : 0.16, compact and boxy. The glass fills almost the whole front. Headlight and housing take two thirds of the depth, the battery box one third.",
   "tones": [
@@ -1816,10 +1864,11 @@
   "uses": [
    "bat_lead"
   ],
-  "function_en": "Clipped onto a backpack strap on the chest; the headlight lights the way ahead.",
-  "layout_en": "Overall 18 cm wide, 14 cm front to back, 16 cm tall. Housing: the front 9.5 cm of the depth, 18 cm wide and 16 cm tall, rounded corners. Headlight: one round glass 15 cm across filling the front of the housing, bulging 1 cm forward. Battery box: behind the housing, on the lower half of its back, 12 cm wide, 4.5 cm deep and 8 cm tall, from 0 to 8 cm high, standing on the same level as the housing, terminals on top. Wire: four turns around the battery box and the rear of the housing. Clip: one flat plate 4 cm wide on the back of the housing above the battery box, from 9 to 15 cm high, a 1 cm gap behind it for the strap.",
+  "function_en": "Clipped onto a backpack strap on the chest: the strap slips into the gap behind the clip, the back of the clip and of the battery box rest flat on the chest, and the headlight looks forward. The battery feeds the headlight through two short wires. Drawn switched off.",
+  "layout_en": "Overall 18 cm wide, 14 cm front to back, 16 cm tall. Housing: the front 9.5 cm of the depth, 18 cm wide and 16 cm tall, rounded corners. Headlight: one round glass 15 cm across filling the front of the housing, bulging 1 cm forward. Battery box: behind the housing, on the lower half of its back, 12 cm wide, 4.5 cm deep and 8 cm tall, from 0 to 8 cm high, standing on the same level as the housing, terminals on top. Wires: two short wires from the terminals into the back of the housing. Tie wire: four turns around the battery box and the rear of the housing. Clip: one flat plate 4 cm wide above the battery box, from 9 to 15 cm high, on a spacer so its back is level with the back of the battery box; a 1 cm gap behind the plate for the strap.",
   "iso_en": "The round ribbed glass fills the front; on the right side the battery box low at the back with the wire turns and the clip above it are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Механика: клипса стояла на корпусе, а батарея выступала на 4,5 см дальше назад — на груди фонарь упирался бы батареей и задирался вверх. Клипса поставлена на проставку вровень с задом батареи. Батарея не была подключена к фаре — добавлены два коротких провода в корпус.",
+  "check_en": "round glass fills the front; battery box on the lower back with two short wires into the housing; clip above it, its back level with the back of the battery box; no beam, no handle"
  },
  {
   "id": "wpn_pipe",
@@ -1896,7 +1945,10 @@
    "right": "narrow view: the round open mouth of the elbow faces the viewer at the top, pipe, thread and yellow grip below",
    "back": "mirrored front: the elbow turns to the left, open mouth at the left edge",
    "left": "narrow view: the smooth closed bend of the elbow at the top, mouth hidden, pipe, thread and yellow grip below"
-  }
+  },
+  "function_en": "Held in the right hand by the taped rag grip at the lower end and swung in a level blow from right to left at chest height; the heavy elbow fitting at the top end hits. Drawn at rest, standing upright.",
+  "layout_en": "Overall 75 cm tall, standing upright, elbow at the top. Pipe: straight, from the bottom end up to the elbow. Thread: a short stretch on the pipe right below the elbow. Elbow: screwed on the top end, turning ninety degrees, its open mouth with a thick rim looking right. Grip: the lower quarter, a rag wound around the pipe with its edges showing, six wide turns of yellow tape over it.",
+  "check_en": "one elbow on the top end, mouth to the right; short thread right below it; rag and yellow tape only on the lower quarter; nothing else on the pipe"
  },
  {
   "id": "wpn_machete",
@@ -1966,11 +2018,12 @@
    "back": "mirrored front: hook bending left, bright edge along the left, saw teeth along the right, the same blue patch and three rivets",
    "left": "narrow view: thin line of the toothed back faces the viewer, two wooden slabs with steel between them at the bottom"
   },
-  "function_en": "Held in one hand by the wooden handle; the bright right edge chops, the hooked tip pulls branches.",
+  "function_en": "Held in the right hand by the wooden handle and swung diagonally from upper right down to the left; the bright right edge chops, the hooked tip pulls branches. The steel runs down between the two slabs and is riveted through them. Drawn at rest, standing upright, blade up.",
   "layout_en": "Overall 70 cm tall, standing upright, blade up. Handle: from 0 to 17 cm, 4 cm wide, two wooden slabs on the front and back of the steel; three rivets in one line through it at 3, 8.5 and 14 cm. Blade: from 17 to 70 cm, 7 cm wide and almost the same width to the top; the bright sharpened strip 1.5 cm wide along the right edge; the saw teeth along the left edge from 20 to 66 cm. Hook: the top 4 cm of the blade bends to the right, sticking out 3 cm past the right edge. Paint patch: on the blade from 17 to 25 cm.",
   "iso_en": "The flat side of the long blade is seen with the teeth along its left edge, the bright edge along its right edge, the hook at the top and the riveted handle below.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the machete standing upright with the blade up, the flat side facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной к зрителю."
+  "fix_ru": "Только раскладка; камера плоской стороной к зрителю.",
+  "check_en": "saw teeth only on the left edge, bright edge on the right; hook at the top bending right; two wooden slabs with three rivets; no guard"
  },
  {
   "id": "wpn_fireaxe",
@@ -2042,7 +2095,7 @@
   "variants": [
    "потеря прочности: лента облезает; модель одна, износ показывает маска («Каталог» 1.4)"
   ],
-  "note": "Ширина головы не задана: пожарный топор 0,3 м × 1,2. Число белых полос не задано: взято три.",
+  "note": "Ширина головы не задана: пожарный топор 0,3 м × 1,2. Число белых полос не задано: взято три. 2026-12-10: модель по размерам записи (голова 0,36 × 0,06, топорище 4,5 см), ленты на 0,39 / 0,555 / 0,73 м — так и оставить.",
   "materials": [
    "iron",
    "painted_wood",
@@ -2054,11 +2107,12 @@
    "back": "mirrored front: blade to the left, spike to the right, the same three white bands",
    "left": "narrow view: the point of the spike faces the viewer, blade hidden, handle with three white bands below"
   },
-  "function_en": "Swung with both hands; the wedge blade chops, the spike breaks through doors and locks.",
+  "function_en": "Swung with both hands: raised over the right shoulder, then a heavy diagonal blow down. The left hand at the bottom end, the right hand in the middle. The wedge blade at the right faces the blow and chops; the spike at the left breaks doors and locks. Drawn at rest, standing upright.",
   "layout_en": "Overall 105 cm tall, standing upright, head at the top; head 36 cm wide left to right, 6 cm thick. Handle: oval, 4.5 cm wide, from the bottom end straight up into the head, its top flush with the top of the head, 17 cm from the left end of the head. Blade: the right 19 cm of the head, widening from 6 cm tall at the handle to a straight cutting edge 15 cm tall at the right end, from 90 to 105 cm high; the bright strip 2 cm wide along the edge. Spike: the left 17 cm of the head, tapering to a point that bends 3 cm down. White bands: three, each 3 cm wide, at 35, 50 and 65 cm high.",
   "iso_en": "The flat side of the head with the wedge blade to the right and the down-bent spike to the left, the ochre handle with three white bands below.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the axe standing upright with the head at the top and the blade pointing right, the flat side of the head facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной головы к зрителю."
+  "fix_ru": "Только раскладка; камера плоской стороной головы к зрителю.",
+  "check_en": "wedge blade at the right, one spike bending slightly down at the left; ochre handle with exactly three white bands; handle top flush with the top of the head; unpainted head"
  },
  {
   "id": "wpn_steel_blade",
@@ -2084,12 +2138,12 @@
   "what_en": "Wide straight steel chopping blade with a plate guard",
   "parts": [
    "one wide straight blade of light steel pointing up, sharpened only along the right edge with an even bevel; near the top the left edge is cut off at a straight slant toward the tip",
-   "one thick flat dark steel plate as the guard, a straight crosspiece around the lower end of the blade, sticking out a little to the right and left",
-   "exactly two large bolts through the guard from front to back, side by side",
-   "one grip of two dark steel plates, front and back, two bolts through them",
+   "one thick flat dark steel plate as the guard, a straight crosspiece around the base of the blade, sticking out a little to the right and left",
+   "exactly two large dark bolts through the guard from front to back, side by side",
+   "one grip of two dark steel plates, front and back, clamping the flat tang of the blade between them, two large dark bolts through all three",
    "turquoise cloth wrapped around the middle of the grip, five wide turns, steel plates showing at both ends"
   ],
-  "proportions": "total length 0.85; the blade takes three quarters of it and is five times longer than wide, same width from the guard to the slant. The slant takes the last sixth of the blade. Grip and blade slightly thickened for a game.",
+  "proportions": "total length 0.85; the blade takes three quarters of it and is about six times longer than wide, same width from the guard to the slant. The slant takes the last sixth of the blade. Grip 4 cm wide.",
   "tones": [
    "steel blade",
    "guard and grip plates",
@@ -2130,11 +2184,12 @@
    "back": "mirrored front: sharp edge at the left, slant at the upper right, the same two bolts and cloth",
    "left": "narrow view: the thicker blunt edge faces the viewer, the slanted cut at its top, guard and grip below"
   },
-  "function_en": "Held in one hand by the wrapped grip; the sharp right edge chops.",
+  "function_en": "Held in the right hand by the wrapped grip and swung in a fast level chop; the sharp right edge faces the blow. The blade continues down as a flat tang between the two grip plates, and the guard plate stops the hand sliding onto the edge. Drawn at rest, standing upright, blade up.",
   "layout_en": "Overall 85 cm tall, standing upright, blade up. Grip: from 0 to 19 cm, 4 cm wide, two steel plates on the front and back; two bolts through it at 3 and 16 cm; the cloth over the middle from 5 to 14 cm. Guard: one flat plate from 19 to 22 cm, 14 cm wide and 5 cm thick, sticking out 2 cm to the right and left of the blade; two bolts through it side by side, 5 cm apart. Blade: from 22 to 85 cm, 10 cm wide; the bevel along the right edge; the left edge cut at a straight slant from 75 cm up to the tip at the upper right corner.",
   "iso_en": "The flat side of the wide blade with its bevel along the right edge and the slanted cut at the upper left, the bolted guard and the wrapped grip are seen clearly.",
   "camera_en": "Seen from the front and slightly from the right and above (about 20 degrees), the blade standing upright, the flat side facing the viewer.",
-  "fix_ru": "Только раскладка; камера плоской стороной к зрителю."
+  "fix_ru": "Механика: рукоять из двух пластин ничем не была связана с клинком — добавлен хвостовик клинка между пластинами, болты рукояти идут через все три.\nПосле картинки (2026-12-11): Клинок удлинить до 63 см и сузить до 10 см (скос обуха и прорезь сохранить).\nРукоять укоротить до 19 см и утончить до 4 см (болты и ткань сохранить).\nГарду уменьшить до 14 × 3 см.",
+  "check_en": "one edge only, on the right; slant on the upper left toward the tip; guard plate with two bolts side by side; grip plates with two bolts, cloth in the middle"
  },
  {
   "id": "wpn_stun_baton",
@@ -2152,19 +2207,19 @@
   "family": "smith",
   "kind": "melee",
   "size_m": [
-   0.13,
-   0.1,
+   0.08,
+   0.12,
    0.7
   ],
   "summary_ru": "Дубинка из трубы легированной стали с двумя медными рогами-контактами на конце. У гарды — медная банка конденсатора, вдоль тела два провода в оплётке.",
   "what_en": "Homemade electric stun baton made of steel pipe, switched off",
   "parts": [
    "one straight baton body of dark alloy steel pipe",
-   "exactly two thick copper horns on the top end, one right and one left, spreading apart and bending slightly toward each other at the tips, an empty gap between them",
+   "exactly two thick copper horns on the top end, one toward the front and one toward the back, spreading apart and bending slightly toward each other at the tips, an empty gap between them",
    "blue heat tint on the steel right under the horns",
    "one small round steel guard between the body and the grip",
-   "one copper-coloured capacitor can, a short cylinder fixed upright to the front of the body right above the guard",
-   "exactly two thick braided dark wires running up the front of the body from the can, one to each horn",
+   "one copper-coloured capacitor can, a short cylinder fixed upright to the left side of the body right above the guard",
+   "exactly two thick braided dark wires running up the left side of the body from the can, one to the base of each horn",
    "one grip covered in dark rubber cut from an old tyre"
   ],
   "proportions": "total length 0.7: horns one sixth, body half, grip one third. The horns spread three times wider than the pipe. The can is as thick as the pipe. Body slightly thickened for a game.",
@@ -2183,7 +2238,8 @@
    "buttons or screens",
    "plastic police baton",
    "side handle",
-   "copper coil winding"
+   "copper coil winding",
+   "horns spreading to the left and right"
   ],
   "separate": [
    "бело-голубое мерцание между рогами и дуга при ударе — `fx_arc`"
@@ -2198,24 +2254,25 @@
    "потеря прочности: оплётка лопается; модель одна, износ показывает маска («Каталог» 1.4)"
   ],
   "conflicts": "Акцент карточки — мерцание между рогами, это свет. В покое взята синяя побежалость («Каталог» 1.3, 1.9).",
-  "note": "Ширина не задана: разнос рогов 0,11 м × 1,2. Сторона банки не задана: взят front. Цвет оплётки проводов не задан: взят тёмный.",
+  "note": "Ширина и глубина не заданы: разнос рогов 0,11 м × 1,2 — это глубина (0,12 м); ширина 0,08 м — корпус с банкой. Сторона банки не задана: взят front. Цвет оплётки проводов не задан: взят тёмный.",
   "materials": [
-   "cast_iron",
    "copper",
    "rope",
    "rubber",
    "alloy_steel"
   ],
   "views": {
-   "front": "two copper horns at the top, one left and one right; two wires up the front of the pipe, copper can low in the middle, guard, dark grip",
-   "right": "narrow view: one horn hides the other; the can sticks out to the left above the guard, wires run along the left edge of the pipe",
-   "back": "the same two horns, plain pipe without wires, the can hidden behind the pipe, guard and dark grip",
-   "left": "narrow view: one horn hides the other; the can sticks out to the right above the guard, wires along the right edge of the pipe"
+   "front": "two copper horns at the top, the front one hiding most of the back one; can and wires seen edge-on at the left edge of the pipe, guard, dark grip",
+   "right": "both horns side by side, front horn at the left, back horn at the right, gap between tips; plain pipe, can hidden behind the pipe",
+   "back": "horns overlapping, can and wires at the right edge",
+   "left": "both horns, front horn at the right, back horn at the left; copper can above the guard and two wires up the pipe facing the viewer"
   },
-  "function_en": "Held in one hand by the rubber grip; the capacitor charges the two copper horns, a blow with the horns gives a shock.",
-  "layout_en": "Overall 70 cm tall, standing upright, horns at the top. Grip: from 0 to 23 cm, round, 4.5 cm thick. Guard: one round plate 8 cm across at 23 to 24.5 cm. Body: a round pipe 4 cm thick from 24.5 to 58 cm. Capacitor can: 4 cm thick, standing upright on the front of the body from 25 to 31 cm, right above the guard. Wires: two, from the top of the can straight up the front of the body to the base of each horn at 58 cm. Horns: from the top end of the pipe, 58 to 70 cm, one to the right and one to the left, spreading to 12 cm apart and bending toward each other at the tips, leaving a 4 cm empty gap between the tips.",
-  "iso_en": "The two copper horns with the gap between them, the two wires up the front of the pipe, the copper can above the guard and the dark grip are seen clearly.",
-  "fix_ru": "Только раскладка."
+  "function_en": "Held in the right hand by the rubber grip and swung in a level blow from right to left; in the picture the blow goes to the right. The two horns stand side by side across the blow, one in front and one behind, so both tips touch the machine at once and the charge from the capacitor jumps between them through it. The can and wires sit on the left side, away from the blow. Drawn switched off.",
+  "layout_en": "Overall 70 cm tall, standing upright, horns at the top. Grip: from 0 to 23 cm, round, 4.5 cm thick. Guard: one round plate 8 cm across at 23 to 24.5 cm. Body: a round pipe 4 cm thick from 24.5 to 58 cm. Capacitor can: 4 cm thick, standing upright on the left side of the body from 25 to 31 cm, right above the guard. Wires: two, from the top of the can straight up the left side of the body to the base of each horn at 58 cm. Horns: from the top end of the pipe, 58 to 70 cm, one toward the front and one toward the back, spreading to 12 cm apart and bending toward each other at the tips, leaving a 4 cm empty gap between the tips; nothing to the right of the horns.",
+  "iso_en": "The two copper horns with the gap between them, the two wires up the left side of the pipe, the copper can above the guard and the dark grip are seen clearly.",
+  "fix_ru": "Механика: рога расходились влево-вправо, то есть по направлению удара (для оружия «вправо» на картинке = куда бьют, −Y) — при махе цель касалась только переднего рога и дуге некуда было идти. Рога развёрнуты поперёк удара (вперёд-назад): оба касаются машины сразу. Банка и провода перенесены на левый бок, подальше от удара.",
+  "check_en": "exactly two horns, one in front and one behind, gap between the tips; can and both wires on the left side; guard between grip and body; no glow",
+  "camera_en": "Seen from the front-left corner at about 45 degrees and 20 degrees above, the baton standing upright, so both horns are seen apart and the can and wires on the left side face the viewer."
  },
  {
   "id": "wpn_ti_hammer",
@@ -2242,16 +2299,16 @@
    "one massive rectangular box head of dark titanium with a blue-violet sheen, across the top of the handle",
    "exactly two large rounded cutouts in the front of the box side by side and two in the back",
    "two thick square striking faces of darker alloy steel, one on the right end and one on the left end, straw and blue heat tint at their rims, a few large dents",
-   "one long straight graphite tube handle fixed into the middle of the underside of the box",
+   "one long straight dark titanium tube handle fixed into the middle of the underside of the box",
    "orange paracord wrapped around the handle in one long grip at the lower end, ten thick turns"
   ],
-  "proportions": "total length 1.1; head 0.35 wide, 0.2 deep and 0.2 high. The head is one third as wide as the whole hammer is long. Each striking face takes one sixth of the head width. Handle slightly thickened for a game.",
+  "proportions": "total length 1.1; head 0.35 wide, 0.2 deep and 0.2 high. The head is one third as wide as the whole hammer is long. Each striking face takes one sixth of the head width. Handle slightly thickened for a game. Slightly worn: rubbed edges, a few large dents on the striking faces.",
   "tones": [
    "highlights on titanium",
-   "striking faces and graphite tube",
+   "striking faces and dark titanium tube",
    "orange paracord"
   ],
-  "wear": "slight",
+  "wear": "none",
   "forbid": [
    "spike or axe blade",
    "round barrel head",
@@ -2295,10 +2352,11 @@
    "back": "the same as front: two cutouts, a striking face at each end, tube and orange grip",
    "left": "narrow view: the other square striking face looks at the viewer, tube and orange grip below"
   },
-  "function_en": "Swung with both hands; either striking face of the heavy box head crushes.",
-  "layout_en": "Overall 110 cm tall, standing upright, head at the top. Head: one box 35 cm wide left to right, 20 cm deep and 20 cm tall, from 90 to 110 cm high, centred on the handle. Striking faces: the outer 6 cm at each end, square 20 by 20 cm. Cutouts: two side by side on the front of the box between the faces, each 8 cm wide and 12 cm tall, 3 cm apart; two more in the same place on the back. Handle: a round graphite tube 4.5 cm thick from the bottom end up into the middle of the underside of the box, not coming out of the top. Paracord: ten thick turns from 3 to 35 cm above the bottom end.",
+  "function_en": "Swung with both hands: raised from behind the head, then brought straight down. The left hand at the bottom end of the paracord grip, the right hand higher on it. Either striking face of the box head crushes; in the picture the blow goes to the right. Drawn at rest, standing upright.",
+  "layout_en": "Overall 110 cm tall, standing upright, head at the top. Head: one box 35 cm wide left to right, 20 cm deep and 20 cm tall, from 90 to 110 cm high, centred on the handle. Striking faces: the outer 6 cm at each end, square 20 by 20 cm. Cutouts: two side by side on the front of the box between the faces, each 8 cm wide and 12 cm tall, 3 cm apart; two more in the same place on the back. Handle: a round dark titanium tube 4.5 cm thick from the bottom end up into the middle of the underside of the box, not coming out of the top. Paracord: ten thick turns from 3 to 35 cm above the bottom end.",
   "iso_en": "The box head with its two front cutouts and the right striking face both visible, the long tube with the orange grip below.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "one box head centred on the handle, a striking face at each end; exactly two cutouts on the front and two on the back; tube does not come out of the top; paracord only at the bottom"
  },
  {
   "id": "wpn_w_breaker",
@@ -2327,13 +2385,13 @@
    "one shorter near-black tungsten tip on the bottom end, the same four facets",
    "exactly two separate grips of orange paracord wrapped around the shaft, eight thick turns each"
   ],
-  "proportions": "total length 1.5, one straight line. Top tip takes one sixth of the length, bottom tip half of that. One grip in the middle, the other near the bottom tip, bare shaft between them. Tips a little thicker than the shaft. Shaft thickened for a game.",
+  "proportions": "total length 1.5, one straight line. Top tip takes one sixth of the length, bottom tip half of that. One grip in the middle, the other near the bottom tip, bare shaft between them. Tips a little thicker than the shaft. Shaft thickened for a game. Slightly worn: rubbed edges.",
   "tones": [
    "highlights on the titanium shaft",
    "near-black tungsten tips",
    "orange paracord"
   ],
-  "wear": "slight",
+  "wear": "none",
   "forbid": [
    "spear leaf blade",
    "hook",
@@ -2364,10 +2422,11 @@
    "back": "the same as front",
    "left": "the same as front"
   },
-  "function_en": "Held in both hands by the two grips and driven point first into armour or walls.",
-  "layout_en": "Overall 150 cm tall, standing upright in one straight line. Shaft: round, 5 cm thick, from 12.5 to 125 cm. Top tip: from 125 to 150 cm, 6 cm thick at its base, four flat facets to the point. Bottom tip: from 0 to 12.5 cm, the same four facets, point down. Grips: one from 65 to 85 cm, the other from 17 to 37 cm; bare shaft between them and above the upper grip.",
+  "function_en": "Held in both hands, the right hand on the lower grip and the left hand on the upper grip, and thrust straight forward; the long top tip pierces armour and walls. Drawn at rest, standing upright, long tip up.",
+  "layout_en": "Overall 150 cm tall, standing upright in one straight line. Shaft: round, 5 cm thick, from 12.5 to 125 cm. Top tip: from 125 to 150 cm, 6 cm thick at its base, four flat facets to the point. Bottom tip: from 0 to 12.5 cm, 6 cm thick at its base, the same four facets, point down. Each tip sits straight on the shaft end with one plain chamfered joint, no collar. Grips: one from 65 to 85 cm, the other from 17 to 37 cm; bare shaft between them and above the upper grip.",
   "iso_en": "The whole upright bar is in frame: the long black tip at the top, the two orange grips and the short black tip at the bottom.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "one straight shaft; long tip on top, a tip half as long on the bottom; exactly two paracord grips, one in the middle and one near the bottom, bare shaft between them"
  },
  {
   "id": "gun_zip_revolver",
@@ -2437,6 +2496,8 @@
   "points": [
    "grip_r",
    "muzzle",
+   "cylinder",
+   "hammer",
    "stow"
   ],
   "variants": [
@@ -2454,7 +2515,11 @@
    "right": "look into the muzzle: round barrel hole in the upper part, the wider round cylinder behind it, its side holes visible left and right of the barrel, the top and bottom holes hidden by barrel and frame; grip below",
    "back": "mirrored front: barrel to the left, grip and hammer to the right, the same rivets and wooden slab",
    "left": "look at the rear: hammer at the top centre, the cylinder bulging out left and right of the narrow frame, grip edge with two wooden slabs below"
-  }
+  },
+  "function_en": "Held in the right hand by the curved wooden grip, the arm stretched toward the target, the finger on the trigger inside the guard under the cylinder; the thumb cocks the hammer behind the cylinder. The top chamber of the cylinder lines up with the barrel. To reload, the cylinder swings out to the left of the gun on a crane under its front end, and rounds go in one by one. Drawn at rest, closed, muzzle to the right.",
+  "layout_en": "Overall 32 cm long, 17 cm tall, 6 cm wide; muzzle to the right, the right side of the gun toward the viewer. Barrel: the right half of the length, a thick iron tube fixed into the front of the frame, copper wire wound around its front part. Frame: a closed rectangular loop of flat iron strip around the cylinder, rivets at its corners on both sides. Cylinder: fat, inside the frame, bulging out on both sides, its axis parallel to the barrel and below it, so the top chamber is in line with the bore; six chambers in its front face. Hammer: a spur behind the frame at the top. Trigger and guard: under the frame below the cylinder. Grip: two wooden slabs curving down and back from the rear of the frame.",
+  "check_en": "barrel in line with the top chamber of the cylinder; hammer behind the cylinder at the top; trigger inside a guard under the cylinder; grip curving down and back; no magazine, no sliding top",
+  "fix_ru": "Blender: барабан по Каталогу «откидывается вбок», а на картинке рамка глухая — откидывать не на чем. Достроить откидную ось: под передним краем барабана короткую ось параллельно стволу и рычажок-рамку, на котором барабан выходит влево (дальняя от зрителя сторона); узел `cylinder` вращать вокруг своей оси и откидывать вокруг этой оси. Окно рамки слева должно пропускать барабан."
  },
  {
   "id": "holster_cloth",
@@ -2493,8 +2558,9 @@
   "what_en": "Sawn-off double-barrel shotgun with two short barrels side by side",
   "parts": [
    "two short thick dark iron barrels lying side by side at the same height, two round holes at the muzzle end, sawn off straight with bright fresh cuts",
-   "one dark break-action receiver behind the barrels, a hinge at its lower edge, one rust patch",
-   "two round brass shell bases side by side, showing from the top and both sides in a narrow gap between the barrels and the receiver",
+   "one dark break-action receiver behind the barrels, a hinge at its lower front edge, one rust patch",
+   "one short top lever on top of the receiver at its rear end, pointing back over the grip",
+   "two round brass shell bases side by side, showing from the top and both sides in a thin seam between the barrels and the receiver",
    "one wooden forend under the barrels",
    "one trigger inside a guard under the receiver",
    "one wooden stock at the rear, sawn off to a short down-curved pistol grip",
@@ -2534,6 +2600,7 @@
    "grip_l",
    "muzzle_l",
    "muzzle_r",
+   "break",
    "stow"
   ],
   "conflicts": "Карточка даёт акцентом латунные донца в казённике, а у закрытой двустволки их не видно. Оставлены узкой полосой в щели казённика; после разрезки по `break` торец стволов с донцами доделать в Blender.",
@@ -2550,11 +2617,12 @@
    "back": "mirrored front: barrel to the left, grip to the right, the same thin line of brass",
    "left": "look at the rear: the cut wooden end of the grip and the receiver behind it, as wide as the two barrels"
   },
-  "function_en": "Held in both hands, the right on the wrapped grip and the left on the forend; the gun breaks open at the hinge to load two shells.",
-  "layout_en": "Overall 65 cm long from the muzzle to the end of the grip, 16 cm tall, 8 cm wide; muzzle to the right. Barrels: two side by side at the same height, each 3.5 cm thick, from the muzzle back 36 cm, their tops level with the top of the receiver. Forend: under the rear half of the barrels, from 18 to 36 cm behind the muzzle, 3 cm deep. Brass gap: a 1 cm gap at 36 cm, the two shell bases showing in it. Receiver: from 37 to 47 cm, 6 cm tall, the hinge at its lower front corner. Trigger guard: under the receiver from 40 to 46 cm, hanging 3 cm below it. Grip: from 47 to 65 cm, curving down so its sawn end is 16 cm below the top of the barrels; the cloth over its middle.",
+  "function_en": "Fired from the hip with both hands: the right hand on the wrapped grip, the finger on the trigger, the left hand on the forend. To reload, the thumb pushes the top lever aside, the barrels with the forend swing down on the hinge at the lower front of the receiver, two shells go in, and the barrels swing back up. Drawn closed, muzzle to the right.",
+  "layout_en": "Overall 65 cm long from the muzzle to the end of the grip, 16 cm tall, 8 cm wide; muzzle to the right. Barrels: two side by side at the same height, each 3.5 cm thick, from the muzzle back 36 cm, their tops level with the top of the receiver. Forend: under the rear half of the barrels, from 18 to 36 cm behind the muzzle, 3 cm deep, moving with the barrels. Seam: a thin 0.5 cm seam at 36 cm, the two brass shell bases showing in it. Receiver: from 36.5 to 47 cm, 6 cm tall, the hinge at its lower front corner. Top lever: on top of the receiver from 44 to 49 cm, pointing back over the grip. Trigger guard: under the receiver from 40 to 46 cm, hanging 3 cm below it. Grip: from 47 to 65 cm, curving down so its sawn end is 16 cm below the top of the barrels; the cloth over its middle.",
   "iso_en": "The whole side of the short gun is seen: both barrel ends at the right, the brass line in the gap, the receiver, the trigger and the wrapped grip curving down at the left.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the grip to the left; from above both barrels are seen side by side.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо."
+  "fix_ru": "Механика: нечем открыть переломку — добавлен короткий верхний рычаг замка на казённике под большой палец. Щель с донцами сужена с 1 см до тонкого шва 0,5 см: при щели в сантиметр стволы не заперты.",
+  "check_en": "two barrels side by side, not stacked; hinge at the lower front of the receiver; top lever at the rear of the receiver over the grip; brass bases only in a thin seam; trigger inside a guard; short pistol grip, no full stock"
  },
  {
   "id": "gun_hunting_rifle",
@@ -2579,14 +2647,14 @@
   "summary_ru": "Болтовая винтовка: ложа склеена из трёх досок, слои видны. Сверху короткая трубка прицела с кварцевой линзой, снизу бирюзовый тканевый ремень.",
   "what_en": "Homemade bolt-action hunting rifle with a layered wooden stock",
   "parts": [
-   "one long wooden stock running from the butt to the middle of the barrel, glued from exactly three planks, stacked one above the other, two dark glue lines along its whole length on the front and back sides",
+   "one long wooden stock running from the butt to the middle of the barrel, glued from exactly three planks, stacked one above the other, two dark glue lines along its whole length on both broad sides of the stock",
    "one long thin dark iron barrel, one rust patch",
-   "one bolt on top behind the barrel, its short handle with a round knob sticking out only on the front side, one ejection window next to it",
+   "one bolt on top behind the barrel, its short handle with a round knob sticking out only on the side toward the viewer (the right side of the gun), one ejection window in front of it",
    "one trigger inside a guard under the stock",
-   "one short dark tube scope on top above the bolt, on two low mounts, one clear pale quartz lens in the end toward the muzzle",
+   "one short dark tube scope on top of the receiver in front of the bolt handle, on two low mounts, one clear pale quartz lens in the end toward the muzzle",
    "one turquoise cloth sling under the rifle, fixed to the forend and to the butt, hanging in a shallow curve"
   ],
-  "proportions": "total length 1.3, about 4.6 times the height with the scope and sling. The stock takes two thirds of the length, the scope one sixth. Parts slightly thickened for a game.",
+  "proportions": "total length 1.3, about 4.6 times the height with the scope and sling. The stock takes two thirds of the length, the scope one seventh. Parts slightly thickened for a game.",
   "tones": [
    "wooden stock",
    "iron barrel and scope tube",
@@ -2621,6 +2689,7 @@
    "grip_l",
    "muzzle",
    "eject",
+   "bolt",
    "fx_glint",
    "stow"
   ],
@@ -2637,11 +2706,12 @@
    "back": "mirrored front: barrel to the left, butt to the right, the same glue lines, scope and sling; no bolt handle, no window",
    "left": "look at the rear: tall narrow end of the three-layer butt, round rear end of the scope above, bolt handle sticking out to the right"
   },
-  "function_en": "Held at the shoulder, the right hand at the wrist of the stock and on the bolt, the left hand under the forend; the bolt is pulled back after each shot.",
-  "layout_en": "Overall 130 cm long from the muzzle to the butt, 28 cm tall with the scope and sling; muzzle to the right. Barrel: 2.5 cm thick, bare from the muzzle back to 42 cm, then lying in the stock. Stock: from 42 to 130 cm behind the muzzle, 6 cm tall at the forend, widening to a butt 14 cm tall from 105 to 130 cm; three planks one above the other, two glue lines along its whole length. Receiver and bolt: on top of the stock from 68 to 84 cm, the bolt handle with its round knob sticking out 5 cm toward the viewer at 80 cm, the ejection window in front of it. Scope: 22 cm long and 4 cm thick, from 62 to 84 cm, on two low mounts on the receiver, the lens at its front end. Trigger guard: under the stock at 82 to 90 cm. Sling: fixed under the forend at 50 cm and under the butt at 120 cm, hanging 8 cm below the stock.",
+  "function_en": "Held at the shoulder: the right hand at the wrist of the stock behind the trigger, the left hand under the forend. After each shot the right hand lifts the bolt handle, pulls the bolt back so the case flies out of the window to the right, and pushes it forward again. The scope sits in front of the bolt handle, so the handle lifts and slides without touching it. Drawn at rest, bolt closed, muzzle to the right.",
+  "layout_en": "Overall 130 cm long from the muzzle to the butt, 28 cm tall with the scope and sling; muzzle to the right, the right side of the gun toward the viewer. Barrel: 2.5 cm thick, bare from the muzzle back to 42 cm, then lying in the stock. Stock: from 42 to 130 cm behind the muzzle, 6 cm tall at the forend, widening to a butt 14 cm tall from 105 to 130 cm; three planks one above the other, two glue lines along its whole length. Receiver: on top of the stock from 66 to 86 cm; the ejection window in the side toward the viewer from 72 to 79 cm. Scope: 18 cm long and 4 cm thick, from 60 to 78 cm, on two low mounts on the front of the receiver, the lens at its front end. Bolt handle: with its round knob, sticking out 5 cm toward the viewer at 82 cm, behind the rear end of the scope. Trigger guard: under the stock at 82 to 90 cm. Sling: fixed under the forend at 50 cm and under the butt at 120 cm, hanging 8 cm below the stock.",
   "iso_en": "The whole side of the rifle with the layered stock, glue lines, bolt handle, short scope and hanging turquoise sling is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the butt to the left; the bolt handle points toward the viewer.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо, рукоять затвора к зрителю."
+  "fix_ru": "Механика: прицел стоял над рукоятью затвора на низких опорах — рукоять при подъёме упёрлась бы в трубу прицела. Прицел сдвинут вперёд (60–78 см), рукоять затвора за его задним концом (82 см).",
+  "check_en": "bolt handle on the side toward the viewer, behind the rear end of the scope; ejection window on the same side in front of it; scope on two low mounts with the lens toward the muzzle; trigger inside a guard; no magazine, no pistol grip"
  },
  {
   "id": "gun_steel_pistol",
@@ -2668,8 +2738,8 @@
    "one straight rectangular slide of light steel with even bevels, running the whole length of the gun",
    "two large bolts on the front side of the slide and two on the back side",
    "one ejection window only in the front side of the slide, near the middle",
-   "one copper front sight on top of the muzzle end",
-   "one dark steel frame under the slide with one trigger inside a guard",
+   "one copper front sight on top of the muzzle end and one small notched rear sight on top of the rear end, in one line along the slide",
+   "one dark steel frame under the whole slide, from the muzzle end to the rear end, with a short tang sticking out back over the top of the grip, one trigger inside a guard",
    "one dark grip under the rear half, slightly tilted back, coarse diamond checkering on the front and back sides",
    "one magazine inside the grip, only its flat base plate showing at the bottom"
   ],
@@ -2710,6 +2780,8 @@
    "grip_r",
    "muzzle",
    "eject",
+   "slide",
+   "mag",
    "stow"
   ],
   "decals": [
@@ -2727,11 +2799,12 @@
    "back": "mirrored front: muzzle at the left, grip at the right, two bolts, no ejection window",
    "left": "look at the rear: plain square end of the slide, narrow dark grip below with the magazine plate at the bottom"
   },
-  "function_en": "Held in one hand by the checkered grip, the finger on the trigger; the slide moves back with each shot and the case flies out of the window.",
-  "layout_en": "Overall 26 cm long, 18 cm tall, 5 cm wide; muzzle to the right. Slide: along the whole top, 26 cm long and 6.5 cm tall. Front sight: on top of the slide at the muzzle end, 1 cm tall. Bolts: two on the side toward the viewer, one near each end of the slide, and two on the far side. Ejection window: in the side toward the viewer, from 10 to 15 cm behind the muzzle. Frame: under the slide from the muzzle back to 20 cm, 3 cm tall. Trigger guard: under the frame from 7 to 13 cm behind the muzzle. Grip: under the rear half, from 14 to 26 cm, going 9 cm down and tilting back; the flat magazine base plate at its bottom end.",
+  "function_en": "Held in the right hand by the checkered grip, the finger on the trigger; the web of the hand sits under the frame tang, below the slide. With each shot the slide runs back over the frame and the case flies out of the window to the right; the front and rear sights line up along the slide. The magazine slides out downward along the grip. Drawn at rest, slide closed, muzzle to the right.",
+  "layout_en": "Overall 26 cm long, 18 cm tall, 5 cm wide; muzzle to the right, the right side of the gun toward the viewer. Slide: along the whole top, 26 cm long and 6.5 cm tall. Sights: the copper front sight 1 cm tall on top of the slide at the muzzle end, the notched rear sight 1 cm tall on top at the rear end. Bolts: two on the side toward the viewer, one near each end of the slide, and two on the far side. Ejection window: in the side toward the viewer, from 10 to 15 cm behind the muzzle. Frame: under the whole slide from the muzzle back to 26 cm, 3 cm tall; its tang sticks out 2 cm back past the slide over the top of the grip. Trigger guard: under the frame from 8 to 14 cm behind the muzzle, the trigger inside it. Grip: 7 cm front to back, under the rear of the frame, its top from 15 to 22 cm, going 9 cm down and tilting back so its bottom is at 18 to 25 cm; the flat magazine base plate at its bottom end, square to the grip.",
   "iso_en": "The side of the pistol with the boxy slide, two bolts, the window, the copper sight and the checkered grip is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the grip down at the left.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо."
+  "fix_ru": "Механика: рама кончалась на 20 см, а затвор во всю длину — при откате затвор бил бы по кисти; рама продлена под весь затвор с хвостиком над рукоятью. Добавлен целик сзади, на одной линии с мушкой. Рукоять 7 см по глубине (было 12), спуск в 3 см перед ней — палец достаёт.",
+  "check_en": "frame under the whole slide with a tang over the grip; front and rear sights in one line on top; ejection window only on the side toward the viewer; trigger inside a guard in front of the grip; only the magazine base plate at the bottom of the grip"
  },
  {
   "id": "holster_canvas",
@@ -2774,6 +2847,7 @@
    "one steel tube magazine right under the barrel, parallel to it and a little shorter",
    "one thick pump handle around the tube magazine, wrapped in yellow tape, six wide turns",
    "one dark boxy steel receiver behind the barrel, one ejection window only in its front side",
+   "one open loading port in the underside of the receiver, in front of the trigger guard",
    "one trigger inside a guard under the receiver",
    "one shoulder stock at the rear from exactly two planks, one above the other, one clear seam between them along the stock on the front and back sides"
   ],
@@ -2811,6 +2885,7 @@
    "grip_l",
    "muzzle",
    "eject",
+   "pump",
    "stow"
   ],
   "decals": [
@@ -2829,11 +2904,12 @@
    "back": "mirrored front: barrel to the left, stock to the right, the same pump handle and seam, no ejection window",
    "left": "look at the rear: tall narrow butt of two planks, dark receiver barely visible behind"
   },
-  "function_en": "Held at the shoulder, the right hand at the wrist of the stock, the left hand on the pump; pulling the pump back and forward loads the next shell from the tube.",
-  "layout_en": "Overall 115 cm long from the muzzle to the butt, 23 cm tall, 7 cm wide; muzzle to the right. Barrel: 3 cm thick from the muzzle back to 60 cm. Tube magazine: 2.5 cm thick, right under the barrel and touching it, from 5 to 60 cm behind the muzzle. Pump: around the tube magazine from 25 to 44 cm, 5 cm thick, wrapped in yellow tape; it slides along the tube. Receiver: from 60 to 83 cm, 8 cm tall, the ejection window in the side toward the viewer. Trigger guard: under the receiver from 72 to 80 cm. Stock: from 83 to 115 cm, dropping slightly, the butt 15 cm tall; two planks one above the other with one seam along it.",
+  "function_en": "Held at the shoulder: the right hand at the wrist of the stock, the finger on the trigger, the left hand on the pump. After each shot the pump slides back along the tube, the case flies out of the window to the right, and the pump goes forward again, loading the next shell from the tube. Shells go into the tube one by one through the loading port under the receiver. Drawn at rest, pump forward, muzzle to the right.",
+  "layout_en": "Overall 115 cm long from the muzzle to the butt, 23 cm tall, 7 cm wide; muzzle to the right, the right side of the gun toward the viewer. Barrel: 3 cm thick from the muzzle back to 60 cm. Tube magazine: 2.5 cm thick, right under the barrel and touching it, from 5 to 60 cm behind the muzzle. Pump: around the tube magazine from 25 to 44 cm, 5 cm thick, wrapped in yellow tape; it slides back along the tube to 56 cm, short of the receiver. Receiver: from 60 to 83 cm, 8 cm tall, the ejection window in the side toward the viewer; the loading port in its underside from 63 to 71 cm. Trigger guard: under the receiver from 73 to 80 cm. Stock: from 83 to 115 cm, dropping slightly, the butt 15 cm tall; two planks one above the other with one seam along it.",
   "iso_en": "The whole side of the shotgun with the barrel over the tube, the yellow pump, the window in the receiver and the two-plank stock is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the butt to the left.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо."
+  "fix_ru": "(Картинка пользователя, вид сбоку.) Ствол и магазин удлинить вперёд ~на 12 см, чтобы ствол занимал 0–60 см от дула; коробку укоротить до 23 см, приклад до 32 см, затыльник до высоты 15 см; итог 1,15×0,23×0,07 м (толщину задать в Blender). Помпу сдвинуть на 25–44 см от дула со свободной трубой до коробки; ленту — 6 широких витков. Вырезать окно загрузки в днище коробки на 63–71 см от дула, перед скобой. Шов между досками приклада протянуть по всей длине на обоих боках. В текстуре убрать тёмный контур и рыжие пятна на коробке. Затыльник, хомут у дула и мушку оставить.",
+  "check_en": "one barrel with the tube magazine right under it; pump on the tube, with free tube behind it up to the receiver; ejection window on the side toward the viewer; loading port under the receiver in front of the guard; two-plank stock, no pistol grip"
  },
  {
   "id": "gun_smg_homemade",
@@ -2901,6 +2977,7 @@
    "grip_l",
    "muzzle",
    "eject",
+   "mag",
    "stow"
   ],
   "decals": [
@@ -2918,11 +2995,12 @@
    "back": "shroud to the left, wire stock to the right, the small rectangular end of the magazine faces the viewer on the receiver; servo boxes on top; no window, no wires, no control box",
    "left": "look at the rear: narrow wire frame of the stock, receiver behind it, control box slightly at the right, long magazine sticking out to the left"
   },
-  "function_en": "Held with the right hand on the pistol grip and the left hand on the side magazine, the wire stock at the shoulder; cases fly out of the window on the right.",
+  "function_en": "Held with the right hand on the pistol grip, the finger on the trigger, the left hand on the magazine sticking out of the left side, the wire stock at the shoulder. The magazine feeds from the left, and the cases fly out of the window on the right, right opposite it; the magazine is changed sideways to the left. Drawn at rest, stock unfolded, muzzle to the right.",
   "layout_en": "Overall 95 cm long from the muzzle to the end of the stock, 22 cm tall, 30 cm wide with the magazine; muzzle to the right. Shroud: a pipe 5 cm thick from the muzzle back to 32 cm, one row of six round holes along the side toward the viewer and one on the far side; the barrel muzzle in the centre of its end. Receiver: a pipe 5 cm thick from 32 to 64 cm, the ejection window in the side toward the viewer at 40 to 46 cm. Magazine: from the far side of the receiver at 40 to 46 cm, sticking straight out 24 cm away from the viewer, level, at a right angle to the gun. Servo boxes: two on top of the receiver at 45 and 55 cm. Control box: on the side toward the viewer at 58 cm, above the grip; the two wires run down from the servo boxes to it. Grip: under the receiver at 56 to 64 cm, 11 cm down, the trigger guard in front of it. Stock: from 64 to 95 cm, an open wire frame 12 cm tall, unfolded.",
   "iso_en": "The side of the gun with the holed shroud, the window, the yellow and blue wires, the two servo boxes, the grip and the wire stock; the magazine sticks out away from the viewer behind the receiver, its end seen from above.",
   "camera_en": "Seen from its right side and from above (about 30 degrees), the long axis running left to right, the muzzle to the right and the stock to the left, so the magazine sticking out of the far side shows above the receiver.",
-  "fix_ru": "В частях убрана формулировка под четыре вида (магазин «вправо в виде с дула, влево сзади») — теперь «торчит из дальнего бока под прямым углом»; камера сбоку и выше, чтобы магазин был виден."
+  "fix_ru": "В частях убрана формулировка под четыре вида (магазин «вправо в виде с дула, влево сзади») — теперь «торчит из дальнего бока под прямым углом»; камера сбоку и выше, чтобы магазин был виден.",
+  "check_en": "magazine straight out of the far side, level, at a right angle; ejection window on the side toward the viewer opposite the magazine; exactly two servo boxes on top and two wires to the control box above the grip; trigger inside a guard in front of the grip; open wire stock"
  },
  {
   "id": "gun_army_rifle",
@@ -2991,6 +3069,8 @@
    "grip_l",
    "muzzle",
    "eject",
+   "mag",
+   "bipod",
    "stow"
   ],
   "note": "Высота и ширина не заданы: винтовка 0,25 × 0,07 м × 1,2. Рукоять из резины — по правилу тира 2+ («Каталог» 1.3). Спуск со скобой — штатная часть образца, отдельно в карточке не названа.",
@@ -3007,11 +3087,12 @@
    "back": "mirrored front: muzzle to the left, stock to the right, jagged edge of the scope to the right, one bipod leg visible; no ejection window",
    "left": "look at the rear: narrow end of the stock, jagged rear of the white shell above it, no lens visible"
   },
-  "function_en": "Held at the shoulder, the right hand on the rubber grip, the left under the forend; the bipod unfolds to shoot lying down.",
-  "layout_en": "Overall 130 cm long from the muzzle to the butt, 30 cm tall with the scope; muzzle to the right. Muzzle brake: from the muzzle back to 10 cm, twice as thick as the barrel. Barrel: 3 cm thick from 10 to 65 cm. Forend: under the barrel from 33 to 65 cm, 5 cm deep. Bipod: hinged under the front of the forend at 35 cm, both legs side by side, folded flat under the barrel, pointing toward the muzzle, their feet under the barrel at 15 cm. Receiver: from 65 to 98 cm, the ejection window in the side toward the viewer at 72 to 78 cm. Scope: on top of the receiver from 68 to 90 cm, wider than the receiver, the black lens at its front end, the jagged white shell edge at its rear. Magazine: under the receiver from 74 to 81 cm, 10 cm down. Grip: under the receiver from 84 to 90 cm, the trigger guard in front of it, between magazine and grip. Stock: from 98 to 130 cm, an open frame of steel bars.",
+  "function_en": "Held at the shoulder: the right hand on the rubber grip, the finger on the trigger, the left hand under the forend. Semi-automatic: the case flies out of the window to the right. The magazine in front of the trigger guard drops out downward; the bipod legs swing down from the front of the forend to shoot lying down. Drawn at rest, bipod folded toward the muzzle, muzzle to the right.",
+  "layout_en": "Overall 130 cm long from the muzzle to the butt, 30 cm tall with the scope; muzzle to the right, the right side of the gun toward the viewer. Muzzle brake: from the muzzle back to 10 cm, twice as thick as the barrel. Barrel: 3 cm thick from 10 to 65 cm. Forend: under the barrel from 33 to 65 cm, 5 cm deep. Bipod: hinged under the front of the forend at 35 cm, both legs side by side, folded flat under the barrel, pointing toward the muzzle, their feet under the barrel at 15 cm, behind the muzzle brake. Receiver: from 65 to 98 cm, the ejection window in the side toward the viewer at 72 to 78 cm. Scope: on top of the receiver from 68 to 90 cm, wider than the receiver, the black lens at its front end, the jagged white shell edge at its rear. Magazine: under the receiver from 70 to 77 cm, 10 cm down, nothing under it. Trigger guard: under the receiver from 78 to 84 cm. Grip: under the receiver from 84 to 91 cm. Stock: from 98 to 130 cm, an open frame of steel bars.",
   "iso_en": "The whole side of the rifle with the tinted brake, the folded bipod, the white scope shell with its black lens, the magazine, the grip and the open stock is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the stock to the left.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо."
+  "fix_ru": "Механика: магазин (74–81) и скоба (перед рукоятью 84) налезали друг на друга. Разведены: магазин 70–77, скоба 78–84, рукоять 84–91.",
+  "check_en": "magazine, then trigger guard, then grip, one after another under the receiver without overlapping; bipod folded flat toward the muzzle; ejection window on the side toward the viewer; white camera scope with the lens toward the muzzle; skeleton stock"
  },
  {
   "id": "gun_discharger",
@@ -3077,6 +3158,7 @@
    "grip_r",
    "grip_l",
    "muzzle",
+   "cell",
    "fx_arc",
    "stow"
   ],
@@ -3099,11 +3181,12 @@
   "uses": [
    "ammo_cell"
   ],
-  "function_en": "Held at the shoulder, the right hand on the rubber grip; the cell cassette charges the capacitors, and the discharge jumps between the two electrodes of the fork.",
-  "layout_en": "Overall 100 cm long from the fork tips to the butt, 32 cm tall, 18 cm wide; muzzle to the right. Fork: from the muzzle back to 10 cm, two straight electrodes pointing right, one above the other, 4 cm apart, fixed in the closed end of the barrel. Barrel: 7 cm thick from 10 to 50 cm, closed at its front end. Copper winding: six turns around the barrel from 11 to 20 cm. Insulators: three standing upright in one row on top of the barrel, at 26, 36 and 46 cm, each 7 cm tall. Receiver: from 50 to 75 cm. Capacitor cans: two, each 5 cm thick and 18 cm long, lying along the gun, one on the side of the receiver toward the viewer and one on the far side. Cassette: plugged in from below under the receiver at 55 to 68 cm, 10 cm down. Grip: under the receiver at 70 to 76 cm, the trigger guard in front of it. Stock: plain, from 75 to 100 cm.",
+  "function_en": "Held at the shoulder: the right hand on the rubber grip, the finger on the trigger, the left hand under the barrel between the copper winding and the receiver. The cell cassette plugged in from below charges the two capacitor cans, and the discharge jumps between the two electrodes of the fork toward the target. The cassette is changed downward. Drawn switched off, muzzle to the right.",
+  "layout_en": "Overall 100 cm long from the fork tips to the butt, 32 cm tall, 18 cm wide; muzzle to the right, the right side of the gun toward the viewer. Fork: from the muzzle back to 10 cm, two straight electrodes pointing right, one above the other, 4 cm apart, fixed in the closed end of the barrel. Barrel: 7 cm thick from 10 to 50 cm, closed at its front end. Copper winding: six turns around the barrel from 11 to 20 cm. Insulators: three standing upright in one row on top of the barrel, at 26, 36 and 46 cm, each 7 cm tall. Receiver: from 50 to 75 cm. Capacitor cans: two, each 5 cm thick and 18 cm long, lying along the gun, one on the side of the receiver toward the viewer and one on the far side. Cassette: the tops of its cells plugged into the underside of the receiver at 51 to 63 cm, hanging 10 cm down, nothing under it. Trigger guard: under the receiver from 64 to 70 cm. Grip: under the receiver from 70 to 76 cm. Stock: plain, from 75 to 100 cm.",
   "iso_en": "The whole side of the carbine with the fork, the copper winding, the three white insulators on top, the near capacitor can, the white cell cassette and the grip is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the fork to the right and the stock to the left.",
-  "fix_ru": "Только раскладка; камера сбоку, вилка вправо."
+  "fix_ru": "Механика: кассета (55–68) и скоба перед рукоятью (70) налезали друг на друга. Разведены: кассета 51–63, скоба 64–70, рукоять 70–76. Названо место левой руки — под стволом между обмоткой и коробкой.",
+  "check_en": "fork of exactly two electrodes one above the other at a closed barrel end; exactly three insulators on top; cassette, then trigger guard, then grip under the receiver without overlapping; one capacitor can on each side"
  },
  {
   "id": "gun_assault_rifle",
@@ -3169,6 +3252,7 @@
    "grip_l",
    "muzzle",
    "eject",
+   "mag",
    "stow"
   ],
   "note": "Высота и ширина не заданы: буллпап 0,25 × 0,06 м × 1,2 с блоком. Число прорезей не задано: по три на сторону. Сервоприводы из рецепта в карточке не показаны. Спуск со скобой — штатная часть образца, отдельно в карточке не названа.",
@@ -3183,11 +3267,12 @@
    "back": "mirrored front: muzzle to the left, magazine to the right of the grip, three slots, sensor on top; no ejection window",
    "left": "look at the rear: tall flat stock end, plain rear of the sensor block and antenna above, magazine edge below"
   },
-  "function_en": "Held at the shoulder by the rear end of the body, the right hand on the grip in the middle; the magazine sits behind the grip, as in a bullpup.",
+  "function_en": "Held at the shoulder by the rear end of the body: the right hand on the grip in the middle, the finger on the trigger, the left hand under the barrel shroud. Bullpup: the magazine sits behind the grip and is changed there; the cases fly out of the window on the right, away from the cheek. Drawn at rest, muzzle to the right.",
   "layout_en": "Overall 95 cm long from the muzzle to the butt, 32 cm tall with the sensor; muzzle to the right. Barrel end: 2.5 cm thick, sticking 4 cm out of the shroud at the muzzle. Shroud: from 4 to 36 cm behind the muzzle, three long slots on the side toward the viewer and three on the far side. Body: from 36 to 95 cm, its rear end is the butt, flat and tall. Grip: under the body from 44 to 51 cm, the trigger guard in front of it. Magazine: under the body from 56 to 66 cm, behind the grip, 10 cm down. Ejection window: in the side toward the viewer above the magazine. Sensor block: on top of the body from 40 to 56 cm, the round lens on its front end looking toward the muzzle, the antenna 6 cm tall on its rear end.",
   "iso_en": "The whole side of the compact rifle with the slotted shroud, the sensor block and antenna on top, the grip and the magazine behind it is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the butt to the left.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо."
+  "fix_ru": "Только раскладка; камера сбоку, дуло вправо.",
+  "check_en": "grip with the trigger guard in front of it in the middle; magazine behind the grip; ejection window above the magazine on the side toward the viewer; sensor block on top with the lens toward the muzzle; the body's rear end is the stock"
  },
  {
   "id": "gun_ti_sniper",
@@ -3213,11 +3298,11 @@
   "parts": [
    "one very long thick barrel of dark titanium with a blue-violet sheen",
    "one huge muzzle brake on the muzzle end: a thick block with exactly three chambers, three open slots on the front side and three on the back side",
-   "one graphite receiver with one bolt, its handle sticking out only on the front side, one ejection window next to it",
+   "one graphite receiver with one bolt, its handle sticking out only on the front side, one ejection window in front of it",
    "one graphite pistol grip under the receiver with one trigger inside a guard",
    "one skeleton shoulder stock of titanium at the rear with large cutouts",
    "one short straight support leg pointing down under the rear of the stock",
-   "one large thick graphite scope on top of the receiver, on two low mounts, wide clear lenses on both ends"
+   "one large thick graphite scope on top of the receiver in front of the bolt handle, on two low mounts, wide clear lenses on both ends"
   ],
   "proportions": "total length 1.55, about 4.8 times the height. Barrel with the brake takes over half of the length. The brake is twice as thick as the barrel. The scope is one quarter of the length. Parts slightly thickened for a game.",
   "tones": [
@@ -3253,6 +3338,7 @@
    "grip_l",
    "muzzle",
    "eject",
+   "bolt",
    "stow"
   ],
   "note": "Высота и ширина не заданы: крупнокалиберная винтовка 0,27 × 0,09 м × 1,2. Число камер тормоза не задано: взято три. Магазин на 5 узлом в карточке не назван, снаружи не показан. Спуск со скобой — штатная часть образца, отдельно в карточке не названа. Две низкие опоры прицела — чтобы он держался.",
@@ -3267,11 +3353,12 @@
    "back": "mirrored front: brake to the left, stock and leg to the right, three slots in the brake; no bolt handle, no window",
    "left": "look at the rear: narrow stock end with the leg below, large rear scope lens above, bolt handle sticking out to the right"
   },
-  "function_en": "Fired lying down or from a rest: the right hand on the grip and the bolt, the rear leg props the stock; the brake damps the recoil.",
-  "layout_en": "Overall 155 cm long from the muzzle to the butt, 32 cm tall; muzzle to the right. Muzzle brake: from the muzzle back to 16 cm, 8 cm thick, three chambers in a row with open slots on both sides. Barrel: 4 cm thick from 16 to 85 cm. Receiver: from 85 to 112 cm, the bolt handle sticking out toward the viewer at 106 cm, the ejection window in front of it. Scope: 39 cm long and 6 cm thick, from 78 to 117 cm, on two low mounts on the receiver, lenses at both ends. Grip: under the receiver at 108 to 115 cm, the trigger guard in front of it. Stock: from 112 to 155 cm, an open frame with large cutouts. Leg: one straight leg under the rear of the stock at 142 cm, 10 cm down.",
+  "function_en": "Fired lying down or from a rest: the butt at the shoulder, the right hand on the grip, the left hand under the barrel in front of the receiver, the rear leg propping the stock. After each shot the right hand lifts the bolt handle, pulls it back so the case flies out of the window to the right, and pushes it forward; the scope sits in front of the handle, so it moves freely. Drawn at rest, bolt closed, muzzle to the right.",
+  "layout_en": "Overall 155 cm long from the muzzle to the butt, 32 cm tall; muzzle to the right, the right side of the gun toward the viewer. Muzzle brake: from the muzzle back to 16 cm, 8 cm thick, three chambers in a row with open slots on both sides. Barrel: 4 cm thick from 16 to 85 cm. Receiver: from 85 to 112 cm, the ejection window in the side toward the viewer from 94 to 102 cm. Scope: 33 cm long and 6 cm thick, from 70 to 103 cm, on two low mounts on the front of the receiver, lenses at both ends. Bolt handle: sticking out toward the viewer at 107 cm, behind the rear end of the scope. Trigger guard: under the receiver from 102 to 108 cm. Grip: under the receiver from 108 to 115 cm. Stock: from 112 to 155 cm, an open frame with large cutouts. Leg: one straight leg under the rear of the stock at 142 cm, 10 cm down.",
   "iso_en": "The whole side of the very long rifle with the huge slotted brake, the big scope, the bolt handle, the open stock and the rear leg is seen.",
   "camera_en": "Seen from its right side and slightly from above (about 20 degrees), the long axis running left to right, the muzzle to the right and the stock to the left; the bolt handle points toward the viewer.",
-  "fix_ru": "Только раскладка; камера сбоку, дуло вправо."
+  "fix_ru": "Механика: прицел (78–117) стоял над рукоятью затвора (106) на низких опорах — рукоять не поднять. Прицел сдвинут вперёд (70–103), рукоять за его задним концом (107), окно выброса перед ней.",
+  "check_en": "bolt handle on the side toward the viewer, behind the rear end of the scope; ejection window in front of it; brake with exactly three chambers; one leg under the rear of the stock, no bipod; trigger inside a guard in front of the grip"
  },
  {
   "id": "gun_railgun",
@@ -3343,6 +3430,8 @@
    "grip_r",
    "grip_l",
    "muzzle",
+   "cell",
+   "ring_1…8",
    "stow"
   ],
   "conflicts": [
@@ -3368,11 +3457,12 @@
   "uses": [
    "ammo_cell"
   ],
-  "function_en": "Held at the shoulder, the right hand on the grip; the cells charge the gold contacts, and the rings drive the shot along the gap between the two rails.",
-  "layout_en": "Overall 150 cm long from the rail ends to the butt, 32 cm tall, 16 cm wide; muzzle to the right. Rails: two, each 2.5 cm wide and 4 cm tall, side by side at the same height, one nearer the viewer and one farther, a 2.5 cm empty gap between them, from the muzzle back to 80 cm. Rings: eight, each 12 cm across, around both rails, at every 10 cm from 5 to 75 cm behind the muzzle. Gold contacts: one on the outer side of each rail at 78 to 82 cm, where the rails enter the body. Body: from 80 to 110 cm. Cassette: plugged in from below under the body at 84 to 96 cm, 10 cm down. Grip: under the body at 100 to 106 cm, the trigger guard in front of it. Olive block: from 110 to 125 cm, its fins on both sides and on top. Stock: from 125 to 150 cm, with large cutouts.",
+  "function_en": "Held at the shoulder, heavy: the right hand on the grip, the finger on the trigger, the left hand around the cell cassette holder under the body. The cells charge the gold contacts, the eight rings light up one after another toward the muzzle, and the shot runs along the open gap between the two rails. The cassette is changed downward. Drawn switched off, muzzle to the right.",
+  "layout_en": "Overall 150 cm long from the rail ends to the butt, 32 cm tall, 16 cm wide; muzzle to the right, the right side of the gun toward the viewer. Rails: two, each 2.5 cm wide and 4 cm tall, side by side at the same height, one nearer the viewer and one farther, a 2.5 cm empty gap between them, from the muzzle back to 80 cm. Rings: eight, each 12 cm across, around both rails, at every 10 cm from 5 to 75 cm behind the muzzle. Gold contacts: one on the outer side of each rail at 78 to 82 cm, where the rails enter the body. Body: from 80 to 110 cm. Cassette: the tops of its cells plugged into the underside of the body at 81 to 93 cm, hanging 10 cm down, nothing under it. Trigger guard: under the body from 94 to 100 cm. Grip: under the body from 100 to 106 cm. Olive block: from 110 to 125 cm, its fins on both sides and on top. Stock: from 125 to 150 cm, with large cutouts.",
   "iso_en": "From above the empty gap between the two rails is seen along their whole length inside the eight rings; the near gold contact, the white cell cassette, the olive finned block and the stock are seen from the side.",
   "camera_en": "Seen from its right side and from above (about 35 degrees), the long axis running left to right, the rail ends to the right and the stock to the left, so the gap between the rails is seen from above.",
-  "fix_ru": "Только раскладка; камера сбоку и выше, чтобы щель между рельсами была видна сверху."
+  "fix_ru": "Механика: кассета (84–96) и скоба перед рукоятью (100) налезали друг на друга. Разведены: кассета 81–93, скоба 94–100. Левой руке не было места (на рельсах и кольцах держать нельзя) — левая держит обойму кассеты.",
+  "check_en": "two rails side by side with an open gap all the way to the muzzle; exactly eight rings around both rails; one gold contact on the outer side of each rail; cassette, then trigger guard, then grip under the body without overlapping"
  },
  {
   "id": "ammo_scrap",
@@ -3425,7 +3515,10 @@
    "right": "the same can, the same cartridges turned by 90 degrees",
    "back": "the same can, the cartridge order mirrored left to right",
    "left": "the same can, the same cartridges seen from the other side"
-  }
+  },
+  "function_en": "Loot: the hero picks up the whole open can in one hand; the homemade cartridges stand loose in it, bullets up.",
+  "layout_en": "Overall 12 cm across and 14 cm tall. Can: an open tin food can without a lid, about two thirds of the height. Cartridges: copper cases of different thickness and height standing close together in the can, their upper halves sticking out above the rim; one crooked lead bullet in the top of each, leaning in different directions.",
+  "check_en": "open can, no lid, no label; cartridges clearly different in size, standing inside, none lying outside; dark lead bullets"
  },
  {
   "id": "ammo_steel",
@@ -3485,7 +3578,9 @@
   },
   "layout_en": "Overall 16 cm wide, 10 cm front to back, 8 cm tall. Window: in the front side, from 1.5 to 7 cm from the left end and from 2 to 6.5 cm high. Cartridges: five standing upright side by side right behind the window, bullets up, filling it. Twine: one loop lengthwise around the middle of the box, over the lid from the left end to the right end and under the bottom; one loop across at 8 cm from the left end, over the lid, down the front and back and under the bottom; one knot where they cross on the lid. Blue stripe: 3 cm wide, from 11 to 14 cm from the left end, across the lid from front to back and down the front side.",
   "iso_en": "The front with the window and five cartridges, the lid with the twine cross and knot, and the blue stripe at the right end are all seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "function_en": "Loot: a closed cardboard box picked up in one hand; the cartridges show through the window in the front.",
+  "check_en": "closed lid; window only in the left half of the front with exactly five cartridges behind it; twine once lengthwise and once across, knot on top; blue stripe right of the twine"
  },
  {
   "id": "ammo_ap",
@@ -3544,7 +3639,9 @@
   },
   "layout_en": "Overall 18 cm wide, 10 cm front to back, 12 cm tall without the lid, 22 cm with it. Tin: an open box 18 by 10 by 12 cm. Lid: 18 by 10 cm, hinged on the back top edge, standing straight up from 12 to 22 cm. Latch: in the middle of the front side, at the top edge, 3 cm tall. Carry handle: on the right short side, two pivots near the top 2.5 cm apart from the middle, the wire hanging down 5 cm. Cartridges: ten standing upright inside, two rows of five along the width, their tips rising 1.5 cm above the rim.",
   "iso_en": "The black-blue tips in two rows above the rim, the latch on the front, the handle on the right side and the open lid standing behind are all seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "function_en": "Loot: an open tin with the lid standing up on its back hinge, so the black-blue tips inside are seen; it is carried by the folding wire handle on its right side, and the latch on the front catches the lid when it is closed.",
+  "check_en": "lid hinged on the back top edge standing straight up; latch in the middle of the front top edge; wire handle on the right side hanging down; exactly ten tips in two rows of five"
  },
  {
   "id": "ammo_w",
@@ -3604,7 +3701,9 @@
   },
   "layout_en": "Overall 20 cm wide, 8 cm front to back, 8 cm tall without the lid, 16 cm with it. Case: an open box 20 by 8 by 8 cm, thick vertical ribs on all four sides, about 2 cm apart. Lid: 20 by 8 cm, hinged on the back top edge, standing straight up from 8 to 16 cm. Foam: filling the case up to 0.5 cm below the rim. Cells: ten round cells in the foam, two rows of five along the width. Cartridges: one in each cell, the tips rising 1 cm above the rim.",
   "iso_en": "The ribbed case, the pale foam with two rows of five black tips and the open lid standing behind are all seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "function_en": "Loot: an open case with the lid standing up on its back hinge, so the tungsten tips in the foam are seen; picked up in both hands by the ribbed sides.",
+  "check_en": "lid hinged on the back top edge standing straight up; ribs on all four sides; foam with exactly ten cells, one tip in each; no handle"
  },
  {
   "id": "ammo_cell",
@@ -3660,10 +3759,11 @@
    "back": "five white cells, band and plain tray without the strip",
    "left": "one cell hides the others; band and deeper tray, strip not visible"
   },
-  "function_en": "Plugged in from below into the discharge carbine or the railgun as their power cassette.",
+  "function_en": "Plugged in from below into the discharge carbine or the railgun as their power cassette: the tops of the cells go into the gun, the tray stays outside at the bottom and is the part the hand holds. Drawn switched off, standing upright.",
   "layout_en": "Overall 14 cm wide, 6 cm front to back, 10 cm tall. Cells: five, each 2.6 cm thick and 9.5 cm tall, standing upright side by side in one row from left to right, touching each other. Tray: around the lower part of the cells, from 0 to 3.3 cm high, 14 cm wide and 6 cm deep, the cells standing in its middle. Band: around all five cells from 5 to 6.5 cm high. Strip: along the front of the tray, 0.8 cm tall, almost its whole width.",
   "iso_en": "The five white cells in a row, the band around their middle and the tray with the pale strip on its front are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "exactly five white cells upright in one row; tray around the lower third, band around the middle; one pale strip on the front of the tray; no wires"
  },
  {
   "id": "thr_can_grenade",
@@ -3685,7 +3785,7 @@
   "what_en": "Homemade tin can grenade with a cloth wick, not lit",
   "parts": [
    "one closed tin food can of light bare metal with a flat lid",
-   "dark wire wound tightly around the can, six thick turns",
+   "dark iron wire wound tightly around the can, six thick turns",
    "one short white twisted cloth wick sticking up from the middle of the lid"
   ],
   "proportions": "width : depth : height = 0.15 : 0.15 : 0.18 with the wick. The can takes four fifths of the height. The wick is one sixth as thick as the can. Wire thickened for a game.",
@@ -3717,7 +3817,7 @@
   "note": "Число витков взято под крупный рисунок. Износ в карточке не задан: взят по тиру («Вылазки» 6, «Каталог» 1.3).",
   "materials": [
    "clean_steel",
-   "rope",
+   "iron",
    "cloth"
   ],
   "views": {
@@ -3726,10 +3826,11 @@
    "back": "the same as front",
    "left": "the same as front"
   },
-  "function_en": "Held in one hand; the wick is lit and the can is thrown.",
+  "function_en": "Held in the right hand around the wired can; the hero lights the cloth wick on top with a spark and throws the can. Drawn unlit, standing upright.",
   "layout_en": "Overall 15 cm across and 18 cm tall with the wick. Can: 14 cm across and 14.5 cm tall, flat lid on top. Wire: six turns evenly spaced around the can from 1.5 to 13 cm high, each turn tight on the metal. Wick: from the centre of the lid, 2.5 cm thick, standing 3.5 cm up.",
   "iso_en": "The can with its six wire turns, the flat lid and the white wick in its centre are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "closed can with a flat lid; exactly six wire turns; one short white wick from the centre of the lid; no flame, no ring"
  },
  {
   "id": "thr_noise_lure",
@@ -3756,7 +3857,7 @@
    "dark electrical tape holding the battery, two wide parallel bands running from front to back over the battery and around under the detector",
    "one small round blue LED lens on top near the front rim, between the two bands, unlit"
   ],
-  "proportions": "diameter 0.18, height 0.08 with the battery. The detector is three times wider than high. The battery covers one third of the top.",
+  "proportions": "diameter 0.18, height 0.08 with the battery. The detector is four times wider than high. The battery covers about one quarter of the top.",
   "tones": [
    "warm-white plastic",
    "battery and tape",
@@ -3803,10 +3904,11 @@
   "uses": [
    "bat_lead"
   ],
-  "function_en": "Thrown or set on the ground; it beeps and blinks to lure enemies to it.",
-  "layout_en": "Overall 18 cm across and 8 cm tall. Detector: a round disc 18 cm across and 5 cm tall, the ring of vent slots around its side rim. Battery: lying flat on top, on the back half, 9 cm wide, 6 cm front to back and 3 cm tall. Tape: two bands 3 cm wide, 4 cm apart, centred left to right, running from front to back over the battery and around under the detector. LED: one round lens 1.5 cm across on top, 2 cm from the front rim, between the two bands.",
+  "function_en": "Thrown underhand so it skids along the ground and lies flat, battery up; it then beeps and blinks its blue LED to lure machines. The hand holds it by the rim. Drawn switched off.",
+  "layout_en": "Overall 18 cm across and 8 cm tall. Detector: a round disc 18 cm across and 4.5 cm tall, the ring of vent slots around its side rim. Battery: lying on its back on the back half of the top, its grey cover with both terminals facing the back, 9 cm wide, 7 cm front to back and 3.5 cm tall; the terminals stay clear of the tape. Tape: two bands 2.5 cm wide, their centres 4 cm apart, centred left to right, running from front to back over the battery and around under the detector. LED: one round lens 1.5 cm across on top, 2 cm from the front rim, between the two bands.",
   "iso_en": "The white disc with its vent slots, the battery on the back half of the top under two dark tape bands and the blue lens near the front rim are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "one flat round detector with vent slots on its rim; one small battery on the back half of the top; two dark tape bands front to back; one blue LED near the front between the bands"
  },
  {
   "id": "thr_smoke",
@@ -3862,6 +3964,7 @@
   ],
   "points": [
    "grip_r",
+   "pin",
    "fx_smoke"
   ],
   "note": "Число звеньев взято под крупный рисунок. Износ в карточке не задан: взят по тиру («Вылазки» 6, «Каталог» 1.3).",
@@ -3877,10 +3980,11 @@
    "back": "the same cylinder, chain loop at the left",
    "left": "the same cylinder, the chain is hidden behind the cap and cord"
   },
-  "function_en": "Held in one hand; pulling the ring tears off the cap and lights the fuse, then the canister is thrown and gives smoke.",
-  "layout_en": "Overall 8 cm across and 22 cm tall. Cylinder: from 0 to 16.5 cm. Stripe: around it from 7 to 11.5 cm. Lid: from 16.5 to 17.5 cm. Fuse cord: from the middle of the lid, 1.5 cm thick, from 17.5 to 20 cm. Cap: over the end of the cord, from 20 to 22 cm, the pull ring 3 cm across on its top. Chain: five links from the cap down to the right edge of the lid, hanging in a small loop just outside the right side of the cylinder.",
+  "function_en": "Held in the right hand around the cylinder; the other hand pulls the ring, the cap comes off the fuse cord and lights it, and the canister is thrown and gives smoke. The chain keeps the cap fixed to the lid. Drawn unlit, cap on, standing upright.",
+  "layout_en": "Overall 8 cm across and 22 cm tall. Cylinder: from 0 to 16.5 cm. Stripe: around it from 7 to 11.5 cm. Lid: from 16.5 to 17.5 cm. Fuse cord: from the middle of the lid, 1.5 cm thick, from 17.5 to 20 cm. Cap: over the end of the cord, from 20 to 22 cm, the pull ring 3 cm across on its top. Chain: five links from a small eye on the right side of the cap down to a small eye on the right edge of the lid, hanging in a small loop just outside the right side of the cylinder.",
   "iso_en": "The tall cylinder with its ochre stripe, the dark lid, cord, cap with ring and the chain loop at the right are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "tall cylinder with one ochre stripe; dark lid; short fuse cord with the cap and ring on its end; one short chain from the cap to the right edge of the lid"
  },
  {
   "id": "thr_emp",
@@ -3902,9 +4006,11 @@
   "what_en": "Homemade electromagnetic grenade: a copper ring coil on a handle, switched off",
   "parts": [
    "one thick ring standing upright with its hole to the front, fully wound with thick copper wire, sixteen wide turns",
-   "one round dark-rimmed window in the middle, filling the hole of the ring, open to the front and back",
+   "one round dark-rimmed window in the middle, set inside the opening of the ring, open to the front and back",
    "one pale cool blue quartz crystal inside the window, a few large facets, unlit",
-   "one dark capacitor can as the handle: a plain cylinder pointing straight down from the ring"
+   "one dark capacitor can as the handle: a plain cylinder pointing straight down from the ring",
+   "one flat dark safety lever lying along the right side of the handle, its top end hooked under the ring",
+   "one small steel pull ring with a pin through the top of the lever into the collar of the handle"
   ],
   "proportions": "ring diameter 0.2 and thickness 0.1; handle length 0.12; total height 0.32. The window takes one third of the ring diameter. The handle is half as thick as it is long.",
   "tones": [
@@ -3923,7 +4029,7 @@
    "second ring",
    "loose wires",
    "screen",
-   "safety pin"
+   "second pull ring"
   ],
   "separate": [
    "свечение кристалла — `core_glow`",
@@ -3931,6 +4037,7 @@
   ],
   "points": [
    "grip_r",
+   "pin",
    "core_glow",
    "fx_wave"
   ],
@@ -3942,15 +4049,26 @@
    "crystal"
   ],
   "views": {
-   "front": "round copper ring with the dark-rimmed window and blue crystal in its centre, dark can handle straight down",
-   "right": "narrow view: the ring edge-on, half as wide as in front, copper turns across it, window not visible, handle below",
-   "back": "the same as front: ring, window with crystal, handle",
-   "left": "the same as the right view: ring edge-on, handle below"
+   "front": "round copper ring with the dark-rimmed window and blue crystal in its centre, dark can handle straight down, the flat lever along the right edge of the handle with the pull ring hanging at its top right",
+   "right": "narrow view: the ring edge-on, half as wide as in front, copper turns across it, window not visible, handle below; the flat lever faces the viewer along the whole handle, the pull ring on it just below the ring",
+   "back": "ring, window with crystal, handle; the lever and the pull ring now along the LEFT edge of the handle",
+   "left": "the same as the right view: ring edge-on, handle below; the lever and pull ring hidden behind the handle"
   },
-  "function_en": "Held by the capacitor handle and thrown; the coil gives an electromagnetic pulse that stops machines.",
-  "layout_en": "Overall 20 cm wide, 10 cm front to back, 32 cm tall. Ring: standing upright with its hole to the front, 20 cm across and 10 cm thick from front to back, from 12 to 32 cm high; the copper turns go around it through the hole. Window: 7 cm across in the centre, filling the hole, open to the front and back. Crystal: inside the window, filling it. Handle: a plain can 6 cm thick, from 0 to 12 cm, straight down from the bottom of the ring.",
+  "function_en": "Held by the capacitor handle, the fingers pressing the safety lever to it. The other hand pulls the pin; when the grenade is thrown the lever flies off and the coil gives an electromagnetic pulse that stops machines. Drawn at rest: pin in, lever closed, crystal unlit.",
+  "layout_en": "Overall 20 cm wide, 10 cm front to back, 32 cm tall. Ring: standing upright with its hole to the front, 20 cm across and 10 cm thick from front to back, from 12 to 32 cm high; the copper turns go around it through the hole. Window: 7 cm across, set inside the opening left within the copper turns, the turns still visibly passing round its rim; open to the front and back. Crystal: inside the window, filling it. Handle: a plain can 6 cm thick, from 0 to 12 cm, straight down from the bottom of the ring. Lever: a flat strip 2 cm wide lying along the right side of the handle from 1 to 12 cm, its top end hooked under the ring. Pin: a short steel pin pushed from right to left through the top of the lever into a narrow collar round the top of the handle at 10 cm; its pull ring 3 cm across hangs from the pin head on the right, over the lever, below the copper ring.",
   "iso_en": "The copper ring with its turns, the window with the blue crystal seen through the front and the dark can handle below are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Механика: у гранаты не было ничего, чем её взвести, — удар катушки срабатывал бы в руке. Добавлены скоба вдоль ручки и чека с кольцом; запрет «safety pin» снят.",
+  "check_en": "copper ring upright with the crystal window in its hole; can handle straight down; one lever along the right side of the handle with one pull ring at its top; no glow",
+  "moving": [
+   {
+    "node": "pin",
+    "what": "чека выдёргивается"
+   },
+   {
+    "node": "lever",
+    "what": "скоба отлетает при броске"
+   }
+  ]
  },
  {
   "id": "thr_emp_trap",
@@ -3958,8 +4076,8 @@
   "priority": "P2",
   "status": "ready",
   "source": [
-   "«Каталог» 3.5, строка «ЭМИ-ловушка»",
-   "«Каталог» 3.5, строка «ЭМИ-граната»: катушка и кристалл",
+   "«Каталог» 3.5, строка «ЭМИ-ловушка» (решено 2026-12-12: граната целиком, чека и рычаг сняты)",
+   "«Каталог» 3.5, строка «ЭМИ-граната»: катушка, кристалл, ручка — банка конденсатора",
    "«Каталог» 3.5: силуэтный тест, бублик на треноге"
   ],
   "family": "salvage",
@@ -3969,26 +4087,29 @@
    0.35,
    0.15
   ],
-  "summary_ru": "Та же медная катушка с кристаллом, но лежит на тёмной нажимной пластине с тремя ножками. Сбоку плата с усиком-антенной.",
-  "what_en": "Homemade electromagnetic floor trap: a copper ring coil on a pressure plate, switched off",
+  "summary_ru": "ЭМИ-граната целиком, без чеки и рычага, лежит на тёмной нажимной пластине с тремя ножками: катушка с кристаллом и ручка-банка конденсатора. Сбоку плата с усиком-антенной.",
+  "what_en": "Homemade electromagnetic floor trap: an electromagnetic grenade laid flat on a pressure plate, switched off",
   "parts": [
-   "one round dark metal pressure plate standing on exactly three short legs: one at the front, two at the back",
-   "one thick ring lying flat in the middle of the plate, fully wound with thick copper wire, sixteen wide turns",
+   "one round dark metal pressure plate standing on exactly three short thick coil-spring legs: one at the front, two at the back",
+   "one thick ring lying flat on the plate, fully wound with thick copper wire, sixteen wide turns",
    "one small round dark-rimmed window in the middle of the ring with one pale cool blue quartz crystal inside, unlit",
+   "one dark capacitor can, the grenade handle: a plain cylinder lying on the plate, pointing straight to the front out of the ring",
    "one small dark circuit board at the right edge of the plate, beside the ring",
    "one short thin upright antenna on the back end of the circuit board",
    "one small round blue LED lens on the front end of the circuit board, unlit"
   ],
-  "proportions": "plate diameter 0.35, total height 0.15; the antenna is not higher than the ring. The copper ring is a little over half as wide as the plate. Legs take one quarter of the height.",
+  "proportions": "plate diameter 0.35, total height 0.15; the antenna is not higher than the ring. The copper ring is a little over half as wide as the plate. Can length 0.12, half as thick as it is long. Ring and can stay inside the plate rim. Legs take one quarter of the height.",
   "tones": [
    "copper winding",
-   "plate, legs and circuit board",
+   "plate, legs, capacitor can and circuit board",
    "cool blue crystal and LED lens"
   ],
   "wear": "working",
   "forbid": [
    "glow",
-   "handle",
+   "safety lever",
+   "pull ring",
+   "pin",
    "jaws or spikes",
    "long tripod legs",
    "loose wires",
@@ -4010,10 +4131,10 @@
   "points": [
    "grip_r",
    "led",
+   "plate",
    "fx_wave"
   ],
-  "conflicts": "В рецепте вся ЭМИ-граната, но карточка говорит только о «той же катушке», а силуэтный тест различает «бублик с ручкой» и «бублик на треноге». Ручки-конденсатора у ловушки нет.",
-  "note": "Катушка — как у `thr_emp` (⌀ 0,2): держать один вид. Износ в карточке не задан: взят по тиру («Вылазки» 6, «Каталог» 1.3).",
+  "note": "Катушка, кристалл и банка — как у `thr_emp` (⌀ 0,2, банка 0,06 × 0,12): держать один вид. Кольцо сдвинуто назад, чтобы граната не выходила за пластину. Износ в карточке не задан: взят по тиру («Вылазки» 6, «Каталог» 1.3).",
   "materials": [
    "copper",
    "cast_iron",
@@ -4022,15 +4143,16 @@
    "crystal"
   ],
   "views": {
-   "front": "copper ring lying in the middle of the plate, crystal in its centre, circuit board with lens and antenna at the right; one leg in the middle near the viewer",
-   "right": "circuit board near the viewer in front of the ring, lens at its left end, antenna at its right end; front leg at the left",
-   "back": "copper ring in the middle, circuit board at the left; two legs near the viewer",
-   "left": "copper ring near the viewer, circuit board mostly hidden behind it; front leg at the right"
+   "front": "copper ring lying on the plate, crystal in its centre, the round end of the dark can facing the viewer, circuit board with lens and antenna at the right; one leg in the middle near the viewer",
+   "right": "circuit board near the viewer in front of the ring, lens at its left end, antenna at its right end; the dark can reaches left from the ring; front leg at the left",
+   "back": "copper ring near the middle, the can hidden behind it, circuit board at the left; two legs near the viewer",
+   "left": "copper ring near the viewer, the dark can reaching right from it, circuit board mostly hidden behind; front leg at the right"
   },
-  "function_en": "Set on the floor; when a machine steps on the plate, the coil gives an electromagnetic pulse.",
-  "layout_en": "Overall 35 cm across and 15 cm tall. Legs: three, 3.5 cm tall, under the rim of the plate: one at the front, two at the back, left and right. Plate: round, 35 cm across and 1.5 cm thick, its top at 5 cm. Ring: lying flat, centred on the plate, 20 cm across and 10 cm tall, from 5 to 15 cm. Window and crystal: in the centre of the ring, 6 cm across. Circuit board: lying on the plate between the ring and the right edge, 7 cm from front to back and 4 cm wide. LED: on the front end of the board. Antenna: on the back end of the board, standing up to 14 cm, not higher than the ring.",
-  "iso_en": "The flat copper ring with the crystal in its centre on the round plate, the circuit board with its lens and antenna at the right edge and the short legs are seen.",
-  "fix_ru": "Только раскладка."
+  "function_en": "The hero crouches and sets it on the ground by the plate rim. When a machine steps on it, the plate sinks on its three spring legs and the coil gives an electromagnetic pulse; the blue LED shows it is armed. Drawn at rest, unarmed, plate up.",
+  "layout_en": "Overall 35 cm across and 15 cm tall. Legs: three short thick coil springs, 3.5 cm tall, under the rim of the plate: one at the front, two at the back, left and right; the plate sinks 2 cm on them. Plate: round, 35 cm across and 1.5 cm thick, its top at 5 cm. Ring: lying flat, its centre 6 cm behind the plate centre, 20 cm across and 10 cm tall, from 5 to 15 cm. Window and crystal: in the centre of the ring, 7 cm across. Can: a plain cylinder 6 cm thick and 12 cm long, resting on the plate from 5 to 11 cm high, straight out of the front of the ring, its end just inside the front rim. Circuit board: a thin board lying on the plate at its right edge, level with the centre of the ring from front to back, 7 cm from front to back and 4 cm wide. LED: on the front end of the board. Antenna: on the back end of the board, standing up to 14 cm, not higher than the ring.",
+  "iso_en": "The flat copper ring with the crystal in its centre, the dark capacitor can reaching from it to the front, both on the round plate, the circuit board with its lens and antenna at the right edge and the short legs are seen.",
+  "fix_ru": "Механика: пластина «проседает», но стояла на жёстких ножках — проседать было не на чем. Ножки сделаны короткими пружинами, ход 2 см. По решению 2026-12-12 на пластине граната целиком: катушка и банка конденсатора, чека и рычаг сняты.",
+  "check_en": "exactly three short spring legs, one front and two back; copper ring lying flat; dark capacitor can lying on the plate, pointing from the ring to the front, inside the rim; board with LED and antenna at the right edge; antenna not higher than the ring; no lever, no pin, no pull ring"
  },
  {
   "id": "thr_thermite",
@@ -4085,6 +4207,7 @@
   ],
   "points": [
    "grip_r",
+   "cap",
    "fx_burn"
   ],
   "decals": [
@@ -4101,10 +4224,11 @@
    "back": "the same as front",
    "left": "the same as front"
   },
-  "function_en": "Held in one hand; the igniter cap is struck and the flask is thrown, burning through metal.",
+  "function_en": "Held in the right hand around the flask body; the other hand pulls off the igniter cap and strikes it on the neck, then the flask is thrown, sticks to the target and burns. Drawn unlit, cap on, standing upright.",
   "layout_en": "Overall 10 cm across and 20 cm tall. Body: a cylinder 10 cm across from 0 to 13 cm. Shoulders: rounded, from 13 to 16 cm. Neck: 3 cm across, from 16 to 17.5 cm. Cap: 5 cm across, from 17.5 to 20 cm, over the neck.",
   "iso_en": "The smooth aluminium flask with rounded shoulders and the dark cap on its short neck.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "round aluminium flask with rounded shoulders and one short neck; one dark cap over the neck, wider than the neck; no ring, no chain, no strap"
  },
  {
   "id": "thr_charge",
@@ -4162,6 +4286,7 @@
   ],
   "points": [
    "grip_r",
+   "switch",
    "led"
   ],
   "note": "Число полос ленты не задано: взято две. Износ в карточке не задан: взят по тиру («Вылазки» 6, «Каталог» 1.3).",
@@ -4178,9 +4303,10 @@
    "back": "long side with two tape bands; on top from left to right: detonator, wire, yellow switch, white lens",
    "left": "short dark end; white lens near the viewer on top, yellow switch behind it, detonator far behind"
   },
-  "function_en": "Set against a wall or door; flipping the yellow switch arms the detonator and lights the LED.",
+  "function_en": "The hero crouches and presses it against a wall or a safe door by its long side; flipping the yellow switch arms the detonator through the wire, the LED blinks faster until it blows. Drawn at rest, switch off, unarmed.",
   "layout_en": "Overall 22 cm wide, 12 cm front to back, 10 cm tall with the switch. Brick: 22 by 12 by 7.5 cm. Tape: two bands 4 cm wide, from 5 to 9 cm and from 13 to 17 cm from the left end, running from front to back over the top and around under the brick. Switch: in the middle of the top, between the bands, 4.5 cm long, its lever 2.5 cm tall. Detonator: at the right end of the top, 3 cm from the end, 2 cm thick, half in the brick and 2.5 cm sticking up. Wire: from the switch over the right band to the detonator in one loose curve lying on the top. LED: on the top 3 cm from the left end.",
   "iso_en": "The dark brick with two light tape bands, the yellow switch in the middle, the wire to the detonator at the right and the white lens at the left are seen.",
-  "fix_ru": "Только раскладка."
+  "fix_ru": "Только раскладка.",
+  "check_en": "dark brick with two light tape bands; yellow switch in the middle of the top; detonator stuck into the top at the right end; exactly one wire from the switch to the detonator; white LED at the left end"
  }
 ]
