@@ -227,7 +227,8 @@ def lay_item(root, meshes):
     long_ = w[1] > 4.0 * max(w[0], 1e-9)
     work = [o.matrix_world.translation for o in WORK]
     if work:          # предмет по договору: рабочий конец по −Z предмета — эта ось и есть длинная
-        ax = R @ Vector((0, 0, -1))
+        # у стволов из Tripo дуло смотрит по −Y: длинной берём самую длинную ось, знак поправит рабочий конец
+        ax = R @ (Vector((0, 0, -1)) if order[2] == 2 else Vector((order[2] == 0, order[2] == 1, 0)))
         if abs(ax.z) < 0.7:
             v = np.array([[0.0, ax.x], [0.0, ax.y]])
             long_ = True
