@@ -2,7 +2,7 @@
 // Сервер главный и считает сам (ТЗ 9.5): игра применяет действие сразу, кладёт его в очередь и раз в 0,5 с
 // отправляет очередь с отпечатком своего состояния. Не сошлось — берём состояние сервера.
 // Нет сервера — игра идёт на часах и хранилище браузера; очередь копится и уйдёт при следующем входе.
-import { DEFAULT_PLAYER_NAME, registry, type Action, type Stamped } from './sim/index.ts';
+import { DEFAULT_PLAYER_NAME, registry, type Stamped } from './sim/index.ts';
 
 const ACCOUNT_KEY = 'account';
 /** одно прежнее убежище этого устройства (Сценарии — правила, «Главное меню») */
@@ -125,7 +125,7 @@ export async function boot(key: string): Promise<boolean> {
     const mine = local !== null && sync.version === version && sync.outbox.length > 0 && !sync.overflow;
     if (!mine) {
       // сервер главный; расходящуюся офлайн-запись откладываем копией
-      if (local !== null && local !== remote) localStorage.setItem(`${key}.offline.${Date.now()}`, local);
+      if (local !== null && local !== remote) keepCopy(key, local);
       localStorage.setItem(key, remote);
       sync = { version, outbox: [] };
       keepSync();
@@ -138,6 +138,16 @@ export async function boot(key: string): Promise<boolean> {
   }
 }
 
+/** Одна последняя копия расходящейся записи: старые забили бы хранилище, и игра осталась бы офлайн */
+function keepCopy(key: string, local: string) {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(`${key}.offline.`)) localStorage.removeItem(k);
+    localStorage.setItem(`${key}.offline.${Date.now()}`, local);
+  } catch {
+    // места нет — обойдёмся без копии
+  }
+}
+
 /** Игра загрузила убежище: чем считать отпечаток состояния для сверки */
 export function attach(hash: (at: number) => string) {
   hashOf = hash;
@@ -147,13 +157,9 @@ export function attach(hash: (at: number) => string) {
 /** Действие сделано (уже применено к состоянию игры): в очередь на сервер */
 export function send(st: Stamped) {
   if (lost) return;
+  // действия не склеиваем: сервер обязан посчитать те же числа, а улетевшее в запросе менять нельзя
   const out = sync.outbox;
-  const last = out[out.length - 1];
-  const a = st.a;
-  // ручной сбор идёт каждый кадр: подряд по одной точке склеиваем до секунды
-  if (a.t === 'hand' && last?.a.t === 'hand' && last.a.id === a.id && last.a.sec + a.sec <= 1) {
-    out[out.length - 1] = { at: st.at, a: { ...last.a, sec: last.a.sec + a.sec } as Action };
-  } else if (out.length >= MAX_OUTBOX) {
+  if (out.length >= MAX_OUTBOX) {
     sync.overflow = true;
   } else out.push(st);
   clearTimeout(saveTimer);
@@ -278,7 +284,8 @@ export function forget() {
 // уход со страницы — сохранить очередь и отправить, что не ушло
 addEventListener('pagehide', () => {
   keepSync();
-  if (!sync.outbox.length || lost || !online || !account || !hashOf || sending) return;
+  // длинную офлайн-очередь частью не шлём: версия сервера уйдёт вперёд и остаток отбросится
+  if (!sync.outbox.length || sync.outbox.length > BATCH || lost || !online || !account || !hashOf || sending) return;
   fetch('/api/act', {
     method: 'POST',
     keepalive: true,

@@ -49,7 +49,7 @@ import { createGround } from './ground';
 import { Hero } from './hero';
 import { AimRing } from './aimRing';
 import { HealthFx } from './healthFx';
-import { calendarView, gameDay, makeHealth, tickHealth } from './sim/index.ts';
+import { calendarView, gameDay, makeHealth } from './sim/index.ts';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 import { GatherScene, devToolsFrom } from './gatherScene';
 import { openSave, SAVE_KEY, type Opened } from './saveStore';
@@ -311,11 +311,10 @@ let testItem = 0;
 const lampAt = new Vector3();
 // кольцо направления: в убежище кольца нет, стрелка видна, пока герой идёт (ТЗ боя 5.1)
 const aimRing = new AimRing(scene);
-// здоровье героя: урон появится с боем, эффекты на экране уже читают его из sim
+// во дворе герой цел и сыт: урон и сытость тикают только в вылазке (sortie.health)
 const health = makeHealth();
 const healthFx = new HealthFx(canvas);
 scene.onBeforeRenderObservable.add(() => {
-  tickHealth(health, Math.min(engine.getDeltaTime() / 1000, 0.1));
   healthFx.update(sortie?.health ?? health);
 });
 scene.onBeforeRenderObservable.add(() => {

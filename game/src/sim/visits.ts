@@ -57,7 +57,7 @@ export type CladResult =
 export function digClad(s: Shelter, id: NeighborId, clad: string, now: number, rng: Rng): CladResult {
   const n = NEIGHBORS[id]
   if (!n) return { ok: false, reason: 'no_neighbor' }
-  const def = n.clads[clad]
+  const def = Object.hasOwn(n.clads, clad) ? n.clads[clad] : undefined
   if (!def) return { ok: false, reason: 'no_clad' }
   const v = today(s, id, now)
   if (v.dug.includes(clad)) return { ok: false, reason: 'dug' }

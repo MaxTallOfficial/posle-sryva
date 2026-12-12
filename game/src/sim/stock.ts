@@ -28,7 +28,7 @@ export function noteArrivals(s: Shelter, before: Map<string, number>, now: numbe
 export const unseen = (s: Shelter, id: string): number => s.got[id]?.n ?? 0
 
 export function markSeen(s: Shelter, items: readonly string[]): void {
-  for (const id of items) if (s.got[id]) s.got[id] = { n: 0, at: s.got[id].at }
+  for (const id of items) if (Object.hasOwn(s.got, id)) s.got[id] = { n: 0, at: s.got[id].at }
 }
 
 export const isLocked = (s: Shelter, id: string): boolean => s.locked.includes(id)

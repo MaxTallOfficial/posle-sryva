@@ -164,6 +164,8 @@ export function repairQuote(s: Shelter, t: RepairTarget): RepairResult {
 /** Отдать в ремонт: материал списывается сразу, прочность вернётся к сроку. Чинят по одной вещи. */
 export function startRepair(s: Shelter, t: RepairTarget, now: number): RepairResult {
   if (s.repair) return { ok: false, reason: 'busy' }
+  // только нужное поле: лишние из присланного действия запись потом не прочтёт
+  t = 'tool' in t ? { tool: t.tool } : 'slot' in t ? { slot: t.slot } : { item: t.item }
   const q = repairQuote(s, t)
   if (!q.ok) return q
   if (!s.storage.take(q.cost)) return { ok: false, reason: 'not_enough' }

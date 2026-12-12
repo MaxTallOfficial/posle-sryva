@@ -228,6 +228,8 @@ const SQUASH = 0.12; // сжатие от последнего удара, с
 const DECAL = 30; // след на земле гаснет, с
 const QUEUE = 3; // точек в очереди вместе с текущей
 const SHAKE = 0.22; // вздрагивает от удара, с
+/** ручной сбор: время уходит в действие такими порциями, с */
+const HAND_STEP = 0.25;
 const CHOP_SPEED = 1.3; // клипы ударов быстрее записанных
 const HIT_STOP = 0.07; // заморозка в момент удара, с
 const FALL = 1.1; // дерево падает, с
@@ -278,6 +280,8 @@ interface Job {
   portion: number;
   /** клип дошёл до касания, удар ещё не посчитан */
   struck: boolean;
+  /** руками: набежавшее время, ещё не отданное в действие */
+  held?: number;
 }
 
 export class GatherScene {
@@ -572,7 +576,12 @@ export class GatherScene {
         },
       });
     }
-    const r = this.d.save.act({ t: 'hand', id: view.point.id, def: node.def, sec: dt });
+    // не каждый кадр: очередь на сервер не растёт впустую
+    job.held = (job.held ?? 0) + dt;
+    if (job.held < HAND_STEP) return;
+    const sec = job.held;
+    job.held = 0;
+    const r = this.d.save.act({ t: 'hand', id: view.point.id, def: node.def, sec });
     if (r.t !== 'hand') return;
     job.node = this.d.save.shelter.nodes.get(view.point.id)!;
     if (!r.units) return;

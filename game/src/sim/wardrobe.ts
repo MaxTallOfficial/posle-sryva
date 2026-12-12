@@ -80,7 +80,7 @@ export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, left: {}
 export const isFitSlot = (slot: GearSlot): boolean => slot.startsWith('fit_')
 
 export const wardrobeEmpty = (w: Wardrobe): boolean =>
-  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && w.outfits.length === 0 && w.sets.length === 0 &&
+  Object.keys(w.items).length === 0 && Object.keys(w.equipped).length === 0 && Object.keys(w.worn).length === 0 && Object.keys(w.left).length === 0 && w.outfits.length === 0 && w.sets.length === 0 &&
   w.dyes.length === 0 && Object.keys(w.colors).length === 0 && Object.keys(w.names).length === 0 && !w.hideArmor
 
 /** Уровень гардероба: 0 — не построен. */
