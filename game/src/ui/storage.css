@@ -17,7 +17,7 @@
 .sw * { box-sizing: border-box; }
 .sw button { margin: 0; border: 0; border-radius: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
 .sw button:disabled { cursor: default; }
-.sw button:focus-visible, .sw input:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+.sw button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
 .sw h1, .sw h2 { margin: 0; font-family: var(--ui-head); font-weight: 600; }
 .sw svg { display: block; flex: none; }
 .sw .m { font-family: var(--ui-mono); }
@@ -32,9 +32,10 @@
 .sw .sw-ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
 .sw-cr { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--t15); }
 .sw-cr b { font-weight: 500; }
-.sw-search { width: 240px; min-width: 0; height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
+.sw-search { width: 240px; min-width: 0; height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
+.sw-search:focus-within { box-shadow: inset 0 0 0 2px var(--ui-action); } /* рамка на весь блок, внутрь — не выходит за экран */
 .sw:not(.pc) .sw-search { width: 200px; }
-.sw-search input { flex: 1; min-width: 0; height: 100%; margin: 0; border: 0; padding: 0; background: none; color: var(--ui-light); font: 400 var(--t15) var(--ui-font); }
+.sw-search input { flex: 1; min-width: 0; height: 100%; margin: 0; border: 0; padding: 0; background: none; outline: none; color: var(--ui-light); font: 400 var(--t15) var(--ui-font); }
 .sw:not(.pc) .sw-search input { font-size: max(16px, var(--t16)); } /* меньше 16 px телефон увеличивает экран при вводе */
 .sw-search input::placeholder { color: var(--ui-muted); }
 .sw kbd { padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--ui-line-strong); font: 400 13px/18px var(--ui-mono); color: var(--ui-light); }
@@ -44,7 +45,12 @@
   padding: 0 calc(var(--edge) + var(--xr)) 0 calc(var(--edge) + var(--xl)); border-bottom: 1px solid var(--ui-hair); }
 .sw.pc .sw-filters { padding: 0 calc(32px + var(--xr)) 0 calc(44px + var(--xl)); }
 .sw-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.sw .sw-tabs button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; white-space: nowrap; font-weight: 500; color: var(--ui-muted); }
+.sw-tabs.more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.sw-tabs.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+.sw-tabs.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.sw .sw-tabs button { flex: none; min-width: 44px; height: 44px; padding: 0 9px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; font-weight: 500; color: var(--ui-muted); }
+/* место под жирное начертание занято всегда: при смене активной вкладки ряд не сдвигается */
+.sw-tabs button::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
 .sw.pc .sw-tabs button { padding: 0 12px; }
 .sw .sw-tabs button[aria-selected='true'] { background: var(--ui-light); color: var(--ui-ink); font-weight: 600; }
 .sw .sw-sort { flex: none; min-width: 172px; height: 46px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; text-align: left;
@@ -155,14 +161,18 @@
 .sw-ask > b { font-weight: 600; }
 .sw-ask > span { font-size: var(--t13); color: var(--ui-muted); }
 .sw-ask > span:empty { display: none; }
-.sw-ask > div { display: flex; gap: 12px; margin-top: 4px; }
-.sw-ask .sw-go { flex: 1; }
+.sw-ask > div { display: flex; gap: 8px; margin-top: 4px; }
+.sw .sw-ask .sw-no { padding: 0 12px; }
+.sw-ask .sw-go { flex: 1; min-width: 0; }
 .sw-thumbs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; margin: 10px 0 12px; }
 .sw .sw-thumbs .sw-plate { --cell: 56px; --img: 40px; }
 
 /* на низком экране подробности занимают место продажи — свернул, и она вернулась */
 @media (max-height: 560px) {
   .sw:not(.pc) .sw-side.open .sw-sell, .sw:not(.pc) .sw-side.open .sw-foot { display: none; }
+}
+@media (max-width: 760px) {
+  .sw:not(.pc) .sw-side { padding-left: 16px; } /* «Оставить» и «Продать за N» в один ряд */
 }
 @media (max-height: 380px) {
   .sw:not(.pc) .sw-side { padding-bottom: calc(16px + var(--xb)); }

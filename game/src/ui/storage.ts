@@ -235,8 +235,9 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   }
 
   // ---------- правая часть ----------
-  const askBlock = (title: string, note: string) =>
-    `<div class="sw-ask" role="alertdialog"><b>${esc(title)}</b><span>${note}</span><div><button type="button" class="sw-no" data-act="no">${ST.no}</button><button type="button" class="sw-go" data-act="yes">${ST.sell}</button></div></div>`;
+  const forSum = (sum: number) => `${ST.sellFor} <span class="m" data-sum>${num(sum)}</span> ${COIN_BADGE}`;
+  const askBlock = (title: string, note: string, sum: number) =>
+    `<div class="sw-ask" role="alertdialog"><b>${esc(title)}</b><span>${note}</span><div><button type="button" class="sw-no" data-act="no">${ST.no}</button><button type="button" class="sw-go" data-act="yes">${forSum(sum)}</button></div></div>`;
 
   function sumOf(): number {
     const now = serverNow();
@@ -251,8 +252,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     }).join('');
     const rare = list.some((it) => isRare(it.id as ResourceId));
     const foot = asking
-      ? askBlock(ST.askMany, rare ? ST.rareMany : '')
-      : `<div class="sw-foot"><button type="button" class="sw-no" data-act="cancel">${ST.cancel}</button><button type="button" class="sw-go" data-act="sellMany" ${list.length ? '' : 'disabled'}>${ST.sellFor} <span class="m">${num(sumOf())}</span> ${COIN_BADGE}</button></div>`;
+      ? askBlock(ST.askMany, rare ? ST.rareMany : '', sumOf())
+      : `<div class="sw-foot"><button type="button" class="sw-no" data-act="cancel">${ST.cancel}</button><button type="button" class="sw-go" data-act="sellMany" ${list.length ? '' : 'disabled'}>${forSum(sumOf())}</button></div>`;
     return `<aside class="sw-side"><h2>${ST.picked}</h2><div class="sw-thumbs">${thumbs}</div>${foot}</aside>`;
   }
 
@@ -285,17 +286,19 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     // «Где взять?» — в той же строке, чтобы всё помещалось в карточку телефона
     const where = details && itemLinks(it.id).from.length ? `<button type="button" class="sw-link" data-act="where">${ST.where}</button>` : '';
     let foot: string;
-    if (!sellable(it)) foot = `<div class="sw-foot"><button type="button" class="sw-no sw-nosale" disabled>${ST.noSale}</button></div>`;
+    // инструмент: строки нет — в правилах причины нет (продажу инструментов в sim ещё не завели)
+    if (it.tool) foot = '';
+    else if (!sellable(it)) foot = `<div class="sw-foot"><button type="button" class="sw-no sw-nosale" disabled>${ST.noSale}</button></div>`;
     else {
       const max = Math.min(it.n, MAX_TRADE);
       count = Math.max(1, Math.min(count, max));
       foot = asking
-        ? askBlock(ST.ask(count, nameOf(it.id)), ST.rare)
+        ? askBlock(ST.ask(count, nameOf(it.id)), ST.rare, sumOne(it))
         : `<div class="sw-sell">
           <button type="button" class="sw-step" data-step="-1" aria-label="${ST.less}" ${count <= 1 ? 'disabled' : ''}>−</button>
           <span class="sw-qty" role="spinbutton" aria-valuenow="${count}"><b class="m">${count}</b><small>${ST.pcs}</small></span>
           <button type="button" class="sw-step" data-step="1" aria-label="${ST.plus}" ${count >= max ? 'disabled' : ''}>+</button>
-          <button type="button" class="sw-go" data-act="sell">${ST.sellFor} <span class="m" data-sum>${num(sumOne(it))}</span> ${COIN_BADGE}</button>
+          <button type="button" class="sw-go" data-act="sell">${forSum(sumOne(it))}</button>
         </div>`;
     }
     return `<aside class="sw-side${details ? ' open' : ''}">${head}<div class="sw-body">${state}<div class="sw-links">${toggle}${where}</div>${details ? info(it) : ''}</div>${foot}</aside>`;
@@ -325,7 +328,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
 
     const field = `<label class="sw-search">${ICON.search}<input type="text" enterkeyhint="search" placeholder="${ST.search}" aria-label="${ST.search}" value="${esc(query)}">${pc ? '<kbd>/</kbd>' : ''}</label>`;
     const find = pc ? field
-      : `${searching ? field : ''}<button type="button" class="sw-ico" data-act="search" aria-label="${ST.search}" aria-expanded="${searching}">${ICON.search}</button>`;
+      : searching ? field : `<button type="button" class="sw-ico" data-act="search" aria-label="${ST.search}">${ICON.search}</button>`;
     const options = (Object.keys(ST.sort) as Sort[]).map((k) => `<button type="button" role="option" aria-selected="${k === sort}" data-sort="${k}">${ST.sort[k]}${k === sort ? ICON.tick : ''}</button>`).join('');
 
     box.innerHTML = `
@@ -337,7 +340,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
           <button type="button" class="sw-ico" data-act="close" aria-label="${ST.close}">${ICON.close}</button></span>
       </header>
       ${all.length ? `<div class="sw-filters">
-        <div class="sw-tabs" role="tablist">${tabs.map(([t, name]) => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${t}">${name}</button>`).join('')}</div>
+        <div class="sw-tabs" role="tablist">${tabs.map(([t, name]) => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${t}" data-label="${name}">${name}</button>`).join('')}</div>
         <button type="button" class="sw-sort" data-act="menu" aria-haspopup="listbox" aria-expanded="${menu}" aria-label="${ST.sortBy}: ${ST.sort[sort]}"><span><small>${ST.sortBy}</small><b>${ST.sort[sort]}</b></span>${ICON.down}</button>
       </div>
       <div class="sw-main">
@@ -350,13 +353,26 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const listEl = box.querySelector('.sw-list');
     if (listEl) listEl.scrollTop = scroll;
     const tabsEl = box.querySelector('.sw-tabs');
-    if (tabsEl) tabsEl.scrollLeft = tabScroll;
+    if (tabsEl) {
+      tabsEl.scrollLeft = tabScroll;
+      tabsEl.addEventListener('scroll', fadeTabs, { passive: true });
+      fadeTabs();
+    }
     if (focused) {
       const inp = box.querySelector<HTMLInputElement>('.sw-search input');
       inp?.focus();
       inp?.setSelectionRange(caret, caret);
     }
   }
+
+  /** затухание с той стороны, где вкладки ещё есть: обрезанный ряд виден как прокрутка */
+  function fadeTabs() {
+    const el = box.querySelector<HTMLElement>('.sw-tabs');
+    if (!el) return;
+    el.classList.toggle('more-l', el.scrollLeft > 1);
+    el.classList.toggle('more-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }
+  addEventListener('resize', fadeTabs);
 
   // ---------- действия ----------
   /** счётчик меняется на месте: кнопку под пальцем нельзя перерисовывать, пока её держат */
@@ -404,18 +420,18 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     render();
   });
 
-  /** шаг назад: вопрос → список сортировки → выбор вещей → подробности → поиск → закрыть */
+  /** шаг назад: вопрос → список сортировки → поиск → выбор вещей → подробности → закрыть */
   function goBack() {
     if (asking) asking = false;
     else if (menu) menu = false;
-    else if (selecting) {
-      selecting = false;
-      marked.clear();
-    } else if (details) details = false;
     else if (searching || query) {
       searching = false;
       query = '';
-    } else return close();
+    } else if (selecting) {
+      selecting = false;
+      marked.clear();
+    } else if (details) details = false;
+    else return close();
     render();
   }
 
@@ -464,10 +480,9 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     if (act === 'back') return goBack();
     if (act === 'menu') menu = !menu;
     else if (act === 'search') {
-      searching = !searching;
-      if (!searching) query = '';
+      searching = true;
       render();
-      if (searching) box.querySelector<HTMLInputElement>('.sw-search input')?.focus();
+      box.querySelector<HTMLInputElement>('.sw-search input')?.focus();
       return;
     } else if (act === 'select') {
       selecting = true;
