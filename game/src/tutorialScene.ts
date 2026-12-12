@@ -131,8 +131,9 @@ export class TutorialScene {
     }
     if (done.length) {
       this.d.save.save();
-      if (!this.card.hidden) this.openCard();
     }
+    // открытая карточка целей показывает прогресс сразу, а не после всего шага
+    if (!this.card.hidden) this.openCard();
     this.refreshProps();
     this.d.showFriends(hasFlag(this.s, 'friends'));
     this.d.setCredits(this.s.credits);

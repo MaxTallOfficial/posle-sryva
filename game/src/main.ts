@@ -57,6 +57,8 @@ import { attach, boot, forget, net, send, serverNow } from './net';
 import { createAccountUi } from './ui/account';
 import { ModError, openWorld, showWorldBadge } from './mods';
 import { BedScene } from './bedScene';
+import { createSeedPicker } from './ui/seedPicker';
+import { itemArt } from './ui/itemArt';
 import { TutorialScene } from './tutorialScene';
 import { createGainHud } from './ui/gain';
 import { createTradeWindow, type TradeWindow } from './ui/trade';
@@ -589,7 +591,9 @@ async function load() {
   };
 
   // ---------- грядки и обучение ----------
+  const seedPicker = createSeedPicker({ save, icon: itemArt, layer: hud.root, plant: (id, crop) => beds?.plantAt(id, crop), where: () => trade?.open() });
   beds = await BedScene.create({
+    pickSeed: (id) => seedPicker.open(id),
     scene, placer, outline, shadows, toonify, hero, save, gain, stations: st,
     model: () => heroModel,
     onChange: () => {

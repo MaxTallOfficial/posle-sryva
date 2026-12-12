@@ -24,6 +24,7 @@ import {
   bedPhase, canDig, canMoveBed, digPrice, growth, seedFor, sellPrice,
   type Bed, type Shelter,
  CROPS,
+  type CropId,
 } from './sim/index.ts';
 import { iconUrl, type Stations } from './stations';
 import { duration, ITEM_NAME, low, MSG } from './strings';
@@ -41,6 +42,8 @@ export interface BedDeps {
   save: Opened;
   gain: GainHud;
   stations: Stations;
+  /** пустая грядка: выбрать семена */
+  pickSeed(id: string): void;
   /** вскопали, посадили, собрали — счёт для обучения и перерисовка */
   onChange(what: 'dug' | 'planted' | 'harvested' | 'sold'): void;
 }
@@ -188,7 +191,8 @@ export class BedScene {
       this.d.gain.say(MSG.noSeeds, 'seed_potato');
       return;
     }
-    this.walkAndPlay(v, phase === 'ripe' ? 'gather' : 'plant', () => {
+    if (phase === 'empty') return this.d.pickSeed(v.id);
+    this.walkAndPlay(v, 'gather', () => {
       const b = this.shelter.beds.get(v.id);
       if (!b) return;
       const at = serverNow();
@@ -200,12 +204,20 @@ export class BedScene {
         }
         this.d.save.save();
         this.d.onChange('harvested');
-      } else if (bedPhase(b, at) === 'empty') {
-        const crop = seedFor(this.shelter.storage);
-        if (!crop || !this.d.save.act({ t: 'plant', id: v.id, crop }).ok) return;
-        this.d.save.save();
-        this.d.onChange('planted');
       }
+    });
+  }
+
+  /** Посадить выбранную культуру: подойти и сделать дело, если грядка ещё пуста. */
+  plantAt(id: string, crop: CropId): void {
+    const v = this.views.get(id);
+    const bed = this.shelter.beds.get(id);
+    if (!v || !bed || bedPhase(bed, serverNow()) !== 'empty') return;
+    this.walkAndPlay(v, 'plant', () => {
+      const b = this.shelter.beds.get(id);
+      if (!b || bedPhase(b, serverNow()) !== 'empty' || !this.d.save.act({ t: 'plant', id, crop }).ok) return;
+      this.d.save.save();
+      this.d.onChange('planted');
     });
   }
 
