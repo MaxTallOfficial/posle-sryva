@@ -301,7 +301,7 @@
    "y": 1980,
    "w": 844,
    "h": 390,
-   "title": "C · Сборы: взять со склада"
+   "title": "C · Сборы: всё перед выездом"
   },
   "C_prep_take.dc.html": {
    "x": 3696,
@@ -378,14 +378,14 @@
    "y": -1500,
    "w": 844,
    "h": 390,
-   "title": "C · Рюкзак: выбор оружия"
+   "title": "C · Сборы: оружие 1"
   },
   "C_bag_item.dc.html": {
    "x": 924,
    "y": -1500,
    "w": 844,
    "h": 390,
-   "title": "C · Рюкзак: выбор предмета"
+   "title": "C · Сборы: карман"
   },
   "C_tasks.dc.html": {
    "h": 390,
@@ -641,7 +641,7 @@
   },
   "C_s_transport.dc.html": {
    "h": 390,
-   "title": "C · Сборы: нет топлива",
+   "title": "C · Сборы: транспорт",
    "w": 844,
    "x": 924,
    "y": 6710
@@ -701,6 +701,97 @@
    "w": 844,
    "x": 3696,
    "y": 7220
+  },
+  "C_s_bed_ripe.dc.html": {
+   "h": 390,
+   "title": "C · Грядка созрела",
+   "w": 844,
+   "x": 0,
+   "y": 7730
+  },
+  "C_s_friends_remove.dc.html": {
+   "h": 390,
+   "title": "C · Удалить друга?",
+   "w": 844,
+   "x": 924,
+   "y": 7730
+  },
+  "C_s_gift_friend.dc.html": {
+   "h": 390,
+   "title": "C · Подарить другу",
+   "w": 844,
+   "x": 1848,
+   "y": 7730
+  },
+  "C_s_intro.dc.html": {
+   "h": 390,
+   "title": "C · Первые секунды",
+   "w": 844,
+   "x": 2772,
+   "y": 7730
+  },
+  "C_s_locked.dc.html": {
+   "h": 390,
+   "title": "C · Закрытые разделы",
+   "w": 844,
+   "x": 3696,
+   "y": 7730
+  },
+  "C_s_loot_start.dc.html": {
+   "h": 390,
+   "title": "C · Начало обыска",
+   "w": 844,
+   "x": 0,
+   "y": 8240
+  },
+  "C_s_move.dc.html": {
+   "h": 390,
+   "title": "C · Перенос постройки",
+   "w": 844,
+   "x": 924,
+   "y": 8240
+  },
+  "C_s_prep_pack.dc.html": {
+   "h": 390,
+   "title": "C · Сборы: рюкзак и склад",
+   "w": 844,
+   "x": 1848,
+   "y": 8240
+  },
+  "C_s_recover.dc.html": {
+   "h": 390,
+   "title": "C · Возврат за рюкзаком",
+   "w": 844,
+   "x": 2772,
+   "y": 8240
+  },
+  "C_s_trade_friend.dc.html": {
+   "h": 390,
+   "title": "C · Обмен с другом",
+   "w": 844,
+   "x": 3696,
+   "y": 8240
+  },
+  "C_s_waiting.dc.html": {
+   "h": 390,
+   "title": "C · Ждём связь",
+   "w": 844,
+   "x": 0,
+   "y": 8750
+  },
+  "C_s_where.dc.html": {
+   "h": 390,
+   "title": "C · Где взять?",
+   "w": 844,
+   "x": 924,
+   "y": 8750
+  },
+  "C_s_workers_scrap.dc.html": {
+   "h": 390,
+   "title": "C · Разобрать работника?",
+   "w": 844,
+   "x": 1848,
+   "y": 8750
   }
  },
  "createdOnFiles": {
@@ -835,7 +926,20 @@
   "C_s_neighbor.dc.html",
   "C_s_neighbor_leave.dc.html",
   "C_s_trader.dc.html",
-  "C_s_offline.dc.html"
+  "C_s_offline.dc.html",
+  "C_s_bed_ripe.dc.html",
+  "C_s_friends_remove.dc.html",
+  "C_s_gift_friend.dc.html",
+  "C_s_intro.dc.html",
+  "C_s_locked.dc.html",
+  "C_s_loot_start.dc.html",
+  "C_s_move.dc.html",
+  "C_s_prep_pack.dc.html",
+  "C_s_recover.dc.html",
+  "C_s_trade_friend.dc.html",
+  "C_s_waiting.dc.html",
+  "C_s_where.dc.html",
+  "C_s_workers_scrap.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
