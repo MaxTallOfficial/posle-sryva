@@ -38,11 +38,11 @@
    "y": 300
   },
   "C_hud_home.dc.html": {
-   "h": 390,
-   "title": "C · Убежище",
-   "w": 844,
    "x": 0,
-   "y": 300
+   "y": -900,
+   "w": 844,
+   "h": 390,
+   "title": "C · Убежище 1: рядом ничего"
   },
   "C_icons.dc.html": {
    "h": 720,
@@ -337,6 +337,41 @@
    "w": 844,
    "h": 390,
    "title": "C · Ящик: сколько переложить"
+  },
+  "C_home_ready.dc.html": {
+   "x": 924,
+   "y": -900,
+   "w": 844,
+   "h": 390,
+   "title": "C · Убежище 2: косилка набрала траву"
+  },
+  "C_home_chest.dc.html": {
+   "x": 1848,
+   "y": -900,
+   "w": 844,
+   "h": 390,
+   "title": "C · Убежище 3: подошли к ящику"
+  },
+  "C_home_radio.dc.html": {
+   "x": 2772,
+   "y": -900,
+   "w": 844,
+   "h": 390,
+   "title": "C · Убежище 4: сообщение по рации"
+  },
+  "C_home_feed.dc.html": {
+   "x": 3696,
+   "y": -900,
+   "w": 844,
+   "h": 390,
+   "title": "C · Убежище 5: сводка (уведомления)"
+  },
+  "C_home_menu.dc.html": {
+   "x": 4620,
+   "y": -900,
+   "w": 844,
+   "h": 390,
+   "title": "C · Убежище 6: меню"
   }
  },
  "createdOnFiles": {
@@ -419,7 +454,12 @@
   "C_gift_claimed.dc.html",
   "C_gift_back.dc.html",
   "C_gift_done.dc.html",
-  "C_chest_qty.dc.html"
+  "C_chest_qty.dc.html",
+  "C_home_ready.dc.html",
+  "C_home_chest.dc.html",
+  "C_home_radio.dc.html",
+  "C_home_feed.dc.html",
+  "C_home_menu.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
