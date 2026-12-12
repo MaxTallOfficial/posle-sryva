@@ -28,7 +28,7 @@ import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   pickFood, useItem, useSpeed, swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
-  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, entries, type SpotLoot,
+  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, bagUsed, bagSize, entries, type SpotLoot,
 } from './sim';
 
 export interface CombatView {
@@ -39,6 +39,11 @@ export interface CombatView {
   /** в магазине и его размер; null у ближнего */
   mag: { left: number; size: number } | null;
   heals: { med_bandage: number; med_kit: number };
+  /** ремнаборы в запасе и слот оружия в руке */
+  kits: number;
+  slot: GearSlot;
+  /** занято и всего мест в рюкзаке */
+  bag: [used: number, size: number];
   /** сытость 0–100 */
   food: number;
   /** кнопка «Поесть»: появляется ниже 30, если есть что */
@@ -549,6 +554,9 @@ export class SortieScene {
       ammo: gearStats(id)?.mag === undefined ? null : stock(f, AMMO),
       mag: gearStats(id)?.mag === undefined ? null : { left: gearStats(id)!.mag! - f.shots, size: gearStats(id)!.mag! },
       heals: { med_bandage: stock(f, HEAL_ITEM.bandage), med_kit: stock(f, HEAL_ITEM.medkit) },
+      kits: stock(f, KIT_ID),
+      slot: f.slot,
+      bag: [bagUsed(this.d.save.shelter.sortie?.bag ?? {}), bagSize(this.d.save.shelter)],
       food: f.health.food,
       eat: this.eatView(f),
       buffs: Object.entries(f.health.buffs).map(([id, left]) => ({ id, left: left! })),
