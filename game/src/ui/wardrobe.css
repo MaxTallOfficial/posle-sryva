@@ -35,12 +35,20 @@
 .wd-looks { flex: none; }
 .wd-looks + .wd-looks { margin-top: 16px; }
 .wd-looks > span { display: block; margin-bottom: 6px; font-size: var(--t13); line-height: 16px; color: var(--ui-dim); }
-.wd-looks > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.sw.wd .wd-looks button { min-width: 44px; height: 44px; padding: 0 12px; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-weight: 500; font-size: var(--t14); user-select: none; -webkit-user-select: none; }
+.wd-looks > div { display: flex; align-items: flex-start; gap: 6px; }
+/* сохранённые: на телефоне один ряд с прокруткой, «+» рядом всегда на виду; на ПК переносятся */
+.wd-saved { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.wd-saved:empty { display: none; }
+.sw.wd .wd-saved button { flex: none; }
+.wd-saved.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.sw.wd:not(.pc) .wd-add:disabled { display: none; }
+.sw.wd.pc .wd-looks > div { flex-wrap: wrap; }
+.sw.wd.pc .wd-saved { display: contents; }
+.sw.wd .wd-looks button { min-width: 44px; height: 44px; padding: 0 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-weight: 500; font-size: var(--t14); user-select: none; -webkit-user-select: none; }
 .sw.wd .wd-looks button[aria-pressed='true'] { background: var(--ui-light); box-shadow: none; color: var(--ui-ink); font-weight: 600; }
-.sw.wd .wd-looks .wd-add { padding: 0; background: none; color: var(--ui-muted); font-size: 20px; }
+.sw.wd .wd-looks .wd-add { flex: none; padding: 0; background: none; color: var(--ui-muted); font-size: 20px; }
 .sw.wd .wd-looks .wd-add:disabled { opacity: .4; }
-.sw.wd.pc .wd-looks button { min-width: 44px; padding: 0 24px; font-size: var(--t15); }
+.sw.wd.pc .wd-looks button { min-width: 44px; padding: 0 16px; font-size: var(--t15); }
 .sw.wd.pc .wd-looks .wd-add { padding: 0; }
 
 .wd-sum { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -63,6 +71,7 @@
 .sw.wd.pc .wd-slots { gap: 12px; margin-bottom: 0; }
 .sw.wd .wd-slot { flex: 0 1 76px; min-width: 44px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; font-size: var(--t13); font-weight: 500; color: var(--ui-muted); }
 .sw.wd.pc .wd-slot { flex-basis: 120px; height: 76px; gap: 6px; font-size: var(--t14); }
+.sw.wd:not(.pc) .wd-slot { flex: 1 1 0; min-width: max-content; padding: 0 9px; }
 .wd-slot img, .wd-slot svg { width: 26px; height: 26px; object-fit: contain; }
 .sw.pc .wd-slot img, .sw.pc .wd-slot svg { width: 36px; height: 36px; }
 .sw.wd .wd-slot.empty { outline: 1.5px dashed #4A5868; outline-offset: -4px; color: var(--ui-dim); }
@@ -127,6 +136,11 @@
 /* ---------- все свойства ---------- */
 .wd-stats { position: absolute; z-index: 6; left: calc(var(--hero-x) + var(--xl)); top: 60px; width: 420px; max-height: calc(100% - 68px); display: flex; flex-direction: column; padding: 0 16px 4px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 14px 30px rgba(0, 0, 0, .6); }
 .sw.wd.pc .wd-stats { top: 80px; width: 560px; max-height: calc(100% - 144px); padding: 0 24px 8px; }
+/* телефон: свойства встают на место мест, списка и карточки — под окном только фон */
+.sw.wd:not(.pc) .wd-right.props { padding-top: 8px; padding-bottom: calc(8px + var(--xb)); }
+.sw.wd:not(.pc) .wd-stats { position: static; flex: 0 1 auto; min-height: 0; width: min(420px, 100%); height: 100%; max-height: 314px; box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
+.sw.wd:not(.pc) .wd-stats header { height: 46px; }
+.sw.wd:not(.pc) .wd-prop { flex: 1 1 0; min-height: 36px; }
 .wd-stats header { flex: none; display: flex; align-items: center; gap: 12px; height: 52px; box-shadow: inset 0 -1px 0 var(--ui-hair-2); }
 .sw.pc .wd-stats header { height: 64px; }
 .sw.wd .wd-stats h2 { font-size: max(16px, calc(16px * var(--fk, 1))); white-space: nowrap; }
@@ -143,7 +157,7 @@
 .wd-change { display: flex; align-items: baseline; gap: 10px; }
 .wd-change i { font-style: normal; color: var(--ui-dim); }
 .wd .up { color: var(--ui-green); }
-.wd .down { color: var(--ui-red); }
+.wd .down { color: var(--ui-orange); }
 
 /* ---------- ПК: подсказки и перетаскиваемая вещь ---------- */
 .sw.wd .sw-keys { gap: 28px; font-size: var(--t16); }

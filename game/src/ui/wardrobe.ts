@@ -3,8 +3,8 @@
 // Показано только то, что есть в sim: надеть и снять, разобрать и продать, комплекты и образы. Всё — действиями save.act.
 // Общая шапка, вкладки, кнопки и вопрос — классы склада (storage.css), своё — wardrobe.css.
 import {
-  ITEM_NAME, MAX_HP, RECIPES, RESOURCES, armorOf, damageTaken, entries, gearKind, gearSellPrice, gearStats,
-  outfitLimit, packSlots, slotBroken, slotDurability, slotsFor, speedFactor, wardrobeLevel, wearShare, WORN_SHARE,
+  ITEM_NAME, MAX_HP, bagSize, presetName, RECIPES, RESOURCES, armorOf, damageTaken, entries, gearKind, gearSellPrice, gearStats,
+  outfitLimit, slotBroken, slotDurability, slotsFor, speedFactor, wardrobeLevel, wearShare, WORN_SHARE,
   GEAR_SLOTS, isFitSlot, isLocked, type GearKind, type GearSlot, type ResourceId, type Shelter,
 } from '../sim/index.ts';
 import type { Opened } from '../saveStore';
@@ -15,6 +15,8 @@ import heroMale from '../../ui-lab/ui2/asset/hero_m.png?url';
 import './theme.css';
 import './storage.css';
 import './wardrobe.css';
+
+const placeWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'место' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'места' : 'мест');
 
 // тексты черновые — вычитывает копирайтер (design/Голос игры.md)
 export const WT = {
@@ -65,7 +67,8 @@ export const WT = {
   dmg1: 'Урон оружия 1',
   speed: 'Скорость',
   pack: 'Рюкзак',
-  places: (n: number) => `+${n} ${n % 10 === 1 && n % 100 !== 11 ? 'место' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'места' : 'мест'}`,
+  places: (n: number) => `+${n} ${placeWord(n)}`,
+  placesAll: (n: number) => `${n} ${placeWord(n)}`,
   dmg: 'Урон',
   became: 'станет',
   broken: 'Сломано',
@@ -259,7 +262,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       sh = { ...sh, wardrobe: { ...sh.wardrobe, equipped, left } } as Shelter;
     }
     const w = sh.wardrobe.equipped.weapon1;
-    return { armor: armorOf(sh), dmg: w && !slotBroken(sh, 'weapon1') ? gearStats(w)?.dmg : undefined, speed: speedFactor(sh), pack: packSlots(sh) };
+    return { armor: armorOf(sh), dmg: w && !slotBroken(sh, 'weapon1') ? gearStats(w)?.dmg : undefined, speed: speedFactor(sh), pack: bagSize(sh) };
   }
   const cut = (armor: number) => `${Math.round(100 - damageTaken(100, armor))}%`;
   const tone = (a: number, b: number) => (b > a ? 'up' : 'down');
@@ -284,7 +287,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       ${row(WT.armor, change(String(now.armor), String(next.armor), tone(now.armor, next.armor)), `<small>${WT.cuts} ${cuts} ${WT.damage}</small>`)}
       ${row(WT.dmg1, change(dmg(now.dmg), dmg(next.dmg), tone(now.dmg ?? 0, next.dmg ?? 0)))}
       ${row(WT.speed, change(percent(now.speed), percent(next.speed), tone(now.speed, next.speed)))}
-      ${row(WT.pack, change(WT.places(now.pack), WT.places(next.pack), tone(now.pack, next.pack)))}
+      ${row(WT.pack, change(now.pack === next.pack ? WT.placesAll(now.pack) : String(now.pack), WT.placesAll(next.pack), tone(now.pack, next.pack)))}
     </section>`;
   }
 
@@ -310,9 +313,9 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     const fit = kind === 'outfits';
     const list = s().wardrobe[kind].slice(0, limit);
     const name = fit ? WT.outfitName : WT.setName;
-    const saved = list.map((o, i) => (o ? `<button type="button" data-look="${kind}" data-n="${i}" aria-pressed="${same(o, fit)}" aria-label="${name(i + 1)}">${i + 1}</button>` : '')).join('');
+    const saved = list.map((o, i) => (o ? `<button type="button" data-look="${kind}" data-n="${i}" aria-pressed="${same(o, fit)}">${esc(presetName(s(), kind, i) ?? name(i + 1))}</button>` : '')).join('');
     const free = Array.from({ length: limit }, (_, i) => i).find((i) => !list[i]);
-    return `<div class="wd-looks"><span>${fit ? WT.outfits : WT.sets}</span><div>${saved}<button type="button" class="wd-add" data-save="${kind}" data-n="${free ?? ''}" aria-label="${fit ? WT.saveOutfit : WT.saveSet}" ${free === undefined ? 'disabled' : ''}>+</button></div></div>`;
+    return `<div class="wd-looks"><span>${fit ? WT.outfits : WT.sets}</span><div><div class="wd-saved" data-kind="${kind}">${saved}</div><button type="button" class="wd-add" data-save="${kind}" data-n="${free ?? ''}" aria-label="${fit ? WT.saveOutfit : WT.saveSet}" ${free === undefined ? 'disabled' : ''}>+</button></div></div>`;
   }
 
   // ---------- герой ----------
@@ -332,7 +335,8 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
   function card(sel: Row | undefined) {
     const wrap = (inner: string, cls = '') => `<div class="wd-card${cls}">${inner}</div>`;
     if (ask?.kind === 'replace') {
-      const name = (tab === 'fit' ? WT.outfitName : WT.setName)(ask.n + 1);
+      const kind = tab === 'fit' ? 'outfits' as const : 'sets' as const;
+      const name = presetName(s(), kind, ask.n) ?? (tab === 'fit' ? WT.outfitName : WT.setName)(ask.n + 1);
       return wrap(askBlock(WT.askReplace(name), WT.noteReplace, WT.replace), ' ask');
     }
     if (!sel) return '';
@@ -369,6 +373,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     const sel = selected(list);
     const worn = s().wardrobe.equipped;
     const scroll = box.querySelector('.wd-list')?.scrollTop ?? 0;
+    const aside = [...box.querySelectorAll<HTMLElement>('.wd-saved')].map((e) => [e.dataset.kind, e.scrollLeft] as const);
 
     const tabs = `<div class="wd-tabs">${pc ? '<kbd>Q</kbd>' : ''}<div class="sw-tabs" role="tablist">${(Object.keys(WT.tabs) as Tab[])
       .map((t) => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${t}" data-label="${WT.tabs[t]}"><span>${WT.tabs[t]}</span></button>`).join('')}</div>${pc ? '<kbd>E</kbd>' : ''}</div>`;
@@ -399,16 +404,23 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
           </div>
           ${pc ? looks('sets') + looks('outfits') : looks(tab === 'fit' ? 'outfits' : 'sets')}
         </div>
-        <div class="wd-right">
+        <div class="wd-right${stats && !pc ? ' props' : ''}">${stats && !pc ? statsPanel(sel) : `
           <div class="wd-slots">${slots}</div>
           ${sort}
           <div class="wd-list">${list.length ? list.map((r) => rowHtml(r, slot)).join('') : `<p class="wd-none">${WT.nothing}</p>`}</div>
-          ${card(sel)}
+          ${card(sel)}`}
         </div>
       </div>
       ${pc ? `<div class="sw-keys">${key('Esc', WT.keys.back)}<span><kbd>Q</kbd> <kbd>E</kbd> ${WT.keys.tabs}</span>${key('ЛКМ', WT.keys.drag)}${key('2×ЛКМ', WT.keys.wear)}</div>` : ''}
-      ${stats ? statsPanel(sel) : ''}`;
+      ${stats && pc ? statsPanel(sel) : ''}`;
 
+    for (const [kind, left] of aside) box.querySelector(`.wd-saved[data-kind="${kind}"]`)?.scrollTo({ left });
+    for (const row of box.querySelectorAll<HTMLElement>('.wd-saved')) {
+      // справа есть ещё — край гаснет, чтобы было видно, что ряд листается
+      const more = () => row.classList.toggle('more', row.scrollWidth > row.clientWidth + row.scrollLeft + 1);
+      row.addEventListener('scroll', more, { passive: true });
+      more();
+    }
     const listEl = box.querySelector<HTMLElement>('.wd-list');
     if (listEl) {
       listEl.scrollTop = scroll;
