@@ -12,6 +12,8 @@ import glob, json, os, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(HERE + '/../../..')
 EXPORT = ROOT + '/art/export'
+# вещи, чью модель игра берёт не из <id>.glb
+MODEL_FILE = {'terminal': 'terminal_v2', 'fence_old_a': 'yard_sources', 'fence_old_b': 'yard_sources'}
 
 
 def load_json(path):
@@ -82,11 +84,11 @@ def off_pivot(g, i):
 
 
 def motion_names():
-    """Имена из таблицы MOTION в game/src/stations.ts."""
-    with open(ROOT + '/game/src/stations.ts', encoding='utf-8') as f:
+    """Имена из таблицы MOTION в game/src/motion.ts."""
+    with open(ROOT + '/game/src/motion.ts', encoding='utf-8') as f:
         block = re.search(r'const MOTION\b.*?\n\};', f.read(), re.S)
     if not block:
-        sys.exit('nodes_check: в stations.ts не найдена таблица MOTION')
+        sys.exit('nodes_check: в motion.ts не найдена таблица MOTION')
     return set(re.findall(r'^\s*(\w+):\s*\{', block[0], re.M))
 
 
@@ -168,7 +170,7 @@ def main(argv):
             if not every:
                 print(f'ok    {ident}: запись узлов не требует')
             continue
-        path = file or f'{EXPORT}/{ident}.glb'
+        path = file or f'{EXPORT}/{MODEL_FILE.get(ident, ident)}.glb'
         if not os.path.exists(path) and not file:
             index = bundles() if index is None else index
             path = index.get(ident)
