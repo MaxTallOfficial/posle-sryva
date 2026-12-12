@@ -24,7 +24,7 @@ import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   swing, switchWeapon, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
-  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, entries, type SpotLoot,
+  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, entries, type SpotLoot,
 } from './sim';
 
 export interface CombatView {
@@ -362,7 +362,7 @@ export class SortieScene {
     const s = this.d.save.shelter;
     const done = s.sortie?.searched ?? [];
     const near = (at: Point): boolean => Math.hypot(at.x - p.x, at.z - p.z) < LOOT_RADIUS;
-    if (s.body && near(BODY_AT)) return { spot: -1, at: BODY_AT };
+    if (canTakeBody(s) && near(BODY_AT)) return { spot: -1, at: BODY_AT };
     for (let i = 0; i < LOOT_SPOTS.length; i++) {
       if (done.includes(i) || s.looted.includes(i)) continue;
       const foe = i < FOES.length ? f.foes[i] : null;
@@ -397,7 +397,7 @@ export class SortieScene {
     this.looting.spot = -2;
     const r = near.spot < 0 ? this.d.save.act({ t: 'loot_body' }) : this.d.save.act({ t: 'loot', spot: near.spot });
     if (near.spot < 0) {
-      this.bodyBox?.setEnabled(false);
+      this.bodyBox?.setEnabled(!!this.d.save.shelter.body);
       this.d.say(TEXT.body);
     }
     if (!('items' in r)) return;

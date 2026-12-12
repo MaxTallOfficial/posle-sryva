@@ -55,6 +55,7 @@ export const startSortie = (s: Shelter, now: number): void => {
   if (s.lootSlot !== slot) {
     s.lootSlot = slot
     s.looted = []
+    s.lootLeft = {}
   }
   s.sortie = { at: now, bag: {}, searched: [] }
 }
@@ -65,6 +66,27 @@ const addTo = (to: Yield, items: Yield): void => {
 
 export interface SpotLoot { items: Yield; full?: boolean }
 
+/** Кладёт в рюкзак, сколько влезет; что не влезло — в rest. */
+function fit(s: Shelter, bag: Yield, found: Yield): { items: Yield; rest: Yield } {
+  const items: Yield = {}
+  const rest: Yield = {}
+  for (const [id, n] of Object.entries(found) as [ResourceId, number][]) {
+    // в начатую ячейку добирается, новая — только если есть свободная
+    const has = bag[id] ?? 0
+    const room = (Math.ceil(has / stack(id)) + bagSize(s) - bagUsed(bag)) * stack(id) - has
+    const take = Math.min(n, Math.max(0, room))
+    if (take < n) rest[id] = n - take
+    if (take > 0) { items[id] = take; bag[id] = has + take }
+  }
+  return { items, rest }
+}
+
+const some = (y: Yield): boolean => Object.keys(y).length > 0
+const spotLoot = (items: Yield, rest: Yield): SpotLoot => (some(rest) ? { items, full: true } : { items })
+
+/** есть ли с тела что взять прямо сейчас */
+export const canTakeBody = (s: Shelter): boolean => !!s.body && !!s.sortie && some(fit(s, { ...s.sortie.bag }, s.body).items)
+
 /** Обыск места: находки в рюкзак; random — из shelter.rng, чтобы игра и сервер нашли одно и то же. */
 export function search(s: Shelter, spot: number, now: number, random: () => number): SpotLoot {
   const run = s.sortie
@@ -73,51 +95,52 @@ export function search(s: Shelter, spot: number, now: number, random: () => numb
   const crate = kind !== 'mower'
   if (crate && s.looted.includes(spot)) return { items: {} }
   run.searched.push(spot)
+  const { items, rest } = fit(s, run.bag, (crate && s.lootLeft[spot]) || roll(kind, random))
+  if (crate) {
+    // осмотренный ящик не наполняется заново, чем бы ни кончилась вылазка; что не влезло — ждёт в нём
+    delete s.lootLeft[spot]
+    if (some(rest)) s.lootLeft[spot] = rest
+    else s.looted.push(spot)
+  }
+  return spotLoot(items, rest)
+}
+
+function roll(kind: keyof typeof TABLES, random: () => number): Yield {
   const table = TABLES[kind]
   const total = table.rows.reduce((a, r) => a + r[0], 0)
   const found: Yield = {}
   const [few, many] = table.finds
   const finds = few + Math.floor(random() * (many - few + 1))
   for (let i = 0; i < finds; i++) {
-    let roll = random() * total
-    const [, items, min, max] = table.rows.find((r) => (roll -= r[0]) < 0) ?? table.rows[0]
+    let at = random() * total
+    const [, items, min, max] = table.rows.find((r) => (at -= r[0]) < 0) ?? table.rows[0]
     addTo(found, { [items[Math.floor(random() * items.length)]]: min + Math.floor(random() * (max - min + 1)) })
   }
   if (table.core && random() < table.core) addTo(found, { core_simple: 1 })
-  const items: Yield = {}
-  let full = false
-  for (const [id, n] of Object.entries(found) as [ResourceId, number][]) {
-    // в начатую ячейку добирается, новая — только если есть свободная
-    const has = run.bag[id] ?? 0
-    const room = (Math.ceil(has / stack(id)) + bagSize(s) - bagUsed(run.bag)) * stack(id) - has
-    const take = Math.min(n, Math.max(0, room))
-    if (take < n) full = true
-    if (take > 0) { items[id] = take; run.bag[id] = has + take }
-  }
-  return full ? { items, full } : { items }
+  return found
 }
 
-/** Забрать свой рюкзак с тела: он снова с героем и снова может выпасть. */
-export function takeBody(s: Shelter): Yield {
-  const body = s.body
-  if (!s.sortie || !body) return {}
-  s.body = null
-  addTo(s.sortie.bag, body)
-  return body
+/** Забрать свой рюкзак с тела, сколько влезет: взятое снова с героем и снова может выпасть. */
+export function takeBody(s: Shelter): SpotLoot {
+  if (!s.sortie || !s.body) return { items: {} }
+  const { items, rest } = fit(s, s.sortie.bag, s.body)
+  s.body = some(rest) ? rest : null
+  return spotLoot(items, rest)
 }
 
-/** Конец вылазки. Дошёл до выхода — всё на склад и ящики отмечены; смерть — рюкзак на теле, прежний пропадает;
- *  ушёл через меню — найденное остаётся лежать там же. Отдаёт то, что легло на склад («Итоги»). */
+/** Конец вылазки. Дошёл до выхода — всё на склад; смерть — рюкзак на теле, прежний пропадает;
+ *  ушёл через меню — найденное остаётся лежать там же, вместе с прежним. Отдаёт то, что легло на склад («Итоги»). */
 export function endSortie(s: Shelter, how: 'exit' | 'dead' | 'quit'): Yield {
   const run = s.sortie
   if (!run) return {}
   s.sortie = null
-  const some = Object.keys(run.bag).length > 0
-  if (how !== 'exit') {
-    if (some || how === 'dead') s.body = some ? run.bag : null
-    return {}
+  if (how === 'dead') s.body = some(run.bag) ? run.bag : null
+  else if (how === 'quit' && some(run.bag)) {
+    const body = s.body ?? {}
+    addTo(body, run.bag)
+    s.body = body
   }
+  if (how !== 'exit') return {}
   s.storage.addAll(run.bag)
-  s.looted = [...new Set([...s.looted, ...run.searched.filter((i) => LOOT_SPOTS[i].kind !== 'mower')])]
   return run.bag
 }

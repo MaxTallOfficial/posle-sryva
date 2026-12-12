@@ -129,3 +129,53 @@ test('ящики пополняются раз в 2 часа по часам с�
   const back = parseShelter(serializeShelter(s), edge + 120_000);
   assert.ok(back.ok && back.shelter.lootSlot === s.lootSlot);
 });
+
+const crateAt = () => LOOT_SPOTS.findIndex((p) => p.kind !== 'mower');
+const got = (r: unknown) => (r as { items: Record<string, number> }).items;
+
+test('осмотренный ящик не наполняется заново после ухода или смерти', () => {
+  for (const end of [dead, { ...alive, quit: true }]) {
+    const s = makeShelter(7);
+    start(s);
+    assert.ok(sum(got(loot(s, crateAt()))) > 0);
+    act(s, { t: 'fight_end', ...end }, T0 + 20_000);
+    start(s);
+    assert.equal(sum(got(loot(s, crateAt()))), 0);
+  }
+});
+
+test('что не влезло, остаётся в ящике — без нового броска', () => {
+  const s = makeShelter(7);
+  start(s);
+  s.sortie!.bag = { res_logs: 20 * bagSize(s) };
+  const r = loot(s, crateAt()) as { items: Record<string, number>; full?: boolean };
+  assert.ok(r.full && sum(r.items) === 0);
+  act(s, { t: 'fight_end', ...alive }, T0 + 20_000);
+  const back = parseShelter(serializeShelter(s), T0);
+  assert.ok(back.ok);
+  start(back.shelter);
+  const again = got(loot(back.shelter, crateAt()));
+  assert.ok(sum(again) > 0);
+  assert.equal(back.shelter.lootLeft[crateAt()], undefined);
+});
+
+test('с тела берётся не больше, чем влезает; остальное лежит', () => {
+  const s = makeShelter(7);
+  s.body = { res_logs: 20 * bagSize(s) };
+  start(s);
+  s.sortie!.bag = { res_iron: 20 * (bagSize(s) - 2) };
+  const r = act(s, { t: 'loot_body' }, T0) as { items: Record<string, number>; full?: boolean };
+  assert.deepEqual(r.items, { res_logs: 40 });
+  assert.equal(r.full, true);
+  assert.equal(bagUsed(s.sortie!.bag), bagSize(s));
+  assert.equal(sum(s.body!), 20 * bagSize(s) - 40);
+});
+
+test('уход через меню не стирает прежний рюкзак на теле', () => {
+  const s = makeShelter(7);
+  s.body = { res_logs: 5 };
+  start(s);
+  s.sortie!.bag = { res_iron: 3 };
+  act(s, { t: 'fight_end', ...alive, quit: true }, T0);
+  assert.deepEqual(s.body, { res_logs: 5, res_iron: 3 });
+});

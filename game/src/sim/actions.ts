@@ -412,7 +412,7 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     case 'loot':
       return { t: 'loot', ...search(s, a.spot, now, shelterRng(s)) }
     case 'loot_body':
-      return { t: 'loot', items: takeBody(s) }
+      return { t: 'loot', ...takeBody(s) }
     case 'fight_end': {
       const items = endSortie(s, a.dead ? 'dead' : a.quit ? 'quit' : 'exit')
       applyFightWear(s, a.wear, a.dead)
