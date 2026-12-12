@@ -528,7 +528,7 @@ async function load() {
     },
   });
   stations = st;
-  craft = createCraftWindow(hud.root, st);
+  craft = createCraftWindow(hud.root, st, { save });
   // «Где взять?» склада и гардероба ведёт к точке, станку или торговцу
   const where: NonNullable<Parameters<typeof createStorageWindow>[0]['where']> = (id, links) => {
     const node = links.from.find((x) => x.kind === 'node');
