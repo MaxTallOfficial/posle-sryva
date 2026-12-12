@@ -1,5 +1,5 @@
 // Общее для окна станка, «Работников», карточки и расстановки: тексты, значки, статусы. Числа — из sim.
-import { BUILDING_NAME, ITEM_NAME, MASTER_QUEUE, PER_ROLE, TEND_BEDS, WORKERS, accrue, type ResourceId, type Shelter, type Worker, type WorkerResult, type WorkerRole, type Yield } from '../sim/index.ts';
+import { BUILDING_NAME, ITEM_NAME, MASTER_QUEUE, PER_ROLE, TEND_BEDS, WORKERS, accrue, hasMaster, type ResourceId, type Shelter, type Worker, type WorkerResult, type WorkerRole, type Yield } from '../sim/index.ts';
 import { duration } from '../strings';
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{worker_*_1,worker_post,bed}_128.png', { eager: true, query: '?url', import: 'default' });
