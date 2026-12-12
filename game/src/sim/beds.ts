@@ -22,6 +22,8 @@ export interface Bed {
   crop: CropId | null
   /** Когда созреет; 0 — пусто. */
   readyAt: number
+  /** что росло в прошлый раз: то же посадит огородник */
+  last?: CropId
 }
 
 /** Цена вскапывания: 10 кредитов, каждая следующая дороже на 2, но не дороже 60 (Экон 4). n — сколько грядок уже есть. */
@@ -113,6 +115,7 @@ export function harvest(g: Garden, id: string, now: number): HarvestResult {
   if (!bed.crop || bed.readyAt > now) return { ok: false, reason: 'not_ripe' }
   const gained: Yield = { ...CROPS[bed.crop].yield }
   g.storage.addAll(gained)
+  bed.last = bed.crop
   bed.crop = null
   bed.readyAt = 0
   return { ok: true, gained }

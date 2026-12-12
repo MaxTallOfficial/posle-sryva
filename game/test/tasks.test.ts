@@ -1,7 +1,7 @@
 // Задания этапа 2 (ТЗ этапа 2, раздел 4): поручения, неделя.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, makeShelter, parseShelter, serializeShelter, STEPS, TASK_MS, weekStart, type Shelter } from '../src/sim/index.ts';
+import { act, makeShelter, parseShelter, serializeShelter, MAP_POINTS, NODES, STEPS, TASK_MS, weekStart, type Shelter } from '../src/sim/index.ts';
 
 // понедельник 14 декабря 2026, 05:00 МСК
 const MON = Date.UTC(2026, 11, 14, 2);
@@ -79,4 +79,19 @@ test('запись помнит задания', () => {
   const r = parseShelter(serializeShelter(s), T0);
   assert.ok(r.ok);
   assert.deepEqual(r.shelter.tasks, s.tasks);
+});
+
+test('рубить и камень засчитывают добычу работников; когда добыть нечем — поручения нет', () => {
+  const s = ready();
+  give(s, 't_chop', 6);
+  s.tasks.slots.push({ tpl: 't_stone', need: 20, done: 0, at: T0 });
+  s.staff.push({ id: 'w1', role: 'worker_woodcutter', level: 1, at: 'reserve', k: 1, chargeUntil: 0, since: T0, pile: { res_logs: 65 } });
+  s.staff.push({ id: 'w2', role: 'worker_mason', level: 1, at: 'reserve', k: 1, chargeUntil: 0, since: T0, pile: { res_stone: 7 } });
+  act(s, { t: 'collect_worker', id: 'w1' }, T0 + 1000);
+  act(s, { t: 'collect_worker', id: 'w2' }, T0 + 1000);
+  assert.deepEqual(s.tasks.slots.map((x) => [x.tpl, x.done]), [['t_chop', 3], ['t_stone', 7]]);
+  s.staff = [];
+  for (const p of MAP_POINTS) if ('res_logs' in NODES[p.def].yield || 'res_stone' in NODES[p.def].yield) s.nodes.set(p.id, { def: p.def, left: 0, progress: 0, given: {} });
+  act(s, { t: 'sync' }, T0 + TASK_MS * 9);
+  assert.equal(s.tasks.slots.some((x) => x.tpl === 't_chop' || x.tpl === 't_stone'), false);
 });

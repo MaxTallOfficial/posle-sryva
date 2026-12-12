@@ -1,9 +1,10 @@
 // Работники (ТЗ этапа 2, раздел 3): сборка на станке, заряд, добыча по прошедшему времени, места.
 // Мастерские (кузница, медпункт) без мастера рецептов не берут; заряд мастеру не нужен.
+import type { Bed } from './beds.ts'
 import data from '../../content/core/workers.json' with { type: 'json' }
 import type { Shelter } from './save.ts'
 import type { ResourceId, Yield } from './data.ts'
-import { MAP_POINTS, NODES, PLOTS, type BuildingId } from './content.ts'
+import { CROPS, MAP_POINTS, NODES, PLOTS, type BuildingId } from './content.ts'
 import { isOpenAt, isPlotOpen, spotAt, type PlotId } from './plots.ts'
 
 export type WorkerRole = keyof typeof data
@@ -97,6 +98,53 @@ export function takeAssembled(s: Shelter, now: number): WorkerResult {
   return { ok: true }
 }
 
+const TEND_BEDS = 4
+
+/** Грядки в кольце огородника, ближние первыми. */
+export function bedsNear(s: Shelter, cell: Cell): string[] {
+  const at = spotAt(cell)
+  return [...s.beds.keys()]
+    .flatMap((id) => {
+      const place = s.places.get('bed.' + id)
+      if (!place) return []
+      const p = spotAt(place)
+      const d = Math.hypot(p[0] - at[0], p[1] - at[1])
+      return d <= RING ? [{ id, d }] : []
+    })
+    .sort((a, b) => a.d - b.d || a.id.localeCompare(b.id))
+    .map((x) => x.id)
+}
+
+/**
+ * Огородник ведёт до 4 ближних грядок, пока заряжен: созревшее — в кучку, на то же место те же семена.
+ * Досчитывается по прошедшему времени: созревания идут по очереди, чтобы семена делились поровну.
+ */
+export function tendBeds(s: Shelter, now: number): void {
+  for (const w of s.staff) {
+    if (w.role !== 'worker_gardener' || !isPosted(w)) continue
+    const end = Math.min(now, w.chargeUntil)
+    if (end < w.since) continue
+    const beds = bedsNear(s, w.at).slice(0, TEND_BEDS).map((id) => s.beds.get(id)!)
+    const sow = (bed: Bed, at: number) => {
+      if (!bed.last || !s.storage.take({ [CROPS[bed.last].seed]: 1 })) return
+      bed.crop = bed.last
+      bed.readyAt = at + CROPS[bed.last].ms
+    }
+    for (;;) {
+      const bed = beds.filter((b) => b.crop && b.readyAt <= end).sort((a, b) => a.readyAt - b.readyAt)[0]
+      if (!bed) break
+      const at = Math.max(bed.readyAt, w.since)
+      for (const [id, n] of Object.entries(CROPS[bed.crop!].yield) as [ResourceId, number][]) w.pile[id] = (w.pile[id] ?? 0) + n
+      bed.last = bed.crop!
+      bed.crop = null
+      bed.readyAt = 0
+      sow(bed, at)
+    }
+    if (now <= w.chargeUntil) for (const bed of beds) if (!bed.crop) sow(bed, now)
+    w.since = end
+  }
+}
+
 /** Мастера расставлять не нужно: свободная своя мастерская занимается сама, иначе он ждёт в резерве. */
 export function settleMasters(s: Shelter): void {
   delete s.base.masters
@@ -117,7 +165,7 @@ export function postWorker(s: Shelter, id: string, place: Cell, now: number, ran
   const others = s.staff.filter((x) => x !== w && isPosted(x))
   if (!isPosted(w) && others.length >= workerSlots(s)) return no('no_slots')
   if (others.filter((x) => x.role === w.role).length >= 2) return no('role_limit')
-  const d = WORKERS[w.role].gathers ? reach(s, w.role, place) : 0
+  const d = WORKERS[w.role].gathers ? reach(s, w.role, place) : w.role === 'worker_gardener' && !bedsNear(s, place).length ? Infinity : 0
   if (d > RING) return no('too_far')
   accrue(w, now, random)
   w.at = { i: place.i, j: place.j }

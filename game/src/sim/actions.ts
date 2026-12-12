@@ -25,7 +25,7 @@ import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
-import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters } from './workers.ts'
+import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters, tendBeds } from './workers.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { cleanName, makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
@@ -323,6 +323,7 @@ const MOVABLE = new Set(['workbench', 'toolbox'])
 export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): ActResult {
   settleRepair(s, now)
   refreshTasks(s, now)
+  tendBeds(s, now) // огородник работал, пока игрок занимался другим
   const before = holdings(s)
   const r = actInner(s, a, now, opts)
   countDeeds(s, a, r, before)
@@ -358,9 +359,16 @@ function countDeeds(s: Shelter, a: Action, r: ActResult, before: Map<string, num
     addDeed(s, 'scrap', sum(Object.fromEntries(Object.entries(r.items).filter(([id]) => id.startsWith('res_scrap')))))
     addDeed(s, 'mower', Math.min(FOES_MAX, Math.max(0, Math.floor(a.kills ?? 0))))
   } else if (r.t === 'collect_worker' || r.t === 'charge_worker') {
-    addDeed(s, 'workers', sum((r as { taken?: object }).taken))
+    const taken: Partial<Record<string, number>> = (r as { taken?: object }).taken ?? {}
+    addDeed(s, 'workers', sum(taken))
+    // добытое работниками тоже «срубить» и «добыть камень»: запас на карте конечен
+    addDeed(s, 'chop', Math.floor((taken.res_logs ?? 0) / LOGS_PER_TREE))
+    addDeed(s, 'stone', taken.res_stone ?? 0)
   }
 }
+
+/** сколько брёвен считается одним срубленным деревом (берёза) */
+const LOGS_PER_TREE = 20
 
 /** косилок на локации: больше за вылазку не победить */
 const FOES_MAX = 3

@@ -378,7 +378,8 @@ function readNode(v: unknown, what: string): Node {
 function readBed(v: unknown, what: string): Bed {
   const r = obj(v, what)
   const crop = r.crop === null ? null : key(CROPS, r.crop, what)
-  return { crop, readyAt: crop ? num(r.readyAt, what) : 0 }
+  const last = typeof r.last === 'string' && Object.hasOwn(CROPS, r.last) ? { last: r.last as Bed['last'] } : {}
+  return { crop, readyAt: crop ? num(r.readyAt, what) : 0, ...last }
 }
 
 /** Задания не критичны: что не читается — начинается заново, убежище из-за них не ломается */

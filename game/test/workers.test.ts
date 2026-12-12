@@ -63,6 +63,8 @@ test('мест 6: седьмой не ставится; покупка за 5000
   const s = rich();
   for (let i = 0; i < 7; i++) s.staff.push({ id: 'w' + i, role: i < 2 ? 'worker_woodcutter' : i < 4 ? 'worker_mason' : i < 6 ? 'worker_scrapper' : 'worker_woodcutter', level: 1, at: 'reserve', k: 1, chargeUntil: 0, since: T0, pile: {} });
   s.staff[6].role = 'worker_gardener';
+  s.beds.set('g', { crop: null, readyAt: 0 });
+  s.places.set('bed.g', cellAt(1));
   for (let i = 0; i < 6; i++) s.staff[i].at = { i, j: 0 };
   assert.equal(why(act(s, { t: 'post_worker', id: 'w6', place: cellAt(1) }, T0)), 'no_slots');
   assert.equal(why(act(s, { t: 'buy_slot' }, T0)), 'no_credits');

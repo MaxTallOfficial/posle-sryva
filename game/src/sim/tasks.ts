@@ -1,6 +1,8 @@
 // Задания этапа 2 (design/ТЗ — этап 2 беты.md, раздел 4): поручения, дела и лента недели.
 // Считается только сделанное после выдачи: у поручения свой счётчик, его двигают действия игрока.
 import data from '../../content/core/tasks.json' with { type: 'json' }
+import { MAP_POINTS, NODES } from './content.ts'
+import { isOpenAt } from './plots.ts'
 import { currentStep } from './tutorial.ts'
 import type { Shelter } from './save.ts'
 import type { ResourceId, Yield } from './data.ts'
@@ -28,8 +30,22 @@ export interface Tasks { slots: Task[]; /** когда придёт следую
 const newWeek = (start: number): Week => ({ start, points: 0, claimed: [], deeds: {} })
 export const makeTasks = (): Tasks => ({ slots: [], nextAt: 0, week: newWeek(0), prev: null })
 
+/** конечное на карте: сколько ещё можно добыть самому; работник соответствующей роли снимает предел */
+function left(s: Shelter, deed: string): number {
+  const [res, role] = deed === 'chop' ? ['res_logs', 'worker_woodcutter'] : deed === 'stone' ? ['res_stone', 'worker_mason'] : [null, null]
+  if (!res || s.staff.some((w) => w.role === role)) return Infinity
+  let n = 0
+  for (const p of MAP_POINTS) {
+    const node = s.nodes.get(p.id)
+    const y = (NODES[node?.def ?? p.def].yield as Record<string, number>)[res]
+    if (!y || !isOpenAt(s, p.at) || (node && node.left <= 0)) continue
+    n += res === 'res_logs' ? 1 : y // деревья считаются штуками, камень — камнями
+  }
+  return n
+}
+
 const open = (s: Shelter, d: TaskDef): boolean =>
-  (!d.building || !!(s.base.buildings as Record<string, unknown>)[d.building]) && (!d.staff || s.staff.length > 0)
+  (!d.building || !!(s.base.buildings as Record<string, unknown>)[d.building]) && (!d.staff || s.staff.length > 0) && left(s, d.deed) >= d.need
 
 /** Сменить неделю и выдать пришедшие поручения. Вызывается перед каждым действием. */
 export function refreshTasks(s: Shelter, now: number): void {
@@ -41,6 +57,12 @@ export function refreshTasks(s: Shelter, now: number): void {
     t.week = newWeek(start)
   }
   if (t.prev && now >= start + PREV_MS) t.prev = null
+  // поручение, которое уже нечем выполнить, не держит место
+  const dead = t.slots.filter((x) => x.done < x.need && left(s, TASKS[x.tpl].deed) < x.need - x.done)
+  if (dead.length) {
+    t.slots = t.slots.filter((x) => !dead.includes(x))
+    t.nextAt ||= now + TASK_MS
+  }
   if (!t.slots.length && !t.nextAt) t.nextAt = now
   while (t.slots.length < TASK_SLOTS && t.nextAt && t.nextAt <= now) {
     const free = Object.keys(TASKS).filter((k) => open(s, TASKS[k]) && !t.slots.some((x) => x.tpl === k))
