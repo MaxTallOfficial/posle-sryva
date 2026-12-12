@@ -2353,9 +2353,9 @@
    "left": "narrow view: the other square striking face looks at the viewer, tube and orange grip below"
   },
   "function_en": "Swung with both hands: raised from behind the head, then brought straight down. The left hand at the bottom end of the paracord grip, the right hand higher on it. Either striking face of the box head crushes; in the picture the blow goes to the right. Drawn at rest, standing upright.",
-  "layout_en": "Overall 110 cm tall, standing upright, head at the top. Head: one box 35 cm wide left to right, 20 cm deep and 20 cm tall, from 90 to 110 cm high, centred on the handle. Striking faces: the outer 6 cm at each end, square 20 by 20 cm. Cutouts: two side by side on the front of the box between the faces, each 8 cm wide and 12 cm tall, 3 cm apart; two more in the same place on the back. Handle: a round dark titanium tube 4.5 cm thick from the bottom end up into the middle of the underside of the box, not coming out of the top. Paracord: ten thick turns from 3 to 35 cm above the bottom end.",
+  "layout_en": "Overall 110 cm tall, standing upright, head at the top. Head: one box 35 cm wide left to right, 20 cm deep and 20 cm tall, from 90 to 110 cm high, centred on the handle. Striking faces: the outer 6 cm at each end, square 20 by 20 cm. Cutouts: two side by side on the front of the box between the faces, each 8 cm wide and 12 cm tall, 3 cm apart; two more in the same place on the back. Handle: a round dark titanium tube 6.4 cm thick from the bottom end up into the middle of the underside of the box, not coming out of the top. Paracord: ten thick turns from 3 to 35 cm above the bottom end.",
   "iso_en": "The box head with its two front cutouts and the right striking face both visible, the long tube with the orange grip below.",
-  "fix_ru": "Только раскладка.",
+  "fix_ru": "Только раскладка. После картинки (2026-12-12): голую часть трубы между головой и обмоткой удлинить примерно вдвое, чтобы молот был 110 см при голове 35 см; голова и обмотка без изменений; бойки чуть затемнить относительно короба.",
   "check_en": "one box head centred on the handle, a striking face at each end; exactly two cutouts on the front and two on the back; tube does not come out of the top; paracord only at the bottom"
  },
  {
@@ -2934,13 +2934,13 @@
   "summary_ru": "Пистолет-пулемёт из труб: дырчатый кожух ствола, магазин торчит вбок влево, проволочный складной приклад. На коробке два сервопривода, к блоку у рукояти идут жёлтый и синий провода.",
   "what_en": "Homemade submachine gun built from steel pipes with a side magazine",
   "parts": [
-   "one straight steel pipe receiver in the middle, one ejection window in its front side",
-   "one light steel barrel shroud at the muzzle end: a pipe with one row of large round holes on the front side and one on the back side",
+   "one straight steel pipe receiver in the middle, one ejection window in the side toward the viewer",
+   "one light steel barrel shroud at the muzzle end: a pipe with one row of large round holes on the side toward the viewer and one on the far side",
    "one dark steel barrel inside the shroud, seen through the holes, its open round muzzle in the centre of the shroud end",
-   "one dark box magazine sticking straight out horizontally from the back side of the receiver, level, at a right angle to the gun, away from the front side",
+   "one dark box magazine sticking straight out horizontally from the far side of the receiver, level, at a right angle to the gun, away from the viewer",
    "exactly two small servo motor boxes on top of the receiver",
-   "one small dark control box on the front side, right above the pistol grip",
-   "exactly two thick braided wires, one yellow and one blue, down the front side from the servo motors to the control box",
+   "one small dark control box on the side toward the viewer, right above the pistol grip",
+   "exactly two thick braided wires, one yellow and one blue, down the side toward the viewer from the servo motors to the control box",
    "one pistol grip under the rear of the receiver with one trigger inside a guard",
    "one folding shoulder stock at the rear, bent from thick steel wire, unfolded: an open frame"
   ],
@@ -2953,7 +2953,7 @@
   "wear": "working",
   "forbid": [
    "magazine under the gun",
-   "magazine on the front side",
+   "magazine on the side toward the viewer",
    "wooden parts",
    "scope",
    "bipod",
@@ -2986,8 +2986,7 @@
   "note": "Длина 0,95 — с разложенным прикладом: карточка не уточняет, а складывание в узлах не названо. Высота и вынос магазина не заданы: 0,18 и 0,2 м × 1,2. Вид front — правая сторона от стрелка, поэтому левый магазин на виде back. Место блока и проводов у рукояти: взята сторона front. Спуск со скобой — штатная часть образца, отдельно в карточке не названа.",
   "materials": [
    "clean_steel",
-   "cast_iron",
-   "rope"
+   "cast_iron"
   ],
   "views": {
    "front": "shroud with one row of holes at the right, receiver in the middle with window, two servo boxes on top, yellow and blue wires down to the box above the grip, wire stock at the left; the magazine is hidden behind the receiver",
@@ -2995,7 +2994,7 @@
    "back": "shroud to the left, wire stock to the right, the small rectangular end of the magazine faces the viewer on the receiver; servo boxes on top; no window, no wires, no control box",
    "left": "look at the rear: narrow wire frame of the stock, receiver behind it, control box slightly at the right, long magazine sticking out to the left"
   },
-  "function_en": "Held with the right hand on the pistol grip, the finger on the trigger, the left hand on the magazine sticking out of the left side, the wire stock at the shoulder. The magazine feeds from the left, and the cases fly out of the window on the right, right opposite it; the magazine is changed sideways to the left. Drawn at rest, stock unfolded, muzzle to the right.",
+  "function_en": "Held with the right hand on the pistol grip, the finger on the trigger, the left hand under the barrel shroud, the magazine sticking out of the left side, the wire stock at the shoulder. The magazine feeds from the left, and the cases fly out of the window on the right, right opposite it; the magazine is changed sideways to the left. Drawn at rest, stock unfolded, muzzle to the right.",
   "layout_en": "Overall 95 cm long from the muzzle to the end of the stock, 22 cm tall, 30 cm wide with the magazine; muzzle to the right. Shroud: a pipe 5 cm thick from the muzzle back to 32 cm, one row of six round holes along the side toward the viewer and one on the far side; the barrel muzzle in the centre of its end. Receiver: a pipe 5 cm thick from 32 to 64 cm, the ejection window in the side toward the viewer at 40 to 46 cm. Magazine: from the far side of the receiver at 40 to 46 cm, sticking straight out 24 cm away from the viewer, level, at a right angle to the gun. Servo boxes: two on top of the receiver at 45 and 55 cm. Control box: on the side toward the viewer at 58 cm, above the grip; the two wires run down from the servo boxes to it. Grip: under the receiver at 56 to 64 cm, 11 cm down, the trigger guard in front of it. Stock: from 64 to 95 cm, an open wire frame 12 cm tall, unfolded.",
   "iso_en": "The side of the gun with the holed shroud, the window, the yellow and blue wires, the two servo boxes, the grip and the wire stock; the magazine sticks out away from the viewer behind the receiver, its end seen from above.",
   "camera_en": "Seen from its right side and from above (about 30 degrees), the long axis running left to right, the muzzle to the right and the stock to the left, so the magazine sticking out of the far side shows above the receiver.",
@@ -3024,7 +3023,7 @@
   "summary_ru": "Длинная винтовка из тёмной легированной стали со скелетным прикладом и сложенными сошками. Прицел — объектив дрона в обломке белого корпуса Опекуна.",
   "what_en": "Long dark steel marksman rifle with a scope made from a drone camera",
   "parts": [
-   "one long straight barrel and one narrow receiver of dark alloy steel, one ejection window in the front side of the receiver",
+   "one long straight barrel and one narrow receiver of dark alloy steel, one ejection window in the side toward the viewer of the receiver",
    "one large muzzle brake on the muzzle end with straw and blue heat tint",
    "one dark steel forend under the rear half of the barrel",
    "one bipod under the forend, its two legs side by side, folded flat toward the muzzle",
@@ -3118,10 +3117,10 @@
   "what_en": "Homemade electric discharge carbine with power line insulators, switched off",
   "parts": [
    "one short thick barrel of dark alloy steel",
-   "exactly three white ribbed porcelain insulators standing upright in one row on top of the barrel, a chip on one of them",
+   "exactly three pure white glazed ribbed porcelain insulators standing upright in one row on top of the barrel, one small chip on one of them showing pale grey porcelain, no other chips, no metal showing",
    "copper winding around the barrel between the insulators and the fork, six thick turns",
    "one fork at the closed muzzle end: exactly two straight metal electrodes pointing forward, one above the other, empty gap between them",
-   "exactly two dark capacitor cans, cylinders lying along the gun, one on the front side and one on the back side of the receiver",
+   "exactly two dark capacitor cans, cylinders lying along the gun, one on the side toward the viewer and one on the far side of the receiver",
    "one dark steel receiver behind the barrel with one pistol grip of dark tyre rubber and one trigger inside a guard",
    "one cassette of five white cylinder cells in a dark holder, plugged in from below in front of the grip",
    "one plain dark steel shoulder stock at the rear"
@@ -3213,9 +3212,9 @@
    "one compact body of dark titanium with a blue-violet sheen, its rear end is the shoulder stock",
    "one magazine under the rear half of the body, behind the pistol grip",
    "one graphite pistol grip in the middle of the gun with one trigger inside a guard",
-   "one titanium barrel shroud at the muzzle end with three long slots on the front side and three on the back side",
+   "one titanium barrel shroud at the muzzle end with three long slots on the side toward the viewer and three on the far side",
    "one short dark barrel end sticking out of the shroud",
-   "one ejection window only in the front side, above the magazine",
+   "one ejection window only in the side toward the viewer, above the magazine",
    "one graphite sensor block on top: a small box with one round unlit lens looking toward the muzzle and one short upright antenna"
   ],
   "proportions": "total length 0.95, 3 times the height with the sensor. Shroud takes one third of the length, body two thirds. The sensor block is one sixth of the length. Parts slightly thickened for a game.",
@@ -3297,14 +3296,14 @@
   "what_en": "Very long titanium bolt-action sniper rifle with a huge muzzle brake",
   "parts": [
    "one very long thick barrel of dark titanium with a blue-violet sheen",
-   "one huge muzzle brake on the muzzle end: a thick block with exactly three chambers, three open slots on the front side and three on the back side",
-   "one graphite receiver with one bolt, its handle sticking out only on the front side, one ejection window in front of it",
+   "one huge muzzle brake on the muzzle end: a thick block with exactly three chambers, three open slots on the side toward the viewer and three on the far side",
+   "one graphite receiver with one bolt, its handle sticking out only on the side toward the viewer, one ejection window in front of it",
    "one graphite pistol grip under the receiver with one trigger inside a guard",
    "one skeleton shoulder stock of titanium at the rear with large cutouts",
    "one short straight support leg pointing down under the rear of the stock",
    "one large thick graphite scope on top of the receiver in front of the bolt handle, on two low mounts, wide clear lenses on both ends"
   ],
-  "proportions": "total length 1.55, about 4.8 times the height. Barrel with the brake takes over half of the length. The brake is twice as thick as the barrel. The scope is one quarter of the length. Parts slightly thickened for a game.",
+  "proportions": "total length 1.55, about 4.8 times the height. Barrel with the brake takes over half of the length. The brake is twice as thick as the barrel. The scope is one fifth of the length. Parts slightly thickened for a game.",
   "tones": [
    "highlights on titanium",
    "graphite receiver and scope",
@@ -3384,7 +3383,7 @@
   "summary_ru": "Два открытых параллельных рельса со щелью насквозь, на них восемь блестящих неодимовых колец. Золотые контакты, сзади оливковый бронированный блок военного процессора.",
   "what_en": "Railgun rifle with two open parallel rails instead of a barrel, switched off",
   "parts": [
-   "exactly two long straight rails of dark titanium side by side at the same height, one nearer the front side, one nearer the back side; an open empty gap between them all the way, so the muzzle end shows two separate square rail ends",
+   "exactly two long straight rails of dark titanium side by side at the same height, one nearer the viewer, one farther; an open empty gap between them all the way, so the muzzle end shows two separate square rail ends",
    "exactly eight shiny silver metal rings, each around both rails, evenly spaced, unlit",
    "exactly two gold contact blocks, one on the outer side of each rail, where the rails enter the body",
    "one compact body of dark titanium with a blue-violet sheen, below it one pistol grip and one trigger inside a guard",
@@ -3392,7 +3391,7 @@
    "one olive armoured block with thick cooling fins at the rear of the body",
    "one titanium shoulder stock with large cutouts behind the olive block"
   ],
-  "proportions": "total length 1.5, about 4.7 times the height. Rails take over half of the length; the gap is as wide as one rail. Ring diameter is a little larger than both rails with the gap, three times the rail height. Parts slightly thickened for a game.",
+  "proportions": "total length 1.5, about 4.7 times the height. Rails take over half of the length; the gap is as wide as one rail. Ring diameter is 12 cm, about one and a half times the width of both rails with the gap, three times the rail height. Parts slightly thickened for a game.",
   "tones": [
    "silver rings",
    "titanium rails and body",
@@ -3847,13 +3846,13 @@
   "size_m": [
    0.18,
    0.18,
-   0.08
+   0.11
   ],
   "summary_ru": "Белая шайба детектора дыма из умного дома корпорации, к ней изолентой примотана маленькая обычная батарея.",
   "what_en": "Round white smoke detector with a battery taped to it",
   "parts": [
    "one flat round smoke detector of matte warm-white plastic, soft rounded rim, one ring of narrow vent slots around it",
-   "one miniature STANDARD BATTERY lying flat on top, toward the back, strap handle removed",
+   "one miniature STANDARD BATTERY standing upright on top, toward the back, strap handle removed",
    "dark electrical tape holding the battery, two wide parallel bands running from front to back over the battery and around under the detector",
    "one small round blue LED lens on top near the front rim, between the two bands, unlit"
   ],
@@ -3905,9 +3904,9 @@
    "bat_lead"
   ],
   "function_en": "Thrown underhand so it skids along the ground and lies flat, battery up; it then beeps and blinks its blue LED to lure machines. The hand holds it by the rim. Drawn switched off.",
-  "layout_en": "Overall 18 cm across and 8 cm tall. Detector: a round disc 18 cm across and 4.5 cm tall, the ring of vent slots around its side rim. Battery: lying on its back on the back half of the top, its grey cover with both terminals facing the back, 9 cm wide, 7 cm front to back and 3.5 cm tall; the terminals stay clear of the tape. Tape: two bands 2.5 cm wide, their centres 4 cm apart, centred left to right, running from front to back over the battery and around under the detector. LED: one round lens 1.5 cm across on top, 2 cm from the front rim, between the two bands.",
+  "layout_en": "Overall 18 cm across and 11 cm tall. Detector: a round disc 18 cm across and 4.5 cm tall, the ring of vent slots around its side rim. Battery: standing upright on the back half of the top exactly like the attached battery picture, grey cover with both terminals on top; the terminals stay clear of the tape. Tape: two bands 2.5 cm wide, their centres 4 cm apart, centred left to right, running from front to back over the battery and around under the detector. LED: one round lens 1.5 cm across on top, 2 cm from the front rim, between the two bands.",
   "iso_en": "The white disc with its vent slots, the battery on the back half of the top under two dark tape bands and the blue lens near the front rim are seen.",
-  "fix_ru": "Только раскладка.",
+  "fix_ru": "Только раскладка. После картинки (2026-12-12): батарея стоит вертикально крышкой и клеммами вверх, как эталонная, — оставить; общая высота около 0,11 м; проверить, что лента проходит под дном шайбы, если нет — замкнуть полосы снизу; пластик чуть осветлить к тёпло-белому.",
   "check_en": "one flat round detector with vent slots on its rim; one small battery on the back half of the top; two dark tape bands front to back; one blue LED near the front between the bands"
  },
  {
@@ -4057,7 +4056,7 @@
   "function_en": "Held by the capacitor handle, the fingers pressing the safety lever to it. The other hand pulls the pin; when the grenade is thrown the lever flies off and the coil gives an electromagnetic pulse that stops machines. Drawn at rest: pin in, lever closed, crystal unlit.",
   "layout_en": "Overall 20 cm wide, 10 cm front to back, 32 cm tall. Ring: standing upright with its hole to the front, 20 cm across and 10 cm thick from front to back, from 12 to 32 cm high; the copper turns go around it through the hole. Window: 7 cm across, set inside the opening left within the copper turns, the turns still visibly passing round its rim; open to the front and back. Crystal: inside the window, filling it. Handle: a plain can 6 cm thick, from 0 to 12 cm, straight down from the bottom of the ring. Lever: a flat strip 2 cm wide lying along the right side of the handle from 1 to 12 cm, its top end hooked under the ring. Pin: a short steel pin pushed from right to left through the top of the lever into a narrow collar round the top of the handle at 10 cm; its pull ring 3 cm across hangs from the pin head on the right, over the lever, below the copper ring.",
   "iso_en": "The copper ring with its turns, the window with the blue crystal seen through the front and the dark can handle below are seen.",
-  "fix_ru": "Механика: у гранаты не было ничего, чем её взвести, — удар катушки срабатывал бы в руке. Добавлены скоба вдоль ручки и чека с кольцом; запрет «safety pin» снят.",
+  "fix_ru": "Механика: у гранаты не было ничего, чем её взвести, — удар катушки срабатывал бы в руке. Добавлены скоба вдоль ручки и чека с кольцом; запрет «safety pin» снят. После картинки (2026-12-12): ручку-банку укоротить примерно на треть, до 12 см при кольце 20 см, общая высота 32 см; рычаг укоротить вместе с ней, верх рычага по-прежнему заходит под кольцо, чека с кольцом остаются у верха ручки; рыжие пятна на банке затемнить до тёмного чугуна без ржавчины, медь чуть приглушить.",
   "check_en": "copper ring upright with the crystal window in its hole; can handle straight down; one lever along the right side of the handle with one pull ring at its top; no glow",
   "moving": [
    {

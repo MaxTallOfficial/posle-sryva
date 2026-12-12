@@ -1087,6 +1087,30 @@
   "credits": 40,
   "date": "2026-12-09"
  },
+ "thr_emp": {
+  "task": "01a269ac-a59b-74eb-b4f9-fc7f1e227332",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2400,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "ручка 12 см (6 см толщиной), кольцо 20×10 на 12–32 см; ржавчина на банке → тёмный чугун, медь приглушена; чека с кольцом — узел pin, скоба построена заново — узел lever (шарнир у верха под кольцом); точки grip_r, core_glow, fx_wave, pin = начало узла; 2366 тр."
+ },
+ "thr_noise_lure": {
+  "task": "01a269ac-a236-7033-a2d2-60ab158feefa",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "батарея крышкой вверх выше: высота 0,11; дно своей развёрткой, ленты замкнуты под дном, дно ровное; пластик тёпло-белый; знак корпорации (кольцо с дугой) на шайбе; точки grip_r, led, fx_rings; 1882 тр."
+ },
  "token_terminal": {
   "task": "01a2616c-5fb3-7336-a748-f59159053c32",
   "route": "image",
@@ -1560,6 +1584,18 @@
   "credits": 40,
   "date": "2026-12-11",
   "blender": "2026-12-11 (пропорции по записи): wpn_steel_blade_fix.py — клинок 63 × 10 × 1,9 см, гарда 14 × 5 × 3 см, рукоять 19 × 4 см; точки grip_r, blade, stow; 3772 тр."
+ },
+ "wpn_ti_hammer": {
+  "task": "01a269ac-a94a-7e19-a248-191956fa502e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "всё ×0,7 (голова 35×20×20), голая труба ×2,1 (28→60 см), молот 110 см; бойки темнее ×0,82; узлы Body(голова)/haft_a/haft_b, срезы закрыты; точки grip_r (начало), grip_l, head, stow; 3978 тр."
  },
  "yard_pole": {
   "task": "01a2579a-9541-7082-b18a-88e286e8dc7c",
