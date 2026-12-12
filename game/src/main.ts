@@ -49,7 +49,7 @@ import { createGround } from './ground';
 import { Hero } from './hero';
 import { AimRing } from './aimRing';
 import { HealthFx } from './healthFx';
-import { makeHealth, tickHealth } from './sim/index.ts';
+import { calendarView, gameDay, makeHealth, tickHealth } from './sim/index.ts';
 import { HERO_IDS, HeroModel, loadItems, type HeroId, type SceneHooks } from './heroModel';
 import { GatherScene, devToolsFrom } from './gatherScene';
 import { openSave, SAVE_KEY, type Opened } from './saveStore';
@@ -63,6 +63,7 @@ import { createTradeWindow, type TradeWindow } from './ui/trade';
 import { Stations, iconUrl } from './stations';
 import { createCraftWindow, type CraftWindow } from './ui/craft';
 import { createStorageWindow, type StorageWindow } from './ui/storage';
+import { createGiftWindow, type GiftWindow } from './ui/gift';
 import { createWardrobeWindow, type WardrobeWindow } from './ui/wardrobe';
 import { createBuildBar, type BuildBar } from './ui/build';
 import { dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId } from './sim/index.ts';
@@ -538,6 +539,16 @@ async function load() {
     if (links.from.some((x) => x.kind === 'trade')) return trade?.open();
     gain.say(links.from[0] ? `Нужно: ${links.from[0].name.toLowerCase()}` : 'Во дворе этого нет');
   };
+  giftWin = createGiftWindow({
+    layer: hud.root, save,
+    icon: (id) => iconUrl(id),
+    changed: () => {
+      hud.set({ credits: save.shelter.credits });
+      buildBar?.refresh();
+      tut?.sync();
+    },
+    say: (t) => gain.say(t, 'coin'),
+  });
   wardWin = createWardrobeWindow({
     layer: hud.root, save,
     icon: (id) => iconUrl(id),
@@ -669,6 +680,7 @@ let stations: Stations | null = null;
 let craft: CraftWindow | null = null;
 let storeWin: StorageWindow | null = null;
 let wardWin: WardrobeWindow | null = null;
+let giftWin: GiftWindow | null = null;
 let buildBar: BuildBar | null = null;
 
 // ---------- тап и клик по сцене ----------
@@ -798,6 +810,7 @@ const hud = createHud(canvas, {
   // тап по кредитам — торговый терминал (Интерфейс 6)
   credits: () => trade?.open(),
   goal: () => tut?.toggleCard(),
+  gift: () => giftWin?.open(),
   menu: () => help.toggle(),
   polygon: () => {
     if (!visit?.where && !building && !placer.carrying) void sortie?.enter();
@@ -979,10 +992,19 @@ stateBtn.addEventListener('click', () => {
 canvas.addEventListener('dblclick', () => iso.home());
 
 const start = document.getElementById('start')!;
+/** «Подарок за заход» сам — при первом входе за игровой день, после обучения */
+function offerGift() {
+  const s = opened?.shelter;
+  const day = String(gameDay(serverNow()));
+  if (!s || s.base.tutorial || !calendarView(s, serverNow()).ready || localStorage.getItem('gift.day') === day) return;
+  localStorage.setItem('gift.day', day);
+  giftWin?.open();
+}
 document.getElementById('play')!.addEventListener('click', async () => {
   start.classList.add('hidden');
   document.body.classList.add('started');
   startHint(hud.root);
+  offerGift();
   // На iPhone полноэкранного режима во вкладке нет: на весь экран игра открывается с иконки.
   const el = document.documentElement;
   if (el.requestFullscreen && !window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
