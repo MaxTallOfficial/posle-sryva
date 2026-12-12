@@ -141,7 +141,10 @@ export function toonFromGltf(src: Material, scene: Scene) {
   const ec = (p['emissiveColor'] ?? p['emissionColor']) as Color3 | undefined;
   const glows = !ec || ec.r + ec.g + ec.b > 0;
   const albedo = tex('albedoTexture', 'baseColorTexture', 'diffuseTexture');
+  // без текстуры цвет задан числом (линейный) — иначе тёмные части рисуются белыми
+  const flat = albedo ? undefined : (p['albedoColor'] as Color3 | undefined)?.toGammaSpace();
   const m = toonMaterial(src.name + '_toon', scene, {
+    color: flat,
     albedo,
     normal: tex('bumpTexture', 'geometryNormalTexture', 'normalTexture'),
     invertNormalX: !!p['invertNormalMapX'],

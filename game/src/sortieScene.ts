@@ -1,7 +1,7 @@
 // Вылазка на Свалку техники: бой, обыск и выход; с машинами бой (ТЗ боя §5, Вылазки и бой §15.1). Правила — sim/fight.ts, здесь только 3D и ввод.
 // Боевые кнопки и полоски героя рисует HUD интерфейса (CombatHud); клавиатура и мышь работают и без него.
 import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -19,6 +19,8 @@ import vanUrl from '../../art/export/dump_van.glb?url';
 import evUrl from '../../art/export/dump_ev.glb?url';
 import wheelsUrl from '../../art/export/dump_wheels.glb?url';
 import fenceUrl from '../../art/export/fence_junkyard.glb?url';
+import { LOOT_HINGE } from './motion';
+import { hinge, rotated } from './motionMesh';
 import gateUrl from '../../art/export/gate_junk_road.glb?url';
 import packUrl from '../../art/export/pack_cloth.glb?url';
 import { createGround } from './ground';
@@ -141,6 +143,9 @@ export class SortieScene {
   private aim: Point | null = null;
   private ground: Mesh | null = null;
   private boxes: TransformNode[] = [];
+  /** насколько открыт ящик, 0…1, и его дверцы */
+  private opened: number[] = [];
+  private flaps: { box: number; node: TransformNode; rest: Quaternion; axis: Vector3; sign: number }[] = [];
   private decor: TransformNode[] = [];
   private bodyBox: TransformNode | null = null;
   private exit: Mesh | null = null;
@@ -161,7 +166,7 @@ export class SortieScene {
       onBag: () => this.d.onBag?.(),
     }) ?? null;
     // закрыли или перезагрузили игру посреди боя — это «Уйти»: траты, износ и найденное записываются
-    addEventListener('pagehide', (e) => { if (!e.persisted && this.fight) this.leave(true); });
+    addEventListener('pagehide', (e) => { if (!e.persisted && this.fight) this.leave(true); }, { capture: true }); // раньше отправки очереди в net.ts
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
       // открыто меню вылазки — удар, аптечки и смена оружия молчат
@@ -203,7 +208,8 @@ export class SortieScene {
       this.d.save.act({ t: 'fight_start' });
       const s = this.d.save.shelter;
       // большое не исчезает и после обыска
-      this.boxes.forEach((b, i) => b.setEnabled(!!BOXES[i].solid || !s.looted.includes(FOES.length + i)));
+      // обысканный ящик не исчезает, а стоит открытый
+      this.boxes.forEach((b, i) => { b.setEnabled(true); this.opened[i] = s.looted.includes(FOES.length + i) ? 1 : 0; });
       for (const m of this.decor) m.setEnabled(true);
       this.bodyBox?.setEnabled(s.body !== null);
       this.exit?.setEnabled(true);
@@ -282,6 +288,11 @@ export class SortieScene {
     for (const b of BOXES) {
       const box = await this.prop(b.url, b.model ?? b.at, b.yaw, 1);
       box.position.y = b.y ?? 0;
+      for (const node of box.getDescendants(false) as TransformNode[]) {
+        if (!LOOT_HINGE.test(node.name)) continue;
+        const rest = node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation);
+        this.flaps.push({ box: this.boxes.length, node, rest: rest.clone(), ...hinge(node, box) });
+      }
       this.boxes.push(box);
     }
     this.bodyBox = await this.prop(packUrl, BODY_AT, 0.9, 1.4);
@@ -447,6 +458,15 @@ export class SortieScene {
     else if (!entries(found.items).length) this.d.say(TEXT.empty);
   }
 
+  private openBoxes(dt: number): void {
+    const s = this.d.save.shelter;
+    for (const f of this.flaps) {
+      const done = s.looted.includes(FOES.length + f.box) || !!s.sortie?.searched.includes(FOES.length + f.box);
+      this.opened[f.box] = Math.min(done ? 1 : 0, (this.opened[f.box] ?? 0) + dt * 2);
+      f.node.rotationQuaternion = rotated(f.rest, f.axis, f.sign * this.opened[f.box] * 1.75);
+    }
+  }
+
   /** Ремнабор посреди боя; кнопку в HUD ставит интерфейс. */
   private useKit(slot: GearSlot): void {
     const f = this.fight;
@@ -496,6 +516,7 @@ export class SortieScene {
       strike(f, this.pending.target, p);
       this.pending = null;
     }
+    this.openBoxes(dt);
     const fed = f.health.food > 0;
     const taken = stepFight(f, { x: p.x, z: p.z, moving: this.d.hero.isMoving, crouch: this.crouch, visible: !dead }, dt);
     if (taken >= 1 && f.health.hp > 0 && !this.pending) this.d.model()?.play('hit');

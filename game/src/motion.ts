@@ -1,0 +1,71 @@
+// Движение частей моделей: что двигает какой узел. Без Babylon — чтобы тест сверял таблицу с .glb.
+// Оси и ходы в записях вещей почти не заданы (ревизия 2026-12-13, anim.md): пока ось берётся по форме узла.
+
+export type Motion =
+  | { kind: 'spin'; speed: number }
+  | { kind: 'rock'; deg: number; hz: number }
+  | { kind: 'hop'; m: number; hz: number }
+  | { kind: 'shake'; m: number }
+  | { kind: 'squash'; k: number; hz: number }
+  | { kind: 'slide'; m: number; hz: number; axis?: 'x' | 'y' | 'z' }
+  /** дверь или крышка: открыта на deg, пока работает постройка или пока герой рядом */
+  | { kind: 'hinge'; deg: number; when: 'near' | 'work' };
+
+/** Движение рабочих частей (имена узлов — из описаний моделей) */
+export const MOTION: Record<string, Motion> = {
+  saw_disc: { kind: 'spin', speed: 14 },
+  disc: { kind: 'spin', speed: 14 },
+  drill_spindle: { kind: 'spin', speed: 16 },
+  cloth_roller: { kind: 'spin', speed: 1.2 },
+  crucible: { kind: 'rock', deg: 4, hz: 0.8 },
+  batan: { kind: 'rock', deg: 10, hz: 1.4 },
+  drill_lever: { kind: 'rock', deg: 12, hz: 0.5 },
+  curtain: { kind: 'rock', deg: 3, hz: 0.3 },
+  herbs: { kind: 'rock', deg: 4, hz: 0.4 },
+  pot_lid: { kind: 'hop', m: 0.02, hz: 3 },
+  heddles: { kind: 'hop', m: 0.03, hz: 1.4 },
+  heddle_front: { kind: 'hop', m: 0.03, hz: 1.4 },
+  heddle_back: { kind: 'hop', m: 0.03, hz: 1.4 },
+  blower: { kind: 'shake', m: 0.004 },
+  bellows: { kind: 'squash', k: 0.12, hz: 0.8 },
+  // крюк висит на цепи: тянется цепь, и крюк идёт с ней
+  chain: { kind: 'squash', k: 0.12, hz: 0.25 },
+  shuttle: { kind: 'slide', m: 0.25, hz: 1.4 },
+  log_feed: { kind: 'slide', m: 0.05, hz: 0.2 },
+  // уровни выше первого: лесопилка 2 — портал по рельсам вдоль длинной стороны, 3 м за 4 с туда-обратно
+  carriage: { kind: 'slide', m: 1.2, hz: 0.25, axis: 'x' },
+  grinder: { kind: 'spin', speed: 14 },
+  saws: { kind: 'spin', speed: 14 },
+  // каждый ролик рольганга вокруг своей длинной оси (группа сама не крутится)
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`roller_${n}`, { kind: 'spin', speed: 3 } as Motion])),
+  hermo_wheel: { kind: 'spin', speed: 1 },
+  bridge_head: { kind: 'slide', m: 0.6, hz: 0.2, axis: 'x' },
+  trolley: { kind: 'slide', m: 1, hz: 0.1, axis: 'x' },
+  electrodes: { kind: 'hop', m: 0.03, hz: 2 },
+  door_l: { kind: 'hinge', deg: 80, when: 'near' },
+  door_r: { kind: 'hinge', deg: 80, when: 'near' },
+  firebox_door: { kind: 'hinge', deg: 60, when: 'work' },
+};
+
+/** Узлы, у которых spin идёт вокруг длинной оси (валы), а не тонкой (диски) */
+export const LONG_SPIN = /^(roller_\d|saws)$/;
+
+/** Дверцы и клапаны ящиков вылазки: открываются, когда обыскали */
+export const LOOT_HINGE = /^(door(_[lr])?|flap_[fblr]|lid)$/;
+
+type V3 = [number, number, number];
+
+/** Петля по габариту (полуразмеры): плоская — крышка (ось по длинной стороне), стоячая — дверь (ось вверх). */
+export function hingeAxis(e: V3): { axis: V3; lid: boolean; normal: V3 } {
+  const lid = e[1] <= e[0] && e[1] <= e[2];
+  if (lid) return { axis: e[0] >= e[2] ? [1, 0, 0] : [0, 0, 1], lid, normal: [0, 1, 0] };
+  return { axis: [0, 1, 0], lid, normal: e[0] <= e[2] ? [1, 0, 0] : [0, 0, 1] };
+}
+
+/** Знак угла, при котором середина части c (от петли) уходит в сторону want. */
+export function hingeSign(axis: V3, c: V3, want: V3): number {
+  const x = axis[1] * c[2] - axis[2] * c[1];
+  const y = axis[2] * c[0] - axis[0] * c[2];
+  const z = axis[0] * c[1] - axis[1] * c[0];
+  return x * want[0] + y * want[1] + z * want[2] < 0 ? -1 : 1;
+}

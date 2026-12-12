@@ -41,14 +41,16 @@ import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
 import { serverNow } from './net';
+import { LONG_SPIN, MOTION, type Motion } from './motion';
+import { hinge, rotated } from './motionMesh';
 
 // ---------- данные ----------
 const MODELS = import.meta.glob<string>(
-  '../../art/export/{storage,kitchen,forge,medbay,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
+  '../../art/export/{storage,kitchen,forge,medbay,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,stash_box_*,workbench_2,workbench_3,workbench_4,workbench_5}.glb',
   { query: '?url', import: 'default', eager: true },
 );
 const ICONS = import.meta.glob<string>(
-  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,medbay,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
+  '../../art/export/icons/{res_*,tool_*,med_*,part_*,storage,kitchen,forge,medbay,sawmill_*,stonecutter_*,smelter_*,loom_*,assembly_rig_*,wardrobe_*,stash_box_*,workbench_*,bed,bed_planted,food_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,stone_pile,boulder*}_128.png',
   { query: '?url', import: 'default', eager: true },
 );
 /** Значок предмета или постройки; нет — undefined (у плат значков пока нет) */
@@ -86,41 +88,6 @@ export const CELLS: Record<BuildingId, [number, number]> = {
   stash_box: [2, 1],
 };
 
-/** Движение рабочих частей, пока идёт очередь (имена узлов — из описаний моделей) */
-type Motion =
-  | { kind: 'spin'; speed: number }
-  | { kind: 'rock'; deg: number; hz: number }
-  | { kind: 'hop'; m: number; hz: number }
-  | { kind: 'shake'; m: number }
-  | { kind: 'squash'; k: number; hz: number }
-  | { kind: 'slide'; m: number; hz: number; axis?: 'x' | 'y' | 'z' };
-const MOTION: Record<string, Motion> = {
-  saw_disc: { kind: 'spin', speed: 14 },
-  disc: { kind: 'spin', speed: 14 },
-  drill_spindle: { kind: 'spin', speed: 16 },
-  cloth_roller: { kind: 'spin', speed: 1.2 },
-  crucible: { kind: 'rock', deg: 4, hz: 0.8 },
-  batan: { kind: 'rock', deg: 10, hz: 1.4 },
-  drill_lever: { kind: 'rock', deg: 12, hz: 0.5 },
-  pot_lid: { kind: 'hop', m: 0.02, hz: 3 },
-  heddles: { kind: 'hop', m: 0.03, hz: 1.4 },
-  hook: { kind: 'hop', m: 0.1, hz: 0.25 },
-  blower: { kind: 'shake', m: 0.004 },
-  bellows: { kind: 'squash', k: 0.12, hz: 0.8 },
-  shuttle: { kind: 'slide', m: 0.25, hz: 1.4 },
-  log_feed: { kind: 'slide', m: 0.05, hz: 0.2 },
-  // уровни выше первого: лесопилка 2 — портал по рельсам вдоль длинной стороны, 3 м за 4 с туда-обратно
-  carriage: { kind: 'slide', m: 1.2, hz: 0.25, axis: 'x' },
-  vise: { kind: 'spin', speed: 1.5 },
-  grinder: { kind: 'spin', speed: 14 },
-  saws: { kind: 'spin', speed: 14 },
-  rollers: { kind: 'spin', speed: 3 },
-  bridge_head: { kind: 'slide', m: 0.6, hz: 0.2, axis: 'x' },
-  trolley: { kind: 'slide', m: 1, hz: 0.1, axis: 'x' },
-  hook_2: { kind: 'hop', m: 0.1, hz: 0.25 },
-  electrodes: { kind: 'hop', m: 0.03, hz: 2 },
-};
-
 const OUTLINE_ID = 40; // номера контура построек: 40, 41, …
 const DUST = 1.4; // с — облако, когда постройка встала
 const SWAP_AT = 0.6; // с — под облаком меняется модель
@@ -130,6 +97,8 @@ interface Part {
   node: TransformNode;
   m: Motion;
   axis: Vector3;
+  /** в какую сторону открывается петля */
+  sign: number;
   pos: Vector3;
   rot: Quaternion;
   scale: Vector3;
@@ -377,7 +346,9 @@ export class Stations {
       const b = this.base.buildings[v.id];
       const working = !!b && b.queue.length > 0 && !v.ghost;
       if (v.id === 'workbench' && v.shown <= 1) this.d.bench.setCraft(working);
-      for (const p of v.parts) animate(p, working, v.t, dt);
+      const use = this.point(v, 'use');
+      const near = !v.ghost && !!use && Vector3.Distance(use, this.d.hero.position) < 2.2;
+      for (const p of v.parts) animate(p, p.m.kind === 'hinge' && p.m.when === 'near' ? near : working, v.t, dt);
       for (const f of v.fx) {
         f.node.computeWorldMatrix(true);
         (f.ps.emitter as Vector3).copyFrom(f.node.getAbsolutePosition());
@@ -807,21 +778,22 @@ function makeParts(points: Map<string, TransformNode>, building: string): Part[]
   for (const [name, node] of points) {
     const m = registry().buildings[building]?.view?.motion?.[name] ?? MOTION[name];
     if (!m) continue;
-    const axis = partAxis(node, m);
+    const h = m.kind === 'hinge' ? hinge(node, node.parent as TransformNode) : null;
+    const axis = h ? h.axis : partAxis(node, m, name);
     if (!axis) continue;
     out.push({
-      node, m, axis,
+      node, m, axis, sign: h?.sign ?? 1,
       pos: node.position.clone(),
       rot: (node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation)).clone(),
       scale: node.scaling.clone(),
-      phase: Math.random() * Math.PI * 2,
+      phase: m.kind === 'hinge' ? 0 : Math.random() * Math.PI * 2,
     });
   }
   return out;
 }
 
 /** Ось движения по форме узла: диск крутится вокруг самой тонкой стороны, качается — вокруг длинной */
-function partAxis(node: TransformNode, m: Motion): Vector3 | null {
+function partAxis(node: TransformNode, m: Motion, name: string): Vector3 | null {
   const mesh = node as AbstractMesh;
   if (!('getBoundingInfo' in mesh) || mesh.getTotalVertices() === 0) return m.kind === 'spin' ? Vector3.Up() : Vector3.Right();
   const bb = mesh.getBoundingInfo().boundingBox;
@@ -831,13 +803,20 @@ function partAxis(node: TransformNode, m: Motion): Vector3 | null {
   const ax = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
   const len = [e.x, e.y, e.z];
   const order = [0, 1, 2].sort((a, b) => len[a] - len[b]);
-  if (m.kind === 'spin') return ax[order[0]];
+  if (m.kind === 'spin') return ax[order[LONG_SPIN.test(name) ? 2 : 0]];
+  // качается вокруг лежачей оси: вокруг вертикали это было бы вращение на месте
+  if (m.kind === 'rock' && order[2] === 1) return ax[order[1]];
   if (m.kind === 'slide') return m.axis ? ax['xyz'.indexOf(m.axis)] : ax[order[2]];
   return ax[order[2]];
 }
 
 function animate(p: Part, on: boolean, t: number, dt: number) {
   const { node, m } = p;
+  if (m.kind === 'hinge') {
+    p.phase += ((on ? 1 : 0) - p.phase) * Math.min(1, dt * 5);
+    node.rotationQuaternion = rotated(p.rot, p.axis, (p.sign * p.phase * m.deg * Math.PI) / 180);
+    return;
+  }
   if (!on) {
     // остановились — части плавно в покой (диск докручивается)
     node.position.copyFrom(Vector3.Lerp(node.position, p.pos, Math.min(1, dt * 6)));
