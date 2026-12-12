@@ -1,0 +1,5 @@
+{
+ "_": "id → узлы, которых запись объекта формально не задаёт (сверх moving, points и export_stations.json). Источники: reports/revision-2026-12-13/anim.md и game/src/workbench.ts.",
+ "workbench_1": ["vise_screw", "vise_jaw", "workpiece"],
+ "workbench_5": ["vise_screw"]
+}
