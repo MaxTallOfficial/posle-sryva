@@ -449,6 +449,48 @@
    "w": 844,
    "x": 6460,
    "y": 1140
+  },
+  "C_settings.dc.html": {
+   "h": 390,
+   "title": "C · Настройки: звук",
+   "w": 844,
+   "x": 4640,
+   "y": -1380
+  },
+  "C_settings_screen.dc.html": {
+   "h": 390,
+   "title": "C · Настройки: текст 130 %",
+   "w": 844,
+   "x": 5540,
+   "y": -900
+  },
+  "C_settings_graphics.dc.html": {
+   "h": 390,
+   "title": "C · Настройки: графика",
+   "w": 844,
+   "x": 4640,
+   "y": -1860
+  },
+  "C_settings_controls.dc.html": {
+   "h": 390,
+   "title": "C · Настройки: управление",
+   "w": 844,
+   "x": 3680,
+   "y": -1380
+  },
+  "C_settings_account.dc.html": {
+   "h": 390,
+   "title": "C · Настройки: аккаунт",
+   "w": 844,
+   "x": 5600,
+   "y": -1380
+  },
+  "C_settings_pc.dc.html": {
+   "h": 720,
+   "title": "C · ПК: настройки",
+   "w": 1280,
+   "x": 5600,
+   "y": -2160
   }
  },
  "createdOnFiles": {
@@ -547,7 +589,13 @@
   "C_coll_reward.dc.html",
   "C_coll_gift.dc.html",
   "C_tasks_pc.dc.html",
-  "C_coll_pc.dc.html"
+  "C_coll_pc.dc.html",
+  "C_settings.dc.html",
+  "C_settings_screen.dc.html",
+  "C_settings_graphics.dc.html",
+  "C_settings_controls.dc.html",
+  "C_settings_account.dc.html",
+  "C_settings_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
