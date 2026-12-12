@@ -42,7 +42,7 @@ import { fps, onPrefs, prefs, quality } from './ui/prefs';
 import { createStick } from './ui/stick';
 import { device } from './device';
 import { createOcclusion } from './occlusion';
-import { IsoCamera } from './camera';
+import { IsoCamera, ISO } from './camera';
 import { CELL, GridView } from './grid';
 import { Placer, bodyRect, type Placeable } from './place';
 import { createGround } from './ground';
@@ -68,6 +68,7 @@ import { dayTime, minutesLeft, stateHash, type BuildingId, type ResourceId } fro
 import { MSG } from './strings';
 import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
+import { SortieScene } from './sortieScene';
 import { VisitScene } from './visitScene';
 import { touchPoint } from './ik';
 import type { Rect } from './hero';
@@ -306,7 +307,7 @@ const health = makeHealth();
 const healthFx = new HealthFx(canvas);
 scene.onBeforeRenderObservable.add(() => {
   tickHealth(health, Math.min(engine.getDeltaTime() / 1000, 0.1));
-  healthFx.update(health);
+  healthFx.update(sortie?.health ?? health);
 });
 scene.onBeforeRenderObservable.add(() => {
   aimRing.set({ arrow: hero?.isMoving ?? false });
@@ -434,13 +435,13 @@ async function load() {
   const INSET = 0.15;
   hero = new Hero(scene, heroRoot, walkWorld = {
     bounds: PlotScene.worldBounds(),
-    rects: () => visit?.where ? visit.walls() : [...(plots?.closedRects() ?? []), ...placer.items.flatMap((p) => {
+    rects: () => sortie?.active ? [] : visit?.where ? visit.walls() : [...(plots?.closedRects() ?? []), ...placer.items.flatMap((p) => {
       if (p.solid) return p.solid;
       const r = placer.rectOf(p);
       const cell = { x0: r.x0 + INSET, z0: r.z0 + INSET, x1: r.x1 - INSET, z1: r.z1 - INSET };
       return bodyRect(p, cell) ?? cell;
     })],
-    circles: () => [...(plots?.waterCircles() ?? []), ...(mower ? [{ x: mower.holder.position.x, z: mower.holder.position.z, r: 0.55 }] : [])],
+    circles: () => sortie?.active ? sortie.circles() : [...(plots?.waterCircles() ?? []), ...(mower ? [{ x: mower.holder.position.x, z: mower.holder.position.z, r: 0.55 }] : [])],
   }, () => iso.screenAxes());
   // герой пошёл — камера плавно возвращается к нему
   hero.onStartMove = () => iso.resume();
@@ -469,7 +470,7 @@ async function load() {
     },
     say: (t) => gain.say(t, 'coin'),
   });
-  if (import.meta.env.DEV) Object.assign(window, { health, aimRing, save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations, visitScene: () => visit });
+  if (import.meta.env.DEV) Object.assign(window, { health, aimRing, save, gatherScene: () => gather, walker: () => hero, plotScene: () => plots, plotTagUi: () => plotTag, stationsUi: () => stations, visitScene: () => visit, sortie: () => sortie });
   hud.set({ credits: save.shelter.credits });
   const gain = createGainHud(hud.root);
   gather = await GatherScene.create({
@@ -599,8 +600,30 @@ async function load() {
     },
     say: (who, text, button, ok) => t.line(who, text, button, ok),
   });
+  sortie = makeSortie(t, (text) => gain.say(text, 'wpn_pipe'));
+}
+// ---------- вылазка «Полигон»: бой ----------
+const { sortie: SORTIE_WIDTH, default: DEFAULT_WIDTH } = ISO.frame_width_m;
+function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string) => void) {
+  return new SortieScene({
+    scene, canvas, hero: hero!, root: heroRoot, model: () => heroModel, save: opened!, toonify,
+    outline: (m, g, noInner) => outline.add(m, g, noInner),
+    shadow: (m) => shadows.addShadowCaster(m, false),
+    area: (r) => {
+      if (walkWorld) walkWorld.bounds = r ?? PlotScene.worldBounds();
+      iso.bounds = camBounds(r ?? plots!.openBounds());
+    },
+    jump: (p) => iso.jumpTo(p),
+    zoom: (on) => iso.zoomTo(on ? SORTIE_WIDTH : DEFAULT_WIDTH, true),
+    homeAt: () => t.gateFront(),
+    yardHud: (on) => {
+      hud.root.style.display = on ? '' : 'none';
+    },
+    say: gainSay,
+  });
 }
 let walkWorld: import('./hero').WalkWorld | null = null;
+let sortie: SortieScene | null = null;
 let visit: VisitScene | null = null;
 let beds: BedScene | null = null;
 let tut: TutorialScene | null = null;
@@ -742,6 +765,9 @@ const hud = createHud(canvas, {
   credits: () => trade?.open(),
   goal: () => tut?.toggleCard(),
   menu: () => help.toggle(),
+  polygon: () => {
+    if (!visit?.where && !building && !placer.carrying) void sortie?.enter();
+  },
   entry: (e) => {
     if (e.building) craft?.open(e.building as BuildingId);
   },
@@ -842,7 +868,7 @@ window.addEventListener('keydown', (e) => {
   // в русской раскладке «ш» — та же клавиша, что I
   if (help.open || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
   // Esc при закрытых окнах открывает меню (ТЗ «Склад и настройки», 2.1); состояние — до того, как другие ветки его поменяют
-  const idle = e.code === 'Escape' && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
+  const idle = e.code === 'Escape' && !sortie?.active && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
     !document.body.classList.contains('cw-open') && !document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x');
   if (idle) return help.show();
   // ` — отладочная панель (ночь, состояние косилки, верстак)

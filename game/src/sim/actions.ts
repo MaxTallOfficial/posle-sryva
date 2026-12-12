@@ -14,7 +14,8 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
-import { settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
+import { AMMO, HEAL_ITEM, type FightReport } from './fight.ts'
+import { applyFightWear, settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
 import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
@@ -45,6 +46,7 @@ export type Action =
   | { t: 'sell_gear'; item: string }
   | { t: 'calendar_claim' }
   | { t: 'repair'; target: RepairTarget }
+  | ({ t: 'fight_end' } & FightReport)
   | { t: 'repair_kit'; slot: GearSlot }
   | { t: 'stash_put'; item: string; n: number }
   | { t: 'stash_take'; item: string; n: number }
@@ -97,6 +99,7 @@ export type ActResult =
   | ({ t: 'sell_gear' } & SellGearResult)
   | ({ t: 'calendar_claim' } & CalendarResult)
   | ({ t: 'repair' } & RepairResult)
+  | { t: 'fight_end' }
   | ({ t: 'repair_kit' } & KitResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
@@ -184,6 +187,14 @@ export function badAction(a: unknown): string | null {
       return has(RESOURCES, x.item) ? null : 'снаряжение'
     case 'calendar_claim':
       return null
+    case 'fight_end': {
+      const count = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10_000
+      const w = x.wear as Record<string, unknown> | null
+      if (!w || !count(w.weapon1) || !count(w.weapon2) || !count(w.armor) || typeof x.dead !== 'boolean') return 'бой'
+      const used = x.used as Record<string, unknown> | null
+      const ok = !!used && typeof used === 'object' && Object.entries(used).every(([id, n]) => (id === AMMO || Object.values(HEAL_ITEM).includes(id as 'med_kit')) && count(n))
+      return ok ? null : 'бой'
+    }
     case 'repair': {
       const g = x.target as Record<string, unknown> | null
       const ok = !!g && typeof g === 'object' && ((GEAR_SLOTS as readonly string[]).includes(g.slot as string) || has(RESOURCES, g.item) || (Number.isInteger(g.tool) && (g.tool as number) >= 0))
@@ -334,6 +345,14 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'calendar_claim', ...claimCalendar(s, now) }
     case 'repair':
       return { t: 'repair', ...startRepair(s, a.target, now) }
+    case 'fight_end': {
+      applyFightWear(s, a.wear, a.dead)
+      for (const [id, n] of Object.entries(a.used)) {
+        const take = Math.min(n, s.storage.count(id as ResourceId))
+        if (take > 0) s.storage.take({ [id]: take } as Partial<Record<ResourceId, number>>)
+      }
+      return { t: 'fight_end' }
+    }
     case 'repair_kit':
       return { t: 'repair_kit', ...useRepairKit(s, a.slot) }
     case 'stash_put':

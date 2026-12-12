@@ -12,6 +12,7 @@ export const REPAIR_MIN_MS = 60_000
 /** Ремонтный набор возвращает эту долю прочности надетой вещи. */
 export const KIT_SHARE = 0.4
 export const KIT_ID = 'kit_repair'
+export const DEATH_WEAR = 0.25
 /** «На износе» — меньше этой доли. */
 export const WORN_SHARE = 0.2
 const ARMOR_SLOTS: readonly GearSlot[] = ['helm', 'body', 'boots']
@@ -96,6 +97,17 @@ export function useWeapon(s: Shelter, slot: 'weapon1' | 'weapon2'): boolean {
 
 /** Попадание по герою: по единице с каждой надетой части брони. */
 export const wearArmor = (s: Shelter): void => ARMOR_SLOTS.forEach((slot) => wearSlot(s, slot))
+
+/** Итог боя: удары оружием и попадания по броне; при смерти броня теряет ещё четверть (§17). */
+export function applyFightWear(s: Shelter, w: { weapon1: number; weapon2: number; armor: number }, dead: boolean): void {
+  const cut = (slot: GearSlot, n: number): void => {
+    const d = slotDurability(s, slot)
+    if (d && n > 0) s.wardrobe.left[slot] = Math.max(0, d.left - n)
+  }
+  cut('weapon1', w.weapon1)
+  cut('weapon2', w.weapon2)
+  for (const slot of ARMOR_SLOTS) cut(slot, w.armor + (dead ? Math.ceil((slotDurability(s, slot)?.max ?? 0) * DEATH_WEAR) : 0))
+}
 
 export type KitResult = { ok: true; left: number } | { ok: false; reason: 'none' | 'nothing' }
 

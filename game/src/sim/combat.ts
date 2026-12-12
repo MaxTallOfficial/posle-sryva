@@ -66,8 +66,8 @@ export function hitDamage(weapon: GearStats, enemy: Enemy, how: { behind?: boole
 }
 
 /** Машина ударила героя: броня снижает урон, косилка пускает кровь. */
-export function strikeHero(s: Shelter, h: Health, enemy: Enemy): number {
-  const d = damageTaken(enemy.dmg, armorOf(s))
+export function strikeHero(s: Shelter, h: Health, enemy: Enemy, dmg = enemy.dmg): number {
+  const d = damageTaken(dmg, armorOf(s))
   hurt(h, d, enemy.bleeds ?? false)
   wearArmor(s)
   return d
