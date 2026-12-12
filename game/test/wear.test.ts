@@ -84,3 +84,15 @@ test('ремонтный набор возвращает 40%', () => {
   assert.equal(slotDurability(s, 'body')?.left, 50);
   assert.equal(s.storage.count('kit_repair'), 0);
 });
+
+test('труба и самопал чинятся по рецепту', () => {
+  const s = hero();
+  s.base.buildings.workbench = built(1);
+  s.wardrobe.worn.wpn_pipe = [30];
+  s.wardrobe.worn.gun_zip_revolver = [75];
+  s.wardrobe.items = { wpn_pipe: 1, gun_zip_revolver: 1 };
+  for (const item of ['wpn_pipe', 'gun_zip_revolver']) {
+    const q = repairQuote(s, { item });
+    assert.deepEqual(q.ok && q.cost, { res_iron: 1 }, item);
+  }
+});

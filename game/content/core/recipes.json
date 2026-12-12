@@ -215,6 +215,32 @@
       }
     }
   },
+  "wpn_pipe": {
+    "building": "workbench",
+    "cost": {
+      "res_iron": 3
+    },
+    "sec": 300,
+    "gives": {
+      "items": {
+        "wpn_pipe": 1
+      }
+    }
+  },
+  "gun_zip_revolver": {
+    "building": "forge",
+    "cost": {
+      "res_iron": 3,
+      "res_planks": 2,
+      "res_copper": 1
+    },
+    "sec": 900,
+    "gives": {
+      "items": {
+        "gun_zip_revolver": 1
+      }
+    }
+  },
   "wpn_machete": {
     "building": "forge",
     "cost": {
