@@ -288,6 +288,27 @@
    "w": 844,
    "h": 390,
    "title": "C · Вылазка: здоровье 1"
+  },
+  "C_bag.dc.html": {
+   "x": 1848,
+   "y": 1240,
+   "w": 844,
+   "h": 390,
+   "title": "C · Рюкзак дома"
+  },
+  "C_prep.dc.html": {
+   "x": 2772,
+   "y": 1240,
+   "w": 844,
+   "h": 390,
+   "title": "C · Сборы: взять со склада"
+  },
+  "C_prep_take.dc.html": {
+   "x": 3696,
+   "y": 1240,
+   "w": 844,
+   "h": 390,
+   "title": "C · Сборы: сколько взять"
   }
  },
  "createdOnFiles": {
@@ -363,7 +384,10 @@
   "C_wardrobe_stats_pc.dc.html",
   "C_sortie2_c_bleed.dc.html",
   "C_sortie2_c_hp50.dc.html",
-  "C_sortie2_c_hp1.dc.html"
+  "C_sortie2_c_hp1.dc.html",
+  "C_bag.dc.html",
+  "C_prep.dc.html",
+  "C_prep_take.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
