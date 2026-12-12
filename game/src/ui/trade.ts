@@ -5,6 +5,7 @@ import {
 } from '../sim/index.ts';
 import type { Opened } from '../saveStore';
 import { iconUrl } from '../stations';
+import { itemArt } from './itemArt';
 import { serverNow } from '../net';
 
 const T = {
@@ -24,7 +25,7 @@ const T = {
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 function pic(id: string) {
-  const u = iconUrl(id);
+  const u = iconUrl(id) ?? itemArt(id);
   return u ? `<img src="${u}" alt="" width="36" height="36">` : `<i class="cw-noicon" style="width:36px;height:36px">${esc((ITEM_NAME[id as ResourceId] ?? id).slice(0, 1))}</i>`;
 }
 

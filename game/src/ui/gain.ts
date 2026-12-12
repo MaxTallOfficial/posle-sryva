@@ -4,11 +4,12 @@ import './gain.css';
 import { registry, type ResourceId } from '../sim/index.ts';
 import { ITEM_NAME } from '../strings';
 import { torn } from './hud';
+import { itemArt } from './itemArt';
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,med_*,food_*,tool_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,bed,bed_planted,note}_128.png', {
   query: '?url', import: 'default', eager: true,
 });
-const iconUrl = (id: string) => registry().icons[id] ?? ICONS[`../../../art/export/icons/${id}_128.png`];
+const iconUrl = (id: string) => registry().icons[id] ?? ICONS[`../../../art/export/icons/${id}_128.png`] ?? itemArt(id);
 
 // 1, 2–4, 5 и больше. Только то, что дают точки добычи
 const WORDS: Partial<Record<ResourceId, [string, string, string]>> = {

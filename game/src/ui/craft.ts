@@ -8,6 +8,7 @@ import {
   type BuildingId, type NodeDef, type NodeId, type RecipeDef, type RecipeId, type ResourceId, type ToolId, type Yield,
 } from '../sim/index.ts';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
+import { itemArt } from './itemArt';
 import { BUILDING_NAME, BUILDING_NOTE, HOW, ITEM_NAME, NODE_NAME, REASON, TAB_NAME, duration, levelNeed } from '../strings';
 
 /** «Каркас I» → «каркас I»: строчная только первая буква */
@@ -16,7 +17,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Миниатюра предмета; у плат значков пока нет — первая буква в лунке */
 function pic(name: string, size: number) {
-  const u = iconUrl(name);
+  const u = iconUrl(name) ?? itemArt(name);
   const label = ITEM_NAME[name as ResourceId] ?? name;
   return u
     ? `<img src="${u}" alt="" width="${size}" height="${size}">`

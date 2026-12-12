@@ -4,6 +4,7 @@
 import { BUILDINGS, entries, type BuildingId } from '../sim/index.ts';
 import type { BedScene } from '../bedScene';
 import { buildingIcon, iconUrl, type Stations } from '../stations';
+import { itemArt } from './itemArt';
 import { BUILDING_NAME, BUILDING_NOTE, ITEM_NAME, REASON, duration } from '../strings';
 
 const ORDER: BuildingId[] = ['storage', 'sawmill', 'smelter', 'loom', 'kitchen', 'stonecutter', 'assembly_rig', 'forge', 'wardrobe'];
@@ -68,7 +69,7 @@ export function createBuildBar(
       }
       const cost = entries(def.cost).map(([res, n]) => {
         const ok = st.storage.count(res) >= n;
-        const u = iconUrl(res);
+        const u = iconUrl(res) ?? itemArt(res);
         return `<span class="${ok ? '' : 'lack'}" title="${esc(ITEM_NAME[res])}">${u ? `<img src="${u}" alt="" width="18" height="18">` : ''}${n}</span>`;
       }).join('');
       const can = !has && c.ok;

@@ -10,6 +10,7 @@ import {
 import type { Opened } from '../saveStore';
 import { buildingIcon, iconUrl } from '../stations';
 import { icon } from './icons';
+import { itemArt } from './itemArt';
 import './plotTag.css';
 
 const T = {
@@ -152,7 +153,7 @@ export function createPlotTag(d: PlotTagDeps): PlotTag {
     if (c.requires) help ??= { label: T.toBuild, act: 'build' };
     for (const [res, n] of entries(p.cost)) {
       const have = s.storage.count(res);
-      const u = iconUrl(res);
+      const u = iconUrl(res) ?? itemArt(res);
       list.push({ pic: u ? `<img src="${u}" alt="" width="24" height="24">` : '', label: ITEM_NAME[res], count: `${num(Math.min(have, n))} / ${num(n)}`, done: have >= n });
       if (have < n) help ??= { label: T.where, act: 'fetch', arg: res };
     }
