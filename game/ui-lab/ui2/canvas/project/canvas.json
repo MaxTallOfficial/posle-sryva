@@ -491,6 +491,216 @@
    "w": 1280,
    "x": 5600,
    "y": -2160
+  },
+  "C_s_start_hero.dc.html": {
+   "h": 390,
+   "title": "C · Выбор героя",
+   "w": 844,
+   "x": 0,
+   "y": 4670
+  },
+  "C_s_goals.dc.html": {
+   "h": 390,
+   "title": "C · Цели и метка",
+   "w": 844,
+   "x": 924,
+   "y": 4670
+  },
+  "C_s_build.dc.html": {
+   "h": 390,
+   "title": "C · Стройка: лента",
+   "w": 844,
+   "x": 1848,
+   "y": 4670
+  },
+  "C_s_build_place.dc.html": {
+   "h": 390,
+   "title": "C · Расставить",
+   "w": 844,
+   "x": 2772,
+   "y": 4670
+  },
+  "C_s_build_place_no.dc.html": {
+   "h": 390,
+   "title": "C · Здесь не встанет",
+   "w": 844,
+   "x": 3696,
+   "y": 4670
+  },
+  "C_s_build_menu.dc.html": {
+   "h": 390,
+   "title": "C · Меню постройки",
+   "w": 844,
+   "x": 0,
+   "y": 5180
+  },
+  "C_s_beds.dc.html": {
+   "h": 390,
+   "title": "C · Семена",
+   "w": 844,
+   "x": 924,
+   "y": 5180
+  },
+  "C_s_gather.dc.html": {
+   "h": 390,
+   "title": "C · Рубить",
+   "w": 844,
+   "x": 1848,
+   "y": 5180
+  },
+  "C_s_gather_noaxe.dc.html": {
+   "h": 390,
+   "title": "C · Нужен топор",
+   "w": 844,
+   "x": 2772,
+   "y": 5180
+  },
+  "C_s_queue_full.dc.html": {
+   "h": 390,
+   "title": "C · Очередь полна",
+   "w": 844,
+   "x": 3696,
+   "y": 5180
+  },
+  "C_s_repair.dc.html": {
+   "h": 390,
+   "title": "C · Ремонт у станка",
+   "w": 844,
+   "x": 0,
+   "y": 5690
+  },
+  "C_s_repair_card.dc.html": {
+   "h": 390,
+   "title": "C · Починить в карточке",
+   "w": 844,
+   "x": 924,
+   "y": 5690
+  },
+  "C_s_workers.dc.html": {
+   "h": 390,
+   "title": "C · Работники",
+   "w": 844,
+   "x": 1848,
+   "y": 5690
+  },
+  "C_s_wardrobe_item.dc.html": {
+   "h": 390,
+   "title": "C · Снять, разобрать, продать",
+   "w": 844,
+   "x": 2772,
+   "y": 5690
+  },
+  "C_s_loot.dc.html": {
+   "h": 390,
+   "title": "C · Обыск: не влезло",
+   "w": 844,
+   "x": 3696,
+   "y": 5690
+  },
+  "C_s_loot_bag.dc.html": {
+   "h": 390,
+   "title": "C · Рюкзак в вылазке",
+   "w": 844,
+   "x": 0,
+   "y": 6200
+  },
+  "C_s_leave.dc.html": {
+   "h": 390,
+   "title": "C · У выхода: уйти",
+   "w": 844,
+   "x": 924,
+   "y": 6200
+  },
+  "C_s_pause.dc.html": {
+   "h": 390,
+   "title": "C · Пауза",
+   "w": 844,
+   "x": 1848,
+   "y": 6200
+  },
+  "C_s_pause_abandon.dc.html": {
+   "h": 390,
+   "title": "C · Бросить вылазку?",
+   "w": 844,
+   "x": 2772,
+   "y": 6200
+  },
+  "C_s_results.dc.html": {
+   "h": 390,
+   "title": "C · Итоги вылазки",
+   "w": 844,
+   "x": 3696,
+   "y": 6200
+  },
+  "C_s_fallen.dc.html": {
+   "h": 390,
+   "title": "C · Герой пал",
+   "w": 844,
+   "x": 0,
+   "y": 6710
+  },
+  "C_s_transport.dc.html": {
+   "h": 390,
+   "title": "C · Сборы: нет топлива",
+   "w": 844,
+   "x": 924,
+   "y": 6710
+  },
+  "C_s_trunk.dc.html": {
+   "h": 390,
+   "title": "C · Багажник и рюкзак",
+   "w": 844,
+   "x": 1848,
+   "y": 6710
+  },
+  "C_s_bunker_entry.dc.html": {
+   "h": 390,
+   "title": "C · Бункер: группа",
+   "w": 844,
+   "x": 2772,
+   "y": 6710
+  },
+  "C_s_bunker_invite.dc.html": {
+   "h": 390,
+   "title": "C · Приглашение в бункер",
+   "w": 844,
+   "x": 3696,
+   "y": 6710
+  },
+  "C_s_friends.dc.html": {
+   "h": 390,
+   "title": "C · Друзья",
+   "w": 844,
+   "x": 0,
+   "y": 7220
+  },
+  "C_s_neighbor.dc.html": {
+   "h": 390,
+   "title": "C · В гостях: клады",
+   "w": 844,
+   "x": 924,
+   "y": 7220
+  },
+  "C_s_neighbor_leave.dc.html": {
+   "h": 390,
+   "title": "C · Уйти домой?",
+   "w": 844,
+   "x": 1848,
+   "y": 7220
+  },
+  "C_s_trader.dc.html": {
+   "h": 390,
+   "title": "C · Торговец",
+   "w": 844,
+   "x": 2772,
+   "y": 7220
+  },
+  "C_s_offline.dc.html": {
+   "h": 390,
+   "title": "C · Переподключаемся",
+   "w": 844,
+   "x": 3696,
+   "y": 7220
   }
  },
  "createdOnFiles": {
@@ -595,7 +805,37 @@
   "C_settings_graphics.dc.html",
   "C_settings_controls.dc.html",
   "C_settings_account.dc.html",
-  "C_settings_pc.dc.html"
+  "C_settings_pc.dc.html",
+  "C_s_start_hero.dc.html",
+  "C_s_goals.dc.html",
+  "C_s_build.dc.html",
+  "C_s_build_place.dc.html",
+  "C_s_build_place_no.dc.html",
+  "C_s_build_menu.dc.html",
+  "C_s_beds.dc.html",
+  "C_s_gather.dc.html",
+  "C_s_gather_noaxe.dc.html",
+  "C_s_queue_full.dc.html",
+  "C_s_repair.dc.html",
+  "C_s_repair_card.dc.html",
+  "C_s_workers.dc.html",
+  "C_s_wardrobe_item.dc.html",
+  "C_s_loot.dc.html",
+  "C_s_loot_bag.dc.html",
+  "C_s_leave.dc.html",
+  "C_s_pause.dc.html",
+  "C_s_pause_abandon.dc.html",
+  "C_s_results.dc.html",
+  "C_s_fallen.dc.html",
+  "C_s_transport.dc.html",
+  "C_s_trunk.dc.html",
+  "C_s_bunker_entry.dc.html",
+  "C_s_bunker_invite.dc.html",
+  "C_s_friends.dc.html",
+  "C_s_neighbor.dc.html",
+  "C_s_neighbor_leave.dc.html",
+  "C_s_trader.dc.html",
+  "C_s_offline.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
