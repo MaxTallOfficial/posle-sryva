@@ -1,7 +1,8 @@
 // Меню (кнопка ☰): размытый слой поверх мира (макет A2), из него — настройки и окно «Управление»
-// с клавишами ПК и жестами телефона. Окно «Управление» масштабируется под экран целиком — без прокрутки.
+// с клавишами ПК и жестами телефона: тот же экран на весь размер, что у настроек (Интерфейс 2.0).
 
 import { device } from '../device';
+import { bindScale } from './winScale';
 import './theme.css';
 import './menu.css';
 
@@ -75,7 +76,7 @@ const T_BUILD: Group = {
   ],
 };
 
-const group = (g: Group) => `<section class="hp-group"><h4>${g.title}</h4><ul>${g.rows
+const group = (g: Group) => `<section class="hp-group"><h2>${g.title}</h2><ul>${g.rows
   .map(([keys, what]) => `<li><span class="hp-keys">${keys.map((k) => `<kbd${k.length > 3 ? ' class="w"' : ''}>${k}</kbd>`).join('')}</span><span>${what}</span></li>`)
   .join('')}</ul></section>`;
 
@@ -88,7 +89,7 @@ const ICON_X = svg('<path d="M5.25 7.05L7.05 5.25 12 10.2l4.95-4.95 1.8 1.8L13.8
 const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
 // тексты меню черновые — вычитывает копирайтер
-const MN = { close: 'Закрыть меню', settings: 'Настройки', keys: 'Управление', full: 'Во весь экран', pick: 'выбрать', open: 'открыть', shut: 'закрыть' };
+const MN = { back: 'Назад в меню', x: 'Закрыть', close: 'Закрыть меню', settings: 'Настройки', keys: 'Управление', full: 'Во весь экран', pick: 'выбрать', open: 'открыть', shut: 'закрыть' };
 
 /** Меню «≡» (макет A2): размытый слой поверх мира, пункты — значок и текст без рамок; на ПК по центру, Esc открывает и закрывает */
 export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null, extra: { settings?: () => void } = {}) {
@@ -121,46 +122,44 @@ export function createMenu(root: HTMLElement, _anchor: () => HTMLElement | null,
   };
 
   // ---------- окно «Управление»: только то, чем играют сейчас (device.ts) ----------
+  // .hp-back — по нему main.ts понимает, что открыто окно
   const pop = document.createElement('div');
-  pop.className = 'hp-back';
+  pop.className = 'hp-back uw-layer';
   pop.hidden = true;
+  const box = document.createElement('div');
+  box.className = 'uw';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', MN.keys);
+  pop.append(box);
+  bindScale(box);
   function render() {
-    const touch = device.touch;
-    const cols = touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE], [ACT, CRAFT], [BUILD]];
-    pop.innerHTML = `<div class="hp-pop" role="dialog" aria-modal="true" aria-labelledby="hp-title">
-      <header><h3 id="hp-title">Управление</h3><span class="hp-dev">${touch ? 'Телефон и планшет' : 'Компьютер'}</span><button type="button" class="hp-x" aria-label="Закрыть">×</button></header>
-      <div class="hp-cols">${cols.map((c) => `<div class="hp-col">${c.map(group).join('')}</div>`).join('')}</div>
-    </div>`;
-    pop.querySelector<HTMLElement>('.hp-x')!.onclick = closePop;
+    const cols = device.touch ? [[T_MOVE], [T_ACT], [T_BUILD]] : [[MOVE], [ACT, CRAFT], [BUILD]];
+    box.innerHTML = `<header class="uw-top">
+        <button type="button" class="uw-back" data-act="back" aria-label="${MN.back}">←</button>
+        <h1>${MN.keys}</h1>
+        <button type="button" class="uw-close" data-act="close" aria-label="${MN.x}">×</button>
+      </header>
+      <div class="hp-cols">${cols.map((c) => `<div class="hp-col">${c.map(group).join('')}</div>`).join('')}</div>`;
   }
   render();
-  device.onChange(() => {
-    render();
-    if (!pop.hidden) fit();
+  device.onChange(render);
+  pop.addEventListener('pointerdown', (e) => e.stopPropagation());
+  box.addEventListener('click', (e) => {
+    const act = (e.target as HTMLElement).closest('button')?.dataset.act;
+    if (act === 'close') closePop();
+    if (act === 'back') {
+      closePop();
+      showMenu();
+    }
   });
-  const box = () => pop.querySelector<HTMLElement>('.hp-pop')!;
-  pop.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    if (e.target === pop) closePop();
-  });
-
-  /** окно целиком на экране: уменьшаем, пока не влезет */
-  function fit() {
-    const b = box();
-    b.style.transform = 'none';
-    const w = b.offsetWidth, h = b.offsetHeight;
-    const k = Math.min(1.25, (innerWidth - 16) / w, (innerHeight - 16) / h);
-    b.style.transform = `scale(${k})`;
-  }
   function openPop() {
     hideMenu();
     pop.hidden = false;
-    fit();
   }
   function closePop() {
     pop.hidden = true;
   }
-  addEventListener('resize', () => !pop.hidden && fit());
 
   menu.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest('button')?.dataset.act;
