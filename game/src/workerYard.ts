@@ -6,19 +6,19 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import {
-  MAP_POINTS, NODES, RING, WORKERS, bedsNear, isOpenAt, isPosted, postWorker, reach, spotAt, workerSlots,
-  type ResourceId, type Shelter, type Worker, type WorkerRole,
+  MAP_POINTS, NEAR, NODES, PER_ROLE, RING, TEND_BEDS, WORKERS, bedsNear, isOpenAt, isPosted, postWorker, reach, spotAt, workerSlots,
+  type ResourceId, type Shelter, type Spot, type Worker, type WorkerRole,
 } from './sim/index.ts';
 import type { Opened } from './saveStore';
 import { serverNow } from './net';
 import type { IsoCamera } from './camera';
 import type { Outline } from './outline';
 import type { Placeable, Placer } from './place';
-import { originCenter, worldToCell, type Cell } from './grid';
+import { originCenter, worldToCell, type Cell, type Rot } from './grid';
 import { itemArt } from './ui/itemArt';
 import { ui } from './ui/hudIcons';
 import {
-  NEAR_M, PER_ROLE, TEND_BEDS, WHY, bedIcon, isGatherer, perDay, amount, roleCount, roleLimitText, stopped,
+  WHY, bedIcon, isGatherer, perDay, amount, roleCount, roleLimitText, stopped,
 } from './ui/workerKit';
 import './ui/workers.css';
 
@@ -30,6 +30,8 @@ const OUTLINE_ID = 24;
 const PLACE_WIDTH = 32;
 const GROUND_SIZE = RING * 2 + 0.5;
 const LACK: Partial<Record<ResourceId, string>> = { res_logs: 'деревьев', res_stone: 'камней', res_scrap_iron: 'лома' };
+/** поворот поставленного; у резерва и клетки без поворота — 0 */
+const rotOf = (w: Worker) => (isPosted(w) ? (w.at as Spot).rot ?? 0 : 0) as Rot;
 const NEAR_NAME: Partial<Record<ResourceId, string>> = { res_logs: 'Дерево', res_stone: 'Камень', res_scrap_iron: 'Лом' };
 
 export interface WorkerYardDeps {
@@ -125,7 +127,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
 
   function create(w: Worker, origin: Cell): View {
     const node = new TransformNode(`worker.${w.id}`, d.scene);
-    const item = d.placer.add({ id: `worker.${w.id}`, node, w: 1, d: 1, rot: 0, movable: false, at: Vector3.Zero(), origin });
+    const item = d.placer.add({ id: `worker.${w.id}`, node, w: 1, d: 1, rot: rotOf(w), movable: false, at: Vector3.Zero(), origin });
     const badge = document.createElement('button');
     badge.type = 'button';
     badge.className = 'wy-badge';
@@ -161,12 +163,12 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
       if (job?.id === id) continue;
       const v = views.get(id);
       if (!v) create(w, { i: w.at.i, j: w.at.j });
-      else if (v.item.origin.i !== w.at.i || v.item.origin.j !== w.at.j) d.placer.moveTo(v.item, { i: w.at.i, j: w.at.j }, 0);
+      else if (v.item.origin.i !== w.at.i || v.item.origin.j !== w.at.j || v.item.rot !== rotOf(w)) d.placer.moveTo(v.item, { i: w.at.i, j: w.at.j }, rotOf(w));
     }
   }
 
   // ---------- расстановка ----------
-  let job: { id: string; from: Cell | null; width: number; seen: string; ok: boolean } | null = null;
+  let job: { id: string; from: (Cell & { rot: Rot }) | null; width: number; seen: string; ok: boolean } | null = null;
 
   /** проверка клетки: тот же postWorker на копии, сохранение не трогаем */
   function probe(id: string, cell: Cell) {
@@ -235,7 +237,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     };
     circle(RING, 4, bad ? `rgba(${rgb},.55)` : 'rgba(238,243,248,.4)', '', [18, 14]);
     circle(RING * 2 / 3, 4, `rgba(${rgb},.55)`, `rgba(${rgb},.07)`);
-    circle(NEAR_M, 6, `rgb(${rgb})`, `rgba(${rgb},.16)`);
+    circle(NEAR, 6, `rgb(${rgb})`, `rgba(${rgb},.16)`);
     tex.update();
   }
 
@@ -244,7 +246,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     const here = spotAt(cell);
     const mark = (at: readonly [number, number], icon: string, name: string) => {
       const m = Math.hypot(at[0] - here[0], at[1] - here[1]);
-      const where = m <= NEAR_M ? 'близко' : m <= RING * 2 / 3 ? 'на среднем расстоянии' : 'далеко';
+      const where = m <= NEAR ? 'близко' : m <= RING * 2 / 3 ? 'на среднем расстоянии' : 'далеко';
       return { at: new Vector3(-at[0], 0.8, -at[1]), far: m, icon, label: `${name} ${where}` };
     };
     if (role === 'worker_gardener') {
@@ -306,7 +308,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     pins.replaceChildren();
     marks = targets(w.role, cell).map((t) => {
       const el = document.createElement('div');
-      el.className = `wy-pin${t.far <= NEAR_M ? '' : t.far <= RING * 2 / 3 ? ' mid' : ' far'}`;
+      el.className = `wy-pin${t.far <= NEAR ? '' : t.far <= RING * 2 / 3 ? ' mid' : ' far'}`;
       el.setAttribute('aria-label', t.label);
       el.innerHTML = `<img src="${t.icon}" alt="">`;
       pins.append(el);
@@ -319,7 +321,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     if (!w || !isGatherer(w)) return;
     if (job) cancel();
     let v = views.get(id);
-    const from = isPosted(w) ? { i: w.at.i, j: w.at.j } : null;
+    const from = isPosted(w) ? { i: w.at.i, j: w.at.j, rot: rotOf(w) } : null;
     if (!v) {
       const cell = startCell(id);
       if (!cell) return d.say('Во дворе нет свободной клетки');
@@ -352,7 +354,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
     if (!job) return;
     const v = views.get(job.id)!;
     v.item.movable = false;
-    if (job.from) d.placer.moveTo(v.item, job.from, 0);
+    if (job.from) d.placer.moveTo(v.item, job.from, job.from.rot);
     else drop(job.id);
     finish();
     sync();
@@ -361,11 +363,11 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
   function done() {
     if (!job?.ok) return;
     const v = views.get(job.id)!;
-    const spot = { i: v.item.origin.i, j: v.item.origin.j, rot: 0 };
+    const spot = { i: v.item.origin.i, j: v.item.origin.j, rot: v.item.rot };
     const r = d.save.act({ t: 'post_worker', id: job.id, place: spot });
     if (r.t !== 'post_worker' || !r.ok) return d.say(r.t === 'post_worker' && !r.ok ? WHY[r.reason] : 'Не получилось');
     v.item.movable = false;
-    d.placer.moveTo(v.item, { i: spot.i, j: spot.j }, 0);
+    d.placer.moveTo(v.item, { i: spot.i, j: spot.j }, spot.rot);
     finish();
     d.changed();
   }

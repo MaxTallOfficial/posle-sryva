@@ -93,8 +93,9 @@
 .wk-up > span { display: flex; flex-direction: column; text-align: left; line-height: 17px; }
 .wk-up small { font-size: var(--t13); font-weight: 500; }
 .sw .wk-danger { background: var(--ui-panel-2); color: #ff8a8e; box-shadow: inset 0 0 0 1px var(--ui-red); font-weight: 600; }
-.wk-main-btn { flex: none; display: flex; margin-top: 10px; }
+.wk-main-btn { flex: none; display: flex; gap: 12px; margin-top: 10px; }
 .sw .wk-main-btn .sw-go { flex: 1; }
+.sw .wk-main-btn .wk-line { flex: none; padding: 0 16px; font-weight: 600; }
 .wk-keys { flex: none; height: 52px; display: flex; align-items: center; gap: 28px; padding: 0 calc(44px + var(--xl)); box-shadow: inset 0 1px 0 var(--ui-hair); font-size: var(--t16); color: var(--ui-muted); }
 
 /* ---------- вопрос ---------- */

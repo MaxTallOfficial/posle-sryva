@@ -1,12 +1,6 @@
 // Общее для окна станка, «Работников», карточки и расстановки: тексты, значки, статусы. Числа — из sim.
-import { BUILDING_NAME, ITEM_NAME, WORKERS, accrue, type ResourceId, type Shelter, type Worker, type WorkerResult, type WorkerRole, type Yield } from '../sim/index.ts';
+import { BUILDING_NAME, ITEM_NAME, MASTER_QUEUE, PER_ROLE, TEND_BEDS, WORKERS, accrue, type ResourceId, type Shelter, type Worker, type WorkerResult, type WorkerRole, type Yield } from '../sim/index.ts';
 import { duration } from '../strings';
-
-/** sim эти числа не экспортирует (workers.ts: NEAR, TEND_BEDS и «не больше двух одной роли»; craft.ts: MASTER_QUEUE) */
-export const NEAR_M = 4;
-export const TEND_BEDS = 4;
-export const PER_ROLE = 2;
-export const MASTER_QUEUE = 2;
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{worker_*_1,worker_post,bed}_128.png', { eager: true, query: '?url', import: 'default' });
 export const roleIcon = (role: WorkerRole): string => ICONS[`../../../art/export/icons/${role}_1_128.png`] ?? '';
@@ -96,7 +90,9 @@ const days = (w: Worker, now: number) => {
   const n = Math.ceil((w.chargeUntil - now) / 86_400_000);
   return `${n} ${plural(n, ['день', 'дня', 'дней'])}`;
 };
-export const chargeText = (w: Worker, now: number) => w.chargeUntil > now ? `на ${days(w, now)}` : 'кончился';
+export const charged = (w: Worker, now: number) => isGatherer(w) ? w.chargeUntil > now : !!w.charge;
+/** добытчику заряд — дни по часам, мастеру — остаток времени работы */
+export const chargeText = (w: Worker, now: number) => !charged(w, now) ? 'кончился' : `на ${isGatherer(w) ? days(w, now) : timeLeft(w.charge!)}`;
 export const stopped = (w: Worker, now: number) => isGatherer(w) && w.at !== 'reserve' && w.chargeUntil <= now;
 
 /** строка состояния в списке: warn — оранжевая */
