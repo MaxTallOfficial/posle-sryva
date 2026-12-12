@@ -778,6 +778,9 @@ function makeParts(points: Map<string, TransformNode>, building: string): Part[]
   for (const [name, node] of points) {
     const m = registry().buildings[building]?.view?.motion?.[name] ?? MOTION[name];
     if (!m) continue;
+    // дочерняя деталь уже прыгает вместе с родителем (ремизки лежат в общем узле) — второй раз не двигаем
+    const parent = node.parent?.name.split('.').pop() ?? '';
+    if (m.kind === 'hop' && points.get(parent) === node.parent && MOTION[parent]?.kind === 'hop') continue;
     const h = m.kind === 'hinge' ? hinge(node, node.parent as TransformNode) : null;
     const axis = h ? h.axis : partAxis(node, m, name);
     if (!axis) continue;

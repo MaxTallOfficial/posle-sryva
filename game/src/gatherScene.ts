@@ -32,8 +32,9 @@ import scrapTruckcabUrl from '../../art/export/scrap_truckcab.glb?url';
 import scrapAppliancesUrl from '../../art/export/scrap_appliances.glb?url';
 import scrapSheetsAUrl from '../../art/export/scrap_sheets_a.glb?url';
 import scrapSheetsBUrl from '../../art/export/scrap_sheets_b.glb?url';
-import scrapSheetsCUrl from '../../art/export/scrap_sheets_c.glb?url';
-import concreteBlockS2Url from '../../art/export/concrete_block_s2.glb?url';
+import batteryStackUrl from '../../art/export/battery_stack.glb?url';
+import cableReelUrl from '../../art/export/cable_reel.glb?url';
+import concreteBlockUrl from '../../art/export/concrete_block.glb?url';
 import { bodyRect, type Placeable, type Placer } from './place';
 import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
@@ -86,10 +87,9 @@ const LOOKS: Record<string, Look> = {
   old_machinery: metal(scrapAppliancesUrl, 'scrap_appliances', [2, 2], [2.4, 1.4, 1.7]),
   tin_pile_a: metal(scrapSheetsAUrl, 'scrap_sheets_a', [1, 1], [1.3, 0.6, 1.05]),
   tin_pile_b: metal(scrapSheetsBUrl, 'scrap_sheets_b', [1, 1], [1.3, 0.6, 1.05]),
-  concrete_block: metal(concreteBlockS2Url, 'concrete_block_s2', [1, 1], [1.6, 0.5, 0.8]),
-  // своих моделей аккумуляторов и катушки нет — уменьшенные груды техники и листов
-  battery_stack: metal(scrapAppliancesUrl, 'scrap_appliances', [1, 1], [1.1, 0.65, 0.8], 0.45),
-  cable_reel: metal(scrapSheetsCUrl, 'scrap_sheets_c', [1, 1], [1.3, 0.6, 1.05]),
+  concrete_block: metal(concreteBlockUrl, 'concrete_block', [1, 1], [1.6, 0.6, 0.8]),
+  battery_stack: metal(batteryStackUrl, 'battery_stack', [1, 1], [1.2, 0.8, 0.6]),
+  cable_reel: metal(cableReelUrl, 'cable_reel', [1, 1], [0.8, 1.3, 1.3]),
   deadwood_a: { model: yard('deadwood_a'), cells: [2, 1], size: [1.6, 0.4, 0.9], walk: true, clip: 'gather', stand: ['use'] },
   deadwood_b: { model: yard('deadwood_b'), cells: [2, 1], size: [2.5, 0.3, 0.5], walk: true, clip: 'gather', stand: ['use'] },
   fence_old_a: {

@@ -39,7 +39,7 @@ export const MOTION: Record<string, Motion> = {
   // каждый ролик рольганга вокруг своей длинной оси (группа сама не крутится)
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`roller_${n}`, { kind: 'spin', speed: 3 } as Motion])),
   hermo_wheel: { kind: 'spin', speed: 1 },
-  bridge_head: { kind: 'slide', m: 0.6, hz: 0.2, axis: 'x' },
+  bridge_head: { kind: 'slide', m: 0.35, hz: 0.2, axis: 'x' },
   trolley: { kind: 'slide', m: 1, hz: 0.1, axis: 'x' },
   electrodes: { kind: 'hop', m: 0.03, hz: 2 },
   door_l: { kind: 'hinge', deg: 80, when: 'near' },
