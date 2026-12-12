@@ -32,6 +32,8 @@ export interface HudState {
   feed: FeedEntry[];
   /** плитка «Работники»: станок построен; сколько стоит без батареи */
   workers?: { open: boolean; stopped: number };
+  /** плитка «Задания»: открыта после обучения; сколько наград можно забрать */
+  tasks?: { open: boolean; claim: number };
 }
 
 /** Начальное состояние до первых данных из sim и stations. */

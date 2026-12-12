@@ -77,6 +77,7 @@ import { SortieScene } from './sortieScene';
 import { makeSortieHud } from './ui/sortieHud';
 import { createMapWindow, type MapWindow } from './ui/mapWindow';
 import { createWorkersWindow, type WorkersWindow } from './ui/workers';
+import { createTasksWindow, type TasksWindow } from './ui/tasks';
 import { createWorkerYard, type WorkerYard } from './workerYard';
 import { createPrepWindow } from './ui/prepWindow';
 import { createLootWindow } from './ui/lootWindow';
@@ -596,6 +597,45 @@ async function load() {
     away: () => building || !!visit?.where,
     hud: (workers) => hud.set({ workers }),
   });
+  // ---------- задания: поручения и неделя ----------
+  const showItem = (...ids: string[]) => {
+    const item = placer.items.find((p) => ids.some((id) => p.id === id || p.id.startsWith(`${id}.`)));
+    if (!item) return null;
+    return () => {
+      const r = placer.rectOf(item);
+      iso.panTo(new Vector3((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2));
+    };
+  };
+  const inYard = (id: string) => showItem(`st.${id}`, id);
+  const fetchNode = (res: ResourceId) => (gather?.nearest(res) ? () => void st.fetch(res) : null);
+  // где на карте делают дело поручения или недели; null — идти некуда
+  const places: Record<string, () => (() => void) | null> = {
+    sortie: () => () => mapWin?.open(),
+    scrap: () => () => mapWin?.open(),
+    mower: () => () => mapWin?.open(),
+    chop: () => fetchNode('res_logs'),
+    stone: () => fetchNode('res_stone'),
+    harvest: () => showItem('bed'),
+    cook: () => inYard('kitchen'),
+    smelt: () => inYard('smelter'),
+    bench: () => inYard('workbench'),
+    craft: () => inYard('workbench'),
+    battery: () => inYard('assembly_rig'),
+    workers: () => (save.shelter.base.buildings.assembly_rig ? () => workersWin?.openList() : null),
+  };
+  tasksWin = createTasksWindow({
+    save,
+    icon: (id) => iconUrl(id),
+    place: (deed) => places[deed]?.() ?? null,
+    gift: (back) => giftWin?.open(back),
+    changed: () => {
+      hud.set({ credits: save.shelter.credits });
+      buildBar?.refresh();
+      tut?.sync();
+    },
+    say: (t) => gain.say(t, 'coin'),
+    hud: (tasks) => hud.set({ tasks }),
+  });
   giftWin = createGiftWindow({
     layer: hud.root, save,
     icon: (id) => iconUrl(id),
@@ -770,6 +810,7 @@ let wardWin: WardrobeWindow | null = null;
 let giftWin: GiftWindow | null = null;
 let mapWin: MapWindow | null = null;
 let workersWin: WorkersWindow | null = null;
+let tasksWin: TasksWindow | null = null;
 let yard: WorkerYard | null = null;
 /** лента сообщений для кода вне загрузки сохранения */
 let toast: (text: string) => void = () => {};
@@ -902,13 +943,13 @@ const hud = createHud(canvas, {
       if (opened?.shelter.base.buildings.assembly_rig) workersWin?.openList();
       else toast('Сначала постройте станок сборки');
     }
+    else if (name === 'Задания') tasksWin?.open();
     else console.log('[hud] закладка:', name);
   },
   collectAll: () => stations?.collectAll(),
   // тап по кредитам — торговый терминал (Интерфейс 6)
   credits: () => trade?.open(),
   goal: () => tut?.toggleCard(),
-  gift: () => giftWin?.open(),
   menu: () => help.toggle(),
   polygon: () => {
     if (!visit?.where && !building && !placer.carrying) mapWin?.open();

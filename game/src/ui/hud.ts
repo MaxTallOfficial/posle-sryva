@@ -23,7 +23,6 @@ export interface HudHandlers {
   credits(): void;
   entry(e: FeedEntry): void;
   /** «Подарок за заход»; без него плитки в планшете нет */
-  gift?(): void;
 }
 
 // Заглушки: окон ещё нет — пишем в консоль.
@@ -47,7 +46,7 @@ const HUD = {
 
 // Картинки плиток — значки построек и героев из art/export/icons
 const ART = import.meta.glob<string>(
-  '../../../art/export/icons/{storage,construction_scaffold,worker_post,parcel,supply_box,hero_female,hero_male}_128.png',
+  '../../../art/export/icons/{storage,construction_scaffold,worker_post,parcel,hero_female,hero_male}_128.png',
   { eager: true, query: '?url', import: 'default' },
 );
 const tileArt = (name: string) => ART[`../../../art/export/icons/${name}_128.png`] ?? '';
@@ -59,7 +58,6 @@ const TILES: { name: string; art: string[] }[] = [
   { name: 'Работники', art: ['worker_post'] },
   { name: 'Задания', art: ['parcel'] },
   { name: 'Друзья', art: ['hero_female', 'hero_male'] },
-  { name: 'Подарок', art: ['supply_box'] },
 ];
 
 // Карта на плитке «Полигон» — из C_hub (без значка события: событий в игре нет).
@@ -199,14 +197,12 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
     h.polygon();
   }, 'Полигон, в вылазку');
   const grid = el('div', 'hh-grid');
-  const tiles = TILES.filter((t) => t.name !== 'Подарок' || h.gift).map((t) => {
+  const tiles = TILES.map((t) => {
     const art = t.art.map((a) => `<img src="${tileArt(a)}" alt="">`).join('');
     // j-tab и aria-label — крючки обучения (highlightTab, showFriends в main.ts)
     const b = button(`j-tab hh-tile${t.art.length > 1 ? ' pair' : ''}`, `<span class="hh-art">${art}</span><span class="hh-name">${t.name}</span>`, () => {
       show(null);
-      if (t.name === 'Задания' && st.goal) h.goal();
-      else if (t.name === 'Подарок') h.gift?.();
-      else h.tab(t.name);
+      h.tab(t.name);
     }, t.name);
     return b;
   });
@@ -257,8 +253,17 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
     const n = ready().length;
     take.hidden = n === 0;
     take.setAttribute('aria-label', `${HUD.take}: ${n}`);
+    // «Задания» — после обучения (C_s_locked), метка «Забрать N» (C_hub)
     const tasks = tiles[TILES.findIndex((t) => t.name === 'Задания')];
-    tasks.classList.toggle('soon', !st.goal);
+    const locked = !st.tasks?.open;
+    const claim = st.tasks?.claim ?? 0;
+    tasks.classList.toggle('soon', locked);
+    tasks.classList.toggle('locked', locked);
+    tasks.disabled = locked;
+    tasks.setAttribute('aria-label', locked ? 'Задания: закрыто, откроется после обучения' : claim ? `Задания: забрать ${claim}` : 'Задания');
+    tasks.querySelectorAll('.wk-badge, .hh-lock').forEach((e) => e.remove());
+    if (locked) tasks.insertAdjacentHTML('beforeend', `<span class="hh-lock">${ui('lock', 14)}После обучения</span>`);
+    else if (claim) tasks.insertAdjacentHTML('beforeend', `<span class="wk-badge hh-claim">Забрать ${claim}</span>`);
     // «Работники» — после постройки станка; метка «Стоит 1» / «Стоят 2»
     const staff = tiles[TILES.findIndex((t) => t.name === 'Работники')];
     staff.classList.toggle('soon', !st.workers?.open);

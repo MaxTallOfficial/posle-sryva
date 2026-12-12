@@ -42,7 +42,8 @@ export interface GiftDeps {
 }
 
 export interface GiftWindow {
-  open(): void;
+  /** back — куда вернуться по «Назад» и Esc (окно «Задания») */
+  open(back?: () => void): void;
   close(): void;
   readonly isOpen: boolean;
 }
@@ -74,6 +75,16 @@ function prizesOf(r: CalendarReward): Prize[] {
     .map(([id, n]): Prize => ({ id, n, tier: Math.min(4, gearStats(id)?.tier ?? 0), name: ITEM_NAME[id] ?? id }))
     .sort((a, b) => a.tier - b.tier);
   return r.credits ? [{ id: null, n: r.credits, tier: 0, name: GT.cr }, ...items] : items;
+}
+
+/** «На складе: доски × 10», «В гардеробе: вязаная шапка и 300 кредитов», «+50 кредитов» */
+export function rewardText(r: CalendarReward): string {
+  const items = prizesOf(r).filter((p) => p.id);
+  const names = items.map((p) => `${p.name.toLowerCase()}${p.n > 1 ? ` × ${num(p.n)}` : ''}`);
+  const money = r.credits ? `${num(r.credits)} ${creditWord(r.credits)}` : '';
+  if (!items.length) return `+${money}`;
+  const where = items.every((p) => gearKind(p.id!) !== null) ? GT.toWardrobe : GT.toStore;
+  return `${where}: ${[...names, money].filter(Boolean).join(' и ')}`;
 }
 
 export function createGiftWindow(d: GiftDeps): GiftWindow {
@@ -133,16 +144,6 @@ export function createGiftWindow(d: GiftDeps): GiftWindow {
     }).join('');
   }
 
-  /** «На складе: доски × 10», «В гардеробе: вязаная шапка и 300 кредитов», «+50 кредитов» */
-  function toast(r: CalendarReward): string {
-    const items = prizesOf(r).filter((p) => p.id);
-    const names = items.map((p) => `${p.name.toLowerCase()}${p.n > 1 ? ` × ${num(p.n)}` : ''}`);
-    const money = r.credits ? `${num(r.credits)} ${creditWord(r.credits)}` : '';
-    if (!items.length) return `+${money}`;
-    const where = items.every((p) => gearKind(p.id!) !== null) ? GT.toWardrobe : GT.toStore;
-    return `${where}: ${[...names, money].filter(Boolean).join(' и ')}`;
-  }
-
   /** «завтра», а если новый день начнётся ещё сегодня по часам игрока — время */
   function next(now: number): string {
     const at = new Date((gameDay(now) + 1) * DAY + DAY_SHIFT);
@@ -157,7 +158,7 @@ export function createGiftWindow(d: GiftDeps): GiftWindow {
     }
     if (got) {
       return `<ul class="gf-prizes dim">${prizes(got)}</ul>
-        <p class="gf-toast" role="status"><i>${ICON.check}</i>${esc(toast(got))}</p>`;
+        <p class="gf-toast" role="status"><i>${ICON.check}</i>${esc(rewardText(got))}</p>`;
     }
     const { n } = s().calendar;
     if (n > 0 && n % CALENDAR.length === 0) {
@@ -175,7 +176,7 @@ export function createGiftWindow(d: GiftDeps): GiftWindow {
     const credits = s().credits;
     box.innerHTML = `
       <header class="sw-top">
-        <button type="button" class="sw-ico" data-act="close" aria-label="${GT.back}">${ICON.back}</button>
+        <button type="button" class="sw-ico" data-act="back" aria-label="${GT.back}">${ICON.back}</button>
         <h1>${GT.title}</h1>
         <span class="sw-right">
           <span class="sw-cr" role="img" aria-label="${GT.cr}: ${credits}">${ICON.coin(18)}<b class="m">${num(credits)}</b></span>
@@ -200,6 +201,7 @@ export function createGiftWindow(d: GiftDeps): GiftWindow {
   box.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
     if (act === 'close') close();
+    else if (act === 'back') goBack();
     else if (act === 'take') take();
   });
 
@@ -207,10 +209,16 @@ export function createGiftWindow(d: GiftDeps): GiftWindow {
     if (back.hidden || e.code !== 'Escape') return;
     e.stopImmediatePropagation();
     e.preventDefault();
-    close();
+    goBack();
   }, true);
 
-  function open() {
+  let from: (() => void) | undefined;
+  function goBack() {
+    close();
+    from?.();
+  }
+  function open(ret?: () => void) {
+    from = ret;
     got = null;
     back.hidden = false;
     document.body.classList.add('cw-open');

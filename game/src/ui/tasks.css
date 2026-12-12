@@ -1,0 +1,114 @@
+/* Окно «Задания»: макеты C_tasks, _empty, _pc и C_weekly, _pc, _gift, _last, _done, Интерфейс 2.0.
+   Окно, шапка и главная кнопка — storage.css. Числа — из макета; отсчёт по высоте — от низа шапки (53, на ПК 57). */
+/* оболочка общая с окнами вылазки, но шапка тут от края, а не по панели посередине */
+.so.tk:not(.so-map) .sw-top { padding-left: calc(32px + var(--xl)); }
+.tk .tk-body { position: relative; flex: 1; min-height: 0; }
+.tk h2, .tk p { margin: 0; }
+.tk ol { list-style: none; margin: 0; padding: 0; }
+.tk [data-scroll] { scrollbar-width: none; overscroll-behavior: contain; }
+
+/* ---------- вкладки ---------- */
+.tk-tabs { position: absolute; left: calc(212px + var(--xl)); top: 0; z-index: 1; height: 48px; display: flex; align-items: center; gap: 2px; padding: 0 10px;
+  background: var(--ui-panel); box-shadow: inset 0 -1px 0 var(--ui-hair);
+  clip-path: polygon(0 0, 100% 0, 100% 38px, calc(100% - 10px) 100%, 10px 100%, 0 38px); }
+.tk .tk-tabs button { min-width: 44px; height: 44px; padding: 0 10px; font-weight: 500; color: var(--ui-muted); white-space: nowrap; }
+.tk .tk-tabs button[aria-pressed='true'] { background: var(--ui-light); color: var(--ui-ink); font-weight: 600; }
+.tk.pc .tk-tabs { left: calc(44px + var(--xl)); top: 57px; padding: 0; background: none; box-shadow: none; clip-path: none; }
+.tk.pc .tk-tabs button { padding: 0 16px; }
+
+.tk .tk-claim { height: 44px; font-size: var(--t15); }
+.tk .tk-second { height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-size: var(--t15); font-weight: 600; }
+.tk-bar { flex: 1; height: 6px; background: var(--ui-hair-2); }
+.tk-bar i { display: block; height: 100%; background: var(--ui-tier-4); }
+
+/* ---------- поручения ---------- */
+.tk-cards { position: absolute; left: calc(44px + var(--xl)); right: calc(24px + var(--xr)); top: 29px; display: flex; gap: 18px; }
+.tk-card, .tk-empty { flex: 0 1 240px; min-width: 0; height: 276px; }
+.tk-card { padding: 16px; display: flex; flex-direction: column; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.tk-card.ready { background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
+.tk-art { flex: none; height: 64px; display: grid; place-items: center; }
+.tk-art img { width: 64px; height: 64px; object-fit: contain; }
+.tk .tk-card h2 { margin-top: 8px; min-height: 21px; font: 400 var(--t16)/20px var(--ui-font); text-align: center; }
+.tk-progress { display: flex; align-items: center; gap: 10px; margin-top: 8px; height: 18px; }
+.tk-count { width: 56px; text-align: right; white-space: nowrap; font-size: var(--t13); color: var(--ui-muted); }
+.tk-reward { margin-top: 8px; height: 32px; display: flex; align-items: center; justify-content: center; gap: 14px; white-space: nowrap; }
+.tk-reward > span { display: flex; align-items: center; gap: 4px; }
+.tk-reward img { width: 28px; height: 28px; object-fit: contain; }
+.tk .tk-bonus { margin-top: 4px; font-size: var(--t13); line-height: 18px; text-align: center; color: var(--ui-muted); }
+.tk-foot { margin-top: auto; display: flex; flex-direction: column; min-height: 44px; }
+.tk-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; text-align: center;
+  border: 1px dashed var(--ui-hair-2); font-size: var(--t16); line-height: 22px; color: var(--ui-muted); }
+
+.tk.pc .tk-cards { left: 0; right: 0; top: max(16px, calc(50% - 121px)); justify-content: center; align-items: stretch; gap: 24px; padding: 0 24px; }
+.tk.pc .tk-card, .tk.pc .tk-empty { flex-basis: 320px; height: auto; min-height: 289px; }
+.tk.pc .tk-card { padding: 24px; }
+.tk.pc .tk-foot { margin-top: 16px; }
+
+/* ---------- неделя: лента ---------- */
+.tk-week { --side-w: 304px; }
+.tk-left { position: absolute; left: calc(44px + var(--xl)); right: calc(var(--side-w) + 24px + var(--xr)); top: 0; bottom: 0; }
+.tk-head { position: absolute; left: 0; right: 0; top: 13px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; white-space: nowrap; }
+.tk .tk-head h2 { font: 600 max(16px, calc(18px * var(--fk, 1)))/1.35 var(--ui-head); }
+.tk-head span { font-size: var(--t13); color: var(--ui-muted); }
+.tk-points { position: absolute; left: 0; right: 0; top: 49px; display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; overflow: hidden; }
+.tk-points b { font-weight: 600; color: var(--ui-tier-4); }
+.tk-points span { color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; }
+.tk-bar.big { position: absolute; left: 0; right: 0; top: 77px; height: 8px; }
+.tk .tk-steps { position: absolute; left: 0; right: 0; top: 99px; height: 214px; display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; }
+.tk .closed .tk-steps { gap: 24px; }
+.tk-step { flex: none; width: 100px; height: 214px; padding: 10px 8px 8px; display: flex; flex-direction: column; align-items: center;
+  background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.tk-step.on { background: var(--ui-panel-2); box-shadow: inset 0 0 0 2px var(--ui-light); }
+.tk-n { font-size: var(--t13); color: var(--ui-muted); white-space: nowrap; }
+.tk-step .tk-art { height: 56px; margin-top: 14px; }
+.tk-step .tk-art img { width: 56px; height: 56px; }
+.tk-step .tk-art .sw-shape { width: 56px; height: 56px; }
+.tk-name { margin-top: 12px; height: 38px; font-size: var(--t15); line-height: 19px; text-align: center; }
+.tk-state { margin-top: auto; align-self: stretch; min-height: 44px; display: grid; place-items: center; }
+.tk-state .tk-claim { width: 100%; }
+.tk-got { display: flex; align-items: center; gap: 6px; color: var(--ui-muted); }
+.tk-need { font-size: var(--t13); line-height: 18px; text-align: center; }
+
+/* прошлая неделя: плашка сверху, лента ниже и ниже ростом */
+.tk-last { position: absolute; left: 0; right: 0; top: 9px; height: 52px; padding: 0 4px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-action); }
+.tk .tk-last .tk-claim { flex: none; width: 92px; }
+.tk .old .tk-head { top: 73px; }
+.tk .old .tk-points { top: 103px; }
+.tk .old .tk-bar.big { top: 131px; }
+.tk .old .tk-steps { top: 141px; height: 182px; }
+.tk .old .tk-step { height: 182px; }
+.tk .old .tk-step .tk-art, .tk .old .tk-name { margin-top: 6px; }
+.tk .old .tk-state { min-height: 28px; }
+
+/* ---------- неделя: дела ---------- */
+.tk-side { position: absolute; right: 0; top: 0; bottom: 0; width: calc(var(--side-w) + var(--xr)); overflow-y: auto;
+  padding: 4px calc(24px + var(--xr)) var(--xb) 20px; background: var(--ui-panel); box-shadow: inset 1px 0 0 var(--ui-hair); }
+.tk-deed { height: 80px; display: flex; align-items: center; gap: 10px; box-shadow: inset 0 -1px 0 var(--ui-hair); }
+.tk-deed > div { flex: 1; min-width: 0; }
+.tk-deed b { display: block; font-weight: 400; line-height: 20px; }
+.tk-deed > div > span { display: block; margin-top: 2px; font-size: var(--t13); line-height: 18px; color: var(--ui-muted); white-space: nowrap; }
+.tk-deed.full b { color: var(--ui-dim); }
+.tk-deed.gift b { font-weight: 600; }
+.tk .tk-deed.gift .tk-claim { flex: none; width: 96px; }
+.tk .tk-second.pin { flex: none; width: 64px; }
+.tk .tk-second.wide { flex: none; width: 112px; }
+.tk-check { flex: none; width: 64px; display: grid; place-items: center; color: var(--ui-muted); }
+.tk .tk-all { min-height: calc(100% - 84px); display: flex; align-items: center; font-size: var(--t16); line-height: 24px; }
+.tk .tk-all:first-child { min-height: 100%; }
+
+/* ---------- ПК ---------- */
+.tk.pc .tk-week { --side-w: 396px; }
+.tk.pc .tk-left { right: calc(var(--side-w) + 44px + var(--xr)); }
+.tk.pc .tk-head { top: 61px; width: min(796px, 100%); }
+.tk.pc .tk-points { top: 95px; width: min(796px, 100%); }
+.tk.pc .tk-bar.big { top: 123px; width: min(796px, 100%); }
+.tk.pc .tk-steps { top: 147px; bottom: 0; height: auto; width: min(796px, 100%); display: grid; grid-template-columns: repeat(auto-fill, 148px); align-content: start; gap: 14px; overflow-x: hidden; overflow-y: auto; }
+.tk.pc .tk-step { width: 148px; }
+.tk.pc .tk-last { top: 61px; width: min(796px, 100%); }
+.tk.pc .old .tk-head { top: 121px; }
+.tk.pc .old .tk-points { top: 155px; }
+.tk.pc .old .tk-bar.big { top: 183px; }
+.tk.pc .old .tk-steps { top: 207px; height: auto; }
+.tk-keys { flex: none; height: 52px; display: flex; align-items: center; gap: 24px; padding: 0 calc(44px + var(--xl)); box-shadow: inset 0 1px 0 var(--ui-hair); color: var(--ui-muted); }

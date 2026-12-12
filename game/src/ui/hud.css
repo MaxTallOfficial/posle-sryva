@@ -123,6 +123,10 @@ body.dev-pc .hh-stick, .jh:has(.st-base:not([hidden])) .hh-stick { visibility: h
 .hh-name { position: absolute; left: 14px; right: 12px; bottom: 12px; font-weight: 600; font-size: var(--t16); line-height: 20px; text-shadow: 0 1px 3px var(--ui-ink); }
 .hh-tile.soon { color: var(--ui-dim); }
 .hh-tile.soon img { filter: grayscale(1); opacity: .45; }
+/* закрыто до обучения: название выше, под ним замок с условием (C_s_locked) */
+.hh-tile.locked img { opacity: .3; }
+.hh-tile.locked .hh-name { bottom: 34px; color: var(--ui-muted); }
+.hh-lock { position: absolute; left: 14px; right: 8px; bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: var(--t13, 13px); line-height: 18px; color: var(--ui-light); white-space: nowrap; }
 .jh .hh-over .hh-tile.tt-hl { box-shadow: inset 0 0 0 3px var(--ui-action); }
 
 /* на широком экране хаб не растягивается: тот же размер по центру */
