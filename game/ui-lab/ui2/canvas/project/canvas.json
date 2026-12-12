@@ -786,13 +786,6 @@
    "x": 924,
    "y": 8750
   },
-  "C_s_assemble.dc.html": {
-   "h": 390,
-   "title": "C · Сборка работника",
-   "w": 844,
-   "x": 0,
-   "y": 9260
-  },
   "C_s_bag_full.dc.html": {
    "h": 390,
    "title": "C · Рюкзак полон",
@@ -1044,6 +1037,48 @@
    "w": 844,
    "h": 390,
    "title": "C · Карта Полигона — основная (картинка B)"
+  },
+  "C_s_workers_scrap.dc.html": {
+   "h": 390,
+   "title": "C · Разобрать работника?",
+   "w": 844,
+   "x": 1848,
+   "y": 8750
+  },
+  "C_s_rig.dc.html": {
+   "h": 390,
+   "title": "C · Станок: роли и рецепт",
+   "w": 844,
+   "x": 0,
+   "y": 13760
+  },
+  "C_s_rig_busy.dc.html": {
+   "h": 390,
+   "title": "C · Станок занят",
+   "w": 844,
+   "x": 924,
+   "y": 13760
+  },
+  "C_s_rig_ready.dc.html": {
+   "h": 390,
+   "title": "C · Станок: забрать работника",
+   "w": 844,
+   "x": 1848,
+   "y": 13760
+  },
+  "C_s_rig_pc.dc.html": {
+   "h": 720,
+   "title": "C · Станок ПК",
+   "w": 1280,
+   "x": 2772,
+   "y": 13760
+  },
+  "C_s_rig_short.dc.html": {
+   "h": 390,
+   "title": "C · Станок: не хватает материала",
+   "w": 844,
+   "x": 4132,
+   "y": 13760
   }
  },
  "createdOnFiles": {
@@ -1193,7 +1228,7 @@
   "C_s_trade_friend.dc.html",
   "C_s_waiting.dc.html",
   "C_s_where.dc.html",
-  "C_s_assemble.dc.html",
+  "C_s_workers_scrap.dc.html",
   "C_s_bag_full.dc.html",
   "C_s_build_progress.dc.html",
   "C_s_bunker_locker.dc.html",
@@ -1227,7 +1262,12 @@
   "C_menu_other.dc.html",
   "C_menu_other_confirm.dc.html",
   "C_menu_first_pc.dc.html",
-  "C_menu_return_pc.dc.html"
+  "C_menu_return_pc.dc.html",
+  "C_s_rig.dc.html",
+  "C_s_rig_short.dc.html",
+  "C_s_rig_busy.dc.html",
+  "C_s_rig_ready.dc.html",
+  "C_s_rig_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
