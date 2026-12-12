@@ -154,11 +154,15 @@ export function tendBeds(s: Shelter, now: number): void {
 /** Мастера расставлять не нужно: свободная своя мастерская занимается сама, иначе он ждёт в резерве. */
 export function settleMasters(s: Shelter): void {
   delete s.base.masters
+  delete s.base.dry
   for (const w of s.staff) {
     const shop = WORKERS[w.role].workshop
     if (!shop || !s.base.buildings[shop]) continue
     if (w.at === 'reserve' && !s.staff.some((x) => typeof x.at === 'object' && 'workshop' in x.at && x.at.workshop === shop)) w.at = { workshop: shop }
-    if (w.at !== 'reserve') (s.base.masters ??= {})[shop] = w.level
+    if (w.at !== 'reserve') {
+      ;(s.base.masters ??= {})[shop] = w.level
+      if (!w.charge) (s.base.dry ??= {})[shop] = true
+    }
   }
 }
 

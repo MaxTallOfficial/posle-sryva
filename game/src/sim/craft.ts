@@ -33,6 +33,8 @@ export interface Base {
   tools: Tool[]
   /** уровень мастера в мастерской; выводится из работников (settleMasters), в запись не идёт */
   masters?: Partial<Record<BuildingId, number>>
+  /** мастерские, чей мастер остался без заряда (выводится из работников) */
+  dry?: Partial<Record<BuildingId, true>>
 }
 
 /** мастерские, которые без мастера ничего не делают, и очередь мастера ур. 1 */
@@ -89,7 +91,7 @@ export function endTutorial(base: Base, now: number): void {
   base.tutorial = false
 }
 
-export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'no_master' | 'low_level' | 'queue_full' | 'no_resources' }
+export type EnqueueResult = { ok: true } | { ok: false; reason: 'not_built' | 'no_master' | 'no_charge' | 'low_level' | 'queue_full' | 'no_resources' }
 
 /** Можно ли поставить count вещей в очередь — без списания. Для окна: та же причина, что даст enqueue. */
 export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count: number, now: number): EnqueueResult {
@@ -101,6 +103,7 @@ export function canEnqueue(base: Base, storage: Storage, recipe: RecipeId, count
   const shop = WORKSHOPS.has(r.building)
   const level = shop ? base.masters?.[r.building] : b.level
   if (!level) return { ok: false, reason: 'no_master' }
+  if (shop && base.dry?.[r.building]) return { ok: false, reason: 'no_charge' }
   if (level < (r.level ?? 1)) return { ok: false, reason: 'low_level' }
   if (b.queue.length + count > (shop ? MASTER_QUEUE : levelDef(r.building, b.level).queue)) return { ok: false, reason: 'queue_full' }
   if (!storage.hasAll(times(r.cost, count)) || !anyOf(storage, r, count)) return { ok: false, reason: 'no_resources' }

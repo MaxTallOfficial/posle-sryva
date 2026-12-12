@@ -133,6 +133,8 @@ test('кузница без кузнеца рецепт не берёт; с ку
   assert.equal(make(), 'no_master');
   assert.equal(ok(act(s, { t: 'assemble', role: 'worker_smith' }, T0)), true);
   act(s, { t: 'assembled' }, T0 + 3 * H);
+  assert.equal(make(), 'no_charge');
+  assert.equal(ok(act(s, { t: 'charge_worker', id: s.staff[0].id }, T0 + 4 * H)), true);
   assert.equal(make(), undefined);
   assert.equal(make(), undefined);
   assert.equal(make(), 'queue_full');

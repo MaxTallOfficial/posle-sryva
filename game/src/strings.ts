@@ -24,6 +24,7 @@ export const REASON = {
   not_built: 'Сначала почини верстак',
   low_level: 'Сначала улучши постройку',
   no_master: 'Нужен мастер',
+  no_charge: 'Мастеру нужна батарея',
   max_level: 'Последний уровень',
   after_tutorial: 'После обучения',
   requires: 'Нужен',
