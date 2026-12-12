@@ -3,7 +3,7 @@
 // Окно, шапка и кнопки — классы склада (storage.css), своё — tasks.css.
 import {
   DEEDS, ITEM_NAME, LADDER, TASKS, TASK_POINTS, calendarView, currentStep, entries, weekStart,
-  type ClaimResult, type ResourceId, type Shelter, type Task,
+  type ResourceId, type Shelter, type Task,
 } from '../sim/index.ts';
 import type { Opened } from '../saveStore';
 import { serverNow } from '../net';
@@ -252,9 +252,6 @@ export function createTasksWindow(d: TasksDeps): TasksWindow {
   }
 
   // ---------- действия ----------
-  // у task_claim и week_claim общий тип результата: ResultOf по одному `t` его не выделяет
-  const claim = (a: { t: 'task_claim'; tpl: string } | { t: 'week_claim'; step: number; prev: boolean }) =>
-    d.save.act(a) as unknown as ClaimResult;
 
   function claimed() {
     d.changed();
@@ -262,7 +259,7 @@ export function createTasksWindow(d: TasksDeps): TasksWindow {
   }
 
   function task(tpl: string) {
-    const r = claim({ t: 'task_claim', tpl });
+    const r = d.save.act({ t: 'task_claim', tpl });
     if (!r.ok) d.say(TT.fail);
     else d.say(rewardText(r));
     claimed();
@@ -272,7 +269,7 @@ export function createTasksWindow(d: TasksDeps): TasksWindow {
     const sum = { credits: 0, items: {} as Partial<Record<ResourceId, number>> };
     let failed = false;
     for (const i of steps) {
-      const r = claim({ t: 'week_claim', step: i, prev });
+      const r = d.save.act({ t: 'week_claim', step: i, prev });
       if (!r.ok) { failed = true; continue; }
       sum.credits += r.credits;
       for (const [id, n] of entries(r.items)) sum.items[id] = (sum.items[id] ?? 0) + n;
