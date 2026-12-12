@@ -1,4 +1,6 @@
 // Что даёт надетое (Схема крафтов 10–12): броня и урон, скорость, ячейки рюкзака. Только числа; сам бой считает позже.
+import { slotBroken } from './wear.ts'
+import type { GearSlot } from './wardrobe.ts'
 import { RESOURCES, type ResourceId } from './content.ts'
 import type { GearStats } from './registry.ts'
 import type { Shelter } from './save.ts'
@@ -12,10 +14,12 @@ export function gearStats(id: string): GearStats | undefined {
 }
 
 const worn = (s: Shelter): string[] => Object.values(s.wardrobe.equipped).filter((x): x is string => !!x)
+/** Сломанное не защищает (§17). */
+const working = (s: Shelter): string[] => Object.entries(s.wardrobe.equipped).filter(([slot, x]) => !!x && !slotBroken(s, slot as GearSlot)).map(([, x]) => x!)
 
 /** Броня героя: сумма по надетому. */
 export function armorOf(s: Shelter): number {
-  return worn(s).reduce((a, id) => a + (gearStats(id)?.armor ?? 0), 0)
+  return working(s).reduce((a, id) => a + (gearStats(id)?.armor ?? 0), 0)
 }
 
 /** Итоговый урон = урон × 17 / (17 + броня); броня 17 срезает половину. */

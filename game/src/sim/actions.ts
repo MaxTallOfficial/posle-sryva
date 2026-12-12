@@ -4,7 +4,7 @@
 import { advance, build, collect, endTutorial, enqueue, type BuildResult, type EnqueueResult } from './craft.ts'
 import { BUILDINGS, RECIPES, type BuildingId, type RecipeId } from './craftData.ts'
 import { NODES, TOOLS, type NodeId, type ResourceId, type ToolId, type Yield } from './data.ts'
-import { gatherByHand, hit, isBroken, makeTool, pickTool, type HandResult, type HitResult, type Rng, type Tool } from './gather.ts'
+import { gatherByHand, hit, makeTool, pickTool, type HandResult, type HitResult, type Rng, type Tool } from './gather.ts'
 import { CROPS, dig, harvest, plant, sellBed, canMoveBed, type CropId } from './beds.ts'
 import {
   hearRadio, receiveBuilder, openCache, openToolbox, recordCraft, recordGather, repairGate, sortieStub, syncTutorial, takeRustyAxe,
@@ -14,6 +14,7 @@ import { mapPoint } from './map.ts'
 import { buy, sell, MAX_TRADE, type TradeResult } from './trade.ts'
 import { RESOURCES } from './data.ts'
 import { NEIGHBORS, PLOTS, type NeighborId, type PlotId } from './content.ts'
+import { settleRepair, startRepair, useRepairKit, type KitResult, type RepairResult, type RepairTarget } from './wear.ts'
 import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
@@ -43,6 +44,8 @@ export type Action =
   /** продать снаряжение из гардероба торговцу */
   | { t: 'sell_gear'; item: string }
   | { t: 'calendar_claim' }
+  | { t: 'repair'; target: RepairTarget }
+  | { t: 'repair_kit'; slot: GearSlot }
   | { t: 'stash_put'; item: string; n: number }
   | { t: 'stash_take'; item: string; n: number }
   /** торговый терминал: купить у торговца, продать со склада */
@@ -93,6 +96,8 @@ export type ActResult =
   | { t: 'sell'; ok: boolean; credits: number }
   | ({ t: 'sell_gear' } & SellGearResult)
   | ({ t: 'calendar_claim' } & CalendarResult)
+  | ({ t: 'repair' } & RepairResult)
+  | ({ t: 'repair_kit' } & KitResult)
   | ({ t: 'stash_put' } & StashResult)
   | ({ t: 'stash_take' } & StashResult)
   | ({ t: 'buy' } & TradeResult)
@@ -179,6 +184,13 @@ export function badAction(a: unknown): string | null {
       return has(RESOURCES, x.item) ? null : 'снаряжение'
     case 'calendar_claim':
       return null
+    case 'repair': {
+      const g = x.target as Record<string, unknown> | null
+      const ok = !!g && typeof g === 'object' && ((GEAR_SLOTS as readonly string[]).includes(g.slot as string) || has(RESOURCES, g.item) || (Number.isInteger(g.tool) && (g.tool as number) >= 0))
+      return ok ? null : 'ремонт'
+    }
+    case 'repair_kit':
+      return (GEAR_SLOTS as readonly string[]).includes(x.slot as string) ? null : 'слот'
     case 'stash_put':
     case 'stash_take':
       return has(RESOURCES, x.item) && Number.isInteger(x.n) && (x.n as number) > 0 ? null : 'ящик'
@@ -206,6 +218,7 @@ const MOVABLE = new Set(['workbench', 'toolbox'])
  * (кроме касания точки — нетронутая точка заводится целой, это ничего не меняет в игре).
  */
 export function act(s: Shelter, a: Action, now: number, opts: ActOptions = {}): ActResult {
+  settleRepair(s, now)
   const r = actInner(s, a, now, opts)
   // снаряжение со склада — в гардероб, если он уже построен (сделано на станке, куплено, найдено)
   settleGear(s)
@@ -232,7 +245,6 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       if (!tool) return { t: 'hit', tool: null, ok: false, reason: 'no_tool' }
       const r = hit(node, tool, s.storage)
       if (r.ok) {
-        if (r.toolBroke) s.base.tools = s.base.tools.filter((t) => !isBroken(t))
         if (r.depleted) {
           recordGather(s, node.def)
           if (r.leaves) s.nodes.set(a.id, r.leaves)
@@ -320,6 +332,10 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'sell_gear', ...sellGear(s, a.item) }
     case 'calendar_claim':
       return { t: 'calendar_claim', ...claimCalendar(s, now) }
+    case 'repair':
+      return { t: 'repair', ...startRepair(s, a.target, now) }
+    case 'repair_kit':
+      return { t: 'repair_kit', ...useRepairKit(s, a.slot) }
     case 'stash_put':
       return { t: 'stash_put', ...stashPut(s, a.item, a.n) }
     case 'stash_take':

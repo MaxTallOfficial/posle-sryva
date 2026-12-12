@@ -35,7 +35,7 @@ test('лопата ломается на последней копке', () => {
   s.base.tools[0].left = 1
   s.credits = 1000
   assert.deepEqual(dig(s, 'a'), { ok: true, price: 10, toolBroke: true })
-  assert.equal(s.base.tools.length, 0)
+  assert.equal(s.base.tools[0].left, 0) // сломанная остаётся (§17), копать ею нельзя
 })
 
 test('посадка, рост минуту в обучении, сбор 4 картофелин', () => {

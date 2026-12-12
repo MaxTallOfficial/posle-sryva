@@ -1,6 +1,7 @@
 // Бой с машинами: числа и формулы (design/Вылазки и бой.md §3 «Удар со спины», «Броня машин», §15). Без графики и ИИ.
 import enemies from '../../content/core/enemies.json' with { type: 'json' }
 import { armorOf, damageTaken } from './gear.ts'
+import { wearArmor } from './wear.ts'
 import { hurt, type Health } from './health.ts'
 import type { GearStats } from './registry.ts'
 import type { Shelter } from './save.ts'
@@ -68,5 +69,6 @@ export function hitDamage(weapon: GearStats, enemy: Enemy, how: { behind?: boole
 export function strikeHero(s: Shelter, h: Health, enemy: Enemy): number {
   const d = damageTaken(enemy.dmg, armorOf(s))
   hurt(h, d, enemy.bleeds ?? false)
+  wearArmor(s)
   return d
 }

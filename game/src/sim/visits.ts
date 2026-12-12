@@ -65,7 +65,6 @@ export function digClad(s: Shelter, id: NeighborId, clad: string, now: number, r
   if (!shovel) return { ok: false, reason: 'no_shovel' }
   shovel.left -= 1
   const toolBroke = isBroken(shovel)
-  if (toolBroke) s.base.tools = s.base.tools.filter((t) => t !== shovel)
   const flag = `clad:${id}:${clad}`
   // первый раз клад даёт свою находку из данных (обучение), потом — по таблице
   const first = !s.progress.flags.includes(flag)

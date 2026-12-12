@@ -1,6 +1,7 @@
 // Гардероб (ТЗ «Гардероб», 1–3, 6): единственное место, где лежит и меняется всё, что надевают на героя —
 // оружие, броня, рюкзаки, прикид. До постройки такое снаряжение лежит на складе; после — переезжает в гардероб само.
 // Где что делается: settleGear после каждого действия (sim/actions.ts) и при чтении сохранения (sim/save.ts).
+import { wearDrop, wearShare, wearSwap, wearTakeBest } from './wear.ts'
 import { RECIPES, RESOURCES, type RecipeId, type ResourceId } from './content.ts'
 import type { Shelter } from './save.ts'
 
@@ -59,13 +60,17 @@ export interface Wardrobe {
   items: Record<string, number>
   /** Что надето сейчас. */
   equipped: Partial<Record<GearSlot, string>>
+  /** Прочность надетого, если не целое (sim/wear.ts). */
+  left: Partial<Record<GearSlot, number>>
+  /** Прочность изношенных копий в запасе: вид → по числу на копию. */
+  worn: Record<string, number[]>
   /** Сохранённые образы прикида: только слоты fit_*. */
   outfits: (Partial<Record<GearSlot, string>> | null)[]
   /** Сохранённые комплекты снаряжения: только оружие, броня, рюкзак. Считаются отдельно от образов (решено 2026-12-11, q-022). */
   sets: (Partial<Record<GearSlot, string>> | null)[]
 }
 
-export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, outfits: [], sets: [] })
+export const makeWardrobe = (): Wardrobe => ({ items: {}, equipped: {}, left: {}, worn: {}, outfits: [], sets: [] })
 
 export const isFitSlot = (slot: GearSlot): boolean => slot.startsWith('fit_')
 
@@ -116,8 +121,11 @@ export function equip(s: Shelter, id: string, slot?: GearSlot): WearResult {
   const fits = slotsFor(kind)
   if (slot !== undefined && !fits.includes(slot)) return { ok: false, reason: 'bad_slot' }
   const to = slot ?? fits.find((x) => !s.wardrobe.equipped[x]) ?? fits[0]
-  if (!takeGear(s, id)) return { ok: false, reason: 'none' }
+  if (haveGear(s, id) < 1) return { ok: false, reason: 'none' }
+  const left = wearTakeBest(s, id)
+  takeGear(s, id)
   const prev = s.wardrobe.equipped[to]
+  wearSwap(s, to, prev, left)
   if (prev) putGear(s, prev)
   s.wardrobe.equipped[to] = id
   return { ok: true }
@@ -126,6 +134,7 @@ export function equip(s: Shelter, id: string, slot?: GearSlot): WearResult {
 export function unequip(s: Shelter, slot: GearSlot): WearResult {
   const prev = s.wardrobe.equipped[slot]
   if (!prev) return { ok: false, reason: 'none' }
+  wearSwap(s, slot, prev, undefined)
   delete s.wardrobe.equipped[slot]
   putGear(s, prev)
   return { ok: true }
@@ -187,6 +196,7 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
   const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
   if (!r) return { ok: false, reason: 'no_recipe' }
   if (!takeGear(s, id)) return { ok: false, reason: 'none' }
+  wearDrop(s, id)
   const items: Partial<Record<ResourceId, number>> = {}
   for (const [res, n] of Object.entries(r.cost)) {
     if (NOT_BACK.test(res) || !n) continue
@@ -198,13 +208,8 @@ export function dismantle(s: Shelter, id: string): DismantleResult {
 
 export type SellGearResult = { ok: true; credits: number } | { ok: false; reason: 'not_gear' | 'none' | 'no_recipe' | 'has_core' | 'unique' }
 
-/** Множитель износа цены продажи (0..1). Износа у снаряжения пока нет — всегда 1; когда появится, подставить сюда (q-028). */
-export function wearFactor(_id: string): number {
-  return 1
-}
-
 /** Цена продажи снаряжения (q-028): половина суммы цен материалов рецепта с учётом износа, не меньше 1 и всегда ниже покупки; с ядром или доработкой — не продаётся. */
-export function gearSellPrice(id: string): number | null {
+export function gearSellPrice(id: string, wear = 1): number | null {
   if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return null
   const r = Object.hasOwn(RECIPES, id) ? RECIPES[id as RecipeId] : undefined
   if (!r) return null
@@ -213,7 +218,7 @@ export function gearSellPrice(id: string): number | null {
     if (NOT_BACK.test(res)) return null
     sum += (RESOURCES[res as ResourceId]?.sell ?? 0) * (n ?? 0)
   }
-  return Math.max(1, Math.floor((sum / 2) * wearFactor(id)))
+  return Math.max(1, Math.floor((sum / 2) * wear))
 }
 
 /** Продать вещь из гардероба (не надетую) торговцу: кредиты сразу, цена не падает. */
@@ -221,9 +226,10 @@ export function sellGear(s: Shelter, id: string): SellGearResult {
   if (!Object.hasOwn(RESOURCES, id) || gearKind(id) === null) return { ok: false, reason: 'not_gear' }
   if (RESOURCES[id as ResourceId].unique) return { ok: false, reason: 'unique' }
   if (!Object.hasOwn(RECIPES, id)) return { ok: false, reason: 'no_recipe' }
-  const price = gearSellPrice(id)
+  const price = gearSellPrice(id, wearShare(s, id))
   if (price === null) return { ok: false, reason: 'has_core' }
   if (!takeGear(s, id)) return { ok: false, reason: 'none' }
+  wearDrop(s, id)
   s.credits += price
   return { ok: true, credits: price }
 }

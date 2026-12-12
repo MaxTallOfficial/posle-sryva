@@ -1,7 +1,7 @@
 // Ящик-хранилище (sim/stash.ts): ячейки 20/30/40, вещь = ячейка, стопка ресурса = ячейка.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, makeShelter, parseShelter, serializeShelter, stashUsed, stashCapacity, wearFactor, gearSellPrice } from '../src/sim/index.ts';
+import { act, makeShelter, parseShelter, serializeShelter, stashUsed, stashCapacity, gearSellPrice } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 11, 12);
 
@@ -62,8 +62,7 @@ test('запись и чтение ящика', () => {
   assert.equal(back.shelter.base.buildings.stash_box?.level, 2);
 });
 
-test('цена продажи: износ пока не влияет, но задел есть', () => {
-  assert.equal(wearFactor('wpn_pipe'), 1);
-  const p = gearSellPrice('wpn_pipe');
-  assert.ok(p === null || p >= 1);
+test('цена продажи падает с износом', () => {
+  const full = gearSellPrice('ar_iron_body')!;
+  assert.equal(gearSellPrice('ar_iron_body', 0.5), Math.max(1, Math.floor(full / 2)));
 });

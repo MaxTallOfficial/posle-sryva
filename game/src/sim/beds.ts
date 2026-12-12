@@ -67,7 +67,6 @@ export function dig(g: Garden, id: string): DigResult & { credits?: number } {
   const shovel = shovelOf(g.base.tools)!
   shovel.left -= 1
   const toolBroke = isBroken(shovel)
-  if (toolBroke) g.base.tools = g.base.tools.filter((t) => t !== shovel)
   g.credits -= check.price
   g.beds.set(id, { crop: null, readyAt: 0 })
   return { ok: true, price: check.price, toolBroke }
