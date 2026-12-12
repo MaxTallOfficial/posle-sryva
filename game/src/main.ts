@@ -72,6 +72,10 @@ import { PlotScene } from './plotScene';
 import { createPlotTag, type PlotTag } from './ui/plotTag';
 import { SortieScene } from './sortieScene';
 import { makeSortieHud } from './ui/sortieHud';
+import { createMapWindow, type MapWindow } from './ui/mapWindow';
+import { createPrepWindow } from './ui/prepWindow';
+import { createLootWindow } from './ui/lootWindow';
+import { createSortieResults } from './ui/sortieResults';
 import { VisitScene } from './visitScene';
 import { touchPoint } from './ik';
 import type { Rect } from './hero';
@@ -638,6 +642,17 @@ async function load() {
 const { sortie: SORTIE_WIDTH, default: DEFAULT_WIDTH } = ISO.frame_width_m;
 function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: string) => void) {
   const hidden = new Map<HTMLElement, string>();
+  // окна вылазки: карта → сборы → бой → обыск → «Итоги» или «Герой пал» (src/ui, Интерфейс)
+  const deps = { save: opened!, icon: (id: string) => iconUrl(id) };
+  const changed = () => {
+    hud.set({ credits: opened!.shelter.credits });
+    buildBar?.refresh();
+    tut?.sync();
+  };
+  const prep = createPrepWindow({ ...deps, changed, say: (text) => gainSay(text), start: () => void sortie?.enter(), back: () => mapWin?.open() });
+  mapWin = createMapWindow({ ...deps, go: () => prep.open() });
+  const lootWin = createLootWindow(deps);
+  const results = createSortieResults({ ...deps, again: () => prep.open() });
   return new SortieScene({
     scene, canvas, hero: hero!, root: heroRoot, model: () => heroModel, save: opened!, toonify,
     outline: (m, g, noInner) => outline.add(m, g, noInner),
@@ -663,6 +678,13 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
       }
     },
     say: gainSay,
+    onLoot: (found, spot) => lootWin.open(found, spot),
+    onBag: () => lootWin.openBag(),
+    onResult: (r) => {
+      lootWin.close();
+      changed();
+      results.show(r);
+    },
     hud: makeSortieHud,
   });
 }
@@ -681,6 +703,7 @@ let craft: CraftWindow | null = null;
 let storeWin: StorageWindow | null = null;
 let wardWin: WardrobeWindow | null = null;
 let giftWin: GiftWindow | null = null;
+let mapWin: MapWindow | null = null;
 let buildBar: BuildBar | null = null;
 
 // ---------- тап и клик по сцене ----------
@@ -813,7 +836,7 @@ const hud = createHud(canvas, {
   gift: () => giftWin?.open(),
   menu: () => help.toggle(),
   polygon: () => {
-    if (!visit?.where && !building && !placer.carrying) void sortie?.enter();
+    if (!visit?.where && !building && !placer.carrying) mapWin?.open();
   },
   entry: (e) => {
     if (e.building) craft?.open(e.building as BuildingId);

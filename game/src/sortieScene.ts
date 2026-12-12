@@ -37,7 +37,7 @@ export interface CombatView {
   heals: { med_bandage: number; med_kit: number };
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; onLeave(): void }
+export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
 
 export interface SortieDeps {
@@ -60,7 +60,9 @@ export interface SortieDeps {
   yardHud(on: boolean): void;
   say(text: string, icon?: string): void;
   /** окно обыска; без него — строка на каждую находку */
-  onLoot?(found: SpotLoot): void;
+  onLoot?(found: SpotLoot, spot?: number): void;
+  /** рюкзак из HUD боя */
+  onBag?(): void;
   /** «Итоги» и «Герой пал»; items — что легло на склад */
   onResult?(r: { items: Partial<Record<string, number>>; dead: boolean; quit: boolean }): void;
   hud?: (actions: CombatActions) => CombatHud;
@@ -126,6 +128,7 @@ export class SortieScene {
       onHeal: (k) => this.fight && useHeal(this.fight, k),
       onCrouch: () => (this.crouch = !this.crouch),
       onLeave: () => this.leave(true),
+      onBag: () => this.d.onBag?.(),
     }) ?? null;
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
@@ -399,7 +402,7 @@ export class SortieScene {
     }
     if (!('items' in r)) return;
     const found: SpotLoot = { items: r.items, full: 'full' in r ? r.full : undefined };
-    if (this.d.onLoot) return this.d.onLoot(found);
+    if (this.d.onLoot) return this.d.onLoot(found, near.spot < 0 ? undefined : near.spot);
     this.sayItems(found.items);
     if (found.full) this.d.say(TEXT.full);
     else if (!entries(found.items).length) this.d.say(TEXT.empty);
