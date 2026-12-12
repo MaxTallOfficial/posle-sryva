@@ -407,6 +407,41 @@
    "w": 844,
    "x": 9240,
    "y": 1950
+  },
+  "C_tasks_empty.dc.html": {
+   "h": 390,
+   "title": "C · Поручения, пусто",
+   "w": 844,
+   "x": 7392,
+   "y": 3300
+  },
+  "C_coll_reward.dc.html": {
+   "h": 390,
+   "title": "C · Коллекции, награда",
+   "w": 844,
+   "x": 8316,
+   "y": 3300
+  },
+  "C_coll_gift.dc.html": {
+   "h": 390,
+   "title": "C · Коллекции, подарить",
+   "w": 844,
+   "x": 9240,
+   "y": 3300
+  },
+  "C_tasks_pc.dc.html": {
+   "h": 720,
+   "title": "C · Поручения ПК",
+   "w": 1280,
+   "x": 7392,
+   "y": 3750
+  },
+  "C_coll_pc.dc.html": {
+   "h": 720,
+   "title": "C · Коллекции ПК",
+   "w": 1280,
+   "x": 8752,
+   "y": 3750
   }
  },
  "createdOnFiles": {
@@ -499,7 +534,12 @@
   "C_bag_item.dc.html",
   "C_tasks.dc.html",
   "C_coll.dc.html",
-  "C_coll_full.dc.html"
+  "C_coll_full.dc.html",
+  "C_tasks_empty.dc.html",
+  "C_coll_reward.dc.html",
+  "C_coll_gift.dc.html",
+  "C_tasks_pc.dc.html",
+  "C_coll_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
