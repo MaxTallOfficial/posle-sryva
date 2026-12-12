@@ -106,16 +106,16 @@ test('батарея: 10 любых культур, свинец и медь', (
   assert.equal(s.storage.count('crop_potato') + s.storage.count('crop_carrot'), 2);
 });
 
-test('мастер сам встаёт в свою свободную мастерскую, второй ждёт в резерве', () => {
+test('мастер сам встаёт в свою мастерскую; второго не собрать, пока первый есть', () => {
   const s = rich();
   s.base.buildings.forge = built(1);
-  for (const t of [0, 4 * H]) {
-    assert.equal(ok(act(s, { t: 'assemble', role: 'worker_smith' }, T0 + t)), true);
-    assert.equal(ok(act(s, { t: 'assembled' }, T0 + t + 3 * H)), true);
-  }
-  assert.deepEqual(s.staff.map((x) => x.at), [{ workshop: 'forge' }, 'reserve']);
-  act(s, { t: 'scrap_worker', id: s.staff[0].id }, T0 + 8 * H);
+  const smith = (at: number) => act(s, { t: 'assemble', role: 'worker_smith' }, at);
+  assert.equal(ok(smith(T0)), true);
+  act(s, { t: 'assembled' }, T0 + 3 * H);
   assert.deepEqual(s.staff.map((x) => x.at), [{ workshop: 'forge' }]);
+  assert.equal(why(smith(T0 + 4 * H)), 'has_master');
+  act(s, { t: 'scrap_worker', id: s.staff[0].id }, T0 + 5 * H);
+  assert.equal(ok(smith(T0 + 6 * H)), true);
 });
 
 test('зарядка не сжигает остаток: сутки добавляются к тому, что есть', () => {

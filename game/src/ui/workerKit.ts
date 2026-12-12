@@ -128,6 +128,7 @@ export const WHY: Record<Exclude<WorkerResult, { ok: true }>['reason'], string> 
   no_worker: 'Работника нет',
   no_slots: 'Мест нет',
   role_limit: 'Двое уже стоят',
+  has_master: 'Мастер уже есть',
   too_far: 'Ресурс далеко',
   no_credits: 'Не хватает кредитов',
 };
