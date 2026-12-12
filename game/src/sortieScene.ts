@@ -27,7 +27,7 @@ import type { HeroModel } from './heroModel';
 import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
-  swing, switchWeapon, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
+  swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, entries, type SpotLoot,
 } from './sim';
 
@@ -41,7 +41,7 @@ export interface CombatView {
   heals: { med_bandage: number; med_kit: number };
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
+export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
 
 export interface SortieDeps {
@@ -143,6 +143,7 @@ export class SortieScene {
       onSwitch: () => this.fight && switchWeapon(this.fight),
       onHeal: (k) => this.fight && useHeal(this.fight, k),
       onCrouch: () => (this.crouch = !this.crouch),
+      onKit: (slot) => this.useKit(slot),
       onLeave: () => this.leave(true),
       onBag: () => this.d.onBag?.(),
     }) ?? null;
@@ -428,6 +429,15 @@ export class SortieScene {
     this.sayItems(found.items);
     if (found.full) this.d.say(TEXT.full);
     else if (!entries(found.items).length) this.d.say(TEXT.empty);
+  }
+
+  /** Ремнабор посреди боя; кнопку в HUD ставит интерфейс. */
+  private useKit(slot: GearSlot): void {
+    const f = this.fight;
+    if (!f || this.ending >= 0) return;
+    const r = this.d.save.act({ t: 'repair_kit', slot, wear: { ...f.wear } });
+    if (r.t === 'bad') return;
+    syncWear(f, this.d.save.shelter);
   }
 
   private attack(): void {

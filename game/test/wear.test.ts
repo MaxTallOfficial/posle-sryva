@@ -1,7 +1,7 @@
 // Износ и ремонт (sim/wear.ts, Схема крафтов §17).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENEMIES, act, armorOf, makeHealth, makeShelter, makeTool, parseShelter, serializeShelter, slotDurability, strikeHero, useWeapon, repairQuote, wearShare } from '../src/sim/index.ts';
+import { ENEMIES, act, armorOf, makeHealth, makeShelter, makeTool, parseShelter, serializeShelter, slotDurability, strikeHero, useWeapon, repairQuote, wearShare, badAction, makeFight, stock, syncWear } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 12, 12);
 const built = (level: number) => ({ level, queue: [], headEndsAt: null, ready: {} });
@@ -95,4 +95,21 @@ test('труба и самопал чинятся по рецепту', () => {
     const q = repairQuote(s, { item });
     assert.deepEqual(q.ok && q.cost, { res_iron: 1 }, item);
   }
+});
+
+test('ремнабор в вылазке: сначала списывается износ боя, потом возвращается 40%', () => {
+  const s = hero();
+  s.storage.add('kit_repair', 1);
+  const f = makeFight(s, []);
+  const max = slotDurability(s, 'body')!.max;
+  f.wear.armor = 30;
+  f.s.wardrobe.left.body = max - 30;
+  act(s, { t: 'repair_kit', slot: 'body', wear: { ...f.wear } }, T0);
+  syncWear(f, s);
+  assert.equal(slotDurability(s, 'body')!.left, max - 30 + Math.ceil(max * 0.4) > max ? max : max - 30 + Math.ceil(max * 0.4));
+  assert.deepEqual(slotDurability(f.s, 'body'), slotDurability(s, 'body'));
+  assert.deepEqual(f.wear, { weapon1: 0, weapon2: 0, armor: 0 });
+  assert.equal(stock(f, 'kit_repair'), 0);
+  assert.equal(badAction({ t: 'repair_kit', slot: 'body', wear: { weapon1: -1, weapon2: 0, armor: 0 } }) === null, false);
+  assert.equal(badAction({ t: 'repair_kit', slot: 'body' }), null);
 });

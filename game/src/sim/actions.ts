@@ -57,7 +57,8 @@ export type Action =
   | { t: 'fight_start' }
   | { t: 'loot'; spot: number }
   | { t: 'loot_body' }
-  | { t: 'repair_kit'; slot: GearSlot }
+  /** wear — износ, набранный в бою к этому мигу (ремнабор в вылазке) */
+  | { t: 'repair_kit'; slot: GearSlot; wear?: { weapon1: number; weapon2: number; armor: number } }
   | { t: 'stash_put'; item: string; n: number }
   | { t: 'stash_take'; item: string; n: number }
   /** торговый терминал: купить у торговца, продать со склада */
@@ -171,6 +172,13 @@ const isSpot = (v: unknown): v is Spot => {
     && Number.isInteger(p.rot) && p.rot >= 0 && p.rot <= 3
 }
 
+const count = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10_000
+/** износ из боя: по двум оружейным слотам и общий по броне */
+const isWear = (v: unknown): boolean => {
+  const w = v as Record<string, unknown> | null
+  return !!w && typeof w === 'object' && count(w.weapon1) && count(w.weapon2) && count(w.armor)
+}
+
 /** Проверка формы действия, пришедшего по сети. null — годится. */
 export function badAction(a: unknown): string | null {
   if (typeof a !== 'object' || a === null) return 'не объект'
@@ -236,9 +244,7 @@ export function badAction(a: unknown): string | null {
     case 'loot':
       return Number.isInteger(x.spot) && (x.spot as number) >= 0 && (x.spot as number) < LOOT_SPOTS.length ? null : 'обыск'
     case 'fight_end': {
-      const count = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10_000
-      const w = x.wear as Record<string, unknown> | null
-      if (!w || !count(w.weapon1) || !count(w.weapon2) || !count(w.armor) || typeof x.dead !== 'boolean') return 'бой'
+      if (!isWear(x.wear) || typeof x.dead !== 'boolean') return 'бой'
       const used = x.used as Record<string, unknown> | null
       const ok = !!used && typeof used === 'object' && Object.entries(used).every(([id, n]) => (id === AMMO || Object.values(HEAL_ITEM).includes(id as 'med_kit')) && count(n))
       return ok && (x.quit === undefined || typeof x.quit === 'boolean') ? null : 'бой'
@@ -249,7 +255,7 @@ export function badAction(a: unknown): string | null {
       return ok ? null : 'ремонт'
     }
     case 'repair_kit':
-      return (GEAR_SLOTS as readonly string[]).includes(x.slot as string) ? null : 'слот'
+      return (GEAR_SLOTS as readonly string[]).includes(x.slot as string) && (x.wear === undefined || isWear(x.wear)) ? null : 'слот'
     case 'stash_put':
     case 'stash_take':
       return has(RESOURCES, x.item) && Number.isInteger(x.n) && (x.n as number) > 0 ? null : 'ящик'
@@ -423,6 +429,7 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'fight_end', items }
     }
     case 'repair_kit':
+      if (a.wear) applyFightWear(s, a.wear, false)
       return { t: 'repair_kit', ...useRepairKit(s, a.slot) }
     case 'stash_put':
       return { t: 'stash_put', ...stashPut(s, a.item, a.n) }

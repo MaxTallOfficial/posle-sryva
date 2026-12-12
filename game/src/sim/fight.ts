@@ -58,6 +58,12 @@ export function held(f: Fight): { id: string; loaner: boolean } {
 
 export const stock = (f: Fight, item: string): number => f.s.storage.count(item as never) - (f.used[item] ?? 0)
 
+/** Ремнабор посреди боя: износ уже списан в сохранение действием repair_kit — бой берёт прочность оттуда и считает заново. */
+export function syncWear(f: Fight, s: Shelter): void {
+  f.s.wardrobe.left = { ...s.wardrobe.left }
+  f.wear = { weapon1: 0, weapon2: 0, armor: 0 }
+}
+
 export const alive = (f: Fight): Foe[] => f.foes.filter((x) => x.hp > 0)
 
 /** Пустые оружейные слоты перед вылазкой: лучшее из того, что лежит (ближнее — в первый, огнестрел — во второй). */
