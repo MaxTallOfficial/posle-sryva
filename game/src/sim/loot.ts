@@ -3,6 +3,10 @@
 import type { Shelter } from './save.ts'
 import { bagSize } from './look.ts'
 import type { ResourceId, Yield } from './data.ts'
+import { gearStats } from './gear.ts'
+import { HEAL_ITEM, AMMO } from './fight.ts'
+import { KIT_ID } from './wear.ts'
+import { RESOURCES } from './content.ts'
 
 type Row = [weight: number, items: ResourceId[], min: number, max: number]
 
@@ -47,7 +51,35 @@ export const bagUsed = (bag: Yield): number => Object.entries(bag).reduce((a, [i
 export const LOOT_AFTER = 3000
 const LOOT_REFILL = 2 * 3600_000
 
-export interface Sortie { at: number; bag: Yield; searched: number[] }
+/** pockets — что взято из карманов (Сценарии — правила: 4 стопки расходников) */
+export interface Sortie { at: number; bag: Yield; searched: number[]; pockets?: Yield }
+
+export const POCKETS = 4
+
+/** Что берётся с собой: пока в «Сборах» карманы не выбирают, по очереди — лечение, патроны, еда, ремнабор, состав. */
+function fillPockets(s: Shelter): Yield {
+  const gun = [s.wardrobe.equipped.weapon1, s.wardrobe.equipped.weapon2].some((id) => id && gearStats(id)?.mag !== undefined)
+  const food = Object.values(RESOURCES).filter((r) => r.use?.food).map((r) => r.id as ResourceId)
+    .sort((a, b) => s.storage.count(b) - s.storage.count(a))[0]
+  const order = [HEAL_ITEM.bandage, HEAL_ITEM.medkit, ...(gun ? [AMMO] : []), food, KIT_ID, 'med_tonic'] as ResourceId[]
+  const pockets: Yield = {}
+  for (const id of order) {
+    const n = Math.min(s.storage.count(id), stack(id))
+    if (n > 0 && Object.keys(pockets).length < POCKETS && s.storage.take({ [id]: n } as Yield)) pockets[id] = n
+  }
+  return pockets
+}
+
+/** Расход в вылазке: из карманов; вне вылазки или в старой записи — со склада. */
+export function spendCarried(s: Shelter, id: ResourceId, n: number): boolean {
+  const pockets = s.sortie?.pockets
+  if (!pockets) return s.storage.take({ [id]: n } as Yield)
+  const has = pockets[id] ?? 0
+  if (has < n) return false
+  if (has === n) delete pockets[id]
+  else pockets[id] = has - n
+  return true
+}
 
 export const startSortie = (s: Shelter, now: number): void => {
   // прошлую вылазку оборвали (закрыли игру) — это уход: найденное остаётся лежать там
@@ -59,7 +91,7 @@ export const startSortie = (s: Shelter, now: number): void => {
     s.looted = []
     s.lootLeft = {}
   }
-  s.sortie = { at: now, bag: {}, searched: [] }
+  s.sortie = { at: now, bag: {}, searched: [], pockets: fillPockets(s) }
 }
 
 const addTo = (to: Yield, items: Yield): void => {
@@ -135,8 +167,16 @@ export function endSortie(s: Shelter, how: 'exit' | 'dead' | 'quit'): Yield {
   const run = s.sortie
   if (!run) return {}
   s.sortie = null
-  if (how === 'dead') s.body = some(run.bag) ? run.bag : null
-  else if (how === 'quit' && some(run.bag)) {
+  const pockets = run.pockets ?? {}
+  if (how === 'dead') {
+    // остаток карманов выпадает вместе с рюкзаком
+    const body = { ...run.bag }
+    addTo(body, pockets)
+    s.body = some(body) ? body : null
+    return {}
+  }
+  s.storage.addAll(pockets)
+  if (how === 'quit' && some(run.bag)) {
     const body = s.body ?? {}
     addTo(body, run.bag)
     s.body = body

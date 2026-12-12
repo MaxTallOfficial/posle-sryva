@@ -1,4 +1,4 @@
-import { LOOT_SPOTS, endSortie, search, startSortie, takeBody, type SpotLoot } from './loot.ts'
+import { LOOT_SPOTS, endSortie, search, spendCarried, startSortie, takeBody, type SpotLoot } from './loot.ts'
 // Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
 // сервер применяет то же действие этим же кодом и сверяет итог: так добычу, износ и таймеры считает сервер,
 // а не присланное сохранение. Здесь нет ни часов, ни Math.random: время — в действии, случай — из shelter.rng.
@@ -460,12 +460,14 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     case 'loot_body':
       return { t: 'loot', ...takeBody(s) }
     case 'fight_end': {
+      // сначала расход из карманов, потом остаток — на тело или на склад
+      for (const [id, n] of Object.entries(a.used)) {
+        const has = s.sortie?.pockets ? s.sortie.pockets[id as ResourceId] ?? 0 : s.storage.count(id as ResourceId)
+        const take = Math.min(n, has)
+        if (take > 0) spendCarried(s, id as ResourceId, take)
+      }
       const items = endSortie(s, a.dead ? 'dead' : a.quit ? 'quit' : 'exit')
       applyFightWear(s, a.wear, a.dead)
-      for (const [id, n] of Object.entries(a.used)) {
-        const take = Math.min(n, s.storage.count(id as ResourceId))
-        if (take > 0) s.storage.take({ [id]: take } as Partial<Record<ResourceId, number>>)
-      }
       return { t: 'fight_end', items }
     }
     case 'repair_kit':

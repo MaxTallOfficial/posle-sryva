@@ -15,6 +15,7 @@ export function holdings(s: Shelter): Map<string, number> {
   for (const [id, n] of Object.entries(s.stash)) add(id, n)
   for (const id of Object.values(s.wardrobe.equipped)) if (id) add(id, 1)
   for (const t of s.base.tools) add(t.def, 1)
+  for (const [id, n] of Object.entries(s.sortie?.pockets ?? {})) add(id, n ?? 0)
   return m
 }
 

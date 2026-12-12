@@ -223,7 +223,7 @@ export function parseShelter(text: string, now: number): ParseResult {
       calendar: raw.calendar === undefined ? makeCalendar() : readCalendar(raw.calendar),
       repair: raw.repair === undefined ? null : readRepair(raw.repair),
       // вылазка: чего в записях нет — того нет; вещь убранного мода из рюкзака выпадает
-      sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched) } : null,
+      sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched), ...(isRecord(raw.sortie.pockets) ? { pockets: readBag(raw.sortie.pockets) } : {}) } : null,
       body: isRecord(raw.body) ? readBag(raw.body) : null,
       looted: readSpots(raw.looted),
       lootLeft: isRecord(raw.lootLeft) ? Object.fromEntries(Object.entries(raw.lootLeft).filter(([, v]) => isRecord(v)).map(([k, v]) => [k, readBag(v as Record<string, unknown>)])) : {},

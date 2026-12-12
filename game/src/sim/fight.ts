@@ -60,7 +60,8 @@ export function held(f: Fight): { id: string; loaner: boolean } {
   return id ? { id, loaner: false } : { id: LOANER, loaner: true }
 }
 
-export const stock = (f: Fight, item: string): number => f.s.storage.count(item as never) - (f.used[item] ?? 0)
+export const stock = (f: Fight, item: string): number =>
+  (f.s.sortie?.pockets ? f.s.sortie.pockets[item as never] ?? 0 : f.s.storage.count(item as never)) - (f.used[item] ?? 0)
 
 /** Ремнабор посреди боя: износ уже списан в сохранение действием repair_kit — бой берёт прочность оттуда и считает заново. */
 export function syncWear(f: Fight, s: Shelter): void {

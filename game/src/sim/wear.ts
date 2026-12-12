@@ -3,6 +3,7 @@
 import { BUILDINGS, RECIPES, RESOURCES, TOOLS, type RecipeId, type ResourceId } from './content.ts'
 import { entries } from './storage.ts'
 import type { Shelter } from './save.ts'
+import { spendCarried } from './loot.ts'
 import type { GearSlot } from './wardrobe.ts'
 
 /** Полный ремонт: доля основного материала и времени крафта. */
@@ -124,7 +125,7 @@ export type KitResult = { ok: true; left: number } | { ok: false; reason: 'none'
 export function useRepairKit(s: Shelter, slot: GearSlot): KitResult {
   const d = slotDurability(s, slot)
   if (!d || d.left >= d.max) return { ok: false, reason: 'nothing' }
-  if (!s.storage.take({ [KIT_ID]: 1 } as Partial<Record<ResourceId, number>>)) return { ok: false, reason: 'none' }
+  if (!spendCarried(s, KIT_ID as ResourceId, 1)) return { ok: false, reason: 'none' }
   const left = Math.min(d.max, d.left + Math.ceil(d.max * KIT_SHARE))
   if (left >= d.max) delete s.wardrobe.left[slot]
   else s.wardrobe.left[slot] = left

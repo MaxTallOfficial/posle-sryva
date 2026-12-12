@@ -206,8 +206,8 @@ export class SortieScene {
     try {
       if (!this.ready) await this.load();
       for (const a of weaponsToArm(this.d.save.shelter)) this.d.save.act({ t: 'equip', item: a.item as never, slot: a.slot });
+      this.d.save.act({ t: 'fight_start' }); // сначала карманы, потом бой считает их
       this.fight = makeFight(this.d.save.shelter, FOES);
-      this.d.save.act({ t: 'fight_start' });
       const s = this.d.save.shelter;
       // большое не исчезает и после обыска
       // обысканный ящик не исчезает, а стоит открытый
