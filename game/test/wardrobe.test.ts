@@ -153,7 +153,7 @@ test('характеристики: броня считается по наде�
   assert.equal(packSlots(s), 5);
   assert.equal(speedFactor(s), 0.85);
   assert.equal(damageTaken(34, 17), 17);
-  assert.deepEqual(gearStats('wpn_machete'), { hit: 'slash', dmg: 16, rate: 1.2, durability: 100, pierce: 'light' });
+  assert.deepEqual(gearStats('wpn_machete'), { hit: 'slash', dmg: 16, rate: 1.2, range: 1.6, durability: 100, pierce: 'light' });
   assert.equal(gearStats('res_logs'), undefined);
 });
 

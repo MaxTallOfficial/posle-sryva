@@ -123,6 +123,9 @@
     "name": "Самопал",
     "sell": 60,
     "gear": {
+      "range": 7,
+      "rate": 1.5,
+      "durability": 150,
       "dmg": 14,
       "mag": 6
     }
@@ -136,6 +139,7 @@
     "sell": 15,
     "gear": {
       "hit": "blunt",
+      "range": 1.6,
       "dmg": 12,
       "rate": 1,
       "durability": 60,
@@ -147,6 +151,7 @@
     "sell": 22,
     "gear": {
       "hit": "slash",
+      "range": 1.6,
       "dmg": 16,
       "rate": 1.2,
       "durability": 100,
@@ -158,6 +163,7 @@
     "sell": 29,
     "gear": {
       "hit": "slash",
+      "range": 1.8,
       "dmg": 22,
       "rate": 0.8,
       "durability": 120,

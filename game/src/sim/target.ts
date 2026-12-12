@@ -1,6 +1,8 @@
 // Выбор цели атаки (design/Вылазки и бой.md §3 «Сектор атаки»). Чистые функции без графики:
 // отрисовка только читает номер цели и ставит кольцо, конуса на экране нет.
 
+import type { GearStats } from './registry.ts'
+
 export type WeaponKind = 'melee' | 'gun'
 
 /** Полная ширина сектора, градусы (числа стартовые, проверить в игре). */
@@ -14,6 +16,11 @@ export interface Point { x: number; z: number }
 export interface AimWeapon { kind: WeaponKind; range: number }
 /** visible: false — за стеной или крупным укрытием (считает сцена). */
 export interface AimMachine extends Point { id: number; visible: boolean }
+
+/** Оружие для прицела по характеристикам вещи: с магазином — огнестрел, иначе ближнее; без дальности цели не выбирают. */
+export function aimWeapon(g: GearStats | undefined): AimWeapon | null {
+  return g?.range === undefined ? null : { kind: g.mag === undefined ? 'melee' : 'gun', range: g.range }
+}
 
 const EPS = 1e-9
 const dist = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.z - a.z)

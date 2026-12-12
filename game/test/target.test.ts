@@ -1,7 +1,7 @@
 // Выбор цели (sim/target.ts): сектор, видимость, удержание, автоприцел телефона.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickTarget, autoAim, type AimMachine } from '../src/sim/index.ts';
+import { pickTarget, autoAim, aimWeapon, gearStats, type AimMachine } from '../src/sim/index.ts';
 
 const hero = { x: 0, z: 0 };
 const ahead = { x: 0, z: 1 };
@@ -39,4 +39,11 @@ test('телефон: на ближайшую со всех сторон, без
   assert.ok(a.dir.z < 0);
   assert.deepEqual(autoAim(hero, ahead, melee, []), { dir: ahead, target: null });
   assert.equal(autoAim(hero, ahead, melee, [at(1, 2.5, 90), at(2, 2, -90)], 1).target, 1);
+});
+
+test('дальности из Схемы крафтов 10.1: у всего оружия в игре есть дальность', () => {
+  const expected = { wpn_pipe: 1.6, wpn_machete: 1.6, wpn_fireaxe: 1.8, gun_zip_revolver: 7 };
+  for (const [id, range] of Object.entries(expected)) assert.equal(aimWeapon(gearStats(id))?.range, range, id);
+  assert.equal(aimWeapon(gearStats('gun_zip_revolver'))?.kind, 'gun');
+  assert.equal(aimWeapon(gearStats('wpn_pipe'))?.kind, 'melee');
 });

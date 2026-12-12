@@ -42,6 +42,8 @@ export interface GearStats {
   rate?: number
   /** дробин за выстрел */
   pellets?: number
+  /** дальность, м: для выбора цели (Схема крафтов 10.1) */
+  range?: number
   /** патронов в магазине */
   mag?: number
   /** прочность оружия */
@@ -603,7 +605,7 @@ function fnv(s: string): string {
   return (h >>> 0).toString(16).padStart(8, '0')
 }
 
-const GEAR_NUMBERS = { dmg: [0, 10000], rate: [0.05, 100], pellets: [1, 100], mag: [1, 1000], durability: [1, 100000], armor: [0, 1000], speed: [-1, 1], slots: [0, 100] } as const
+const GEAR_NUMBERS = { dmg: [0, 10000], rate: [0.05, 100], range: [0.5, 100], pellets: [1, 100], mag: [1, 1000], durability: [1, 100000], armor: [0, 1000], speed: [-1, 1], slots: [0, 100] } as const
 
 function readGear(errors: string[], where: string, v: unknown): GearStats | undefined {
   if (!isObj(v)) {
