@@ -5,10 +5,10 @@ const FILES = import.meta.glob<string>(
   '../../../art/export/icons/{res,tool,med,part,food,core,gun,wpn,ammo,kit,bat,thr,pack,ar,cl,seed,crop,herb,dye,bp,card,key}_*_128.png',
   { eager: true, query: '?url', import: 'default' },
 );
-/** вещь и файл значка названы по-разному; один пакет на все семена — временно */
+/** вещь и файл значка названы по-разному */
 const ALIAS: Record<string, string> = {
   bp_cloth: 'pack_cloth', bp_dural: 'pack_dural', bp_titan: 'pack_ti', bp_fragment: 'bp_scrap_1',
-  crop_potato: 'res_potato', crop_carrot: 'res_carrot', herb_chamomile: 'res_chamomile', seed_potato: 'res_seeds', seed_carrot: 'res_seeds',
+  crop_potato: 'res_potato', crop_carrot: 'res_carrot', herb_chamomile: 'res_chamomile',
 };
 
 export const itemArt = (id: string): string | undefined => FILES[`../../../art/export/icons/${ALIAS[id] ?? id}_128.png`];
