@@ -1,0 +1,695 @@
+// Окно «Гардероб», Интерфейс 2.0, вариант C: ui-lab/ui2 C_wardrobe, _outfit, _stats, C_s_wardrobe_item и их _pc.
+// Слева герой с комплектами, справа места надетого, вещи для выбранного места и карточка выбранной вещи.
+// Показано только то, что есть в sim: надеть и снять, разобрать и продать, комплекты и образы. Всё — действиями save.act.
+// Общая шапка, вкладки, кнопки и вопрос — классы склада (storage.css), своё — wardrobe.css.
+import {
+  ITEM_NAME, MAX_HP, RECIPES, RESOURCES, armorOf, damageTaken, entries, gearKind, gearSellPrice, gearStats,
+  outfitLimit, packSlots, slotBroken, slotDurability, slotsFor, speedFactor, wardrobeLevel, wearShare, WORN_SHARE,
+  GEAR_SLOTS, isFitSlot, isLocked, type GearKind, type GearSlot, type ResourceId, type Shelter,
+} from '../sim/index.ts';
+import type { Opened } from '../saveStore';
+import { device } from '../device';
+import { onPrefs, prefs } from './prefs';
+import heroFemale from '../../ui-lab/ui2/asset/hero_f.png?url';
+import heroMale from '../../ui-lab/ui2/asset/hero_m.png?url';
+import './theme.css';
+import './storage.css';
+import './wardrobe.css';
+
+// тексты черновые — вычитывает копирайтер (design/Голос игры.md)
+export const WT = {
+  title: 'Гардероб',
+  back: 'Назад',
+  close: 'Закрыть',
+  cr: 'кредитов',
+  tabs: { gear: 'Снаряжение', fit: 'Прикид' },
+  slot: {
+    helm: 'Голова', body: 'Корпус', boots: 'Ноги', pack: 'Рюкзак', weapon1: 'Оружие 1', weapon2: 'Оружие 2',
+    fit_head: 'Голова', fit_face: 'Лицо', fit_top: 'Верх', fit_bottom: 'Низ', fit_feet: 'Обувь', fit_acc: 'Аксессуар',
+  } satisfies Record<GearSlot, string>,
+  emptySlot: 'пусто',
+  nothing: 'Для этого места ничего нет',
+  worn: 'Надето',
+  wear: 'Надеть',
+  off: 'Снять',
+  dismantle: 'Разобрать',
+  sell: 'Продать',
+  takeOffFirst: 'Сначала сними',
+  noSale: 'Не продаётся',
+  keep: 'Оставить',
+  replace: 'Заменить',
+  askSell: (name: string, cr: number) => `${name} — продать за ${cr.toLocaleString('ru-RU')} кр.?`,
+  askDismantle: (name: string) => `${name} — разобрать?`,
+  noteSell: 'Обратно не вернуть.',
+  noteDismantle: 'Вернётся половина материалов.',
+  noteWorn: 'Вещь сейчас надета.',
+  sold: (name: string, cr: number) => `Продано: ${name.toLowerCase()}, +${cr.toLocaleString('ru-RU')} кр.`,
+  dismantled: (list: string) => `На склад: ${list}`,
+  locked: 'Вещь под замком',
+  fail: 'Не получилось',
+  sets: 'Комплекты',
+  outfits: 'Образы',
+  saveSet: 'Сохранить надетое как комплект',
+  saveOutfit: 'Сохранить надетое как образ',
+  setName: (n: number) => `Комплект ${n}`,
+  outfitName: (n: number) => `Образ ${n}`,
+  askReplace: (name: string) => `${name} — заменить надетым?`,
+  noteReplace: 'Что было сохранено, пропадёт.',
+  missing: (list: string) => `Нет в гардеробе: ${list}`,
+  all: 'Все свойства',
+  closeAll: 'Закрыть свойства',
+  hp: 'Здоровье',
+  armor: 'Броня',
+  cuts: 'режет',
+  damage: 'урона',
+  dmg1: 'Урон оружия 1',
+  speed: 'Скорость',
+  pack: 'Рюкзак',
+  places: (n: number) => `+${n} ${n % 10 === 1 && n % 100 !== 11 ? 'место' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'места' : 'мест'}`,
+  dmg: 'Урон',
+  became: 'станет',
+  broken: 'Сломано',
+  wornOut: 'На износе',
+  count: (n: number) => `${n} шт.`,
+  by: { armor: 'По броне', dmg: 'По урону', pack: 'По местам', name: 'По названию' },
+  keys: { back: 'Назад', tabs: 'Вкладки', drag: 'Перетащить', wear: 'Надеть' },
+  hero: 'Герой',
+  dash: '—',
+};
+
+export interface WardrobeDeps {
+  layer: HTMLElement;
+  save: Opened;
+  icon(id: string): string | undefined;
+  /** кто на подиуме; без него — героиня */
+  hero?(): 'female' | 'male';
+  changed(): void;
+  say(text: string): void;
+}
+
+export interface WardrobeWindow {
+  open(): void;
+  close(): void;
+  toggle(): void;
+  readonly isOpen: boolean;
+}
+
+type Tab = keyof typeof WT.tabs;
+type Row = { key: string; id: ResourceId; n: number; on: boolean };
+type Ask = { kind: 'sell' | 'dismantle' } | { kind: 'replace'; n: number } | null;
+
+const SLOTS: Record<Tab, GearSlot[]> = {
+  gear: ['helm', 'body', 'boots', 'pack', 'weapon1', 'weapon2'],
+  fit: GEAR_SLOTS.filter(isFitSlot),
+};
+/** сортировка на ПК зависит от того, что за место */
+const measureOf = (slot: GearSlot): 'armor' | 'dmg' | 'pack' => (slot.startsWith('weapon') ? 'dmg' : slot === 'pack' ? 'pack' : 'armor');
+const SORT_KEY = 'wardrobe.sort';
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const percent = (f: number) => {
+  const p = Math.round((f - 1) * 100);
+  return p ? `${p > 0 ? '+' : '−'}${Math.abs(p)}%` : '0%';
+};
+
+const svg = (s: number, body: string, box = '0 0 32 32') => `<svg width="${s}" height="${s}" viewBox="${box}" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  back: svg(20, '<path d="M14 6L4 16l10 10v-6.4h14v-7.2H14z" fill="#DCE4EC"/>'),
+  close: svg(16, '<path d="M7 9.4L9.4 7 16 13.6 22.6 7 25 9.4 18.4 16l6.6 6.6-2.4 2.4-6.6-6.6L9.4 25 7 22.6l6.6-6.6z" fill="#DCE4EC"/>'),
+  coin: svg(18, '<ellipse cx="16" cy="18.4" rx="12" ry="10.6" fill="#A8661C"/><ellipse cx="16" cy="15.6" rx="12" ry="10.6" fill="#FFC24D"/><ellipse cx="16" cy="15.6" rx="8.4" ry="7.2" fill="none" stroke="#E0952B" stroke-width="1.6"/><path d="M11.6 17.6a4.4 4.4 0 0 1 8.8 0" stroke="#6E3F0E" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+  shield: (s: number) => svg(s, '<path d="M16 3l11 4v8c0 7-4.6 11.4-11 14C9.6 26.4 5 22 5 15V7z" fill="#A8B5C3"/><path d="M16 3v26C9.6 26.4 5 22 5 15V7z" fill="#7F8DA0"/>'),
+};
+
+// рисунки мест и вещей из макета: у вещи без значка — рисунок её вида
+const INK = '<g stroke="#06090D" stroke-width="1.1" stroke-linejoin="round">';
+const SHAPE: Partial<Record<GearKind, string>> = {
+  helm: `${INK}<path d="M4 21.5c0-8 5.3-13.5 12-13.5s12 5.5 12 13.5z" fill="#C9A23A"/><path d="M16 8c6.6 0 12 5.5 12 13.5h-8c0-7-1.6-11.6-4-13.5z" fill="#000" opacity=".22" stroke="none"/><path d="M2 21.5h28l-1.5 3.4H3.5z" fill="#7E6A2A"/><path d="M14 8.2l2-2.4 2 2.4v13.3h-4z" fill="#8D959E"/><path d="M7.2 12.8l3.4 1.2v7.5H6.6zM24.8 12.8l-3.4 1.2v7.5h4.8z" fill="#8D959E"/></g>`,
+  body: `${INK}<path d="M9 4.5l7 2.5 7-2.5 5 3-1.6 7.5.6 13.5H5l.6-13.5L4 7.5z" fill="#5D5844"/><path d="M8.2 11.5h15.6l-.4 4.6H8.6zM8.4 16h15.2l-.3 4.6H8.7zM8.6 20.5h14.8l-.3 4.6H8.9z" fill="#B7C2CC"/><path d="M10 4.3l6 2.4 6-2.4 1.6 3.4-7.6 2.9-7.6-2.9z" fill="#B7C2CC"/></g>`,
+  boots: `${INK}<path d="M6 3.5h9v13.5l9.6 3.6c2.4.9 3.4 2.4 3.4 4.4V27H6z" fill="#3A3F4A"/><path d="M5 25.5h24v4H5z" fill="#1B1F26"/><path d="M8 4.5h8.4c.8 3.6.8 9-.2 13H8.6c-1.2-4-1.4-9.4-.6-13z" fill="#7C8AA8"/><path d="M21.6 19.5c2.8.6 5 2 5.8 4.4l-5.8.4z" fill="#7C8AA8"/></g>`,
+  pack: `${INK}<path d="M12 8V5h8v3" fill="none" stroke="#8A7A58" stroke-width="2.4"/><path d="M7 12c0-3 3-5 9-5s9 2 9 5l1 16H6z" fill="#CDB98E"/><path d="M10 18h12v7H10z" fill="#A8946A"/></g>`,
+  weapon: `${INK}<path d="M4 24l4 4 7-7-4-4z" fill="#5C4632"/><path d="M11 17l4 4L29 7V3h-4z" fill="#B7C2CC"/></g>`,
+  fit_head: `${INK}<path d="M5 20c0-8 4.8-13 11-13s11 5 11 13z" fill="#4E7FA8"/><path d="M4 19h24v6H4z" fill="#3A6488"/><circle cx="16" cy="5.4" r="2.6" fill="#E8EDF2"/></g>`,
+  fit_face: `${INK}<path d="M9 10.5c2.4-2.6 4.6-3.6 7-3.6s4.6 1 7 3.6l-1 9.6c-1.4 3-3.6 4.4-6 4.4s-4.6-1.4-6-4.4z" fill="#C9D0D6"/><circle cx="7" cy="18" r="5" fill="#3E4650"/><circle cx="25" cy="18" r="5" fill="#3E4650"/><path d="M13.4 21h5.2v4.6h-5.2z" fill="#5D6670"/></g>`,
+  fit_top: `${INK}<path d="M11 4l5 3 5-3 6 3 3 15-4 1-1.4-8.6V29H7.4V14.4L6 23l-4-1L5 7z" fill="#6B7A4A"/><path d="M11 4l5 6 5-6 1.6 2.4L16 13 9.4 6.4z" fill="#4B5734"/></g><path d="M9.6 17h4M18.4 17h4" stroke="#C6A24A" stroke-width="1.6"/>`,
+  fit_bottom: `${INK}<path d="M7 4h18l2 25h-7.6L16 13l-3.4 16H5z" fill="#3E4B5C"/><path d="M7 4h18v3.6H7z" fill="#2C3643"/><path d="M6.4 14h5v6h-5.6zM26 14h-5v6h5.6z" fill="#4E5D70"/></g>`,
+  fit_feet: `${INK}<path d="M3 15c3 0 5-2 6.4-5l9.6 6.6c3 1.6 7 2 9.4 3.4 1.6 1 1.6 3.6 1.6 5.6H3z" fill="#E6E9EC"/><path d="M3 23.4h27v4.4H3z" fill="#C64B3C"/></g>`,
+  fit_acc: `${INK}<path d="M9.5 2h13l-1.4 8.5h-10.2zM10.9 21.5h10.2l1.4 8.5h-13z" fill="#7A5C3E"/><circle cx="16" cy="16" r="10" fill="#C9D2DB"/><circle cx="16" cy="16" r="7.2" fill="#16202A"/></g><path d="M16 10.4V16l4 2.4" stroke="#F2F6FA" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+};
+
+// значки снаряжения, которых нет в общем наборе значков игры (файлы рюкзаков названы по старым ключам)
+const FILES = import.meta.glob<string>('../../../art/export/icons/{wpn_,gun_,pack_,ar_,cl_}*_128.png', { eager: true, query: '?url', import: 'default' });
+const ART: Record<string, string> = { bp_cloth: 'pack_cloth', bp_dural: 'pack_dural', bp_titan: 'pack_ti' };
+const artUrl = (id: string): string | undefined => FILES[`../../../art/export/icons/${ART[id] ?? id}_128.png`];
+
+export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
+  const back = document.createElement('div');
+  back.className = 'sw-back';
+  back.hidden = true;
+  const box = document.createElement('div');
+  box.className = 'sw wd';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', WT.title);
+  back.append(box);
+  d.layer.append(back);
+  back.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+  let tab: Tab = 'gear';
+  const slotOf: Record<Tab, GearSlot> = { gear: 'body', fit: 'fit_top' };
+  let picked: string | null = null;
+  let full = false; // карточка запасной вещи раскрыта: разобрать и продать
+  let ask: Ask = null;
+  let stats = false;
+  let byName = loadSort();
+  const s = (): Shelter => d.save.shelter;
+
+  function loadSort(): boolean {
+    try {
+      return localStorage.getItem(SORT_KEY) === 'name';
+    } catch {
+      return false;
+    }
+  }
+
+  // ---------- размер и устройство ----------
+  const layout = () => {
+    // раскладке ПК нужно окно: в маленьком и с мышью остаётся телефонная
+    const pc = !device.touch && innerWidth >= 1000 && innerHeight >= 600;
+    const [w, h] = pc ? [1280, 720] : [844, 390];
+    // не меньше 1: цели не мельче 44 px даже в маленьком окне
+    const scale = Math.max(1, Math.min(1.6, innerWidth / w, innerHeight / h) * (prefs.ui / 100));
+    back.style.setProperty('--s', scale.toFixed(4));
+    box.classList.toggle('pc', pc);
+  };
+  const relayout = () => {
+    layout();
+    if (!back.hidden) render();
+  };
+  addEventListener('resize', relayout);
+  device.onChange(relayout);
+  onPrefs(layout);
+  layout();
+
+  // ---------- вещи ----------
+  const nameOf = (id: string) => ITEM_NAME[id as ResourceId] ?? id;
+  const kindOf = (slot: GearSlot): GearKind => (slot === 'weapon1' || slot === 'weapon2' ? 'weapon' : slot);
+  /** что лежит запасом: в гардеробе, а пока он не построен — на складе */
+  const stock = (): [string, number][] => (wardrobeLevel(s()) > 0 ? Object.entries(s().wardrobe.items) : entries(s().storage.snapshot()) as [string, number][]);
+  const measure = (id: string, m: 'armor' | 'dmg' | 'pack') => {
+    const g = gearStats(id);
+    return (m === 'armor' ? g?.armor : m === 'dmg' ? g?.dmg : g?.slots) ?? 0;
+  };
+
+  function rows(slot: GearSlot): Row[] {
+    const kind = kindOf(slot);
+    const order = Object.keys(RESOURCES);
+    const spare: Row[] = stock()
+      .filter(([id, n]) => n > 0 && Object.hasOwn(RESOURCES, id) && gearKind(id) === kind)
+      .map(([id, n]) => ({ key: id, id: id as ResourceId, n, on: false }));
+    spare.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    if (box.classList.contains('pc')) {
+      const m = measureOf(slot);
+      spare.sort((a, b) => (byName || isFitSlot(slot) ? nameOf(a.id).localeCompare(nameOf(b.id), 'ru') : measure(b.id, m) - measure(a.id, m)));
+    }
+    const on = s().wardrobe.equipped[slot] as ResourceId | undefined;
+    return on ? [{ key: `on:${slot}`, id: on, n: 1, on: true }, ...spare] : spare;
+  }
+
+  const pic = (id: string, size: number) => {
+    const u = d.icon(id) ?? artUrl(id);
+    if (u) return `<img src="${u}" alt="" draggable="false">`;
+    const kind = gearKind(id);
+    return svg(size, (kind && SHAPE[kind]) || '');
+  };
+  // тира у снаряжения в данных нет — все плашки нейтральные
+  const plate = (id: string) => `<span class="sw-plate" style="--q:var(--ui-tier-0)">${pic(id, 28)}</span>`;
+
+  /** доля прочности копии: у надетой — из слота, у запасной — той, что уйдёт следующей */
+  function wearMark(row: Row, slot: GearSlot): string {
+    const dur = row.on ? slotDurability(s(), slot) : undefined;
+    const share = row.on ? (dur ? dur.left / dur.max : 1) : wearShare(s(), row.id);
+    if (share <= 0) return `<span class="wd-bad">${WT.broken}</span>`;
+    return share < WORN_SHARE ? `<span class="wd-bad">${WT.wornOut}</span>` : '';
+  }
+
+  function rowHtml(row: Row, slot: GearSlot): string {
+    const g = gearStats(row.id);
+    const sub = [
+      g?.speed ? `${WT.speed} <span class="m">${percent(1 + g.speed)}</span>` : '',
+      row.n > 1 ? WT.count(row.n) : '',
+      wearMark(row, slot),
+    ].filter(Boolean).join(' · ');
+    const value = g?.armor ? `<span class="wd-value" aria-label="${WT.armor}: +${g.armor}">${ICON.shield(16)}<span class="m">+${g.armor}</span></span>`
+      : g?.dmg ? `<span class="wd-value">${WT.dmg} <span class="m">${g.dmg}</span></span>`
+        : g?.slots ? `<span class="wd-value">${WT.places(g.slots)}</span>` : '';
+    const on = row.key === picked;
+    return `<button type="button" class="wd-row${on ? ' on' : ''}" data-row="${esc(row.key)}" aria-pressed="${on}">${plate(row.id)}
+      <span class="wd-name"><b>${esc(nameOf(row.id))}</b>${sub ? `<small>${sub}</small>` : ''}</span>${value}<span class="wd-state">${row.on ? WT.worn : ''}</span></button>`;
+  }
+
+  // ---------- свойства ----------
+  interface Sheet { armor: number; dmg: number | undefined; speed: number; pack: number }
+  /** свойства надетого; swap — что было бы, надень эту вещь (считает тот же sim) */
+  function sheet(swap?: { slot: GearSlot; id: string }): Sheet {
+    let sh = s();
+    if (swap) {
+      const equipped = { ...sh.wardrobe.equipped, [swap.slot]: swap.id };
+      const left = { ...sh.wardrobe.left };
+      delete left[swap.slot];
+      sh = { ...sh, wardrobe: { ...sh.wardrobe, equipped, left } } as Shelter;
+    }
+    const w = sh.wardrobe.equipped.weapon1;
+    return { armor: armorOf(sh), dmg: w && !slotBroken(sh, 'weapon1') ? gearStats(w)?.dmg : undefined, speed: speedFactor(sh), pack: packSlots(sh) };
+  }
+  const cut = (armor: number) => `${Math.round(100 - damageTaken(100, armor))}%`;
+  const tone = (a: number, b: number) => (b > a ? 'up' : 'down');
+  const change = (a: string, b: string, t: string) =>
+    a === b ? `<span class="m">${a}</span>` : `<span class="wd-change" aria-label="${a}, ${WT.became} ${b}"><span class="m">${a}</span><i>→</i><b class="m ${t}">${b}</b></span>`;
+
+  function compare(sel: Row | undefined) {
+    const now = sheet();
+    const next = sel && !sel.on && tab === 'gear' ? sheet({ slot: slotOf.gear, id: sel.id }) : now;
+    return { now, next };
+  }
+
+  function statsPanel(sel: Row | undefined) {
+    const { now, next } = compare(sel);
+    const row = (k: string, v: string, note = '') => `<div class="wd-prop"><div><span>${k}</span>${note}</div><div>${v}</div></div>`;
+    const cuts = now.armor === next.armor ? `<span class="m">${cut(now.armor)}</span>`
+      : `<span class="m">${cut(now.armor)}</span> → <span class="m ${tone(now.armor, next.armor)}">${cut(next.armor)}</span>`;
+    const dmg = (v: number | undefined) => (v === undefined ? WT.dash : String(v));
+    return `<section class="wd-stats" aria-label="${WT.all}">
+      <header><h2>${WT.all}</h2><span>${sel ? esc(nameOf(sel.id)) : ''}</span><button type="button" class="sw-ico" data-act="stats" aria-label="${WT.closeAll}">${ICON.close}</button></header>
+      ${row(WT.hp, `<span class="m">${MAX_HP}</span>`)}
+      ${row(WT.armor, change(String(now.armor), String(next.armor), tone(now.armor, next.armor)), `<small>${WT.cuts} ${cuts} ${WT.damage}</small>`)}
+      ${row(WT.dmg1, change(dmg(now.dmg), dmg(next.dmg), tone(now.dmg ?? 0, next.dmg ?? 0)))}
+      ${row(WT.speed, change(percent(now.speed), percent(next.speed), tone(now.speed, next.speed)))}
+      ${row(WT.pack, change(WT.places(now.pack), WT.places(next.pack), tone(now.pack, next.pack)))}
+    </section>`;
+  }
+
+  /** ПК: крупная «Броня» и две строки слева */
+  function summary(sel: Row | undefined) {
+    const { now, next } = compare(sel);
+    const arrow = now.armor === next.armor ? '' : `<i>→</i><b class="m ${tone(now.armor, next.armor)}">${next.armor}</b>`;
+    return `<div class="wd-sum">
+      <div><small>${WT.armor}</small><div class="wd-big"><h2>${now.armor}</h2>${arrow}</div><span>${WT.cuts} <span class="m">${cut(next.armor)}</span> ${WT.damage}</span></div>
+      <div><small>${WT.dmg1}</small><span class="m">${now.dmg ?? WT.dash}</span></div>
+      <div><small>${WT.speed}</small><span class="m">${percent(now.speed)}</span></div>
+      <button type="button" class="sw-link" data-act="stats">${WT.all}</button>
+    </div>`;
+  }
+
+  // ---------- комплекты и образы ----------
+  const same = (saved: Partial<Record<GearSlot, string>>, fit: boolean) =>
+    GEAR_SLOTS.filter((x) => isFitSlot(x) === fit).every((x) => !saved[x] || s().wardrobe.equipped[x] === saved[x]);
+
+  function looks(kind: 'sets' | 'outfits') {
+    const limit = outfitLimit(wardrobeLevel(s()));
+    if (!limit) return '';
+    const fit = kind === 'outfits';
+    const list = s().wardrobe[kind].slice(0, limit);
+    const name = fit ? WT.outfitName : WT.setName;
+    const saved = list.map((o, i) => (o ? `<button type="button" data-look="${kind}" data-n="${i}" aria-pressed="${same(o, fit)}" aria-label="${name(i + 1)}">${i + 1}</button>` : '')).join('');
+    const free = Array.from({ length: limit }, (_, i) => i).find((i) => !list[i]);
+    return `<div class="wd-looks"><span>${fit ? WT.outfits : WT.sets}</span><div>${saved}<button type="button" class="wd-add" data-save="${kind}" data-n="${free ?? ''}" aria-label="${fit ? WT.saveOutfit : WT.saveSet}" ${free === undefined ? 'disabled' : ''}>+</button></div></div>`;
+  }
+
+  // ---------- герой ----------
+  function hero() {
+    const worn = s().wardrobe.equipped;
+    const [head, torso]: GearSlot[] = tab === 'gear' ? ['helm', 'body'] : ['fit_head', 'fit_top'];
+    const src = d.hero?.() === 'male' ? heroMale : heroFemale;
+    return `<div class="wd-figure"><i class="wd-podium" aria-hidden="true"></i><img src="${src}" alt="${WT.hero}" draggable="false">${worn[head] ? '<i class="wd-on head" aria-hidden="true"></i>' : ''}${worn[torso] ? '<i class="wd-on torso" aria-hidden="true"></i>' : ''}</div>`;
+  }
+
+  // ---------- карточка ----------
+  const sellPrice = (id: ResourceId) => (RESOURCES[id].unique ? null : gearSellPrice(id, wearShare(s(), id)));
+  const canDismantle = (id: ResourceId) => !RESOURCES[id].unique && Object.hasOwn(RECIPES, id);
+  const askBlock = (title: string, note: string, yes: string) =>
+    `<div class="sw-ask" role="alertdialog"><b>${esc(title)}</b><span>${note}</span><div><button type="button" class="sw-no" data-act="no">${WT.keep}</button><button type="button" class="sw-go" data-act="yes">${yes}</button></div></div>`;
+
+  function card(sel: Row | undefined) {
+    const wrap = (inner: string, cls = '') => `<div class="wd-card${cls}">${inner}</div>`;
+    if (ask?.kind === 'replace') {
+      const name = (tab === 'fit' ? WT.outfitName : WT.setName)(ask.n + 1);
+      return wrap(askBlock(WT.askReplace(name), WT.noteReplace, WT.replace), ' ask');
+    }
+    if (!sel) return '';
+    const name = esc(nameOf(sel.id));
+    if (ask) {
+      const worn = sel.on ? `${WT.noteWorn} ` : '';
+      return wrap(ask.kind === 'sell'
+        ? askBlock(WT.askSell(nameOf(sel.id), sellPrice(sel.id) ?? 0), worn + WT.noteSell, WT.sell)
+        : askBlock(WT.askDismantle(nameOf(sel.id)), worn + WT.noteDismantle, WT.dismantle), ' ask');
+    }
+    const enter = box.classList.contains('pc') ? '<kbd>Enter</kbd>' : '';
+    const main = `<button type="button" class="sw-go" data-act="${sel.on ? 'off' : 'wear'}">${sel.on ? WT.off : WT.wear}${enter}</button>`;
+    if (tab === 'fit' || (!sel.on && !full)) return wrap(`<b class="wd-card-name">${name}</b>${main}`);
+    const price = sel.on ? null : sellPrice(sel.id);
+    const locked = !sel.on && isLocked(s(), sel.id);
+    const why = sel.on ? WT.takeOffFirst : locked ? WT.locked : price === null ? WT.noSale : '';
+    return wrap(`<button type="button" class="wd-break" data-act="dismantle" ${canDismantle(sel.id) ? '' : 'disabled'}>${WT.dismantle}</button>
+      <span class="wd-sell"><button type="button" data-act="sell" ${price === null || locked ? 'disabled' : ''}>${WT.sell}</button><small>${why}</small></span>${main}`, ' full');
+  }
+
+  // ---------- отрисовка ----------
+  function selected(list: Row[]): Row | undefined {
+    if (!list.some((r) => r.key === picked)) {
+      picked = list[0]?.key ?? null;
+      full = false;
+    }
+    return list.find((r) => r.key === picked);
+  }
+
+  function render() {
+    const pc = box.classList.contains('pc');
+    const slot = slotOf[tab];
+    const list = rows(slot);
+    const sel = selected(list);
+    const worn = s().wardrobe.equipped;
+    const scroll = box.querySelector('.wd-list')?.scrollTop ?? 0;
+
+    const tabs = `<div class="wd-tabs">${pc ? '<kbd>Q</kbd>' : ''}<div class="sw-tabs" role="tablist">${(Object.keys(WT.tabs) as Tab[])
+      .map((t) => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${t}" data-label="${WT.tabs[t]}"><span>${WT.tabs[t]}</span></button>`).join('')}</div>${pc ? '<kbd>E</kbd>' : ''}</div>`;
+    const slots = SLOTS[tab].map((x) => {
+      const id = worn[x];
+      const shape = x === 'pack' ? artUrl('bp_cloth') : x === 'weapon1' ? artUrl('gun_zip_revolver') : x === 'weapon2' ? artUrl('wpn_machete') : undefined;
+      const img = id ? pic(id, pc ? 36 : 26) : shape ? `<img src="${shape}" alt="" draggable="false">` : svg(pc ? 36 : 26, SHAPE[kindOf(x)] ?? '');
+      return `<button type="button" class="wd-slot${x === slot ? ' on' : ''}${id ? '' : ' empty'}" data-slot="${x}" aria-pressed="${x === slot}" aria-label="${WT.slot[x]}: ${id ? esc(nameOf(id)) : WT.emptySlot}">${img}${WT.slot[x]}</button>`;
+    }).join('');
+    const by = byName || isFitSlot(slot) ? WT.by.name : WT.by[measureOf(slot)];
+    const sort = pc ? `<div class="wd-sort">${tab === 'gear' ? `<button type="button" data-act="sort">${by} ▾</button>` : ''}</div>` : '';
+    const key = (k: string, label: string) => `<span><kbd>${k}</kbd> ${label}</span>`;
+
+    box.innerHTML = `
+      <header class="sw-top">
+        <button type="button" class="sw-ico" data-act="back" aria-label="${WT.back}">${ICON.back}</button>
+        <h1>${WT.title}</h1>
+        ${pc ? tabs : ''}
+        <span class="sw-right">
+          <span class="sw-cr" role="img" aria-label="${s().credits} ${WT.cr}">${ICON.coin}<b class="m">${num(s().credits)}</b></span>
+          <button type="button" class="sw-ico" data-act="close" aria-label="${WT.close}">${ICON.close}</button></span>
+      </header>
+      ${pc ? '' : tabs}
+      <div class="wd-main">
+        <div class="wd-left">
+          <div class="wd-upper">${pc && tab === 'gear' ? summary(sel) : ''}
+            <div class="wd-stage">${!pc && tab === 'gear' ? `<button type="button" class="sw-link" data-act="stats">${WT.all}</button>` : ''}${hero()}</div>
+          </div>
+          ${pc ? looks('sets') + looks('outfits') : looks(tab === 'fit' ? 'outfits' : 'sets')}
+        </div>
+        <div class="wd-right">
+          <div class="wd-slots">${slots}</div>
+          ${sort}
+          <div class="wd-list">${list.length ? list.map((r) => rowHtml(r, slot)).join('') : `<p class="wd-none">${WT.nothing}</p>`}</div>
+          ${card(sel)}
+        </div>
+      </div>
+      ${pc ? `<div class="sw-keys">${key('Esc', WT.keys.back)}<span><kbd>Q</kbd> <kbd>E</kbd> ${WT.keys.tabs}</span>${key('ЛКМ', WT.keys.drag)}${key('2×ЛКМ', WT.keys.wear)}</div>` : ''}
+      ${stats ? statsPanel(sel) : ''}`;
+
+    const listEl = box.querySelector<HTMLElement>('.wd-list');
+    if (listEl) {
+      listEl.scrollTop = scroll;
+      // карточка с вопросом выше — выбранная строка остаётся на виду
+      const row = listEl.querySelector<HTMLElement>('.wd-row.on');
+      if (row) {
+        const a = row.getBoundingClientRect(), b = listEl.getBoundingClientRect();
+        const over = a.bottom > b.bottom ? a.bottom - b.bottom : a.top < b.top ? a.top - b.top : 0;
+        listEl.scrollTop += over / scaleOf();
+      }
+    }
+  }
+
+  // ---------- действия ----------
+  function done(text?: string) {
+    d.save.save();
+    if (text) d.say(text);
+    d.changed();
+  }
+
+  /** надеть на выбранное место (или указанное — перетаскиванием) */
+  function wear(id: ResourceId, slot: GearSlot) {
+    const r = d.save.act({ t: 'equip', item: id, slot });
+    if (!r.ok) return d.say(WT.fail);
+    slotOf[tab] = slot;
+    picked = `on:${slot}`;
+    full = false;
+    done();
+  }
+
+  function takeOff(slot: GearSlot) {
+    const id = s().wardrobe.equipped[slot];
+    const r = d.save.act({ t: 'unequip', slot });
+    if (!r.ok || !id) return d.say(WT.fail);
+    picked = id;
+    full = true; // снял — дальше обычно продают или разбирают
+    done();
+  }
+
+  function remove(sel: Row, kind: 'sell' | 'dismantle') {
+    const slot = slotOf[tab];
+    const name = nameOf(sel.id);
+    if (kind === 'sell') {
+      const r = d.save.act({ t: 'sell_gear', item: sel.id });
+      if (!r.ok) return d.say(r.reason === 'locked' ? WT.locked : WT.fail);
+      return done(WT.sold(name, r.credits));
+    }
+    if (sel.on && !d.save.act({ t: 'unequip', slot }).ok) return d.say(WT.fail);
+    const r = d.save.act({ t: 'dismantle', item: sel.id });
+    if (!r.ok) return d.say(WT.fail);
+    done(WT.dismantled(entries(r.items).map(([res, n]) => `${nameOf(res).toLowerCase()} ${n}`).join(', ')));
+  }
+
+  function keep(kind: 'sets' | 'outfits', n: number) {
+    const r = d.save.act({ t: kind === 'sets' ? 'set_save' : 'outfit_save', n });
+    if (!r.ok) return d.say(WT.fail);
+    done();
+  }
+
+  function apply(kind: 'sets' | 'outfits', n: number) {
+    const r = d.save.act({ t: kind === 'sets' ? 'set_apply' : 'outfit_apply', n });
+    if (!r.ok) return d.say(WT.fail);
+    picked = null;
+    done(r.missing.length ? WT.missing(r.missing.map((id) => nameOf(id).toLowerCase()).join(', ')) : undefined);
+  }
+
+  function setTab(t: Tab) {
+    if (t === tab) return;
+    tab = t;
+    picked = null;
+    ask = null;
+    stats = false;
+    render();
+  }
+
+  /** шаг назад: вопрос → свойства → раскрытая карточка → закрыть */
+  function goBack() {
+    const sel = rows(slotOf[tab]).find((r) => r.key === picked);
+    if (ask) ask = null;
+    else if (stats) stats = false;
+    else if (full && !sel?.on) full = false;
+    else return close();
+    render();
+  }
+
+  // долгое нажатие (или правая кнопка) на комплекте или образе — заменить надетым
+  let wait = 0, held = false;
+  const release = () => clearTimeout(wait);
+  function offerReplace(b: HTMLElement) {
+    const t: Tab = b.dataset.look === 'outfits' ? 'fit' : 'gear';
+    if (t !== tab) {
+      tab = t;
+      picked = null;
+    }
+    stats = false;
+    ask = { kind: 'replace', n: Number(b.dataset.n) };
+    render();
+  }
+
+  // перетаскивание вещи на место (ПК)
+  let drag: { id: ResourceId; x: number; y: number; ghost: HTMLElement | null } | null = null;
+  let dragged = false;
+  const scaleOf = () => Number(back.style.getPropertyValue('--s')) || 1;
+  const slotAt = (e: PointerEvent) => (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('.wd-slot.drop');
+  function dragMove(e: PointerEvent) {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      const kind = gearKind(drag.id)!;
+      const to = slotsFor(kind);
+      const g = document.createElement('div');
+      g.className = 'wd-ghost';
+      g.innerHTML = `${plate(drag.id)}<div><b>${esc(nameOf(drag.id))}</b>${gearStats(drag.id)?.armor ? `<span>${WT.armor} <span class="m">+${gearStats(drag.id)!.armor}</span></span>` : ''}</div>`;
+      box.append(g);
+      drag.ghost = g;
+      dragged = true;
+      box.classList.add('drag');
+      for (const el of box.querySelectorAll<HTMLElement>('.wd-slot')) el.classList.toggle('drop', to.includes(el.dataset.slot as GearSlot));
+    }
+    drag.ghost.style.transform = `translate(${e.clientX / scaleOf()}px, ${e.clientY / scaleOf()}px)`;
+    for (const el of box.querySelectorAll('.wd-slot.over')) el.classList.remove('over');
+    slotAt(e)?.classList.add('over');
+  }
+  function dragEnd(e: PointerEvent) {
+    release();
+    const g = drag;
+    drag = null;
+    if (!g?.ghost) return;
+    const to = e.type === 'pointerup' ? slotAt(e)?.dataset.slot as GearSlot | undefined : undefined;
+    g.ghost.remove();
+    box.classList.remove('drag');
+    for (const el of box.querySelectorAll('.wd-slot.drop')) el.classList.remove('drop', 'over');
+    if (to) {
+      wear(g.id, to);
+      render();
+    }
+  }
+  addEventListener('pointermove', dragMove);
+  addEventListener('pointerup', dragEnd);
+  addEventListener('pointercancel', dragEnd);
+
+  box.addEventListener('pointerdown', (e) => {
+    const t = e.target as HTMLElement;
+    held = dragged = false;
+    release();
+    if (e.button !== 0) return;
+    const look = t.closest<HTMLElement>('[data-look]');
+    if (look) {
+      wait = window.setTimeout(() => {
+        held = true;
+        offerReplace(look);
+      }, 450);
+      return;
+    }
+    const row = box.classList.contains('pc') ? t.closest<HTMLElement>('[data-row]') : null;
+    if (!row) return;
+    const r = rows(slotOf[tab]).find((x) => x.key === row.dataset.row);
+    if (r && !r.on) drag = { id: r.id, x: e.clientX, y: e.clientY, ghost: null };
+  });
+  box.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const look = (e.target as HTMLElement).closest<HTMLElement>('[data-look]');
+    if (look) {
+      release();
+      offerReplace(look);
+    }
+  });
+
+  let last = { key: '', at: 0 };
+  box.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!b || b.disabled) return;
+    const { tab: t, slot, row, look, save, n, act } = b.dataset;
+    // после долгого нажатия и перетаскивания отпускание даёт ещё один click — его не считаем
+    if ((held || dragged) && e.detail !== 0) {
+      held = dragged = false;
+      return;
+    }
+    if (t) return setTab(t as Tab);
+    if (slot) {
+      slotOf[tab] = slot as GearSlot;
+      picked = null;
+      ask = null;
+    } else if (row) {
+      const r = rows(slotOf[tab]).find((x) => x.key === row);
+      if (!r) return;
+      const twice = box.classList.contains('pc') && last.key === row && e.timeStamp - last.at < 400;
+      last = { key: row, at: e.timeStamp };
+      ask = null;
+      if (twice && !r.on) wear(r.id, slotOf[tab]);
+      // повторное нажатие на выбранную запасную вещь раскрывает карточку: разобрать и продать
+      else if (picked === row) full = !full;
+      else {
+        picked = row;
+        full = false;
+      }
+    } else if (look) {
+      ask = null;
+      apply(look as 'sets' | 'outfits', Number(n));
+    } else if (save) keep(save as 'sets' | 'outfits', Number(n));
+    else if (act === 'close') return close();
+    else if (act === 'back') return goBack();
+    else if (act === 'stats') stats = !stats;
+    else if (act === 'no') ask = null;
+    else if (act === 'sort') {
+      byName = !byName;
+      try {
+        localStorage.setItem(SORT_KEY, byName ? 'name' : 'best');
+      } catch {
+        /* без хранилища выбор живёт до перезагрузки */
+      }
+    } else {
+      const sel = rows(slotOf[tab]).find((x) => x.key === picked);
+      if (act === 'yes' && ask?.kind === 'replace') {
+        const kind = tab === 'fit' ? 'outfits' : 'sets';
+        const at = ask.n;
+        ask = null;
+        keep(kind, at);
+      } else if (!sel) return;
+      else if (act === 'wear') wear(sel.id, slotOf[tab]);
+      else if (act === 'off') takeOff(slotOf[tab]);
+      else if (act === 'sell' || act === 'dismantle') ask = { kind: act };
+      else if (act === 'yes' && ask && ask.kind !== 'replace') {
+        const kind = ask.kind;
+        ask = null;
+        remove(sel, kind);
+      }
+    }
+    render();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (back.hidden) return;
+    if (e.code === 'Escape') {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      goBack();
+    } else if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) {
+      e.preventDefault();
+      setTab(tab === 'gear' ? 'fit' : 'gear');
+    } else if (e.code === 'Enter' && !e.repeat && !ask) {
+      // на кнопке Enter нажимает её саму; на строке вещи и вне кнопок — надеть или снять выбранное
+      const at = document.activeElement as HTMLElement | null;
+      if (at?.tagName === 'BUTTON' && box.contains(at) && !at.dataset.row) return;
+      const sel = rows(slotOf[tab]).find((x) => x.key === (at?.dataset.row ?? picked));
+      if (!sel) return;
+      e.preventDefault();
+      if (sel.on) takeOff(slotOf[tab]);
+      else wear(sel.id, slotOf[tab]);
+      render();
+    }
+  }, true);
+
+  function open() {
+    tab = 'gear';
+    slotOf.gear = 'body';
+    slotOf.fit = 'fit_top';
+    picked = null;
+    full = stats = false;
+    ask = null;
+    back.hidden = false;
+    document.body.classList.add('cw-open');
+    layout();
+    box.innerHTML = '';
+    render();
+  }
+  function close() {
+    if (back.hidden) return;
+    release();
+    drag?.ghost?.remove();
+    drag = null;
+    box.classList.remove('drag');
+    back.hidden = true;
+    document.body.classList.remove('cw-open');
+  }
+  return {
+    open,
+    close,
+    toggle: () => (back.hidden ? open() : close()),
+    get isOpen() {
+      return !back.hidden;
+    },
+  };
+}
