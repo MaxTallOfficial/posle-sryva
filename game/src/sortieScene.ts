@@ -12,8 +12,12 @@ import type { Scene } from '@babylonjs/core/scene';
 import mowerUrl from '../../art/export/mower.glb?url';
 import { Mower, loadMowerFaces } from './mower';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
-import supplyBoxUrl from '../../art/export/supply_box.glb?url';
 import containerUrl from '../../art/export/loot_container.glb?url';
+import fuseboxUrl from '../../art/export/loot_fusebox.glb?url';
+import cartonsUrl from '../../art/export/loot_boxes.glb?url';
+import vanUrl from '../../art/export/dump_van.glb?url';
+import evUrl from '../../art/export/dump_ev.glb?url';
+import wheelsUrl from '../../art/export/dump_wheels.glb?url';
 import fenceUrl from '../../art/export/fence_junkyard.glb?url';
 import gateUrl from '../../art/export/gate_junk_road.glb?url';
 import packUrl from '../../art/export/pack_cloth.glb?url';
@@ -78,15 +82,27 @@ const DEATH_PAUSE = 2.5;
 const LOOT_SEC = 2, LOOT_RADIUS = 1.6;
 /** ящики по номерам LOOT_SPOTS после трёх остовов; тело и выход */
 /** at — где стоять для обыска; модель и круги коллизии отдельно, если вещь большая */
-const BOXES: { at: Point; url: string; yaw: number; model?: Point; solid?: (Point & { r: number })[] }[] = [
+const BOXES: { at: Point; url: string; yaw: number; model?: Point; y?: number; solid?: (Point & { r: number })[] }[] = [
   { at: { x: CENTER.x - 9, z: CENTER.z - 7 }, url: toolboxUrl, yaw: 0.6 },
   { at: { x: CENTER.x + 8, z: CENTER.z - 8 }, url: toolboxUrl, yaw: -0.5 },
-  { at: { x: CENTER.x - 10, z: CENTER.z + 2 }, url: toolboxUrl, yaw: 1.5 },
-  { at: { x: CENTER.x + 10, z: CENTER.z - 1 }, url: supplyBoxUrl, yaw: -1.4 },
+  // электрощит на западном заборе, обыскивают спереди
+  { at: { x: CENTER.x - 11.4, z: CENTER.z + 2 }, url: fuseboxUrl, yaw: Math.PI / 2, y: 0.36, model: { x: CENTER.x - 12.5, z: CENTER.z + 2 },
+    solid: [{ x: CENTER.x - 12.5, z: CENTER.z + 2, r: 0.5 }] },
+  { at: { x: CENTER.x + 10, z: CENTER.z - 1 }, url: cartonsUrl, yaw: -1.4 },
   // морской контейнер лежит вдоль дальнего забора, обыскивают его с длинной стороны
   { at: { x: CENTER.x, z: CENTER.z - 8.4 }, url: containerUrl, yaw: Math.PI / 2, model: { x: CENTER.x, z: CENTER.z - 10.5 },
     solid: [-2, 0, 2].map((dx) => ({ x: CENTER.x + dx, z: CENTER.z - 10.5, r: 1.3 })) },
 ];
+/** остовы и колёса по краям Свалки: декор с кругами коллизии вдоль длинной стороны */
+const DECOR = [
+  { url: vanUrl, at: { x: CENTER.x - 8.5, z: CENTER.z + 9.5 }, yaw: 0.15, len: 5, r: 1.1 },
+  { url: evUrl, at: { x: CENTER.x + 9, z: CENTER.z + 8 }, yaw: -0.6, len: 4, r: 1 },
+  { url: wheelsUrl, at: { x: CENTER.x + 11, z: CENTER.z - 6 }, yaw: Math.PI / 2, len: 3, r: 1 },
+];
+const DECOR_SOLID = DECOR.flatMap((d) => [-1, 0, 1].map((i) => {
+  const k = i * (d.len / 2 - d.r);
+  return { x: d.at.x + Math.cos(d.yaw) * k, z: d.at.z - Math.sin(d.yaw) * k, r: d.r };
+}));
 const BODY_AT = { x: CENTER.x - 4, z: CENTER.z + 6 };
 const EXIT_AT = { x: CENTER.x, z: CENTER.z + 10.5 };
 const EXIT_RADIUS = 1.6;
@@ -156,7 +172,7 @@ export class SortieScene {
   /** машины для коллизий героя */
   circles() {
     if (!this.fight) return [];
-    return [...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
+    return [...DECOR_SOLID, ...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
   }
 
   async enter(): Promise<void> {
@@ -245,10 +261,15 @@ export class SortieScene {
       this.d.outline(asset.meshes.filter(isDetail), 1, true);
       this.bodies.push({ mower, ...this.makeBar(i), shown: 0, last: 0 });
     }
-    for (const b of BOXES) this.boxes.push(await this.prop(b.url, b.model ?? b.at, b.yaw, 1));
+    for (const b of BOXES) {
+      const box = await this.prop(b.url, b.model ?? b.at, b.yaw, 1);
+      box.position.y = b.y ?? 0;
+      this.boxes.push(box);
+    }
     this.bodyBox = await this.prop(packUrl, BODY_AT, 0.9, 1.4);
     // ворота в южной стене за кругом выхода, по сторонам — забор Свалки
     this.decor = [await this.prop(gateUrl, { x: CENTER.x, z: CENTER.z + HALF + 0.6 }, 0, 1), ...(await this.fence())];
+    for (const d of DECOR) this.decor.push(await this.prop(d.url, d.at, d.yaw, 1));
     this.lootBar = this.makeBar(FOES.length);
     const mat = new StandardMaterial('sortieExit', scene);
     mat.disableLighting = true;
