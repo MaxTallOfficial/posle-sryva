@@ -330,6 +330,13 @@
    "w": 844,
    "h": 390,
    "title": "C · Подарок за заход: все 28"
+  },
+  "C_chest_qty.dc.html": {
+   "x": 6468,
+   "y": -200,
+   "w": 844,
+   "h": 390,
+   "title": "C · Ящик: сколько переложить"
   }
  },
  "createdOnFiles": {
@@ -411,7 +418,8 @@
   "C_prep_take.dc.html",
   "C_gift_claimed.dc.html",
   "C_gift_back.dc.html",
-  "C_gift_done.dc.html"
+  "C_gift_done.dc.html",
+  "C_chest_qty.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
