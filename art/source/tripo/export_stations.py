@@ -8,6 +8,8 @@ export_stations.json: дальше art/export/<id>.glb уже новый, чит
 import bpy, sys, json, os
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import vise_split
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # art/
 CONTRACT = f'{ROOT}/source/tripo/export_stations.json'
@@ -131,6 +133,7 @@ def export(key):
             o.matrix_world = Matrix.Translation(lift) @ o.matrix_world
     bpy.context.view_layer.update()
     new = bounds(objs)
+    vise_split.split(key, objs)  # тиски верстаков 0 и 1: узлы, которые двигает workbench.ts
 
     nodes = {n['name']: n for n in old['nodes']}
     base = f'{key}.base' if f'{key}.base' in nodes else None
