@@ -1037,6 +1037,20 @@
    "w": 1280,
    "x": 1360,
    "y": 12920
+  },
+  "C_map_art_a.dc.html": {
+   "x": 18040,
+   "y": 1140,
+   "w": 844,
+   "h": 390,
+   "title": "C · Карта-картинка A"
+  },
+  "C_map_art_b.dc.html": {
+   "x": 18964,
+   "y": 1140,
+   "w": 844,
+   "h": 390,
+   "title": "C · Карта-картинка B"
   }
  },
  "createdOnFiles": {
@@ -1103,6 +1117,8 @@
   "C_storage_pc.dc.html",
   "C_map.dc.html",
   "C_map_pc.dc.html",
+  "C_map_art_a.dc.html",
+  "C_map_art_b.dc.html",
   "C_sortie2_c.dc.html",
   "C_sortie2_c_pc.dc.html",
   "C_storage_select.dc.html",
