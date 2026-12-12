@@ -792,6 +792,202 @@
    "w": 844,
    "x": 1848,
    "y": 8750
+  },
+  "C_s_assemble.dc.html": {
+   "h": 390,
+   "title": "C · Сборка работника",
+   "w": 844,
+   "x": 0,
+   "y": 9260
+  },
+  "C_s_bag_full.dc.html": {
+   "h": 390,
+   "title": "C · Рюкзак полон",
+   "w": 844,
+   "x": 924,
+   "y": 9260
+  },
+  "C_s_build_progress.dc.html": {
+   "h": 390,
+   "title": "C · Стройка идёт",
+   "w": 844,
+   "x": 1848,
+   "y": 9260
+  },
+  "C_s_bunker_locker.dc.html": {
+   "h": 390,
+   "title": "C · Шкафчик",
+   "w": 844,
+   "x": 2772,
+   "y": 9260
+  },
+  "C_s_bunker_zone.dc.html": {
+   "h": 390,
+   "title": "C · Зона подготовки",
+   "w": 844,
+   "x": 3696,
+   "y": 9260
+  },
+  "C_s_caravan.dc.html": {
+   "h": 390,
+   "title": "C · Караван",
+   "w": 844,
+   "x": 0,
+   "y": 9770
+  },
+  "C_s_caravan_orders.dc.html": {
+   "h": 390,
+   "title": "C · Заказы каравана",
+   "w": 844,
+   "x": 924,
+   "y": 9770
+  },
+  "C_s_discard_card.dc.html": {
+   "h": 390,
+   "title": "C · Выбросить сломанное",
+   "w": 844,
+   "x": 1848,
+   "y": 9770
+  },
+  "C_s_discard_confirm.dc.html": {
+   "h": 390,
+   "title": "C · Выбросить редкое",
+   "w": 844,
+   "x": 2772,
+   "y": 9770
+  },
+  "C_s_gifts.dc.html": {
+   "h": 390,
+   "title": "C · Подарки",
+   "w": 844,
+   "x": 3696,
+   "y": 9770
+  },
+  "C_s_group_results.dc.html": {
+   "h": 390,
+   "title": "C · Итоги группы",
+   "w": 844,
+   "x": 0,
+   "y": 10280
+  },
+  "C_s_knockdown.dc.html": {
+   "h": 390,
+   "title": "C · Ты ранен",
+   "w": 844,
+   "x": 924,
+   "y": 10280
+  },
+  "C_s_knockdown_out.dc.html": {
+   "h": 390,
+   "title": "C · Выбыл",
+   "w": 844,
+   "x": 1848,
+   "y": 10280
+  },
+  "C_s_launch.dc.html": {
+   "h": 390,
+   "title": "C · Запуск",
+   "w": 844,
+   "x": 2772,
+   "y": 10280
+  },
+  "C_s_launch_offline.dc.html": {
+   "h": 390,
+   "title": "C · Первый вход без связи",
+   "w": 844,
+   "x": 3696,
+   "y": 10280
+  },
+  "C_s_prep_armor.dc.html": {
+   "h": 390,
+   "title": "C · Сборы: броня",
+   "w": 844,
+   "x": 0,
+   "y": 10790
+  },
+  "C_s_prep_backpack.dc.html": {
+   "h": 390,
+   "title": "C · Сборы: рюкзак",
+   "w": 844,
+   "x": 924,
+   "y": 10790
+  },
+  "C_s_revive.dc.html": {
+   "h": 390,
+   "title": "C · Поднять друга",
+   "w": 844,
+   "x": 1848,
+   "y": 10790
+  },
+  "C_s_sell_confirm.dc.html": {
+   "h": 390,
+   "title": "C · Продать редкое",
+   "w": 844,
+   "x": 2772,
+   "y": 10790
+  },
+  "C_s_trader_sell.dc.html": {
+   "h": 390,
+   "title": "C · Продажа у торговца",
+   "w": 844,
+   "x": 3696,
+   "y": 10790
+  },
+  "C_s_transfer.dc.html": {
+   "h": 390,
+   "title": "C · Перенести игру",
+   "w": 844,
+   "x": 0,
+   "y": 11300
+  },
+  "C_s_tut_box.dc.html": {
+   "h": 390,
+   "title": "C · Обучение: ящик",
+   "w": 844,
+   "x": 924,
+   "y": 11300
+  },
+  "C_s_tut_dig.dc.html": {
+   "h": 390,
+   "title": "C · Обучение: грядки",
+   "w": 844,
+   "x": 1848,
+   "y": 11300
+  },
+  "C_s_tut_gate.dc.html": {
+   "h": 390,
+   "title": "C · Обучение: ворота",
+   "w": 844,
+   "x": 2772,
+   "y": 11300
+  },
+  "C_s_tut_hatch.dc.html": {
+   "h": 390,
+   "title": "C · Обучение: люк",
+   "w": 844,
+   "x": 3696,
+   "y": 11300
+  },
+  "C_s_tut_repair.dc.html": {
+   "h": 390,
+   "title": "C · Обучение: верстак",
+   "w": 844,
+   "x": 0,
+   "y": 11810
+  },
+  "C_s_worker_place.dc.html": {
+   "h": 390,
+   "title": "C · Расстановка работника",
+   "w": 844,
+   "x": 924,
+   "y": 11810
+  },
+  "C_s_worker_slots.dc.html": {
+   "h": 390,
+   "title": "C · Мест нет",
+   "w": 844,
+   "x": 1848,
+   "y": 11810
   }
  },
  "createdOnFiles": {
@@ -939,7 +1135,35 @@
   "C_s_trade_friend.dc.html",
   "C_s_waiting.dc.html",
   "C_s_where.dc.html",
-  "C_s_workers_scrap.dc.html"
+  "C_s_workers_scrap.dc.html",
+  "C_s_assemble.dc.html",
+  "C_s_bag_full.dc.html",
+  "C_s_build_progress.dc.html",
+  "C_s_bunker_locker.dc.html",
+  "C_s_bunker_zone.dc.html",
+  "C_s_caravan.dc.html",
+  "C_s_caravan_orders.dc.html",
+  "C_s_discard_card.dc.html",
+  "C_s_discard_confirm.dc.html",
+  "C_s_gifts.dc.html",
+  "C_s_group_results.dc.html",
+  "C_s_knockdown.dc.html",
+  "C_s_knockdown_out.dc.html",
+  "C_s_launch.dc.html",
+  "C_s_launch_offline.dc.html",
+  "C_s_prep_armor.dc.html",
+  "C_s_prep_backpack.dc.html",
+  "C_s_revive.dc.html",
+  "C_s_sell_confirm.dc.html",
+  "C_s_trader_sell.dc.html",
+  "C_s_transfer.dc.html",
+  "C_s_tut_box.dc.html",
+  "C_s_tut_dig.dc.html",
+  "C_s_tut_gate.dc.html",
+  "C_s_tut_hatch.dc.html",
+  "C_s_tut_repair.dc.html",
+  "C_s_worker_place.dc.html",
+  "C_s_worker_slots.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
