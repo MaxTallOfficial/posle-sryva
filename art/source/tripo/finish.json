@@ -1249,5 +1249,17 @@
  "worker_porter_2": {"rot": -90, "size": ["z", 1.3], "down": [0.0391, 0.0347, -0.9986]},
  "worker_porter_3": {"rot": -3.7, "size": ["z", 2.3], "down": [0.1709, -0.2084, -0.963]},
  "worker_woodcutter_2": {"rot": -90, "size": ["z", 1.5]},
- "worker_woodcutter_3": {"rot": -87.4, "size": ["z", 1.5]}
+ "worker_woodcutter_3": {"rot": -87.4, "size": ["z", 1.5]},
+ "card_reader_1": {"rot": -83.4, "size": ["z", 0.6], "points": {"use": 0.5}, "xyz": {"card_slot": [0, -0.12, 0.21]}},
+ "att_platform_1": {"rot": 3.9, "size": ["y", 1.7], "down": [0.044, -0.064, -0.997]},
+ "att_platform_2": {"rot": 5.0, "size": ["y", 1.7], "down": [0.042, -0.041, -0.998]},
+ "att_platform_3": {"rot": 3.4, "size": ["y", 1.7], "down": [0.065, -0.09, -0.994]},
+ "att_detector_2": {"rot": -90, "size": ["z", 0.9], "points": {"Stub": 0.005}, "origin": "Stub"},
+ "att_detector_3": {"rot": -4.5, "size": ["z", 0.9], "down": [0.054, -0.061, -0.997], "points": {"Stub": 0.005}, "origin": "Stub"},
+ "att_cutter_3": {"rot": 135, "size": ["z", 0.7], "down": [0.077, -0.071, -0.994], "points": {"Stub": 0.005, "Tip": "max_z"}, "origin": "Stub"},
+ "sign_kitchen": {"rot": -89.6, "size": ["x", 0.8], "down": [0, -0.026, -1.0]},
+ "perimeter_gate": {"rot": -15.1, "size": ["x", 7.5], "down": [0.013, -0.047, -0.999]},
+ "dam": {"rot": -94.8, "size": ["x", 6.0]},
+ "power_battery_cabinet": {"rot": -10.5, "size": ["z", 1.4], "points": {"use": 0.5}},
+ "bunker_entrance_1": {"rot": -4.7, "size": ["x", 6.0], "points": {"use": 0.5}}
 }
