@@ -2,7 +2,7 @@
 """Из сырых mp3 очереди — в игру: обрезка тишины, громкость, m4a, sounds.json, SOURCES.md.
 
 Запуск из корня: python3 tools/audio/pack.py <rows.json из ТЗ>
-Повторный запуск переписывает файлы тех же id.
+Повторный запуск переписывает файлы тех же id; id после rows.json — только эти.
 """
 import array, json, math, re, subprocess, sys, tempfile, wave
 from pathlib import Path
@@ -86,7 +86,7 @@ def process(src, sid, tmp):
     return out
 
 
-def main(rows_path):
+def main(rows_path, only=()):
     rows = {r["id"].strip("`"): r for r in json.load(open(rows_path))}
     sounds = json.load(open(SOUNDS))
     listed = []
@@ -108,15 +108,17 @@ def main(rows_path):
                 name = f"{folder}/{sid}_{n}.m4a"
                 if (REDO / f"{sid}_{n}.mp3").exists():
                     src = REDO / f"{sid}_{n}.mp3"
+                names.append(name)
+                model = "eleven_music_v2_5" if g == "11" else "eleven_text_to_sound_v3"
+                listed.append(f"| {name} | ElevenLabs, {model} | сгенерировано для игры | "
+                              f"коммерческая по платному тарифу | https://elevenlabs.io/terms-of-use |")
+                if only and sid not in only:  # чужие файлы не перекодируем: m4a каждый раз выходит новым
+                    continue
                 wav = process(src, sid, tmp)
                 with wave.open(str(wav)) as w:
                     rate = "64000" if w.getnchannels() == 1 else "96000"
                 subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", rate,
                                 str(wav), str(OUT / name)], check=True)
-                names.append(name)
-                model = "eleven_music_v2_5" if g == "11" else "eleven_text_to_sound_v3"
-                listed.append(f"| {name} | ElevenLabs, {model} | сгенерировано для игры | "
-                              f"коммерческая по платному тарифу | https://elevenlabs.io/terms-of-use |")
             entry = sounds.get(sid)
             if entry is None:
                 entry = sounds[sid] = {"files": [], "bus": "music" if sid.startswith("mus_") else "sfx",
@@ -133,4 +135,4 @@ def main(rows_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], set(sys.argv[2:]))
