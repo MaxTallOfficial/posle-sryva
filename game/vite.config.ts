@@ -42,6 +42,19 @@ function shots(): Plugin {
   };
 }
 
+// Телефон в вертикали: игра повёрнута во фрейме (index.html), а env(safe-area-inset-*) внутри отдаёт отступы
+// неповёрнутого телефона — шапка уезжала вниз на высоту выреза. Все env() в стилях идут через --safe-*,
+// фрейм их обнуляет (сам он уже стоит вне выреза).
+const safeArea = {
+  postcssPlugin: 'safe-area-vars',
+  OnceExit(root: { walkDecls(cb: (d: { value: string }) => void): void }) {
+    root.walkDecls((d) => {
+      d.value = d.value.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)(?:\s*,\s*0px)?\s*\)/g,
+        'var(--safe-$1, env(safe-area-inset-$1, 0px))');
+    });
+  },
+};
+
 // Модели лежат вне папки игры, в art/export/; игра получает их сжатые копии из .models/ (tools/pack-models.ts).
 export default defineConfig({
   // выкладка под подпутём: BASE=/путь/ npm run build
@@ -49,6 +62,7 @@ export default defineConfig({
   define: { __LOCAL_KTX2__: JSON.stringify(existsSync(resolve(__dirname, 'public/decoders/ktx2/babylon.ktx2Decoder.js'))) },
   assetsInclude: ['**/*.glb'],
   plugins: [packModels(), shots()],
+  css: { postcss: { plugins: [safeArea] } },
   server: {
     host: true, // открыть игру с телефона в той же сети Wi-Fi
     port: 5173,

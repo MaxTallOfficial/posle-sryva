@@ -35,6 +35,7 @@
         document.documentElement.append(document.createElement('body'));
         document.body.append(frame);
       } else if (window !== top && new URLSearchParams(location.search).has('wrap')) {
+        for (const side of ['top', 'right', 'bottom', 'left']) document.documentElement.style.setProperty('--safe-' + side, '0px');
         document.documentElement.requestFullscreen &&= (o) => parent.document.documentElement.requestFullscreen(o);
         if (screen.orientation?.lock) screen.orientation.lock = (o) => parent.screen.orientation.lock(o);
       }
