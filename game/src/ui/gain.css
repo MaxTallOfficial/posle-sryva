@@ -9,6 +9,8 @@
 }
 /* пока на экране шапка двора или стройки (в вылазке двор спрятан через style) — строкой ниже неё */
 body:not(.cw-open) .jh:has(> .hh:not([style*='none'])) .jh-gain { top: calc(max(0px, env(safe-area-inset-top)) + 72px * var(--hs, 1)); }
+/* пока висит подсказка про жесты (help.ts) — ниже неё, чтобы плашки не легли друг на друга */
+body:not(.cw-open) .jh.jh:has(> .hp-hint:not(.out)) .jh-gain { top: calc(max(0px, env(safe-area-inset-top)) + 132px * var(--hs, 1)); }
 /* в ряд, а не столбиком: на телефоне вторая строка легла бы на героя */
 .jh-gain-row {
   flex: none; display: flex; align-items: flex-start; gap: 8px;
