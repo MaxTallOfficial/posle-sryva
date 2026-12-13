@@ -8,15 +8,14 @@
 # Бортик из досок — P1 (не делаем). Тона: тёмная почва на траве (темнее травы ≥ 15 %), сухие светлые комья сверху,
 # акцент — жёлтый пакетик семян (только в «посажено»).
 # Круг качества 2026-12-06: круглое 64 сегмента (K.hq: холмики, лунки, стебли), комья гладче (ico 2), насыпь
-# плотнее (24 × 24), почва с зернистым рисунком (фактура stone_flint, обесцвечена и перекрашена в землю: комковатые пласты), на пакетике —
-# крупные плашки цвета; грядка ставится сеткой, поэтому бюджет состояния 2–5 тыс.
+# плотнее (24 × 24), на пакетике — крупные плашки цвета. 2026-12-07: почва — свои плитки Gemini
+# soil_tilled / soil_dry / soil_wet вместо stone_flint; грядка ставится сеткой, поэтому бюджет состояния 2–5 тыс.
 #
-# Запуск (из корня репозитория):
-#   T=/private/tmp/claude-501/s/085864068538/scratchpad/stream2p1/tools
-#   $T/brun.sh art/source/bed/build_bed.py                                (→ bed.blend)
-#   $T/brun.sh -f art/source/bed/bed.blend art/source/bed/export_bed.py   (→ art/export/bed.glb)
-#   python3 art/source/lib/blender_run.py art/source/lib/building_shots_full.py -- art/export/bed.glb cells=1x1 hide=planted,harvested tag=_dug
-#   python3 art/source/lib/icon_render.py … (см. export_bed.py — по значку на состояние)
+# Запуск (из корня репозитория; Blender — только через общую очередь):
+#   art/source/lib/brun.sh art/source/bed/build_bed.py                                (→ bed.blend)
+#   art/source/lib/brun.sh -f art/source/bed/bed.blend art/source/bed/export_bed.py   (→ art/export/bed.glb)
+#   art/source/lib/brun.sh art/source/lib/building_shots_full.py art/export/bed.glb cells=1x1 root=bed_planted out=<папка>
+#   art/source/lib/brun.sh art/source/lib/icon_render.py art/export/bed.glb kind=building   (значок на каждый корень — см. export_bed.py)
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix, noise
 
@@ -24,17 +23,40 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
 sys.path.insert(0, os.path.join(HERE, '..'))
-from lib import build_kit as K, items_s2 as IT, geo
+from lib import build_kit as K, kit_p2 as K2, items_s2 as IT, geo
+from lib.nodes import hx, mixc, maprange, sepxyz
 
 K.reset()
 K.hq()
 # почва — своя запись палитры (в общем наборе её нет; build_kit не меняем)
-K.PAL['soil'] = ('stone_flint', '#56402F', 0.0, 0.7, dict(under='#46342A', fade='#6E5844'), dict(contrast=1.5))
-K.PAL['soil_dry'] = ('stone_flint', '#7A6450', 0.15, 0.3, dict(under='#5E4C3C', fade='#8C7660'), dict(contrast=2.2))
-K.PAL['soil_wet'] = ('stone_flint', '#3E2E24', 0.0, 0.7, dict(under='#33261E', fade='#4A382C'), dict(contrast=1.5))
+# свои плитки почвы Gemini (бесшовные, 1024): ширина плитки не меньше 1 м — крупный ком на картинке выходит
+# 20–26 см, средний 10–15 см, как геометрические комья (Ø 10–18 см)
+K.PAL['soil'] = ('soil_tilled', '#5E4430', 0.9, 1.0, dict(under='#523C2C', fade='#6C5038'),
+                 dict(contrast=0.85, bump=1.2, bump_d=0.012))
+K.PAL['soil_dry'] = ('soil_dry', '#8A6A4A', 0.8, 1.1, dict(under='#72583E', fade='#997854'),
+                     dict(contrast=0.75, bump=0.8, bump_d=0.006))
+K.PAL['soil_wet'] = ('soil_wet', '#21160F', 0.9, 1.0, dict(under='#1C130D', fade='#281B13'),
+                     dict(contrast=0.9, bump=1.4, bump_d=0.012))
 K.PAL['haulm'] = ('wood_bleached', '#9A8A52', 0.3, 0.3, dict(under='#7A6C40', fade='#B0A068'), {})
 K.PAL['potato'] = ('stone_flint', '#B8925E', 0.2, 0.3, dict(under='#9A7A4C', fade='#C8A470'), {})
-m = K.mats('soil', 'soil_dry', 'soil_wet', 'haulm', 'potato', 'old', 'yellow', 'plank')
+m = K.mats('haulm', 'potato', 'old', 'yellow', 'plank')
+# почва — без «грязи снизу» общего износа: вся грядка ниже 0,45 м, грязь красила её в один цвет, а spec keep
+# возвращал этот ровный цвет вместо фактуры (насыпь выходила гладкой)
+for _k in ('soil', 'soil_dry', 'soil_wet'):
+    m[_k] = K2.mat_x(_k, dirt=0.0, fade=0.25, spec=dict(keep=None, cav=0.3, edge=0.1))
+# холмики «посажено»: та же влажная плитка, но тёплая и светлеет к вершине — купол, а не яма (от поворота не зависит);
+# тёмной остаётся только лунка «после сбора»
+K.PAL['soil_hill'] = ('soil_wet', '#4A3020', 0.9, 1.0, dict(under='#3E281A', fade='#563A26'),
+                      dict(contrast=1.0, bump=1.4, bump_d=0.012))
+
+
+def hill_light(nt, p, n, c):
+    z = sepxyz(nt, p)[2]
+    return mixc(nt, maprange(nt, z, 0.12, 0.18, 0.0, 0.9), c, hx('#8A6642'))
+
+
+m['hill'] = K2.mat_x('soil_hill', name='B_soil_hill', dirt=0.0, fade=0.0, extra=hill_light,
+                     spec=dict(keep=None, cav=0.3, edge=0.0, k=1.0, hi=2.3))
 rnd = random.Random(3)
 
 HS = 0.66          # полуширина насыпи (1,32 м: отступ 0,09 м от края клетки)
@@ -111,13 +133,16 @@ def make(name, state):
             y += rnd.uniform(-0.05, 0.05)
             cl.append(K.box((0.26, 0.17, 0.06), (x, y, h_soil(x, y) + 0.02), r=0.025,
                             rot=(rnd.uniform(-12, 12), rnd.uniform(-12, 12), rnd.uniform(-25, 25))))
-        B.add('clods', K.merge(*cl), m['soil_dry'], 'base', smooth=True)
+        slabs = K.merge(*cl)
+        for v in slabs.verts:                              # мнём плавным шумом: пласты не кирпичики
+            v.co += noise.noise_vector(v.co * 11.0) * 0.032
+        B.add('clods', slabs, m['soil_dry'], 'base', smooth=True)
     if state == 'planted':
         # ---------- «посажено»: 4 холмика, бороздки, колышек с пакетиком ----------
         pm_ = []
         for (x, y) in SOCK:
             pm_.append(mound((x, y, h_soil(x, y) - 0.01), 0.17, 0.065, dip=0.015))
-        B.add('hills', K.merge(*pm_), m['soil_wet'], 'base', smooth=True)
+        B.add('hills', K.merge(*pm_), m['hill'], 'base', smooth=True)
         cl = []
         for k in range(5):
             x, y = rnd.uniform(-HS + 0.1, HS - 0.1), rnd.uniform(-HS + 0.1, HS - 0.1)

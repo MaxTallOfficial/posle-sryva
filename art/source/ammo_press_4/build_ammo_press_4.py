@@ -17,6 +17,11 @@
 # out_boxes → out_boxes_1…3.
 #
 # Запуск (из корня репозитория; Blender — только через общую очередь):
+# Загрузка у земли (2026-12-07, решение пользователя: чаша на 2,7 м, с земли не достать): ковшовый подъёмник у западной
+# стенки шкафа (AP.press_skip → ../smelter_2/skip_kit.py). Узлы skip (каретка), skip_bucket (бадья на шарнире);
+# пустышки skip_low / skip_high / load. Наверху бадья опрокидывается на восток в чашу через короткий носок feed_tray.
+# use перенесён к бадье (герой лицом на запад), пороховой тубус — за приёмник (северо-восток).
+#
 #   art/source/lib/brun.sh art/source/ammo_press_4/build_ammo_press_4.py                  (→ ammo_press_4.blend)
 #   art/source/lib/brun.sh -f art/source/ammo_press_4/ammo_press_4.blend art/source/ammo_press_4/export_ammo_press_4.py
 #   art/source/lib/brun.sh art/source/lib/building_shots_full.py art/export/ammo_press_4.glb cells=3x2 out=<папка>
@@ -48,7 +53,7 @@ ZT = SL + H
 XL, XR, YF, YB = CX - W / 2, CX + W / 2, CY - D / 2, CY + D / 2
 SHN = K2.sheen('#B8BCE0', 0.3, 0.72, 0.98)
 
-_ln = AP.rects_mask([(-1.62, 1.82, -0.94, -0.88), (-1.62, -1.56, -0.94, 0.98), (1.76, 1.82, -0.94, 0.98)], 'x', 'y', 0.004)
+_ln = AP.rects_mask([(-1.36, 1.82, -0.94, -0.88), (-1.36, -1.30, -0.94, 0.98), (1.76, 1.82, -0.94, 0.98)], 'x', 'y', 0.004)
 
 
 def line_w(nt, p, n, c):                                    # белая линия зоны на плите, местами стёрта
@@ -91,7 +96,8 @@ _p = AP.texco_obj(_nt)
 _nt.links.new(mixc(_nt, off_mask(_nt, _p), hx('#DDF2FF'), (0, 0, 0, 1)), _nt.nodes['TOON'].inputs['Emit'])
 
 # ---------- плита ----------
-B.add('slab', K.box((3.6, 2.1, SL), (0.1, 0.03, SL / 2), r=0.02), m_slab)
+B.add('slab', K.box((3.33, 2.1, SL), (0.235, 0.03, SL / 2), r=0.02), m_slab)
+B.add('skip_pad', K.box((0.69, 1.95, 0.03), (-1.775, -0.375, 0.015), r=0.008), m_slab)
 
 # ---------- бронешкаф: графитовое нутро, листы с вырезами, цоколь, верхняя плита, уголки ----------
 B.add('cabinet_core', K.box((W - 0.09, D - 0.09, H - 0.1), (CX, CY, SL + H / 2)), m_core)
@@ -111,8 +117,8 @@ def ti_mat(nm, key, *ex, spec=None, **kw):
 
 z0, z1 = SL + 0.13, ZT - 0.07
 # восток: три ряда вырезов; запад: два ряда
-B.add('plate_e', AP.holed_plate(YF + 0.05, YB - 0.05, z0, z1, he, XR + 0.005, 1, 'Y'), ti_mat('B_ti_e', 'ti_apz', AP.heat_halo(he, 'y', 'z')))
-B.add('plate_w', AP.holed_plate(YF + 0.05, YB - 0.05, z0, z1, he_l, XL - 0.005, -1, 'Y', seg=32), ti_mat('B_ti_w', 'ti_apz', AP.heat_halo(he_l, 'y', 'z')), uvw=0.6)
+B.add('plate_e', AP.holed_plate(YF + 0.05, YB - 0.05, z0, z1, he, XR + 0.005, 1, 'Y', seg=48), ti_mat('B_ti_e', 'ti_apz', AP.heat_halo(he, 'y', 'z')))
+B.add('plate_w', AP.holed_plate(YF + 0.05, YB - 0.05, z0, z1, he_l, XL - 0.005, -1, 'Y', seg=16), ti_mat('B_ti_w', 'ti_apz', AP.heat_halo(he_l, 'y', 'z')), uvw=0.6)
 # фасад: нижний лист с рядом вырезов, дверца с трафаретом слева, лист пульта справа
 B.add('plate_f', K.merge(AP.holed_plate(XL + 0.05, XR - 0.05, z0, 0.72, hf, YF - 0.005, -1, 'X')), ti_mat('B_ti_f', 'ti_ap', AP.heat_halo(hf, 'x', 'z')))
 ST_W = 0.66
@@ -134,11 +140,11 @@ B.add('console', con, m_graph, uvw=1.3)
 MC = Matrix.Translation((SCX, YF - 0.1, 1.12)) @ Matrix.Rotation(math.radians(-22), 4, 'X')
 sc = K.merge(K.box((SCW, 0.012, SCH + 0.015), (0, -0.134, 0.07)))
 sc.transform(MC)
-bt = K.merge(*[RAW_D((-0.18 + 0.12 * k, -0.136, -0.11), 0.03, 0.025, 'Y', 32) for k in range(3)])
+bt = K.merge(*[RAW_D((-0.18 + 0.12 * k, -0.136, -0.11), 0.03, 0.025, 'Y', 16) for k in range(3)])
 bt.transform(MC)
 B.add('console_lights', sc, m_ind, 'Details', uvw=2.0)
 B.add('console_keys', bt, m_ind, 'Details')
-kn = K.merge(RAW_D((0.2, -0.145, -0.11), 0.045, 0.04, 'Y', 32))
+kn = K.merge(RAW_D((0.2, -0.145, -0.11), 0.045, 0.04, 'Y', 24))
 kn.transform(MC)
 B.add('console_knob', kn, m_steel, 'Details')
 
@@ -188,9 +194,9 @@ B.add('bowl_cases', AP.cases(cs, 0.034, 0.13), [m_brass, m_mouth], 'bowl')
 heap = RAW_L([(0.56, BZ + 0.07), (0.4, BZ + 0.16), (0.0, BZ + 0.225)], 64, 'Z', None, None, False, False)
 B.add('bowl_heap', geo.move(heap, Vector((BX, BY, 0))), K2.mat_x('brass_f', name='B_brass_heap', dirt=0.0, fade=0.1, spec=dict(lo=0.12), extra=K2.chain(AP.brass_lumps(), K2.sheen('#FFF0C0', 0.4, 0.7, 0.97))), 'bowl')
 ls = []
-for k in range(10):
+for k in range(8):
     a = k * 2.4
-    r = 0.08 + 0.4 * math.sqrt(k / 10)
+    r = 0.08 + 0.4 * math.sqrt(k / 8)
     aa = rnd.uniform(0, 6.28)
     ls.append((Vector((BX + r * math.cos(a), BY + r * math.sin(a), BZ + 0.225 - 0.16 * r + 0.03)), (math.cos(aa), math.sin(aa), rnd.choice((0.05, 0.12, 0.9)))))
 B.add('bowl_load', AP.cases(ls, 0.034, 0.13), [m_brass, m_mouth], 'bowl')
@@ -252,7 +258,7 @@ for s in range(3):
                          (fo, K.box((PW - 0.03, PD - 0.03, 0.012), (0, 0, PH - 0.002))),
                          (la, K.merge(*[K.box((0.03, 0.012, 0.04), (sx * 0.11, -PD / 2 - 0.004, PH * 0.62)) for sx in (-1, 1)])),
                          (lb, K.box((0.16, 0.005, 0.022), (0.0, -PD / 2 - 0.002, PH * 0.32))),
-                         (rd, AP.cases([((-0.14, -0.04 + 0.04 * j, PH + 0.012), (1, 0, 0)) for j in range(3)], 0.016, 0.21, tip=0.06))):
+                         (rd, AP.cases([((-0.14, -0.04 + 0.04 * j, PH + 0.012), (1, 0, 0)) for j in range(3)], 0.016, 0.21, tip=0.06, seg=10))):
             bm_.transform(M)
             lst.append(bm_)
     B.add(nd, K.merge(*bx), m_pen, nd)
@@ -265,19 +271,40 @@ K.HQ['bevel_seg'] = 2
 # ---------- мачта датчика, кабели, пороховой тубус ----------
 MX, MY = XL - 0.1, YB + 0.14
 AP.rolled_m(B, 'mast', [K.box((0.06, 0.06, 2.95), (MX, MY, SL + 1.475), r=0.01), *[K.box((0.2, 0.2, 0.04), (MX + 0.07, MY - 0.07, z)) for z in (0.6, 1.6)]], prefix='alloy')
-B.add('mast_head', geo.move(RAW_L([(0.08, 0.0), (0.08, 0.04), (0.06, 0.05)], 64, 'Z', None, None, False, False), Vector((MX, MY, 3.05))), m_graph)
-B.add('mast_light', geo.move(RAW_L([(0.06, 0.05), (0.06, 0.15), (0.045, 0.17), (0.0, 0.175)], 64, 'Z', None, None, False, False), Vector((MX, MY, 3.05))), m_ind)
+B.add('mast_head', geo.move(RAW_L([(0.08, 0.0), (0.08, 0.04), (0.06, 0.05)], 32, 'Z', None, None, False, False), Vector((MX, MY, 3.05))), m_graph)
+B.add('mast_light', geo.move(RAW_L([(0.06, 0.05), (0.06, 0.15), (0.045, 0.17), (0.0, 0.175)], 32, 'Z', None, None, False, False), Vector((MX, MY, 3.05))), m_ind)
 B.add('cables', K.merge(RAW_T(K2.spline([(CX - 0.35, YB + 0.02, 0.5), (CX - 0.38, YB + 0.14, 0.42), (CX - 0.45, YB + 0.22, 0.15), (CX - 0.75, YB + 0.25, SL + 0.02)], 3), 0.035, 16),
                         RAW_T(K2.spline([(MX + 0.035, MY - 0.02, 2.9), (MX + 0.12, MY - 0.06, 2.3), (XL + 0.06, YB - 0.02, ZT + 0.02)], 3), 0.015, 8)), m_rub, 'Details')
-TX, TY = -1.45, -0.62
+TX, TY = 1.35, 0.72
 m_tub = K2.mat_x('olive_p', name='B_olive_tube', z=(0.1, 0.3), dirt=0.4, spec=AP.INK, extra=K2.z_band([0.52], [0.56], '#E4E0D2', 0.85))
 B.add('powder_tube', geo.move(RAW_L([(0.165, SL), (0.165, 0.62), (0.185, 0.62), (0.185, 0.74), (0.16, 0.765), (0.0, 0.77)], 64,
                                     'Z', None, None, False, False), Vector((TX, TY, 0))), m_tub)
 B.add('tube_grip', K.merge(K.box((0.2, 0.035, 0.03), (TX, TY, 0.83), r=0.008), *[K.box((0.03, 0.035, 0.06), (TX + s * 0.085, TY, 0.79)) for s in (-1, 1)]), m_steel, 'Details')
 
+# ---------- подъёмник сырья: бадья у земли, направляющие, носок в чашу ----------
+sk_m = dict(steel_d=K2.mat_x('alloy_mz', name='B_alloy_skip', spec=dict(hi=1.6)), iron_c=K2.mat_x('alloy_my', name='B_alloy_rail', spec=dict(hi=1.6)),
+            steel_l=m_steel, hz_y=m_lab, hz_k=m_blk, rubber=m_rub)
+m_bkt = K2.mat_x('zinc_p', name='B_zinc_skip', dirt=0.15, extra=K2.chain(AP.brushed('x', 0.06, k=1.0, scale=70.0), K2.sheen('#FFFFFF', 0.4, 0.72, 0.97)))
+HL, HH = (-1.49, -0.9, 0.86), (-1.49, BY, 3.02)
+sk = AP.press_skip(B, sk_m, m_bkt, HL, HH, m_graph, supports=((0.42, 0.0), (0.72, 0.0), (1.0, 0.0)), ties=(0.25, 0.55, 0.85),
+                   top_ext=0.45, winch_dy=0.16)
+# распорка к раме шкафа — под рельсами, вне пути каретки
+_q = sk['Q0'].lerp(sk['Q1'], 0.72)
+B.add('skip_tie', K.beam((sk['xc'] + 0.09, _q.y, _q.z - 0.28), (XL, _q.y, _q.z - 0.28), 0.05, 0.05), sk_m['steel_d'])
+print('SKIP', sk['theta'], sk['Pf'], sk['Pt'], sk['mouth'])
+# графитовый пояс на южном (видимом) боку бадьи с холодной белой полосой — тот же знак, что на пеналах и пульте
+B.add('skip_band', K.box((0.36, 0.012, 0.11), (HL[0] - 0.22, HL[1] - 0.184, HL[2] + 0.095)), m_graph, 'skip_bucket')
+B.add('skip_band_light', K.box((0.26, 0.012, 0.028), (HL[0] - 0.22, HL[1] - 0.19, HL[2] + 0.095)), m_ind, 'skip_bucket')
+TP0, TP1 = (HH[0] + 0.08, BY, HH[2] - 0.18), (BX - R + 0.1, BY, BZ + 0.56)
+B.add('feed_tray', AP.channel(TP0, TP1, w=0.3, h=0.07, t=0.016), m_bkt, keep_bottom=1)
+# стойки носка — от рамы шкафа, восточнее пути бадьи и западнее чаши
+B.add('feed_tray_arm', K.merge(*[K.beam((XL, BY + s * 0.17, ZT - 0.12), (TP0[0] + 0.05, BY + s * 0.17, TP0[2] - 0.045), 0.035, 0.035) for s in (-1, 1)]),
+      sk_m['steel_d'], keep_bottom=1)
+
 # ---------- пустышки ----------
-B.empty('use', (0.55, -1.2, 0), K.FACE_N)
-B.empty('bubble', (-1.3, -0.1, 3.3))
+# use — у бадьи, герой лицом на запад: не стоит перед бадьёй, пультом и выдачей
+B.empty('use', (-0.95, -1.18, 0), (0, 0, 250))
+B.empty('bubble', (-0.8, -0.2, 3.6))
 B.empty('ready', (OX, OY - 0.08, 1.75))
 B.empty('fx_bowl', (BX, BY, BZ + 0.75))
 

@@ -3,7 +3,7 @@
 # Запуск (из корня репозитория; Blender — только через общую очередь):
 #   art/source/lib/brun.sh art/source/ammo_press_4/export_ammo_press_4.py
 #   или: art/source/lib/brun.sh -f art/source/ammo_press_4/ammo_press_4.blend art/source/ammo_press_4/export_ammo_press_4.py
-import bpy, os, sys
+import bpy, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 for _k in [k for k in sys.modules if k.split('.')[0] == 'lib']:
     del sys.modules[_k]
@@ -11,4 +11,4 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 if not bpy.data.filepath.endswith('ammo_press_4.blend'):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'ammo_press_4.blend'))
-K.export_hq('ammo_press_4', '/private/tmp/claude-501/s/066565979106/scratchpad/bA/maps/ammo_press_4', glow={'AP4Ind': 'AP4Ind'})
+K.export_hq('ammo_press_4', os.path.join(tempfile.gettempdir(), 'maps', 'ammo_press_4'), glow={'AP4Ind': 'AP4Ind'})
