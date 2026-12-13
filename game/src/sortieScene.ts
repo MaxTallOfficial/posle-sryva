@@ -10,6 +10,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import mowerUrl from '../../art/export/mower.glb?url';
+import relayUrl from '../../art/export/relay_tower.glb?url';
 import { Mower, loadMowerFaces } from './mower';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
 import containerUrl from '../../art/export/loot_container.glb?url';
@@ -129,10 +130,11 @@ const EXIT_AT = { x: CENTER.x, z: CENTER.z + 10.5 };
 const EXIT_RADIUS = 1.6;
 const BAR_W = 0.8;
 const RED = new Color3(1, 0.18, 0.31), AMBER = new Color3(1, 0.71, 0.28);
-/** ретранслятор в дальнем углу и где выходят волны; модели пока нет — вместо неё стойка с экраном */
+/** где стоять у ретранслятора (вышка — за спиной, в дальнем углу) и где выходят волны */
 const RELAY_AT = { x: CENTER.x - 4.5, z: CENTER.z - 11.5 };
 const SPAWNS = [-8, 5.5, 11].map((dx) => ({ x: CENTER.x + dx, z: CENTER.z - 12 }));
 const RELAY_RADIUS = 1.8;
+const TOWER_AT = { x: RELAY_AT.x, z: RELAY_AT.z - 1.1 };
 // косилки стоят выше героя на экране и смотрят от него: можно подкрасться со спины
 const FOES = [
   { kind: 'mower' as const, at: { x: CENTER.x + 5.8, z: CENTER.z + 3.5 }, face: { x: 0.7, z: -0.7 } },
@@ -221,7 +223,7 @@ export class SortieScene {
   /** машины для коллизий героя */
   circles() {
     if (!this.fight) return [];
-    return [...DECOR_SOLID, ...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
+    return [...DECOR_SOLID, { ...TOWER_AT, r: 0.8 }, ...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
   }
 
   async enter(): Promise<void> {
@@ -309,7 +311,7 @@ export class SortieScene {
     const faces = await loadMowerFaces();
     this.faces = faces;
     for (let i = 0; i < FOES.length; i++) await this.addBody();
-    this.post = this.makePost();
+    this.post = await this.makePost();
     for (const b of BOXES) {
       const box = await this.prop(b.url, b.model ?? b.at, b.yaw, 1);
       box.position.y = b.y ?? 0;
@@ -366,27 +368,15 @@ export class SortieScene {
     b.last = foe.hp;
   }
 
-  private makePost(): NonNullable<SortieScene['post']> {
-    const { scene } = this.d;
-    const root = new TransformNode('relay', scene);
-    root.position.set(RELAY_AT.x, 0, RELAY_AT.z - 0.8);
-    const stand = MeshBuilder.CreateBox('relayStand', { width: 0.9, height: 1.3, depth: 0.5 }, scene);
-    const body = new StandardMaterial('relayStand', scene);
-    body.diffuseColor = new Color3(0.2, 0.21, 0.23);
-    body.specularColor = Color3.Black();
-    stand.material = body;
-    stand.parent = root;
-    stand.position.y = 0.65;
-    const glass = MeshBuilder.CreatePlane('relayScreen', { width: 0.6, height: 0.4 }, scene);
-    const screen = new StandardMaterial('relayScreen', scene);
+  /** Вышка ретранслятора: огонёк на ней красный, пока чужая, и янтарный, когда своя. */
+  private async makePost(): Promise<NonNullable<SortieScene['post']>> {
+    const root = await this.prop(relayUrl, TOWER_AT, 0, 0.5);
+    const screen = new StandardMaterial('relayBeacon', this.d.scene);
     screen.disableLighting = true;
-    screen.backFaceCulling = false;
-    glass.material = screen;
-    glass.parent = root;
-    glass.position.set(0, 0.95, 0.26);
-    for (const m of [stand, glass]) m.isPickable = false;
-    this.d.shadow(stand);
-    this.d.outline([stand], 1);
+    for (const node of root.getDescendants(false) as TransformNode[]) {
+      if (node.name !== 'beacon') continue;
+      for (const m of [node, ...node.getChildMeshes()]) if (m instanceof Mesh) m.material = screen;
+    }
     root.setEnabled(false);
     return { ...this.makeBar(99), screen, root };
   }
@@ -399,7 +389,7 @@ export class SortieScene {
     stepRelay(f, r, Math.hypot(p.x - RELAY_AT.x, p.z - RELAY_AT.z) < RELAY_RADIUS, dt);
     const share = r.hack / HACK_SEC;
     post.bar.setEnabled(r.wave === 0 && r.hack > 0);
-    post.bar.position.set(RELAY_AT.x, 1.7, RELAY_AT.z - 0.8);
+    post.bar.position.set(RELAY_AT.x, 1.9, RELAY_AT.z);
     post.fill.scaling.x = Math.max(0.001, Math.min(1, share));
     post.fill.position.x = -(BAR_W * (1 - Math.min(1, share))) / 2;
     // модели волн грузятся заранее, по одной, пока идёт взлом
