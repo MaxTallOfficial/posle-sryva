@@ -128,7 +128,7 @@ for i, (ax, top) in enumerate(((0.0, 0.66), (math.pi / 2, 0.71), (math.pi, 0.64)
     ax += math.radians(20)
     out = Vector((math.cos(ax), math.sin(ax), 0))
     path = [out * 0.012, out * 0.04 + Z * top * 0.3, out * 0.085 + Z * top * 0.66, out * 0.14 + Z * top]
-    stem(path, 0.024, 0.01, 5)
+    stem(path, 0.024, 0.01, 8)
 
     def on_stem(t):
         k = min(int(t * 3), 2)
@@ -144,7 +144,7 @@ for i, (ax, top) in enumerate(((0.0, 0.66), (math.pi / 2, 0.71), (math.pi, 0.64)
             d = h + Z * ((0.35, 0.5, 0.75)[j] + random.uniform(-0.1, 0.1))
             p0 = on_stem(t)
             p1 = p0 + d.normalized() * 0.035
-            stem([p0, p1], 0.006, 0.004, 3)
+            stem([p0, p1], 0.006, 0.004, 5)
             blade(p1, d, 0.175 * size, 0.125 * size, Z)
 
 # точный размер по записи
