@@ -10,6 +10,7 @@
   width: calc(100vw / var(--s)); height: calc(100dvh / var(--s));
   transform: scale(var(--s)); transform-origin: 0 0;
   font-family: var(--ui-font); line-height: normal; color: var(--ui-light); font-variant-numeric: tabular-nums;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .sh[hidden], .sh [hidden] { display: none !important; }
 .sh * { box-sizing: border-box; }
@@ -95,7 +96,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 
 /* смена оружия */
 .sh .sh-swap {
-  right: calc(24px + var(--xr)); bottom: calc(174px + var(--xb)); width: 128px; height: 54px; padding: 0 8px; clip-path: var(--ui-cut);
+  right: calc(24px + var(--xr)); bottom: calc(204px + var(--xb)); width: 128px; height: 54px; padding: 0 8px; clip-path: var(--ui-cut);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: 500;
   background: var(--ui-orange-bg); box-shadow: inset 0 -3px 0 var(--ui-orange);
 }
@@ -103,8 +104,11 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 .sh-swap > svg { position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; }
 .sh-swap > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 15px; white-space: nowrap; }
 
-/* карманы: квадрат 2×2 слева от атаки */
-.sh-pockets { position: absolute; right: calc(116px + var(--xr)); bottom: calc(16px + var(--xb)); display: grid; grid-template-columns: repeat(2, 56px); gap: 8px; }
+/* низкий экран: смена оружия не заезжает на полосы здоровья */
+@media (max-height: 380px) { .sh:not(.pc) .sh-swap { width: 100px; } }
+
+/* карманы: квадрат 2×2 слева от колонки «действие над атакой» */
+.sh-pockets { position: absolute; right: calc(124px + var(--xr)); bottom: calc(16px + var(--xb)); display: grid; grid-template-columns: repeat(2, 56px); gap: 8px; }
 .sh .sh-pocket {
   position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
   background: var(--ui-green-bg); box-shadow: inset 0 0 0 2px var(--ui-green);

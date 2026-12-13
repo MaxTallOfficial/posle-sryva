@@ -32,6 +32,8 @@ import { ui } from './ui/hudIcons';
 import { esc, plate } from './ui/sortieKit';
 import { createFriendsWindow, type FriendRow } from './ui/friends';
 import './ui/visit.css';
+import { VERB } from './action';
+import { sideAction } from './ui/actionButton';
 
 /** Где стоит чужой двор: далеко на запад от своего (пол своего двора — 100 × 100 м вокруг нуля) */
 const FAR = new Vector3(300, 0, 0);
@@ -52,7 +54,6 @@ export const VT = {
   home: 'Дорога домой',
   homeBtn: 'Домой',
   clads: 'Клады',
-  dig: 'Копать',
   noShovel: 'Нужна лопата. Сделай на верстаке',
   dug: 'Тут уже копали',
   allDug: 'Все клады выкопаны. Новые — завтра',
@@ -140,7 +141,6 @@ export class VisitScene {
   /** выбранный на карте сосед */
   /** находки этого захода: для гнёзд жетона и полосы «Находки» */
   private finds: { id: string; n: number }[] = [];
-  private digBtn: HTMLButtonElement;
   private tip: HTMLElement;
 
   constructor(private d: VisitDeps) {
@@ -148,11 +148,6 @@ export class VisitScene {
     this.curtain.hidden = true;
     this.hud = el('div', 'hh vs-hud ui-kit');
     this.hud.hidden = true;
-    this.digBtn = el('button', 'hh-take vs-dig') as HTMLButtonElement;
-    this.digBtn.type = 'button';
-    this.digBtn.hidden = true;
-    this.digBtn.innerHTML = `${ui('shovel', 30)}<span>${VT.dig}</span><kbd>E</kbd>`;
-    this.digBtn.onclick = () => this.digNearest(true);
     this.tip = el('div', 'vs-tip');
     this.tip.hidden = true;
     this.hud.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -168,6 +163,8 @@ export class VisitScene {
     });
     document.body.append(this.curtain);
     d.scene.onBeforeRenderObservable.add(() => this.update());
+    // «Копать» — та же кнопка действия и бирка «[E]», что дома (ТЗ «кнопка действия» 3.9)
+    sideAction({ current: () => this.cladAction(), press: () => this.digNearest(true), release: () => {} });
   }
 
   /** Что мешает ходить в гостях: постройки и деревья двора */
@@ -227,7 +224,6 @@ export class VisitScene {
     this.finds = [];
     this.renderHud();
     this.hud.hidden = false;
-    this.digBtn.hidden = false;
     await this.uncover();
     this.busy = false;
     if (id === 'efim' && currentStep(this.d.save.shelter)?.id === 'efim' && !this.greeted) {
@@ -275,7 +271,6 @@ export class VisitScene {
     this.roots.get(id)?.setEnabled(false);
     this.where = null;
     this.hud.hidden = true;
-    this.digBtn.hidden = true;
     this.tip.hidden = true;
     document.body.classList.remove('visiting');
     const home = this.d.homeAt();
@@ -499,7 +494,20 @@ export class VisitScene {
     setTimeout(() => (this.busy = false), 4000);
   }
 
-  /** E и «Копать»: ближайший невыкопанный клад; с кнопки — в любом месте двора, по E — рядом (3 м) */
+  /** Клад под кнопкой действия: ближайший невыкопанный не дальше 3 м; все выкопаны — кнопки нет */
+  private cladAction() {
+    if (!this.where || this.ask) return null;
+    const p = this.d.hero.position;
+    let near: Clad | null = null, best = 3;
+    for (const c of this.clads) {
+      const far = c.mound ? Infinity : Vector3.Distance(c.at, p);
+      if (far < best) [near, best] = [c, far];
+    }
+    // бирка «[E]» — над меткой клада, а не на ней
+    return near && { verb: VERB.dig, kind: 'dig' as const, progress: 0, at: this.d.project(near.at.add(new Vector3(0, 1, 0))) };
+  }
+
+  /** E и «Копать»: ближайший невыкопанный клад; anywhere — в любом месте двора, иначе рядом (3 м) */
   digNearest(anywhere = false): boolean {
     // открыт вопрос «Уйти домой?» — под ним не копаем
     if (!this.where || this.ask) return false;
@@ -529,7 +537,7 @@ export class VisitScene {
     this.d.gain.say(`+${g.n} ${this.nameOf(g.id)}${got.length > 1 ? ` и ещё ${got.length - 1}` : ''}`, g.id === 'credits' ? 'coin' : g.id);
   }
 
-  /** HUD гостя: слева «У кого · Клады N / M», справа «Домой», «Копать» под большим пальцем; все выкопаны — полоса «Находки» */
+  /** HUD гостя: слева «У кого · Клады N / M», справа «Домой»; все выкопаны — полоса «Находки» */
   private renderHud() {
     if (!this.where) return;
     const id = this.where;
@@ -546,13 +554,11 @@ export class VisitScene {
         <span class="vs-who">${esc(at)}</span><i></i><span class="vs-count">${VT.clads} <b>${dug}&nbsp;/ ${total}</b></span>
       </div>
       <button type="button" class="vs-home${done ? ' done' : ''}">${VT.homeBtn}</button>${strip}`;
-    // все клады найдены: меток на земле нет, «Копать» погашена
-    this.digBtn.disabled = done;
+    // все клады найдены: меток на земле нет
     if (done) {
       for (const c of this.clads) c.jeton.hidden = true;
       this.tip.hidden = true;
     }
-    this.hud.append(this.digBtn);
     this.hud.querySelector<HTMLButtonElement>('.vs-home')!.onclick = () => this.askLeave(true);
   }
 

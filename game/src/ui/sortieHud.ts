@@ -96,6 +96,21 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   const pick = makeRepairPick(root, (slot) => actions.onKit(slot));
 
   press(attack, () => actions.onAttack());
+  // держат кнопку — удары подряд (ТЗ «кнопка действия» 3.6); отпускание ловим по всему окну: палец мог уехать
+  let swinger = -1;
+  attack.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    swinger = e.pointerId;
+    actions.onAttackHold(true);
+  });
+  const letGo = (e: PointerEvent) => {
+    if (e.pointerId !== swinger) return;
+    swinger = -1;
+    actions.onAttackHold(false);
+  };
+  addEventListener('pointerup', letGo, true);
+  addEventListener('pointercancel', letGo, true);
+  root.addEventListener('contextmenu', (e) => e.preventDefault()); // долгое касание не открывает меню браузера
   press(swap, () => actions.onSwitch());
   press(card, () => actions.onSwitch());
   press(crouch, () => actions.onCrouch());

@@ -1,5 +1,5 @@
 /* В гостях (visitScene.ts), Интерфейс 2.0: макеты C_s_neighbor, C_s_neighbor_leave (844×390). HUD — слой .hh и его
-   «острова», «Копать» — .hh-take (hud.css); вопрос — .wk-dialog (workers.css). */
+   «острова»; «Копать» — кнопка действия (actionButton.css); вопрос — .wk-dialog (workers.css). */
 .vs-curtain { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 14px; background: var(--ui-ink); color: var(--ui-light); opacity: 0; transition: opacity .35s ease; font: 600 calc(20px * var(--fk, 1))/1.3 var(--ui-head); }
 .vs-curtain.on { opacity: 1; }
@@ -16,9 +16,6 @@ body.visiting .hh:not(.vs-hud), body.visiting .hh-over, body.visiting .pt-layer,
 .vs-count b { font-weight: 600; color: var(--ui-light); }
 .jh .hh .vs-home { right: calc(24px + var(--xr)); width: 88px; font-weight: 500; }
 .jh .hh .vs-home.done { background: var(--ui-action); color: var(--ui-ink); font-weight: 600; }
-.jh .hh .vs-dig:disabled { background: var(--ui-off); color: var(--ui-off-text); cursor: default; }
-.vs-dig:disabled kbd { display: none; }
-.vs-hud .vs-dig kbd { position: absolute; top: -26px; color: var(--ui-light); background: var(--ui-plate); }
 
 /* полоса «Находки» под «Домой», когда клады выкопаны */
 .vs-finds { position: absolute; right: calc(24px + var(--xr)); top: calc(72px + var(--xt)); height: 60px; display: flex; align-items: center; gap: 8px;
@@ -46,5 +43,4 @@ body.dev-pc .vs-ask .wk-veil { align-items: center; padding-top: 0; }
 body.dev-pc .vs-ask .wk-dialog { transform-origin: 50% 50%; }
 
 .vs-curtain[hidden], .vs-hud[hidden], .vs-clad[hidden], .vs-tip[hidden] { display: none; }
-.vs-hud .vs-dig[hidden] { display: none; }
 body.soft-fx .vs-clad svg { animation: none; }

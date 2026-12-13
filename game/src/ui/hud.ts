@@ -3,6 +3,8 @@
 // Уровня героя, счётчиков на плитках, событий и пометки «Новое» в sim нет — не показываем.
 import { play } from '../audio';
 import './goalsCard';
+import { createActionButton } from './actionButton';
+import { actionIcon } from './actionIcons';
 import { DAY_MS, NIGHT_MS, type BuildingId } from '../sim/index.ts';
 import { device } from '../device';
 import { BUILDING_NAME } from '../strings';
@@ -144,7 +146,8 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
   const tablet = button('hh-tablet', `${ui('tablet', 28)}<span>${HUD.tablet}</span>`, () => show('hub'), HUD.tablet);
   const ready = () => st.feed.filter((e) => e.ready);
   const collect = () => h.collectAll(ready());
-  const take = button('hh-take', `${ui('hand', 30)}<span>${HUD.take}</span>`, collect);
+  // на ПК — ладонь и слово внутри; на телефоне — значок «Забрать» из набора кнопки действия и плашка над кругом (hud.css)
+  const take = button('hh-take', `${ui('hand', 30)}<b class="hh-take-ico">${actionIcon('take')}</b><span>${HUD.take}<i> всё</i></span>`, collect);
   hh.append(menu, top, bell, stick, tablet, take);
 
   // ---------- «Сводка» ----------
@@ -194,6 +197,7 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
 
   root.append(hh, feed, hub);
   document.body.append(root);
+  createActionButton(); // живёт вне root: в вылазке двор прячет свои дети, а кнопка действия нужна и там
 
   // ---------- состояние ----------
   const seen = new Set<string>(); // готовое, уже показанное в «Сводке»
@@ -235,7 +239,9 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
     if (st.goal) goal.setAttribute('aria-label', st.goal.label);
     const n = ready().length;
     take.hidden = n === 0;
-    take.setAttribute('aria-label', `${HUD.take}: ${n}`);
+    // на телефоне кнопка маленькая и стоит над кнопкой действия: «всё» отличает её от «Забрать» под пальцем
+    take.dataset.n = n > 1 ? 'many' : String(n);
+    take.setAttribute('aria-label', `${n > 1 ? HUD.takeAll : HUD.take}: ${n}`);
     // «Задания» — после обучения (C_s_locked), метка «Забрать N» (C_hub)
     const tasks = tiles[TILES.findIndex((t) => t.name === 'Задания')];
     const locked = !st.tasks?.open;

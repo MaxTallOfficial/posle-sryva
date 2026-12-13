@@ -1,0 +1,63 @@
+/* Кнопка действия и бирка «[E] Глагол» (design/ТЗ — кнопка действия.md). Числа — в пикселях макета 844×390,
+   масштаб --s ставит actionButton.ts; поля и вырез экрана — как у hud.css и sortieHud.css. */
+.ab { --s: 1; --p: 0; position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
+/* кнопки нет: заставка, окно, меню, стройка, карточка участка, «Цели», «Планшет» и «Сводка» */
+body:not(.started) .ab, body.cw-open .ab, body.mn-open .ab, body.bb-open .ab, body.pt-open .ab, body.wy-on .ab,
+body:has(.hh-over:not([hidden])) .ab, body:has(.tt-card:not([hidden])) .ab { display: none; }
+
+.ab-dock {
+  --xr: max(0px, calc(env(safe-area-inset-right, 0px) / var(--s) - 24px));
+  --xb: max(0px, calc(env(safe-area-inset-bottom, 0px) / var(--s) - 16px));
+  position: absolute; left: 0; top: 0; width: calc(100vw / var(--s)); height: calc(100dvh / var(--s)); transform: scale(var(--s)); transform-origin: 0 0;
+}
+.ab .ab-btn {
+  position: absolute; right: calc(28px + var(--xr)); bottom: calc(20px + var(--xb)); width: 84px; height: 84px; box-sizing: border-box; margin: 0; border: 0; padding: 0; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 0 10px; cursor: pointer;
+  background: var(--ui-action); color: var(--ui-ink); box-shadow: 0 0 0 4px rgba(10, 14, 19, .5);
+  font: 600 14px/16px var(--ui-font); text-align: center; white-space: nowrap;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  opacity: 0; scale: .85; visibility: hidden; transition: opacity .12s, scale .12s, visibility 0s .12s;
+}
+.ab.on .ab-btn { opacity: 1; scale: 1; visibility: visible; pointer-events: auto; transition: opacity .12s, scale .12s; }
+.ab.on .ab-btn.held { scale: .94; filter: brightness(.9); }
+.ab .ab-btn:focus-visible { outline: 2px solid var(--ui-light); outline-offset: 6px; }
+.ab-icon { display: grid; place-items: center; width: 36px; height: 36px; pointer-events: none; }
+.ab-icon > * { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
+.ab .ab-btn.long { line-height: 14px; padding-bottom: 6px; }
+.ab-btn.long .ab-icon { width: 32px; height: 32px; }
+.ab-btn.long .ab-verb { max-width: 64px; white-space: normal; }
+
+/* кольцо удержания и обыска: поверх тёмной обводки кнопки, 5 px */
+.ab-ring { position: absolute; transform: rotate(-90deg); fill: none; pointer-events: none; display: none; overflow: visible; }
+.ab.ring .ab-ring { display: block; }
+.ab-ring .track { stroke: var(--ui-ink); }
+.ab-ring .fill { stroke: var(--ui-tier-4); stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p)); }
+.ab-btn .ab-ring { left: -5px; top: -5px; width: calc(100% + 10px); height: calc(100% + 10px); }
+.ab-btn .ab-ring circle { stroke-width: 5; }
+.ab.combat .ab-btn .ab-ring circle { stroke-width: 6.35; } /* те же 5 px на круге 64 */
+
+/* вылазка с боем: круг 64 px над атакой (ТЗ боя 5.4), подпись — плашкой над ним */
+.ab.combat .ab-btn { padding: 0; right: calc(32px + var(--xr)); bottom: calc(104px + var(--xb)); width: 64px; height: 64px; box-shadow: inset 0 0 0 3px rgba(10, 14, 19, .35), 0 0 0 2px rgba(10, 14, 19, .5); }
+.ab.combat .ab-verb { display: none; }
+.ab.combat .ab-icon { width: 40px; height: 40px; }
+.ab-cap {
+  position: absolute; right: calc(24px + var(--xr)); bottom: calc(172px + var(--xb)); min-width: 80px; height: 24px; box-sizing: border-box; padding: 0 8px; display: none;
+  background: var(--ui-plate); clip-path: var(--ui-cut); color: var(--ui-light); font: 600 14px/24px var(--ui-font); text-align: center; white-space: nowrap;
+}
+.ab.combat.on .ab-cap { display: block; }
+
+/* ПК: кнопки нет — бирка над целью */
+.ab.pc .ab-dock { display: none; }
+.ab-tag {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); margin-top: -8px; height: 40px; box-sizing: border-box; padding: 0 12px 0 4px; display: flex; align-items: center; gap: 6px;
+  background: var(--ui-plate); clip-path: var(--ui-cut); color: var(--ui-light); font: 600 15px/20px var(--ui-font); white-space: nowrap;
+  visibility: hidden; opacity: 0; transition: opacity .12s, visibility 0s .12s;
+}
+.ab.pc.on .ab-tag { visibility: visible; opacity: 1; transition: opacity .12s; }
+.ab-key { position: relative; width: 34px; height: 34px; display: grid; place-items: center; }
+.ab-key kbd { min-width: 22px; box-sizing: border-box; padding: 0 4px; box-shadow: inset 0 0 0 1px var(--ui-line-strong); font: 500 14px/22px var(--ui-mono); text-align: center; }
+.ab-key .ab-ring { inset: 0; width: 100%; height: 100%; }
+.ab-key .ab-ring circle { stroke-width: 4; }
+.ab-key .ab-ring .track { stroke: var(--ui-track); }
+.ab:not(.pc) .ab-tag { display: none; }
+@media (prefers-reduced-motion: reduce) { .ab .ab-btn, .ab-tag { transition: none; } }

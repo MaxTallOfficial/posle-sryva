@@ -178,7 +178,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
 
   // ---------- размер и устройство ----------
   const layout = () => {
-    const pc = !device.touch;
+    // мышь в низком окне (телефон с мышью, окно 844×390) — тоже тесная раскладка: в ПК-карточке режутся «Подробнее» и «Продать за»
+    const pc = !device.touch && innerHeight >= 560;
     const [w, h] = pc ? [1280, 720] : [844, 390];
     // не меньше 1: цели не мельче 44 px даже в маленьком окне
     const scale = Math.max(1, Math.min(1.6, innerWidth / w, innerHeight / h) * (prefs.ui / 100));
