@@ -52,7 +52,7 @@ export function notices(m: Machine, def: Enemy, hero: Hero): boolean {
 }
 
 function turn(m: Machine, def: Enemy, to: Point, dt: number): void {
-  const max = (def.turn * Math.PI * dt) / 180
+  const max = (def.turn * (m.broken?.drive ? 0.5 : 1) * Math.PI * dt) / 180
   const a = Math.atan2(m.face.x, m.face.z) + Math.max(-max, Math.min(max, angleTo(m, to)))
   m.face = { x: Math.sin(a), z: Math.cos(a) }
 }
@@ -132,7 +132,7 @@ export function stepMachine(m: Machine, def: Enemy, hero: Hero, d: Director, dt:
       release(m, d, def)
       return hits(m, def, hero) ? def.dmg : 0
     case 'rush': {
-      const step = Math.min(def.rush!.speed * dt, m.t)
+      const step = Math.min(def.rush!.speed * (m.broken?.drive ? 0.5 : 1) * dt, m.t)
       m.x += m.face.x * step
       m.z += m.face.z * step
       m.t -= step

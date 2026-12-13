@@ -1,7 +1,7 @@
 // Бой на вылазке (sim/fight.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENEMIES, act, badAction, held, makeFight, makeShelter, report, stepFight, strike, swing, switchWeapon, useHeal } from '../src/sim/index.ts';
+import { ENEMIES, act, badAction, brokenParts, gearStats, held, makeFight, makeShelter, report, stepFight, strike, swing, switchWeapon, useHeal } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 12, 12);
 const ME = { x: 0, z: 0 };
@@ -14,7 +14,7 @@ test('без оружия — труба; удар в спину незамеч�
   const r = swing(f, ME, { x: 0, z: 1 });
   assert.ok(r.ok && r.target === 0);
   assert.equal(swing(f, ME, { x: 0, z: 1 }).ok, false);
-  assert.deepEqual(strike(f, 0, ME), { damage: 36, killed: false });
+  assert.deepEqual(strike(f, 0, ME), { damage: 45, killed: false });
   assert.equal(f.foes[0].m.mode, 'chase');
 });
 
@@ -65,4 +65,35 @@ test('огнестрел тратит патроны, бинт — из скла
   assert.equal(s.storage.count('ammo_scrap'), 0);
   assert.equal(s.storage.count('med_bandage'), 0);
   assert.ok(ENEMIES.mower.hp > 0);
+});
+
+const facingNorth = (s = makeShelter()) => {
+  const f = makeFight(s, [{ kind: 'mower', at: { x: 0, z: 0 }, face: { x: 0, z: 1 } }]);
+  f.foes[0].m.mode = 'chase';
+  return f;
+};
+const front = { x: 0, z: 1 }, side = { x: 1, z: 0 }, back = { x: 0, z: -1 };
+
+test('поломка по частям: спереди датчик, сбоку колёса, сзади корпус; вид удара множит урон', () => {
+  // труба дробящая: по твёрдому (датчик, корпус) ×1,25, по мягким колёсам ×0,75
+  const dmg = gearStats('wpn_pipe')!.dmg!;
+  const a = facingNorth();
+  assert.equal(strike(a, 0, front)!.damage, dmg * 1.25);
+  const b = facingNorth();
+  assert.equal(strike(b, 0, side)!.damage, dmg * 0.75);
+  const c = facingNorth();
+  assert.equal(strike(c, 0, back)!.damage, dmg * 2 * 1.25);
+  assert.deepEqual(c.foes[0].parts, undefined);
+});
+
+test('сломанный узел даёт эффект и счёт: датчик и колёса', () => {
+  const f = facingNorth();
+  const broke: string[] = [];
+  for (let i = 0; i < 2; i++) { const r = strike(f, 0, front)!; if (r.broke) broke.push(r.broke); }
+  assert.deepEqual(broke, ['sensor']);
+  assert.equal(f.foes[0].m.broken?.sensor, true);
+  assert.equal(f.foes[0].m.broken?.drive, undefined);
+  for (let i = 0; i < 2; i++) strike(f, 0, side);
+  assert.equal(f.foes[0].m.broken?.drive, true);
+  assert.equal(brokenParts(f.foes[0]), 2);
 });

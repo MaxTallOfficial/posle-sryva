@@ -733,6 +733,7 @@ export class SortieScene {
   private drawFoe(f: Fight, b: Body, i: number, dt: number): void {
     const foe = f.foes[i];
     if (!foe) {
+      b.mower.setBroken(false, false); // отлетевшее колесо прошлого захода
       b.mower.holder.setEnabled(false);
       b.bar.setEnabled(false);
       return;
@@ -746,6 +747,7 @@ export class SortieScene {
     b.mower.target = foe.hp <= 0 ? null : attacking
       ? new Vector3(m.x + m.face.x * 3, 0.5, m.z + m.face.z * 3)
       : new Vector3(this.d.root.position.x, 1.2, this.d.root.position.z);
+    b.mower.setBroken(!!m.broken?.sensor, !!m.broken?.drive);
     b.mower.update(dt);
     holder.rotation.y = Math.atan2(m.face.x, m.face.z);
     if (foe.hp < b.last) b.shown = 3;

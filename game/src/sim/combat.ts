@@ -10,7 +10,11 @@ import type { Point } from './target.ts'
 export type ArmorClass = NonNullable<GearStats['pierce']>
 const CLASSES: readonly ArmorClass[] = ['light', 'armored', 'heavy', 'super']
 
+/** Ломаемый узел машины (ТЗ одиночной игры, 2): спереди датчик, сбоку ходовая; сзади узлов нет. */
+export interface EnemyPart { id: 'sensor' | 'drive'; zone: 'front' | 'side'; kind: 'soft' | 'hard'; hp: number }
+
 export interface Enemy {
+  parts?: EnemyPart[]
   name: string
   hp: number
   /** урон по герою за удар; с cloud — в секунду, пока герой в облаке */
@@ -55,6 +59,14 @@ export function isBehind(machine: Point, facing: Point, from: Point): boolean {
   if (len === 0) return false
   return -(x * facing.x + z * facing.z) / len >= Math.cos((BACK_HALF_DEG * Math.PI) / 180) - 1e-9
 }
+
+/** Куда приходится удар: решает, где стоит герой. */
+export const hitZone = (machine: Point, facing: Point, from: Point): 'front' | 'side' | 'back' =>
+  isBehind(machine, facing, from) ? 'back' : isBehind(machine, { x: -facing.x, z: -facing.z }, from) ? 'front' : 'side'
+
+/** Вид удара по узлу (Вылазки и бой §3): корпус считается твёрдым. */
+export const typeMult = (hit: GearStats['hit'], kind: EnemyPart['kind']): number =>
+  hit === 'slash' ? (kind === 'soft' ? 1.5 : 0.75) : hit === 'blunt' ? (kind === 'soft' ? 0.75 : 1.25) : 1
 
 /** Урон по машине за одно попадание (у дробовика — за дробину). pierce — класс патронов для огнестрела. */
 export function hitDamage(weapon: GearStats, enemy: Enemy, how: { behind?: boolean; unaware?: boolean; pierce?: ArmorClass } = {}): number {

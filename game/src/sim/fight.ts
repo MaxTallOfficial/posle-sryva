@@ -1,6 +1,6 @@
 // Одна стычка на вылазке (Вылазки и бой 3 и 15): машины, удары героя, лечение. Сцена двигает героя и зовёт это.
 // Сохранение во время боя не меняется: что потрачено и стёрто, уходит одним действием fight_end в конце.
-import { ENEMIES, hitDamage, isBehind, strikeHero, type EnemyId } from './combat.ts'
+import { ENEMIES, hitDamage, hitZone, strikeHero, typeMult, type EnemyId } from './combat.ts'
 import { dropMachine, makeDirector, makeMachine, stepMachine, tickDirector, type Director, type Hero, type Machine } from './enemyAi.ts'
 import { armorOf, damageTaken, gearStats } from './gear.ts'
 import { MAX_FOOD, applyUse, canUse, hurt, makeHealth, poison, tickHealth, type Health } from './health.ts'
@@ -21,7 +21,7 @@ export type HealKind = keyof typeof HEAL_ITEM
 const USE_SEC = 2, USE_SLOW = 0.5
 export type WeaponSlot = 'weapon1' | 'weapon2'
 
-export interface Foe { kind: EnemyId; m: Machine; hp: number; /** броня героя уже стёрта этим облаком */ sprayed: boolean; /** уснула после зачистки: не в счёт побед */ asleep?: boolean }
+export interface Foe { kind: EnemyId; m: Machine; hp: number; /** броня героя уже стёрта этим облаком */ sprayed: boolean; /** уснула после зачистки: не в счёт побед */ asleep?: boolean; /** сколько здоровья у задетых узлов */ parts?: Partial<Record<'sensor' | 'drive', number>> }
 
 export interface Fight {
   /** копия убежища: прочность в ней тает по ходу боя */
@@ -68,6 +68,8 @@ export function syncWear(f: Fight, s: Shelter): void {
   f.s.wardrobe.left = { ...s.wardrobe.left }
   f.wear = { weapon1: 0, weapon2: 0, armor: 0 }
 }
+
+export const brokenParts = (foe: Foe): number => Object.values(foe.parts ?? {}).filter((hp) => hp === 0).length
 
 export const alive = (f: Fight): Foe[] => f.foes.filter((x) => x.hp > 0)
 
@@ -122,14 +124,26 @@ export function swing(f: Fight, hero: Point, move: Point): Swing {
 }
 
 /** Попадание по машине target: урон с учётом спины и неожиданности. */
-export function strike(f: Fight, target: number, hero: Point): { damage: number; killed: boolean } | null {
+export function strike(f: Fight, target: number, hero: Point): { damage: number; killed: boolean; /** узел, сломанный этим ударом */ broke?: 'sensor' | 'drive' } | null {
   const foe = alive(f).find((x) => x.m.id === target)
   if (!foe) return null
   const g = gearStats(held(f).id)!
+  const zone = hitZone(foe.m, foe.m.face, hero)
+  // сломанный узел — уже просто корпус
+  const part = ENEMIES[foe.kind].parts?.find((p) => p.zone === zone && foe.parts?.[p.id] !== 0)
   const damage = hitDamage(g, ENEMIES[foe.kind], {
-    behind: isBehind(foe.m, foe.m.face, hero),
+    behind: zone === 'back',
     unaware: foe.m.mode === 'idle' || foe.m.mode === 'return',
-  })
+  }) * typeMult(g.hit, part?.kind ?? 'hard')
+  let broke: 'sensor' | 'drive' | undefined
+  if (part && damage > 0) {
+    const left = Math.max(0, (foe.parts?.[part.id] ?? part.hp) - damage)
+    foe.parts = { ...foe.parts, [part.id]: left }
+    if (left === 0) {
+      broke = part.id
+      foe.m.broken = { ...foe.m.broken, [part.id]: true }
+    }
+  }
   foe.hp = Math.max(0, foe.hp - damage)
   if (foe.hp === 0) {
     dropMachine(foe.m, f.director)
@@ -139,7 +153,7 @@ export function strike(f: Fight, target: number, hero: Point): { damage: number;
     foe.m.last = { x: hero.x, z: hero.z }
     foe.m.lost = 0
   }
-  return { damage, killed: foe.hp === 0 }
+  return { damage, killed: foe.hp === 0, ...(broke ? { broke } : {}) }
 }
 
 /** Съесть или применить лекарство из запаса. */

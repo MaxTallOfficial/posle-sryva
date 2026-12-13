@@ -79,3 +79,15 @@ test('бросает погоню без видимости и возвраща�
   assert.equal(m.mode, 'idle');
   assert.ok(Math.hypot(m.x, m.z) < 0.4);
 });
+
+test('сломанные колёса: ход и разворот вдвое медленнее', () => {
+  const after = (broken: boolean) => {
+    const m = makeMachine(0, { x: 0, z: 0 }, { x: 0, z: 1 });
+    m.mode = 'chase';
+    if (broken) m.broken = { drive: true };
+    const hero = { x: 7, z: 0, moving: true, crouch: false, visible: true };
+    stepMachine(m, ENEMIES.mower, hero, makeDirector(), 0.5);
+    return Math.atan2(m.face.x, m.face.z);
+  };
+  assert.ok(Math.abs(after(true) - after(false) / 2) < 1e-6);
+});

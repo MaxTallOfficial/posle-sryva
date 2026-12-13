@@ -82,6 +82,8 @@ export async function loadMowerFaces(): Promise<Record<MowerState, Face>> {
 
 const gamma = (c: Color3) => new Color3(c.r ** (1 / 2.2), c.g ** (1 / 2.2), c.b ** (1 / 2.2));
 const approach = (v: number, to: number, rate: number, dt: number) => v + (to - v) * (1 - Math.exp(-rate * dt));
+/** крен без колеса */
+const LEAN = (8 * Math.PI) / 180;
 const DEG = Math.PI / 180;
 const css = (c: Color3, a = 1) => `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${a})`;
 
@@ -96,6 +98,7 @@ export class Mower {
   private t = 0;
   private stateT = 0;
   private readonly tilt: TransformNode;
+  private readonly lean: TransformNode;
   private readonly node = new Map<string, TransformNode>();
   private readonly baseRot = new Map<TransformNode, Quaternion>();
   private readonly faceTex: DynamicTexture;
@@ -152,7 +155,9 @@ export class Mower {
     // присед «перед ударом»: наклон всей машины вокруг задней оси, нос вверх
     this.holder = new TransformNode('mowerHolder', scene);
     this.tilt = new TransformNode('mowerTilt', scene);
-    this.tilt.parent = this.holder;
+    this.lean = new TransformNode('mowerLean', scene);
+    this.lean.parent = this.holder;
+    this.tilt.parent = this.lean;
     const shift = new TransformNode('mowerShift', scene);
     shift.parent = this.tilt;
     const axle = this.node.get('RearAxle')?.position ?? new Vector3(0, 0.165, -0.255);
@@ -309,6 +314,80 @@ export class Mower {
     this.apply(0);
   }
 
+  private blind = false;
+  /** отлетевшее колесо: катится от машины и ложится плашмя, ступицей вверх */
+  private lostWheel: { node: TransformNode; from: Vector3; side: Vector3; q0: Quaternion; q1: Quaternion; t: number } | null = null;
+
+  /** Сломанные узлы (ТЗ одиночной игры, 2): датчик гаснет, колесо отлетает и машина кренится. */
+  setBroken(sensor: boolean, drive: boolean) {
+    if (sensor !== this.blind) {
+      this.blind = sensor;
+      if (this.faceTex) this.faceTex.level = sensor ? 0 : 1;
+      if (this.faceMat) (this.faceMat.metadata.glow as Color3).copyFrom(sensor ? Color3.Black() : Color3.White());
+    }
+    if (drive === !!this.lostWheel) return;
+    const wheel = this.node.get('Wheel_FL');
+    wheel?.setEnabled(!drive);
+    if (!drive) {
+      this.lostWheel?.node.dispose();
+      this.lostWheel = null;
+      this.lean.rotationQuaternion = Quaternion.Identity();
+      this.lean.position.setAll(0);
+      return;
+    }
+    const node = wheel?.clone('Wheel_off', wheel.parent) as TransformNode | null | undefined;
+    if (!node) return;
+    node.setEnabled(true);
+    node.setParent(null);
+    this.holder.computeWorldMatrix(true);
+    const toHolder = this.holder.getWorldMatrix().clone().invert();
+    const local = (name: string) => {
+      const n = this.node.get(name)!;
+      n.computeWorldMatrix(true);
+      const at = Vector3.TransformCoordinates(n.getAbsolutePosition(), toHolder);
+      at.y = 0;
+      return at;
+    };
+    const fl = local('Wheel_FL');
+    // наружу — поперёк машины, в сторону этого колеса
+    const side = Vector3.TransformNormal(new Vector3(Math.sign(fl.x) || -1, 0, 0), this.holder.getWorldMatrix()).normalize();
+    const q0 = node.rotationQuaternion?.clone() ?? Quaternion.FromEulerVector(node.rotation);
+    node.rotationQuaternion = q0.clone();
+    const flat = new Quaternion();
+    Quaternion.FromUnitVectorsToRef(side, Vector3.Up(), flat);
+    this.lostWheel = { node, from: node.position.clone(), side, q0, q1: flat.multiply(q0), t: 0 };
+    this.leanOn(local('Wheel_RL'), local('Wheel_FR'), fl);
+  }
+
+  /** Крен вокруг диагонали двух уцелевших колёс: угол без колеса проседает, противоположный приподнят. */
+  private leanOn(a: Vector3, b: Vector3, low: Vector3) {
+    const axis = b.subtract(a).normalize();
+    const turn = (angle: number) => Quaternion.RotationAxis(axis, angle);
+    const after = (q: Quaternion, p: Vector3) => {
+      const out = new Vector3();
+      p.subtract(a).rotateByQuaternionToRef(q, out);
+      return out.addInPlace(a);
+    };
+    const q = after(turn(LEAN), low).y < 0 ? turn(LEAN) : turn(-LEAN);
+    this.lean.rotationQuaternion = q;
+    this.lean.position.copyFrom(after(q, Vector3.Zero())); // поворот вокруг точки a, а не начала координат
+  }
+
+  private rollWheel(dt: number) {
+    const w = this.lostWheel;
+    if (!w || w.t >= 1) return;
+    w.t = Math.min(1, w.t + dt / 0.8);
+    w.node.position.copyFrom(w.from.add(w.side.scale(0.9 * w.t)));
+    // подпрыгнуло и легло
+    w.node.position.y = w.from.y * (1 - w.t) + Math.sin(Math.PI * w.t) * 0.35;
+    Quaternion.SlerpToRef(w.q0, w.q1, w.t, w.node.rotationQuaternion!);
+    // лежит на земле, а не в ней и не над ней
+    if (w.t === 1) {
+      w.node.computeWorldMatrix(true);
+      w.node.position.y -= w.node.getHierarchyBoundingVectors(true).min.y;
+    }
+  }
+
   setState(s: MowerState) {
     if (s === this.state) return;
     this.state = s;
@@ -339,6 +418,7 @@ export class Mower {
     this.t += dt;
     this.stateT += dt;
     this.apply(dt);
+    this.rollWheel(dt);
   }
 
   private apply(dt: number) {
