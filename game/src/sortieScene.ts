@@ -28,7 +28,7 @@ import type { Hero, Rect } from './hero';
 import type { HeroModel } from './heroModel';
 import type { Opened } from './saveStore';
 import {
-  ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
+  ENEMIES, MAX_HP, HACK_SEC, alive, dayTime, makeRelay, stepRelay, type Relay, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, weaponsToArm, AMMO, HEAL_ITEM, POCKETS, type Fight, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, GEAR_SLOTS, bagUsed, bagSize, entries, type SpotLoot,
 } from './sim';
@@ -128,19 +128,25 @@ const BODY_AT = { x: CENTER.x - 4, z: CENTER.z + 6 };
 const EXIT_AT = { x: CENTER.x, z: CENTER.z + 10.5 };
 const EXIT_RADIUS = 1.6;
 const BAR_W = 0.8;
+const RED = new Color3(1, 0.18, 0.31), AMBER = new Color3(1, 0.71, 0.28);
+/** ретранслятор в дальнем углу и где выходят волны; модели пока нет — вместо неё стойка с экраном */
+const RELAY_AT = { x: CENTER.x - 4.5, z: CENTER.z - 11.5 };
+const SPAWNS = [-8, 5.5, 11].map((dx) => ({ x: CENTER.x + dx, z: CENTER.z - 12 }));
+const RELAY_RADIUS = 1.8;
 // косилки стоят выше героя на экране и смотрят от него: можно подкрасться со спины
 const FOES = [
   { kind: 'mower' as const, at: { x: CENTER.x + 5.8, z: CENTER.z + 3.5 }, face: { x: 0.7, z: -0.7 } },
   { kind: 'mower' as const, at: { x: CENTER.x + 0.3, z: CENTER.z - 2 }, face: { x: 0.7, z: -0.7 } },
   { kind: 'mower' as const, at: { x: CENTER.x - 6, z: CENTER.z - 5 }, face: { x: 0.7, z: 0.7 } },
 ];
-const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', starve: 'Сытость на нуле: здоровье убывает. Пора поесть', noAmmo: 'Нет патронов', broken: 'Оружие сломано', noRepair: 'Чинить нечего' };
+const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', starve: 'Сытость на нуле: здоровье убывает. Пора поесть', noAmmo: 'Нет патронов', broken: 'Оружие сломано', taken: 'Свалка теперь своя. Здесь можно ставить работников', noRepair: 'Чинить нечего' };
 
 interface Body { mower: Mower; bar: TransformNode; fill: Mesh; shown: number; last: number }
 
 export class SortieScene {
   private fight: Fight | null = null;
   private bodies: Body[] = [];
+  private faces: Awaited<ReturnType<typeof loadMowerFaces>> | null = null;
   private ready = false;
   private busy = false;
   private hud: CombatHud | null;
@@ -204,6 +210,12 @@ export class SortieScene {
     }, true);
   }
 
+  /** зачистка: пока Свалка чужая */
+  private relay: Relay | null = null;
+  private relayWave = 0;
+  private post: { bar: TransformNode; fill: Mesh; screen: StandardMaterial; root: TransformNode } | null = null;
+  private growing = false;
+
   get active(): boolean { return this.fight !== null; }
   get health() { return this.fight?.health; }
   /** машины для коллизий героя */
@@ -221,6 +233,14 @@ export class SortieScene {
       this.d.save.act({ t: 'fight_start' }); // сначала карманы, потом бой считает их
       this.fight = makeFight(this.d.save.shelter, FOES);
       const s = this.d.save.shelter;
+      const own = !!s.cleared.junkyard;
+      // на своей Свалке от машин остались уснувшие остовы
+      if (own) for (const foe of this.fight.foes) { foe.hp = 0; foe.asleep = true; }
+      this.relay = own ? null : makeRelay(dayTime(Date.now()).night, RELAY_AT, SPAWNS);
+      this.relayWave = 0;
+      this.post!.root.setEnabled(true);
+      this.post!.bar.setEnabled(false);
+      this.post!.screen.emissiveColor = own ? AMBER : RED;
       // выбранное в «Сборах» стоит на своих местах, иначе — в порядке, в котором набрал sim
       const taken: object = s.sortie?.pockets ?? {};
       const chosen = s.pockets ?? [];
@@ -233,18 +253,9 @@ export class SortieScene {
       this.bodyBox?.setEnabled(s.body !== null);
       this.exit?.setEnabled(true);
       this.looting = { spot: -2, left: 0 };
-      this.cleared = false;
+      this.cleared = own;
       this.enteredAt = performance.now();
-      this.bodies.forEach((b, i) => {
-        const f = this.fight!.foes[i];
-        b.mower.holder.setEnabled(true);
-        b.mower.setState('idle');
-        b.mower.holder.position.set(f.m.x, 0, f.m.z);
-        b.mower.holder.rotation.y = Math.atan2(f.m.face.x, f.m.face.z);
-        b.bar.setEnabled(false);
-        b.shown = 0;
-        b.last = f.hp;
-      });
+      this.fight.foes.forEach((_, i) => this.showFoe(this.fight!, i));
       this.pending = null;
       this.ending = -1;
       this.crouch = false;
@@ -266,7 +277,7 @@ export class SortieScene {
   leave(quit = false): void {
     if (!this.fight) return;
     const dead = this.fight.health.hp <= 0;
-    const r = this.d.save.act({ t: 'fight_end', ...report(this.fight), quit });
+    const r = this.d.save.act({ t: 'fight_end', ...report(this.fight), quit, ...(this.relay?.done ? { took: true } : {}) });
     const items = 'items' in r ? r.items : {};
     this.d.save.save();
     if (this.d.onResult) this.d.onResult({ items, dead, quit });
@@ -277,6 +288,9 @@ export class SortieScene {
     for (const b of this.boxes) b.setEnabled(false);
     for (const m of this.decor) m.setEnabled(false);
     this.fight = null;
+    this.relay = null;
+    this.post?.root.setEnabled(false);
+    this.post?.bar.setEnabled(false);
     for (const b of this.bodies) { b.mower.setState('idle'); b.mower.holder.setEnabled(false); b.bar.setEnabled(false); }
     this.hud?.show(false);
     this.d.hero.stop();
@@ -293,17 +307,9 @@ export class SortieScene {
     this.ground = createGround(scene, { size: HALF * 2 + 14, at: [CENTER.x, CENTER.z], paths: [], patches: [{ x: CENTER.x, z: CENTER.z, r: 6 }] });
     this.d.outline([this.ground], 0);
     const faces = await loadMowerFaces();
-    for (let i = 0; i < FOES.length; i++) {
-      const asset = await ImportMeshAsync(mowerUrl, scene, { pluginExtension: '.glb' });
-      this.d.toonify(asset.meshes);
-      const mower = new Mower(scene, asset.meshes, asset.transformNodes, faces, i + 2);
-      for (const m of asset.meshes) { m.receiveShadows = true; this.d.shadow(m); }
-      const isDetail = (m: AbstractMesh) => m.name === 'Details' || m.parent?.name === 'Details';
-      const isLoose = (m: AbstractMesh) => m.name === 'Loose' || m.parent?.name === 'Loose';
-      this.d.outline(asset.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 1);
-      this.d.outline(asset.meshes.filter(isDetail), 1, true);
-      this.bodies.push({ mower, ...this.makeBar(i), shown: 0, last: 0 });
-    }
+    this.faces = faces;
+    for (let i = 0; i < FOES.length; i++) await this.addBody();
+    this.post = this.makePost();
     for (const b of BOXES) {
       const box = await this.prop(b.url, b.model ?? b.at, b.yaw, 1);
       box.position.y = b.y ?? 0;
@@ -329,6 +335,92 @@ export class SortieScene {
     this.exit.position.set(EXIT_AT.x, 0.03, EXIT_AT.z);
     this.exit.isPickable = false;
     this.ready = true;
+  }
+
+  private async addBody(): Promise<void> {
+    const { scene } = this.d;
+    const i = this.bodies.length;
+    const asset = await ImportMeshAsync(mowerUrl, scene, { pluginExtension: '.glb' });
+    this.d.toonify(asset.meshes);
+    const mower = new Mower(scene, asset.meshes, asset.transformNodes, this.faces!, i + 2);
+    for (const m of asset.meshes) { m.receiveShadows = true; this.d.shadow(m); }
+    const isDetail = (m: AbstractMesh) => m.name === 'Details' || m.parent?.name === 'Details';
+    const isLoose = (m: AbstractMesh) => m.name === 'Loose' || m.parent?.name === 'Loose';
+    this.d.outline(asset.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 1);
+    this.d.outline(asset.meshes.filter(isDetail), 1, true);
+    mower.holder.setEnabled(false);
+    this.bodies.push({ mower, ...this.makeBar(i), shown: 0, last: 0 });
+    this.bodies[i].bar.setEnabled(false);
+  }
+
+  /** Поставить модель машины на место; модель волны может ещё грузиться. */
+  private showFoe(f: Fight, i: number): void {
+    const b = this.bodies[i], foe = f.foes[i];
+    if (!b || !foe) return;
+    b.mower.holder.setEnabled(true);
+    b.mower.setState(foe.hp <= 0 ? 'off' : 'idle');
+    b.mower.holder.position.set(foe.m.x, 0, foe.m.z);
+    b.mower.holder.rotation.y = Math.atan2(foe.m.face.x, foe.m.face.z);
+    b.bar.setEnabled(false);
+    b.shown = 0;
+    b.last = foe.hp;
+  }
+
+  private makePost(): NonNullable<SortieScene['post']> {
+    const { scene } = this.d;
+    const root = new TransformNode('relay', scene);
+    root.position.set(RELAY_AT.x, 0, RELAY_AT.z - 0.8);
+    const stand = MeshBuilder.CreateBox('relayStand', { width: 0.9, height: 1.3, depth: 0.5 }, scene);
+    const body = new StandardMaterial('relayStand', scene);
+    body.diffuseColor = new Color3(0.2, 0.21, 0.23);
+    body.specularColor = Color3.Black();
+    stand.material = body;
+    stand.parent = root;
+    stand.position.y = 0.65;
+    const glass = MeshBuilder.CreatePlane('relayScreen', { width: 0.6, height: 0.4 }, scene);
+    const screen = new StandardMaterial('relayScreen', scene);
+    screen.disableLighting = true;
+    screen.backFaceCulling = false;
+    glass.material = screen;
+    glass.parent = root;
+    glass.position.set(0, 0.95, 0.26);
+    for (const m of [stand, glass]) m.isPickable = false;
+    this.d.shadow(stand);
+    this.d.outline([stand], 1);
+    root.setEnabled(false);
+    return { ...this.makeBar(99), screen, root };
+  }
+
+  /** Взлом и волны: шаг симуляции, полоса над стойкой, модели новых машин. */
+  private hack(f: Fight, p: Point, dt: number): void {
+    const r = this.relay;
+    const post = this.post;
+    if (!r || !post || r.done) return;
+    stepRelay(f, r, Math.hypot(p.x - RELAY_AT.x, p.z - RELAY_AT.z) < RELAY_RADIUS, dt);
+    const share = r.hack / HACK_SEC;
+    post.bar.setEnabled(r.wave === 0 && r.hack > 0);
+    post.bar.position.set(RELAY_AT.x, 1.7, RELAY_AT.z - 0.8);
+    post.fill.scaling.x = Math.max(0.001, Math.min(1, share));
+    post.fill.position.x = -(BAR_W * (1 - Math.min(1, share))) / 2;
+    // модели волн грузятся заранее, по одной, пока идёт взлом
+    const need = FOES.length + r.waves.reduce((a, b) => a + b, 0);
+    if (r.hack > 0 && this.bodies.length < need && !this.growing) {
+      this.growing = true;
+      void this.addBody().then(() => {
+        this.growing = false;
+        if (this.fight) this.showFoe(this.fight, this.bodies.length - 1);
+      });
+    }
+    if (r.wave !== this.relayWave) {
+      for (let i = f.foes.length - r.ids.length; i < f.foes.length; i++) this.showFoe(f, i);
+      this.relayWave = r.wave;
+      this.d.say(`Волна ${r.wave} из ${r.waves.length}`);
+    }
+    if (r.done) {
+      post.screen.emissiveColor = AMBER;
+      this.cleared = true;
+      this.d.say(TEXT.taken);
+    }
   }
 
   private makeBar(i: number): { bar: TransformNode; fill: Mesh } {
@@ -564,6 +656,7 @@ export class SortieScene {
     const taken = stepFight(f, { x: p.x, z: p.z, moving: this.d.hero.isMoving, crouch: this.crouch, visible: !dead }, dt);
     if (taken >= 1 && f.health.hp > 0 && !this.pending) this.d.model()?.play('hit');
     if (fed && f.health.food <= 0) this.d.say(TEXT.starve);
+    this.hack(f, p, dt);
     this.bodies.forEach((b, i) => this.drawFoe(f, b, i, dt));
     this.hud?.set(this.view(f));
     if (this.ending >= 0) {
@@ -584,6 +677,11 @@ export class SortieScene {
 
   private drawFoe(f: Fight, b: Body, i: number, dt: number): void {
     const foe = f.foes[i];
+    if (!foe) {
+      b.mower.holder.setEnabled(false);
+      b.bar.setEnabled(false);
+      return;
+    }
     const m = foe.m;
     const { holder } = b.mower;
     const attacking = m.mode === 'windup' || m.mode === 'rush';
