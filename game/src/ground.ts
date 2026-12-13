@@ -171,7 +171,7 @@ function blur(d: Uint8ClampedArray, n: number, r: number) {
 export function createGround(scene: Scene, opt: { size: number; paths: Path[]; patches: Patch[]; at?: [number, number] }): Mesh {
   const [cx, cz] = opt.at ?? [0, 0];
   const t = (name: string) => {
-    const tx = new Texture(`/textures/${name}.jpg`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
+    const tx = new Texture(`${import.meta.env.BASE_URL}textures/${name}.jpg`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
     tx.anisotropicFilteringLevel = 8;
     return tx;
   };

@@ -92,7 +92,7 @@ async function serverWorld(): Promise<World> {
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 2500);
-    const r = await fetch('/api/world', { signal: ctl.signal, cache: 'no-store' }).finally(() => clearTimeout(timer));
+    const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}api/world`, { signal: ctl.signal, cache: 'no-store' }).finally(() => clearTimeout(timer));
     if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return official;
     info = (await r.json()) as typeof info;
   } catch {
@@ -102,7 +102,7 @@ async function serverWorld(): Promise<World> {
   if (!mods.length) return official;
   const bad = mods.filter((id) => !MOD_ID.test(id) || id === 'core');
   if (bad.length || mods.length > MAX_MODS) throw new ModError(['сервер назвал неверный набор модов']);
-  const r = loadMods(await Promise.all(mods.map((id) => fetchPack(id, '/api/mods/'))));
+  const r = loadMods(await Promise.all(mods.map((id) => fetchPack(id, `${import.meta.env?.BASE_URL ?? '/'}api/mods/`))));
   if (!r.ok) throw new ModError(r.errors);
   if (r.registry.hash !== info.hash) throw new ModError([`Отпечаток модов не совпал с сервером: ${r.registry.hash} и ${String(info.hash)}`]);
   const prefix = `world.${mods.join('+')}.`;

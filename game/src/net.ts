@@ -63,11 +63,14 @@ function writeJson(key: string, v: unknown) {
 }
 const keepSync = () => writeJson(syncKey, sync);
 
+/** адрес сервера игры — под тем же путём, что и сама игра */
+const at = (path: string) => (import.meta.env?.BASE_URL ?? '/') + path.slice(1);
+
 async function api(method: string, path: string, body?: unknown, ms = 4000) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(path, {
+    const r = await fetch(at(path), {
       method,
       signal: ctl.signal,
       headers: { 'content-type': 'application/json', ...(account ? { authorization: `Bearer ${account.id}.${account.token}` } : {}) },
@@ -286,7 +289,7 @@ addEventListener('pagehide', () => {
   keepSync();
   // длинную офлайн-очередь частью не шлём: версия сервера уйдёт вперёд и остаток отбросится
   if (!sync.outbox.length || sync.outbox.length > BATCH || lost || !online || !account || !hashOf || sending) return;
-  fetch('/api/act', {
+  fetch(at('/api/act'), {
     method: 'POST',
     keepalive: true,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${account.id}.${account.token}` },

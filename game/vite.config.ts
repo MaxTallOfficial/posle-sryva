@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { packModels } from './tools/pack-models.ts';
@@ -44,6 +44,9 @@ function shots(): Plugin {
 
 // Модели лежат вне папки игры, в art/export/; игра получает их сжатые копии из .models/ (tools/pack-models.ts).
 export default defineConfig({
+  // выкладка под подпутём: BASE=/путь/ npm run build
+  base: process.env.BASE || '/',
+  define: { __LOCAL_KTX2__: JSON.stringify(existsSync(resolve(__dirname, 'public/decoders/ktx2/babylon.ktx2Decoder.js'))) },
   assetsInclude: ['**/*.glb'],
   plugins: [packModels(), shots()],
   server: {
