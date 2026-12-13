@@ -1,7 +1,8 @@
 """«Дороговизна видом» (решение пользователя): тёмные стальные накладки на работниках 3-го уровня (нагрудник,
 наплечники, щитки над колёсами) и скромная обшивка на рыбаке и носильщике 1-го уровня. Ставится поверх выгрузки
 art/export/<id>.glb: узлы, начала и точки не меняются, накладки — материал armor_steel в узле Body; повторный запуск
-снимает прежние и ставит заново. У дровосека ур. 3 в панели спины прорезано пустое гнездо батареи (своей у модели нет).
+снимает прежние и ставит заново. У дровосека ур. 3 в панели спины прорезано пустое гнездо батареи (своей у модели нет). У рыбака ур. 3 такое же
+гнездо на середине спины вместо переднего коробка: коробок снят, панель под ним заделана, BatterySlot перенесён.
 art/source/lib/brun.sh art/source/tripo/worker_armor_fix.py [id …]"""
 import bpy, bmesh, math, os, sys, tempfile
 import numpy as np
@@ -44,6 +45,7 @@ class Armor:
     def __init__(self, body):
         self.bm = bmesh.new()
         self.slots = []                          # гнёзда в задней панели: (x, z, ширина, высота, глубина)
+        self.plugs = []                          # что снять с передней панели и заделать: (x0, x1, z0, z1, y панели)
         self.uv = self.bm.loops.layers.uv.new('UVMap')
         me, mw = body.data, body.matrix_world
         self.tree = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
@@ -271,6 +273,51 @@ def hole(body, x, z, w, h, y_min=0.55):
     bm.free()
 
 
+def plug(body, x0, x1, z0, z1, yp):
+    """снять выступ с передней (−Y) панели тела (коробок с нутром) по его подошве x0…x1 × z0…z1 и заделать панель
+    заподлицо; цвет — с соседнего большого треугольника той же панели. Повторный запуск ничего не меняет"""
+    mw = body.matrix_world
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.transform(mw)
+
+    def inside(p, m=0.004):
+        return x0 - m < p.x < x1 + m and z0 - m < p.z < z1 + m and yp - 0.085 < p.y < yp + 0.06
+
+    if not any(inside(v.co, -0.01) and v.co.y < yp - 0.02 for v in bm.verts):
+        bm.free()
+        return
+    bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if inside(v.co, 0.03)], dist=1e-5)
+    bm.normal_update()
+    uvl = bm.loops.layers.uv.active
+    src = max((f for f in bm.faces if f.normal.y < -0.8 and abs(f.calc_center_median().y - yp) < 0.012
+               and not inside(f.calc_center_median()) and f.calc_center_median().z > z0 + 0.01 and (f.calc_center_median() - Vector(((x0 + x1) / 2, yp, z0))).length < 0.4),
+              key=lambda f: f.calc_area())
+    tri = [l[uvl].uv.copy() for l in src.loops]
+    mid = sum(tri, Vector((0, 0))) / len(tri)
+    rad = min((mid - (a + b) / 2).length for a, b in zip(tri, tri[1:] + tri[:1]))
+    mi = src.material_index
+    gone = [f for f in bm.faces if inside(f.calc_center_median())]
+    rim = {e for f in gone for e in f.edges}
+    bmesh.ops.delete(bm, geom=gone, context='FACES')
+    rim = [e for e in rim if e.is_valid and len(e.link_faces) == 1]
+    new = [g for g in bmesh.ops.triangle_fill(bm, edges=rim, use_beauty=True, use_dissolve=False)['geom']
+           if isinstance(g, bmesh.types.BMFace)]
+    print('PLUG removed', len(gone), 'rim', len(rim), 'patch', len(new))
+    assert new, 'панель не заделана'
+    for f in new:
+        f.material_index, f.smooth = mi, True
+        f.normal_update()
+        if f.normal.y > 0:
+            f.normal_flip()
+        for l in f.loops:
+            d = Vector(((l.vert.co.x - (x0 + x1) / 2) / (x1 - x0), (l.vert.co.z - (z0 + z1) / 2) / (z1 - z0)))
+            l[uvl].uv = mid + d * rad * 1.3
+    bm.transform(mw.inverted())
+    bm.to_mesh(body.data)
+    bm.free()
+
+
 def put(ident, build):
     body = load(ident)
     ar = Armor(body)
@@ -284,6 +331,8 @@ def put(ident, build):
     build(ar, wheels)
     mat = steel_atlas()
     bmesh.ops.recalc_face_normals(ar.bm, faces=ar.bm.faces[:])
+    for p in ar.plugs:
+        plug(body, *p)
     for x, z, w, h, depth in ar.slots:
         hole(body, x, z, w, h)
         ar.recess(x, z, w, h, depth)
@@ -350,6 +399,9 @@ def fisher3(ar, W):
         ar.plate((x, 0.05, 0.45), s, 0.22, 0.15, 0.028)                   # колено
         ar.plate((x, 0.45, 0.62), s, 0.3, 0.36, 0.028)                    # борт
         ar.dome((x - o * 0.02, 0.66, 1.33), 0.08, 0.13, 0.1, o)
+    ar.plugs.append((-0.191, 0.099, 1.121, 1.284, 0.606))                 # передний коробок снят, панель заделана
+    ar.slots.append((-0.045, 0.9, 0.2, 0.12, 0.035))                      # гнездо батареи на середине спины
+    bpy.data.objects['BatterySlot'].location = (-0.045, 0.671, 0.9)
 
 
 def fisher1(ar, W):
