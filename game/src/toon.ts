@@ -160,5 +160,14 @@ export function toonFromGltf(src: Material, scene: Scene) {
     m.transparencyMode = Material.MATERIAL_ALPHATEST;
     m.alphaCutOff = (p['alphaCutOff'] as number | undefined) ?? 0.5;
   }
+  // полупрозрачное из glTF (BLEND): стёкла будки и теплицы — сила из baseColorFactor, плюс альфа текстуры
+  if (src.transparencyMode === Material.MATERIAL_ALPHABLEND) {
+    if (albedo) {
+      albedo.hasAlpha = true;
+      m.useAlphaFromDiffuseTexture = true;
+    }
+    m.alpha = src.alpha;
+    m.transparencyMode = Material.MATERIAL_ALPHABLEND;
+  }
   return m;
 }
