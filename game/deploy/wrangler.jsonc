@@ -1,0 +1,10 @@
+// Отдельный Worker только со статикой игры. Маршрут (домен/poslesryva*) задаётся при выкладке, чтобы домен не лежал в репозитории:
+//   npx wrangler deploy -c deploy/wrangler.jsonc --routes "<домен>/poslesryva*"
+// Другие Workers, DNS и маршруты домена эта выкладка не трогает.
+{
+  "name": "poslesryva-game",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./site" }
+}
