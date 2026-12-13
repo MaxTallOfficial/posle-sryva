@@ -1,86 +1,74 @@
-"""Повар, уровень 1 (worker_cook_1): подвижные узлы Wheel_FL/FR/RL/RR, Arm_1 → Arm_2 → Hand, HeadPivot;
-точки BatterySlot, LadleBowl. Модель отражена по X.
+"""worker_cook_1 — приёмка 2026-12-14 (сетка новой генерации, цельная): половник в правой руке (отражено по X),
+рука переставлена вперёд и подогнута в плече и локте, чаша ниже крышки, гнездо батареи по центру спины, спина
+перекрашена в белую эмаль, лишние тяги на боку срезаны; узлы Wheel_*, Arm_1 > Arm_2 > Hand, HeadPivot; точки
+BatterySlot, LadleBowl. Координаты ниже — до отражения (перед = -Y).
+art/source/lib/brun.sh art/source/tripo/worker_cook_1_fix.py"""
+import bpy, bmesh, sys, os, math
+from mathutils import Vector, Matrix
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import cook_kit as C
+from split_kit import cut, take, cap, rotate
+from worker_kit import boxpart, bbox, strays, wheel_axis
 
-Что было не так (2026-12-11, после Tripo и finish.py; правое = +X, справа от зрителя, смотрящего на перёд; перёд = −Y):
-- рука с половником на левом боку (картинка нарисована зеркально, fix_ru: отразить по X);
-- сетка цельная (одна замкнутая оболочка, дыр и просвета нет, частей не пропало), ни колёса, ни рука, ни кисть,
-  ни голова-кастрюля не отделены — анимировать нечем;
-- гнездо батареи — ниша в боку кухонного комбайна (на картинке тоже сбоку), а по записи — посередине спины: не
-  переносил, в отчёте как несостыковка; точка BatterySlot — в нише.
-Что сделано (координаты в скрипте — до отражения):
-- рука отрезана от корпуса плоскостью вдоль диска плеча на передне-боковой фаске (нормаль (−1, −1, 0)), чуть
-  снаружи корпуса — диск остаётся на корпусе, накладка плеча уходит с рукой; плечо → предплечье — плоскостью через
-  локоть по биссектрисе звеньев; кисть с половником — плоскостью поперёк предплечья у кулака (ручка половника ниже
-  кулака — тоже кисть);
-- колёса роликов: шина сплавлена со щёчками и перемычкой вилки, срезанная — рваная, при вращении торчат осколки;
-  шины вырезаны (вилки остались на раме, дыры закрыты) и построены заново — цилиндр-шина + ступица, ось X, цвет
-  шины и боковины взят с исходной текстуры (worker_kit.new_wheel);
-- обломки в несколько граней, попавшие при резке не в ту часть, возвращены к соседней части;
-- кастрюля-голова отрезана над воротником (z = 1,07);
-- всё отражено по X с разворотом граней (нормали наружу), начала узлов — тоже.
-Подвижные узлы (после отражения): Wheel_* — ось X; Arm_1 — ось диска плеча (+0,71, −0,71, 0); Arm_2 — ось Y
-(ось локтя); Hand — ось X (переворот половника чашей вперёд-вниз); HeadPivot — ось Z.
-brun.sh finish.py worker_cook_1 → brun.sh worker_cook_1_fix.py IN.glb OUT.glb → brun.sh decimate.py OUT.glb OUT.glb 10000
-"""
-import bpy, bmesh, sys, os
-from mathutils import Vector
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from split_kit import load, node, empty, set_body, check_open, cap, cut, flood, take, on_plane, UVSource
-from worker_kit import boxpart, bbox, report_open, mirror_x, mx, strays, new_wheel
-from fix_kit import finish
+KEY = 'worker_cook_1'
+root, body = C.load(KEY)
+mat = body.data.materials[0]
+C.paint_white(body, lambda c, n: -0.41 < c.x < 0.075 and 0.53 < c.z < 0.97 and c.y > 0.18 and n.y > 0.45)
+bm = bmesh.new(); bm.from_mesh(body.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
 
-a = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT = a[0], a[1]
-root, body, bm = load(SRC, 'worker_cook_1'); mat = body.data.materials[0]
+# тяги и провода на боку у плеча (по записи — только два провода на раме)
+cut(bm, (0.083, 0, 0), (1, 0, 0), lambda c: 0.04 < c.x < 0.2 and 0.45 < c.z < 0.8)
+C.drop(bm, lambda c: 0.083 < c.x < 0.2 and 0.485 < c.z < 0.775, name='rods')
 
-# ---------------------------------------------------------------- рука целиком: рез у плеча, заливка от кулака
-NS = Vector((-1, -1, 0)).normalized(); PS = Vector((-0.1, -0.115, 0.915)) + NS * 0.03
-cut(bm, PS, NS, lambda c: (c - PS).length < 0.15)
-pl = on_plane(PS, NS)
-ids = flood(bm, (-0.35, -0.32, 0.95), lambda e: pl(e) and (e.verts[0].co - PS).length < 0.15)
-print('ARM faces', len(ids), 'of', len(bm.faces)); assert len(ids) < 2000, 'рука не отделилась'
-arm = take(bm, lambda c, f: f.index in ids)
+# ---------------------------------------------------------------- гнездо батареи
+bm, mats, SLOT = C.slot(bm, mat, -0.166, 0.70)
 
-# локоть: плоскость по биссектрисе звеньев; кисть: поперёк предплечья у кулака
-PE = Vector((-0.228, -0.2, 0.827)); NE = Vector((1, 0, -0.14)).normalized()
-cut(arm, PE, NE, lambda c: (c - PE).length < 0.1)
-DW = Vector((-0.44, -0.36, 0.82)).normalized(); PW = Vector((-0.208, -0.22, 0.824)) + DW * 0.085
-cut(arm, PW, DW, lambda c: (c - PW).length < 0.08 and c.x > -0.30)
-hand = take(arm, lambda c, f: (c - PE).dot(NE) < 0 and ((c - PW).dot(DW) > 0 or c.x < -0.295))
-fore = take(arm, lambda c, f: (c - PE).dot(NE) < 0)
+# ---------------------------------------------------------------- рука: плечо — у диска, локоть и кисть — поперёк звеньев
+SH, EL, WR = Vector((0.127, 0.0, 0.871)), Vector((0.315, 0.0, 0.772)), Vector((0.44, 0.0, 0.91))
+U, F = (EL - SH).normalized(), (WR - EL).normalized()
+P0 = SH + U * 0.045
+cut(bm, P0, U, lambda c: (c - P0).length < 0.12 and c.x > 0.1)
+arm = take(bm, lambda c, f: c.z > 0.70 and (c.x > 0.156 or (c.x > 0.1 and c.z < 0.99 and (c - P0).dot(U) > 0)))
+print('PART arm faces', len(arm.faces))
+cap(bm, name='shoulder'); cap(arm, name='arm')
+PE, PW = EL + F * 0.04, WR - F * 0.02
+cut(arm, PE, F, lambda c: (c - PE).length < 0.11)
+cut(arm, PW, F, lambda c: (c - PW).length < 0.09)
+hand = take(arm, lambda c, f: (c - PW).dot(F) > 0 or (c.x > 0.45 and (c - PE).dot(F) > 0))
+fore = take(arm, lambda c, f: (c - PE).dot(F) > 0)
 upper = arm
-SH = PS.copy()                                       # начало плеча — на плоскости реза, напротив болта диска
-EL = Vector((-0.208, -0.22, 0.824)); WR = PW.copy()
-hl, hh = bbox(hand); BOWL = Vector(((hl.x + hh.x) / 2, (hl.y + hh.y) / 2, hh.z))   # верх чаши половника
+hl, hh = bbox(hand)
+top = [v.co for v in hand.verts if v.co.z > hh.z - 0.13]
+BOWL = Vector((sum(v.x for v in top) / len(top), sum(v.y for v in top) / len(top), hh.z - 0.11))
 
-# ---------------------------------------------------------------- колёса роликов (между щёчками вилки)
-WH = {'Wheel_FL': (-0.305, -0.212, -0.40, -0.12), 'Wheel_RL': (-0.315, -0.221, 0.26, 0.52),
-      'Wheel_FR': (0.271, 0.359, -0.40, -0.12), 'Wheel_RR': (0.299, 0.400, 0.26, 0.52)}
-wheels = {}
-for nm, (x0, x1, y0, y1) in WH.items():
-    wheels[nm] = boxpart(bm, (x0, y0, -0.01), (x1, y1, 0.168), 'xXZ', nm, docap=False)
+# ---------------------------------------------------------------- поза: плечо вниз, локоть согнут, рука вперёд
+def turn(objs, pts, c, axis, deg):
+    for b in objs:
+        rotate(b, c, axis, math.radians(deg))
+    M = Matrix.Translation(c) @ Matrix.Rotation(math.radians(deg), 4, Vector(axis)) @ Matrix.Translation(-Vector(c))
+    return [M @ p for p in pts]
 
-# ---------------------------------------------------------------- голова-кастрюля
-head = boxpart(bm, (-0.6, -0.6, 1.07), (0.6, 0.6, 1.7), 'z', 'HeadPivot', docap=False)
 
-# обломки в 1–10 граней, попавшие не в ту часть, — к соседней части; затем заплаты
-P = {'body': bm, 'Hand': hand, 'Arm_2': fore, 'Arm_1': upper, 'HeadPivot': head}
-strays(P)
-for n, b in P.items(): print('PART', n, 'faces', len(b.faces)); cap(b, name=n)
-l, h = bbox(head); HP = Vector(((l.x + h.x) / 2, (l.y + h.y) / 2, 1.07))
-WC = {}
-for nm in list(wheels): wheels[nm], WC[nm] = new_wheel(wheels[nm])
-check_open('body', bm); report_open(bm, 'body')
+aU = math.degrees(math.atan2((EL - SH).z, (EL - SH).x))
+EL, WR, BOWL = turn((upper, fore, hand), (EL, WR, BOWL), SH, (0, 1, 0), aU + 66)
+t1 = aU + 66
+aF = math.degrees(math.atan2((WR - EL).z, (WR - EL).x))
+WR, BOWL = turn((fore, hand), (WR, BOWL), EL, (0, 1, 0), aF - 56)
+BOWL, = turn((hand,), (BOWL,), WR, (0, 1, 0), -(t1 + aF - 56))             # половник снова стоит
+EL, WR, BOWL = turn((upper, fore, hand), (EL, WR, BOWL), SH, (0, 0, 1), -74)
+BOWL, = turn((hand,), (BOWL,), WR, (0, 0, 1), 56)                            # чаша смотрит вперёд
+for b in (hand,):
+    b.transform(Matrix.Translation(WR) @ Matrix.Scale(0.88, 4) @ Matrix.Translation(-WR))
+BOWL = WR + (BOWL - WR) * 0.88
+print('ARM elbow', [round(v, 3) for v in EL], 'wrist', [round(v, 3) for v in WR], 'bowl', [round(v, 3) for v in BOWL])
 
-# ---------------------------------------------------------------- отражение по X
-for b in [bm, hand, fore, upper, head] + list(wheels.values()): mirror_x(b)
-set_body(body, bm)
-for nm, W in wheels.items():
-    C = WC[nm]; side = {'L': 'R', 'R': 'L'}[nm[-1]]              # колесо слева до отражения — справа после
-    node(W, nm[:-1] + side, [mat], root, mx(C))
-o1 = node(upper, 'Arm_1', [mat], root, mx(SH))
-o2 = node(fore, 'Arm_2', [mat], o1, mx(EL))
-o3 = node(hand, 'Hand', [mat], o2, mx(WR))
-empty('LadleBowl', o3, mx(BOWL))
-node(head, 'HeadPivot', [mat], root, mx(HP))
-empty('BatterySlot', root, mx(Vector((0.25, 0.23, 0.77))))   # ниша на боку (до отражения +X), см. «Что было не так»
-finish(OUT)
+# ---------------------------------------------------------------- колёса и голова
+W = {'Wheel_FL': ((-0.70, -0.45, -0.02), (-0.523, -0.12, 0.228), 'XZ'), 'Wheel_RL': ((-0.70, 0.12, -0.02), (-0.518, 0.46, 0.228), 'XZ'),
+     'Wheel_FR': ((0.168, -0.45, -0.02), (0.34, -0.12, 0.228), 'xZ'), 'Wheel_RR': ((0.188, 0.12, -0.02), (0.36, 0.46, 0.228), 'xZ')}
+wheels = {n: boxpart(bm, lo, hi, s, n) for n, (lo, hi, s) in W.items()}
+head = boxpart(bm, (-0.6, -0.45, 0.977), (0.25, 0.45, 1.7), 'z', 'HeadPivot')
+parts = dict(body=bm, Arm_1=upper, Arm_2=fore, Hand=hand, HeadPivot=head, **wheels)
+piv = dict(Arm_1=SH, Arm_2=EL, Hand=WR, HeadPivot=Vector((-0.166, 0.0, 0.977)), **{n: wheel_axis(b) for n, b in wheels.items()})
+for n in ('body', 'Arm_1', 'Arm_2', 'Hand'):
+    cap(parts[n], name=n)
+C.assemble(root, mats, KEY, parts, piv, {'BatterySlot': (None, SLOT), 'LadleBowl': ('Hand', BOWL)})
