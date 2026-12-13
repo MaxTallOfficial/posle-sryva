@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { MOTION, LOOT_HINGE, hingeAxis, hingeSign, fromRecord } from '../src/motion.ts';
+import { MOTION, LOOT_HINGE, hingeAxis, hingeSign, fromRecord, partsMove } from '../src/motion.ts';
 import { OUT, text } from '../tools/motion.mjs';
 
 function nodeNames(model: string): string[] | null {
@@ -56,5 +56,23 @@ test('движение по записи: дверца в одну сторон�
   assert.deepEqual(fromRecord('door_l', { type: 'hinge', axis: 'y', range: [0, -100] }), { kind: 'hinge', deg: -100, axis: 'y', when: 'near' });
   assert.equal(fromRecord('crucible', { type: 'hinge', axis: 'z', range: [-4, 4] })?.kind, 'rock');
   assert.deepEqual(fromRecord('carriage', { type: 'slide', axis: 'x', range: [-1, 2] }), { kind: 'slide', m: 1.5, mid: 0.5, hz: 0.25, axis: 'x' });
-  assert.equal(fromRecord('belt', { type: 'scroll' }), null);
+  assert.equal(fromRecord('belt', { type: 'fixed' }), null);
+});
+
+test('ремень пилорамы (scroll) не пропущен: дрожит, пока идёт работа', () => {
+  assert.equal(fromRecord('belt', { type: 'scroll' })?.kind, 'shake');
+});
+
+test('постройка без очереди (стенд, гардероб) оживает, когда герой рядом; стенд — и пока идёт стройка', () => {
+  const at = { slots: 0, queued: 0, near: false, building: false, id: 'wardrobe' };
+  assert.equal(partsMove(at), false);
+  assert.equal(partsMove({ ...at, near: true }), true);
+  assert.equal(partsMove({ ...at, building: true }), false);
+  assert.equal(partsMove({ ...at, id: 'assembly_rig', building: true }), true);
+});
+
+test('постройка с очередью движется только за работой', () => {
+  const at = { slots: 10, queued: 0, near: true, building: true, id: 'sawmill' };
+  assert.equal(partsMove(at), false);
+  assert.equal(partsMove({ ...at, queued: 1, near: false }), true);
 });

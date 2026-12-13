@@ -44,7 +44,7 @@ import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
 import { serverNow } from './net';
-import { LONG_SPIN, MOTION, fromRecord, type Motion, type PartRecord } from './motion';
+import { LONG_SPIN, MOTION, fromRecord, partsMove, type Motion, type PartRecord } from './motion';
 import RECORDS from '../content/core/motion.json';
 import { hinge, rotated } from './motionMesh';
 
@@ -367,7 +367,7 @@ export class Stations {
     this.sync(false);
     const now = this.now();
     this.scale = Number(getComputedStyle(this.d.layer).getPropertyValue('--s')) || 1;
-    this.keepOut = [...this.d.layer.querySelectorAll('.hh-top, .hh-menu, .hh-bell')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    this.keepOut = [...this.d.layer.querySelectorAll('.hh-top, .hh-menu, .hh-bell, .hg')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
     let building = false;
     for (const v of this.views.values()) {
       v.t += dt;
@@ -382,7 +382,8 @@ export class Stations {
       const heard = !!use && Vector3.Distance(use, this.d.hero.position) < 60;
       if (hum.play) loop(hum.play, working && heard);
       if (heard && this.base.construction?.building === v.id) building = true;
-      for (const p of v.parts) animate(p, p.m.kind === 'hinge' && p.m.when === 'near' ? near : working, v.t, dt);
+      const moves = !!b && !v.ghost && partsMove({ id: v.id, slots: BUILDINGS[v.id][b.level - 1].queue, queued: b.queue.length, near, building: !!this.base.construction });
+      for (const p of v.parts) animate(p, p.m.kind === 'hinge' && p.m.when === 'near' ? near : moves, v.t, dt);
       for (const f of v.fx) {
         f.node.computeWorldMatrix(true);
         (f.ps.emitter as Vector3).copyFrom(f.node.getAbsolutePosition());

@@ -35,8 +35,16 @@ export function fromRecord(node: string, r: PartRecord): Motion | null {
       // ход в обе стороны — качание, в одну — дверца
       if (a < 0 && b > 0) return { kind: 'rock', deg: half, mid, hz, axis };
       return { kind: 'hinge', deg: a === 0 ? b : a, axis, when: base?.kind === 'hinge' ? base.when : /door|gate|hatch|lid/.test(node) ? 'near' : 'work' };
+    // бегущий ремень: сдвигать нечего (текстура общая на всю модель) — дрожит на ходу
+    case 'scroll': return { kind: 'shake', m: 0.006 };
     default: return null;
   }
+}
+
+/** Двигать ли части постройки. Без очереди (slots 0) «работы» нет: оживает при герое, стенд — ещё и на стройке. */
+export function partsMove(o: { id: string; slots: number; queued: number; near: boolean; building: boolean }): boolean {
+  if (o.slots > 0) return o.queued > 0;
+  return o.near || (o.id === 'assembly_rig' && o.building);
 }
 
 /** Движение рабочих частей (имена узлов — из описаний моделей) */
