@@ -375,13 +375,7 @@
    2.5
   ]
  },
- "sawmill_2": {
-  "rot": 0,
-  "size": [
-   "x",
-   4.2
-  ]
- },
+ "sawmill_2": {"rot": -90, "size": ["x", 4.2]},
  "workbench_0": {
   "rot": -90,
   "size": [
@@ -466,13 +460,7 @@
    5.0
   ]
  },
- "concrete_block_s2": {
-  "rot": 0,
-  "size": [
-   "x",
-   1.6
-  ]
- },
+ "concrete_block_s2": {"rot": -90, "size": ["x", 1.6]},
  "coal_pit": {
   "rot": 0,
   "size": [
@@ -805,13 +793,7 @@
    1.5
   ]
  },
- "worker_cook_1": {
-  "rot": -90,
-  "size": [
-   "z",
-   1.5
-  ]
- },
+ "worker_cook_1": {"rot": -89.5, "size": ["z", 1.5]},
  "worker_mason_1": {
   "rot": -90,
   "size": [
@@ -1239,8 +1221,8 @@
  "stump_willow": {"rot": 135, "size": ["x", 0.85]},
  "substation_transformer": {"rot": 99, "size": ["x", 4.5]},
  "worker_builder_1": {"rot": -90, "size": ["z", 2.0]},
- "worker_builder_2": {"rot": -2.3, "size": ["z", 2.0]},
- "worker_cook_2": {"rot": -87.6, "size": ["z", 1.5]},
+ "worker_builder_2": {"rot": 3, "size": ["z", 2.0]},
+ "worker_cook_2": {"rot": -48, "size": ["z", 1.5]},
  "worker_cook_3": {"rot": -79.8, "size": ["z", 1.8]},
  "worker_fisher_1": {"rot": -90, "size": ["z", 2.0]},
  "worker_fisher_2": {"rot": -90, "size": ["z", 2.0]},
@@ -1381,5 +1363,17 @@
  "loot_tool_bench": {"rot": -89.3, "size": ["z", 0.9], "xyz": {"use": [-0.45, -1.0, 0], "loot": [-0.45, 0, 0.85]}},
  "crop_mutant_2_s1": {"rot": -90, "size": ["x", 0.25]},
  "crop_mutant_3_s1": {"rot": -95.4, "size": ["z", 0.15]},
- "loot_med_cabinet": {"rot": -90.9, "size": ["z", 1.75], "xyz": {"use": [0, -0.84, 0], "loot": [0, 0, 1.2]}}
+ "loot_med_cabinet": {"rot": -90.9, "size": ["z", 1.75], "xyz": {"use": [0, -0.84, 0], "loot": [0, 0, 1.2]}},
+ "ammo_press_3": {"rot": -19.4, "size": ["x", 4.0], "xyz": {"use": [0, -1.6, 0], "bubble": [0, 0, 4.4], "ready": [-1.16, -0.5, 2.4], "out_boxes": [-1.16, -0.5, 1.6], "skip_low": [-1.28, -0.15, 1.75], "skip_high": [-0.96, 0.8, 3.25], "load": [-1.28, -0.2, 1.95]}},
+ "ammo_press_4": {"rot": -24.7, "size": ["x", 4.0], "xyz": {"use": [0, -1.6, 0], "bubble": [0, 0, 4.4], "ready": [-1.18, -0.5, 2.45], "out_boxes": [-1.18, -0.5, 1.65], "skip_low": [-1.28, -0.13, 1.78], "skip_high": [-0.94, 0.72, 3.35], "load": [-1.28, -0.18, 1.98]}},
+ "bunker_door_3": {"rot": -91.3, "size": ["x", 1.5], "xyz": {"use": [0, -0.75, 0]}},
+ "core_entrance": {"rot": -13.8, "size": ["z", 4.5], "xyz": {"use": [0, -1.2, 0]}, "down": [0.0339, 0.0083, -0.9994]},
+ "crop_chamomile_s1": {"rot": -90, "size": ["x", 0.15]},
+ "crop_corn_s1": {"rot": -90, "size": ["z", 0.2]},
+ "crop_moonflower_s1": {"rot": -90, "size": ["x", 0.2]},
+ "crop_pepper_s1": {"rot": -90, "size": ["z", 0.15]},
+ "crop_pumpkin_s1": {"rot": -90, "size": ["x", 0.25]},
+ "crop_rapeseed_s1": {"rot": -90, "size": ["x", 0.2]},
+ "res_pile_logs": {"rot": -0.8, "size": ["x", 2.0], "down": [0.073, -0.209, -0.975]},
+ "wild_chamomile": {"rot": -90, "size": ["z", 0.45], "points": {"use": 0.5}}
 }
