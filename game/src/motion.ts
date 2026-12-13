@@ -1,15 +1,43 @@
 // Движение частей моделей: что двигает какой узел. Без Babylon — чтобы тест сверял таблицу с .glb.
 // Оси и ходы в записях вещей почти не заданы (ревизия 2026-12-13, anim.md): пока ось берётся по форме узла.
 
+type Axis = 'x' | 'y' | 'z';
+/** axis без значения — ось берётся по форме узла */
 export type Motion =
-  | { kind: 'spin'; speed: number }
-  | { kind: 'rock'; deg: number; hz: number }
-  | { kind: 'hop'; m: number; hz: number }
-  | { kind: 'shake'; m: number }
-  | { kind: 'squash'; k: number; hz: number }
-  | { kind: 'slide'; m: number; hz: number; axis?: 'x' | 'y' | 'z' }
-  /** дверь или крышка: открыта на deg, пока работает постройка или пока герой рядом */
-  | { kind: 'hinge'; deg: number; when: 'near' | 'work' };
+  | { kind: 'spin'; speed: number; axis?: Axis }
+  | { kind: 'rock'; deg: number; hz: number; axis?: Axis; mid?: number }
+  | { kind: 'hop'; m: number; hz: number; axis?: Axis }
+  | { kind: 'shake'; m: number; axis?: Axis }
+  | { kind: 'squash'; k: number; hz: number; axis?: Axis; mid?: number }
+  | { kind: 'slide'; m: number; hz: number; axis?: Axis; mid?: number }
+  /** дверь или крышка: открыта на deg, пока работает постройка или пока герой рядом. С осью из записи знак угла — в самом deg. */
+  | { kind: 'hinge'; deg: number; when: 'near' | 'work'; axis?: Axis };
+
+/** Движущаяся часть из записи вещи (content/core/motion.json, собирает tools/motion.mjs) */
+export interface PartRecord { type: string; axis?: string; range?: number[]; with?: string[] }
+
+/** Движение узла по записи: ось и ход — из записи, скорость, частота и повод — из таблицы ниже. null — не двигать. */
+export function fromRecord(node: string, r: PartRecord): Motion | null {
+  const base = MOTION[node];
+  const axis = r.axis as Axis | undefined;
+  const [a, b] = r.range ?? [0, 0];
+  const mid = (a + b) / 2, half = (b - a) / 2;
+  const hz = base && 'hz' in base ? base.hz : 0.5;
+  switch (r.type) {
+    case 'spin': return { kind: 'spin', speed: base?.kind === 'spin' ? base.speed : 8, axis };
+    case 'slide':
+      if (base?.kind === 'shake') return { kind: 'shake', m: Math.abs(b - a), axis };
+      // прыжок — только когда ход весь вверх от покоя
+      if (a === 0 && (base?.kind === 'hop' || node === 'pot_lid')) return { kind: 'hop', m: Math.abs(b - a), hz: base?.kind === 'hop' ? base.hz : 3, axis };
+      return { kind: 'slide', m: half, mid, hz, axis };
+    case 'stretch': return { kind: 'squash', k: half, mid: mid - 1, hz, axis };
+    case 'hinge':
+      // ход в обе стороны — качание, в одну — дверца
+      if (a < 0 && b > 0) return { kind: 'rock', deg: half, mid, hz, axis };
+      return { kind: 'hinge', deg: a === 0 ? b : a, axis, when: base?.kind === 'hinge' ? base.when : /door|gate|hatch|lid/.test(node) ? 'near' : 'work' };
+    default: return null;
+  }
+}
 
 /** Движение рабочих частей (имена узлов — из описаний моделей) */
 export const MOTION: Record<string, Motion> = {

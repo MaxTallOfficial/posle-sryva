@@ -41,7 +41,8 @@ import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
 import { serverNow } from './net';
-import { LONG_SPIN, MOTION, type Motion } from './motion';
+import { LONG_SPIN, MOTION, fromRecord, type Motion, type PartRecord } from './motion';
+import RECORDS from '../content/core/motion.json';
 import { hinge, rotated } from './motionMesh';
 
 // ---------- данные ----------
@@ -94,6 +95,8 @@ const SWAP_AT = 0.6; // с — под облаком меняется модел
 
 // ---------- состояние в сцене ----------
 interface Part {
+  /** разгон хода 0…1: без него часть прыгает в текущую точку качания */
+  gain: number;
   node: TransformNode;
   m: Motion;
   axis: Vector3;
@@ -470,7 +473,7 @@ export class Stations {
       this.d.outline.add(v.meshes.filter(isDetail), id, true);
       v.shown = level;
       this.points(v);
-      v.parts = makeParts(v.points, v.id);
+      v.parts = makeParts(v.points, v.id, level);
       v.fx = [...v.points].filter(([n]) => fxKind(n, v.id)).map(([n, node]) => ({ ...workFx(this.d.scene, `${v.item.id}.${n}`, fxKind(n, v.id)!), node }));
     } catch (e) {
       console.error('[stations] не загрузилась модель', v.id, level, e);
@@ -773,15 +776,31 @@ function fxKind(node: string, building: string) {
 }
 
 // ---------- работа: движение частей ----------
-function makeParts(points: Map<string, TransformNode>, building: string): Part[] {
-  const out: Part[] = [];
+function makeParts(points: Map<string, TransformNode>, building: string, level: number): Part[] {
+  const records = RECORDS as unknown as Record<string, Record<string, PartRecord>>;
+  const rec = records[`${building}_${level}`] ?? records[building] ?? {};
+  const list: [string, TransformNode, Motion][] = [];
   for (const [name, node] of points) {
-    const m = registry().buildings[building]?.view?.motion?.[name] ?? MOTION[name];
+    const r = rec[name];
+    const m = registry().buildings[building]?.view?.motion?.[name] ?? (r ? fromRecord(name, r) : MOTION[name]);
     if (!m) continue;
     // дочерняя деталь уже прыгает вместе с родителем (ремизки лежат в общем узле) — второй раз не двигаем
     const parent = node.parent?.name.split('.').pop() ?? '';
-    if (m.kind === 'hop' && points.get(parent) === node.parent && MOTION[parent]?.kind === 'hop') continue;
-    const h = m.kind === 'hinge' ? hinge(node, node.parent as TransformNode) : null;
+    if (!r && m.kind === 'hop' && points.get(parent) === node.parent && MOTION[parent]?.kind === 'hop') continue;
+    list.push([name, node, m]);
+    // связанные части едут вместе, если не вложены в ведущую и своего хода у них нет
+    if (m.kind !== 'slide') continue;
+    for (const other of r?.with ?? []) {
+      const o = points.get(other);
+      if (o && !o.isDescendantOf(node) && !['slide', 'stretch'].includes(rec[other]?.type ?? '')) list.push([other, o, m]);
+    }
+  }
+  const out: Part[] = [];
+  for (const [name, node, m] of list) {
+    // крюк вложен в цепь: тянется цепь, и он идёт с ней — свой ход оторвал бы его от конца
+    if (m.kind === 'slide' && list.some(([, o, om]) => om.kind === 'squash' && o !== node && node.isDescendantOf(o))) continue;
+    // ось из записи — готовый угол со знаком; без оси дверцу и крышку ставим по геометрии
+    const h = m.kind === 'hinge' && !m.axis ? hinge(node, node.parent as TransformNode) : null;
     const axis = h ? h.axis : partAxis(node, m, name);
     if (!axis) continue;
     out.push({
@@ -790,6 +809,7 @@ function makeParts(points: Map<string, TransformNode>, building: string): Part[]
       rot: (node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation)).clone(),
       scale: node.scaling.clone(),
       phase: m.kind === 'hinge' ? 0 : Math.random() * Math.PI * 2,
+      gain: 0,
     });
   }
   return out;
@@ -798,18 +818,19 @@ function makeParts(points: Map<string, TransformNode>, building: string): Part[]
 /** Ось движения по форме узла: диск крутится вокруг самой тонкой стороны, качается — вокруг длинной */
 function partAxis(node: TransformNode, m: Motion, name: string): Vector3 | null {
   const mesh = node as AbstractMesh;
-  if (!('getBoundingInfo' in mesh) || mesh.getTotalVertices() === 0) return m.kind === 'spin' ? Vector3.Up() : Vector3.Right();
+  const ax = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+  const own = m.axis ? ax['xyz'.indexOf(m.axis)] : null;
+  if (!('getBoundingInfo' in mesh) || mesh.getTotalVertices() === 0) return own ?? (m.kind === 'spin' ? Vector3.Up() : Vector3.Right());
   const bb = mesh.getBoundingInfo().boundingBox;
   const e = bb.extendSize;
   // у качания и мехов шарнир на краю — так и задумано; диск без своей опоры не крутим
   if (m.kind === 'spin' && bb.center.length() > 0.35 * Math.max(e.x, e.y, e.z) * 2) return null;
-  const ax = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+  if (own) return own;
   const len = [e.x, e.y, e.z];
   const order = [0, 1, 2].sort((a, b) => len[a] - len[b]);
   if (m.kind === 'spin') return ax[order[LONG_SPIN.test(name) ? 2 : 0]];
   // качается вокруг лежачей оси: вокруг вертикали это было бы вращение на месте
   if (m.kind === 'rock' && order[2] === 1) return ax[order[1]];
-  if (m.kind === 'slide') return m.axis ? ax['xyz'.indexOf(m.axis)] : ax[order[2]];
   return ax[order[2]];
 }
 
@@ -821,21 +842,25 @@ function animate(p: Part, on: boolean, t: number, dt: number) {
     return;
   }
   if (!on) {
+    p.gain = 0;
     // остановились — части плавно в покой (диск докручивается)
-    node.position.copyFrom(Vector3.Lerp(node.position, p.pos, Math.min(1, dt * 6)));
-    node.scaling.copyFrom(Vector3.Lerp(node.scaling, p.scale, Math.min(1, dt * 6)));
-    if (m.kind !== 'spin' && node.rotationQuaternion) Quaternion.SlerpToRef(node.rotationQuaternion, p.rot, Math.min(1, dt * 6), node.rotationQuaternion);
+    // возвращаем только то, что сами двигаем: у узла может быть и второй ход (диск на едущей головке)
+    const k = Math.min(1, dt * 6);
+    if (m.kind === 'slide' || m.kind === 'hop' || m.kind === 'shake') node.position.copyFrom(Vector3.Lerp(node.position, p.pos, k));
+    else if (m.kind === 'squash') node.scaling.copyFrom(Vector3.Lerp(node.scaling, p.scale, k));
+    else if (m.kind === 'rock' && node.rotationQuaternion) Quaternion.SlerpToRef(node.rotationQuaternion, p.rot, k, node.rotationQuaternion);
     return;
   }
   const w = 2 * Math.PI;
   const ph = p.phase;
+  const g = (p.gain = Math.min(1, p.gain + dt * 1.5));
   switch (m.kind) {
     case 'spin':
       p.phase += m.speed * dt;
       node.rotationQuaternion = p.rot.multiply(Quaternion.RotationAxis(p.axis, p.phase));
       break;
     case 'rock':
-      node.rotationQuaternion = p.rot.multiply(Quaternion.RotationAxis(p.axis, Math.sin(t * w * m.hz + ph) * (m.deg * Math.PI) / 180));
+      node.rotationQuaternion = p.rot.multiply(Quaternion.RotationAxis(p.axis, (g * ((m.mid ?? 0) + Math.sin(t * w * m.hz + ph) * m.deg) * Math.PI) / 180));
       break;
     case 'hop':
       node.position.copyFrom(p.pos.add(new Vector3(0, Math.abs(Math.sin(t * Math.PI * m.hz + ph)) * m.m, 0)));
@@ -844,10 +869,15 @@ function animate(p: Part, on: boolean, t: number, dt: number) {
       node.position.copyFrom(p.pos.add(new Vector3((Math.random() - 0.5) * m.m, (Math.random() - 0.5) * m.m, (Math.random() - 0.5) * m.m)));
       break;
     case 'squash':
-      node.scaling.copyFrom(p.scale.multiply(new Vector3(1, 1 + Math.sin(t * w * m.hz + ph) * m.k, 1)));
+      {
+      // растяжение вдоль своей оси (мехи и цепь — по вертикали, ворота лифта — по ширине)
+      const by = g * ((m.mid ?? 0) + Math.sin(t * w * m.hz + ph) * m.k);
+      const along = m.axis ? p.axis : Vector3.Up();
+      node.scaling.copyFrom(p.scale.multiply(new Vector3(1 + along.x * by, 1 + along.y * by, 1 + along.z * by)));
+    }
       break;
     case 'slide':
-      node.position.copyFrom(p.pos.add(p.axis.scale(Math.sin(t * w * m.hz + ph) * m.m)));
+      node.position.copyFrom(p.pos.add(p.axis.scale(g * ((m.mid ?? 0) + Math.sin(t * w * m.hz + ph) * m.m))));
       break;
   }
 }

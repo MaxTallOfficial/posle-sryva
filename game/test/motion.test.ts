@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { MOTION, LOOT_HINGE, hingeAxis, hingeSign } from '../src/motion.ts';
+import { MOTION, LOOT_HINGE, hingeAxis, hingeSign, fromRecord } from '../src/motion.ts';
+import { OUT, text } from '../tools/motion.mjs';
 
 function nodeNames(model: string): string[] | null {
   const path = new URL(`../../art/export/${model}.glb`, import.meta.url);
@@ -45,4 +46,15 @@ test('петля: крышка откидывается вверх, дверь �
   assert.deepEqual([door.lid, door.axis, door.normal], [false, [0, 1, 0], [0, 0, 1]]);
   // левая и правая створки открываются в разные стороны
   assert.equal(hingeSign(door.axis, [0.3, 0, 0], [0, 0, 1]), -hingeSign(door.axis, [-0.3, 0, 0], [0, 0, 1]));
+});
+
+test('motion.json собран из нынешних записей (иначе: node tools/motion.mjs)', () => {
+  assert.equal(readFileSync(OUT, 'utf8'), text());
+});
+
+test('движение по записи: дверца в одну сторону, качание в обе, ход от покоя', () => {
+  assert.deepEqual(fromRecord('door_l', { type: 'hinge', axis: 'y', range: [0, -100] }), { kind: 'hinge', deg: -100, axis: 'y', when: 'near' });
+  assert.equal(fromRecord('crucible', { type: 'hinge', axis: 'z', range: [-4, 4] })?.kind, 'rock');
+  assert.deepEqual(fromRecord('carriage', { type: 'slide', axis: 'x', range: [-1, 2] }), { kind: 'slide', m: 1.5, mid: 0.5, hz: 0.25, axis: 'x' });
+  assert.equal(fromRecord('belt', { type: 'scroll' }), null);
 });
