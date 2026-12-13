@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, RESOURCES, makeFight, makeShelter, parseShelter, serializeShelter, workPace, report, type Shelter } from '../src/sim/index.ts';
+import { act, badAction, RESOURCES, makeFight, makeShelter, parseShelter, serializeShelter, workPace, report, type ResourceId, type Shelter } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 14, 12);
 /** игрок после обучения и льготных 20 минут */
@@ -92,4 +92,24 @@ test('еда с первых минут: новая игра — 45, в ящик
   act(s, { t: 'home_eat' }, T0);
   assert.equal(s.food, 65);
   assert.equal(RESOURCES.food_canned.buy, 30);
+});
+
+test('«Съесть» на складе: берём именно выбранное, блюдо с бонусом тоже; не еду и пустое — нет', () => {
+  const s = hungry(10);
+  s.storage.addAll({ food_carrot_salad: 1, food_canned: 1, crop_potato: 1, res_planks: 1 });
+  assert.equal(badAction({ t: 'home_eat', item: 'crop_potato' }), null);
+  // выбрано более сытное, чем взял бы сам
+  s.storage.addAll({ food_pumpkin_stew: 1 });
+  act(s, { t: 'home_eat', item: 'food_pumpkin_stew' }, T0);
+  assert.equal(s.storage.count('food_pumpkin_stew'), 0);
+  assert.equal(s.storage.count('food_carrot_salad'), 1);
+  s.food = 10;
+  act(s, { t: 'home_eat', item: 'crop_potato' }, T0);
+  assert.equal(s.storage.count('crop_potato'), 0);
+  const food = s.food;
+  act(s, { t: 'home_eat', item: 'res_planks' }, T0);
+  act(s, { t: 'home_eat', item: 'food_pumpkin_stew' }, T0);
+  assert.equal(s.food, food);
+  assert.equal(s.storage.count('res_planks'), 1);
+  assert.notEqual(badAction({ t: 'home_eat', item: 'нет такого' }), null);
 });

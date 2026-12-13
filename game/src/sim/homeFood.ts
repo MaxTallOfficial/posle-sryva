@@ -20,10 +20,18 @@ export function tickHome(s: Shelter, sec: number): void {
   s.food = Math.max(0, s.food - spent / HOME_FOOD_SEC)
 }
 
-/** «Поесть» дома: самое лёгкое блюдо, которое закрывает нехватку, иначе самое сытное. Боевые блюда (с бонусом) не берёт. */
-export function eatHome(s: Shelter): ResourceId | null {
+/** «Поесть» дома: самое лёгкое блюдо, которое закрывает нехватку, иначе самое сытное. Боевые блюда (с бонусом) не берёт.
+ *  want — игрок выбрал сам: берём именно его, любое блюдо или сырое. */
+export function eatHome(s: Shelter, want?: ResourceId): ResourceId | null {
   const need = MAX_FOOD - s.food
   if (need < 1) return null
+  if (want) {
+    const food = RESOURCES[want].use?.food ?? (RAW.includes(want) ? RAW_FOOD : 0)
+    if (!food || s.storage.count(want) < 1) return null
+    s.storage.take({ [want]: 1 })
+    s.food = Math.min(MAX_FOOD, s.food + food)
+    return want
+  }
   const dishes = Object.values(RESOURCES)
     .filter((r) => r.use?.food && !r.use.buff && s.storage.count(r.id as ResourceId) > 0)
     .sort((a, b) => a.use!.food! - b.use!.food!)

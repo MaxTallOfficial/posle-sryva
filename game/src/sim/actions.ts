@@ -69,7 +69,7 @@ export type Action =
   /** прошло sec секунд в своём убежище с игрой на экране */
   | { t: 'home_tick'; sec: number }
   /** «Поесть» дома */
-  | { t: 'home_eat' }
+  | { t: 'home_eat'; item?: ResourceId }
   /** мирная поездка на зачищенную Свалку; заканчивается тем же fight_end */
   | { t: 'visit_start' }
   | { t: 'post_junk'; id: string; x: number; z: number }
@@ -292,8 +292,9 @@ export function badAction(a: unknown): string | null {
     case 'fight_start':
     case 'visit_start':
     case 'loot_body':
-    case 'home_eat':
       return null
+    case 'home_eat':
+      return x.item === undefined || has(RESOURCES, x.item) ? null : 'еда'
     case 'home_tick':
       return typeof x.sec === 'number' && x.sec > 0 && x.sec <= 60 ? null : 'время'
     case 'task_claim':
@@ -570,7 +571,7 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       tickHome(s, a.sec)
       return { t: 'home_tick' }
     case 'home_eat':
-      return { t: 'home_eat', item: eatHome(s) }
+      return { t: 'home_eat', item: eatHome(s, a.item) }
     case 'fight_end': {
       // сначала расход из карманов, потом остаток — на тело или на склад
       for (const [id, n] of Object.entries(a.used)) {
