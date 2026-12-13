@@ -61,6 +61,8 @@ const cropUrl = (crop: CropId, stage: string): string | undefined =>
   ownUrl(crop, stage) ?? (stage === 's1' ? ownUrl('potato', 's1') : undefined);
 /** тыква — одна плеть на всю грядку (модель 1,2 м), остальные — кустом в каждое из четырёх мест */
 const ONE_PER_BED = new Set<string>(['pumpkin']);
+/** зрелая кукуруза в модели 1,94 м — в игре 1,4 м, ниже героя и не заслоняет соседние грядки */
+const SIZE: Partial<Record<string, number>> = { corn: 1.4 / 1.94 };
 
 /** Что растёт на грядке сейчас: созревшее или половина срока и куст, иначе всход; нет своей стадии — ripe */
 function cropStage(crop: CropId, ripe: boolean, k: number): string {
@@ -459,7 +461,8 @@ export class BedScene {
     const k = growth(bed, now, this.shelter.base.tutorial);
     const ripe = bedPhase(bed, now) === 'ripe';
     for (const [i, c] of v.crops.entries()) {
-      c.scaling.setAll(cropScale(bed.crop ?? 'potato', v.stage, k, ripe ? 1 + Math.sin(v.t * 3 + i) * 0.04 : 0));
+      const size = v.stage === 'ripe' ? SIZE[bed.crop ?? ''] ?? 1 : 1;
+      c.scaling.setAll(size * cropScale(bed.crop ?? 'potato', v.stage, k, ripe ? 1 + Math.sin(v.t * 3 + i) * 0.04 : 0));
     }
   }
 
