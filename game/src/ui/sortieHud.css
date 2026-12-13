@@ -125,17 +125,6 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 }
 .sh-drop svg { width: 13px; height: 13px; }
 
-/* ремнабор */
-.sh .sh-kit {
-  right: calc(384px + var(--xr)); bottom: calc(80px + var(--xb)); min-width: 116px; height: 52px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
-  font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; background: var(--ui-green-bg); box-shadow: inset 0 0 0 2px var(--ui-green); clip-path: var(--ui-cut);
-}
-.sh-kit img { width: 32px; height: 32px; object-fit: contain; }
-.sh-kit > span { display: flex; flex-direction: column; line-height: 16px; }
-.sh-kit small { font-size: 13px; font-weight: 400; }
-.sh-kit kbd { display: none; }
-.sh.pc .sh-kit kbd { display: inline-block; padding: 0 5px; font: 500 13px/20px var(--ui-mono); color: var(--ui-soft); box-shadow: inset 0 0 0 1px #4A586A; }
-
 /* атака */
 .sh .sh-attack {
   right: calc(24px + var(--xr)); bottom: calc(16px + var(--xb)); width: 80px; height: 80px; border-radius: 50%; background: var(--ui-action);
@@ -185,7 +174,6 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
   box-shadow: inset 0 0 0 1px var(--ui-line-strong), 0 1px 0 var(--ui-line-strong); color: var(--ui-soft); font: 600 13px/18px var(--ui-mono); text-align: center;
 }
 .sh.pc .sh-drop { left: auto; right: -4px; }
-.sh.pc .sh-kit { right: calc(24px + var(--xr)); bottom: auto; top: min(168px, 100% - 360px); height: 56px; clip-path: none; box-shadow: inset 0 -3px 0 var(--ui-green); }
 .sh.pc .sh-crouch { left: auto; right: calc(504px + var(--xr)); width: 128px; height: 56px; }
 .sh.pc .sh-crouch kbd {
   display: inline-block; margin-left: 8px; font: 500 13px/20px var(--ui-mono); color: var(--ui-muted); box-shadow: inset 0 0 0 1px #4A586A; padding: 0 5px;

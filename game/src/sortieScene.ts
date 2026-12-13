@@ -30,7 +30,7 @@ import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, weaponsToArm, AMMO, HEAL_ITEM, POCKETS, type Fight, type Point,
-  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, bagUsed, bagSize, entries, type SpotLoot,
+  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, GEAR_SLOTS, bagUsed, bagSize, entries, type SpotLoot,
 } from './sim';
 
 export interface CombatView {
@@ -47,9 +47,8 @@ export interface CombatView {
   pockets: Record<string, number>;
   /** что в каком из 4 карманов; порядок не меняется всю вылазку, null — в карман ничего не брали */
   slots: (string | null)[];
-  /** ремнаборы в запасе и слот оружия в руке */
-  kits: number;
-  slot: GearSlot;
+  /** изношенное из надетого с учётом этого боя, самое изношенное первым — для «Что чинить?» */
+  worn: { slot: GearSlot; id: string; left: number; max: number }[];
   /** занято и всего мест в рюкзаке */
   bag: [used: number, size: number];
   /** сытость 0–100 */
@@ -61,7 +60,7 @@ export interface CombatView {
   target: { name: string; hp: number; maxHp: number } | null;
 }
 export interface CombatActions { onAttack(): void; onSwitch(): void; /** нажатие по карману, 0–3 */ onPocket(i: number): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана; отказ — незачем (здоровье полное, сыты) */ onUse(id: string): 'full_hp' | 'full' | null; onLeave(): void; /** открыть рюкзак */ onBag(): void }
-export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
+export interface CombatHud { set(view: CombatView): void; show(on: boolean): void; /** «Что чинить?» из кармана 0–3: открыть, повторно — закрыть */ repair(pocket: number): void }
 
 export interface SortieDeps {
   scene: Scene;
@@ -487,7 +486,7 @@ export class SortieScene {
     }
   }
 
-  /** Ремнабор посреди боя; кнопку в HUD ставит интерфейс. */
+  /** Ремнабор посреди боя; вещь выбирают в «Что чинить?» (ui/repairPick.ts). */
   private useKit(slot: GearSlot): void {
     const f = this.fight;
     if (!f || this.ending >= 0) return;
@@ -496,16 +495,24 @@ export class SortieScene {
     syncWear(f, this.d.save.shelter);
   }
 
-  /** Карман: патроны не нажимаются, ремнабор чинит оружие в руке, остальное применяется. */
+  /** Карман: патроны не нажимаются, ремнабор открывает «Что чинить?», остальное применяется. */
   private usePocket(i: number): void {
     const f = this.fight;
     const id = this.slots[i];
     if (!f || this.ending >= 0 || !id || id === AMMO || stock(f, id) < 1) return;
     if (id === KIT_ID) {
-      const d = held(f).loaner ? undefined : slotDurability(f.s, f.slot);
-      if (d && d.left < d.max) this.useKit(f.slot);
+      if (this.worn(f).length) this.hud?.repair(i);
       else this.d.say(TEXT.noRepair);
     } else if (!useRefusal(f, id)) useItem(f, id); // здоровье полное, сыты — вещь не тратится
+  }
+
+  /** Прочность — из копии убежища в бою: в ней износ этого боя уже списан (и f.wear тоже). */
+  private worn(f: Fight): CombatView['worn'] {
+    return GEAR_SLOTS.flatMap((slot) => {
+      const id = f.s.wardrobe.equipped[slot];
+      const d = slotDurability(f.s, slot);
+      return id && d && d.left < d.max ? [{ slot, id, ...d }] : [];
+    }).sort((a, b) => a.left / a.max - b.left / b.max);
   }
 
   private eatView(f: Fight): CombatView['eat'] {
@@ -616,8 +623,7 @@ export class SortieScene {
       tonics: stock(f, 'med_tonic'),
       pockets: Object.fromEntries(Object.keys(f.s.sortie?.pockets ?? {}).map((id) => [id, stock(f, id)])),
       slots: this.slots,
-      kits: stock(f, KIT_ID),
-      slot: f.slot,
+      worn: this.ending < 0 ? this.worn(f) : [],
       bag: [bagUsed(this.d.save.shelter.sortie?.bag ?? {}), bagSize(this.d.save.shelter)],
       food: f.health.food,
       eat: this.eatView(f),

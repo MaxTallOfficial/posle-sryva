@@ -4,12 +4,13 @@
 import './theme.css';
 import './sortieHud.css';
 import type { CombatActions, CombatHud, CombatView } from '../sortieScene';
-import { AMMO, HEAL_ITEM, KIT_ID, MAX_FOOD, POCKETS, RESOURCES, registry, type GearSlot } from '../sim';
+import { AMMO, HEAL_ITEM, KIT_ID, MAX_FOOD, POCKETS, RESOURCES, registry } from '../sim';
 import { device } from '../device';
 import { ui } from './hudIcons';
 import { itemArt } from './itemArt';
 import { carried } from './carried';
 import { onPrefs, prefs } from './prefs';
+import { makeRepairPick } from './repairPick';
 
 const TONIC_ID = 'med_tonic';
 const WEAPON_ICONS = import.meta.glob<string>('../../../art/export/icons/{wpn,gun}_*_128.png', { eager: true, query: '?url', import: 'default' });
@@ -26,6 +27,8 @@ function takeLabel(id: string): string {
 
 // пороги плашки: красная полоса и «почти нет» ниже 30 % (ТЗ боя), «половина» — от 50 %
 const LOW = 0.3, HALF = 0.5;
+/** ремнабор в кармане подсвечен, когда у оружия в руке осталась меньшая доля прочности */
+const KIT_URGE = 0.2;
 const STICK_R = 52, STICK_DEAD = 10; // как в ui/stick.ts
 
 const svg = (box: string, body: string, attrs = '') => `<svg viewBox="${box}" aria-hidden="true"${attrs}>${body}</svg>`;
@@ -51,7 +54,6 @@ const MARKUP = `
 <div class="sh-buffs" hidden></div>
 <button type="button" class="sh-swap">${SWAP_BTN}<img alt=""><span></span></button>
 <div class="sh-pockets" role="group" aria-label="Карманы">${POCKET.repeat(POCKETS)}</div>
-<button type="button" class="sh-kit" hidden><img alt=""><span><span>Починить</span><small></small></span><kbd>R</kbd></button>
 <button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
 <button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
 <button type="button" class="sh-card"><span class="sh-key" aria-hidden="true">Q</span><img class="now" alt=""><span class="mid"><span class="m num"></span><span class="hint">${SWAP_CARD}</span></span><img class="next" alt=""></button>
@@ -90,22 +92,18 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     press(btn, () => actions.onPocket(i));
   });
   const crouch = $('.sh-crouch');
-  const kit = $<HTMLButtonElement>('.sh-kit');
-  let slot: GearSlot | undefined;
-  kit.querySelector('img')!.src = registry().icons[KIT_ID] ?? itemArt(KIT_ID) ?? '';
-  press(kit, () => slot && actions.onKit(slot));
+  const pick = makeRepairPick(root, (slot) => actions.onKit(slot));
 
   press(attack, () => actions.onAttack());
   press(swap, () => actions.onSwitch());
   press(card, () => actions.onSwitch());
   press(crouch, () => actions.onCrouch());
-  addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyR' || e.repeat || root.hidden || kit.hidden || !slot || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
-    actions.onKit(slot);
-  });
   carried.use = (id) => actions.onUse(id);
   const bagBtn = $('.sh-bag');
-  press(bagBtn, () => actions.onBag());
+  press(bagBtn, () => {
+    pick.close();
+    actions.onBag();
+  });
   addEventListener('keydown', (e) => {
     if (e.code !== 'Tab' || e.repeat || root.hidden || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
     e.preventDefault();
@@ -119,7 +117,10 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     menu.hidden = what !== 'menu';
     ask.hidden = what !== 'ask';
   };
-  press($('.sh-pause'), () => open('menu'));
+  press($('.sh-pause'), () => {
+    pick.close();
+    open('menu');
+  });
   // в окне — обычный click: действие после отпускания пальца, чтобы касание не провалилось в HUD убежища
   $('.sh-go').addEventListener('click', () => open(null));
   $('.sh-quit').addEventListener('click', () => open('ask'));
@@ -130,6 +131,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     if (e.code !== 'Escape' || e.repeat || root.hidden || (modal.hidden && document.body.classList.contains('cw-open'))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (pick.isOpen) return pick.close(); // сначала закрывается «Что чинить?», меню вылазки не открывается
     open(modal.hidden ? 'menu' : ask.hidden ? null : 'menu');
   }, true);
 
@@ -233,19 +235,6 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     });
   };
 
-  // ремнабор виден, только когда набор есть и оружие в руке изношено.
-  // kits и slot отдаёт сцена; пока их нет, кнопки нет
-  const setKit = (view: CombatView) => {
-    const { kits = 0, slot: held } = view as CombatView & { kits?: number; slot?: GearSlot };
-    const worn = !!view.weapon && view.weapon.durability < view.weapon.max;
-    slot = held;
-    on('kit', `${kits}|${held}|${worn}`, () => {
-      kit.hidden = !(held && worn && kits > 0);
-      kit.querySelector('small')!.textContent = `${kits} шт.`;
-      kit.setAttribute('aria-label', `Ремнабор, ${kits} шт. Починить оружие в руке`);
-    });
-  };
-
   // карманы: места постоянные (view.slots), кончившаяся вещь гаснет на месте
   const setPockets = (view: CombatView) => {
     const low = view.maxHp > 0 && view.hp / view.maxHp < LOW;
@@ -254,7 +243,9 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       const id = view.slots[i] ?? null;
       const n = id ? view.pockets[id] ?? 0 : 0;
       const bleed = n > 0 && id === HEAL_ITEM.bandage && view.bleeding;
-      const urge = n > 0 && id === HEAL_ITEM.medkit && low;
+      const w = view.weapon;
+      const worn = !!w && w.max > 0 && w.durability / w.max < KIT_URGE;
+      const urge = n > 0 && ((id === HEAL_ITEM.medkit && low) || (id === KIT_ID && worn));
       const min = id === TONIC_ID ? tonicMin : 0; // остаток словами — в плашке эффекта под полосами
       on(`pocket${i}`, `${id}|${n}|${bleed}|${urge}|${min}`, () => {
         btn.disabled = !id || id === AMMO || n <= 0;
@@ -318,10 +309,13 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   };
 
   return {
+    repair(i) {
+      pick.toggle(i);
+    },
     set(view) {
       setHealth(view);
       setWeapon(view);
-      setKit(view);
+      pick.set(view.pockets[KIT_ID] ? view.worn : []);
       setFood(view);
       setPockets(view);
       setCarried(view);
@@ -339,6 +333,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       root.hidden = !visible;
       rest();
       open(null);
+      pick.close();
       if (visible) layout();
     },
   };
