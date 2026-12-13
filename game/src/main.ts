@@ -945,15 +945,16 @@ function shelterTarget(): Usable | null {
   return best;
 }
 
-/** открыто окно, диалог или меню — кнопки действия нет и E молчит */
-const covered = () => help.open || document.body.classList.contains('cw-open') ||
-  !!document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x');
+/** открыто окно, диалог, меню или карточка — кнопки действия нет и E молчит (тот же список — ui/actionButton.css) */
+const covered = () => help.open || ['cw-open', 'mn-open', 'bb-open', 'pt-open', 'wy-on'].some((c) => document.body.classList.contains(c)) ||
+  !!document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x, .hh-over:not([hidden]), .tt-card:not([hidden])');
 
-/** Цель прямо сейчас: двор или вылазка. В гостях клады копает своя кнопка (visitScene.ts) */
+/** Цель прямо сейчас: двор, гости или вылазка */
 function findTarget(): ActionTarget | null {
   if (!hero || covered()) return null;
   if (sortie?.active) return sortie.target(hoverAt);
-  if (building || placer.carrying || yard?.placing || visit?.where || visit?.friendsOpen) return null;
+  if (building || placer.carrying || yard?.placing || visit?.friendsOpen) return null;
+  if (visit?.where) return visit.target();
   const t = shelterTarget();
   if (!t) return null;
   return {
@@ -1145,11 +1146,8 @@ window.addEventListener('keydown', (e) => {
   // открыто меню или окно «Управление» — клавиши игры молчат; в поле ввода (поиск склада) — тоже:
   // в русской раскладке «ш» — та же клавиша, что I
   if (help.open || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
-  // E — кнопка действия: то же, что на телефоне (в окне постройки E листает вкладки — там цели нет); в гостях — копать
-  if (e.code === 'KeyE' && !e.repeat) {
-    if (visit?.where) visit.digNearest(true);
-    else action.press();
-  }
+  // E — кнопка действия: то же, что на телефоне (в окне постройки E листает вкладки — там цели нет)
+  if (e.code === 'KeyE' && !e.repeat) action.press();
   // в вылазке остальные клавиши двора молчат: пробел там — удар (камера не прыгает), склад и стройка не открываются
   if (sortie?.active) return;
   // Esc при закрытых окнах открывает меню (ТЗ «Склад и настройки», 2.1); состояние — до того, как другие ветки его поменяют

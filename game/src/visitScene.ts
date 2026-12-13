@@ -32,8 +32,7 @@ import { ui } from './ui/hudIcons';
 import { esc, plate } from './ui/sortieKit';
 import { createFriendsWindow, type FriendRow } from './ui/friends';
 import './ui/visit.css';
-import { VERB } from './action';
-import { sideAction } from './ui/actionButton';
+import type { ActionTarget } from './action';
 
 /** Где стоит чужой двор: далеко на запад от своего (пол своего двора — 100 × 100 м вокруг нуля) */
 const FAR = new Vector3(300, 0, 0);
@@ -163,8 +162,6 @@ export class VisitScene {
     });
     document.body.append(this.curtain);
     d.scene.onBeforeRenderObservable.add(() => this.update());
-    // «Копать» — та же кнопка действия и бирка «[E]», что дома (ТЗ «кнопка действия» 3.9)
-    sideAction({ current: () => this.cladAction(), press: () => this.digNearest(true), release: () => {} });
   }
 
   /** Что мешает ходить в гостях: постройки и деревья двора */
@@ -494,8 +491,10 @@ export class VisitScene {
     setTimeout(() => (this.busy = false), 4000);
   }
 
-  /** Клад под кнопкой действия: ближайший невыкопанный не дальше 3 м; все выкопаны — кнопки нет */
-  private cladAction() {
+
+  /** Клад под кнопкой действия и E: ближайший невыкопанный не дальше 3 м; все выкопаны — цели нет */
+  target(): ActionTarget | null {
+    // открыт вопрос «Уйти домой?» — под ним не копаем
     if (!this.where || this.ask) return null;
     const p = this.d.hero.position;
     let near: Clad | null = null, best = 3;
@@ -503,19 +502,9 @@ export class VisitScene {
       const far = c.mound ? Infinity : Vector3.Distance(c.at, p);
       if (far < best) [near, best] = [c, far];
     }
+    const found = near;
     // бирка «[E]» — над меткой клада, а не на ней
-    return near && { verb: VERB.dig, kind: 'dig' as const, progress: 0, at: this.d.project(near.at.add(new Vector3(0, 1, 0))) };
-  }
-
-  /** E и «Копать»: ближайший невыкопанный клад; anywhere — в любом месте двора, иначе рядом (3 м) */
-  digNearest(anywhere = false): boolean {
-    // открыт вопрос «Уйти домой?» — под ним не копаем
-    if (!this.where || this.ask) return false;
-    const p = this.d.hero.position;
-    const c = this.clads.filter((k) => !k.mound).sort((a, b) => Vector3.DistanceSquared(a.at, p) - Vector3.DistanceSquared(b.at, p))[0];
-    if (!c) this.d.gain.say(VT.allDug);
-    else if (anywhere || Vector3.Distance(c.at, p) < 3) this.dig(c);
-    return true;
+    return found && { kind: 'dig', at: found.at.add(new Vector3(0, 1, 0)), outline: 0, run: () => this.dig(found) };
   }
 
   private count() {

@@ -1,24 +1,12 @@
 // Кнопка действия (телефон) и бирка «[E] Глагол» (ПК) — design/ТЗ — кнопка действия.md §3.3–3.4.
 // Каждый кадр читает action.current(); по касанию press(), по отпусканию и pointercancel — release().
 // Один компонент на двор, гостей и вылазку: в бою с атакой — 64 px над ней, иначе 84 px на её месте.
-import { action, type ActionView } from '../action';
+import { action } from '../action';
 import { device } from '../device';
 import { prefs } from './prefs';
 import { actionIcon } from './actionIcons';
 import './theme.css';
 import './actionButton.css';
-
-export interface ActionSource {
-  current(): ActionView | null;
-  press(): void;
-  release(): void;
-}
-
-/** цель вне action.ts (клады в гостях): берётся, только когда своей цели у action нет */
-let side: ActionSource | null = null;
-export function sideAction(source: ActionSource): void {
-  side = source;
-}
 
 const MARKUP = `
 <div class="ab-dock">
@@ -40,19 +28,18 @@ export function createActionButton(): void {
   const btn = $<HTMLButtonElement>('.ab-btn'), icon = $('.ab-icon'), verb = $('.ab-verb'), cap = $('.ab-cap'), tag = $('.ab-tag'), word = $('.ab-word');
 
   // ---------- касание: в стик и камеру не проходит; отпускание ловим по всему окну — кнопка может успеть пропасть ----------
-  let source: ActionSource = action;
-  let held: { id: number; from: ActionSource } | null = null;
+  let held: number | null = null;
   btn.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
-    if (e.button !== 0 || held) return;
+    if (e.button !== 0 || held !== null) return;
     e.preventDefault();
-    held = { id: e.pointerId, from: source };
+    held = e.pointerId;
     btn.classList.add('held');
-    source.press();
+    action.press();
   });
   const lift = (e: PointerEvent) => {
-    if (!held || e.pointerId !== held.id) return;
-    held.from.release();
+    if (held === null || e.pointerId !== held) return;
+    action.release();
     held = null;
     btn.classList.remove('held');
   };
@@ -61,8 +48,8 @@ export function createActionButton(): void {
   // с клавиатуры (фокус и Enter): нажал и отпустил сразу
   btn.addEventListener('click', (e) => {
     if (e.detail !== 0) return;
-    source.press();
-    source.release();
+    action.press();
+    action.release();
   });
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -76,12 +63,7 @@ export function createActionButton(): void {
 
   const frame = () => {
     requestAnimationFrame(frame);
-    let view = action.current();
-    source = action;
-    if (!view && side) {
-      view = side.current();
-      source = side;
-    }
+    const view = action.current();
     const pc = !device.touch;
     on('pc', pc, () => root.classList.toggle('pc', pc));
     // на ПК кнопки нет — бирка над целью; цель за краем экрана — без бирки

@@ -183,7 +183,6 @@ export class SortieScene {
   private decor: TransformNode[] = [];
   private bodyBox: TransformNode | null = null;
   private exit: Mesh | null = null;
-  private lootBar: { bar: TransformNode; fill: Mesh } | null = null;
   /** обыск по нажатию: куда идём и сколько секунд осталось копаться (on — уже копается) */
   private search: { spot: number; at: Point; left: number; on: boolean } | null = null;
   /** место, которое сейчас предлагает кнопка действия */
@@ -343,7 +342,6 @@ export class SortieScene {
     // после мирной поездки «Итогов» нет: забранное уже на складе
     if (this.d.onResult && !this.peace) this.d.onResult({ items, dead, quit });
     else this.sayItems(items);
-    this.lootBar?.bar.setEnabled(false);
     this.exit?.setEnabled(false);
     this.bodyBox?.setEnabled(false);
     for (const b of this.boxes) b.setEnabled(false);
@@ -385,7 +383,6 @@ export class SortieScene {
     // ворота в южной стене за кругом выхода, по сторонам — забор Свалки
     this.decor = [await this.prop(gateUrl, { x: CENTER.x, z: CENTER.z + HALF + 0.6 }, 0, 1), ...(await this.fence())];
     for (const d of DECOR) this.decor.push(await this.prop(d.url, d.at, d.yaw, 1));
-    this.lootBar = this.makeBar(FOES.length);
     const mat = new StandardMaterial('sortieExit', scene);
     mat.disableLighting = true;
     mat.emissiveColor = new Color3(0.35, 0.75, 0.3);
@@ -678,14 +675,12 @@ export class SortieScene {
   private stopSearch(): void {
     this.search = null;
     this.dig(null);
-    this.lootBar?.bar.setEnabled(false);
   }
 
   /** Обыск по нажатию: герой дошёл — LOOT_SEC на месте; шаг в сторону бросает начатое. */
   private loot(f: Fight, dt: number): void {
-    const bar = this.lootBar;
     const near = this.search;
-    if (!bar || !near) return;
+    if (!near) return;
     const { hero, root } = this.d;
     const p = root.position;
     const inReach = Math.hypot(near.at.x - p.x, near.at.z - p.z) < LOOT_RADIUS;
@@ -704,11 +699,6 @@ export class SortieScene {
     if (hero.isMoving || !inReach) return this.stopSearch();
     if (this.rummage) loop(this.rummage, true);
     near.left -= dt;
-    const share = 1 - Math.max(0, near.left) / LOOT_SEC;
-    bar.bar.setEnabled(true);
-    bar.bar.position.set(near.at.x, 1.4, near.at.z);
-    bar.fill.scaling.x = Math.max(0.001, share);
-    bar.fill.position.x = -(BAR_W * (1 - share)) / 2;
     if (near.left > 0) return;
     this.stopSearch();
     const r = near.spot < 0 ? this.d.save.act({ t: 'loot_body' }) : this.d.save.act({ t: 'loot', spot: near.spot });
