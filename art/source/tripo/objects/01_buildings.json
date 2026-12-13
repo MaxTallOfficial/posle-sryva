@@ -53,11 +53,25 @@
   "moving": [
    {
     "node": "cell_door",
-    "what": "одна ячейка открывается и выдаёт свёрток"
+    "what": "одна ячейка открывается и выдаёт свёрток",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -80
+    ]
    },
    {
     "node": "flag",
-    "what": "флажок поднимается, когда пришёл караван"
+    "what": "флажок поднимается, когда пришёл караван",
+    "type": "hinge",
+    "axis": "z",
+    "pivot": "y+",
+    "range": [
+     0,
+     180
+    ]
    }
   ],
   "points": [
@@ -262,11 +276,25 @@
   "moving": [
    {
     "node": "door_l",
-    "what": "левая створка распахивается на 1 с"
+    "what": "левая створка распахивается на 1 с",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -80
+    ]
    },
    {
     "node": "door_r",
-    "what": "правая створка распахивается на 1 с"
+    "what": "правая створка распахивается на 1 с",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x+",
+    "range": [
+     0,
+     80
+    ]
    }
   ],
   "points": [
@@ -745,8 +773,29 @@
   ],
   "moving": [
    {
-    "node": "vise",
-    "what": "винт тисков проворачивается, пока идёт таймер"
+    "node": "vise_screw",
+    "what": "винт тисков проворачивается, пока идёт таймер",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
+   },
+   {
+    "node": "vise_jaw",
+    "what": "подвижная губка тисков ездит по винту",
+    "type": "slide",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     0.1
+    ],
+    "with": [
+     "vise_screw"
+    ]
    }
   ],
   "points": [
@@ -843,15 +892,39 @@
   "moving": [
    {
     "node": "drill_spindle",
-    "what": "шпиндель крутится"
+    "what": "шпиндель крутится",
+    "type": "spin",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    },
    {
     "node": "drill_lever",
-    "what": "штурвальчик подачи опускается"
+    "what": "штурвальчик подачи опускается",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -12,
+     12
+    ],
+    "with": [
+     "drill_wheel"
+    ]
    },
    {
     "node": "vise",
-    "what": "винт тисков проворачивается, пока идёт таймер"
+    "what": "винт тисков проворачивается, пока идёт таймер",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "y+",
+    "range": [
+     0,
+     360
+    ]
    }
   ],
   "points": [
@@ -1247,15 +1320,36 @@
   "moving": [
    {
     "node": "wheel",
-    "what": "маховик крутится"
+    "what": "маховик крутится",
+    "type": "spin",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    },
    {
     "node": "pedal",
-    "what": "педаль качается"
+    "what": "педаль качается",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -8,
+     8
+    ]
    },
    {
     "node": "needle",
-    "what": "игла ходит вверх-вниз"
+    "what": "игла ходит вверх-вниз",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     -0.03
+    ]
    }
   ],
   "points": [
@@ -1339,15 +1433,31 @@
   "moving": [
    {
     "node": "saw_disc",
-    "what": "диск вращается"
+    "what": "диск вращается",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    },
    {
     "node": "belt",
-    "what": "ремень бежит"
+    "what": "ремень бежит",
+    "type": "scroll",
+    "axis": "z"
    },
    {
     "node": "log_feed",
-    "what": "бревно ползёт на диск (само бревно — отдельная модель)"
+    "what": "бревно ползёт на диск (само бревно — отдельная модель)",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -0.05,
+     0.05
+    ]
    }
   ],
   "points": [
@@ -1434,11 +1544,23 @@
   "moving": [
    {
     "node": "carriage",
-    "what": "портал ходит по рельсам 3 м туда-обратно за 4 с"
+    "what": "портал ходит по рельсам 3 м туда-обратно за 4 с",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -0.6,
+     2.0
+    ],
+    "with": [
+     "band"
+    ]
    },
    {
     "node": "band",
-    "what": "лента бежит — сдвиг текстуры"
+    "what": "лента бежит — сдвиг текстуры",
+    "type": "scroll",
+    "axis": "z"
    }
   ],
   "points": [
@@ -1631,7 +1753,14 @@
   "moving": [
    {
     "node": "disc",
-    "what": "диск вращается"
+    "what": "диск вращается",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    }
   ],
   "points": [
@@ -1720,11 +1849,28 @@
   "moving": [
    {
     "node": "bridge_head",
-    "what": "головка ездит по мосту"
+    "what": "головка ездит по мосту",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -0.35,
+     0.35
+    ],
+    "with": [
+     "disc"
+    ]
    },
    {
     "node": "disc",
-    "what": "диск вращается"
+    "what": "диск вращается",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    }
   ],
   "points": [
@@ -1938,11 +2084,25 @@
   "moving": [
    {
     "node": "crucible",
-    "what": "тигель покачивается"
+    "what": "тигель покачивается",
+    "type": "hinge",
+    "axis": "z",
+    "pivot": "y+",
+    "range": [
+     -4,
+     4
+    ]
    },
    {
     "node": "blower",
-    "what": "пылесос дрожит"
+    "what": "пылесос дрожит",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     -0.004,
+     0.004
+    ]
    }
   ],
   "points": [
@@ -2522,19 +2682,51 @@
   "moving": [
    {
     "node": "batan",
-    "what": "батан качается"
+    "what": "батан качается",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "y+",
+    "range": [
+     -10,
+     10
+    ]
    },
    {
     "node": "shuttle",
-    "what": "челнок бегает"
+    "what": "челнок бегает",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -0.25,
+     0.25
+    ]
    },
    {
     "node": "heddles",
-    "what": "ремизки ходят вверх-вниз"
+    "what": "ремизки ходят вверх-вниз",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     -0.03,
+     0.03
+    ],
+    "with": [
+     "heddle_front",
+     "heddle_back"
+    ]
    },
    {
     "node": "cloth_roller",
-    "what": "вал поворачивается; имени узла в документах нет, дано новое"
+    "what": "вал поворачивается; имени узла в документах нет, дано новое",
+    "type": "spin",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    }
   ],
   "points": [
@@ -2727,11 +2919,25 @@
   "moving": [
    {
     "node": "wheel",
-    "what": "колесо вращается на месте, на балке"
+    "what": "колесо вращается на месте, на балке",
+    "type": "spin",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    },
    {
     "node": "screw",
-    "what": "винт с прижимной плитой опускается без вращения"
+    "what": "винт с прижимной плитой опускается без вращения",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     -0.25
+    ]
    }
   ],
   "points": [
@@ -2899,7 +3105,7 @@
     "what": "рычаг качается спереди назад на оси слева направо"
    },
    {
-    "node": "press_ram",
+    "node": "ram",
     "what": "шток поднимается к матрице"
    }
   ],
@@ -3308,11 +3514,31 @@
   "moving": [
    {
     "node": "pot_lid",
-    "what": "крышка котла подпрыгивает"
+    "what": "крышка котла подпрыгивает",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     0.02
+    ]
    },
    {
     "node": "ladle",
-    "what": "половник: герой берёт его в руку"
+    "what": "половник: герой берёт его в руку",
+    "type": "fixed",
+    "pivot": "y+"
+   },
+   {
+    "node": "firebox_door",
+    "what": "дверца топки открывается, пока плита работает",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -60
+    ]
    }
   ],
   "points": [
@@ -3407,7 +3633,14 @@
   "moving": [
    {
     "node": "bellows",
-    "what": "мехи сжимаются"
+    "what": "мехи сжимаются",
+    "type": "stretch",
+    "axis": "y",
+    "pivot": "y-",
+    "range": [
+     0.88,
+     1.12
+    ]
    }
   ],
   "points": [
@@ -3494,11 +3727,25 @@
   "moving": [
    {
     "node": "curtain",
-    "what": "полог колышется"
+    "what": "полог колышется",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "y+",
+    "range": [
+     -3,
+     3
+    ]
    },
    {
     "node": "herbs",
-    "what": "пучки трав качаются"
+    "what": "пучки трав качаются",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "y+",
+    "range": [
+     -4,
+     4
+    ]
    }
   ],
   "points": [
@@ -3688,15 +3935,37 @@
   "moving": [
    {
     "node": "hoist",
-    "what": "таль на балке; по документу «вверх-вниз», в модели сама таль стоит, движется крюк"
+    "what": "таль на балке; по документу «вверх-вниз», в модели сама таль стоит, движется крюк",
+    "type": "fixed",
+    "pivot": "center"
    },
    {
     "node": "hook",
-    "what": "крюк вверх-вниз, груз вешают на него"
+    "what": "крюк вверх-вниз, груз вешают на него",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     -0.16,
+     0.16
+    ],
+    "with": [
+     "chain"
+    ]
    },
    {
     "node": "chain",
-    "what": "цепь"
+    "what": "цепь",
+    "type": "stretch",
+    "axis": "y",
+    "pivot": "y+",
+    "range": [
+     0.88,
+     1.12
+    ],
+    "with": [
+     "hook"
+    ]
    }
   ],
   "points": [
@@ -3786,19 +4055,55 @@
   "moving": [
    {
     "node": "trolley",
-    "what": "тележка с талью ездит по балке"
+    "what": "тележка с талью ездит по балке",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     0,
+     1.8
+    ],
+    "with": [
+     "hoist"
+    ]
    },
    {
     "node": "hoist",
-    "what": "таль на тележке"
+    "what": "таль на тележке",
+    "type": "fixed",
+    "pivot": "center",
+    "with": [
+     "trolley",
+     "chain"
+    ]
    },
    {
     "node": "hook",
-    "what": "крюк вверх-вниз, груз вешают на него"
+    "what": "крюк вверх-вниз, груз вешают на него",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     -0.12,
+     0.12
+    ],
+    "with": [
+     "chain"
+    ]
    },
    {
     "node": "chain",
-    "what": "цепь тянется за крюком"
+    "what": "цепь тянется за крюком",
+    "type": "stretch",
+    "axis": "y",
+    "pivot": "y+",
+    "range": [
+     0.88,
+     1.12
+    ],
+    "with": [
+     "hook"
+    ]
    }
   ],
   "points": [
@@ -4348,11 +4653,11 @@
    "IMPROVED: left, right and back walls of concrete blocks with visible joints in their old places, now thick and longer, up to one third of the total height, carrying the arch; the same block wall at both sides of the doorway",
    "IMPROVED: the roof, now one huge half-round arched shell of light corrugated duralumin on the block walls, wide even ribs running over the arch from left to right; one thick dark alloy steel arch along its front edge and one along its back edge; front and back ends closed with flat walls of the same metal",
    "IMPROVED: the gateway in the centre of the front, now one much taller rectangular doorway, open and dark inside, in a thick dark alloy steel frame; right above it, under the lamp, one long horizontal box with the rolled-up door, painted the same blue as the old gates",
-   "NEW: inside, at the height of the top of the doorway: two straight runway rails along the whole depth, fixed to the inside of the arch, one on the left and one on the right; on them one thick yellow crane beam from left to right with wheels at both ends, parked close behind the front wall, one empty hook raised close to the beam",
-   "NEW: inside, at the back wall, right: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two",
-   "NEW: front, on the pad, right of the doorway: one huge very wide low-pressure tyre, no rim, standing upright on its tread and leaning against the block wall, its flat side facing the front, as tall as the block wall"
+   "NEW: inside, at the height of the top of the doorway: two straight runway rails along the whole depth, fixed to the inside of the arch, one on the left and one on the right; on them one thick yellow crane beam from left to right with wheels at both ends, parked close behind the front wall, one empty hook raised close to the beam; all of it is hidden inside the closed hangar and not visible in this view",
+   "NEW: inside, at the back wall, right: one steel rack with exactly four identical yellow power modules, a band of black stripes along the bottom of the front of each, two black handles on top of each, two rows of two, hidden inside, not visible in this view",
+   "NEW: front, on the pad, right of the doorway: one huge very wide low-pressure tyre, no rim, standing upright on its tread and leaning against the block wall, its flat side facing the front, nearly as tall as the block wall"
   ],
-  "proportions": "width : depth : height = 8 : 10 : 6. The hangar takes the back 0.85 of the depth, the pad the rest. The block walls are one third of the height, the arch rises from them to the full height. The doorway takes three quarters of the height and 0.6 of the width, tall enough for a very big truck. The huge tyre is as tall as the block walls.",
+  "proportions": "width : depth : height = 8 : 10 : 6. The hangar takes the back 0.85 of the depth, the pad the rest. The block walls are one third of the height, the arch rises from them to the full height. The doorway takes three quarters of the height and 0.6 of the width, tall enough for a very big truck. The huge tyre is nearly as tall as the block walls.",
   "tones": [
    "duralumin and concrete blocks",
    "doorway and alloy steel arches",
@@ -4408,7 +4713,7 @@
    "blue_paint"
   ],
   "views": {
-   "front": "half-round front with a dark steel arch around it, very tall dark doorway in its steel frame in the centre, blue roller box and lamp above it, block walls at both sides, edge of the yellow crane beam and the hook visible inside under the top of the doorway, yellow modules deep inside at the right, huge tyre leaning on the block wall right of the doorway, pad below",
+   "front": "half-round front with a dark steel arch around it, very tall dark doorway in its steel frame in the centre, blue roller box and lamp above it, block walls at both sides, dark empty interior inside the doorway, huge tyre leaning on the block wall right of the doorway, pad below",
    "right": "block wall along the hangar with the long arched shell above it, vertical ribs, straight level top edge, dark steel arch edge at each end, thin pad on the ground at the left with the huge tyre edge-on at the corner",
    "back": "plain closed half-round wall above a block wall, dark steel arch around it, no doorway, no pad",
    "left": "the same as the right side mirrored: block wall, long arched shell with vertical ribs, thin pad on the ground at the right"
@@ -4417,10 +4722,10 @@
    "part_power"
   ],
   "function_en": "Big vehicles drive over the pad through the tall doorway into the hangar; the blue roller door rolls down from its box above the doorway and rolls up into it. Inside, the yellow crane beam runs on its wheels along the two runway rails fixed to the arch on both sides and lowers its hook to lift engines and parts; it parks close behind the front wall, above the doorway height, so vehicles pass under it. The power modules on the rack at the back feed the crane through a cable in slack loops along the rail. The huge tyre by the doorway is for the all-terrain vehicle. The hero inspects the work at the doorway. Drawn with the roller door up in its box, crane parked at the front, hook raised.",
-  "layout_en": "Footprint 8.0 m left to right by 10.0 m front to back. Pad: from the front edge to 1.5 m, the whole width. Hangar: from 1.5 m behind the front edge to the back edge, 8.5 m deep. Block walls: 0.4 m thick, 2.0 m high, along the left, right and back edges and on the front at both sides of the doorway. Arch shell: half-round, springing from the tops of the left and right walls, top at 6.0 m; ribs running over the arch from left to right; one steel arch along the front edge and one along the back edge; front and back ends closed with flat metal walls. Doorway: front centre, 1.6 to 6.4 m from the left end, 4.5 m tall, in a steel frame. Roller door box: right above the doorway, the same width, 4.6 to 5.0 m high. Lamp: on the front wall above the box at 5.3 m. Runway rails: inside, along the whole depth, fixed to the arch on the left and on the right at 4.5 m, about 6.2 m apart. Crane beam: across them, wheels at both ends, parked 0.5 m behind the front wall, lower edge at 4.5 m, hook raised under it. Rack: inside at the back wall, right part, 1.8 m tall. Tyre: on the pad right of the doorway, 6.6 to 7.9 m from the left end, 0.8 to 1.5 m behind the front edge, 1.9 m across, leaning against the front block wall. The hero stands on the pad in front of the doorway.",
+  "layout_en": "Footprint 8.0 m left to right by 10.0 m front to back. Pad: from the front edge to 1.5 m, the whole width. Hangar: from 1.5 m behind the front edge to the back edge, 8.5 m deep. Block walls: 0.4 m thick, 2.0 m high, along the left, right and back edges and on the front at both sides of the doorway. Arch shell: half-round, springing from the tops of the left and right walls, top at 6.0 m; ribs running over the arch from left to right; one steel arch along the front edge and one along the back edge; front and back ends closed with flat metal walls. Doorway: front centre, 1.6 to 6.4 m from the left end, 4.5 m tall, in a steel frame. Roller door box: right above the doorway, the same width, 4.6 to 5.0 m high. Lamp: on the front wall above the box at 5.3 m. Runway rails: inside, along the whole depth, fixed to the arch on the left and on the right at 4.5 m, about 6.2 m apart. Crane beam: across them, wheels at both ends, parked 0.5 m behind the front wall, lower edge at 4.5 m, hook raised under it. Rack: inside at the back wall, right part, 1.8 m tall. Tyre: on the pad right of the doorway, 6.45 to 7.95 m from the left end, 0.8 to 1.5 m behind the front edge, 1.5 m across, leaning against the front block wall. The hero stands on the pad in front of the doorway.",
   "iso_en": "The huge ribbed half-round hangar on low block walls with its tall dark doorway, blue roller box and lamp facing the camera, the huge tyre leaning on the wall right of the doorway, the yellow crane beam just visible inside the doorway top.",
   "fix_ru": "Кран-балка была «закреплена концами на оболочке», а в moving она ездит вдоль глубины — противоречие. Добавлены два подкрановых рельса вдоль глубины на арке (на высоте 4,5 м между ними ~6,2 м), балка на колёсах ездит по ним, в покое стоит у передней стены выше проёма. Питание от стойки модулей — кабелем петлями вдоль рельса (в Blender).",
-  "check_en": "half-round ribbed shell on block walls a third of the height; tall open doorway at least three quarters of the height with the blue roller box above it; inside two runway rails along the depth on the arch and the yellow crane beam across them, parked at the front; rack with exactly four yellow modules at the back right; one huge rimless tyre leaning on the wall right of the doorway."
+  "check_en": "half-round ribbed shell on block walls a third of the height; tall open doorway at least three quarters of the height with the blue roller box above it; the hangar shell closed and whole, nothing cut away; one huge rimless tyre leaning on the wall right of the doorway."
  },
  {
   "id": "ore_incubator_1",
@@ -4587,7 +4892,7 @@
   "function_en": "Ore grows on the rods in the four brine baths: the battery rack at the back feeds the two copper bars, current goes from one bar into the rods and back through the brine to the dark plate in each bath and the other bar. The dome keeps them warm; the opening at the front centre lets the hero reach the front baths. Drawn idle: brine calm, rods bare.",
   "layout_en": "Footprint 5.0 m left to right by 4.0 m front to back. Block box: the whole footprint, 0.7 m high, open on top. Baths: four, each 1.65 m wide and 1.55 m long: two at the left, 0.4 to 2.05 m from the left end, two at the right, 2.95 to 4.6 m; front ones 0.3 to 1.85 m, back ones 2.15 to 3.7 m behind the front edge; rims at 0.75 m; one rod across each from left to right; one dark plate upright along the inner long side of each. Battery rack: back centre between the back baths, 2.1 to 2.9 m from the left end, standing on the box floor, top at 2.35 m. Copper bars: along the depth between the left and right baths, from the front to the rack, wires to the rods and plates. Dome: on the box, rising from all four of its edges, top at 3.5 m, thick tubes in few large triangles, clear panels. Opening: front centre right above the box, 1.8 m wide, 1.5 m tall, no panels. The hero stands at the opening.",
   "iso_en": "The geodesic dome on its block box with the open front triangle toward the camera, the four blue brine baths and the white battery rack visible through the clear panels.",
-  "fix_ru": "Как у ур. 1: цепь не была замкнута — добавлены пластины-аноды в ваннах, вторая шина к ним.",
+  "fix_ru": "Как у ур. 1: цепь не была замкнута — добавлены пластины-аноды в ваннах, вторая шина к ним. После картинки (2026-12-12): В каждой ванне добавить тёмную пластину-анод стоймя вдоль внутренней длинной стороны и короткий провод от второй медной шины; убрать плёнку в центральном переднем треугольнике купола (проём); выровнять переднюю стенку блочного короба по центру.",
   "check_en": "dome of thick tubes in few large triangles over the whole box, one opening at the front centre; exactly four baths full of light blue brine, one rod across each and one dark plate in each; two copper bars between the left and right baths running to the battery rack; rack with exactly ten white batteries at the back centre."
  },
  {
@@ -4930,11 +5235,23 @@
   "moving": [
    {
     "node": "lid",
-    "what": "крышка поднимается, когда герой кладёт вещь в ящик или берёт; в файле открыта (−100°), 0° закрыта; ось — линия петель по заднему верхнему ребру, вдоль X; 0° закрыта, −100° открыта; при ходе крышка не задевает цепь"
+    "what": "крышка поднимается, когда герой кладёт вещь в ящик или берёт; в файле открыта (−100°), 0° закрыта; ось — линия петель по заднему верхнему ребру, вдоль X; 0° закрыта, −100° открыта; при ходе крышка не задевает цепь",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "z-",
+    "range": [
+     0,
+     -100
+    ]
    },
    {
     "node": "lid_chain",
-    "what": "цепь крышки, у закрытого ящика спрятана"
+    "what": "цепь крышки, у закрытого ящика спрятана",
+    "type": "fixed",
+    "pivot": "center",
+    "with": [
+     "lid"
+    ]
    }
   ],
   "points": [
@@ -5013,11 +5330,23 @@
   "moving": [
    {
     "node": "lid",
-    "what": "крышка поднимается, когда герой кладёт вещь в ящик или берёт; в файле открыта (−100°), 0° закрыта; ось — линия петель по заднему верхнему ребру, вдоль X; 0° закрыта, −100° открыта; при ходе крышка не задевает цепь и полосы"
+    "what": "крышка поднимается, когда герой кладёт вещь в ящик или берёт; в файле открыта (−100°), 0° закрыта; ось — линия петель по заднему верхнему ребру, вдоль X; 0° закрыта, −100° открыта; при ходе крышка не задевает цепь и полосы",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "z-",
+    "range": [
+     0,
+     -100
+    ]
    },
    {
     "node": "lid_chain",
-    "what": "цепь крышки, у закрытого ящика спрятана"
+    "what": "цепь крышки, у закрытого ящика спрятана",
+    "type": "fixed",
+    "pivot": "center",
+    "with": [
+     "lid"
+    ]
    }
   ],
   "points": [
@@ -5102,11 +5431,23 @@
   "moving": [
    {
     "node": "lid",
-    "what": "крышка поднимается, когда герой кладёт вещь в контейнер или берёт; в файле открыта (−100°), 0° закрыта; ось — линия петель по заднему верхнему ребру, вдоль X; 0° закрыта, −100° открыта; при ходе крышка не задевает стойку и рейку кромки"
+    "what": "крышка поднимается, когда герой кладёт вещь в контейнер или берёт; в файле открыта (−100°), 0° закрыта; ось — линия петель по заднему верхнему ребру, вдоль X; 0° закрыта, −100° открыта; при ходе крышка не задевает стойку и рейку кромки",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "z-",
+    "range": [
+     0,
+     -100
+    ]
    },
    {
     "node": "lid_stay",
-    "what": "складная стальная стойка крышки, у закрытого контейнера спрятана"
+    "what": "складная стальная стойка крышки, у закрытого контейнера спрятана",
+    "type": "fixed",
+    "pivot": "center",
+    "with": [
+     "lid"
+    ]
    }
   ],
   "points": [
@@ -5380,7 +5721,7 @@
    "NEW: front, on the ground: two parallel steel rails straight from the doorway to the front edge; on them one empty steel mine cart with four equal wheels",
    "IMPROVED: right side, in front of the booth: the ventilation fan, now bigger, its drum housing clad with the same light metal panels as the tower, axis from left to right, on a low base of concrete blocks, round grille on its right end; one thick round duct from its left end into the right side of the tower"
   ],
-  "proportions": "width : depth : height = 4 : 4 : 8. The tower takes the left 0.6 of the width and stands at the back edge, 0.6 of the depth. The cabin is at 0.75 to 0.9 of the height, the pulley is the highest point. The booth is a bit taller than a person. The doorway is taller than a person. The cart is waist high and narrower than the doorway. The fan is waist high, the pulley half as wide as the cabin. The front right corner is clear.",
+  "proportions": "width : depth : height = 4 : 4 : 8. The tower takes the left 0.6 of the width and stands at the back edge, 0.6 of the depth. The cabin is at 0.75 to 0.9 of the height, the pulley is the highest point. The booth is a bit taller than a person. The doorway is taller than a person. The cart is waist high and narrower than the doorway. The fan is waist high, the pulley a bit more than one third as wide as the cabin. The front right corner is clear.",
   "tones": [
    "cladding",
    "cabin",
@@ -5440,7 +5781,7 @@
    "left": "plain tower at the left, wide cabin on top, pulley edge-on above the cabin roof, lantern at the right edge of the cabin roof, rails with the cart on the ground at the right, booth hidden"
   },
   "function_en": "The winch in the booth winds the cable, which runs steeply up through a slot into the underside of the cabin's right overhang, up through the cabin roof, over the right edge of the big pulley and straight down from its left edge through the cabin and the tower to the bucket over the shaft. The bucket comes up to ground level inside the tower; the mine cart is pushed in through the doorway under it, filled with ore and rolled out along the rails to the front. The fan in front of the booth blows fresh air into the tower and down the shaft through its duct. Drawn idle: cart outside on the rails, empty; lantern unlit.",
-  "layout_en": "Footprint 4.0 m left to right by 4.0 m front to back. Tower: 0.3 to 2.4 m from the left end, from 1.6 to 3.7 m behind the front edge, panels between four visible corner legs, up to 6.0 m; shaft inside it, centred 1.35 m from the left end. Cabin: on the tower top, 2.7 m square, centred on it (0.0 to 2.7 m from the left end, 1.3 to 4.0 m behind the front edge), from 6.0 to 7.2 m, flat roof. Lantern: front edge of the cabin roof, centre. Pulley: in an open bracket on the cabin roof, flat side to the front, 1.0 m across as on levels 1 and 2, its centre 1.85 m from the left end so that its left edge is right above the shaft, top at 8.0 m. Doorway: bottom of the tower front, centred on the shaft, 1.4 m wide, 2.2 m tall; bucket and shaft visible inside. Rails: two, from the doorway straight to the front edge. Cart: on the rails, 0.5 to 1.3 m behind the front edge, 1.0 m wide, top at 1.0 m. Booth: right of the tower, 2.8 to 3.9 m from the left end, 2.2 to 3.6 m behind the front edge, flat roof at 2.3 m, front open, winch inside. Cable: from the booth roof steeply up into a slot in the underside of the cabin's right overhang, through the cabin roof to the right edge of the pulley, down from its left edge into the cabin. Fan: 2.6 to 3.6 m from the left end, 1.3 to 2.2 m behind the front edge, right in front of the booth, drum 0.9 m across on a block base 0.2 m high; duct from its left end into the right side of the tower at 0.7 m. Front right corner clear.",
+  "layout_en": "Footprint 4.0 m left to right by 4.0 m front to back. Tower: 0.3 to 2.4 m from the left end, from 1.6 to 3.7 m behind the front edge, panels between four visible corner legs, up to 6.0 m; shaft inside it, centred 1.35 m from the left end. Cabin: on the tower top, 2.7 m square, centred on it (0.0 to 2.7 m from the left end, 1.3 to 4.0 m behind the front edge), from 6.0 to 7.2 m, flat roof. Lantern: front edge of the cabin roof, centre. Pulley: in an open bracket on the cabin roof, flat side to the front, 1.0 m across as on levels 1 and 2, its centre 1.85 m from the left end so that its left edge is right above the shaft, top at 8.0 m, its lower edge sunk into a slot in the cabin roof. Doorway: bottom of the tower front, centred on the shaft, 1.4 m wide, 2.2 m tall; bucket and shaft visible inside. Rails: two, from the doorway straight to the front edge. Cart: on the rails, 0.5 to 1.3 m behind the front edge, 1.0 m wide, top at 1.0 m. Booth: right of the tower, 2.8 to 3.9 m from the left end, 2.2 to 3.6 m behind the front edge, flat roof at 2.3 m, front open, winch inside. Cable: from the booth roof steeply up into a slot in the underside of the cabin's right overhang, through the cabin roof to the right edge of the pulley, down from its left edge into the cabin. Fan: 2.6 to 3.6 m from the left end, 1.3 to 2.2 m behind the front edge, right in front of the booth, drum 0.9 m across on a block base 0.2 m high; duct from its left end into the right side of the tower at 0.7 m. Front right corner clear.",
   "iso_en": "The tall clad tower with the wide dark cabin, lantern and pulley on top, the doorway at its foot with the rails and the cart coming out toward the camera, the winch booth at the right with the cable rising to the cabin, the clad ventilation fan in front of the booth.",
   "fix_ru": "Кабина 3,0 м по центру башни (0–2,4 × 1,6–4,0) вылезала за площадку на 0,3 м слева и сзади — башня сужена до 0,3–2,4 × 1,6–3,7, кабина 2,7 м укладывается в 4 × 4. Шкив сдвинут вправо: бадья висит с его левого края ровно над стволом и дверным проёмом. В function_en убрано «бадья проходит через кабину и над шкивом» — бадья поднимается до земли, вагонетку закатывают под неё.",
   "check_en": "closed panel tower with visible corner legs and the wide doorway at the bottom front; cabin wider than the tower but inside the footprint; pulley on the cabin roof, flat side to the front, its left edge above the shaft; cable from the booth steeply up into the cabin's right overhang; rails from the doorway to the front with one empty cart; fan in front of the booth with the duct into the tower; front right corner clear."
@@ -5783,8 +6124,15 @@
   "check_en": "exactly five standing boards plus one loose board hanging aslant on one wire at place four; posts and rails leaning only to the left; exactly three wire twists on the right post; blue paint on board two and on the loose board.",
   "moving": [
    {
-    "node": "loose_board",
-    "what": "оторванная доска качается на проволоке при ударе; имени узла в документах нет, дано новое"
+    "node": "board_pull",
+    "what": "оторванная доска качается на проволоке при ударе; имени узла в документах нет, дано новое",
+    "type": "hinge",
+    "axis": "z",
+    "pivot": "y+",
+    "range": [
+     -10,
+     10
+    ]
    }
   ]
  },
@@ -5909,7 +6257,14 @@
   "moving": [
    {
     "node": "door",
-    "what": "дверца щитка `panel` открывается один раз и остаётся открытой"
+    "what": "дверца щитка `panel` открывается один раз и остаётся открытой",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x+",
+    "range": [
+     0,
+     100
+    ]
    }
   ],
   "points": [
@@ -5985,11 +6340,25 @@
   "moving": [
    {
     "node": "lid",
-    "what": "крышка на петле"
+    "what": "крышка на петле",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "z-",
+    "range": [
+     0,
+     -100
+    ]
    },
    {
     "node": "tray",
-    "what": "съёмный лоток"
+    "what": "съёмный лоток",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     0.15
+    ]
    }
   ],
   "points": [
@@ -6064,19 +6433,32 @@
   "moving": [
    {
     "node": "beams",
-    "what": "балки: узел снимается после 6 ударов"
+    "what": "балки: узел снимается после 6 ударов",
+    "type": "fixed",
+    "pivot": "center"
    },
    {
     "node": "bricks",
-    "what": "груда кирпича: снимается после 12 ударов"
+    "what": "груда кирпича: снимается после 12 ударов",
+    "type": "fixed",
+    "pivot": "center"
    },
    {
     "node": "sheets",
-    "what": "листы кровли: снимаются после 4 ударов"
+    "what": "листы кровли: снимаются после 4 ударов",
+    "type": "fixed",
+    "pivot": "center"
    },
    {
     "node": "hatch",
-    "what": "люк на петле: закрыт, открыт"
+    "what": "люк на петле: закрыт, открыт",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "z-",
+    "range": [
+     0,
+     -100
+    ]
    }
   ],
   "points": [
@@ -6157,15 +6539,36 @@
   "moving": [
    {
     "node": "door_l",
-    "what": "левая створка открывается наружу на 100°, петли у левого края"
+    "what": "левая створка открывается наружу на 100°, петли у левого края",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -100
+    ]
    },
    {
     "node": "door_r",
-    "what": "правая створка открывается наружу на 100°, петли у правого края; герой тянет её на себя ≈0,8 с"
+    "what": "правая створка открывается наружу на 100°, петли у правого края; герой тянет её на себя ≈0,8 с",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x+",
+    "range": [
+     0,
+     100
+    ]
    },
    {
     "node": "hangers",
-    "what": "вешалки чуть качаются при открытии"
+    "what": "вешалки чуть качаются при открытии",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "y+",
+    "range": [
+     -5,
+     5
+    ]
    }
   ],
   "points": [
@@ -6250,23 +6653,58 @@
   "moving": [
    {
     "node": "door_l",
-    "what": "левая створка открывается наружу на 100°, петли у левого края"
+    "what": "левая створка открывается наружу на 100°, петли у левого края",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -100
+    ]
    },
    {
     "node": "door_r",
-    "what": "правая створка открывается наружу на 100°, петли у правого края; герой тянет её на себя ≈0,8 с"
+    "what": "правая створка открывается наружу на 90° (шире — створки соседних шкафов пересекаются), петли у правого края; герой тянет её на себя ≈0,8 с",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x+",
+    "range": [
+     0,
+     90
+    ]
    },
    {
     "node": "hangers",
-    "what": "вешалки чуть качаются при открытии"
+    "what": "вешалки чуть качаются при открытии",
+    "type": "hinge",
+    "axis": "x",
+    "pivot": "y+",
+    "range": [
+     -5,
+     5
+    ]
    },
    {
     "node": "door_l2",
-    "what": "левая створка второго шкафа открывается наружу на 100°, петли у левого края"
+    "what": "левая створка второго шкафа открывается наружу на 90° (шире — створки соседних шкафов пересекаются), петли у левого края",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    },
    {
     "node": "door_r2",
-    "what": "правая створка второго шкафа открывается наружу на 100°, петли у правого края"
+    "what": "правая створка второго шкафа открывается наружу на 100°, петли у правого края",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x+",
+    "range": [
+     0,
+     100
+    ]
    }
   ],
   "points": [
