@@ -359,7 +359,7 @@
   "function_en": "A retaining wall section that holds back the earth beside the cleared path down into the quarry; sections stand end to end, the hero walks past it, nothing on it moves.",
   "layout_en": "Overall 3.0 m left to right, 0.6 m front to back, 1.5 m tall, standing on the ground on its whole length. Stone blocks: four rows, each row about 0.34 m tall and about four blocks long, joints staggered from row to row; both ends cut flat. Planks: one layer 0.15 m thick lying along the whole top, flush with the front and the back face. Iron straps: two, 0.4 m in from the left end and from the right end, each bent over the planks and running 0.37 m down the front face and 0.37 m down the back face.",
   "iso_en": "The front face with its four rows of blocks, the plank top and the two straps over it, and the flat right end are all visible.",
-  "fix_ru": "Каменная стена: на картинке 3 ряда блоков, по записи нужно 4. В Blender дорезать четвёртый ряд (4 ряда по ~0,34 м, стена из камня ~1,36 м, общая высота 1,5 м не меняется).\nСлой досок сверху тоньше: ~1/10 высоты, 0,15 м (на картинке толще); цвет — приглушённый медово-коричневый.",
+  "fix_ru": "Каменная стена: на картинке 3 ряда блоков, по записи нужно 4. В Blender дорезать четвёртый ряд (4 ряда по ~0,34 м, стена из камня ~1,36 м, общая высота 1,5 м не меняется).\nСлой досок сверху тоньше: ~1/10 высоты, 0,15 м (на картинке толще); цвет — приглушённый медово-коричневый. Дополнительно (2026-12-13): железные скобы укоротить до 0,37 м вниз по передней и задней грани.",
   "check_en": "exactly four rows of stone blocks with staggered joints; one plank layer on the whole top; two iron straps over the planks, one near each end; flat cut ends"
  },
  {
@@ -435,26 +435,34 @@
    0.8,
    5
   ],
-  "summary_ru": "Сдвижная створка из чёрного стекла в серой бетонной раме, два рупора и красная полоса над створкой.",
+  "summary_ru": "Сдвижная створка из чёрного стекла в серой бетонной раме: ходит по пазу в балке и направляющей на земле, два рупора и красная полоса.",
   "what_en": "Huge closed sliding gate of black glass in a concrete frame, switched off",
   "parts": [
    "one smooth plain grey concrete frame: one thick pillar at the left, one at the right, one beam across the top, outer ends flat to join a wall",
    "one single smooth black glass gate leaf closing the whole opening",
    "exactly two dark grey horn loudspeakers on the front, one on the left pillar, one on the right pillar, both pointing to the front",
-   "one long thin horizontal strip of dark red glass on the front of the beam above the leaf, not lit"
+   "one long thin horizontal strip of dark red glass on the front of the beam above the leaf, not lit",
+   "one straight dark steel ground track with one deep groove, lying across the whole opening, the bottom of the leaf standing in it",
+   "one thick dark cable from the top of the gear motor into the front face of the right pillar, in one short loop",
+   "one boxy dark steel gear motor bolted to the inner face of the right pillar at its foot, in front of the leaf, with one round toothed gear seen face-on at the left side of the box, resting on top of the rack",
+   "one straight dark steel toothed rack fixed along the bottom of the front face of the leaf, just above the ground track, teeth up",
+   "one deep dark groove along the underside of the beam, the top of the leaf running inside it",
+   "one tall narrow dark slot near the back of the flat right end face of the frame, where the leaf slides out"
   ],
   "proportions": "width : depth : height = 7.5 : 0.8 : 5. Opening is 5 wide and 4.5 high. Each pillar is one sixth of the width, the beam one tenth of the height. Horns at three quarters of the height.",
   "views": {
-   "front": "black glass leaf between two concrete pillars, thin red strip on the beam above it, one round horn mouth on each pillar",
-   "right": "narrow flat end of the concrete frame, one horn sticking out at the left edge",
-   "back": "concrete frame and the same black glass leaf, no horns and no strip",
+   "front": "black glass leaf between two concrete pillars, thin red strip on the beam above it, one round horn mouth on each pillar, dark groove above the leaf, grooved ground track along its bottom, toothed rack along the bottom of the leaf, gear motor with its cable at the foot of the right pillar",
+   "right": "narrow flat end of the concrete frame with the tall dark slot near its right edge, ground track end below, one horn sticking out at the left edge",
+   "back": "concrete frame and the same black glass leaf, ground track along its bottom, no horns and no strip",
    "left": "narrow flat end of the concrete frame, one horn sticking out at the right edge"
   },
   "materials": [
    "concrete",
    "overseer_glass",
    "paint",
-   "glass"
+   "glass",
+   "cast_iron",
+   "cable"
   ],
   "tones": [
    "grey concrete",
@@ -480,19 +488,23 @@
   "moving": [
    {
     "node": "leaf",
-    "what": "створка сдвигается вбок"
+    "what": "створка с рейкой сдвигается вправо"
+   },
+   {
+    "node": "gear",
+    "what": "шестерня мотор-редуктора крутится и ведёт рейку"
    },
    {
     "node": "strip",
     "what": "красная полоса сканирует"
    }
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: ширина 7,5 м — 5 клеток, высота как у стены.",
-  "function_en": "The gate in the Overseer's perimeter wall: the single black glass leaf runs in a slot near the back of the frame; to open, it slides to the right through a slot in the right pillar and on behind the next wall section, like a real sliding gate running along the inside of a fence. The horns announce and the red strip scans whoever approaches. Drawn closed.",
-  "layout_en": "Overall 7.5 m left to right, 0.8 m front to back, 5.0 m tall. Pillars: two concrete pillars 1.25 m wide, the full depth and height, standing on the ground at the left and the right end. Beam: concrete, 0.5 m tall, across the top between the pillars, flush with them. Opening: 5.0 m wide and 4.5 m tall from the ground. Leaf: one black glass panel 0.1 m thick filling the whole opening, set 0.1 m in front of the back face of the frame, its bottom on the ground, its edges running on into slots in both pillars. Horns: one on the front face of each pillar at 3.75 m, mouth facing front. Red strip: 4.8 m long, 0.12 m tall, on the front face of the beam, centred above the leaf. The back has no horns and no strip.",
-  "iso_en": "The front with the black leaf, the two horns and the red strip is seen together with the flat right end of the frame.",
-  "fix_ru": "Створка 5 м не могла «сдвинуться вбок» в столб 1,25 м — уходила бы сквозь стену. Теперь створка в пазу у задней грани рамы, при открытии уезжает вправо сквозь паз в правом столбе и дальше за следующую секцию стены (секция стоит заподлицо с передом ворот, её зад в 0,2 м перед створкой). В Blender: паз в правом столбе, анимация сдвига на 5 м.",
-  "check_en": "one single leaf, no hinges or handles; leaf set near the back of the frame with its edges going into the pillars; two horns on the front of the pillars at three quarters of the height; red strip only on the front of the beam"
+  "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: ширина 7,5 м — 5 клеток, высота как у стены. Разбор механизма (2026-12-13): мотор-редуктор, рейка и кабель — решение «Дизайна и баланса» 2026-12-13.",
+  "function_en": "The gate in the Overseer's perimeter wall: the single black glass leaf stands in a ground track and runs up into a groove in the beam, so it clearly slides sideways; to open, it slides to the right out through a slot in the right pillar and on behind the next wall section, like a real sliding gate running along the inside of a fence. Power comes from the right pillar by the cable into the gear motor, its gear turns and pushes the toothed rack, and the leaf rides with the rack into the slot. The horns announce and the red strip scans whoever approaches. Drawn closed.",
+  "layout_en": "Overall 7.5 m left to right, 0.8 m front to back, 5.0 m tall. Pillars: two concrete pillars 1.25 m wide, the full depth and height, standing on the ground at the left and the right end. Beam: concrete, 0.5 m tall, across the top between the pillars, flush with them. Opening: 5.0 m wide and 4.5 m tall from the ground. Leaf: one black glass panel 0.1 m thick filling the whole opening, set 0.1 m in front of the back face of the frame, its bottom on the ground, its edges running on into slots in both pillars. Ground track: 5.0 m long, 0.35 m wide, 0.12 m tall, across the opening under the leaf, its groove clearly visible in front of the leaf. Beam groove: along the underside of the beam, a dark shadow line above the leaf. End slot: 0.2 m wide, 4.5 m tall, in the right end face of the frame, near the back face. Horns: one on the front face of each pillar at 3.75 m, mouth facing front. Red strip: 4.8 m long, 0.12 m tall, on the front face of the beam, centred above the leaf. The back has no horns and no strip. Rack: 4.9 m long, 0.08 m tall, on the front face of the leaf, 0.14 m above the ground. Gear motor: box 0.45 m wide, 0.55 m tall, on the inner face of the right pillar at the ground, reaching from the leaf forward to the pillar front face; its gear 0.3 m across, just left of the box, meshing with the rack from above. Cable: from the top of the box round the pillar corner into its front face at 1.2 m.",
+  "iso_en": "The front with the black leaf, the two horns and the red strip is seen together with the gear motor at the foot of the right pillar, the toothed rack along the leaf, the grooved ground track and the flat right end of the frame with its tall dark slot near the back.",
+  "fix_ru": "Створка 5 м не могла «сдвинуться вбок» в столб 1,25 м — уходила бы сквозь стену. Теперь створка в пазу у задней грани рамы, при открытии уезжает вправо сквозь паз в правом столбе и дальше за следующую секцию стены (секция стоит заподлицо с передом ворот, её зад в 0,2 м перед створкой). В Blender: паз в правом столбе, анимация сдвига на 5 м. После картинки (2026-12-13): оба рупора раструбами вперёд на передних гранях столбов на 3,75 м.",
+  "check_en": "one single leaf, no hinges or handles; leaf set near the back of the frame, standing in a clearly visible grooved ground track and running into a dark groove in the beam; a tall dark slot near the back of the right end face; two horns on the front of the pillars at three quarters of the height; red strip only on the front of the beam; a toothed rack along the bottom front of the leaf; one gear motor on the right pillar with its gear on the rack and a cable into the pillar; nothing of them on the back."
  },
  {
   "id": "rail_switch",
@@ -584,20 +596,23 @@
   "size_m": [
    6,
    2,
-   4
+   4.9
   ],
-  "summary_ru": "Низкая бетонная плотина со стальным щитом-затвором; в плотине три секции по 6 м.",
-  "what_en": "One section of a low concrete dam with one steel gate",
+  "summary_ru": "Низкая бетонная плотина: скошенная к воде задняя грань, стальной щит в направляющих и винтовой подъёмник с маховиком на верхней дорожке.",
+  "what_en": "One section of a low concrete dam with one steel sluice gate and its hand-cranked screw hoist",
   "parts": [
-   "one massive straight block of plain pale concrete, flat walkway on top, left and right ends cut straight to join the next section",
-   "one flat rectangular steel gate shield in the centre of the front, closed, reaching the ground"
+   "one massive straight block of plain pale concrete, flat walkway on top, vertical front face, back face sloping outward down to the ground, left and right ends cut straight to join the next section",
+   "one flat rectangular steel gate shield in the centre of the front, closed, reaching the ground",
+   "exactly two vertical steel guide rails on the front face, one at each side of the shield, from the ground to the top edge",
+   "one low steel hoist frame at the front edge of the walkway above the shield: exactly two short posts and one crossbeam",
+   "one thick vertical threaded screw from the crossbeam down to the top edge of the shield, with one round iron handwheel on top"
   ],
-  "proportions": "width : depth : height = 6 : 2 : 4. Steel shield is one third of the width and two thirds of the height.",
+  "proportions": "width : depth : height = 6 : 2 : 4 for the concrete block. Walkway on top is two thirds of the bottom depth. Steel shield is one third of the width and two thirds of the height. Hoist frame and handwheel rise one quarter of the block height above the walkway. Screw and handwheel thick.",
   "views": {
-   "front": "concrete wall with the steel shield in the centre, flat top edge",
-   "right": "plain straight concrete end, thin edge of the steel shield at the left",
-   "back": "plain concrete wall, flat top edge",
-   "left": "plain straight concrete end, thin edge of the steel shield at the right"
+   "front": "concrete wall with the steel shield between two guide rails in the centre, the screw going up from the shield to the crossbeam with the handwheel on top, flat top edge",
+   "right": "trapezoid concrete end with the vertical front at the left and the sloping back at the right, hoist frame and handwheel above the front edge",
+   "back": "plain sloping concrete face, flat top edge, hoist frame and handwheel showing above it",
+   "left": "trapezoid concrete end with the vertical front at the right and the sloping back at the left, hoist frame and handwheel above the front edge"
   },
   "materials": [
    "concrete",
@@ -612,18 +627,22 @@
   "forbid": [
    "water",
    "railing",
-   "towers",
-   "wheels",
+   "tall towers",
+   "vehicle wheels",
    "plants",
    "pipes",
-   "broken edges"
+   "broken edges",
+   "shed",
+   "roof",
+   "door",
+   "windows"
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: толщина 2 м. Крайние секции — эта модель.",
-  "function_en": "An end section of the reservoir dam: the hero walks along its flat top; the steel gate shield on the front closes the spillway and does not move in the game.",
-  "layout_en": "Block 6.0 m left to right, 2.0 m front to back, 4.0 m tall, on the ground along its whole length; flat walkway on the top; both ends cut square to join the next section. Steel shield: on the front face, centred, 2.0 m wide (from 2.0 m to 4.0 m from the left end), from the ground up to 2.7 m, flat against the concrete.",
-  "iso_en": "The front face with the steel shield, the flat walkway on top and the plain right end are seen together.",
-  "fix_ru": "Только раскладка.",
-  "check_en": "one solid block with a flat walkway on top; one steel shield centred on the front from the ground to two thirds of the height; square cut ends; no railings or wheels"
+  "function_en": "An end section of the reservoir dam: the reservoir water stands behind its sloping back face. The steel gate shield on the front slides up in two guides when the handwheel on the top turns the screw, opening a culvert that runs through the block behind the shield and letting water out; in the game it stays closed. The hero walks along its flat top behind the hoist",
+  "layout_en": "Block 6.0 m left to right, 2.0 m front to back at the ground, 4.0 m tall, on the ground along its whole length; front face vertical; back face sloping so the flat walkway on top is 1.4 m deep; both ends cut square to join the next section. Steel shield: on the front face, centred, 2.0 m wide, from the ground up to 2.7 m, flat against the concrete. Guide rails: two, at the left and right edges of the shield, from the ground to 4.0 m. Hoist frame: two posts 0.7 m tall on the front edge of the walkway above the guides, one crossbeam on them, top at 4.7 m. Screw: vertical, 0.12 m thick, in the middle in front of the face, from the top of the shield through the crossbeam. Handwheel: 0.6 m across, lying level on top of the screw at 4.9 m",
+  "iso_en": "The front face with the steel shield, guides and screw, the flat walkway with the hoist frame and handwheel, and the right end with the sloping back are seen together",
+  "fix_ru": "Только раскладка. После картинки (2026-12-13): низ щита продлить до земли между направляющими; заднюю грань наклонить (верхний проход 1,33 м при низе 2 м).",
+  "check_en": "one solid concrete block with a flat walkway and a sloping back face; steel shield from the ground to two thirds of the height between two guide rails; screw joined to the top of the shield, going up through the crossbeam to one handwheel; no shed, door, roof or railing"
  },
  {
   "id": "dam_broken",
@@ -818,32 +837,38 @@
   "summary_ru": "Шкаф у прохода с тремя пустыми гнёздами под батареи.",
   "what_en": "Grey metal electrical cabinet with three empty battery sockets",
   "parts": [
-   "one upright boxy grey metal cabinet, plain back and sides",
-   "exactly three equal empty rectangular battery sockets in a row across the upper half of the front, dark inside"
+   "one upright boxy grey metal cabinet, plain back and plain left side",
+   "exactly three equal empty rectangular battery sockets in a row across the upper half of the front, dark inside",
+   "exactly two short copper contact pins at the back of each socket",
+   "one large iron lever switch on the right side face, its handle up",
+   "one thick armoured cable leaving the right side face near the bottom and going down into the ground"
   ],
   "proportions": "width : depth : height = 0.9 : 0.5 : 1.4. Sockets at chest height of a person, each a little more than one quarter of the width.",
   "views": {
-   "front": "grey cabinet, three dark empty sockets in a row in the upper half",
-   "right": "narrow plain side",
-   "back": "plain back",
+   "front": "grey cabinet, three dark empty sockets in a row in the upper half with two copper contact pins at the back of each, lever handle and cable sticking out at the right edge",
+   "right": "narrow side with the large lever switch and the thick cable leaving it near the bottom and turning down",
+   "back": "plain back, lever handle and cable sticking out at the left edge",
    "left": "narrow plain side"
   },
   "materials": [
-   "paint"
+   "paint",
+   "cable",
+   "copper"
   ],
   "tones": [
-   "light grey upper edges",
-   "dark sockets",
-   "grey paint"
+   "grey paint with light upper edges",
+   "dark sockets and cable",
+   "copper contact pins"
   ],
   "wear": "working",
   "forbid": [
    "batteries",
-   "cables",
    "screen",
    "buttons",
    "signs",
-   "glowing light"
+   "glowing light",
+   "loose thin wires",
+   "second cable"
   ],
   "points": [
    "use"
@@ -851,12 +876,18 @@
   "separate": [
    "три обычные батареи `bat_lead`, когда их вставили"
   ],
-  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: гнёзда на высоте груди. Цвет взят со столба контура.",
-  "function_en": "A cabinet beside the fence passage: the hero stands in front of it and pushes three ordinary batteries one by one into its three sockets, each battery upright with its handle on top, which switches off the fence circuit. Its cable runs underground to the fence. Drawn with the sockets empty.",
-  "layout_en": "Cabinet 0.9 m left to right, 0.5 m front to back, 1.4 m tall, standing on the ground. Sockets: three on the front face, each 0.25 m wide and 0.3 m tall, in one row from 0.95 m to 1.25 m high, centred, with equal gaps of about 0.04 m between them and to the side edges, recessed 0.2 m deep, so a battery 0.23 m wide and 0.21 m tall fits standing upright with room for the hand above its handle.",
-  "iso_en": "The front with the three dark empty sockets and the plain right side are seen together.",
+  "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: гнёзда на высоте груди. Цвет взят со столба контура. Рецепт виден (задание «обесточить внешний контур», «Мир и локации» 4): медь → контакты, 3 обычные батареи → три гнезда; кварц не показан.",
+  "function_en": "A cabinet beside the fence passage: the hero stands in front of it and pushes three ordinary batteries one by one into its three sockets, each battery upright with its handle on top, the copper contact pins at the back of each socket take their current; then the big lever on the right side is thrown to switch off the fence circuit. The thick armoured cable leaves the right side near the bottom and runs underground to the fence. Drawn with the sockets empty and the lever up.",
+  "layout_en": "Cabinet 0.9 m left to right, 0.5 m front to back, 1.4 m tall, standing on the ground. Sockets: three on the front face, each 0.25 m wide and 0.3 m tall, in one row from 0.95 m to 1.25 m high, centred, with equal gaps of about 0.04 m between them and to the side edges, recessed 0.2 m deep, so a battery 0.23 m wide and 0.21 m tall fits standing upright with room for the hand above its handle. Contact pins: two in each socket, 4 cm long, on its back wall near the top. Lever switch: on the right side face, its pivot at 1.0 m, the handle 0.35 m long pointing up. Cable: 8 cm thick, out of the right side face at 0.25 m, bending down to the ground.",
+  "iso_en": "The front with the three dark empty sockets with their contact pins and the right side with the lever and the cable are seen together.",
   "fix_ru": "Гнездо 0,22 м было уже батареи `bat_lead` (0,23 м) — батарея не вставала. Гнёзда расширены до 0,25 м, зазоры 0,04 м; высота 0,3 м оставляет место для руки над ручкой. Кабель шкафа — в землю (в Blender).",
-  "check_en": "exactly three equal empty sockets in one row at chest height; sockets wide enough for a battery standing upright; nothing in them; plain sides and back, no cables"
+  "check_en": "exactly three equal empty sockets in one row at chest height; sockets wide enough for a battery standing upright; nothing in them; two copper contact pins at the back of each socket; one lever switch on the right side; one thick armoured cable from the bottom of the right side into the ground; plain back and left side",
+  "moving": [
+   {
+    "node": "lever",
+    "what": "рубильник поворачивается вниз"
+   }
+  ]
  },
  {
   "id": "terminal_factory",
@@ -1155,24 +1186,29 @@
   "kind": "structure",
   "size_m": [
    6,
-   0.6,
+   0.75,
    4.5
   ],
-  "summary_ru": "Сплошная стена чёрного стекла с круглым углублением под кольцо из двух ключей.",
-  "what_en": "One solid wall of smooth black glass with one small round recess",
+  "summary_ru": "Сплошная стена чёрного стекла с высокой неглубокой нишей по форме дверного проёма и круглым углублением под кольцо из двух ключей.",
+  "what_en": "One solid wall of smooth black glass with a tall shallow doorway-shaped hollow and one small round recess in it",
   "parts": [
    "one wide smooth seamless slab of black glass, plain back, flat left and right ends",
-   "one small shallow round recess in the centre of the front at chest height of a person, empty"
+   "one straight flat dark steel guide rail with one deep groove, lying in the floor along the whole foot of the slab, the bottom of the slab standing in it",
+   "one small shallow round recess in the centre of the front at chest height of a person, empty",
+   "one tall shallow doorway-shaped hollow in the centre of the front, clearly taller than wide, reaching the ground, smooth rounded inner edges, the round recess inside it",
+   "one thick dark cable from the floor rail near its right end up into the front face of the slab low near the right end, in one slack loop"
   ],
-  "proportions": "width : depth : height = 6 : 0.6 : 4.5. Recess is one thirtieth of the width across, at 0.3 of the height.",
+  "proportions": "width : depth : height = 6 : 0.75 : 4.5. Doorway hollow is one third of the width and three quarters of the height. Recess is one tenth of the hollow width across, at 0.3 of the height.",
   "views": {
-   "front": "wide smooth black wall, one small round recess in the centre below the middle",
-   "right": "narrow smooth black end",
-   "back": "wide smooth black wall, no recess",
-   "left": "narrow smooth black end"
+   "front": "wide smooth black wall, a tall shallow doorway-shaped hollow in the centre with one small round recess inside it below the middle, a flat rail along the whole foot, one thick cable in a loop at the lower right",
+   "right": "narrow smooth black end standing in the rail end, the cable loop sticking out at the left",
+   "back": "wide smooth black wall, no hollow and no recess, no cable, the rail edge along the foot",
+   "left": "narrow smooth black end standing in the rail end, the cable loop behind at the right"
   },
   "materials": [
-   "overseer_glass"
+   "overseer_glass",
+   "cast_iron",
+   "cable"
   ],
   "tones": [
    "cool highlight",
@@ -1181,22 +1217,25 @@
   ],
   "wear": "slight",
   "forbid": [
-   "door",
    "seams",
    "handles",
    "red lines",
    "glowing light",
    "frame",
-   "logo"
+   "logo",
+   "door leaf",
+   "television",
+   "screen",
+   "monolith with a flat blank front"
   ],
   "moving": [
    {
     "node": "wall_l",
-    "what": "половина расходится влево по вертикальной щели-зрачку"
+    "what": "половина расходится влево по направляющей в полу"
    },
    {
     "node": "wall_r",
-    "what": "половина расходится вправо"
+    "what": "половина расходится вправо по направляющей в полу"
    }
   ],
   "points": [
@@ -1206,12 +1245,12 @@
    "ключи `key_core`"
   ],
   "variants": "щель-зрачок и две половины режутся в Blender",
-  "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: толщина 0,6 м. Углубление 0,2 м — под `key_core` (03), 0,18 м.",
-  "function_en": "A seamless black wall at the end of the AI Core: the hero holds the two-key ring into the round recess, then the wall splits down a vertical slit through the recess and the two halves slide 1 m apart sideways, opening a 2 m passage in the middle. Drawn closed, no slit visible.",
-  "layout_en": "Slab 6.0 m left to right, 0.6 m front to back, 4.5 m tall, standing on the ground, flat top and flat ends. Recess: one round shallow hollow 0.2 m across and 0.1 m deep on the front face, centred left to right, its centre 1.35 m above the ground.",
-  "iso_en": "The wide smooth black front with the small round recess at chest height is seen together with the narrow right end.",
-  "fix_ru": "В Blender: разрез по вертикали через центр углубления, каждая половина уезжает на 1,0 м (проход 2 м). Половины заходят в соседние секции стены — при сборке локации дать им карман или ставить соседние секции позади стены.",
-  "check_en": "one seamless slab with no frame, seams or handles; one small round recess centred left to right at chest height; flat top and ends"
+  "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: толщина 0,6 м. Углубление 0,2 м — под `key_core` (03), 0,18 м. Разбор механизма (2026-12-13): направляющая в полу и кабель — решение «Дизайна и баланса» 2026-12-13; глубина с направляющей 0,75 м.",
+  "function_en": "A seamless black wall at the end of the AI Core, the shallow doorway-shaped hollow marking where it opens: the hero holds the two-key ring into the round recess, then the wall splits down a vertical slit through the recess and each half slides 1 m sideways along the floor rail, opening a 2 m passage in the middle; power reaches the wall through the thick cable, its slack loop letting the half move. Drawn closed, no slit visible.",
+  "layout_en": "Overall 6.0 m left to right, 0.75 m front to back, 4.5 m tall. Slab: 0.6 m thick, standing in the floor rail, flat top and flat ends. Rail: 6.0 m long, 0.08 m tall, its front lip 0.15 m ahead of the slab front, running across the foot of the hollow too. Cable: 0.12 m thick, from the rail 0.4 m from the right end into the slab front at 0.5 m height, one slack loop. Doorway hollow: 2.0 m wide, 3.5 m tall, 0.15 m deep, centred left to right, from the ground up, smooth rounded inner edges, no frame. Recess: one round shallow hollow 0.2 m across and 0.1 m deep in the back surface of the doorway hollow, centred left to right, its centre 1.35 m above the ground.",
+  "iso_en": "The wide smooth black front with the tall doorway-shaped hollow and the small round recess inside it at chest height is seen together with the floor rail along the foot, the thick cable at the lower right and the narrow right end.",
+  "fix_ru": "В Blender: разрез по вертикали через центр углубления, каждая половина уезжает на 1,0 м (проход 2 м). Половины заходят в соседние секции стены — при сборке локации дать им карман или ставить соседние секции позади стены. После картинки (2026-12-13): проём расширить до 2,0 м по центру (высота 3,4 м); круглую выемку диаметром 0,2 м на высоту 1,35 м.",
+  "check_en": "one seamless slab with no frame, seams or handles; one tall shallow doorway-shaped hollow, taller than wide, reaching the ground; one small round recess inside it centred left to right at chest height; flat top and ends; one grooved floor rail along the whole foot; one thick cable with a slack loop into the wall low on the right."
  },
  {
   "id": "house_module",
@@ -1279,7 +1318,14 @@
   "moving": [
    {
     "node": "door",
-    "what": "дверь на петлях"
+    "what": "дверь на петлях",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    }
   ],
   "points": [
@@ -1364,7 +1410,14 @@
   "moving": [
    {
     "node": "door",
-    "what": "дверь крыльца"
+    "what": "дверь крыльца",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    }
   ],
   "points": [
@@ -1457,7 +1510,14 @@
   "moving": [
    {
     "node": "door",
-    "what": "дверь на петлях"
+    "what": "дверь на петлях",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    }
   ],
   "points": [
@@ -1528,11 +1588,25 @@
   "moving": [
    {
     "node": "gate_l",
-    "what": "створка"
+    "what": "створка",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    },
    {
     "node": "gate_r",
-    "what": "створка"
+    "what": "створка",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x+",
+    "range": [
+     0,
+     90
+    ]
    }
   ],
   "points": [
@@ -1542,7 +1616,7 @@
   "function_en": "A long abandoned cowshed: the hero enters through the double gate in the front gable; the left leaf is closed, the right leaf hangs crooked from its top hinge with its free corner on the ground, leaving a gap to walk through.",
   "layout_en": "Footprint 7.5 m left to right by 15.0 m front to back, 5.0 m tall; the long sides are left and right, ridge runs from front to back. Walls: brick, 2.5 m tall, on the ground. Roof: gable, ridge at 5.0 m, eaves overhanging 0.3 m; the hole about 3 m long in the middle of the right slope, halfway along the length. Gate: centred in the front gable wall, 2.5 m wide, 2.3 m tall, two leaves of 1.25 m; left leaf closed in the opening; right leaf hanging crooked from its top hinge at the right edge of the opening, its free corner touching the ground. Windows: six on each long side, about 0.5 m square, evenly spaced along the length, tops just under the eave at 2.3 m.",
   "iso_en": "The front gable with the gate and the long right side with its six windows and the roof hole are seen together.",
-  "fix_ru": "1. Модель масштабировать по size_m до 7,5 × 15 × 5 м: ширина фасада 7,5 м, конёк 5,0 м; затем верх стен на углах опустить до 2,5 м (на картинке они ~0,57 высоты конька), чтобы стены были в половину высоты.\n2. Проём ворот сузить до 2,5 × 2,3 м строго по центру переднего фронтона: две створки по 1,25 м, левая закрыта, правая висит на верхней петле у правого края проёма, свободный угол на земле; остаток фасада по обе стороны заложить кирпичом с побелкой, фактуру взять с соседней стены (на картинке ворота ~0,63 ширины фасада вместо 1/3).\n3. На правом боку убрать одно окно (на картинке 7); оставить 6 окон ~0,5 × 0,5 м равномерно по длине 15 м, верх окон на 2,3 м, сразу под свесом; на левом боку сделать такой же ряд из 6 окон (на картинке его не видно).\n4. Дыру в крыше (~3 м по длине) сдвинуть к середине правого ската, на 7,5 м от переднего края (сейчас ближе к заду).",
+  "fix_ru": "1. Модель масштабировать по size_m до 7,5 × 15 × 5 м: ширина фасада 7,5 м, конёк 5,0 м; затем верх стен на углах опустить до 2,5 м (на картинке они ~0,57 высоты конька), чтобы стены были в половину высоты.\n2. Проём ворот сузить до 2,5 × 2,3 м строго по центру переднего фронтона: две створки по 1,25 м, левая закрыта, правая висит на верхней петле у правого края проёма, свободный угол на земле; остаток фасада по обе стороны заложить кирпичом с побелкой, фактуру взять с соседней стены (на картинке ворота ~0,63 ширины фасада вместо 1/3).\n3. На правом боку убрать одно окно (на картинке 7); оставить 6 окон ~0,5 × 0,5 м равномерно по длине 15 м, верх окон на 2,3 м, сразу под свесом; на левом боку сделать такой же ряд из 6 окон (на картинке его не видно).\n4. Дыру в крыше (~3 м по длине) сдвинуть к середине правого ската, на 7,5 м от переднего края (сейчас ближе к заду). Дополнительно (2026-12-13): окон на правом боку ровно 6.",
   "check_en": "long sides left and right, ridge front to back; gate centred in the front gable, left leaf closed, right leaf crooked on one hinge; exactly six windows high on each long side; one hole in the middle of the right roof slope"
  },
  {
@@ -1626,11 +1700,7 @@
   ],
   "family": "oldworld",
   "kind": "prop",
-  "size_m": [
-   1.6,
-   0.4,
-   5.0
-  ],
+  "size_m": [3.1, 0.8, 5.0],
   "summary_ru": "Обычный старый фонарь: бетонный столб, изогнутый кронштейн, плафон. След Опекуна: мигает янтарём.",
   "what_en": "Old street lamp on a concrete post, switched off",
   "parts": [
@@ -1694,9 +1764,9 @@
   "family": "oldworld",
   "kind": "prop",
   "size_m": [
+   2.1,
    0.9,
-   0.7,
-   4.0
+   4
   ],
   "summary_ru": "Столб с двумя рупорами-«колокольчиками». Из него на окраине иногда говорит Опекун.",
   "what_en": "Old street loudspeaker pole with two horn speakers",
@@ -1742,7 +1812,7 @@
   "function_en": "An old loudspeaker pole on the village outskirts: two horns clamped at the top point left and right, and the Guardian sometimes speaks through them; the cable runs down the back of the pole into the ground.",
   "layout_en": "Overall 0.9 m left to right, 0.7 m front to back, 4.0 m tall. Pole: 0.2 m thick, standing upright on the ground in the centre, 4.0 m tall. Clamp: around the pole at 3.6 m. Horns: two, held by the clamp at 3.6 m, each about 0.35 m long with a 0.5 m mouth, one pointing right and one pointing left, level. Cable: down the back of the pole from the clamp to the ground. The pole is bare below 3.0 m.",
   "iso_en": "The whole pole is seen with both horns at the top, the right horn's dented mouth turned partly towards the viewer.",
-  "fix_ru": "Рупоры (хомут на 3,6 м) развернуть строго влево и вправо, ровно на 180° друг от друга, на одной горизонтали.\nУменьшить оба рупора примерно на 25%: длина с 0,35 до ~0,26 м, раструб с 0,5 до ~0,38 м (общая ширина модели станет ~0,75 м вместо 0,9).",
+  "fix_ru": "Рупоры (хомут на 3,6 м) развернуть строго влево и вправо, ровно на 180° друг от друга, на одной горизонтали.\nУменьшить оба рупора примерно на 25%: длина с 0,35 до ~0,26 м, раструб с 0,5 до ~0,38 м (общая ширина модели станет ~0,75 м вместо 0,9). Дополнительно (2026-12-13): кабель перенести на заднюю сторону столба.",
   "check_en": "one straight pole bare below three quarters of its height; exactly two horns on one clamp, pointing left and right, level; one cable down the back to the ground"
  },
  {
@@ -1893,19 +1963,20 @@
   "size_m": [
    3.0,
    3.0,
-   0.4
+   0.25
   ],
-  "summary_ru": "Низкая круглая посадочная площадка дронов-доставщиков с большим нарисованным кольцом.",
+  "summary_ru": "Низкая плоская круглая посадочная площадка дронов-доставщиков: большое кольцо с четырьмя метками, как посадочная мишень.",
   "what_en": "Low round landing pad for delivery drones, empty",
   "parts": [
    "one low round platform with a wide sloping edge of warm-white plastic panels, two panels cracked: front left and back right",
    "one flat top surface of graphite rubber, sun-faded, one torn patch of rubber at its front edge",
    "one large painted turquoise ring in the middle of the top, half worn off",
-   "exactly four small round lamps of frosted glass set in the sloping edge: front, right, back, left, not lit"
+   "exactly four small round lamps of frosted glass set in the sloping edge: front, right, back, left, not lit",
+   "exactly four short painted turquoise tick marks on the ring, at front, right, back and left, pointing to the centre like a landing target"
   ],
-  "proportions": "diameter : height = 3 : 0.4. Painted ring is half the diameter. Sloping edge is one tenth of the diameter wide.",
+  "proportions": "diameter : height = 3 : 0.25. Very wide and flat like a pad on the ground, not a device. Painted ring is half the diameter. Sloping edge is one tenth of the diameter wide.",
   "views": {
-   "front": "low wide platform, sloping white edge with one lamp in the centre, torn patch of rubber above it, flat ring on the dark top",
+   "front": "low wide platform, sloping white edge with one lamp in the centre, torn patch of rubber above it, flat ring with tick marks on the dark top",
    "right": "the same low round platform, one lamp in the centre of the edge, torn patch at the left",
    "back": "the same low round platform, one lamp in the centre, no torn patch",
    "left": "the same low round platform, one lamp in the centre of the edge, torn patch at the right"
@@ -1928,14 +1999,18 @@
    "parcels",
    "mast",
    "stairs",
-   "glowing light"
+   "glowing light",
+   "robot vacuum cleaner",
+   "hatch",
+   "buttons",
+   "thick tall body"
   ],
   "note": "В документе только название. Размер выведен: 2 × 2 клетки. Вид утверждён пользователем 2026-12-08. Доставка — бирюзовый.",
   "function_en": "A round landing pad for delivery drones lying flat on the ground; drones landed on the painted ring, the hero can walk over it. Drawn empty, lamps unlit.",
-  "layout_en": "One round pad 3.0 m across, 0.4 m tall, lying on the ground. Sloping edge: a ring of white panels 0.3 m wide around the rim, from the ground up to the flat top; cracked panels at the front left and the back right. Top: flat graphite rubber 2.4 m across at 0.4 m; torn patch at the front edge of the top. Painted ring: centred on the top, 1.5 m across. Lamps: four small round lamps set into the sloping edge at the front, the right, the back and the left.",
-  "iso_en": "The flat top with the worn turquoise ring is seen from above, the sloping white edge with the front and right lamps all round it.",
+  "layout_en": "One round pad 3.0 m across, only 0.25 m tall, lying on the ground. Sloping edge: a ring of white panels 0.3 m wide around the rim, from the ground up to the flat top; cracked panels at the front left and the back right. Top: flat graphite rubber 2.4 m across at 0.25 m; torn patch at the front edge of the top. Painted ring: centred on the top, 1.5 m across. Tick marks: four, each 0.35 m long and 0.12 m wide, painted from the ring inward at front, right, back and left, pointing to the centre. Lamps: four small round lamps set into the sloping edge at the front, the right, the back and the left.",
+  "iso_en": "The flat top with the worn turquoise ring and its four tick marks is seen from above, the sloping white edge with the front and right lamps all round it.",
   "fix_ru": "Только раскладка.",
-  "check_en": "one low round pad with a sloping white edge; flat graphite top with one turquoise ring; exactly four lamps in the edge at front, right, back and left; two cracked edge panels"
+  "check_en": "one very flat wide round pad with a sloping white edge; flat graphite top with one turquoise ring carrying four tick marks that point to the centre, no letters; exactly four lamps in the edge at front, right, back and left; two cracked edge panels"
  },
  {
   "id": "hall_hub_wall",
@@ -2048,11 +2123,11 @@
   "moving": [
    {
     "node": "leaf",
-    "what": "створка открывается"
+    "what": "створка открывается; привода нет, открывают руками"
    }
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: модуль 3 м, толщина 0,4 м.",
-  "function_en": "A gate in the logistics hub wall, the size of one wall section: the single leaf is hinged inside the left post on a hidden vertical pivot and swings back into the hall when it opens. Drawn closed.",
+  "function_en": "A gate in the logistics hub wall, the size of one wall section: the single leaf is hinged inside the left post on a hidden vertical pivot and swings back into the hall when it opens. It has no drive: it is pushed open by hand. Drawn closed.",
   "layout_en": "Overall 3.0 m left to right, 0.4 m front to back, 3.0 m tall, standing on the ground. Frame: two side posts 0.3 m wide and one top beam 0.3 m tall, the full depth; outer edges flat. Leaf: one flat panel filling the opening 2.4 m wide and 2.7 m tall, bottom on the ground, set in the middle of the frame depth.",
   "iso_en": "The turquoise leaf inside the white frame and the flat right edge of the frame are seen together.",
   "fix_ru": "Не было сказано, как открывается створка: теперь на скрытой оси в левом столбе, внутрь зала. В Blender точка поворота у левого столба.",
@@ -2143,14 +2218,14 @@
   "what_en": "Closed metal factory gate",
   "parts": [
    "one grey-green metal frame, outer edges flat to fit a wall",
-   "one flat grey-green metal gate leaf, closed, the same on the front and the back",
+   "one flat grey-green metal gate leaf, closed, the same on the front and the back, thinner than the frame, set back inside it, separated from both posts and the top beam by one clear deep dark gap",
    "exactly two wide horizontal yellow stripes across the leaf, front and back"
   ],
-  "proportions": "width : depth : height = 3 : 0.4 : 3. Frame is one tenth of the width on each side. Stripes at one third and two thirds of the height, each one tenth of the height.",
+  "proportions": "width : depth : height = 3 : 0.4 : 3. Frame is one tenth of the width on each side. The dark gap around the leaf is wide enough to read at a glance. Stripes at one third and two thirds of the height, each one tenth of the height.",
   "views": {
-   "front": "grey-green leaf in its frame, two horizontal yellow stripes",
+   "front": "grey-green leaf set back in its frame with a dark gap at both sides and the top, two horizontal yellow stripes",
    "right": "narrow flat edge of the frame",
-   "back": "the same leaf, frame and stripes",
+   "back": "the same leaf, gap, frame and stripes",
    "left": "narrow flat edge of the frame"
   },
   "materials": [
@@ -2167,20 +2242,22 @@
    "windows",
    "handle",
    "forklift",
-   "open gate"
+   "open gate",
+   "leaf flush with the frame",
+   "solid wall panel"
   ],
   "moving": [
    {
     "node": "leaf",
-    "what": "створка открывается"
+    "what": "створка поворачивается внутрь цеха на скрытой вертикальной оси у левого столба; привода нет, открывают руками"
    }
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: модуль 3 м, толщина 0,4 м.",
-  "function_en": "A gate in the machine factory wall, the size of one wall section: the single leaf is hinged inside the left post on a hidden vertical pivot and swings back into the hall when it opens. Drawn closed.",
-  "layout_en": "Overall 3.0 m left to right, 0.4 m front to back, 3.0 m tall, standing on the ground. Frame: two side posts 0.3 m wide and one top beam 0.3 m tall, the full depth; outer edges flat. Leaf: one flat panel filling the opening 2.4 m wide and 2.7 m tall, bottom on the ground, set in the middle of the frame depth. Stripes: two across the leaf, each 0.3 m tall, centred at 1.0 m and 2.0 m, on both faces.",
-  "iso_en": "The leaf with its two yellow stripes inside the frame and the flat right edge of the frame are seen together.",
-  "fix_ru": "Не было сказано, как открывается створка: теперь на скрытой оси в левом столбе, внутрь зала. В Blender точка поворота у левого столба.",
-  "check_en": "one leaf filling the whole opening with exactly two yellow stripes on both faces; frame with two posts and a top beam, no bottom bar; flat outer edges; no handle or windows"
+  "function_en": "A gate in the machine factory wall, the size of one wall section: the single leaf is hinged inside the left post on a hidden vertical pivot and swings back into the hall when it opens. It has no drive: it is pushed open by hand. Drawn closed.",
+  "layout_en": "Overall 3.0 m left to right, 0.4 m front to back, 3.0 m tall, standing on the ground. Frame: two side posts 0.3 m wide and one top beam 0.3 m tall, the full depth; outer edges flat. Leaf: one flat panel 2.16 m wide, 2.58 m tall and 0.15 m thick, bottom on the ground, set in the middle of the frame depth, with a dark gap 0.12 m wide between it and each side post and the top beam. Stripes: two across the leaf, each 0.3 m tall, centred at 1.0 m and 2.0 m, on both faces",
+  "iso_en": "The leaf with its two yellow stripes set back inside the frame, the dark gap around it, and the flat right edge of the frame are seen together.",
+  "fix_ru": "Не было сказано, как открывается створка: теперь на скрытой оси в левом столбе, внутрь зала. В Blender точка поворота у левого столба. После картинки (2026-12-13): створку отдельным узлом, зазор 5 см по столбам и верху, утопить 5 см; ось у левого столба, открывается внутрь.",
+  "check_en": "one leaf in the opening with a clearly visible dark gap between it and both posts and the top beam with exactly two yellow stripes on both faces; frame with two posts and a top beam, no bottom bar; flat outer edges; no handle or windows"
  },
  {
   "id": "hall_war_wall",
@@ -2266,13 +2343,13 @@
   "what_en": "Closed heavy metal gate of a military factory",
   "parts": [
    "one thick olive metal frame, outer edges flat to fit a wall",
-   "one flat thick olive metal gate leaf, closed, the same on the front and the back"
+   "one flat thick olive metal gate leaf, closed, the same on the front and the back, thinner than the frame, set back inside it, separated from both posts and the top beam by one clear deep dark gap"
   ],
-  "proportions": "width : depth : height = 3 : 0.4 : 3. Frame is one tenth of the width on each side.",
+  "proportions": "width : depth : height = 3 : 0.4 : 3. Frame is one tenth of the width on each side. The dark gap around the leaf is wide enough to read at a glance.",
   "views": {
-   "front": "olive leaf in its olive frame",
+   "front": "olive leaf set back in its olive frame with a dark gap at both sides and the top",
    "right": "narrow flat edge of the frame",
-   "back": "the same olive leaf and frame",
+   "back": "the same olive leaf, gap and frame",
    "left": "narrow flat edge of the frame"
   },
   "materials": [
@@ -2288,20 +2365,22 @@
    "windows",
    "handle",
    "yellow stripes",
-   "open gate"
+   "open gate",
+   "leaf flush with the frame",
+   "solid wall panel"
   ],
   "moving": [
    {
     "node": "leaf",
-    "what": "створка открывается"
+    "what": "створка поворачивается внутрь цеха на скрытой вертикальной оси у левого столба; привода нет, открывают руками"
    }
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Размер, не названный в предложении, выведен: модуль 3 м, толщина 0,4 м.",
-  "function_en": "A gate in the military factory wall, the size of one wall section: the single leaf is hinged inside the left post on a hidden vertical pivot and swings back into the hall when it opens. Drawn closed.",
-  "layout_en": "Overall 3.0 m left to right, 0.4 m front to back, 3.0 m tall, standing on the ground. Frame: two side posts 0.3 m wide and one top beam 0.3 m tall, the full depth; outer edges flat. Leaf: one thick flat panel filling the opening 2.4 m wide and 2.7 m tall, bottom on the ground, set in the middle of the frame depth.",
-  "iso_en": "The olive leaf inside its frame and the flat right edge of the frame are seen together.",
-  "fix_ru": "Не было сказано, как открывается створка: теперь на скрытой оси в левом столбе, внутрь зала. В Blender точка поворота у левого столба.",
-  "check_en": "one leaf filling the whole opening, bottom on the ground, set in the middle of the frame depth; frame with two posts and a top beam, no bottom bar; flat outer edges; no handle or windows"
+  "function_en": "A gate in the military factory wall, the size of one wall section: the single leaf is hinged inside the left post on a hidden vertical pivot and swings back into the hall when it opens. It has no drive: it is pushed open by hand. Drawn closed.",
+  "layout_en": "Overall 3.0 m left to right, 0.4 m front to back, 3.0 m tall, standing on the ground. Frame: two side posts 0.3 m wide and one top beam 0.3 m tall, the full depth; outer edges flat. Leaf: one flat panel 2.16 m wide, 2.58 m tall and 0.15 m thick, bottom on the ground, set in the middle of the frame depth, with a dark gap 0.12 m wide between it and each side post and the top beam",
+  "iso_en": "The olive leaf set back inside its frame, the dark gap around it, and the flat right edge of the frame are seen together.",
+  "fix_ru": "Не было сказано, как открывается створка: теперь на скрытой оси в левом столбе, внутрь зала. В Blender точка поворота у левого столба. После картинки (2026-12-13): створку отдельным узлом, зазор 5 см по столбам и верху, утопить; ось у левого столба, открывается внутрь.",
+  "check_en": "one leaf in the opening with a clearly visible dark gap between it and both posts and the top beam, bottom on the ground, set in the middle of the frame depth; frame with two posts and a top beam, no bottom bar; flat outer edges; no handle or windows"
  },
  {
   "id": "hall_data_wall",
@@ -2379,21 +2458,22 @@
    3.0,
    4.2
   ],
-  "summary_ru": "Силовой трансформатор открытой подстанции: ребристый бак, три больших изолятора сверху, медные шины.",
+  "summary_ru": "Силовой трансформатор открытой подстанции: ребристый бак, три больших изолятора с отдельными медными выводами, расширительный бачок на трубке.",
   "what_en": "Large outdoor power transformer of an electrical substation",
   "parts": [
    "one large boxy steel tank, pale grey chipped paint, one long dark oil stain down the front",
    "one wide block of deep vertical cooling fins on the right side and the same block on the left side, dark gaps between the fins",
    "exactly three tall brown ceramic insulators in a row on top from left to right, each a stack of wide discs",
-   "one thick bright copper bar lying across the tops of the three insulators",
+   "exactly three short thick bright copper terminals, one standing upright on top of each insulator, separate, nothing joins them to each other",
    "one horizontal grey cylinder tank on two brackets above the back edge",
-   "two low steel beams under the tank, running from front to back"
+   "two low steel beams under the tank, running from front to back",
+   "exactly one thick bent oil pipe from the bottom of the cylinder tank, near its right end, down into the top of the main tank"
   ],
   "proportions": "width : depth : height = 4.5 : 3 : 4.2. Tank is 0.55 of the height, insulators 0.35. Cylinder tank as long as the main tank. Insulator discs enlarged.",
   "views": {
-   "front": "tank front with the oil stain, fin blocks sticking out at both sides, three insulators in a row on top joined by the copper bar, long cylinder tank behind them",
-   "right": "block of vertical fins across the middle; one insulator visible on top in the centre, the others behind it; round end of the cylinder tank above the right edge",
-   "back": "plain tank back, long cylinder tank above it in front of the insulators, only their tops and the copper bar showing",
+   "front": "tank front with the oil stain, fin blocks sticking out at both sides, three insulators in a row on top each with its own short copper terminal, long cylinder tank behind them, oil pipe under its right end",
+   "right": "block of vertical fins across the middle; one insulator visible on top in the centre, the others behind it; round end of the cylinder tank above the right edge with the oil pipe going down from it",
+   "back": "plain tank back, long cylinder tank above it in front of the insulators, only their tops with three separate copper terminals showing, oil pipe going down to the tank top",
    "left": "block of vertical fins across the middle; one insulator on top in the centre; round end of the cylinder tank above the left edge"
   },
   "materials": [
@@ -2405,7 +2485,7 @@
   "tones": [
    "pale grey tank",
    "gaps between fins and oil stain",
-   "copper bar"
+   "copper terminals"
   ],
   "wear": "working",
   "forbid": [
@@ -2414,7 +2494,10 @@
    "sparks",
    "power line tower",
    "fence",
-   "warning letters"
+   "warning letters",
+   "copper bar lying across the insulators",
+   "wires",
+   "cables"
   ],
   "separate": [
    "искры и дуга тока",
@@ -2424,11 +2507,11 @@
    "знак молнии в треугольнике, номер"
   ],
   "note": "В документе подстанция без описания; трансформаторы названы в «Металлах». Размер выведен. Не путать с трансформаторным големом и боссом (04). Медь добывают из `transformer_coils` (05) рядом, эта модель — обстановка. ВАЖНО: одна изометрия, в Tripo через image_to_model, не multiview; `cut_views.py --kind` ошибочно определяет «4 вида» (пустые полосы между рёбрами и изоляторами) — вид один.",
-  "function_en": "A big substation transformer standing as scenery: oil tank with cooling fins, three insulators carrying the copper bar, an expansion tank at the back. The hero does not use it; copper is mined from coils lying nearby.",
-  "layout_en": "Overall 4.5 m left to right, 3.0 m front to back, 4.2 m tall. Beams: two low steel beams 0.2 m tall on the ground, 3.0 m long from front to back, under the left and the right part of the tank. Tank: 2.7 m wide, 2.4 m deep, centred, sitting on the beams, from 0.2 m to 2.5 m. Fin blocks: one on the right side and one on the left side of the tank, each sticking out 0.9 m, from 0.4 m to 2.3 m, the whole tank depth. Insulators: three standing on the tank top in a row from left to right in its front half, 0.8 m apart, each 1.5 m tall. Copper bar: lying across the tops of the three insulators at 4.0 m. Cylinder tank: 2.7 m long, 0.6 m across, lying left to right on two short brackets on the back edge of the tank top, its top at 3.3 m, clear behind the insulators.",
-  "iso_en": "The front of the tank with the oil stain and the right fin block are seen together, the three insulators with the copper bar standing clearly in front of the cylinder tank on top.",
+  "function_en": "A big substation transformer standing as scenery: oil tank with cooling fins, three insulators, each with its own separate copper terminal for a line cut off long ago, and an expansion tank at the back that feeds oil into the main tank through one pipe. The hero does not use it; copper is mined from coils lying nearby.",
+  "layout_en": "Overall 4.5 m left to right, 3.0 m front to back, 4.2 m tall. Beams: two low steel beams 0.2 m tall on the ground, 3.0 m long from front to back, under the left and the right part of the tank. Tank: 2.7 m wide, 2.4 m deep, centred, sitting on the beams, from 0.2 m to 2.5 m. Fin blocks: one on the right side and one on the left side of the tank, each sticking out 0.9 m, from 0.4 m to 2.3 m, the whole tank depth. Insulators: three standing on the tank top in a row from left to right in its front half, 0.8 m apart, each 1.5 m tall. Copper terminals: three, 0.2 m tall, 0.12 m across, one standing upright on each insulator top, from 4.0 m to 4.2 m, not connected to each other. Cylinder tank: 2.7 m long, 0.6 m across, lying left to right on two brackets on the back edge of the tank top, its top at 3.6 m, clear behind the insulators. Oil pipe: 0.15 m across, from the bottom of the cylinder tank near its right end down into the tank top.",
+  "iso_en": "The front of the tank with the oil stain and the right fin block are seen together, the three insulators with their separate copper terminals standing clearly in front of the cylinder tank, and the oil pipe under its right end.",
   "fix_ru": "Два вертикальных ребра на передней стенке бака — крепёж, оставить как на картинке; это не рёбра охлаждения (охлаждающие блоки — по бокам бака, вылет 0,9 м, их не трогать).",
-  "check_en": "tank on two low beams on the ground; one fin block on each side; exactly three insulators in a row in the front half of the top with the copper bar across their tops; cylinder tank on brackets at the back, clear of the insulators"
+  "check_en": "tank on two low beams on the ground; one fin block on each side; exactly three insulators in a row in the front half of the top, each with its own short upright copper terminal and nothing joining them; cylinder tank on brackets at the back, clear of the insulators, with one oil pipe down into the main tank"
  },
  {
   "id": "cabin_site",
@@ -2552,7 +2635,14 @@
   "moving": [
    {
     "node": "door",
-    "what": "дверь на петлях"
+    "what": "дверь на петлях",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    }
   ],
   "points": [
@@ -2702,7 +2792,7 @@
   "function_en": "An automated greenhouse: the blue carriage hangs from the steel rail fixed under the ridge to every rib and runs along it from front to back, watering both growing troughs from its spray bar; water reaches it through a slack hose that hangs in loops from rings on the rail behind the carriage back to the back wall. The hero walks in through the front doorway along the middle aisle. Drawn empty, carriage halfway along.",
   "layout_en": "Footprint 6.0 m left to right by 9.0 m front to back, 4.0 m tall; the long sides are left and right. Ribs: six white ribs across the greenhouse, evenly spaced from the front end to the back end (the first and the last form the end walls), each standing on the ground, straight sides up to 2.2 m, then an arch up to 4.0 m at the ridge. Glass panes fill all gaps; three panes missing on the right side. Troughs: two, 0.8 m wide and 0.6 m tall, on the ground along the inside of the left and the right wall, from 0.5 m to 8.5 m. Doorway: centred in the front end wall, 1.2 m wide, 2.0 m tall; aisle 3.0 m wide between the troughs. Rail: under the ridge at 3.7 m from the front end to the back end, fixed to each rib. Carriage: 2.0 m wide, hanging from the rail halfway along, its spray bar running left to right under it at 2.8 m, 5.2 m long, its ends above the middles of the troughs, clear of the arched roof. Hose: from the back of the carriage along the rail in three slack loops to the back end wall.",
   "iso_en": "The front end wall with the doorway and the long right side with its three missing panes are seen together, the blue carriage on the rail, its hose looping back to the back wall and the troughs clearly visible through the clear glass.",
-  "fix_ru": "Каретка ездит по рельсу и поливает, а воде взяться было неоткуда — добавлен шланг петлями на кольцах рельса от каретки к задней стене. Рельс закреплён на каждом ребре; штанга 5,2 м, концы над серединами лотков и не задевают свод.",
+  "fix_ru": "Каретка ездит по рельсу и поливает, а воде взяться было неоткуда — добавлен шланг петлями на кольцах рельса от каретки к задней стене. Рельс закреплён на каждом ребре; штанга 5,2 м, концы над серединами лотков и не задевают свод. После картинки (2026-12-13): в правой стене убрать три стекла в разных пролётах.",
   "check_en": "exactly six ribs; rail fixed under the ridge from the front wall to the back wall; carriage hanging from the rail with one spray bar and six nozzles, three over each trough, bar ends clear of the roof; hose in loops from the carriage to the back wall; doorway centred in the front wall"
  },
  {
@@ -3094,11 +3184,11 @@
    "one wide frame of yellow and black diagonal stripes painted on the concrete around the opening, half worn off",
    "one round lamp in a steel cage above the opening, not lit",
    "exactly two thick concrete side walls, 3.0 m tall at the block, standing out to the front from the left and right corners, their tops sloping down to the ground",
-   "plain blank concrete on the right side, left side and back"
+   "plain blank concrete on the right side, left side, back and on the front wall on both sides of the striped frame"
   ],
   "proportions": "width : depth : height = 6 : 4.5 : 3.9. Opening is 3 wide and 3 high, half of the front width. Roof slab is one tenth of the height. Lamp enlarged.",
   "views": {
-   "front": "dark square opening in the centre with the striped frame, caged lamp above it, roof slab on top, the two thick side walls, 3.0 m tall at the block, at the left and right edges",
+   "front": "dark square opening in the centre with the striped frame, caged lamp above it, roof slab on top, the two thick side walls, 3.0 m tall at the block, at the left and right edges, smooth bare concrete between each side wall and the striped frame",
    "right": "side of the concrete block, roof slab on top; side wall at the left going down from the block to the ground",
    "back": "plain blank concrete and the roof slab edge, no opening",
    "left": "side of the concrete block, roof slab on top; side wall at the right going down to the ground"
@@ -3124,7 +3214,10 @@
    "glowing light",
    "card reader",
    "keypad",
-   "wall box"
+   "wall box",
+   "box on the wall",
+   "control panel",
+   "any device beside the opening"
   ],
   "separate": [
    "гермодверь `bunker_blast_door`",
@@ -3145,11 +3238,11 @@
    "номер бункера, трафарет ГО"
   ],
   "note": "Форма входа в документах не описана, кроме гермодвери, считывателя и лампы; взят обычный наземный вход убежища ГО. Проём 3 × 3 м — под `bunker_blast_door`. Размер выведен: 4 × 3 клетки.",
-  "function_en": "The above-ground entrance of the civil defence bunker: the blast door stands in the square opening with its frame flush with the front of the block and its leaf swinging forward to the left; the wall right of the opening stays plain and bare (the card reader is a separate object, not drawn here); the hero walks in between the two side walls, which stay clear of the swinging leaf. Drawn with the opening empty and the lamp unlit.",
+  "function_en": "The above-ground entrance of the civil defence bunker: a square opening in the front of the block; the blast door is a separate model and is not part of this object; the front wall to the right and left of the opening is smooth bare concrete with nothing mounted on it; the hero walks in between the two side walls into the opening. Drawn with the opening empty and the lamp unlit.",
   "layout_en": "Footprint 6.0 m left to right by 4.5 m front to back, 3.9 m tall. Block: concrete, the full width, from 1.5 m to 4.5 m from the front, walls up to 3.5 m, on the ground. Roof slab: 0.4 m thick on the block, top at 3.9 m, overhanging 0.3 m at the front. Opening: centred on the front of the block, 3.0 m wide and 3.0 m tall from the ground, 1.0 m deep, dark, closed behind. Striped frame: 0.3 m wide painted around the opening. Lamp: in a cage 0.3 m across, fixed on the top band of the striped frame, centred above the opening, its cage just under the roof slab. Side walls: two, 0.4 m thick, standing on the ground at the left and the right edge of the footprint, running from the block 1.5 m forward; 3.0 m tall at the block, their tops sloping down to the ground at their front ends.",
   "iso_en": "The front of the block with the dark striped opening and the caged lamp above it is seen between the two thick side walls sloping down to the ground, with the plain right wall of the block beside them.",
-  "fix_ru": "Только раскладка (блок 3 м вглубь + боковые стенки 1,5 м вперёд = 4,5 м). После картинки (2026-12-11): Кард-ридер справа от проёма удалить, стену там закрасить ровным бетоном (ридер — отдельная модель card_reader_1). Боковые стенки укоротить до 1,5 м вперёд от блока, верх скосить от 3,0 м у блока до земли на переднем торце.",
-  "check_en": "block at the back with the side walls running forward from its front corners; opening centred, half the front width, dark and closed behind; striped frame around it; caged lamp on the top band of the stripes, just under the roof slab; plain bare wall to the right of the opening"
+  "fix_ru": "Только раскладка (блок 3 м вглубь + боковые стенки 1,5 м вперёд = 4,5 м).",
+  "check_en": "block at the back with the side walls running forward from its front corners; opening centred, half the front width, dark and closed behind; striped frame around it; caged lamp on the top band of the stripes, just under the roof slab; the front wall right of the opening is smooth bare concrete: no box, panel or device anywhere on it"
  },
  {
   "id": "bunker_blast_door",
@@ -3217,19 +3310,58 @@
   "moving": [
    {
     "node": "wheel",
-    "what": "штурвал крутится перед открытием"
+    "what": "штурвал крутится перед открытием",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    },
    {
     "node": "rack",
-    "what": "рейка с тягой сдвигается внутрь"
+    "what": "рейка с тягой сдвигается внутрь",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     0,
+     -0.12
+    ],
+    "with": [
+     "bolts"
+    ]
    },
    {
     "node": "bolts",
-    "what": "ригели выходят из упоров на раме"
+    "what": "ригели выходят из упоров на раме",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     0,
+     -0.12
+    ],
+    "with": [
+     "rack"
+    ]
    },
    {
     "node": "door",
-    "what": "створка открывается вперёд на левых петлях"
+    "what": "створка открывается вперёд на левых петлях",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ],
+    "with": [
+     "wheel",
+     "rack",
+     "bolts"
+    ]
    }
   ],
   "points": [
@@ -3475,7 +3607,14 @@
   "moving": [
    {
     "node": "door",
-    "what": "створка на левых петлях"
+    "what": "створка на левых петлях",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    }
   ],
   "points": [
@@ -3556,15 +3695,36 @@
   "moving": [
    {
     "node": "gate_l",
-    "what": "левая створка складывается к левой стойке"
+    "what": "левая створка складывается к левой стойке",
+    "type": "stretch",
+    "axis": "x",
+    "pivot": "x-",
+    "range": [
+     1,
+     0.15
+    ]
    },
    {
     "node": "gate_r",
-    "what": "правая створка складывается к правой стойке"
+    "what": "правая створка складывается к правой стойке",
+    "type": "stretch",
+    "axis": "x",
+    "pivot": "x+",
+    "range": [
+     1,
+     0.15
+    ]
    },
    {
     "node": "cabin",
-    "what": "кабина ходит вниз-вверх по двум направляющим рельсам"
+    "what": "кабина ходит вниз-вверх по двум направляющим рельсам",
+    "type": "slide",
+    "axis": "y",
+    "pivot": "center",
+    "range": [
+     0,
+     -3.0
+    ]
    }
   ],
   "points": [
@@ -3636,19 +3796,47 @@
   "moving": [
    {
     "node": "door_1",
-    "what": "дверца"
+    "what": "дверца",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    },
    {
     "node": "door_2",
-    "what": "дверца"
+    "what": "дверца",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    },
    {
     "node": "door_3",
-    "what": "дверца"
+    "what": "дверца",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    },
    {
     "node": "door_4",
-    "what": "дверца"
+    "what": "дверца",
+    "type": "hinge",
+    "axis": "y",
+    "pivot": "x-",
+    "range": [
+     0,
+     -90
+    ]
    }
   ],
   "points": [
@@ -4585,7 +4773,7 @@
   "function_en": "The entrance block of a tier 3 bunker: the blast door stands in the square opening with its frame flush with the front of the block and its leaf swinging forward to the left; the card reader hangs right of the opening; the hero walks in between the two side walls. Drawn with the opening empty and the lamp unlit.",
   "layout_en": "Footprint 6.0 m left to right by 4.5 m front to back, 3.9 m tall. Block: the full width, from 1.5 m to 4.5 m from the front, walls up to 3.5 m, on the ground. Roof slab: 0.4 m thick, top at 3.9 m, overhanging 0.3 m at the front. Opening: centred on the front of the block, 3.0 m wide and 3.0 m tall from the ground, 1.0 m deep, dark, closed behind. Lamp: in a cage on the front wall, centred above the opening at 3.25 m. Side walls: two, 0.4 m thick, at the left and the right edge, running from the block 1.5 m forward; 3.0 m tall at the block, their tops sloping down to the ground at their front ends.",
   "iso_en": "The front of the block with the dark opening and the caged lamp is seen between the two sloping side walls, the plain right side visible.",
-  "fix_ru": "Только раскладка.",
+  "fix_ru": "Только раскладка. После картинки (2026-12-13): удалить коробку-пульт на правой стенке у проёма, поверхность гладкая.",
   "check_en": "block at the back with side walls running forward from its front corners; opening centred, half the front width, closed behind; caged lamp above it; no stripes"
  },
  {
@@ -4668,7 +4856,9 @@
   "what_en": "Plain closed door slab of smooth black glass in its frame",
   "parts": [
    "one smooth black glass frame, outer edges flat to fit a wall",
-   "one flat smooth black glass door leaf, closed, the same on the front and the back"
+   "one flat smooth black glass door leaf, closed, the same on the front and the back",
+   "one slim light steel sliding rail across the top of the opening, just under the top beam, the same on the front and the back",
+   "exactly two small light steel wheels on the top edge of the leaf, riding on the rail"
   ],
   "proportions": "width : depth : height = 1.5 : 0.4 : 2.4. Frame is one tenth of the width.",
   "views": {
@@ -4678,7 +4868,8 @@
    "left": "thin flat black frame edge"
   },
   "materials": [
-   "overseer_glass"
+   "overseer_glass",
+   "clean_steel"
   ],
   "tones": [
    "cool highlight",
@@ -4701,14 +4892,14 @@
    }
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Размер как у `bunker_door`. Ручки и петель нет: предложение — гладкое стекло без швов.",
-  "function_en": "A seamless black glass door of the AI Core: it opens by itself with no handle, the leaf sliding to the right into a pocket in the wall. Drawn closed.",
-  "layout_en": "Overall 1.5 m left to right, 0.4 m front to back, 2.4 m tall, standing on the ground. Frame: side posts 0.15 m wide and a top beam 0.15 m tall, the full depth, no bottom bar; opening 1.2 m by 2.25 m. Leaf: filling the opening, about 0.06 m thick, in the middle of the frame depth, bottom on the ground, nothing on it.",
+  "function_en": "A seamless black glass door of the AI Core with no handle: it opens by itself. A motor hidden in the wall on the right pulls the leaf, which rolls on its two small wheels along the rail and slides into a pocket in the wall. Drawn closed.",
+  "layout_en": "Overall 1.5 m left to right, 0.4 m front to back, 2.4 m tall, standing on the ground. Frame: side posts 0.15 m wide and a top beam 0.15 m tall, the full depth, no bottom bar; opening 1.2 m by 2.25 m. Leaf: filling the opening, about 0.06 m thick, in the middle of the frame depth, bottom on the ground, top edge at 2.15 m, its face plain. Rail: in the 0.1 m gap between the leaf and the top beam, from the left post into the right post. Wheels: two, 0.08 m across, on the leaf top near its left and right ends.",
   "iso_en": "The plain black leaf set back in its frame is seen from the front right, the right edge of the frame visible.",
   "fix_ru": "Не было сказано, как открывается дверь без петель: сдвигается вправо в стену. В Blender: в соседней секции `bunker_wall_4` справа нужен карман.",
   "points": [
    "use"
   ],
-  "check_en": "one plain leaf in the middle of the frame depth; frame with two posts and a top beam, no bottom bar; no handle, hinges or lines"
+  "check_en": "one plain leaf in the middle of the frame depth; frame with two posts and a top beam, no bottom bar; one steel rail under the beam with two small wheels on the leaf; no handle, hinges or lines"
  },
  {
   "id": "card_reader_4",
@@ -5150,7 +5341,7 @@
   "function_en": "An old rowing boat lying upside down on the shore, its gunwales on the ground; decoration only.",
   "layout_en": "Overall 3.0 m long left to right, 1.3 m wide front to back, 0.6 m tall. Hull: upside down, its gunwale edges resting on the ground all round; pointed bow at the right end, flat stern 1.0 m wide at the left end; about five wide planks on each side. Keel: one beam along the middle of the bottom from stern to bow, its top at 0.6 m.",
   "iso_en": "The upturned bottom with the keel along it is seen from above, the front side planks and the pointed bow at the right visible.",
-  "fix_ru": "Только раскладка.",
+  "fix_ru": "Только раскладка. После картинки (2026-12-13): добавить деревянный киль ≈8×8 см по середине днища.",
   "check_en": "hull upside down with its edges on the ground all round; pointed bow at the right, flat stern at the left; one keel along the top; no oars"
  },
  {
@@ -10013,8 +10204,8 @@
   "summary_ru": "Смятый ребристый профиль.",
   "what_en": "One crushed piece of ribbed aluminium profile",
   "parts": [
-   "one short bent piece of pale aluminium profile lying from left to right, crushed in the middle",
-   "exactly four deep straight ribs along its front, top and back",
+   "one short piece of pale aluminium profile lying from left to right, bent into a low arch: the crushed middle raised, both torn ends on the ground",
+   "exactly three thick straight ribs on the top, running the whole length, widely spaced",
    "rough torn edge at the left end and at the right end"
   ],
   "proportions": "length : depth : height = 30 : 16 : 14. Ribs thick and widely spaced.",
@@ -10041,11 +10232,11 @@
   ],
   "faces": 1000,
   "note": "Вид утверждён пользователем 2026-12-08. Размер около 0,3 м, как у `pickups` («ТЗ убежища» 7.4).",
-  "layout_en": "Overall 30 cm left to right, 16 cm front to back, 14 cm high. One piece of profile lying on the ground along its length, bent down in the middle where it is crushed, both torn ends resting on the ground. Exactly four ribs run its whole length, spaced evenly over the front, top and back.",
+  "layout_en": "Overall 30 cm left to right, 16 cm front to back, 14 cm high. One piece of profile lying on the ground along its length, bent into a low arch, the crushed middle raised, both torn ends resting on the ground. Exactly three ribs run its whole length on the top.",
   "iso_en": "The long ribbed side with the crushed middle seen from the front, the torn right end facing the viewer.",
   "fix_ru": "только раскладка",
   "function_en": "A resource pickup: a crushed piece of ribbed profile lying on the ground on both torn ends; the hero picks it up in one hand",
-  "check_en": "exactly four ribs along the whole length; bent down in the middle; both torn ends rest on the ground"
+  "check_en": "exactly three ribs on top along the whole length; low arch, middle raised; both torn ends rest on the ground"
  },
  {
   "id": "res_scrap_nickel",
@@ -10067,7 +10258,7 @@
   "summary_ru": "Погнутая блестящая труба.",
   "what_en": "One bent shiny nickel pipe",
   "parts": [
-   "one short thick shiny silver-yellow pipe lying flat, bent once in the middle towards the front",
+   "one short thick shiny silver pipe with a faint warm tint lying flat, bent once in the middle towards the front",
    "one open dark round end at the left and one at the right"
   ],
   "proportions": "length : depth : height = 30 : 20 : 12. Pipe is 12 thick.",
@@ -10203,7 +10394,7 @@
   "note": "Вид утверждён пользователем 2026-12-08. Размер около 0,3 м, как у `pickups` («ТЗ убежища» 7.4).",
   "layout_en": "Overall 28 cm left to right, 20 cm front to back, 10 cm high. Three rods lie on the ground side by side, left to right, about 1 cm apart; two rods lie across them on top, front to back, crossing near the left and right thirds. Each rod about 4.5 cm thick, broken ends on both ends.",
   "iso_en": "All five rods and their broken ends visible in the low heap.",
-  "fix_ru": "только раскладка",
+  "fix_ru": "только раскладка После картинки (2026-12-13): прутков должно быть 5: 3 внизу и 2 поперёк сверху; гладкий тёмно-серый металл, не уголь.",
   "function_en": "A resource pickup: a low heap of broken rods; the hero scoops them up in one hand",
   "check_en": "exactly five rods: three on the ground left to right, two across them front to back; broken ends on every rod"
  },
@@ -11285,7 +11476,7 @@
   "note": "Форма заготовки выведена из настоящей. Модель для значка и подбора. Размер около 0,3 м, как у `pickups` («ТЗ убежища» 7.4).",
   "layout_en": "Overall 32 cm left to right, 16 cm front to back, 12 cm high. Two square bars lie side by side on the ground along the length, touching; the third lies on top in the groove between them. Two flat straps go around all three, each about 4 cm in from an end.",
   "iso_en": "The long bundle with both straps, the three square bar ends visible at the right end.",
-  "fix_ru": "только раскладка",
+  "fix_ru": "только раскладка После картинки (2026-12-13): убрать ржавчину; бруски сине-серой стали.",
   "function_en": "A resource pickup: three square bars held together by two straps, lying along the ground; the hero lifts the bundle by the straps",
   "check_en": "exactly three square bars: two on the ground touching, one on top in the groove; exactly two straps around all three near the ends; bright cut ends"
  },
@@ -13949,9 +14140,9 @@
   "summary_ru": "Целая гранёная плита оливы с креплениями на обороте.",
   "what_en": "One intact faceted armour plate standing upright",
   "parts": [
-   "one thick six-sided plate, bent along one vertical line in the centre, bulging to the front",
+   "one thick six-sided plate taller than wide: flat top edge, flat bottom edge, the left and right sides each angled out to a blunt point at mid-height; bent along one vertical line down the centre, the fold ridge toward the front",
    "olive paint with worn bare edges on the front",
-   "exactly four square bolt heads near the corners, front",
+   "exactly four square bolt heads on the front, one near each end of the top edge and of the bottom edge",
    "exactly two dark steel mounting brackets on the back, right and left"
   ],
   "proportions": "width : thickness : height = 30 : 6 : 34.",
@@ -14006,7 +14197,7 @@
   "parts": [
    "one thick square dark grey ceramic chip with cut corners",
    "one round window of dark glass in the centre of the top with a gold ring around it",
-   "exactly six thick gold pins on each of the four sides, bent down",
+   "a row of exactly four thick gold pins along each side, evenly spaced, all bent down to the same level",
    "one small olive triangle painted at the front left corner of the top"
   ],
   "proportions": "width : depth : height = 16 : 16 : 8. Window is half of the width.",
@@ -14037,7 +14228,7 @@
    "crosshair"
   ],
   "note": "В документах внешнего вида деталей нет («Каталог», строка 797: нужен отдельный каталог). Вид настоящей детали. Размер ×1,5. Вид выведен из названия: чип с датчиком. Военный процессор `part_milproc` (03) — другой.",
-  "layout_en": "Overall 16 cm square, 8 cm high with the pins. The chip lies flat, standing on its bent-down pins. Six pins along each of the four sides. The round window in the centre of the top, the gold ring around it; the olive triangle at the front left corner of the top.",
+  "layout_en": "Overall 16 cm square, 8 cm high with the pins. The chip lies flat, standing on its bent-down pins. Four pins along each side. The round window in the centre of the top, the gold ring around it; the olive triangle at the front left corner of the top.",
   "iso_en": "The top with the dark window and the pins along the front and right sides.",
   "fix_ru": "только раскладка",
   "function_en": "A guidance sensor chip: it is soldered onto a board by its bent-down pins, the sensor looks through the round window. Drawn lying flat, standing on its pins",

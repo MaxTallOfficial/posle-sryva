@@ -125,15 +125,11 @@
   ],
   "family": "salvage",
   "kind": "pack",
-  "size_m": [
-   0.55,
-   0.35,
-   0.8
-  ],
+  "size_m": [0.55, 0.45, 0.8],
   "summary_ru": "Грузовая рама-платформа из тёмного титана с крупными вырезами, на ней два оливковых баула под оранжевыми стропами. Самый высокий рюкзак.",
   "what_en": "Heavy cargo pack frame for hauling loads on the back, with two duffel bags strapped to it, standing upright",
   "parts": [
-   "one flat upright platform frame of thick dark grey titanium plate with a soft blue-violet sheen, on the back; exactly four large rounded cut-outs through it, two above two; one short shelf of the same titanium at the bottom, pointing forward under the bags",
+   "one flat upright platform frame of thick dark grey titanium plate with a soft blue-violet sheen, on the back; exactly four large rounded cut-outs through it, two above two, hidden behind the bags in this view; one short shelf of the same titanium at the bottom, pointing forward under the bags",
    "exactly two full olive cloth duffel bags, rounded cylinders lying across the front of the frame, one above the other, the lower one resting on the shelf",
    "exactly two wide orange webbing straps, left and right, each running from the top edge of the frame vertically down over the front of both bags to the front edge of the shelf",
    "exactly two wide orange shoulder straps on the back, side by side, each from the upper part to the lower part of the frame"
@@ -165,8 +161,8 @@
   "function_en": "A cargo frame for heavy loads: the two duffel bags rest on the bottom shelf and are held to the plate by the two vertical straps; the hero carries it by the shoulder straps on the back of the plate and unhooks the straps to take a bag off. Shown standing on the bottom edge of the plate, loaded.",
   "layout_en": "Overall 0.55 m wide, 0.35 m front to back, 0.8 m tall, standing upright. Frame: a flat titanium plate at the back, 0.55 m wide and 0.8 m tall, standing on the ground on its bottom edge; four rounded cut-outs, two above two, in the middle of the plate. Shelf: along the bottom edge, sticking 0.3 m forward, 3 cm off the ground. Bags: two olive cylinders lying left to right in front of the plate, each about 0.5 m long and 0.34 m across; the lower one rests on the shelf, the upper one sits on the lower one, its top at about 0.72 m, so the plate rises 8 cm above it and shows 2-3 cm at both ends. Two vertical orange straps, 25 cm apart, from the top edge of the plate down over the front of both bags to the front edge of the shelf. Two orange shoulder straps on the back of the plate, 15 cm apart.",
   "iso_en": "Two stacked olive bags with two vertical orange straps on the front, the dark plate rising behind them and showing above and at the sides, the round right ends of the bags and the shelf under them seen from the right.",
-  "fix_ru": "только раскладка",
-  "check_en": "exactly two olive bags lying left to right, the lower one on the shelf; exactly two vertical orange straps from the top edge of the plate to the front edge of the shelf; four cut-outs in the plate; two shoulder straps on the back"
+  "fix_ru": "только раскладка После картинки (2026-12-12): Перекрасить баулы в ровный оливковый без пятен (только крупные мягкие тени складок и строчка), чтобы не читалось как камуфляж.",
+  "check_en": "exactly two olive bags lying left to right, the lower one on the shelf; exactly two vertical orange straps from the top edge of the plate to the front edge of the shelf; two shoulder straps on the back"
  },
  {
   "id": "arm_cloth_head",
@@ -1178,7 +1174,7 @@
   ],
   "proportions": "The hem is at knee height. The cloak is not wider than the shoulders at the bottom. The lowered hood is as wide as the shoulders.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "deep folds and seams",
    "none, all neutral"
   ],
@@ -1220,7 +1216,7 @@
   ],
   "proportions": "Each pocket is a third of the thigh length and clearly sticks out.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "seams and pocket shadows",
    "none, all neutral"
   ],
@@ -1256,7 +1252,7 @@
   ],
   "proportions": "The boots end just above the ankle.",
   "tones": [
-   "neutral light uppers",
+   "neutral grey uppers",
    "soles",
    "none, all neutral"
   ],
@@ -1295,7 +1291,7 @@
   ],
   "proportions": "The bib covers the chest. The straps are as wide as three fingers.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "seams",
    "none, all neutral"
   ],
@@ -1331,7 +1327,7 @@
   ],
   "proportions": "The visor is as long as half of the crown depth.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "underside of the visor",
    "none, all neutral"
   ],
@@ -1366,7 +1362,7 @@
   ],
   "proportions": "Heavier and wider than plain boots. They end just above the ankle.",
   "tones": [
-   "neutral light uppers",
+   "neutral grey uppers",
    "soles",
    "none, all neutral"
   ],
@@ -1402,7 +1398,7 @@
   ],
   "proportions": "The hem is at the hips. The hood covers the upper third of the back.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "folds and cuffs",
    "none, all neutral"
   ],
@@ -1511,7 +1507,7 @@
   ],
   "proportions": "The pom-pom is a third of the hat width.",
   "tones": [
-   "neutral light wool",
+   "neutral grey wool",
    "grooves between the ribs",
    "none, all neutral"
   ],
@@ -1547,7 +1543,7 @@
   ],
   "proportions": "The hem is at the hips. The collar is as thick as a wrist and hides the whole neck.",
   "tones": [
-   "neutral light wool",
+   "neutral grey wool",
    "grooves of the knit",
    "none, all neutral"
   ],
@@ -1583,7 +1579,7 @@
   ],
   "proportions": "Straight legs, ordinary fit.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "seams",
    "none, all neutral"
   ],
@@ -1655,7 +1651,7 @@
   ],
   "proportions": "Covers the head down to the forehead. The knot is oversized, a quarter of the width.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "folds",
    "none, all neutral"
   ],
@@ -1692,7 +1688,7 @@
   ],
   "proportions": "The hem is at the hips. Shoulders are wide and square. The patches cover the whole top of the shoulders.",
   "tones": [
-   "neutral light fabric",
+   "neutral grey fabric",
    "seams",
    "second neutral shade on the shoulder patches"
   ],
@@ -2436,17 +2432,18 @@
    0.21
   ],
   "summary_ru": "Шприц-тюбик, как армейский автоинъектор: светлый корпус, тёмный колпачок, в окошке оранжевая жидкость.",
-  "what_en": "Single-use auto-injector pen standing upright, cap on",
+  "what_en": "Single-use auto-injector pen standing upright on its injector tip, safety cap on top",
   "parts": [
-   "one thick straight round body of light plastic with rounded edges and a flat bottom, plain back and sides",
-   "one dark plastic protective cap covering the top end, slightly wider than the body",
-   "one long narrow vertical window in the front of the body, orange liquid behind it"
+   "one thick straight round body of light plastic with rounded edges, plain back and sides",
+   "one dark plastic safety cap covering the top end, slightly wider than the body",
+   "one long narrow vertical window in the front of the body, orange liquid behind it",
+   "one short orange injector tip at the bottom end, narrower than the body, with a small flat pad underneath"
   ],
-  "proportions": "height is five times the thickness. The cap is the top quarter. The window is a third of the height, in the middle of the front.",
+  "proportions": "height is five times the thickness. The cap is the top quarter. The injector tip is one tenth of the height, clearly narrower than the body. The window is a third of the height, in the middle of the front.",
   "tones": [
    "body",
    "cap",
-   "orange liquid in the window"
+   "orange liquid and injector tip"
   ],
   "wear": "slight",
   "forbid": [
@@ -2454,13 +2451,16 @@
    "plunger",
    "orange band around the body",
    "cross",
-   "glow"
+   "glow",
+   "thermos",
+   "lipstick",
+   "drink bottle"
   ],
   "views": {
-   "front": "body with the long orange window in its middle, dark cap on top",
-   "right": "same outline, plain light body, dark cap on top, window not visible",
-   "back": "same outline, plain light body, dark cap on top, no window",
-   "left": "same outline, plain light body, dark cap on top, window not visible"
+   "front": "body with the long orange window in its middle, dark cap on top, orange tip at the bottom",
+   "right": "same outline, plain light body, dark cap on top, orange tip at the bottom, window not visible",
+   "back": "same outline, plain light body, dark cap on top, orange tip at the bottom, no window",
+   "left": "same outline, plain light body, dark cap on top, orange tip at the bottom, window not visible"
   },
   "materials": [
    "white_plastic",
@@ -2471,11 +2471,11 @@
    "grip_r"
   ],
   "note": "Размер выведен: настоящий образец ≈ 14 × 2,7 см, ×1,5 («Каталог» 1.5 и 3.7).",
-  "function_en": "An auto-injector: the hero pulls off the dark cap and presses the open end of the pen to the thigh. Shown with the cap on.",
-  "layout_en": "Overall 4 cm thick and 21 cm tall, standing upright on its flat bottom. Body: the lower 16 cm, a thick round tube with rounded edges. Cap: the top 5 cm, slightly wider than the body, its edge overlapping the body. Window: on the front of the body, 7 cm tall and 1 cm wide, from 5 cm to 12 cm height, orange liquid behind it.",
-  "iso_en": "The upright pen with its orange window on the front visible from the front-right, the dark cap on top.",
+  "function_en": "An auto-injector: the hero pulls off the dark safety cap on the top and presses the coloured tip at the bottom end, with its flat pad, to the thigh. Shown with the cap on",
+  "layout_en": "Overall 4 cm thick and 21 cm tall, standing upright on the flat pad of its tip. Injector tip: the lowest 2 cm, 2.5 cm across, ending in a flat pad. Body: from 2 cm to 16 cm, a thick round tube with rounded edges. Cap: the top 5 cm, slightly wider than the body, its edge overlapping the body. Window: on the front of the body, 7 cm tall and 1 cm wide, from 5 cm to 12 cm height, orange liquid behind it.",
+  "iso_en": "The upright pen with its orange window on the front visible from the front-right, the dark cap on top and the orange tip at the bottom.",
   "fix_ru": "только раскладка",
-  "check_en": "one straight thick body with the dark cap on top; the orange window only on the front; no needle, no plunger"
+  "check_en": "one straight thick body with the dark safety cap on top and a short narrower orange tip with a flat pad at the bottom; the orange window only on the front; no needle, no plunger"
  },
  {
   "id": "med_army_kit",
@@ -3263,7 +3263,7 @@
    "one row of exactly ten bony spikes along the middle of the back",
    "one short piece of thick light twine: tied once around the head just behind the gills, its ends joined in one loop straight above the snout"
   ],
-  "proportions": "width : depth : height = 16 : 6 : 50. The fish is the lower 85 percent of the height, the twine loop is the rest. Snout is one tenth of the length of the fish. Spikes enlarged.",
+  "proportions": "width : depth : height = 16 : 6 : 50. The fish is the lower 85 percent of the height, the twine loop is the rest. Snout is one tenth of the length of the fish. Spikes enlarged. Fish body and fins wide: overall width one third of the height, leave clear margin above the twine loop and below the tail; skin muted smoked golden-brown, not orange. The fish body itself is thick and deep: with its fins the fish is one third as wide as it is tall. The twine is tied around the neck below the eyes, behind the gill covers, not around the snout. Exactly ten spikes, none on the tail. Glossy smoked fish skin, not carved wood.",
   "tones": [
    "golden belly and pale twine",
    "brown back and fins",
@@ -3321,7 +3321,7 @@
    "one narrow faintly luminous pale silvery ring around the short neck, no light around the object",
    "one light brown cork stopper in the neck, on top"
   ],
-  "proportions": "width : depth : height = 15 : 10 : 21. The round body is the lower 70 percent. The silvery ring is half as high as the neck.",
+  "proportions": "width : depth : height = 15 : 10 : 21. The round body is the lower 70 percent. The silvery ring is half as high as the neck. The flask is thick and plump: its depth front to back is two thirds of its width (15 cm wide, 10 cm deep), the right side of the body clearly visible as a wide rounded band, not a thin flat disc.",
   "tones": [
    "cork stopper",
    "near-black flask",
@@ -3573,7 +3573,7 @@
    "exactly three dark steel hand tools inside the roll, only their ends stick out of the right end: one open-end wrench, one flat screwdriver blade, one small hammer head",
    "one small round yellow oil can with a cone top and one thin straight spout pointing up, standing on the ground against the front of the roll near its left end"
   ],
-  "proportions": "width : depth : height = 36 : 18 : 15. The roll is 12 thick and 29 long, the tool ends add 7 at the right. The oil can body is 6 wide and half as high as the roll; the tip of its spout is the highest point, a little above the roll.",
+  "proportions": "width : depth : height = 36 : 18 : 15. The roll is 12 thick and 29 long, the tool ends add 7 at the right. The oil can body is 6 wide and half as high as the roll; the tip of its spout is the highest point, a little above the roll. No straps, no buckles, no rivets: the cloth roll holds by its own tight wrap only.",
   "tones": [
    "cloth",
    "steel tools",
@@ -3635,11 +3635,11 @@
    "one battered tablet in the centre of the front: rounded warm-white plastic case, one chipped corner at the top left, dull blue unlit screen",
    "one dark circuit board behind the tablet, slightly larger, forming the back, exactly three large flat square chips in a row on its back",
    "exactly two vertical bands of dark tape wound around the tablet and the board, one near the left end and one near the right end, beside the screen and not over it",
-   "one rectangular frame of flat duralumin strips around the edge of the board, one large round rivet at each of the four corners on the front",
+   "one rectangular rim of flat duralumin strips around the edge of the board, one large round rivet at each of the four corners on the front",
    "exactly two thick dark insulated electric wires, one from the left edge and one from the right edge of the board, each a short loop ending in one large metal alligator clip that bites the frame on the same side",
    "one short straight dark antenna rod fixed to the top of the frame at the right, pointing up"
   ],
-  "proportions": "width : depth : height = 28 : 6 : 28 with wires and antenna. The body with the frame is 24 wide and 17 high, the wire loops add 2 on each side, the antenna adds 11 on top. The screen is more than half of the front.",
+  "proportions": "width : depth : height = 28 : 6 : 28 with wires and antenna. The body with the frame is 24 wide and 17 high, the wire loops add 2 on each side, the antenna adds 11 on top. The screen is more than half of the front. No chips on the front: the front shows only the tablet inside the frame. The frame is a wide low rectangle, 24 wide and 17 high, the tablet nearly fills it. The antenna is long, two thirds of the frame height.",
   "tones": [
    "white case and pale duralumin",
    "circuit board",
@@ -3680,7 +3680,7 @@
   "conflicts": "3.8: планшет «битый», но экран «трескается ниже 25%» прочности. Взято: побит корпус, крупной трещины экрана в исходном виде нет — она приходит маской износа.",
   "note": "Провода — два: герой подключает «крокодилы» двумя руками; число в документе не задано. Размер выведен: планшет 7″ ≈ 18,5 × 11 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно. Провода закреплены «крокодилами» за рамку по бокам, чтобы не закрывали экран. Три микросхемы на обороте — чтобы плата узнавалась, число выбрано нами.",
   "function_en": "A homemade hacking tablet: the hero unclips the two alligator clips from the frame, clips them onto the contacts of a lock or terminal and holds the tablet while the screen lights up. Shown switched off, both clips biting the frame.",
-  "layout_en": "Overall 28 cm wide, 6 cm front to back, 28 cm tall, standing upright on the bottom edge of its frame, the screen facing the front. Board and frame: 24 cm wide, 17 cm tall, the board at the back, the light frame strips around its edge with a rivet at each front corner. Tablet: on the front of the board, centred, about 20 x 13 cm, screen taking most of it, chipped corner at the top left. Tape bands: two, vertical, around the tablet and board, 2 cm from the left and right ends of the tablet, beside the screen. Wires: one leaves the left edge of the board at mid-height, loops 2 cm out and its clip bites the left frame strip lower down; the same mirrored on the right. Antenna: a straight rod 11 cm tall on the top strip of the frame, 3 cm from the right end.",
+  "layout_en": "Overall 28 cm wide, 6 cm front to back, 28 cm tall, standing upright on the bottom edge of its frame, the screen facing the front. Board and frame: 24 cm wide, 17 cm tall, the board at the back, the light rim strips around its edge with a rivet at each front corner. Tablet: on the front of the board, centred, about 20 x 13 cm, screen taking most of it, chipped corner at the top left. Tape bands: two, vertical, around the tablet and board, 2 cm from the left and right ends of the tablet, beside the screen. Wires: one leaves the left edge of the board at mid-height, loops 2 cm out and its clip bites the left rim strip lower down; the same mirrored on the right. Antenna: a straight rod 11 cm tall on the top strip of the rim, 3 cm from the right end.",
   "iso_en": "The dull blue screen in the white tablet faces the front, seen at an angle from the right, with the tape bands, both wire loops and clips and the antenna on top at the right visible.",
   "fix_ru": "только раскладка",
   "check_en": "the screen faces the front and is not covered by tape or wires; exactly two tape bands beside the screen; exactly two wires, one per side, each clip biting the frame on its own side; antenna on top at the right; three chips on the back"
@@ -3893,14 +3893,15 @@
    0.014,
    0.08
   ],
-  "summary_ru": "Пластина чёрного стекла с прорезью-зрачком посередине и тонкими белыми линиями.",
+  "summary_ru": "Пластина чёрного стекла с прорезью-зрачком в белом кольце и тонкими белыми линиями.",
   "what_en": "Smooth flat plate of black glass used as an access key, standing upright with its face to the viewer",
   "parts": [
    "one thin rectangular plate of polished black glass, long side horizontal, perfectly even edges, plain back",
    "one narrow vertical slit cut right through the centre of the plate, pointed at the top and bottom like a cat pupil",
-   "exactly four straight thin white lines on the front, horizontal, two at the left and two at the right of the slit, one above the other, from near the slit to near the plate edge, flush with the glass, not glowing"
+   "exactly four straight thin white lines on the front, horizontal, two at the left and two at the right of the slit, one above the other, from just outside the ring to near the plate edge, flush with the glass, not glowing",
+   "one thin white ring around the slit on the front, flush with the glass, the slit inside it like a pupil, not glowing"
   ],
-  "proportions": "width : depth : height = 13 : 1.4 : 8. The slit is 60 percent of the height, its widest place is a tenth of the plate width.",
+  "proportions": "width : depth : height = 13 : 1.4 : 8. The slit is 60 percent of the height, its widest place is a tenth of the plate width. The ring is three quarters of the plate height across.",
   "tones": [
    "white lines",
    "black glass",
@@ -3910,17 +3911,19 @@
   "forbid": [
    "red lines",
    "glow",
-   "ring",
    "screen",
    "rubber",
    "metal frame",
    "cord",
-   "hole for a cord"
+   "hole for a cord",
+   "metal ring",
+   "thick raised ring",
+   "key ring"
   ],
   "views": {
-   "front": "black plate, vertical pupil slit in the centre, two horizontal white lines at the left of it and two at the right",
+   "front": "black plate, vertical pupil slit in the centre inside one thin white ring, two horizontal white lines at the left of it and two at the right",
    "right": "very thin plain black vertical edge",
-   "back": "plain black plate with the same slit in the centre, no white lines",
+   "back": "plain black plate with the same slit in the centre, no ring, no white lines",
    "left": "very thin plain black vertical edge"
   },
   "materials": [
@@ -3931,10 +3934,10 @@
   ],
   "note": "Рисунок и число белых линий не заданы: четыре, симметрично. Размер выведен: карта 8,6 × 5,4 см, ×1,5 («Каталог» 1.5). Ради четырёх видов вещь стоит лицом к зрителю; в игре её кладут как нужно.",
   "function_en": "A black glass key plate: the hero holds it by the edges and lays it flat on the reader of a level 4 bunker door, its white lines light up. Shown standing upright, face to the front.",
-  "layout_en": "Overall 13 cm wide, 1.4 cm thick, 8 cm tall, standing upright on its long bottom edge on the ground, face to the front. Slit: through the centre of the plate, 4.8 cm tall, 1.3 cm at its widest, pointed at both ends. White lines: four, thin, horizontal, flush; two at the left of the slit at 3 cm and 5 cm height, from 1 cm beside the slit to 1 cm from the left edge; the same two at the right.",
-  "iso_en": "The black plate seen at an angle from the right, the pupil slit through its centre and the four white lines on the front clearly visible.",
+  "layout_en": "Overall 13 cm wide, 1.4 cm thick, 8 cm tall, standing upright on its long bottom edge on the ground, face to the front. Slit: through the centre of the plate, 4.8 cm tall, 1.3 cm at its widest, pointed at both ends. White ring: 6 cm across, line 0.3 cm wide, centred on the slit, flush, on the front only. White lines: four, thin, horizontal, flush; two at the left of the slit at 3 cm and 5 cm height, from 0.5 cm outside the ring to 0.7 cm from the left edge; the same two at the right.",
+  "iso_en": "The black plate seen at an angle from the right, the pupil slit inside the thin white ring and the four white lines on the front clearly visible.",
   "fix_ru": "только раскладка",
-  "check_en": "one pupil slit through the centre; exactly four thin white lines on the front, two each side of the slit; plain back; no hole, no cord"
+  "check_en": "one pupil slit through the centre inside one thin flush white ring; exactly four thin white lines on the front, two each side of the slit; plain back; no hole, no cord"
  },
  {
   "id": "key_core",
@@ -4263,7 +4266,7 @@
    "one thick copper winding around the middle of the cylinder, exactly eight large clean horizontal turns, its ends hidden",
    "exactly two identical insulators of smooth light ceramic, undamaged, each with exactly three wide round ribs, one on the top end and one on the bottom end; the module stands on the lower one"
   ],
-  "proportions": "height is 1.65 times the diameter of the winding. The winding is the middle half of the height, each steel band a twentieth, each insulator a fifth. Insulators are narrower than the winding.",
+  "proportions": "height is 1.65 times the diameter of the winding. The winding is the middle half of the height, each steel band a twentieth, each insulator a fifth. Insulators are narrower than the winding. Squat module: total height only 1.65 times the winding diameter; exactly eight copper turns; each insulator one fifth of the height.",
   "tones": [
    "ceramic insulators",
    "steel cylinder",
@@ -4960,7 +4963,8 @@
    "«Каталог» 4.2: колёса, руль, подвеска, trunk",
    "«Каталог» 1.5: машины ×1,4–1,5",
    "«Схема» 16: 20 стали, 2 каркаса II, 2 привода II, 4 колеса, 4 гермомеханизма",
-   "«Вылазки» 8: багажник на 10 ячеек"
+   "«Вылазки» 8: багажник на 10 ячеек",
+   "Разбор механизма 2 (решение «Дизайна и баланса» 2026-12-13): топливо; двигатель, бак, коробка и цепь — привод II; 8 блоков каркасов II — косынки"
   ],
   "family": "salvage",
   "kind": "vehicle",
@@ -4969,18 +4973,21 @@
    4.2,
    2.0
   ],
-  "summary_ru": "Самодельный багги из стальных труб на четырёх разных колёсах со свалки. Примета — вместо руля жёлто-чёрный штурвал гермодвери; сзади багажник-корзина. За сиденьем, под корзиной, открытый мотор.",
+  "summary_ru": "Самодельный багги из стальных труб на четырёх разных колёсах со свалки. Примета — вместо руля жёлто-чёрный штурвал гермодвери; сзади багажник-корзина, под ней открытый бензиновый мотор с коробкой и цепью на заднюю ось.",
   "what_en": "Homemade off-road buggy built from steel tubes, empty and parked, front wheels straight",
   "parts": [
    "one open frame welded from thick bent tubes of light steel: a low flat floor narrowing between the front wheels, and one open arch over the seat in the middle; the sides open between the arch legs",
+   "exactly eight thick light grey concrete gusset blocks with dark bolts in the frame tube joints: at the four feet of the arch and the four basket legs",
    "exactly four mismatched wheels with dark tyres, one at each corner, each with its own steel rim: front right a flat plain disc, back right a disc with five round holes, front left four wide spokes, back left a deep plain bowl",
-   "exactly four open steel suspension arms, one between the frame and each wheel hub",
-   "one steering wheel in front of the seat: a round bunker door handwheel with yellow and black stripes on its rim, on one steering column tube running forward and down to the front of the frame",
-   "one thin steel tie rod across the front, from the lower end of the steering column to both front wheel hubs",
+   "exactly four open steel suspension arms, one from the frame to each wheel, each with one short coil spring up to the frame",
+   "one steering wheel in front of the seat: a round bunker door handwheel with yellow and black stripes on its rim, on one column tube running forward and down to the front of the frame",
+   "one thin tie rod across the front, from the foot of the column to both front hubs",
    "one plain dark seat in the centre, facing the front",
-   "one open engine, a simple compact block of dark metal, on the frame floor behind the seat, under the basket",
-   "exactly two short steel drive shafts from the back end of the engine straight out left and right to the two back wheel hubs",
-   "one open basket trunk of steel tubes at the back, above the engine, empty, on four tube legs standing on the frame"
+   "one small petrol engine with a finned cylinder on the floor behind the seat, under the basket",
+   "one boxy steel gearbox behind the engine, a small toothed sprocket on its right side",
+   "one straight rear axle joining the two back hubs, a large toothed sprocket on it, one thick drive chain from the small sprocket to the large one",
+   "one flat dull steel fuel tank with a round filler cap between the seat and the engine, one thin dark hose into the engine",
+   "one empty open basket trunk of steel tubes at the back, above the engine, on four tube legs"
   ],
   "proportions": "width : length : height = 2.4 : 4.2 : 2. Low and wide, wheels stand outside the frame at the four corners, wheel diameter about 40 percent of the height. The handwheel is oversized, a quarter of the width. The basket is the back quarter of the length.",
   "tones": [
@@ -5002,7 +5009,9 @@
    "engine in front of the seat",
    "weapons",
    "cargo",
-   "driver"
+   "driver",
+   "electric motors",
+   "drive shafts"
   ],
   "separate": [
    "добыча в корзине, пыль, дым — в игре",
@@ -5023,37 +5032,43 @@
    },
    {
     "node": "arm_fl, arm_fr, arm_rl, arm_rr",
-    "what": "подвеска ходит"
+    "what": "рычаги подвески качаются на раме, пружины сжимаются"
    },
    {
-    "node": "shaft_rl, shaft_rr",
-    "what": "приводные валы вращаются и качаются вместе с задними рычагами"
+    "node": "rear_axle",
+    "what": "задняя ось с большой звёздочкой крутится вместе с задними колёсами и качается на задних рычагах"
+   },
+   {
+    "node": "sprocket_out, chain",
+    "what": "звёздочка коробки крутится и тянет цепь"
    }
   ],
   "points": [
    "trunk",
    "seat"
   ],
-  "conflicts": "«Каталог» 3.10 даёт 4,2 × 2,4 × 2 как длину × ширину × высоту; здесь порядок ширина × глубина × высота.",
-  "note": "Вид утверждён пользователем 2026-12-08. 3.10: «отдельное ТЗ на каждую машину — потом, здесь только образ». Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Сиденье одно: в документе одна точка seat. Рама над сиденьем поднята дугой — выбрано нами, в документе только «из стальных труб». Имена узлов подвески тоже предложены. Диски колёс и трубка под штурвалом описаны нами: «разномастные» надо рисовать одинаково на всех видах, а штурвалу нужна опора.",
+  "conflicts": "«Каталог» 3.10 даёт 4,2 × 2,4 × 2 как длину × ширину × высоту; здесь порядок ширина × глубина × высота. «Схема» 8: привод II — сталь, провода, сервопривод; по решению разбора 2026-12-13 на багги это двигатель, бак, коробка и цепь, сервоприводы и провода не показаны.",
+  "note": "Вид утверждён пользователем 2026-12-08. 3.10: «отдельное ТЗ на каждую машину — потом, здесь только образ». Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Сиденье одно: в документе одна точка seat. Рама над сиденьем поднята дугой — выбрано нами, в документе только «из стальных труб». Имена узлов подвески тоже предложены. Диски колёс и трубка под штурвалом описаны нами: «разномастные» надо рисовать одинаково на всех видах, а штурвалу нужна опора. Разбор механизма (2026-12-13): машина на топливе («Мир» 4); двигатель, бак, коробка и цепь и есть 2 привода II, электромоторы убраны; 8 блоков каркасов II (по 4 на каркас, «Схема» 8) — косынки на стыках рамы. Одна цепь, поэтому сзади сплошная ось на двух рычагах.",
   "materials": [
    "clean_steel",
    "rubber",
    "cast_iron",
    "dark_plastic",
-   "yellow_paint"
+   "yellow_paint",
+   "cable",
+   "concrete"
   ],
   "views": {
    "front": "open frame with the arch in the middle, striped handwheel in front of the seat, one front wheel at the left edge and a different one at the right edge, engine and basket mostly hidden behind the seat",
-   "right": "front at the left: front wheel with the flat plain rim, handwheel, seat under the arch, then at the right the engine with the basket above it and the back wheel with five round holes in the rim",
-   "back": "empty basket in the middle with the dark engine under it, one back wheel at the left edge and a different one at the right edge, arch rising behind the basket",
-   "left": "front at the right: front wheel with the four-spoke rim, handwheel, seat under the arch, then at the left the engine with the basket above it and the back wheel with the deep bowl rim"
+   "right": "front at the left: front wheel with the flat plain rim, handwheel, seat under the arch, fuel tank with its cap, then at the right the engine and gearbox with the basket above, the chain running back to the large sprocket, the back wheel with five round holes in the rim",
+   "back": "empty basket in the middle with the engine and gearbox under it, one rear axle from wheel to wheel with its sprocket and chain, arch rising behind the basket",
+   "left": "front at the right: front wheel with the four-spoke rim, handwheel, seat under the arch, fuel tank, then at the left the engine and gearbox with the basket above and the back wheel with the deep bowl rim"
   },
-  "function_en": "A one-seat scrap buggy: the hero climbs in from the side between the arch legs, sits in the seat facing the nose and steers with the bunker door handwheel; its column turns a tie rod that turns both front wheels. The engine behind the seat drives the two back wheels through two short drive shafts. Loot goes into the open basket on the back. Shown parked, empty, front wheels straight.",
-  "layout_en": "Footprint 2.4 m left to right by 4.2 m front to back, the nose to the front. Wheels: 0.8 m across, outside the frame at the four corners, axle centres 0.5 m from the front and from the back, hubs at 0.4 m; each joined to the frame by its own suspension arm. Frame floor: at 0.4 m from 0.3 m to 3.9 m back, 1.4 m wide, narrowed to 1.0 m between the front wheels so they can steer. Arch: its legs on the floor sides at 1.3 m and 2.5 m back, top at 2.0 m over the seat; both sides open between the legs. Seat: 1.7-2.3 m back, cushion at 0.6 m, back up to 1.2 m. Handwheel: 0.6 m across, centre 1.1 m high and 1.4 m back, tilted towards the seat, within arm's reach of the seated hero and above his knees; its column tube runs forward and down to the frame front at 0.4 m back. Tie rod: just behind the front axle line at hub height, from the column foot to both front hubs. Engine: about 0.7 x 0.6 x 0.45 m on the floor at 3.0-3.7 m back, its back end on the back axle line; two drive shafts at hub height from it to the back hubs. Basket: from 3.15 to 4.2 m back, 1.4 m wide, floor at 1.0 m just above the engine top, tube sides 0.4 m high, four tube legs down to the frame floor.",
-  "iso_en": "The buggy nose to the front-right: the striped handwheel and the seat under the open arch, the engine and the empty basket behind it, the front-right flat disc wheel and the back-right holed wheel clearly visible.",
-  "fix_ru": "Штурвал не был связан с колёсами, мотор — с колёсами, мотор стоял почти весь перед корзиной, а штурвал в 0,8 м от плеча сидящего. Добавлены рулевая колонка и поперечная тяга к передним ступицам, два приводных вала от мотора к задним ступицам; мотор сдвинут под корзину (3,0–3,7 м), штурвал и сиденье сближены (0,5 м до обода), рама сужена между передними колёсами под поворот, бока между стойками дуги открыты для посадки.",
-  "check_en": "the handwheel sits on a column joined to the frame front and a tie rod joins both front hubs; two drive shafts go from the engine to the back hubs; the engine is under the basket behind the seat; four different wheel rims; the sides are open between the arch legs"
+  "function_en": "A one-seat scrap buggy running on fuel: the hero climbs in from the side between the arch legs, sits facing the nose and steers with the bunker door handwheel; its column moves a tie rod that turns both front wheels. Fuel poured through the cap goes by a hose from the tank to the petrol engine behind the seat; the engine turns the gearbox, the gearbox sprocket pulls the chain, the chain turns the rear axle with both back wheels. The back arms swing with the axle on coil springs. Loot goes into the open basket on the back. Shown parked, empty, front wheels straight.",
+  "layout_en": "Footprint 2.4 m left to right by 4.2 m front to back, the nose to the front. Wheels: 0.8 m across, outside the frame at the four corners, axle centres 0.5 m from the front and from the back, hubs at 0.4 m. Frame floor: at 0.4 m from 0.3 m to 3.55 m back, 1.4 m wide, narrowed to 1.0 m between the front wheels so they can steer. Arch: its four feet on the floor sides at 1.3 m and 2.5 m back, top at 2.0 m over the seat; both sides open. Seat: 1.7-2.3 m back, cushion at 0.6 m, back up to 1.2 m. Handwheel: 0.6 m across, centre 1.1 m high and 1.4 m back, tilted towards the seat; its column runs forward and down to the floor at 0.6 m back. Tie rod: just behind the front axle line at hub height. Fuel tank: about 0.5 x 0.3 x 0.25 m on the floor at 2.45-2.75 m back, cap on top. Engine: about 0.45 x 0.4 x 0.4 m on the floor at 2.85-3.25 m back. Gearbox: at 3.25-3.5 m back, its sprocket 0.2 m across. Rear axle: at hub height 3.7 m back, just behind the floor end, its sprocket 0.35 m across in line with the small one. Back arms: from pivots on the frame beside the gearbox back to the axle. Basket: from 3.15 to 4.2 m back, 1.4 m wide, floor at 1.0 m above the engine, sides 0.4 m high, four tube legs down to the frame floor.",
+  "iso_en": "The buggy nose to the front-right: the striped handwheel and the seat under the open arch, the fuel tank, the engine, gearbox and chain under the empty basket, the front-right flat disc wheel and the back-right holed wheel clearly visible.",
+  "fix_ru": "Штурвал не был связан с колёсами, мотор — с колёсами, мотор стоял почти весь перед корзиной, а штурвал в 0,8 м от плеча сидящего. Добавлены рулевая колонка и поперечная тяга к передним ступицам, два приводных вала от мотора к задним ступицам; мотор сдвинут под корзину (3,0–3,7 м), штурвал и сиденье сближены (0,5 м до обода), рама сужена между передними колёсами под поворот, бока между стойками дуги открыты для посадки. Достроить (разбор 2026-12-13): два электромотора с сервоприводами и два вала убрать; за сиденьем поставить бензиновый двигатель с ребристым цилиндром, за ним коробку со звёздочкой на правом боку, цепь на большую звёздочку новой сплошной задней оси (пол кончается перед осью); отдельный плоский бак с крышкой между сиденьем и двигателем и шланг к двигателю, крышку с мотора снять; 8 серых косынок-блоков с двумя болтами — у четырёх ног дуги и под четырьмя ногами корзины; по пружине на каждый рычаг.",
+  "check_en": "the handwheel sits on a column joined to the frame front and a tie rod joins both front hubs; a petrol engine with a finned cylinder, a gearbox behind it and one chain to the sprocket on a straight rear axle; no electric motors; a fuel tank with a filler cap and a hose to the engine; eight gusset blocks in the frame joints; four different wheel rims; open sides between the arch legs; a spring on each arm; an empty basket above the engine."
  },
  {
   "id": "veh_rover",
@@ -5081,11 +5096,12 @@
    "one boxy cab at the front, flat duralumin sheets with large round rivets; flat dark windows: one wide on the front and one in each side door; one door on each side behind the front wheel, hinged at its front edge, shown by its gap line, one small step plate under it",
    "one boxy closed cargo trunk of the same riveted duralumin right behind the cab, lower than the cab, no windows; its back is one big door hinged on the left edge, shown by its gap line",
    "one straight dark alloy steel chassis frame under the cab and the trunk",
-   "four deep wheel arches cut into the lower body sides, larger than the tyres",
-   "open suspension at each wheel, seen from the right and left sides: one thick dark alloy steel arm from a pivot on the chassis frame between the two wheels along the side to the hub, and one thick light hydraulic cylinder standing in the gap between the tyres, from the arm up to the body side",
+   "four round wheel arches cut out of the lower body edge above the tyres, larger than the tyres",
+   "open suspension at each wheel, seen from the right and left sides: one thick dark alloy steel arm from a pivot on the chassis frame between the two wheels, under the body edge, to the inner side of the hub, never crossing the tyre, and one thick light hydraulic cylinder standing in the gap between the tyres, from the arm up to the body side",
    "exactly two short light hydraulic steering cylinders under the front, one from the chassis to each front hub",
    "exactly four thick dark flexible cables, each from the body side down to one hub in a slack loop",
-   "exactly four identical yellow power units with black stripes, simple boxes, in one row from left to right on the cab roof"
+   "one round steel fuel filler cap on a short neck, on the right side of the body between the cab door and the rear wheel arch",
+   "exactly four identical yellow power modules, a band of black diagonal stripes along the bottom of the front of each, two black handles on top of each, in one row from left to right on the cab roof"
   ],
   "proportions": "width : length : height = 4.1 : 7.3 : 4.07. Width is measured over the tyres; cab and trunk are 3 wide, above and between the wheels. The cab roof is at 85 percent of the total height, the yellow units are the rest. Wheel diameter is 1.9, tyres are very wide. Cab and trunk are each half of the length; the trunk top is at two thirds of the total height.",
   "tones": [
@@ -5110,10 +5126,10 @@
    "hydraulic cylinder passing through a tyre"
   ],
   "views": {
-   "front": "cab with one wide windscreen, front tyres at the left and right edges inside their arches, steering cylinders low between them, four yellow units side by side on the roof; trunk hidden behind the cab",
-   "right": "cab at the left with the door gap line and its window behind the front wheel, lower trunk at the right, two big wheels in their arches, the two arms meeting the chassis between the wheels and the two hydraulic cylinders standing between the tyres, cables looping down to the hubs, yellow units as one box above the cab",
-   "back": "the big trunk door with its gap line, rear tyres at the left and right edges, upper part of the plain cab back above the trunk, four yellow units side by side on the roof",
-   "left": "lower trunk at the left, cab at the right with the door gap line and its window behind the front wheel, two big wheels in their arches, two arms and two hydraulic cylinders between the tyres, cables looping down to the hubs, yellow units as one box above the cab"
+   "front": "cab with one wide windscreen, front tyres at the left and right edges inside their arches, steering cylinders low between them, four yellow modules side by side on the roof; trunk hidden behind the cab",
+   "right": "cab at the left with the door gap line and its window behind the front wheel, lower trunk at the right, two big wheels in their arches, the two arms meeting the chassis between the wheels and the two hydraulic cylinders standing between the tyres, cables looping down to the hubs, yellow modules as one box above the cab, round fuel cap behind the cab door",
+   "back": "the big trunk door with its gap line, rear tyres at the left and right edges, upper part of the plain cab back above the trunk, four yellow modules side by side on the roof",
+   "left": "lower trunk at the left, cab at the right with the door gap line and its window behind the front wheel, two big wheels in their arches, two arms and two hydraulic cylinders between the tyres, cables looping down to the hubs, yellow modules as one box above the cab"
   },
   "materials": [
    "duralumin",
@@ -5159,12 +5175,15 @@
   ],
   "variants": "Состояние «с экранированием» — veh_rover_shield поверх этой же модели.",
   "conflicts": "3.10: задание «около 7 × 3,5 × 3,2», там же решённые габариты — 4,1 × 7,3 в плане, крыша кабины 3,45 м, силовые модули 4,07 м. Взяты решённые: под них рассчитан проём гаража 2 (не ниже 4,35 м).",
-  "note": "3.10: «отдельное ТЗ на каждую машину — потом». Вид багажника не описан: взят ящик из того же дюраля. Фар, лестниц и дверных ручек в документе нет — не рисуем. Колёса ≈ 1,9 м по образцу шин низкого давления. Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Рама под кузовом добавлена в описание, чтобы рычагам подвески было на чём держаться (в рецепте — 2 каркаса III). Окна в документе не описаны: одно спереди и по одному на боках, чтобы кабина узнавалась.",
-  "function_en": "A big all-terrain vehicle on low-pressure tyres: the hero climbs the step and opens the side door into the cab to drive; loot goes in through the big back door of the cargo trunk. The roof power units feed a drive unit in each hub through flexible cables that loop down to the hubs, so they bend when the suspension moves. Each wheel hangs on an arm hinged to the chassis between the wheels and is held by a hydraulic cylinder; the front wheels are turned by two steering cylinders and have room in deep wheel arches. Shown parked, empty, front wheels straight, doors closed.",
-  "layout_en": "Footprint 4.1 m left to right by 7.3 m front to back, the cab at the front. Tyres: 1.9 m across and 0.55 m wide, standing outside the body sides at the four corners, axle centres 1.3 m and 6.0 m from the front, hubs at 0.95 m. Chassis frame: 1.8 m wide, at 0.7-0.9 m height along the whole length. Body: 3.0 m wide, centred, its floor at 1.0 m. Wheel arches: around each tyre, 0.25 m clear of it, cut 0.5 m into the body sides and up to 2.15 m. Cab: the front 3.65 m, roof at 3.45 m; wide windscreen on the front. Doors: one on each side from 2.6 to 3.5 m back, from the floor to 2.9 m, hinged at the front edge, window in the upper half; a step plate at 0.55 m under each. Trunk: the back 3.65 m, joined to the cab, top at 2.7 m; the whole back is one door hinged on the left edge. Suspension: the front arms run from the front hubs back to pivots on the frame at 2.5 m back, the rear arms from the rear hubs forward to pivots at 4.8 m back, both at 0.8-1.0 m height under the body edge. Hydraulic cylinders: one just behind each front tyre at 2.4 m back and one just in front of each rear tyre at 4.9 m back, from the arm up to a bracket on the body side at 2.0 m. Steering cylinders: under the front, from the frame to the front hubs. Cables: from the body side above each arch down to its hub in a slack loop. Power units: four boxes in one row left to right on the cab roof, about 0.7 m wide, 1.2 m deep, 0.6 m tall, tops at 4.07 m, 0.1 m gaps.",
+  "note": "3.10: «отдельное ТЗ на каждую машину — потом». Вид багажника не описан: взят ящик из того же дюраля. Фар, лестниц и дверных ручек в документе нет — не рисуем. Колёса ≈ 1,9 м по образцу шин низкого давления. Узлы колёс и руля «Каталог» называет словами; латинские имена предложены. Рама под кузовом добавлена в описание, чтобы рычагам подвески было на чём держаться (в рецепте — 2 каркаса III). Окна в документе не описаны: одно спереди и по одному на боках, чтобы кабина узнавалась. Разбор механизма (2026-12-13): топливо — «Мир» 4: крышка заливной горловины; силовые модули — эталон `part_power` («Одинаковые вещи одинаковы»).",
+  "function_en": "A big all-terrain vehicle on low-pressure tyres: the hero climbs the step and opens the side door into the cab to drive; loot goes in through the big back door of the cargo trunk, fuel through the cap on the right side. The roof power modules feed a drive unit in each hub through flexible cables that loop down to the hubs, so they bend when the suspension moves. Each wheel hangs on an arm hinged to the chassis between the wheels and is held by a hydraulic cylinder; the front wheels are turned by two steering cylinders and have room in deep wheel arches. Shown parked, empty, front wheels straight, doors closed.",
+  "layout_en": "Footprint 4.1 m left to right by 7.3 m front to back, the cab at the front. Tyres: 1.9 m across and 0.55 m wide, standing outside the body sides at the four corners, axle centres 1.3 m and 6.0 m from the front, hubs at 0.95 m. Chassis frame: 1.8 m wide, at 0.7-0.9 m height along the whole length. Body: 3.0 m wide, centred, its floor at 1.0 m. Wheel arches: each tyre stands fully outside the body side; above it the lower body edge is cut out in a round arch 0.25 m clear of the tyre, up to 2.15 m. Cab: the front 3.65 m, roof at 3.45 m; wide windscreen on the front. Doors: one on each side from 2.6 to 3.5 m back, from the floor to 2.9 m, hinged at the front edge, window in the upper half; a step plate at 0.55 m under each. Trunk: the back 3.65 m, joined to the cab, top at 2.7 m; the whole back is one door hinged on the left edge. Suspension: the front arms run from the front hubs back to pivots on the frame at 2.5 m back, the rear arms from the rear hubs forward to pivots at 4.8 m back, both at 0.8-1.0 m height under the body edge. Hydraulic cylinders: one just behind each front tyre at 2.4 m back and one just in front of each rear tyre at 4.9 m back, from the arm up to a bracket on the body side at 2.0 m. Steering cylinders: under the front, from the frame to the front hubs. Cables: from the body side just behind each arch down to the inner side of its hub in a slack loop, never in front of the tyre. Fuel cap: on the right side, 3.9 m back, 1.5 m high. Power modules: four in one row left to right on the cab roof, about 0.7 m wide, 1.2 m deep, 0.6 m tall, tops at 4.07 m, 0.1 m gaps.",
   "iso_en": "The vehicle nose to the front-right: the riveted cab with its windscreen and right window, the lower trunk behind it, both right tyres with their arms and cylinders and the four yellow units on the roof all visible.",
-  "fix_ru": "Передние шины стояли вплотную к кузову без арок — при повороте врезались бы в кабину; гидроцилиндр шёл «от рычага вверх над колесом», то есть сквозь шину; не было привода колёс, руля, двери кабины и входа в багажник. Добавлены глубокие арки, рычаги на шарнирах рамы между колёсами, цилиндры стоят в промежутке между шинами (напоказ), мотор-ступицы с гибкими кабелями петлёй, два рулевых цилиндра (итого 6 гидравлик — как в рецепте), по двери со ступенькой на каждом боку и задняя дверь багажника.",
-  "check_en": "tyres stand in deep arches with clearance all around; on each side two arms hinged between the wheels and two hydraulic cylinders standing between the tyres, none crossing a tyre; one side door with a step behind each front wheel; the trunk back is one door; four flexible cables loop down to the hubs; four yellow units in one row on the roof"
+  "fix_ru": "Передние шины стояли вплотную к кузову без арок — при повороте врезались бы в кабину; гидроцилиндр шёл «от рычага вверх над колесом», то есть сквозь шину; не было привода колёс, руля, двери кабины и входа в багажник. Добавлены глубокие арки, рычаги на шарнирах рамы между колёсами, цилиндры стоят в промежутке между шинами (напоказ), мотор-ступицы с гибкими кабелями петлёй, два рулевых цилиндра (итого 6 гидравлик — как в рецепте), по двери со ступенькой на каждом боку и задняя дверь багажника. После картинки (2026-12-13): багажник опустить: верх на 2/3 общей высоты (~2,7 м), ниже крыши кабины; гидроцилиндры подвески перенести на внутреннюю сторону ступиц. Достроить (разбор 2026-12-13): крышку бака на правом борту между дверью кабины и задней аркой; по две чёрные ручки на каждый силовой модуль; проверить заднюю дверь багажника на левых петлях.",
+  "check_en": "tyres stand in deep arches with clearance all around; on each side two arms hinged between the wheels and two hydraulic cylinders standing between the tyres, none crossing a tyre; one side door with a step behind each front wheel; the trunk back is one door; four flexible cables loop down to the hubs; four yellow power modules in one row on the roof; one fuel cap on the right side only",
+  "uses": [
+   "part_power"
+  ]
  },
  {
   "id": "veh_rover_shield",
@@ -5277,63 +5296,63 @@
   "check_en": "the twine crosses once left to right and once front to back, meeting at the knot in the centre of the top; soft folds, no visible clothing, no label"
  },
  {
-  "id": "old_paint_can",
-  "id_new": true,
-  "name": "Банка старой краски",
-  "priority": "—",
-  "status": "ready",
-  "source": [
-   "«Герой» 5.2"
-  ],
-  "kind": "small",
-  "summary_ru": "Закрытая жестяная банка с дужкой и засохшим потёком краски. Открывает случайный редкий цвет.",
-  "family": "oldworld",
-  "size_m": [
-   0.165,
-   0.165,
-   0.19
-  ],
-  "wear": "abandoned",
-  "what_en": "Old closed tin paint can with a dried paint drip",
-  "parts": [
-   "one round can of light bare tin, plain, with a rolled rim at the top and bottom",
-   "one flat round tin lid on top, pressed shut",
-   "one dark steel wire carrying handle, a simple U shape, its two ends fixed to the can on the right and left sides just below the top rim, hanging down against the back",
-   "one large dried white paint drip on the front, from the top rim down to the middle of the can, with a rounded lower end"
-  ],
-  "proportions": "height is 1.15 times the diameter. The drip is a quarter of the can wide. The handle hangs down to the middle of the can.",
-  "tones": [
-   "tin",
-   "wire handle",
-   "white paint drip"
-  ],
-  "forbid": [
-   "open lid",
-   "brush",
-   "label",
-   "wet paint",
-   "puddle",
-   "coloured paint",
-   "spout"
-  ],
-  "materials": [
-   "clean_steel",
-   "paint"
-  ],
-  "variants": "Одна модель; цвет потёка меняется маской в игре.",
-  "views": {
-   "front": "tin can with the lid on top, white drip in the middle from the top rim down, handle visible only as its two ends at the left and right edges",
-   "right": "plain tin side, handle end fixed in the middle under the top rim, wire running down to the right along the back, drip not visible",
-   "back": "plain tin back, wire handle as one U hanging from the left and right edges down to the middle, no drip",
-   "left": "plain tin side, handle end fixed in the middle under the top rim, wire running down to the left along the back, drip not visible"
-  },
-  "note": "Вид утверждён пользователем 2026-12-08. Цвет потёка задаёт игра по маске, в картинке он белый. Размер выведен: банка на 1 л ≈ ⌀ 11 × 12,5 см, ×1,5 («Каталог» 1.5). Дужка опущена назад, чтобы не закрывать потёк.",
-  "function_en": "An old paint can: the hero carries it by the wire handle and prises off the pressed lid to get a random rare paint colour. Shown closed, the handle hanging down against the back.",
-  "layout_en": "Overall 16.5 cm across and 19 cm tall, standing on its flat bottom. Can: rolled rims 1 cm tall at the bottom and at the top. Lid: flat, pressed into the top rim. Handle: a dark wire U, its two ends fixed on the left and right sides 1.5 cm below the top rim, hanging down against the back to about 9.5 cm height. Drip: on the front, centred, 4 cm wide, from the top rim down to about 9 cm height, rounded lower end.",
-  "iso_en": "The front with the white drip and the lid on top visible, the wire handle seen along the back right side.",
-  "fix_ru": "только раскладка",
-  "check_en": "the dried drip on the front from the top rim down to the middle; the wire handle fixed on the left and right below the rim and hanging down the back; flat lid pressed into the top rim"
+ "id": "old_paint_can",
+ "id_new": true,
+ "name": "Банка старой краски",
+ "priority": "—",
+ "status": "ready",
+ "source": [
+  "«Герой» 5.2"
+ ],
+ "kind": "small",
+ "summary_ru": "Закрытая жестяная банка с дужкой и засохшим потёком краски. Открывает случайный редкий цвет.",
+ "family": "oldworld",
+ "size_m": [
+  0.165,
+  0.165,
+  0.19
+ ],
+ "wear": "abandoned",
+ "what_en": "Old closed tin paint can with a dried paint drip",
+ "parts": [
+  "one round can of light bare tin, plain, with a rolled rim at the top and bottom",
+  "one flat round tin lid on top, pressed shut",
+  "one dark steel wire carrying handle, a simple U shape, its two ends fixed to the can on the right and left sides just below the top rim, hanging down against the back",
+  "one large dried white paint drip on the front, from the top rim down to the middle of the can, with a rounded lower end"
+ ],
+ "proportions": "height is 1.15 times the diameter. The drip is a quarter of the can wide. The handle hangs down to the middle of the can.",
+ "tones": [
+  "tin",
+  "wire handle",
+  "white paint drip"
+ ],
+ "forbid": [
+  "open lid",
+  "brush",
+  "label",
+  "wet paint",
+  "puddle",
+  "coloured paint",
+  "spout"
+ ],
+ "materials": [
+  "clean_steel",
+  "paint"
+ ],
+ "variants": "Одна модель; цвет потёка меняется маской в игре.",
+ "views": {
+  "front": "tin can with the lid on top, white drip in the middle from the top rim down, handle visible only as its two ends at the left and right edges",
+  "right": "plain tin side, handle end fixed in the middle under the top rim, wire running down to the right along the back, drip not visible",
+  "back": "plain tin back, wire handle as one U hanging from the left and right edges down to the middle, no drip",
+  "left": "plain tin side, handle end fixed in the middle under the top rim, wire running down to the left along the back, drip not visible"
  },
+ "note": "Вид утверждён пользователем 2026-12-08. Цвет потёка задаёт игра по маске, в картинке он белый. Размер выведен: банка на 1 л ≈ ⌀ 11 × 12,5 см, ×1,5 («Каталог» 1.5). Дужка опущена назад, чтобы не закрывать потёк.",
+ "function_en": "An old paint can: the hero carries it by the wire handle and prises off the pressed lid to get a random rare paint colour. Shown closed, the handle hanging down against the back.",
+ "layout_en": "Overall 16.5 cm across and 19 cm tall, standing on its flat bottom. Can: rolled rims 1 cm tall at the bottom and at the top. Lid: flat, pressed into the top rim. Handle: a dark wire U, its two ends fixed on the left and right sides 1.5 cm below the top rim, hanging down against the back to about 9.5 cm height. Drip: on the front, centred, 4 cm wide, from the top rim down to about 9 cm height, rounded lower end.",
+ "iso_en": "The front with the white drip and the lid on top visible, the wire handle seen along the back right side.",
+ "fix_ru": "только раскладка После картинки (2026-12-13): убрать «камуфляжные» пиксельные пятна: ровная светлая жесть, тёмные стыки, грязь у дна.",
+ "check_en": "the dried drip on the front from the top rim down to the middle; the wire handle fixed on the left and right below the rim and hanging down the back; flat lid pressed into the top rim"
+},
  {
   "id": "cloth_scraps",
   "id_new": true,
@@ -5444,5 +5463,797 @@
   "iso_en": "The blank top of the folded sheet seen from above, the loose edges on the right and the thin front edge visible.",
   "fix_ru": "только раскладка",
   "check_en": "exactly two equal layers; the rounded fold along the whole left edge, the two loose edges slightly apart along the right edge; blank top"
+ },
+ {
+  "id": "seed_potato",
+  "id_new": true,
+  "name": "Семена картофеля",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Каталог» и промпты партии 06, res_seeds: один пакет, рисунок и форма трёх семечек свои у каждой культуры",
+   "«Экономика» 4: семена покупаются у торговца"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.16,
+   0.06,
+   0.22
+  ],
+  "summary_ru": "Тот же пакет, что «Семена» (res_seeds), с клубнем картофеля в белом окне и тремя мелкими клубнями у подножия.",
+  "what_en": "Closed paper seed packet with a picture of a potato tuber on its front, standing upright",
+  "parts": [
+   "one plump paper packet of warm light tan kraft paper, the top folded over into a thick flap",
+   "one large off-white rectangle on the upper half of the front, taking most of the front width",
+   "one large simple painted picture of a single potato tuber inside the rectangle: a lumpy oval light brown potato with a few dark eyes",
+   "one wide muted green band along the whole bottom of the front",
+   "exactly three tiny round light brown seed tubers lying at the foot of the packet, front"
+  ],
+  "proportions": "width : depth : height = 16 : 6 : 22. The off-white rectangle takes half of the front height; the picture fills most of the rectangle.",
+  "tones": [
+   "tan paper and off-white rectangle",
+   "folds and the dark eyes of the potato",
+   "green band and the light brown potato"
+  ],
+  "wear": "working",
+  "forbid": [
+   "letters",
+   "numbers",
+   "glass jar",
+   "sack",
+   "open packet",
+   "real growing plant"
+  ],
+  "materials": [
+   "paper",
+   "food"
+  ],
+  "layout_en": "One packet standing upright on its bottom edge, the front with the picture to the viewer, the folded top up; the three small pieces lie just in front of its foot, touching it, with no ground drawn",
+  "function_en": "A seed packet in the inventory: the potato tuber picture is the only thing that tells it apart from the packets of other crops, so it must read when the icon is 40 pixels",
+  "check_en": "the same tan packet with folded top, off-white rectangle and green bottom band; one big potato tuber picture that is clear even at 40 pixels; exactly three small pieces in front; no letters",
+  "fix_ru": "Только значок.",
+  "note": "Вид пакета списан с готовой картинки res_seeds. Документы форму семечек не задают: взяты три мелких клубня."
+ },
+ {
+  "id": "seed_carrot",
+  "id_new": true,
+  "name": "Семена моркови",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Каталог» и промпты партии 06, res_seeds: один пакет, рисунок и форма трёх семечек свои у каждой культуры",
+   "«Экономика» 4: семена покупаются у торговца"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.16,
+   0.06,
+   0.22
+  ],
+  "summary_ru": "Тот же пакет, что «Семена» (res_seeds), с морковью в белом окне и тремя узкими семечками у подножия.",
+  "what_en": "Closed paper seed packet with a picture of a carrot on its front, standing upright",
+  "parts": [
+   "one plump paper packet of warm light tan kraft paper, the top folded over into a thick flap",
+   "one large off-white rectangle on the upper half of the front, taking most of the front width",
+   "one large simple painted picture of a single carrot inside the rectangle: a thick orange cone lying diagonally, a short green leaf tuft at its wide end",
+   "one wide muted green band along the whole bottom of the front",
+   "exactly three small narrow pointed brown seeds lying at the foot of the packet, front"
+  ],
+  "proportions": "width : depth : height = 16 : 6 : 22. The off-white rectangle takes half of the front height; the picture fills most of the rectangle.",
+  "tones": [
+   "tan paper and off-white rectangle",
+   "folds and shadows",
+   "green band and the orange carrot"
+  ],
+  "wear": "working",
+  "forbid": [
+   "letters",
+   "numbers",
+   "glass jar",
+   "sack",
+   "open packet",
+   "real growing plant"
+  ],
+  "materials": [
+   "paper",
+   "food"
+  ],
+  "layout_en": "One packet standing upright on its bottom edge, the front with the picture to the viewer, the folded top up; the three small pieces lie just in front of its foot, touching it, with no ground drawn",
+  "function_en": "A seed packet in the inventory: the carrot picture is the only thing that tells it apart from the packets of other crops, so it must read when the icon is 40 pixels",
+  "check_en": "the same tan packet with folded top, off-white rectangle and green bottom band; one big carrot picture that is clear even at 40 pixels; exactly three small pieces in front; no letters",
+  "fix_ru": "Только значок.",
+  "note": "Вид пакета списан с готовой картинки res_seeds. Документы форму семечек не задают: взяты три узких остроконечных. Ботва на рисунке — чтобы морковь читалась."
+ },
+ {
+  "id": "dye_raspberry",
+  "id_new": true,
+  "name": "Краситель «Малина»",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 3.2: dye_raspberry, тон #B02E6A, из 5 ягод",
+   "«Герой» 5.2: «красный, малиновый» — 5 ягод"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.18,
+   0.18,
+   0.12
+  ],
+  "summary_ru": "Простая деревянная плошка с горкой малины: краситель малинового цвета.",
+  "what_en": "Small wooden bowl heaped with raspberries",
+  "parts": [
+   "one small shallow round plain bowl of medium warm brown wood with a thick rim",
+   "exactly five big raspberries in the bowl, heaped above the rim: four around and one on top, each made of clear round bumps, deep raspberry crimson pink #B02E6A"
+  ],
+  "proportions": "width : depth : height = 18 : 18 : 12. The bowl is half of the height; each raspberry is one third of the bowl width.",
+  "tones": [
+   "pale pink highlights on the berries",
+   "dark brown bowl and deep shade between the berries",
+   "raspberry crimson pink #B02E6A"
+  ],
+  "wear": "working",
+  "forbid": [
+   "jar",
+   "liquid",
+   "leaf",
+   "branch",
+   "spoon",
+   "pure scarlet colour",
+   "glow"
+  ],
+  "materials": [
+   "wood",
+   "food"
+  ],
+  "layout_en": "The bowl stands on its round base in the usual three-quarter view; the berries are heaped high enough that all five are visible",
+  "function_en": "A dye item in the inventory: the bowl tells it apart from the food berries, the raspberry colour is the colour it unlocks",
+  "check_en": "one wooden bowl; exactly five raspberries heaped above the rim; raspberry crimson pink, not scarlet and not dark blue",
+  "fix_ru": "Только значок.",
+  "note": "Документы задают только название, тон и «5 ягод»; вид предмета не описан. Взята самая простая плошка: отличает краситель от res_berries (тёмные ягоды на листе)."
+ },
+ {
+  "id": "bp_fragment",
+  "id_new": true,
+  "name": "Обрывок чертежа",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Каталог» 3.9, строка «Обрывок чертежа»: рваный кусок синьки, синяя бумага с белыми линиями",
+   "«Голос игры»: обрывок чертежа — фрагмент, кусок схемы"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.16,
+   0.22,
+   0.004
+  ],
+  "summary_ru": "Рваный кусок старой синьки: синяя бумага с белыми линиями схемы, без надписей.",
+  "what_en": "Torn scrap of an old blueprint, a single flat sheet of paper",
+  "parts": [
+   "one flat piece of worn blue paper: two straight outer edges meeting at one corner, two ragged torn edges on the other sides",
+   "one large simple technical drawing in painted white lines on the front: a few thick straight lines and one big circle, running off the torn edges"
+  ],
+  "proportions": "width : height = 16 : 22. The white lines are thick enough to read on a small icon.",
+  "tones": [
+   "white lines",
+   "blue paper and shaded folds",
+   "none, only white and blue"
+  ],
+  "wear": "working",
+  "forbid": [
+   "letters",
+   "numbers",
+   "stamp",
+   "readable writing",
+   "rolled scroll",
+   "whole uncut sheet"
+  ],
+  "materials": [
+   "paper"
+  ],
+  "layout_en": "The scrap lies almost flat, its drawn side up and turned to the viewer, one corner slightly lifted",
+  "function_en": "A blueprint fragment in the inventory, collected in pieces to unlock a recipe",
+  "check_en": "one torn blue sheet with two straight and two ragged edges; white lines only, no letters and no numbers",
+  "fix_ru": "Только значок.",
+  "note": "Один значок на все обрывки: штамп места (цвет по месту) не рисуется. Формы четвертей — записи bp_scrap_a–d. Узор линий документами не задан — взяты прямые и круг."
+ },
+ {
+  "id": "ar_cloth_helm",
+  "id_new": true,
+  "name": "Подшлемник",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 4 и 4.1: названия и id брони",
+   "«Каталог» 3.6, таблица брони, строка «Тканевый, 1»",
+   "«Герой» 4.2: шлем вместо головного убора"
+  ],
+  "family": "salvage",
+  "kind": "small",
+  "size_m": [
+   0.32,
+   0.32,
+   0.34
+  ],
+  "summary_ru": "Стёганый подшлемник-капюшон с толстым валиком по краю.",
+  "what_en": "Quilted padded arming hood, empty, standing upright, standing on its own with nobody inside",
+  "parts": [
+   "one soft close hood of pale unbleached cloth, quilted in wide vertical channels with dark stitching, covering the top, sides and back",
+   "one thick padded roll along the whole face opening on the front",
+   "one small blue cloth patch on the right side"
+  ],
+  "proportions": "Slightly larger than a human head. The padded roll is an eighth of the width thick. Quilt channels are wide, about six from side to side.",
+  "tones": [
+   "unbleached cloth",
+   "stitching",
+   "blue patch"
+  ],
+  "wear": "working",
+  "forbid": [
+   "metal",
+   "cape",
+   "fur",
+   "person",
+   "head inside",
+   "mannequin",
+   "face"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The hood stands upright, its face opening to the front, the blue patch on its right side",
+  "function_en": "Cloth head armour shown as an inventory item, not worn",
+  "check_en": "quilted channels, one thick padded roll around the face opening, one blue patch; no head and no mannequin inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что arm_cloth_head (модель на герое): части те же. "
+ },
+ {
+  "id": "ar_cloth_body",
+  "id_new": true,
+  "name": "Ватник-жилет",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 4 и 4.1: названия и id брони",
+   "«Каталог» 3.6, таблица брони, строка «Тканевый, 1»",
+   "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны"
+  ],
+  "family": "salvage",
+  "kind": "small",
+  "size_m": [
+   0.55,
+   0.35,
+   0.65
+  ],
+  "summary_ru": "Стёганый жилет-ватник с толстыми валиками на плечах.",
+  "what_en": "Sleeveless quilted padded vest, empty, standing on its own with nobody inside",
+  "parts": [
+   "one thick sleeveless vest of pale unbleached cloth, quilted in wide vertical channels with dark stitching on the front, sides and back",
+   "exactly two thick padded rolls, one on top of each shoulder",
+   "one square blue cloth patch on the front, on the viewer's left side of the chest"
+  ],
+  "proportions": "Covers the body from the neck to the hips. Each shoulder roll is as thick as a forearm and gives wide round shoulders.",
+  "tones": [
+   "unbleached cloth",
+   "stitching",
+   "blue patch"
+  ],
+  "wear": "working",
+  "forbid": [
+   "metal plates",
+   "collar",
+   "pockets",
+   "person",
+   "mannequin",
+   "sleeves",
+   "trousers",
+   "hanger"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The vest stands upright, its front to the viewer, a thick roll on each shoulder",
+  "function_en": "Cloth body armour shown as an inventory item, not worn",
+  "check_en": "sleeveless quilted vest; exactly two thick shoulder rolls; one blue patch on the front; nobody inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что arm_cloth_body (модель на герое): части те же. "
+ },
+ {
+  "id": "ar_cloth_boots",
+  "id_new": true,
+  "name": "Бурки",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 4 и 4.1: названия и id брони",
+   "«Каталог» 3.6, таблица брони, строка «Тканевый, 1»",
+   "«Герой» 4.2: ботинки брони вместо обуви"
+  ],
+  "family": "salvage",
+  "kind": "small",
+  "size_m": [
+   0.32,
+   0.3,
+   0.4
+  ],
+  "summary_ru": "Стёганые сапоги-бурки с прошитыми голенищами.",
+  "what_en": "Pair of quilted cloth winter boots standing side by side, toes to the front, empty",
+  "parts": [
+   "exactly two matching soft boots of pale unbleached cloth, left and right",
+   "both shafts quilted all around in about six wide vertical channels each, dark stitching",
+   "one small blue cloth patch on the front of the right boot"
+  ],
+  "proportions": "The shafts reach the middle of the shin. Rounded toes.",
+  "tones": [
+   "unbleached cloth",
+   "stitching",
+   "blue patch"
+  ],
+  "wear": "working",
+  "forbid": [
+   "metal",
+   "laces",
+   "heels",
+   "fur",
+   "person",
+   "legs inside",
+   "trousers"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The two boots stand side by side on their soles, toes to the front",
+  "function_en": "Cloth boots shown as an inventory item, not worn",
+  "check_en": "exactly two quilted boots with high shafts; one blue patch on the right boot; no legs inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что arm_cloth_feet (модель на герое): части те же. "
+ },
+ {
+  "id": "ar_iron_helm",
+  "id_new": true,
+  "name": "Каска с полосами",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 4 и 4.1: названия и id брони",
+   "«Каталог» 3.6, таблица брони, строка «Железный, 1»",
+   "«Герой» 4.2: шлем вместо головного убора"
+  ],
+  "family": "salvage",
+  "kind": "small",
+  "size_m": [
+   0.32,
+   0.36,
+   0.24
+  ],
+  "summary_ru": "Строительная каска, обшитая железными полосами на заклёпках, с гребнем по темени.",
+  "what_en": "Yellow construction hard hat armoured with riveted iron strips, empty, standing on its own with nobody inside",
+  "parts": [
+   "one yellow plastic construction hard hat with a short brim at the front",
+   "dark iron strips riveted over the hat: one around the rim and one down each side, left and right, yellow showing between them",
+   "one raised iron crest along the top from front to back",
+   "about four large round rivets on each strip, on the front and both sides"
+  ],
+  "proportions": "Slightly larger than a human head. The crest is a tenth of the height. Strips are as wide as two fingers.",
+  "tones": [
+   "rubbed edges of the iron",
+   "iron strips",
+   "yellow hat"
+  ],
+  "wear": "working",
+  "forbid": [
+   "visor",
+   "horns",
+   "lamp",
+   "person",
+   "head inside",
+   "mannequin"
+  ],
+  "materials": [
+   "plastic",
+   "iron"
+  ],
+  "layout_en": "The hard hat rests upright on its rim, the brim to the front, the crest running from front to back",
+  "function_en": "Iron head armour shown as an inventory item, not worn",
+  "check_en": "a yellow hard hat clearly visible between dark iron strips; large rivets; one crest from front to back; no head inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что arm_iron_head (модель на герое): части те же. "
+ },
+ {
+  "id": "ar_iron_body",
+  "id_new": true,
+  "name": "Бочковой нагрудник",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 4 и 4.1: названия и id брони",
+   "«Каталог» 3.6, таблица брони, строка «Железный, 1»",
+   "«Герой» 4.2: корпус поверх верха, рукава и воротник одежды видны"
+  ],
+  "family": "salvage",
+  "kind": "small",
+  "size_m": [
+   0.55,
+   0.35,
+   0.6
+  ],
+  "summary_ru": "Нагрудник из стальной бочки: видны рёбра бочки и остаток краски; наплечники из половинок трубы, всё на ремнях.",
+  "what_en": "Breastplate cut from a steel oil drum with two half-pipe shoulder guards, empty, standing on its own with nobody inside",
+  "parts": [
+   "one curved breastplate of dark iron cut from a steel drum on the front, exactly two horizontal drum ribs across it",
+   "one wide band of pale old drum paint across the front, between the ribs",
+   "exactly two shoulder guards made of half pipes, one on each shoulder",
+   "exactly four straps: two over the shoulders, passing under the shoulder guards; two from the sides going around to the back, only their front ends visible"
+  ],
+  "proportions": "Covers the chest and belly. Shoulder guards are short, they end at the top of the arm.",
+  "tones": [
+   "pale old paint",
+   "iron",
+   "straps are plain dull grey-brown cloth; no bright accent on this piece"
+  ],
+  "wear": "working",
+  "forbid": [
+   "back plate",
+   "letters",
+   "spikes",
+   "person",
+   "mannequin",
+   "sleeves",
+   "trousers"
+  ],
+  "materials": [
+   "iron",
+   "paint",
+   "cloth"
+  ],
+  "layout_en": "The breastplate stands upright, its front to the viewer, one shoulder guard on each side",
+  "function_en": "Iron body armour shown as an inventory item, not worn",
+  "check_en": "two drum ribs across the breastplate; a band of pale old paint; two half-pipe shoulder guards; straps; nobody inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что arm_iron_body (модель на герое): части те же. Остаток краски без читаемой надписи."
+ },
+ {
+  "id": "ar_iron_boots",
+  "id_new": true,
+  "name": "Ботинки со щитками",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 4 и 4.1: названия и id брони",
+   "«Каталог» 3.6, таблица брони, строка «Железный, 1»",
+   "«Герой» 4.2: ботинки брони вместо обуви"
+  ],
+  "family": "salvage",
+  "kind": "small",
+  "size_m": [
+   0.32,
+   0.3,
+   0.48
+  ],
+  "summary_ru": "Рабочие ботинки с железными щитками на голенях из половинок трубы.",
+  "what_en": "Pair of work boots with iron shin guards standing side by side, toes to the front, empty",
+  "parts": [
+   "exactly two matching sturdy work boots, left and right",
+   "exactly two shin guards of dark iron half pipe, one on the front of each shin",
+   "one strap on each guard forming an empty closed loop behind it, near its top"
+  ],
+  "proportions": "The shin guards are fixed to the front of the boot tops and stand up by themselves, twice as tall as the boots.",
+  "tones": [
+   "rubbed iron edges",
+   "iron guards and boots",
+   "straps are plain dull grey-brown cloth; no bright accent on this piece"
+  ],
+  "wear": "working",
+  "forbid": [
+   "spikes",
+   "steel toe caps",
+   "person",
+   "legs inside",
+   "trousers"
+  ],
+  "materials": [
+   "leather",
+   "iron",
+   "cloth"
+  ],
+  "layout_en": "The two boots stand side by side on their soles, toes and shin guards to the front",
+  "function_en": "Iron boots shown as an inventory item, not worn",
+  "check_en": "exactly two work boots; a half-pipe iron shin guard on the front of each; no legs inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что arm_iron_feet (модель на герое): части те же. "
+ },
+ {
+  "id": "cl_cap",
+  "id_new": true,
+  "name": "Кепка",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 2: прикид, зоны цвета",
+   "«Каталог» 3.6, таблица одежды, строка «Кепка»",
+   "«Герой» 3.6: набор «Рабочий»"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.24,
+   0.3,
+   0.16
+  ],
+  "summary_ru": "Кепка с козырьком — главное, что видно сверху.",
+  "what_en": "Simple cloth cap with a visor, empty, standing on its own with nobody inside",
+  "parts": [
+   "one rounded cloth cap crown, plain on the sides and back",
+   "one large curved visor at the front"
+  ],
+  "proportions": "The visor is as long as half of the crown depth.",
+  "tones": [
+   "neutral grey fabric",
+   "underside of the visor",
+   "none, all neutral"
+  ],
+  "wear": "working",
+  "forbid": [
+   "badge",
+   "logo",
+   "mesh",
+   "person",
+   "mannequin"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The cap rests on its lower edge, the visor to the front",
+  "function_en": "A head clothing item in the wardrobe, shown without a wearer; the game tints it",
+  "check_en": "one rounded crown and one large curved visor; no badge; neutral colour; no head inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что cloth_cap (модель на герое): части те же. "
+ },
+ {
+  "id": "cl_beanie",
+  "id_new": true,
+  "name": "Вязаная шапка",
+  "priority": "P1",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 2: прикид, зоны цвета",
+   "«Каталог» 3.6, таблица одежды, строка «Вязаная шапка»",
+   "«Герой» 3.6: набор «Тёплый»"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.26,
+   0.26,
+   0.3
+  ],
+  "summary_ru": "Вязаная шапка с помпоном.",
+  "what_en": "Knitted winter hat with a pom-pom, empty, standing on its own with nobody inside",
+  "parts": [
+   "one close knitted hat with large simple ribs all around",
+   "one big round pom-pom in the centre of the top"
+  ],
+  "proportions": "The pom-pom is a third of the hat width.",
+  "tones": [
+   "neutral grey wool",
+   "grooves between the ribs",
+   "none, all neutral"
+  ],
+  "wear": "working",
+  "forbid": [
+   "ear flaps",
+   "pattern",
+   "person",
+   "mannequin"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The hat stands upright on its lower edge, the pom-pom on top",
+  "function_en": "A head clothing item in the wardrobe, shown without a wearer; the game tints it",
+  "check_en": "large ribs all around and one big round pom-pom; neutral colour; no head inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что cloth_knit_hat (модель на герое): части те же. "
+ },
+ {
+  "id": "cl_overalls",
+  "id_new": true,
+  "name": "Комбинезон",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 2: прикид, зоны цвета",
+   "«Каталог» 3.6, таблица одежды, строка «Комбинезон»",
+   "«Герой» 3.6: набор «Рабочий»"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.5,
+   0.25,
+   1.35
+  ],
+  "summary_ru": "Рабочий комбинезон с лямками и нагрудным карманом; занимает верх и низ сразу.",
+  "what_en": "Bib overalls, empty, standing on its own with nobody inside",
+  "parts": [
+   "one pair of bib overalls: trousers down to the ankles and a bib on the front of the chest",
+   "exactly two wide shoulder straps from the back to the top corners of the bib",
+   "one large pocket in the middle of the bib, on the front",
+   "one small neat sewn patch in a slightly different shade on the front of the right knee"
+  ],
+  "proportions": "The bib covers the chest. The straps are as wide as three fingers.",
+  "tones": [
+   "neutral grey fabric",
+   "seams",
+   "none, all neutral"
+  ],
+  "wear": "working",
+  "forbid": [
+   "shirt",
+   "sleeves",
+   "boots",
+   "person",
+   "mannequin",
+   "hanger"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The overalls stand upright, the bib and its pocket to the front",
+  "function_en": "A clothing item for top and bottom in the wardrobe, shown without a wearer; the game tints it",
+  "check_en": "trousers with a bib, exactly two shoulder straps, one pocket on the bib, one patch on the right knee; nobody inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что cloth_overalls (модель на герое): части те же. "
+ },
+ {
+  "id": "cl_travel_cloak",
+  "id_new": true,
+  "name": "Плащ путника",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 2: прикид, зоны цвета",
+   "«Каталог» 3.6, таблица одежды, строка «Плащ с капюшоном»",
+   "«Герой» 3.6: набор «Дорожный»"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.65,
+   0.35,
+   1.3
+  ],
+  "summary_ru": "Плащ путника из заставки: широкий капюшон и полы до колен.",
+  "what_en": "Long hooded travel cloak-coat with sleeves, empty, standing on its own with nobody inside",
+  "parts": [
+   "one long coat with sleeves, closed at the front, hem at the knees",
+   "one wide soft hood lowered, a thick fold around the neck that stands clearly above both shoulders and is clearly visible from the front",
+   "one small neat sewn patch in a slightly different shade on the front at the lower right"
+  ],
+  "proportions": "The hem is at knee height. The cloak is not wider than the shoulders at the bottom. The lowered hood is as wide as the shoulders.",
+  "tones": [
+   "neutral grey fabric",
+   "deep folds and seams",
+   "none, all neutral"
+  ],
+  "wear": "working",
+  "forbid": [
+   "huge flared cape",
+   "belt",
+   "fur",
+   "glow",
+   "person",
+   "mannequin",
+   "hanger"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The coat stands upright, closed front to the viewer, sleeves slightly away from the sides, the hood lowered behind the neck",
+  "function_en": "A top clothing item in the wardrobe, shown without a wearer; the game tints it",
+  "check_en": "one long closed coat with the hem at knee height and one wide lowered hood; one small patch; no belt; nobody inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что cloth_cloak_hood (модель на герое): части те же. "
+ },
+ {
+  "id": "cl_travel_pants",
+  "id_new": true,
+  "name": "Походные штаны",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 2: прикид, зоны цвета",
+   "«Каталог» 3.6, таблица одежды, строка «Штаны с карманами»",
+   "«Герой» 3.6: набор «Дорожный»"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.45,
+   0.25,
+   1.0
+  ],
+  "summary_ru": "Штаны с большими накладными карманами на бёдрах.",
+  "what_en": "Cargo trousers, empty, standing on its own with nobody inside",
+  "parts": [
+   "one pair of straight trousers down to the ankles, plain back",
+   "exactly two large patch pockets on the outer sides of the thighs: the right one fully visible on the right side, the left one shows only as an edge sticking out beyond the left leg",
+   "one small neat sewn patch in a slightly different shade on the front of the left knee"
+  ],
+  "proportions": "Each pocket is a third of the thigh length and clearly sticks out.",
+  "tones": [
+   "neutral grey fabric",
+   "seams and pocket shadows",
+   "none, all neutral"
+  ],
+  "wear": "working",
+  "forbid": [
+   "belt",
+   "boots",
+   "camouflage",
+   "person",
+   "mannequin",
+   "hanger"
+  ],
+  "materials": [
+   "cloth"
+  ],
+  "layout_en": "The trousers stand upright, front to the viewer, one large pocket on each outer thigh",
+  "function_en": "A bottom clothing item in the wardrobe, shown without a wearer; the game tints it",
+  "check_en": "exactly two large patch pockets on the outer thighs; one patch on the left knee; no belt; nobody inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что cloth_cargo_pants (модель на герое): части те же. "
+ },
+ {
+  "id": "cl_travel_boots",
+  "id_new": true,
+  "name": "Ботинки путника",
+  "priority": "P0",
+  "status": "ready",
+  "source": [
+   "«Прикид, броня и красители» 2: прикид, зоны цвета",
+   "«Каталог» 3.6, таблица одежды, строка «Ботинки»",
+   "«Герой» 3.6: набор «Дорожный»"
+  ],
+  "family": "oldworld",
+  "kind": "small",
+  "size_m": [
+   0.3,
+   0.3,
+   0.2
+  ],
+  "summary_ru": "Обычные крепкие ботинки; в прототипе обувь у всех одна.",
+  "what_en": "Pair of plain sturdy ankle boots standing side by side, toes to the front, empty",
+  "parts": [
+   "exactly two matching plain ankle boots with thick soles, left and right"
+  ],
+  "proportions": "The boots end just above the ankle.",
+  "tones": [
+   "neutral grey uppers",
+   "soles",
+   "none, all neutral"
+  ],
+  "wear": "working",
+  "forbid": [
+   "metal parts",
+   "tall shafts",
+   "legs inside",
+   "person",
+   "mannequin"
+  ],
+  "materials": [
+   "cloth",
+   "rubber"
+  ],
+  "layout_en": "The two boots stand side by side on their soles, toes to the front",
+  "function_en": "A footwear clothing item in the wardrobe, shown without a wearer; the game tints it",
+  "check_en": "exactly two plain ankle boots with thick soles; neutral colour; no legs inside",
+  "fix_ru": "Только значок.",
+  "note": "Та же вещь, что cloth_boots (модель на герое): части те же. Материал ботинок документами не задан."
  }
 ]

@@ -488,7 +488,7 @@
   "function_en": "A long trunk lying on the ground. The hero chops it with an axe from the front side; at half of its strength it is cut through in the middle into two halves, then it disappears into logs. Nothing on it moves; it lies still, untouched.",
   "layout_en": "Overall 5 m left to right, 0.5 m front to back, 0.5 m high, lying on the ground along its whole length. Stubs: two on the front side at 1.25 m and 3.75 m from the left end, one on top at 2.5 m, one on the back side about 0.6 m from the left end. Moss patches on top, one left and one right of the top stub. Both ends broken, without bark, with short splinters.",
   "check_en": "one straight trunk lying flat from left to right on the ground; exactly four short stubs (two front, one top middle, one back near the left end); two moss patches on top; both ends broken, not sawn; no roots, no leaves.",
-  "fix_ru": "По ТЗ 7 у ствола две точки удара: `hit_l` и `hit_r` на передней стороне, на 1,6 м и 3,4 м от левого конца, на высоте 0,35 м — так герой рубит сбоку и не упирается в передние сучки. Разрез стадии 50 % — ровно посередине, между ними."
+  "fix_ru": "По ТЗ 7 у ствола две точки удара: `hit_l` и `hit_r` на передней стороне, на 1,6 м и 3,4 м от левого конца, на высоте 0,35 м — так герой рубит сбоку и не упирается в передние сучки. Разрез стадии 50 % — ровно посередине, между ними. Дополнительно (2026-12-13): ствол вытянуть до 5 м при толщине 0,5 м, сучки не растягивать."
  },
  {
   "id": "log_fallen_pine",
@@ -1198,7 +1198,7 @@
   "function_en": "A broken chunk of a foundation block. The hero strikes it with a pickaxe: at half of its strength the concrete crumbles and the rebar cage shows (next stage), then it falls apart. Drawn whole, lying still.",
   "layout_en": "Overall 1.6 m left to right, 0.8 m front to back, 0.6 m high, lying flat on the ground. Concrete body from the left end to about 1.3 m; its left end straight and flat, its right end broken at a slant. Four bars stick out of the broken right face by about 0.3 m: two upper, two lower. Two chips on the top front edge, near the left end and near the middle.",
   "check_en": "one block lying flat; flat left end, slanted broken right end; exactly four bent rusty bars sticking out to the right; two chips on the top front edge; no hooks, no holes, no rubble.",
-  "fix_ru": "Точку `hit` — на верх блока у переднего края, посередине длины."
+  "fix_ru": "Точку `hit` — на верх блока у переднего края, посередине длины. Дополнительно (2026-12-13): глубина 0,8 м при высоте 0,6 м; прутья торчат на 1/5 длины."
  },
  {
   "id": "concrete_block_s2",
@@ -1314,66 +1314,67 @@
   "layout_en": "Overall 0.25 m across, 0.15 m high. Stem upright in the centre; six leaves on short stalks around it spreading outwards at even angles, the biggest to the front."
  },
  {
-  "id": "crop_potato_s3",
-  "name": "Картофель, стадия 3: куст",
-  "priority": "P0",
-  "status": "ready",
-  "source": [
-   "«ТЗ убежища» 7.3, строка `crop_potato`",
-   "«ТЗ убежища» 6.2, строка «Грядка»: растёт (2 стадии) → созрела"
-  ],
-  "family": "nature",
-  "kind": "nature",
-  "size_m": [
-   0.6,
-   0.6,
-   0.5
-  ],
-  "faces": 2000,
-  "base": "crop_potato_s1",
-  "summary_ru": "Полный зелёный куст картофельной ботвы.",
-  "what_en": "Full-grown green potato plant without flowers",
-  "parts": [
-   "exactly four thick green stems growing from one point and leaning out to the front, back, left and right",
-   "exactly three pairs of large separate oval leaves on each stem, with clear gaps between them"
-  ],
-  "proportions": "width : depth : height = 0.6 : 0.6 : 0.5. Each leaf is about one fifth of the plant width. The plant has grown since the last picture: draw it large, filling its cell.",
-  "views": {
-   "front": "one stem leans at the viewer, one to the left edge, one to the right edge, the back stem is seen above the middle",
-   "right": "the right stem leans at the viewer, the front stem to the left edge, the back stem to the right edge",
-   "back": "the back stem leans at the viewer, right stem to the left edge, left stem to the right edge",
-   "left": "the left stem leans at the viewer, the back stem to the left edge, the front stem to the right edge"
-  },
-  "materials": [
-   "plant"
-  ],
-  "tones": [
-   "green leaf tops",
-   "green undersides and gaps",
-   "pale green stems"
-  ],
-  "wear": "none",
-  "forbid": [
-   "flowers",
-   "potatoes",
-   "yellow leaves",
-   "soil",
-   "pot",
-   "round solid bush shape"
-  ],
-  "separate": [
-   "почва и грядка — `bed`",
-   "сорванный урожай — значок и модель ресурса"
-  ],
-  "variants": "Стадия 2 (высота 0,3 м) — эта же модель в Blender: масштаб 0,6, снять верхние пары листьев.",
-  "conflicts": "Число стадий: ТЗ 7.3 — 3 стадии и «созрел», ТЗ 6.2 — 2 стадии роста и «созрела», Стиль 12.2 — 3 стадии. Взят самый подробный список ассетов, ТЗ 7.3.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
-  "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). The seedling stands in the soil of the bed and grows; at stage 2 the same model is used smaller; the hero does not touch it. Drawn alone, without soil.",
-  "check_en": "exactly four stems from one point leaning front, back, left, right; exactly three pairs of separate leaves on each stem with gaps; no flowers, no potatoes, no soil.",
-  "layout_en": "Overall 0.6 m across, 0.5 m high, filling its socket. Four stems grow from one point on the ground and lean out to the front, back, left and right; three pairs of leaves along each stem with clear gaps."
+ "id": "crop_potato_s3",
+ "name": "Картофель, стадия 3: куст",
+ "priority": "P0",
+ "status": "ready",
+ "source": [
+  "«ТЗ убежища» 7.3, строка `crop_potato`",
+  "«ТЗ убежища» 6.2, строка «Грядка»: растёт (2 стадии) → созрела"
+ ],
+ "family": "nature",
+ "kind": "nature",
+ "size_m": [
+  0.6,
+  0.6,
+  0.75
+ ],
+ "faces": 2000,
+ "base": "crop_potato_s1",
+ "summary_ru": "Полный зелёный куст картофельной ботвы.",
+ "what_en": "Full-grown green potato plant without flowers",
+ "parts": [
+  "exactly four thick tall green stems growing from one point, rising steeply upwards and leaning only slightly out to the front, back, left and right",
+  "exactly three pairs of large separate oval leaves on each stem, with clear gaps between them"
+ ],
+ "proportions": "width : depth : height = 0.6 : 0.6 : 0.75. A tall upright bush, clearly taller than wide. Each leaf is about one fifth of the plant width.",
+ "views": {
+  "front": "one stem leans at the viewer, one to the left edge, one to the right edge, the back stem is seen above the middle",
+  "right": "the right stem leans at the viewer, the front stem to the left edge, the back stem to the right edge",
+  "back": "the back stem leans at the viewer, right stem to the left edge, left stem to the right edge",
+  "left": "the left stem leans at the viewer, the back stem to the left edge, the front stem to the right edge"
  },
+ "materials": [
+  "plant"
+ ],
+ "tones": [
+  "green leaf tops",
+  "green undersides and gaps",
+  "pale green stems"
+ ],
+ "wear": "none",
+ "forbid": [
+  "flowers",
+  "potatoes",
+  "yellow leaves",
+  "soil",
+  "pot",
+  "round solid bush shape"
+ ],
+ "separate": [
+  "почва и грядка — `bed`",
+  "сорванный урожай — значок и модель ресурса"
+ ],
+ "variants": "Стадия 2 (высота 0,3 м) — эта же модель в Blender: масштаб 0,6, снять верхние пары листьев.",
+ "conflicts": "Число стадий: ТЗ 7.3 — 3 стадии и «созрел», ТЗ 6.2 — 2 стадии роста и «созрела», Стиль 12.2 — 3 стадии. Взят самый подробный список ассетов, ТЗ 7.3.",
+ "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+ "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). The seedling stands in the soil of the bed and grows; at stage 2 the same model is used smaller; the hero does not touch it. Drawn alone, without soil.",
+ "check_en": "exactly four stems from one point leaning front, back, left, right; exactly three pairs of separate leaves on each stem with gaps; no flowers, no potatoes, no soil.",
+ "layout_en": "Overall 0.6 m across, 0.75 m high, clearly taller than it is wide, filling its socket. Four stems grow from one point on the ground and lean out to the front, back, left and right; three pairs of leaves along each stem with clear gaps."
+},
  {
   "id": "crop_potato_ripe",
+  "fix_ru": "убрать толстый центральный ствол: четыре стебля из одной точки у земли.",
   "name": "Картофель созрел",
   "priority": "P0",
   "status": "ready",
@@ -1483,7 +1484,7 @@
   ],
   "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
   "layout_en": "Overall 0.15 m across, 0.1 m high. Three leaves rise from one point in the centre at ground level: one leaning to the front, one to the back left, one to the back right, with clear gaps between them.",
-  "fix_ru": "только раскладка",
+  "fix_ru": "только раскладка Дополнительно (2026-12-13): добавить третий лист спереди копией имеющегося.",
   "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). The seedling stands in the soil of the bed and only grows; the hero does not touch it. Drawn alone, without soil.",
   "check_en": "exactly three feather-shaped leaves (front, back left, back right), five blunt lobes each; no soil, no flowers."
  },
@@ -1599,7 +1600,7 @@
   ],
   "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
   "layout_en": "Overall 0.15 m across, 0.12 m high. Tallest stem in the centre; four shorter stems (0.09 m) about 0.04 m from it at the front, back, left and right. Two leaves on each side of every stem.",
-  "fix_ru": "только раскладка",
+  "fix_ru": "только раскладка Дополнительно (2026-12-13): добавить пятый короткий стебель спереди; у центрального четыре листа.",
   "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). The seedling stands in the soil of the bed and only grows; the hero does not touch it. Drawn alone, without soil.",
   "check_en": "exactly five upright stems (tallest in the centre, four around); four narrow leaves on each; no flowers, no soil."
  },
@@ -1721,67 +1722,67 @@
   "check_en": "one short stalk; exactly four ribbon leaves arching to front, right, back, left; no soil."
  },
  {
-  "id": "crop_corn_ripe",
-  "name": "Кукуруза: урожай созрел",
-  "priority": "—",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«Экономика» 4, таблица культур, строка «Кукуруза»",
-   "«ТЗ убежища» 6.2, строка «Грядка»: растёт (2 стадии) → созрела"
-  ],
-  "family": "nature",
-  "kind": "nature",
-  "size_m": [
-   0.65,
-   0.65,
-   1.8
-  ],
-  "faces": 2000,
-  "base": "crop_corn_s1",
-  "summary_ru": "Высокий стебель с широкими листьями-лентами и жёлтым початком.",
-  "what_en": "Ripe corn plant, single stalk",
-  "parts": [
-   "one tall straight thick upright green stalk",
-   "exactly eight long wide ribbon-shaped green leaves growing from the stalk at different heights and arching outwards: two to the front, two to the right, two to the back, two to the left",
-   "one large yellow corn cob attached to the front of the stalk, tip up, tilted slightly forward; its green husk is open in the upper half and shows large round grains",
-   "one short tassel of exactly five thick straw-coloured spikes on the very top"
-  ],
-  "proportions": "width : depth : height = 0.65 : 0.65 : 1.8. The cob is at half height, as long as one sixth of the plant, larger than real. The two front leaves are above and below the cob and do not cover it. The plant has grown since the last picture: draw it large, filling its cell.",
-  "views": {
-   "front": "the cob in front of the stalk at half height, leaves arch to both edges, tassel on top",
-   "right": "the cob sticks out from the stalk to the left, leaves to both edges, tassel on top",
-   "back": "stalk and leaves only, the cob hidden behind the stalk",
-   "left": "the cob sticks out from the stalk to the right, leaves to both edges, tassel on top"
-  },
-  "materials": [
-   "plant",
-   "food"
-  ],
-  "tones": [
-   "green leaves",
-   "green stalk and shade",
-   "bright yellow cob"
-  ],
-  "wear": "none",
-  "forbid": [
-   "several stalks",
-   "cut cob",
-   "soil",
-   "pot"
-  ],
-  "separate": [
-   "почва и грядка — `bed`",
-   "сорванный урожай — значок и модель ресурса"
-  ],
-  "variants": "Стадия 2 — эта же модель в Blender: без початка и метёлки, масштаб 0,55.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
-  "layout_en": "Overall 0.65 m across, 1.8 m high. One stalk upright in the centre. Eight leaves at different heights arching outwards, two to each side (front, right, back, left). Cob on the front of the stalk at 0.8–1.1 m height, tip up; the two front leaves grow from above and below it. Tassel on the top of the stalk.",
-  "iso_en": "The cob on the front of the stalk is clearly visible, not covered by the leaves.",
-  "fix_ru": "только раскладка",
-  "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). When ripe it sways and glints; the hero breaks the cob off the stalk by hand, then the stalk is pulled out, the plant disappears and the socket is dug again. Drawn alone, without soil, fitting inside its 0.75 m socket.",
-  "check_en": "one tall stalk; exactly eight ribbon leaves, two to each side; one yellow cob on the front at half height, husk open, not covered by leaves; tassel of five spikes on top; no second stalk."
+ "id": "crop_corn_ripe",
+ "name": "Кукуруза: урожай созрел",
+ "priority": "—",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«Экономика» 4, таблица культур, строка «Кукуруза»",
+  "«ТЗ убежища» 6.2, строка «Грядка»: растёт (2 стадии) → созрела"
+ ],
+ "family": "nature",
+ "kind": "nature",
+ "size_m": [
+  0.65,
+  0.65,
+  1.8
+ ],
+ "faces": 2000,
+ "base": "crop_corn_s1",
+ "summary_ru": "Высокий стебель с широкими листьями-лентами и жёлтым початком.",
+ "what_en": "Ripe corn plant, single stalk",
+ "parts": [
+  "one tall straight thick upright green stalk",
+  "exactly eight long wide ribbon-shaped green leaves growing from the stalk at different heights and arching outwards: two to the front, two to the right, two to the back, two to the left",
+  "one large yellow corn cob attached to the front of the stalk, tip up, tilted slightly forward; its green husk is open in the upper half and shows large round grains",
+  "one short tassel of exactly five thick straw-coloured spikes on the very top"
+ ],
+ "proportions": "width : depth : height = 0.65 : 0.65 : 1.8. The cob is at half height, as long as one sixth of the plant, larger than real. The two front leaves are above and below the cob and do not cover it. The plant has grown since the last picture: draw it large, filling its cell.",
+ "views": {
+  "front": "the cob in front of the stalk at half height, leaves arch to both edges, tassel on top",
+  "right": "the cob sticks out from the stalk to the left, leaves to both edges, tassel on top",
+  "back": "stalk and leaves only, the cob hidden behind the stalk",
+  "left": "the cob sticks out from the stalk to the right, leaves to both edges, tassel on top"
  },
+ "materials": [
+  "plant",
+  "food"
+ ],
+ "tones": [
+  "green leaves",
+  "green stalk and shade",
+  "bright yellow cob"
+ ],
+ "wear": "none",
+ "forbid": [
+  "several stalks",
+  "cut cob",
+  "soil",
+  "pot"
+ ],
+ "separate": [
+  "почва и грядка — `bed`",
+  "сорванный урожай — значок и модель ресурса"
+ ],
+ "variants": "Стадия 2 — эта же модель в Blender: без початка и метёлки, масштаб 0,55.",
+ "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+ "layout_en": "Overall 0.65 m across, 1.8 m high. One stalk upright in the centre. Eight leaves at different heights arching outwards, two to each side (front, right, back, left). Cob on the front of the stalk at 0.8–1.1 m height, tip up; the two front leaves grow from above and below it. Tassel on the top of the stalk.",
+ "iso_en": "The cob on the front of the stalk is clearly visible, not covered by the leaves.",
+ "fix_ru": "только раскладка После картинки (2026-12-13): каждую вторую пару листьев повернуть на 90° вокруг стебля, добавить 8-й лист.",
+ "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). When ripe it sways and glints; the hero breaks the cob off the stalk by hand, then the stalk is pulled out, the plant disappears and the socket is dug again. Drawn alone, without soil, fitting inside its 0.75 m socket.",
+ "check_en": "one tall stalk; exactly eight ribbon leaves, two to each side; one yellow cob on the front at half height, husk open, not covered by leaves; tassel of five spikes on top; no second stalk."
+},
  {
   "id": "crop_chamomile_s1",
   "name": "Ромашка, стадия 1: всходы",
@@ -1954,66 +1955,66 @@
   "check_en": "exactly five wide wavy leaves in a low rosette, the biggest to the front; no flowers, no soil."
  },
  {
-  "id": "crop_rapeseed_ripe",
-  "name": "Рапс: урожай созрел",
-  "priority": "—",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«Экономика» 4, таблица культур, строка «Рапс»",
-   "«ТЗ убежища» 6.2, строка «Грядка»: растёт (2 стадии) → созрела"
-  ],
-  "family": "nature",
-  "kind": "nature",
-  "size_m": [
-   0.5,
-   0.5,
-   1.1
-  ],
-  "faces": 2000,
-  "base": "crop_rapeseed_s1",
-  "summary_ru": "Высокий ветвистый стебель с длинными сухими стручками, из семян которых давят масло.",
-  "what_en": "Ripe rapeseed plant with dry seed pods",
-  "parts": [
-   "one upright straw-coloured stem in the centre",
-   "exactly five straight branches growing from the middle of the stem, leaning up and outwards to all sides",
-   "exactly six long narrow straw-yellow seed pods on the upper half of each branch, three on each side, pointing up and outwards",
-   "exactly three wide wavy-edged leaves at the bottom of the stem, now dry brown and drooping: one at the front, one at the back left, one at the back right"
-  ],
-  "proportions": "width : depth : height = 0.5 : 0.5 : 1.1. Pods fill the upper half of the plant and are about twice thicker than real. The plant has grown since the last picture: draw it large, filling its cell.",
-  "views": {
-   "front": "central stem, branches to the left edge and the right edge, one dry leaf hangs at the viewer at the bottom",
-   "right": "central stem, branches to both edges, the front dry leaf hangs at the left",
-   "back": "central stem, branches to both edges, two dry leaves at the bottom left and right",
-   "left": "central stem, branches to both edges, the front dry leaf hangs at the right"
-  },
-  "materials": [
-   "dry_plant"
-  ],
-  "tones": [
-   "straw-yellow pods",
-   "brown lower stem and dry leaves",
-   "golden pod tips"
-  ],
-  "wear": "none",
-  "forbid": [
-   "yellow flowers",
-   "green leaves",
-   "wheat ears",
-   "soil",
-   "pot"
-  ],
-  "separate": [
-   "почва и грядка — `bed`",
-   "сорванный урожай — значок и модель ресурса"
-  ],
-  "variants": "Стадия 2 — эта же модель в Blender: зелёная, масштаб 0,65, стручки снять.",
-  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
-  "layout_en": "Overall 0.5 m across, 1.1 m high. Stem upright in the centre to 1.1 m. Five branches from the stem at about 0.55 m, leaning up and outwards at even angles. Six pods on the upper half of each branch. Three dry leaves droop from the stem base near the ground: front, back left, back right.",
-  "fix_ru": "только раскладка",
-  "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). When ripe it sways and glints; the hero bends down and pulls the dry plant up by hand, the plant disappears and the socket is dug again. Drawn alone, without soil, fitting inside its 0.75 m socket.",
-  "check_en": "one straw stem; exactly five branches from its middle; six long pods on the upper half of each branch; three dry drooping leaves at the bottom; no yellow flowers, no green leaves."
+ "id": "crop_rapeseed_ripe",
+ "name": "Рапс: урожай созрел",
+ "priority": "—",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«Экономика» 4, таблица культур, строка «Рапс»",
+  "«ТЗ убежища» 6.2, строка «Грядка»: растёт (2 стадии) → созрела"
+ ],
+ "family": "nature",
+ "kind": "nature",
+ "size_m": [
+  0.5,
+  0.5,
+  1.1
+ ],
+ "faces": 2000,
+ "base": "crop_rapeseed_s1",
+ "summary_ru": "Высокий ветвистый стебель с длинными сухими стручками, из семян которых давят масло.",
+ "what_en": "Ripe rapeseed plant with dry seed pods",
+ "parts": [
+  "one upright straw-coloured stem in the centre",
+  "exactly five straight branches growing from the middle of the stem, leaning up and outwards to all sides",
+  "exactly six long narrow straw-yellow seed pods on the upper half of each branch, three on each side, pointing up and outwards",
+  "exactly three wide wavy-edged leaves at the bottom of the stem, now dry brown and drooping: one at the front, one at the back left, one at the back right"
+ ],
+ "proportions": "width : depth : height = 0.5 : 0.5 : 1.1. Pods fill the upper half of the plant and are about twice thicker than real. The plant has grown since the last picture: draw it large, filling its cell.",
+ "views": {
+  "front": "central stem, branches to the left edge and the right edge, one dry leaf hangs at the viewer at the bottom",
+  "right": "central stem, branches to both edges, the front dry leaf hangs at the left",
+  "back": "central stem, branches to both edges, two dry leaves at the bottom left and right",
+  "left": "central stem, branches to both edges, the front dry leaf hangs at the right"
  },
+ "materials": [
+  "dry_plant"
+ ],
+ "tones": [
+  "straw-yellow pods",
+  "brown lower stem and dry leaves",
+  "golden pod tips"
+ ],
+ "wear": "none",
+ "forbid": [
+  "yellow flowers",
+  "green leaves",
+  "wheat ears",
+  "soil",
+  "pot"
+ ],
+ "separate": [
+  "почва и грядка — `bed`",
+  "сорванный урожай — значок и модель ресурса"
+ ],
+ "variants": "Стадия 2 — эта же модель в Blender: зелёная, масштаб 0,65, стручки снять.",
+ "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Размер в документах не задан, взят по настоящему растению и гнезду грядки. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
+ "layout_en": "Overall 0.5 m across, 1.1 m high. Stem upright in the centre to 1.1 m. Five branches from the stem at about 0.55 m, leaning up and outwards at even angles. Six pods on the upper half of each branch. Three dry leaves droop from the stem base near the ground: front, back left, back right.",
+ "fix_ru": "только раскладка После картинки (2026-12-13): ветви развернуть на ~45° вперёд и назад, чтобы куст был объёмным.",
+ "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). When ripe it sways and glints; the hero bends down and pulls the dry plant up by hand, the plant disappears and the socket is dug again. Drawn alone, without soil, fitting inside its 0.75 m socket.",
+ "check_en": "one straw stem; exactly five branches from its middle; six long pods on the upper half of each branch; three dry drooping leaves at the bottom; no yellow flowers, no green leaves."
+},
  {
   "id": "crop_pumpkin_s1",
   "name": "Тыква, стадия 1: всходы",
@@ -2971,66 +2972,66 @@
   "check_en": "one solid outcrop with steep front and sides, plain back, flat bottom; exactly one ore band (green malachite crusts) from the lower left of the front slantwise to the upper right corner and back over the top; exactly four orange-brown copper chips on the band; no loose stones, no glow, no pickaxe."
  },
  {
-  "id": "vein_lead",
-  "name": "Жила свинцовой руды",
-  "priority": "—",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«Схема» 1, «Жилы и кирка», 1-й тир",
-   "«Металлы» 3, 5"
-  ],
-  "family": "nature",
-  "kind": "nature",
-  "size_m": [
-   2.7,
-   1.8,
-   1.6
-  ],
-  "faces": 2000,
-  "summary_ru": "Светлая порода с полосой серебристо-серых кубических кристаллов.",
-  "what_en": "Rock outcrop with a thick vein of lead ore",
-  "parts": [
-   "one solid light grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
-   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: large tightly packed cubic crystals, opaque, silver-grey, with flat metallic faces"
-  ],
-  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
-  "views": {
-   "front": "the band crosses the whole front from the lower left to the upper right",
-   "right": "plain rock side, the band in profile at the upper left edge and on top",
-   "back": "plain rock, only the end of the band at the top edge, at the upper left",
-   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
-  },
-  "materials": [
-   "stone"
-  ],
-  "tones": [
-   "grey rock",
-   "gaps between the cubes",
-   "silver-grey cubes"
-  ],
-  "wear": "none",
-  "forbid": [
-   "rust-brown ore",
-   "green ore",
-   "pointed crystals",
-   "loose stones",
-   "grass",
-   "glow",
-   "pickaxe"
-  ],
-  "points": [
-   "hit"
-  ],
-  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
-  "conflicts": "Схема 1 называет жилу свинца, а «Металлы» 3 ни на одной локации её не ставят. Решено: стоит на Угольном разрезе.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
-  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
-  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
-  "fix_ru": "Точку `hit` — на полосе руды на передней грани, на высоте ~1,0–1,2 м (середина подъёма полосы): там кирка достаёт, верх 1,6 м выше плеча.",
-  "function_en": "A rock outcrop with a raised ore band. The hero stands in front and strikes the ore band with a pickaxe at chest height, where it crosses the front; chips of ore fly off. At 60 % and 30 % the band is mined away and the rock sinks lower; then the vein is gone. Drawn whole, untouched.",
-  "check_en": "one solid outcrop with steep front and sides, plain back, flat bottom; exactly one ore band (packed silver-grey cubic crystals) from the lower left of the front slantwise to the upper right corner and back over the top; no loose stones, no glow, no pickaxe."
+ "id": "vein_lead",
+ "name": "Жила свинцовой руды",
+ "priority": "—",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«Схема» 1, «Жилы и кирка», 1-й тир",
+  "«Металлы» 3, 5"
+ ],
+ "family": "nature",
+ "kind": "nature",
+ "size_m": [
+  2.7,
+  1.8,
+  1.6
+ ],
+ "faces": 2000,
+ "summary_ru": "Светлая порода с полосой серебристо-серых кубических кристаллов.",
+ "what_en": "Rock outcrop with a thick vein of lead ore",
+ "parts": [
+  "one solid light grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+  "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: large tightly packed cubic crystals, opaque, silver-grey, with flat metallic faces"
+ ],
+ "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+ "views": {
+  "front": "the band crosses the whole front from the lower left to the upper right",
+  "right": "plain rock side, the band in profile at the upper left edge and on top",
+  "back": "plain rock, only the end of the band at the top edge, at the upper left",
+  "left": "plain rock side, the lower end of the band in profile at the lower right edge"
  },
+ "materials": [
+  "stone"
+ ],
+ "tones": [
+  "grey rock",
+  "gaps between the cubes",
+  "silver-grey cubes"
+ ],
+ "wear": "none",
+ "forbid": [
+  "rust-brown ore",
+  "green ore",
+  "pointed crystals",
+  "loose stones",
+  "grass",
+  "glow",
+  "pickaxe"
+ ],
+ "points": [
+  "hit"
+ ],
+ "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+ "conflicts": "Схема 1 называет жилу свинца, а «Металлы» 3 ни на одной локации её не ставят. Решено: стоит на Угольном разрезе.",
+ "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
+ "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
+ "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+ "fix_ru": "Точку `hit` — на полосе руды на передней грани, на высоте ~1,0–1,2 м (середина подъёма полосы): там кирка достаёт, верх 1,6 м выше плеча. После картинки (2026-12-13): скалу перекрасить из песочной в светло-серую, руду не трогать.",
+ "function_en": "A rock outcrop with a raised ore band. The hero stands in front and strikes the ore band with a pickaxe at chest height, where it crosses the front; chips of ore fly off. At 60 % and 30 % the band is mined away and the rock sinks lower; then the vein is gone. Drawn whole, untouched.",
+ "check_en": "one solid outcrop with steep front and sides, plain back, flat bottom; exactly one ore band (packed silver-grey cubic crystals) from the lower left of the front slantwise to the upper right corner and back over the top; no loose stones, no glow, no pickaxe."
+},
  {
   "id": "vein_coal",
   "name": "Угольная жила",
@@ -3210,65 +3211,65 @@
   "check_en": "matte dark rock with a wide crack in the front and top; exactly seven six-sided milky crystals in one bunch (one tall up, two left, two right, two front); no colours, no glow, no ore band."
  },
  {
-  "id": "vein_nickel",
-  "name": "Жила никеля",
-  "priority": "—",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«Схема» 1, «Жилы и кирка», 2-й тир",
-   "«Металлы» 3: Механический завод (гальванические цеха); Энергостанция, попутно"
-  ],
-  "family": "industrial",
-  "kind": "prop",
-  "size_m": [
-   2.5,
-   1,
-   1
-  ],
-  "faces": 2500,
-  "summary_ru": "Гальваническая ванна: длинное стальное корыто с толстой бугристой серебристо-жёлтой коркой никеля по краям.",
-  "what_en": "Old long steel plating tank with thick nickel crust on its edges",
-  "parts": [
-   "one long deep rectangular steel trough standing on the ground, open at the top, empty, plain flat walls",
-   "one thick bumpy crust of silvery-yellow metal all around the upper rim, hanging down over the walls in large rounded lumps on all four sides"
-  ],
-  "proportions": "width : depth : height = 2.5 : 1 : 1. The crust covers the upper third of the walls. The trough walls are thick.",
-  "views": {
-   "front": "long steel wall, the crust along the whole rim",
-   "right": "short steel wall, the crust along the rim",
-   "back": "long steel wall, the crust along the whole rim",
-   "left": "short steel wall, the crust along the rim"
-  },
-  "materials": [
-   "iron"
-  ],
-  "tones": [
-   "silvery-yellow crust",
-   "empty inside",
-   "steel walls with rust"
-  ],
-  "wear": "abandoned",
-  "forbid": [
-   "liquid",
-   "pipes",
-   "cables",
-   "legs",
-   "rock",
-   "glow"
-  ],
-  "points": [
-   "hit"
-  ],
-  "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать куски корки.",
-  "conflicts": "Схема 1 и «Металлы» 4 говорят о жилах никеля, «Металлы» 3 — о гальванических цехах завода, где скалы нет. Взята ванна.",
-  "note": "Вид утверждён пользователем 2026-12-08.",
-  "layout_en": "Trough 2.5 m left to right, 1 m front to back, 1 m high, its flat bottom on the ground, walls about 0.1 m thick, open at the top, empty. Crust lumps all around the top rim and hanging down the outside of all four walls to about 0.65 m above the ground.",
-  "iso_en": "The crust along the whole rim, the empty inside seen from above, the front and right walls visible.",
-  "fix_ru": "Точку `hit` — на переднем крае корыта, на высоте ~0,9 м.",
-  "function_en": "An old empty plating trough crusted with nickel along its rim. The hero knocks lumps of crust off the rim and walls with a pickaxe from the front; over three stages the crust is gone and the bare trough is left. Nothing moves.",
-  "check_en": "one long open empty steel trough on the ground, thick walls, no legs; bumpy silvery-yellow crust all around the rim hanging down the upper third of all four walls; no liquid, no pipes, no cables."
+ "id": "vein_nickel",
+ "name": "Жила никеля",
+ "priority": "—",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«Схема» 1, «Жилы и кирка», 2-й тир",
+  "«Металлы» 3: Механический завод (гальванические цеха); Энергостанция, попутно"
+ ],
+ "family": "industrial",
+ "kind": "prop",
+ "size_m": [
+  2.5,
+  1,
+  1
+ ],
+ "faces": 2500,
+ "summary_ru": "Гальваническая ванна: длинное стальное корыто с толстой бугристой серебристо-жёлтой коркой никеля по краям.",
+ "what_en": "Old long steel plating tank with thick nickel crust on its edges",
+ "parts": [
+  "one long deep rectangular steel trough standing on the ground, open at the top, empty, plain flat walls",
+  "one thick bumpy crust of silvery-yellow metal all around the upper rim, hanging down over the walls in large rounded lumps on all four sides"
+ ],
+ "proportions": "width : depth : height = 2.5 : 1 : 1. The crust covers the upper third of the walls. The trough walls are thick.",
+ "views": {
+  "front": "long steel wall, the crust along the whole rim",
+  "right": "short steel wall, the crust along the rim",
+  "back": "long steel wall, the crust along the whole rim",
+  "left": "short steel wall, the crust along the rim"
  },
+ "materials": [
+  "iron"
+ ],
+ "tones": [
+  "silvery-yellow crust",
+  "empty inside",
+  "steel walls with rust"
+ ],
+ "wear": "abandoned",
+ "forbid": [
+  "liquid",
+  "pipes",
+  "cables",
+  "legs",
+  "rock",
+  "glow"
+ ],
+ "points": [
+  "hit"
+ ],
+ "variants": "3 стадии, 100, 60 и 30 %: в Blender снимать куски корки.",
+ "conflicts": "Схема 1 и «Металлы» 4 говорят о жилах никеля, «Металлы» 3 — о гальванических цехах завода, где скалы нет. Взята ванна.",
+ "note": "Вид утверждён пользователем 2026-12-08.",
+ "layout_en": "Trough 2.5 m left to right, 1 m front to back, 1 m high, its flat bottom on the ground, walls about 0.1 m thick, open at the top, empty. Crust lumps all around the top rim and hanging down the outside of all four walls to about 0.65 m above the ground.",
+ "iso_en": "The crust along the whole rim, the empty inside seen from above, the front and right walls visible.",
+ "fix_ru": "Точку `hit` — на переднем крае корыта, на высоте ~0,9 м. После картинки (2026-12-13): корку по краю корыта перекрасить в серебристо-жёлтый металл с блеском, форму не менять.",
+ "function_en": "An old empty plating trough crusted with nickel along its rim. The hero knocks lumps of crust off the rim and walls with a pickaxe from the front; over three stages the crust is gone and the bare trough is left. Nothing moves.",
+ "check_en": "one long open empty steel trough on the ground, thick walls, no legs; bumpy silvery-yellow crust all around the rim hanging down the upper third of all four walls; no liquid, no pipes, no cables."
+},
  {
   "id": "vein_aluminium",
   "name": "Жила алюминия",
@@ -3330,66 +3331,66 @@
   "check_en": "one solid rectangular bale of crumpled sheets with large shallow folds; exactly two steel bands at the left and right quarters looping over the top and under the bottom; no loose heap, no pallet, no cans."
  },
  {
-  "id": "vein_titanium",
-  "name": "Жила титана",
-  "priority": "—",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«Схема» 1, «Жилы и кирка», 3-й тир",
-   "«Металлы» 3: Завод боевых машин; Глубокий рудник ИИ"
-  ],
-  "family": "nature",
-  "kind": "nature",
-  "size_m": [
-   2.7,
-   1.8,
-   1.6
-  ],
-  "faces": 2000,
-  "summary_ru": "Чёрная полоса руды с гранёными сколами и сине-фиолетовым отливом.",
-  "what_en": "Rock outcrop with a thick vein of titanium ore",
-  "parts": [
-   "one solid grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
-   "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: black, with large flat faceted broken faces and a soft blue-violet sheen"
-  ],
-  "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
-  "views": {
-   "front": "the band crosses the whole front from the lower left to the upper right",
-   "right": "plain rock side, the band in profile at the upper left edge and on top",
-   "back": "plain rock, only the end of the band at the top edge, at the upper left",
-   "left": "plain rock side, the lower end of the band in profile at the lower right edge"
-  },
-  "materials": [
-   "stone"
-  ],
-  "tones": [
-   "grey rock faces",
-   "black ore",
-   "blue-violet sheen on the ore facets"
-  ],
-  "wear": "none",
-  "forbid": [
-   "rust",
-   "pointed crystals",
-   "coal lumps",
-   "loose stones",
-   "grass",
-   "glow",
-   "pickaxe"
-  ],
-  "points": [
-   "hit"
-  ],
-  "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
-  "conflicts": "На Заводе боевых машин титан основной металл, но скалы там нет. Жилы стоят в Глубоком руднике ИИ, на заводе титан — ломом и ящиками.",
-  "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
-  "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
-  "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
-  "fix_ru": "Точку `hit` — на полосе руды на передней грани, на высоте ~1,0–1,2 м (середина подъёма полосы): там кирка достаёт, верх 1,6 м выше плеча.",
-  "function_en": "A rock outcrop with a raised ore band. The hero stands in front and strikes the ore band with a pickaxe at chest height, where it crosses the front; chips of ore fly off. At 60 % and 30 % the band is mined away and the rock sinks lower; then the vein is gone. Drawn whole, untouched.",
-  "check_en": "one solid outcrop with steep front and sides, plain back, flat bottom; exactly one ore band (black with blue-violet sheen) from the lower left of the front slantwise to the upper right corner and back over the top; no loose stones, no glow, no pickaxe."
+ "id": "vein_titanium",
+ "name": "Жила титана",
+ "priority": "—",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«Схема» 1, «Жилы и кирка», 3-й тир",
+  "«Металлы» 3: Завод боевых машин; Глубокий рудник ИИ"
+ ],
+ "family": "nature",
+ "kind": "nature",
+ "size_m": [
+  2.7,
+  1.8,
+  1.6
+ ],
+ "faces": 2000,
+ "summary_ru": "Чёрная полоса руды с гранёными сколами и сине-фиолетовым отливом.",
+ "what_en": "Rock outcrop with a thick vein of titanium ore",
+ "parts": [
+  "one solid grey rock outcrop with big flat facets, a steep front, steep left and right sides, a plain back and a flat bottom",
+  "one thick raised band of ore running slantwise across the front from the lower left corner to the upper right corner, then over the top to the back edge: black, with large flat faceted broken faces and a soft blue-violet sheen"
+ ],
+ "proportions": "width : depth : height = 2.7 : 1.8 : 1.6. The band is as wide as one quarter of the height and stands out of the rock by one third of its own width.",
+ "views": {
+  "front": "the band crosses the whole front from the lower left to the upper right",
+  "right": "plain rock side, the band in profile at the upper left edge and on top",
+  "back": "plain rock, only the end of the band at the top edge, at the upper left",
+  "left": "plain rock side, the lower end of the band in profile at the lower right edge"
  },
+ "materials": [
+  "stone"
+ ],
+ "tones": [
+  "grey rock faces",
+  "black ore",
+  "blue-violet sheen on the ore facets"
+ ],
+ "wear": "none",
+ "forbid": [
+  "rust",
+  "pointed crystals",
+  "coal lumps",
+  "loose stones",
+  "grass",
+  "glow",
+  "pickaxe"
+ ],
+ "points": [
+  "hit"
+ ],
+ "variants": "3 стадии, 100, 60 и 30 %: в Blender полоса руды выбирается, скала проседает.",
+ "conflicts": "На Заводе боевых машин титан основной металл, но скалы там нет. Жилы стоят в Глубоком руднике ИИ, на заводе титан — ломом и ящиками.",
+ "note": "Вид утверждён пользователем 2026-12-08. Форма как у `vein_iron`.",
+ "layout_en": "Footprint 2.7 m left to right by 1.8 m front to back, 1.6 m high, flat bottom on the ground. Rock: steep front, steep left and right sides, plain back, top slightly uneven. Ore band about 0.4 m wide, standing out 0.13 m: it starts on the ground at the left end of the front, climbs slantwise across the front to the top right corner, then runs back over the top to the back edge.",
+ "iso_en": "The slanted band across the whole front and its part over the top are clearly visible.",
+ "fix_ru": "Точку `hit` — на полосе руды на передней грани, на высоте ~1,0–1,2 м (середина подъёма полосы): там кирка достаёт, верх 1,6 м выше плеча. После картинки (2026-12-13): скалу перекрасить из бежевой в серую, руду не трогать.",
+ "function_en": "A rock outcrop with a raised ore band. The hero stands in front and strikes the ore band with a pickaxe at chest height, where it crosses the front; chips of ore fly off. At 60 % and 30 % the band is mined away and the rock sinks lower; then the vein is gone. Drawn whole, untouched.",
+ "check_en": "one solid outcrop with steep front and sides, plain back, flat bottom; exactly one ore band (black with blue-violet sheen) from the lower left of the front slantwise to the upper right corner and back over the top; no loose stones, no glow, no pickaxe."
+},
  {
   "id": "vein_tungsten",
   "name": "Жила вольфрама",
@@ -3650,7 +3651,7 @@
   "function_en": "The hero stands at the front and pries pieces off with a pickaxe; scrap falls to the ground. At 60 % and 30 % the top pieces are gone and the pile is lower, then only a rust stain is left. Nothing moves.",
   "layout_en": "Overall 1.3 m left to right, 1.05 m front to back, 0.6 m high in the middle. Two sheets flat on the ground side by side (left and right, overlapping); two crumpled sheets across them, a back corner of each bent up; the top sheet folded down over the front edge to the ground. The gutter lies on top at the right, its open end sticking out on the right side.",
   "check_en": "exactly five corrugated sheets, large waves; the top one folded over the front edge; one bent half-round gutter on top at the right; no pipes, no mesh, no tidy stack.",
-  "fix_ru": "Точку `hit` — на переднем загнутом листе, на высоте ~0,4 м: туда поддевает кирка."
+  "fix_ru": "Точку `hit` — на переднем загнутом листе, на высоте ~0,4 м: туда поддевает кирка. После картинки (2026-12-12): кучу НЕ брать с генерации: собрать в Blender — 2 нижних гофролиста рядом с нахлёстом (волна слева направо), 2 смятых средних поперёк них, верхний лист, водосток с одним изгибом; ровной стопки нет, середина выше краёв; текстура с картинки. Приёмка 2026-12-12: (с нуля, ≤2500 тр., текстура с concept.png): лист 0,75×1,0 м, 10 волн по X (шаг 0,075, глубина 0,035), Solidify 0,004. Снизу два листа слева и справа, нахлёст 0,2. Поверх два смятых поперёк (волна спереди назад), задние углы подняты Simple Deform 30–40°, середина 0,5–0,6 м. Верхний перегнуть через передний край до земли. Водосток: полутруба 0,15 м (две волны), ~1 м, изгиб 20° посередине, сверху справа, открытый конец за правый край на 0,1 м. Без ровной стопки. Белёсый выгоревший серый, пятна старой краски, ржавчина по кромкам. hit на загнутом переднем листе, 0,4 м."
  },
  {
   "id": "scrap_sheets_b",
@@ -3709,7 +3710,7 @@
   "function_en": "The hero stands at the front and pries pieces off with a pickaxe; scrap falls to the ground. At 60 % and 30 % the top pieces are gone and the pile is lower, then only a rust stain is left. Nothing moves.",
   "layout_en": "Overall 1.3 m left to right, 1.05 m front to back, 0.6 m high. Four long pipes on the ground left to right side by side; three thinner pipes across them front to back; three angle bars on top left to right; two angle bars on top front to back, bent down over the front edge.",
   "check_en": "exactly four long pipes, three thinner crossing pipes, three angle bars left to right and two bent over the front; all open-ended; slightly crooked, not tidy; no sheets, no valves.",
-  "fix_ru": "Точку `hit` — на загнутых уголках спереди, на высоте ~0,4 м."
+  "fix_ru": "Точку `hit` — на загнутых уголках спереди, на высоте ~0,4 м. После картинки (2026-12-12): верх пересобрать примитивами: 3 длинных уголка слева направо и ровно 2 загнутых вниз через передний край; брусья-скобы убрать; куски повернуть на 3–8°; верх уголков — потёртая сталь. Приёмка 2026-12-12: оставить 4 нижние толстые трубы и 3 поперечные тонкие (слипшиеся в подушку заменить цилиндрами с открытыми торцами). Скобы и весь верх удалить. Сверху 3 уголка L 1,3 м слева направо и 2 спереди назад, загнутые вниз через передний край, каждый повернуть на 3–8°. 1,3×1,05×0,6."
  },
  {
   "id": "scrap_sheets_c",
@@ -3768,7 +3769,7 @@
   "function_en": "The hero stands at the front and pries pieces off with a pickaxe; scrap falls to the ground. At 60 % and 30 % the posts and part of the roll are gone, then only a rust stain is left. Nothing moves.",
   "layout_en": "Overall 1.3 m left to right, 1.05 m front to back, 0.6 m high. Roll lying on its side from left to right across the full width, in the middle half of the depth, on three posts lying on the ground under it. Flat mesh flap on the ground in front of the roll. Two posts behind the roll near the left and right ends, feet on the ground, upper ends leaning on the top of the roll.",
   "check_en": "one solid chain-link roll lying left to right with spiral ends; one flat flap in front; exactly three posts under the roll and two leaning on it from behind; no barbed wire, no standing fence.",
-  "fix_ru": "Точку `hit` — на переднем верхнем крае рулона, на высоте ~0,5 м."
+  "fix_ru": "Точку `hit` — на переднем верхнем крае рулона, на высоте ~0,5 м. После картинки (2026-12-12): убрать муфты на нижних столбиках; два наклонных столбика укоротить до верха рулона; верх рулона высветлить. Приёмка 2026-12-12: повернуть −90° (лоскут сетки спереди, наклонные столбики сзади), 1,3×1,07×0,63. Муфты удалить, наклонные столбики обрезать по верху рулона, верх рулона высветлить."
  },
  {
   "id": "scrap_appliances",
@@ -3837,7 +3838,7 @@
   "function_en": "A pile of four dumped appliances. The hero stands at the front and pries them apart with a pickaxe; on a hit the fridge door flies open forward on its hinge and slams shut again. At 60 % and 30 % the top appliances are gone, then a rust stain. Drawn with all doors closed.",
   "layout_en": "Overall 2.4 m left to right, 1.8 m front to back, 1.4 m high. Fridge lying on its long side along the front, about 1.8 m long and 0.7 m high, its door facing the front, handle along the upper edge of the door. Washing machine behind the left half of the fridge, tipped forward and leaning on it, the highest point, its round glass door seen above the fridge. Microwave standing on top of the fridge body at the right end, window to the front. Round grill grate on edge leaning against the right end of the fridge.",
   "check_en": "fridge lying on its side along the front, door to the front, handle on its upper edge; washing machine leaning on the fridge from behind on the left; microwave on top at the right; grill grate leaning on the right end; four rust patches; no open doors, no cables.",
-  "fix_ru": "Холодильник лежит на боку, ручка вверху двери — значит петли по нижней длинной кромке. Ось `fridge_door` поставить туда; ход только вперёд-вниз, ~45° (кромка уходит вперёд на ~0,5 м и не задевает героя). Микроволновку не ставить на дверцу: она стоит на корпусе сверху, дверца её не тянет. Точку `hit` — у правого верхнего угла холодильника, рядом с микроволновкой, на высоте ~0,7 м."
+  "fix_ru": "Холодильник лежит на боку, ручка вверху двери — значит петли по нижней длинной кромке. Ось `fridge_door` поставить туда; ход только вперёд-вниз, ~45° (кромка уходит вперёд на ~0,5 м и не задевает героя). Микроволновку не ставить на дверцу: она стоит на корпусе сверху, дверца её не тянет. Точку `hit` — у правого верхнего угла холодильника, рядом с микроволновкой, на высоте ~0,7 м. После картинки (2026-12-12): стиральную машину повернуть вперёд ~10°, чтобы лежала на задней кромке холодильника; ржавых пятен ровно 4 (два на нижней кромке двери, по одному на боках машины), остальные закрасить. Приёмка 2026-12-12: повернуть −90° (холодильник вдоль переднего края), длина 2,4 м. Стиралку отделить, наклонить вперёд ~10° на заднюю кромку холодильника, высота ≤1,4 м. Дверца — узел fridge_door, ось по нижней длинной кромке. 4 ржавых пятна, остальные белым."
  },
  {
   "id": "scrap_car",
@@ -3907,10 +3908,11 @@
   "function_en": "A rusty car wreck standing sideways. The hero pries it apart with a pickaxe from its long side; stages: hood and doors gone -> roof gone -> bare frame -> gone. Nothing moves; it stands on brick stacks.",
   "layout_en": "Overall 4 m left to right, 1.8 m front to back, 1.4 m high, the car's right side to the front, hood on the right, trunk on the left. Body raised about 0.18 m on four brick stacks under its four corners. Two doors on the front side, two on the back side; four empty wheel arches.",
   "check_en": "one boxy four-door car, hood right, trunk left; exactly four closed doors and four empty wheel arches; no glass, no wheels; exactly four brick stacks under the corners; mostly rust with a few mint paint patches.",
-  "fix_ru": "Точку `hit` — у передней двери над колёсной аркой, на высоте ~0,9 м."
+  "fix_ru": "Точку `hit` — у передней двери над колёсной аркой, на высоте ~0,9 м. После картинки (2026-12-12): убрать бамперные обрубки на углах и брусок на кирпичах в арках; высота 1,4 м по крыше (сейчас выше ~20 %), кирпичные стопки опустить до ~0,18 м. Приёмка 2026-12-12: повернуть +90° (капот в +X, длинный бок к виду спереди); длина 4 м; вершины ниже порога сжать по Z до стопок 0,18 м, кузов опустить; итог 4×1,8×1,4. Сиденья и руль удалить или закрасить тёмным."
  },
  {
   "id": "scrap_car_s2",
+  "fix_ru": "После картинки (2026-12-12): убрать бамперные обрубки и брусок в арках; аккумулятор в угол моторного отсека у переднего борта и лобового проёма; пол салона — ровный голый металл; кирпичи и высота как у scrap_car. Приёмка 2026-12-12: тот же поворот, масштаб, стопки. Аккумулятор — в углу моторного отсека у переднего борта и лобового проёма (если у заднего — перенести). Крыша, стойки, кирпичи как у car (силуэты совпадают).",
   "name": "Кузов легковушки: без капота и дверей",
   "priority": "P0",
   "status": "ready",
@@ -3985,6 +3987,7 @@
  },
  {
   "id": "scrap_car_s4",
+  "fix_ru": "После картинки (2026-12-12): поперечин всего 5 (3 внутренние + 2 торцевые), равномерно; лист пола на две средние ячейки между 2-й и 4-й; высота 0,45 м по лонжерону (сейчас выше ~50 %), кирпичи 1/3 высоты. Приёмка 2026-12-12: собрать заново. Кирпичные стопки из scrap_car. 2 лонжерона 3,9 м по X на расстоянии 1,7 м, 5 поперечин, верх 0,45 м, лист пола между 2-й и 4-й. Рыжая ржавчина, верхние кромки светлый металл. 3,9×1,7×0,45.",
   "name": "Кузов легковушки: рама",
   "priority": "P0",
   "status": "ready",
@@ -4111,10 +4114,11 @@
   "function_en": "A rusty truck cab standing sideways on its frame. The hero pries it apart with a pickaxe from its long side; stages: hood and doors gone -> roof gone -> bare frame -> gone. Nothing moves.",
   "layout_en": "Overall 2.4 m left to right, 2.2 m front to back, 2.2 m high, the truck's right side to the front, hood on the right, flat rear wall on the left. The frame lies on the ground under the cab, its ends sticking out a little behind the rear wall on the left. One door on the front side, one on the back side; one empty wheel arch in each fender.",
   "check_en": "tall boxy cab, hood on the right, flat rear wall left; exactly two closed doors and two empty wheel arches; frame of two C-beams and four cross beams on the ground under it; no cargo bed, no wheels, no glass.",
-  "fix_ru": "Точку `hit` — у передней двери, на высоте ~1,0 м."
+  "fix_ru": "Точку `hit` — у передней двери, на высоте ~1,0 м. После картинки (2026-12-12): заделать боковые окна позади дверей (окна: лобовое, дверные, малое сзади); убрать жалюзи капота и круглые шишки на носу; габарит 2,4×2,2×2,2 — кабину поднять ~20 %. Приёмка 2026-12-12: повернуть +90° (нос в +X, рама слева); масштаб по осям 2,4×2,2×2,2. Окна за дверями и второе заднее окно залить стеной (геометрия + текстура соседней стенки). Шишки фар вдавить в круглые тёмные дыры. Жалюзи капота закрасить."
  },
  {
   "id": "scrap_truckcab_s2",
+  "fix_ru": "После картинки (2026-12-12): убрать лишние боковые окна и шишки на носу; решётку на полу залить сплошным листом; высота как у scrap_truckcab. Приёмка 2026-12-12: как у scrap_truckcab (поворот, масштаб, окна, фары). Решётку пола заменить сплошным листом. Кабина, крыша, крылья совпадают с truckcab.",
   "name": "Кабина грузовичка: без капота и дверей",
   "priority": "P0",
   "status": "ready",
@@ -4181,6 +4185,7 @@
  },
  {
   "id": "scrap_truckcab_s4",
+  "fix_ru": "После картинки (2026-12-12): лонжеронам явный швеллер (тёмная внутренняя полка); верхние кромки протереть до светлого металла. Приёмка 2026-12-12: собрать заново как раму из scrap_truckcab после правки: 2 швеллера высотой 0,3 м с тёмной внутренней полкой, 4 прямоугольные поперечины в половину высоты. 2,4×1,4×0,3.",
   "name": "Кабина грузовичка: рама",
   "priority": "P0",
   "status": "ready",
@@ -4427,70 +4432,70 @@
   "check_en": "exactly two plank discs standing on rims; iron ring in each centre; bare plank core between them; no cable at all."
  },
  {
-  "id": "scrap_trailer",
-  "name": "Ржавый прицеп",
-  "priority": "P2",
-  "status": "ready",
-  "source": [
-   "«ТЗ убежища» 7.6: борта, одно колесо, 3 × 1,6 × 0,9, 3 стадии",
-   "«ТЗ убежища» 2.5: П-1, 34 лома железа"
-  ],
-  "family": "oldworld",
-  "kind": "prop",
-  "size_m": [
-   3,
-   1.6,
-   0.9
-  ],
-  "faces": 2500,
-  "summary_ru": "Прицеп для легковушки: низкий кузов с бортами, дышло и одно-единственное колесо, поэтому он стоит косо.",
-  "what_en": "Rusty small car trailer with only one wheel, standing sideways, tow bar pointing right",
-  "parts": [
-   "one shallow rectangular steel box open at the top, with four low plain walls, empty inside",
-   "one triangular steel tow bar fixed to the right end of the box: two beams meeting in one tip, the tip resting on the ground",
-   "one straight steel axle under the middle of the box from front to back",
-   "one wheel with a steel rim and a flat tyre on the front end of the axle",
-   "the back end of the axle is bare, without a wheel, and rests on the ground",
-   "faded grey paint on the walls, large orange-brown rust patches along their lower edges"
-  ],
-  "proportions": "length : width : height = 3 : 1.6 : 0.9. The box is two thirds of the length, its walls one third of the height. The wheel is half of the height. The box is tilted: high at the front side on the wheel, low at the back side.",
-  "views": {
-   "front": "long side of the box with one wheel in the middle, tow bar at the right",
-   "right": "the tow bar points at the viewer, the box end behind it; the wheel at the left edge, the right side of the box hangs lower, close to the ground",
-   "back": "long side of the box, its lower edge close to the ground, a bare axle end under the middle resting on the ground, no wheel, tow bar at the left",
-   "left": "the plain short end of the box; the left side hangs lower, close to the ground, the wheel at the right edge"
-  },
-  "materials": [
-   "paint",
-   "iron",
-   "rubber"
-  ],
-  "tones": [
-   "faded grey paint",
-   "tyre and inside of the box",
-   "orange-brown rust"
-  ],
-  "wear": "ruin",
-  "forbid": [
-   "second wheel",
-   "cargo",
-   "tarpaulin",
-   "lights",
-   "license plate",
-   "grass"
-  ],
-  "points": [
-   "hit"
-  ],
-  "variants": "3 стадии — правкой в Blender: целый → без бортов → рама с дышлом. В ТЗ только число стадий.",
-  "conflicts": "ТЗ 2.3: прицеп раньше стоял в зарослях, теперь на П-1 (ТЗ 2.5). На вид не влияет.",
-  "note": "Цвет в документах не назван, выбран нами.",
-  "layout_en": "Overall 3 m left to right, 1.6 m front to back, 0.9 m high. Box: the left 2 m, about 1.4 m front to back, walls 0.3 m high, empty. Tow bar: from the right end of the box to the right edge, 1 m long, its tip resting on the ground. Axle under the middle of the box, 1 m from the left end, running front to back. One wheel, 0.45 m across, on the front end of the axle just outside the front wall. Back end of the axle bare, resting on the ground. The box tilts: its front edge raised on the wheel, its back bottom edge close to the ground, and it slopes down slightly towards the tow bar tip.",
-  "iso_en": "The front wall with the single wheel, the empty inside of the tilted box and the tow bar on the ground at the right are visible.",
-  "fix_ru": "Точку `hit` — на переднем борту у колеса, на высоте ~0,6 м.",
-  "function_en": "A rusty small trailer standing sideways on its only wheel, the bare axle end and the tow bar tip. The hero pries it apart with a pickaxe; stages: whole -> without walls -> frame with tow bar -> gone. Nothing moves.",
-  "check_en": "one shallow open steel box, empty; triangular tow bar to the right with its tip on the ground; one wheel only, on the front end of the axle; bare back axle end on the ground; box tilted high at the front; no second wheel, no cargo."
+ "id": "scrap_trailer",
+ "name": "Ржавый прицеп",
+ "priority": "P2",
+ "status": "ready",
+ "source": [
+  "«ТЗ убежища» 7.6: борта, одно колесо, 3 × 1,6 × 0,9, 3 стадии",
+  "«ТЗ убежища» 2.5: П-1, 34 лома железа"
+ ],
+ "family": "oldworld",
+ "kind": "prop",
+ "size_m": [
+  3,
+  1.6,
+  0.9
+ ],
+ "faces": 2500,
+ "summary_ru": "Прицеп для легковушки: низкий кузов с бортами, дышло и одно-единственное колесо, поэтому он стоит косо.",
+ "what_en": "Rusty small car trailer with only one wheel, standing sideways, tow bar pointing right",
+ "parts": [
+  "one shallow rectangular steel box open at the top, with four low plain walls, empty inside",
+  "one triangular steel tow bar fixed to the right end of the box: two beams meeting in one tip, the tip resting on the ground",
+  "one straight steel axle under the middle of the box from front to back",
+  "one wheel with a steel rim and a flat tyre on the far back end of the axle",
+  "the near front end of the axle is bare, without a wheel, sticking out and lying on the ground",
+  "faded grey paint on the walls, large orange-brown rust patches along their lower edges"
+ ],
+ "proportions": "length : width : height = 3 : 1.6 : 0.9. The box is two thirds of the length, its walls one third of the height. The wheel is half of the height. The box is heavily tilted, about 18 degrees, toward the side without a wheel: the near FRONT side has collapsed, its bottom corner and the bare axle end lie on the ground; the far BACK side is raised high on the only wheel. The tilt is obvious at first glance.",
+ "views": {
+  "front": "long side of the box lying low on the ground, the bare axle end sticking out under its middle, tow bar at the right",
+  "right": "the tow bar points at the viewer; the box end slopes steeply, low at the left edge, high on the wheel at the right edge",
+  "back": "long side of the box raised high, one wheel in the middle, tow bar at the left",
+  "left": "the plain short end of the box, slanted steeply, raised on the wheel at the left edge, lying on the ground at the right edge"
  },
+ "materials": [
+  "paint",
+  "iron",
+  "rubber"
+ ],
+ "tones": [
+  "faded grey paint",
+  "tyre and inside of the box",
+  "orange-brown rust"
+ ],
+ "wear": "ruin",
+ "forbid": [
+  "second wheel",
+  "cargo",
+  "tarpaulin",
+  "lights",
+  "license plate",
+  "grass"
+ ],
+ "points": [
+  "hit"
+ ],
+ "variants": "3 стадии — правкой в Blender: целый → без бортов → рама с дышлом. В ТЗ только число стадий.",
+ "conflicts": "ТЗ 2.3: прицеп раньше стоял в зарослях, теперь на П-1 (ТЗ 2.5). На вид не влияет.",
+ "note": "Цвет в документах не назван, выбран нами.",
+ "layout_en": "Overall 3 m left to right, 1.6 m front to back. Box: the left 2 m, walls 0.3 m high, empty. Tow bar: from the right end of the box to the right edge, its tip resting on the ground. Axle under the middle of the box, running front to back. One wheel, 0.45 m across, on the far back end of the axle. Near front end of the axle bare, lying on the ground. The box is heavily tilted, about 18 degrees, toward the side without a wheel: the near FRONT side has collapsed, its bottom corner and the bare axle end lie on the ground; the far BACK side is raised high on the only wheel. The tilt is obvious at first glance.",
+ "iso_en": "The near long side lies on the ground with the bare axle end; the far side is raised on the wheel; the slanted box floor is seen from above.",
+ "fix_ru": "После картинки (2026-12-13): крен на картинке не вышел: построить кузов и завалить его на ~18° в сторону без колеса — ближняя длинная стенка и голый конец оси лежат на земле, дальняя поднята на единственном колесе (сзади по центру), кончик дышла на земле; ржавчина только полосой по низу стенок.",
+ "function_en": "A rusty small trailer standing sideways on its only wheel, the bare axle end and the tow bar tip. The hero pries it apart with a pickaxe; stages: whole -> without walls -> frame with tow bar -> gone. Nothing moves.",
+ "check_en": "one shallow open steel box, empty; tow bar to the right, tip on the ground; exactly one wheel, on the far side; bare axle end and the near bottom corner on the ground; box strongly tilted about 18 degrees toward the viewer; no second wheel, no cargo."
+},
  {
   "id": "dump_van",
   "name": "Остов Свалки: грузовой фургон",
@@ -4556,7 +4561,7 @@
   "function_en": "A rusty van wreck at the dump, standing sideways. The hero pries it apart with a pickaxe from its long side; stages: hood gone -> roof and walls gone -> bare frame -> gone. Nothing moves; there are no doors.",
   "layout_en": "Overall 5 m left to right, 2 m front to back, 2.3 m high, the van's right side to the front, hood on the right, rear opening at the left end. Body lies low on the ground. Cab door openings behind the hood on both sides; plain walls on the rear two thirds; four empty wheel arches.",
   "check_en": "long tall van, hood right, wide empty rear opening at the left end; exactly two empty cab door openings; four empty wheel arches; no doors, no wheels, no glass, no cargo.",
-  "fix_ru": "Точку `hit` — у проёма кабины спереди, на высоте ~1,0 м."
+  "fix_ru": "Точку `hit` — у проёма кабины спереди, на высоте ~1,0 м. Приёмка 2026-12-12: масштабировать по осям отдельно — длина 5,0 м, высота 2,3 м, глубина 2,0 м (допуск 3 %, низ на нуле, арки полукруглые); руль в лобовом проёме удалить (если отдельный кусок) или закрасить в текстуре тёмным #3C322D ~0,4×0,2 м. Проверить вид спереди: проём — ровная темнота."
  },
  {
   "id": "dump_ev",
@@ -4585,7 +4590,7 @@
    "exactly four empty wheel arches without wheels: two on the front side, two on the back side; graphite plastic trim around each",
    "one long low empty rectangular battery slot under the floor between the wheel arches, open on the front side and the back side, see-through; the body rests on the ground on its nose end and tail end"
   ],
-  "proportions": "width : depth : height = 4 : 1.8 : 1.5. The battery slot is half of the length and one sixth of the height.",
+  "proportions": "width : depth : height = 4 : 1.8 : 1.5. The battery slot takes the whole gap between the wheel arches and one sixth of the height.",
   "views": {
    "front": "the car from its side: nose at the right, one door, two empty wheel arches, the empty slot between them at the bottom",
    "right": "the rounded plain nose, empty windscreen opening above",
@@ -4624,7 +4629,7 @@
   "function_en": "A plastic electric car wreck, its floor battery already taken. The hero pries it apart with a pickaxe from its long side; stages: hood and doors gone -> roof gone -> bare frame -> gone. The doors do not open; nothing moves.",
   "layout_en": "Overall 4 m left to right, 1.8 m front to back, 1.5 m high, the car's right side to the front, nose on the right. Body rests on the ground on its nose and tail ends; the empty battery slot under the floor between the wheel arches is open through from front to back. One door on each side, four empty wheel arches with graphite trim.",
   "check_en": "smooth rounded white plastic body, nose right; exactly two flush closed doors; four empty wheel arches; one empty see-through slot under the floor; no wheels, no glass, no battery, no rust on plastic.",
-  "fix_ru": "Точку `hit` — у передней двери, на высоте ~0,9 м."
+  "fix_ru": "Точку `hit` — у передней двери, на высоте ~0,9 м. Приёмка 2026-12-12: длина 4,0 м, высота 1,5 м (если арки сплющились — остановиться на 1,6); два задних боковых окна (~0,6×0,35 м, между дверью и задней стойкой) закрыть гранью вровень с кузовом и закрасить цветом соседней панели."
  },
  {
   "id": "dump_wheels",
@@ -4638,11 +4643,7 @@
   ],
   "family": "oldworld",
   "kind": "prop",
-  "size_m": [
-   3,
-   2.5,
-   1.5
-  ],
+  "size_m": [3, 2, 1.5],
   "faces": 2500,
   "summary_ru": "Гора старых колёс с дисками, источник колёс для багги.",
   "what_en": "Big heap of old car wheels with steel rims",
@@ -4682,9 +4683,9 @@
   "variants": "Стадии 60 и 30 % — в Blender снимать верхние колёса.",
   "note": "Вид утверждён пользователем 2026-12-08. Приоритет — по списку прототипа в Стиле 12.2. Остальные две кучи Свалки — готовые `scrap_sheets_a…c` и `scrap_appliances`. Колесо — как `part_wheel`. Число колёс выбрано для генератора. От мусора `deco_rubbish_c` отличают диски.",
   "function_en": "A heap of old car wheels with rims. The hero pries wheels off the top with a pickaxe; at 60 % and 30 % the top wheels are gone, then the heap. Nothing moves.",
-  "layout_en": "Overall 3 m left to right, 2.5 m front to back, 1.5 m high in the middle. Nine wheels flat on the ground; five on them, slightly tilted; two on top in the middle. One wheel stands on its tread at the front right, leaning on the heap, rim facing the front.",
+  "layout_en": "Overall 3 m left to right, 2 m front to back, 1.5 m high in the middle. Nine wheels flat on the ground; five on them, slightly tilted; two on top in the middle. One wheel stands on its tread at the front right, leaning on the heap, rim facing the front.",
   "check_en": "exactly 9 + 5 + 2 wheels lying, plus one standing at the front right; every wheel a tyre on a rusty rim with five bolt holes; highest in the middle; no bare tyres, no car.",
-  "fix_ru": "Точку `hit` — на стоящем колесе спереди справа, на высоте ~0,5 м."
+  "fix_ru": "Точку `hit` — на стоящем колесе спереди справа, на высоте ~0,5 м. Приёмка 2026-12-12: только равномерный масштаб до ширины 3 м."
  },
  {
   "id": "fence_picket",
@@ -4760,7 +4761,7 @@
   "size_m": [
    4.2,
    0.2,
-   1.6
+   2.0
   ],
   "faces": 500,
   "summary_ru": "Две створки из профлиста на трубной раме между двумя столбами.",
@@ -4821,7 +4822,7 @@
   "function_en": "The main yard gate: two corrugated-sheet leaves on pipe frames, each hanging on two barrel hinges on its own post. Each leaf swings into the yard by 90 degrees around its post; the two leaves meet in the middle when closed and have no lock. At the start of the game the gate is broken (one leaf on the ground, the other on one hinge); the rusty axe leans at the post. Drawn whole and closed.",
   "layout_en": "Overall 4.2 m left to right, 0.2 m front to back, 1.6 m high, the outside of the yard to the front. Round pipe posts about 0.15 m thick at the left and right ends, 1.6 m high, standing in the ground. Two equal leaves about 1.95 m wide between them, from about 0.05 m above the ground to about 1.55 m, meeting in the middle with a thin gap. Each leaf: pipe frame with one corrugated sheet on its front, ten vertical waves. Two barrel hinges on each post, at about 0.4 m and 1.3 m, joining the post to the outer upright of its leaf.",
   "check_en": "exactly two round pipe posts; exactly two closed leaves meeting in the middle; corrugated sheet on the front of each pipe frame; exactly two barrel hinges per leaf on its post; leaves just above the ground; no lock, no chain, no axe.",
-  "fix_ru": "Оси створок — по оси петель на каждом столбе (вертикаль у внутреннего края столба), ход 0…90° внутрь двора; за воротами дуга радиусом ~2 м от каждого столба должна быть свободной (не ставить там декор и точки добычи). Низ створок поднять над землёй на 5 см, чтобы на ходу не цепляли грунт. Добавить точку `use` — перед серединой ворот снаружи, где герой чинит их в обучении."
+  "fix_ru": "Оси створок — по оси петель на каждом столбе (вертикаль у внутреннего края столба), ход 0…90° внутрь двора; за воротами дуга радиусом ~2 м от каждого столба должна быть свободной (не ставить там декор и точки добычи). Низ створок поднять над землёй на 5 см, чтобы на ходу не цепляли грунт. Добавить точку `use` — перед серединой ворот снаружи, где герой чинит их в обучении. Дополнительно (2026-12-13): ширина 4,2 м при высоте 1,6 м: растянуть створки, столбы не утолщать."
  },
  {
   "id": "gate_junk_road",
@@ -4986,7 +4987,7 @@
   "family": "salvage",
   "kind": "prop",
   "size_m": [
-   0.6,
+   0.9,
    0.1,
    1.2
   ],
@@ -5035,6 +5036,7 @@
  },
  {
   "id": "pickup_log_birch",
+  "fix_ru": "длина 0,65 м при диаметре 0,5 м.",
   "name": "Чурбак берёзовый",
   "priority": "P0",
   "status": "ready",
@@ -5090,6 +5092,7 @@
  },
  {
   "id": "pickup_log_pine",
+  "fix_ru": "длина 0,7 м при диаметре 0,55 м.",
   "name": "Чурбак сосновый",
   "priority": "P0",
   "status": "ready",
@@ -5599,8 +5602,8 @@
   "kind": "prop",
   "size_m": [
    2,
-   1,
-   0.9
+   1.3,
+   0.6
   ],
   "faces": 5000,
   "summary_ru": "Собранный лом кучей: куски листа, обрезки труб и уголка.",
@@ -5873,7 +5876,7 @@
   "note": "Четыре варианта розданы по четырём вещам из списка. Цвета нарочно тусклые: с этим ничего нельзя сделать. Шины без дисков: колесо с диском — это уже добыча.",
   "layout_en": "Footprint 1.4 m left to right by 1.2 m front to back, 0.8 m high. Each tyre is 0.56 m across and 0.27 m thick. Back left: three tyres lying flat on each other on the ground, 0.8 m high. Right of the stack, touching it: one tyre standing on its tread, its round face towards the right, its top leaning to the left against the side of the stack. Front middle: one tyre lying flat on the ground, 0.1 m in front of the stack.",
   "iso_en": "The stack of three at the back left, the leaning tyre's round face clearly seen on the right, the flat tyre in front.",
-  "fix_ru": "На картинке резина шин бурая. В Blender перекрасить резину всех четырёх шин (протектор и борта, шина 0,56 м в поперечнике) в пыльно-серый; бурая грязь внутри колец остаётся приглушённо-бурой.",
+  "fix_ru": "На картинке резина шин бурая. В Blender перекрасить резину всех четырёх шин (протектор и борта, шина 0,56 м в поперечнике) в пыльно-серый; бурая грязь внутри колец остаётся приглушённо-бурой. Приёмка 2026-12-12: резину всех пяти шин перекрасить в пыльно-серый.",
   "function_en": "Decorative rubbish of the yard: it is not a resource and is never worked; the hero walks around it. It is drawn muted so it never looks like a mining point. Nothing moves.",
   "check_en": "exactly five equal tyres without rims: three stacked flat at the back left, one standing on its tread at the right leaning on the stack, one flat at the front middle; dried mud inside; no rims, no wheels."
  },
@@ -6051,17 +6054,17 @@
    0.55
   ],
   "faces": 1000,
-  "summary_ru": "Жестяной силуэт половника на цепях.",
+  "summary_ru": "Жестяной плоский силуэт половника (вид сбоку) на цепях.",
   "what_en": "Flat tin shop sign hanging on two short chains",
   "parts": [
-   "one flat silhouette of a soup ladle cut from one sheet of tin, lying horizontally: round bowl at the left, long straight handle to the right with a small hook at its end",
-   "exactly two short vertical chains of thick iron links fixed to the top of the sign, one at the left, one at the right, hanging straight, free at the top"
+   "one flat cut-out silhouette of a soup ladle seen from the side, cut from one sheet of tin: a deep half-round bowl at the left opening upwards, the long handle rising to the right in a gentle curve and ending in a hook",
+   "exactly two straight vertical chains of thick iron links, the left one fixed to the rim of the bowl, the shorter right one to the handle near its end, their free top ends at the same height"
   ],
-  "proportions": "width : depth : height = 0.8 : 0.06 : 0.55. The ladle is the lower half of the height, the chains the upper half. The bowl is one third of the width. The tin is thick, about one twentieth of the width.",
+  "proportions": "width : depth : height = 0.8 : 0.06 : 0.55. The bowl is a little over one third of the width and clearly deep, half as deep as it is wide. The handle is narrow and long. The tin is thick, about one twentieth of the width.",
   "views": {
-   "front": "the ladle silhouette, two chains above it",
+   "front": "side silhouette of the ladle: deep bowl at the left, handle rising to the right to its hook, two chains above",
    "right": "very narrow: the thin edge of the tin and one chain above it",
-   "back": "the ladle from behind: bowl at the right, handle to the left, two chains above it",
+   "back": "the same silhouette mirrored: bowl at the right, handle rising to the left, two chains above",
    "left": "very narrow: the thin edge of the tin and one chain above it"
   },
   "materials": [
@@ -6080,19 +6083,22 @@
    "wooden board",
    "lamp",
    "horseshoe",
-   "real deep ladle",
-   "food"
+   "food",
+   "three-dimensional ladle",
+   "frying pan",
+   "straight level handle",
+   "shallow round disc"
   ],
   "separate": [
    "стена и крепление — постройка"
   ],
   "note": "Вид утверждён пользователем 2026-12-08. Размер выведен: в документах его нет. Вывеска-подкова — часть модели `forge`.",
-  "layout_en": "Overall 0.8 m left to right, 0.55 m high, the tin 4 cm thick, standing upright in one vertical plane facing the front. Lower half: the ladle silhouette lying horizontally, its round bowl 0.27 m across at the left end, the straight handle running right to a small hook at the right end. Upper half: two chains 0.27 m long, hanging straight up from the top edge of the sign, one above the bowl, one above the handle near its right end; their top ends are free.",
-  "iso_en": "The full ladle silhouette is readable, the two chains rise straight from its top edge.",
+  "layout_en": "Overall 0.8 m left to right, 0.55 m high, the tin 4 cm thick, standing upright in one vertical plane facing the front. Bowl: at the left end, 0.3 m wide and 0.17 m deep, round bottom at the lowest point, flat rim on top at 0.17 m. Handle: from the right side of the rim, 6 cm wide, rising to the right in one gentle curve up to 0.33 m at the right end, ending in a small hook. Chains: two, straight and vertical, from the left part of the bowl rim and from the handle near its right end, both free top ends at 0.55 m",
+  "iso_en": "The whole side silhouette is readable: deep bowl, curved rising handle with the hook, two chains going straight up",
   "camera_en": "Seen almost straight from the front, slightly from the right and slightly from above, so the flat silhouette reads in full.",
   "fix_ru": "Верхние концы цепей — точки крепления к кронштейну постройки: оба на одной высоте, ось качания проходит через них.",
   "function_en": "A flat tin sign over the kitchen building, showing what the building is. It hangs from a bracket of the building by its two chains and may swing slightly in the wind; nobody uses it.",
-  "check_en": "one flat tin ladle silhouette lying horizontally, bowl at the left, handle to the right ending in a hook; exactly two straight chains from the top edge, free at the top; no wall, no pole, no board.",
+  "check_en": "one flat tin side silhouette of a ladle: deep half-round bowl at the left open upwards, handle rising to the right in a curve and ending in a hook; exactly two straight chains with top ends level; no wall, pole or board",
   "moving": [
    {
     "node": "sign",
@@ -6504,7 +6510,7 @@
   "function_en": "A loot container: two taped cardboard boxes. The hero stands in front, tears the tape and opens the four top flaps of the upper box outward; the finds fly out of it. The lower box is not opened. After that the flaps stay open forever. Drawn closed.",
   "layout_en": "Overall 0.6 m wide, 0.5 m deep, 0.75 m high. Lower box on the ground: 0.6 m wide, 0.5 m deep, 0.42 m tall. Upper box standing on it, centred: 0.45 m wide, 0.38 m deep, 0.33 m tall, turned about 10 degrees around the vertical, its corners not overhanging the lower box. On each box one tape strip runs along the middle seam of its top from back to front, then down the upper third of its front. The two crushed corners are the lower front corners of the lower box.",
   "iso_en": "Two stacked boxes, both tape strips seen running over the top and down the front, the upper box slightly turned.",
-  "fix_ru": "Клапаны — четыре узла с осями по верхним кромкам верхней коробки, раскрываются наружу на ~110°. Точку `use` — в 0,5 м перед коробками, `loot` — над верхней коробкой, на высоте ~0,8 м.",
+  "fix_ru": "Клапаны — четыре узла с осями по верхним кромкам верхней коробки, раскрываются наружу на ~110°. Точку `use` — в 0,5 м перед коробками, `loot` — над верхней коробкой, на высоте ~0,8 м. После картинки (2026-12-12): верхнюю коробку повернуть на ~10° вокруг вертикали; клапаны верхней коробки — 4 узла. Доводка в Blender (loot_boxes_fix.py): габарит 0,6 × 0,5 × 0,75; верхнюю коробку повернуть на 10°; клапаны flap_f/b/l/r по верхним кромкам, внутри тёмное; use — 0,5 м перед, loot — ~0,8 м.",
   "check_en": "exactly two closed cardboard boxes, the smaller one on top in the middle, turned about ten degrees, not overhanging; one plain darker tape strip on each over the top seam and down the front; crushed lower front corners and damp band on the large box; no logo, no open flaps."
  },
  {
@@ -6528,7 +6534,7 @@
   "summary_ru": "Железный шкафчик раздевалки на две дверцы с прорезями.",
   "what_en": "Ordinary two-door steel changing-room locker, closed",
   "parts": [
-   "one tall narrow steel cabinet on a low dark base, flat top",
+   "one tall narrow steel cabinet on its own low dark recessed plinth, flat top",
    "exactly two tall narrow closed doors side by side on the front",
    "exactly four wide horizontal vent slots at the top of each door and four at the bottom",
    "one small steel lever handle on each door, next to the middle line, at half height",
@@ -6582,10 +6588,10 @@
   "conflicts": "В «Герое» 5.4 рабочий шкафчик — отдельный контейнер, в «Луте» 5 такого типа нет. Взят как бытовой шкаф рабочих мест: лут по таблице бытового, одежда — по «Герою».",
   "note": "Размер выведен: в документах его нет, взят настоящий. Не путать со шкафчиками зоны подготовки бункера: те — хранилище игрока, партия `06_world`. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
   "function_en": "A loot container: a two-door steel locker. The hero stands in front, holds for one second and opens both narrow doors by their lever handles: the left door swings left on its left-edge hinges, the right door swings right on its right-edge hinges. The finds fly out of the empty dark inside; the doors stay open forever. Drawn closed.",
-  "layout_en": "Overall 0.8 m wide, 0.5 m deep, 1.85 m high. Dark base 0.08 m high on the ground, set back 2 cm at the front. Cabinet from 0.08 m to 1.85 m, flat top. Front: two doors, each 0.4 m wide, meeting at the middle line; the left door hinged on its left edge, the right on its right edge. Each door: four horizontal vent slots near its top and four near its bottom. Lever handles: one on each door, 5 cm from the middle line, at 1.0 m height. Rust along the lower edge of both doors.",
+  "layout_en": "Overall 0.8 m wide, 0.5 m deep, 1.85 m high. Dark recessed plinth 0.08 m high on the ground, part of the locker itself, set back 2 cm at the front. Cabinet from 0.08 m to 1.85 m, flat top. Front: two doors, each 0.4 m wide, meeting at the middle line; the left door hinged on its left edge, the right on its right edge. Each door: four horizontal vent slots near its top and four near its bottom. Lever handles: one on each door, 5 cm from the middle line, at 1.0 m height. Rust along the lower edge of both doors.",
   "iso_en": "Both doors with their vent slots and the two handles at the middle line are clearly seen, the plain right side visible.",
-  "fix_ru": "Оси `door_l` и `door_r` — по внешним кромкам дверей, ход до 110° наружу. Точку `use` — в 0,6 м перед шкафчиком по центру, `loot` — внутри на высоте ~1,1 м.",
-  "check_en": "exactly two narrow closed doors meeting in the middle; four vent slots at the top and four at the bottom of each door; one lever handle on each door next to the middle line at hand height; low dark base; no padlock, no number plates, no clothes."
+  "fix_ru": "Оси `door_l` и `door_r` — по внешним кромкам дверей, ход до 110° наружу. Точку `use` — в 0,6 м перед шкафчиком по центру, `loot` — внутри на высоте ~1,1 м. После картинки (2026-12-12): дверцы отдельными узлами на внешних петлях. Доводка в Blender (loot_locker_fix.py): 0,8 × 0,5 × 1,85, дверцами к −Y; в каждой решётке 4 щели; door_l, door_r по наружным кромкам (110°), внутри тёмное; use — 0,6 м перед, loot — внутри на 1,1 м.",
+  "check_en": "exactly two narrow closed doors meeting in the middle; four vent slots at the top and four at the bottom of each door; one lever handle on each door next to the middle line at hand height; low dark recessed plinth that is part of the locker; no padlock, no number plates, no clothes."
  },
  {
   "id": "loot_fridge",
@@ -7061,84 +7067,84 @@
   "check_en": "one thick plank tabletop with an oil stain, empty; one steel drawer unit under the left end with exactly three closed drawers; exactly two legs under the right end; one low empty shelf between them; no vise, no tools, no lamp."
  },
  {
-  "id": "loot_fusebox",
-  "name": "Электрощит: щиток",
-  "priority": "—",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«Лут» 5, «Электрощит» (щитки, шкафы управления, серверные стойки)",
-   "«ТЗ убежища» 7.3, `yard_pole`: серый электрощиток с ржавой дверцей",
-   "«Стиль» 2.3: всё узнаётся по образцам нашего мира"
-  ],
-  "family": "oldworld",
-  "kind": "prop",
-  "size_m": [
-   0.6,
-   0.25,
-   1
-  ],
-  "faces": 2500,
-  "summary_ru": "Серый настенный щиток с жёлтым треугольником и трубами для проводов. Обычный вид для окраины.",
-  "what_en": "Ordinary grey wall-mounted electrical box, closed",
-  "parts": [
-   "one flat rectangular grey steel box",
-   "one closed door covering the whole front, with a thick folded edge",
-   "one small dark lever lock at the right edge of the door, at half height",
-   "one plain yellow triangle, point up, with a simple black lightning bolt inside, painted in the middle of the door",
-   "exactly two steel conduit pipes: one out of the middle of the top, one out of the middle of the bottom, each bent back at a right angle so it ends flush with the flat back",
-   "flat plain back, plain left side and right side",
-   "orange-brown rust on the lower third of the door"
-  ],
-  "proportions": "width : depth : height = 0.6 : 0.25 : 1 including pipes. The box itself is three quarters of the height. Triangle is one third of the door width.",
-  "views": {
-   "front": "grey door with the yellow triangle, lock at the right edge, two pipes above, one pipe below",
-   "right": "plain narrow side, the lock in profile at the left edge, pipes above and below",
-   "back": "plain flat back, two pipes above, one pipe below",
-   "left": "plain narrow side, the door edge at the right, pipes above and below"
-  },
-  "materials": [
-   "paint",
-   "yellow_paint",
-   "iron"
-  ],
-  "tones": [
-   "grey paint",
-   "pipes and lock",
-   "yellow triangle"
-  ],
-  "wear": "abandoned",
-  "forbid": [
-   "screens",
-   "lamps",
-   "cables hanging",
-   "open door",
-   "pole",
-   "wall",
-   "pipe ends sticking out into the air"
-  ],
-  "separate": [
-   "содержимое: находки вылетают из точки `loot`",
-   "ядро, если выпало, мерцает холодным белым"
-  ],
-  "moving": [
-   {
-    "node": "door",
-    "what": "дверца на левой петле"
-   }
-  ],
-  "points": [
-   "use",
-   "loot"
-  ],
-  "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверцу открыть, внутри простая тёмная пустая полость.",
-  "note": "Размер выведен: в документах его нет, взят настоящий. Вешается на стену или столб. Размер короба 0,6 × 0,25 × 0,75 м. Щиток убежища — часть `yard_pole`. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
-  "function_en": "A loot container that hangs flat against a wall or pole, its bottom at about 0.9 m. The hero stands in front, turns the lever lock at the right edge and swings the door to the left on its left-edge hinges; the finds fly out of the empty dark inside. The two conduit pipes run from the box straight back into the wall behind it. The door stays open forever. Drawn closed.",
-  "layout_en": "Overall 0.6 m wide, 0.25 m deep, 1.0 m high including the pipes. Box 0.6 m wide, 0.25 m deep, 0.75 m tall, in the middle of the overall height; flat back resting against the wall. Door covers the whole front, hinged on its left edge. Lever lock at the right edge of the door at its mid height. Yellow triangle 0.2 m wide in the middle of the door. Two conduit pipes about 5 cm thick: one rises 0.1 m from the middle of the top and bends back into the wall plane; one drops 0.1 m from the middle of the bottom and bends back into the wall plane. Nothing ends in the air.",
-  "iso_en": "The door with the yellow triangle and the lock, the two pipes above and one below are clearly seen; nothing behind the box.",
-  "fix_ru": "Было три обрубка труб, торчащих в воздух вверх и вниз. Стало две трубы-кабелепровода — сверху и снизу посередине, каждая загнута назад и кончается в плоскости задней стенки, то есть уходит в стену. Ось `door` — по левой кромке, ход до 110° влево: слева на стене ~0,6 м свободно. Точку `use` — в 0,5 м перед щитком на земле, `loot` — внутри на высоте ~1,3 м.",
-  "check_en": "one flat grey box, door over the whole front, lever lock at the right edge; yellow triangle with a black bolt; exactly two conduit pipes, top middle and bottom middle, both bent back to the flat back; no hanging cables, no open door."
+ "id": "loot_fusebox",
+ "name": "Электрощит: щиток",
+ "priority": "—",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«Лут» 5, «Электрощит» (щитки, шкафы управления, серверные стойки)",
+  "«ТЗ убежища» 7.3, `yard_pole`: серый электрощиток с ржавой дверцей",
+  "«Стиль» 2.3: всё узнаётся по образцам нашего мира"
+ ],
+ "family": "oldworld",
+ "kind": "prop",
+ "size_m": [
+  0.6,
+  0.25,
+  1
+ ],
+ "faces": 2500,
+ "summary_ru": "Серый настенный щиток с жёлтым треугольником и трубами для проводов. Обычный вид для окраины.",
+ "what_en": "Ordinary grey wall-mounted electrical box, closed",
+ "parts": [
+  "one flat rectangular grey steel box",
+  "one closed door covering the whole front, with a thick folded edge",
+  "one small dark lever lock at the right edge of the door, at half height",
+  "one plain yellow triangle, point up, with a simple black lightning bolt inside, painted in the middle of the door",
+  "exactly two steel conduit pipes: one out of the middle of the top, one out of the middle of the bottom, each bent back at a right angle so it ends flush with the flat back",
+  "flat plain back, plain left side and right side",
+  "orange-brown rust on the lower third of the door"
+ ],
+ "proportions": "width : depth : height = 0.6 : 0.25 : 1 including pipes. The box itself is three quarters of the height. Triangle is one third of the door width.",
+ "views": {
+  "front": "grey door with the yellow triangle, lock at the right edge, one pipe above, one pipe below",
+  "right": "plain narrow side, the lock in profile at the left edge, pipes above and below",
+  "back": "plain flat back, one pipe above, one pipe below",
+  "left": "plain narrow side, the door edge at the right, pipes above and below"
  },
+ "materials": [
+  "paint",
+  "yellow_paint",
+  "iron"
+ ],
+ "tones": [
+  "grey paint",
+  "pipes and lock",
+  "yellow triangle"
+ ],
+ "wear": "abandoned",
+ "forbid": [
+  "screens",
+  "lamps",
+  "cables hanging",
+  "open door",
+  "pole",
+  "wall",
+  "pipe ends sticking out into the air"
+ ],
+ "separate": [
+  "содержимое: находки вылетают из точки `loot`",
+  "ядро, если выпало, мерцает холодным белым"
+ ],
+ "moving": [
+  {
+   "node": "door",
+   "what": "дверца на левой петле"
+  }
+ ],
+ "points": [
+  "use",
+  "loot"
+ ],
+ "variants": "Генерируем закрытым. Обыскан навсегда (Стиль 6.1) — правка в Blender: дверцу открыть, внутри простая тёмная пустая полость.",
+ "note": "Размер выведен: в документах его нет, взят настоящий. Вешается на стену или столб. Размер короба 0,6 × 0,25 × 0,75 м. Щиток убежища — часть `yard_pole`. Точки — как у ящика прежнего хозяина (ТЗ 7.3).",
+ "function_en": "A loot container that hangs flat against a wall or pole, its bottom at about 0.9 m. The hero stands in front, turns the lever lock at the right edge and swings the door to the left on its left-edge hinges; the finds fly out of the empty dark inside. The two conduit pipes run from the box straight back into the wall behind it. The door stays open forever. Drawn closed.",
+ "layout_en": "Overall 0.6 m wide, 0.25 m deep, 1.0 m high including the pipes. Box 0.6 m wide, 0.25 m deep, 0.75 m tall, in the middle of the overall height; flat back resting against the wall. Door covers the whole front, hinged on its left edge. Lever lock at the right edge of the door at its mid height. Yellow triangle 0.2 m wide in the middle of the door. Two conduit pipes about 5 cm thick: one rises 0.1 m from the middle of the top and bends back into the wall plane; one drops 0.1 m from the middle of the bottom and bends back into the wall plane. Nothing ends in the air.",
+ "iso_en": "The door with the yellow triangle and the lock, the two pipes above and one below are clearly seen; nothing behind the box.",
+ "fix_ru": "Было три обрубка труб, торчащих в воздух вверх и вниз. Стало две трубы-кабелепровода — сверху и снизу посередине, каждая загнута назад и кончается в плоскости задней стенки, то есть уходит в стену. Ось `door` — по левой кромке, ход до 110° влево: слева на стене ~0,6 м свободно. Точку `use` — в 0,5 м перед щитком на земле, `loot` — внутри на высоте ~1,3 м. После картинки (2026-12-12): трубы перестроить: верхняя из середины верха, нижняя из середины низа, обе под прямым углом назад до плоской задней стенки, открытых концов нет; короб расширить по X до 0,6 м при высоте 0,75 м; дверца отдельным узлом на левых петлях. Доводка в Blender (loot_fusebox_fix.py): дверцей к −Y, ширина 0,6, высота с трубами 1,0; корпус срезать на глубине 0,25 от лица дверцы, задняя стенка плоская, трубы обрезаны по ней; узел door, ось по левой кромке (110°), внутри тёмная пустота; точки use, loot. После картинки (2026-12-13): колено нижней трубы повернуть назад, конец вровень с задней плоскостью.",
+ "check_en": "one flat grey box, door over the whole front, lever lock at the right edge; yellow triangle with a black bolt; exactly two conduit pipes, top middle and bottom middle, both bent back to the flat back; no hanging cables, no open door."
+},
  {
   "id": "loot_control_cabinet",
   "name": "Электрощит: шкаф управления",
@@ -7221,7 +7227,7 @@
   "layout_en": "Overall 1.2 m wide, 0.5 m deep, 1.9 m high. Dark base 0.1 m high on the ground. Cabinet from 0.1 m to 1.9 m, flat top. Front: two doors, each 0.6 m wide, meeting at the middle; left hinged on its left edge, right on its right edge. Left door: four lamps in one row at 1.6 m height, the yellow triangle under them at about 1.3 m. Right door: the rotary switch handle in its middle at about 1.1 m, at the hero's hand height. Oil stain at the bottom of the right door.",
   "iso_en": "Both doors are clearly seen: lamps and triangle on the left one, the rotary handle on the right one.",
   "fix_ru": "Оси `door_l` и `door_r` — по внешним кромкам, ход до 110°; перед шкафом ~0,7 м свободно. Точку `use` — в 0,7 м перед шкафом по центру, `loot` — внутри на высоте ~1,1 м.",
-  "check_en": "exactly two tall closed doors meeting in the middle; exactly four unlit grey lamps in a row at the top of the left door with the yellow triangle under them; one big rotary handle in the middle of the right door at hand height; low dark base; no glowing lamps, no screen, no cables."
+  "check_en": "exactly two tall closed doors meeting in the middle; exactly four unlit grey lamps in a row at the top of the left door with the yellow triangle under them; one big rotary handle in the middle of the right door at hand height; low dark recessed plinth that is part of the locker; no glowing lamps, no screen, no cables."
  },
  {
   "id": "loot_server_rack",
@@ -7623,7 +7629,7 @@
   "function_en": "A loot container: a long semi-trailer parked without a truck. Its left end rests on two support legs, its right end on six wheels on three axles hung from the chassis on leaf springs. The hero walks up to the right end, lifts the handles of the locking bars and swings both rear doors outward up to 180 degrees: the left door towards the front wall, the right door towards the back wall. The floor is at 1.0 m, so the finds fly out of the dark inside to the hero. Drawn closed.",
   "layout_en": "Overall 13.6 m long left to right, 2.5 m front to back, 4.0 m high. Box body from 1.0 m to 4.0 m height over the whole length and depth, flat top. Chassis: two steel beams under the box, 0.85–1.0 m high, running the full length, 1.0 m apart from front to back. Wheels: three axles at 10.6 m, 11.85 m and 13.1 m from the left end, one wheel 0.9 m across on each end of each axle, outside the beams, standing on the ground; each axle hangs from both beams on two short leaf springs. Support legs: two, at 3.4 m from the left end, one under the front beam and one under the back beam, straight down to flat feet on the ground. Right end: two doors, each 1.25 m wide and 3.0 m tall, meeting in the middle, one vertical locking bar on each, its handle at about 1.6 m above the ground, in the hero's reach.",
   "iso_en": "The very long plain front wall with three wheels under its right part and one leg under its left part, and the right end with both closed doors.",
-  "fix_ru": "Колёса 0,9 м, а рама на 0,85 м: оси висели бы в воздухе под рамой. Добавлены рессоры — каждая ось висит на двух коротких рессорах под балками. Ручка запорной штанги — у нижнего конца, ~1,6 м от земли: пол фургона на 1,0 м, выше герой не достанет. Оси дверей — по наружным кромкам торца, ход до 180°. Точку `use` — в 0,8 м от правого торца, `loot` — в проёме на высоте ~1,2 м.",
+  "fix_ru": "Колёса 0,9 м, а рама на 0,85 м: оси висели бы в воздухе под рамой. Добавлены рессоры — каждая ось висит на двух коротких рессорах под балками. Ручка запорной штанги — у нижнего конца, ~1,6 м от земли: пол фургона на 1,0 м, выше герой не достанет. Оси дверей — по наружным кромкам торца, ход до 180°. Точку `use` — в 0,8 м от правого торца, `loot` — в проёме на высоте ~1,2 м. После картинки (2026-12-12): опоры две, поперёк кузова у переднего и заднего борта на 1/4 длины от левого торца, лишние удалить; длина 13,6 м при высоте 4 м; шины чуть сплющить внизу; две задние двери отдельными узлами на внешних петлях. Доводка в Blender (loot_trailer_fix.py): длина 13,6, глубина 2,5; кузов отделить и выровнять в 1,0…4,0 м, колёса Ø0,9 не сжимать; ворота с передней длинной стенки убрать (закрыть копией соседней стенки); на правом торце door_l, door_r 1,25 × 3,0 со штангами и ручкой на 1,6 м, оси по наружным кромкам (180°), внутри тёмное; опоры: под передней балкой одна в 3,4 м от левого края, вторая под задней балкой там же; use, loot у правого торца.",
   "check_en": "one very long box with plain walls, no cab; exactly two closed rear doors at the right end with one locking bar each; exactly six wheels on three axles near the right end, the axles on leaf springs under the chassis; exactly two support legs near the left end; everything standing on the ground at one level."
  },
  {
@@ -8334,7 +8340,7 @@
   "layout_en": "Overall 0.5 m wide, 0.45 m deep, 1.2 m high. Dark base 0.06 m high on the ground. Cabinet from 0.06 m to 1.2 m, flat top. Upper door from 0.45 m to 1.17 m, lower door from 0.08 m to 0.43 m, a clear gap between them; both hinged on the left edge. Keypad 0.15 m wide near the right edge of the upper door at about 0.85 m height; the lever right under it. Keyhole plate near the right edge of the lower door. Three scratches around the lever.",
   "iso_en": "Both doors, the keypad with the lever and the keyhole plate on the right are clearly seen on the front.",
   "fix_ru": "Оси `door` и `door_low` — по левой кромке, ход до 100°. Точку `use` — в 0,5 м перед сейфом, `loot` — за верхней дверью, на высоте ~0,8 м.",
-  "check_en": "one tall narrow steel cabinet with sharp edges on a low dark base; large upper door and small lower door with a gap between; one keypad of nine blank buttons near the right edge of the upper door with a lever under it; one keyhole plate on the lower door; no digits, no dial, no screen."
+  "check_en": "one tall narrow steel cabinet with sharp edges on a low dark recessed plinth that is part of the locker; large upper door and small lower door with a gap between; one keypad of nine blank buttons near the right edge of the upper door with a lever under it; one keyhole plate on the lower door; no digits, no dial, no screen."
  },
  {
   "id": "loot_stash",
