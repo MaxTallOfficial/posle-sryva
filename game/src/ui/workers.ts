@@ -194,7 +194,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     return `<h2>${WORKERS[w.role].name}</h2><p class="wk-hint">ур. ${w.level} · ${placeName(w)}</p>
       <div class="wk-facts" data-scroll="facts">${facts}${note ? `<p class="wk-why" role="status">${note}</p>` : ''}</div>
       <div class="wk-pair">
-        <button type="button" class="wk-up" disabled aria-label="Улучшить: нужны детали II">${LOCK_SVG}<span><span>Улучшить</span><small>Нужны детали II</small></span></button>
+        <button type="button" class="wk-up" disabled aria-label="Улучшить: нужны детали II"><b>Улучшить</b><small>${LOCK_SVG}Нужны детали II</small></button>
         <button type="button" class="wk-danger" data-act="scrap">Разобрать</button>
       </div>
       <div class="wk-main-btn">${main}</div>${master ? noBattery() : ''}`;

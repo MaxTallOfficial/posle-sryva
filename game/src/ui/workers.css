@@ -88,13 +88,15 @@
 .wk-fact b.none { color: #ff8a8e; }
 .sw.wk .wk-about { font-size: var(--t15); line-height: 21px; margin-top: 8px; }
 .wk-pair { flex: none; display: flex; gap: 12px; margin-top: auto; padding-top: 8px; }
-.sw .wk-pair button { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-weight: 600; }
-.sw .wk-up { padding: 0 6px; background: var(--ui-panel); color: var(--ui-muted); box-shadow: inset 0 0 0 1px var(--ui-hair); }
-.wk-up > span { display: flex; flex-direction: column; text-align: left; line-height: 17px; }
-.wk-up small { font-size: var(--t13); font-weight: 500; }
+.sw .wk-pair button { flex: 1; min-width: 0; height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-weight: 600; }
+/* «Улучшить» — две строки: действие и цена деталями; ей шире, чем «Разобрать», чтобы строкам было где дышать */
+.sw .wk-pair .wk-up { flex: 1.2 1 0; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 14px; background: var(--ui-panel); color: var(--ui-muted); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.wk-up b { font-size: var(--t15); font-weight: 600; line-height: 18px; }
+.wk-up small { display: flex; align-items: center; gap: 6px; font-size: var(--t13); font-weight: 500; line-height: 16px; }
+.wk-up small svg { flex: none; width: 12px; height: 12px; }
 .sw .wk-danger { background: var(--ui-panel-2); color: #ff8a8e; box-shadow: inset 0 0 0 1px var(--ui-red); font-weight: 600; }
 .wk-main-btn { flex: none; display: flex; gap: 12px; margin-top: 10px; }
-.sw .wk-main-btn .sw-go { flex: 1; }
+.sw .wk-main-btn .sw-go { flex: 1; height: 52px; }
 .sw .wk-main-btn .wk-line { flex: none; padding: 0 16px; font-weight: 600; }
 .wk-keys { flex: none; height: 52px; display: flex; align-items: center; gap: 28px; padding: 0 calc(44px + var(--xl)); box-shadow: inset 0 1px 0 var(--ui-hair); font-size: var(--t16); color: var(--ui-muted); }
 
@@ -121,7 +123,6 @@
 .wk-nobat { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: var(--t13); color: var(--ui-muted); }
 .sw .wk-nobat button { height: 44px; font-weight: 600; color: var(--ui-light); text-decoration: underline; text-underline-offset: 4px; }
 .sw.wk .wk-card .wk-why, .wk-card .wk-why { margin-top: 8px; }
-.sw .wk-card .wk-pair button, .sw.wk-card .wk-pair button { height: 48px; }
 .sw .wk-line { background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); }
 
 /* ---------- знак «стоит без батареи» и расстановка во дворе ---------- */
