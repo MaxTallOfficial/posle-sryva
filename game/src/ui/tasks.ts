@@ -1,6 +1,7 @@
 // Окно «Задания», Интерфейс 2.0: ui-lab/ui2 C_tasks, _empty, _pc («Поручения») и C_weekly, _pc, _gift, _last, _done («Неделя»).
 // Правила — ТЗ этапа 2, §4; поручения, дела и ступени — sim/tasks (content/core/tasks.json).
 // Окно, шапка и кнопки — классы склада (storage.css), своё — tasks.css.
+import { play } from '../audio';
 import {
   DEEDS, ITEM_NAME, LADDER, TASKS, TASK_POINTS, calendarView, currentStep, entries, weekStart,
   type ResourceId, type Shelter, type Task,
@@ -280,7 +281,10 @@ export function createTasksWindow(d: TasksDeps): TasksWindow {
   }
 
   function show(next: Tab) {
-    if (next !== tab) aim = true;
+    if (next !== tab) {
+      aim = true;
+      void play('ui_tab');
+    }
     tab = next;
     render();
   }

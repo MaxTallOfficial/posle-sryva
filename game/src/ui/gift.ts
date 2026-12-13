@@ -1,6 +1,7 @@
 // Окно «Подарок за заход», Интерфейс 2.0, вариант C: ui-lab/ui2 C_chest_loot (ждёт), C_gift_claimed, C_gift_back, C_gift_done.
 // Сетка и награды — sim/calendar (content/core/calendar.json), забирает действие calendar_claim.
 // Шапка и главная кнопка — классы склада (storage.css), своё — gift.css.
+import { play } from '../audio';
 import {
   CALENDAR, ITEM_NAME, calendarView, entries, gameDay, gearKind, gearStats,
   type CalendarReward, type ResourceId,
@@ -193,6 +194,7 @@ export function createGiftWindow(d: GiftDeps): GiftWindow {
     if (!r.ok) d.say(r.reason === 'claimed' ? GT.taken : GT.fail);
     else {
       got = r.reward;
+      void play('ui_glitch');
       d.changed();
     }
     render();

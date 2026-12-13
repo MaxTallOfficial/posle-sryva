@@ -1,5 +1,17 @@
 /* HUD убежища и режим «Строить», Интерфейс 2.0: макеты C_hud_home, C_home_ready, C_home_feed, C_hub, C_s_build (844×390).
    Числа — из макетов в их пикселях; масштаб — --hs (ставит hud.ts, формула окна «Склад»). --x* — добавка под вырез экрана. */
+/* корень HUD */
+.jh { position: fixed; inset: 0; pointer-events: none; z-index: 5; font-family: var(--ui-font); font-variant-numeric: tabular-nums; color: var(--ui-light); --s: 1; }
+body:not(.started) .jh { display: none; }
+.jh button { pointer-events: auto; font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent; }
+.jh button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+
+/* отладочная панель (клавиша `) */
+#hud.debug { position: fixed; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; gap: 8px; padding: 8px;
+  background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair-2); z-index: 20; }
+#hud.debug[hidden] { display: none; }
+#hud.debug::before { content: 'отладка'; align-self: center; font: 500 12px/1 var(--ui-font); color: var(--ui-muted); padding: 0 4px; }
+
 .hh, .hh-over, .bb {
   position: absolute; left: 0; top: 0; width: calc(100vw / var(--hs, 1)); height: calc(100dvh / var(--hs, 1));
   transform: scale(var(--hs, 1)); transform-origin: 0 0; pointer-events: none;
@@ -9,8 +21,8 @@
   --xb: max(0px, calc(env(safe-area-inset-bottom, 0px) / var(--hs, 1) - 16px));
   --t13: max(13px, calc(13px * var(--fk, 1))); --t15: max(13px, calc(15px * var(--fk, 1)));
   --t16: max(14px, calc(16px * var(--fk, 1))); --t18: max(16px, calc(18px * var(--fk, 1)));
-  --isl: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
-  --bg: rgba(13, 18, 25, .92);
+  --isl: var(--ui-isl);
+  --bg: var(--ui-isl-bg);
   color: var(--ui-light); font: 400 var(--t15)/1.35 var(--ui-font); font-variant-numeric: tabular-nums;
 }
 .bb[hidden], .hh-over[hidden] { display: none; }
@@ -23,7 +35,7 @@
 .jh :is(.hh, .hh-over, .bb) h2 { margin: 0; font: 600 var(--t18)/44px var(--ui-head); white-space: nowrap; }
 
 /* ---------- двор ---------- */
-.jh .hh .hh-menu, .jh .hh .hh-bell {
+.jh .hh .hh-menu, .jh .hh .hh-bell, .jh .hh .vs-home {
   position: absolute; top: calc(16px + var(--xt)); width: 48px; height: 48px; background: var(--bg); clip-path: var(--isl);
   display: grid; place-items: center; pointer-events: auto;
 }

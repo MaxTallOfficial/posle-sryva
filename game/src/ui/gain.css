@@ -1,4 +1,4 @@
-/* Всплывающие бумажки добычи: под шапкой HUD, ничего не перекрывают (Интерфейс 7.1). */
+/* Всплывающие плашки добычи (Интерфейс 2.0, макет C_s_gather): под шапкой HUD, ничего не перекрывают (Интерфейс 7.1). */
 .jh-gain {
   position: absolute;
   top: calc(max(0px, env(safe-area-inset-top)) + 8px * var(--s));
@@ -15,17 +15,20 @@ body:not(.cw-open) .jh:has(> .hh:not([style*='none'])) .jh-gain { top: calc(max(
   transform: scale(var(--s)); transform-origin: 50% 0;
 }
 .jh-gain .j-gain { position: relative; animation: jGain .18s steps(3, end) both; }
-.j-gain > i { background: var(--page); }
 .j-gain > div {
-  position: relative; box-sizing: border-box; min-height: 44px; max-width: 280px; padding: 4px 12px 4px 8px;
+  box-sizing: border-box; min-height: 36px; max-width: 280px; padding: 4px 12px 4px 8px;
   display: flex; align-items: center; gap: 8px;
+  background: var(--ui-plate); clip-path: var(--ui-cut); color: var(--ui-light); font-family: var(--ui-font); font-variant-numeric: tabular-nums;
 }
 .j-gain img { flex: none; width: 28px; height: 28px; object-fit: contain; }
-.j-gain p { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.j-gain b { font: 600 calc(14px * var(--fk, 1))/calc(16px * var(--fk, 1)) var(--font); }
+.j-gain p { margin: 0; display: flex; flex-direction: column; }
+.j-gain b { font: 600 max(13px, calc(15px * var(--fk, 1)))/19px var(--ui-font); }
 .j-gain.num b { white-space: nowrap; }
-.j-gain span { font: 500 calc(12px * var(--fk, 1))/calc(12px * var(--fk, 1)) var(--font); color: var(--ink-2); white-space: nowrap; }
+.j-gain span { font: 400 max(13px, calc(13px * var(--fk, 1)))/16px var(--ui-font); color: var(--ui-muted); white-space: nowrap; }
 .j-gain span:empty { display: none; }
+
+/* реплика радио занимает это место — плашки ниже неё */
+.jh:has(.tt-radio:not([hidden])) .jh-gain { margin-top: calc(80px * var(--hs, 1)); }
 
 @keyframes jGain { 0% { transform: translateY(-12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .j-gain { animation: none; } }

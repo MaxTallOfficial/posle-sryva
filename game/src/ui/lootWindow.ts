@@ -1,5 +1,6 @@
 // Окно обыска и рюкзак в поле, Интерфейс 2.0: ui-lab/ui2 C_s_loot, C_s_loot_bag.
 // Находки в рюкзак кладёт sim (search), окно их показывает. Рюкзак — shelter.sortie.bag.
+import { play } from '../audio';
 import { LOOT_SPOTS, RESOURCES, bagSize, bagUsed, registry, type ResourceId, type SpotLoot } from '../sim/index.ts';
 import {
   KT, art, cells, esc, header, hole, nameOf, num, sortieShell, stacks, tierStyle, watchRows, type SortieWinDeps,
@@ -132,6 +133,7 @@ export function createLootWindow(d: SortieWinDeps): LootWindow {
 
   return {
     open(r, spot) {
+      void play('ui_glitch');
       loot = { r, spot };
       shell.show();
       render();

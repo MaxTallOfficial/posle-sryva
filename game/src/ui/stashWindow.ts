@@ -1,6 +1,7 @@
 // Окно «Ящик» (stash_box), Интерфейс 2.0: ui-lab/ui2 C_chest_store, _store_scroll, _qty и C_chest_pc.
 // Две сетки: слева ящик, справа склад. Телефон: одна штука переезжает по тапу, стопка — через «сколько».
 // ПК: ещё перетаскивание и Shift+клик (вся стопка), Ctrl+клик (половина). Переносит sim (stash_put, stash_take).
+import { loop, play } from '../audio';
 import {
   BUILDING_NAME, ITEM_NAME, entries, gearKind, isRare, stashCapacity, stashLevel, stashUsed,
   type ResourceId, type Shelter,
@@ -279,6 +280,7 @@ function createStashWindow(d: StashDeps) {
   const release = () => {
     clearTimeout(wait);
     clearInterval(repeat);
+    loop('ui_count', false);
   };
   const dropSide = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drop]')?.dataset.drop;
   function endDrag() {
@@ -300,6 +302,7 @@ function createStashWindow(d: StashDeps) {
       const dir = Number(step.dataset.step) * 5;
       wait = window.setTimeout(() => {
         held = true;
+        loop('ui_count', true);
         setCount((ask?.n ?? 0) + dir);
         repeat = window.setInterval(() => setCount((ask?.n ?? 0) + dir), 200);
       }, 450);
@@ -320,6 +323,7 @@ function createStashWindow(d: StashDeps) {
       drag.ghost.innerHTML = `<span class="sw-plate" style="${tierStyle(drag.id)}" data-n="${short(n)}">${pic(drag.id)}</span><b>${esc(nameOf(drag.id))} × ${num(n)}</b>`;
       box.append(drag.ghost);
       drag.cell.classList.add('sx-taken');
+      void play('ui_drag');
     }
     const k = Number(box.style.getPropertyValue('--s')) || 1;
     drag.ghost.style.transform = `translate(${e.clientX / k - 36}px, ${e.clientY / k - 36}px)`;
@@ -336,7 +340,10 @@ function createStashWindow(d: StashDeps) {
     const over = dropSide(e);
     swallow = true;
     endDrag();
-    if (over && over !== side) move(side, id, countOf(side, id));
+    if (over && over !== side) {
+      void play('ui_drop');
+      move(side, id, countOf(side, id));
+    }
   });
   addEventListener('pointercancel', () => {
     release();
@@ -385,6 +392,7 @@ function createStashWindow(d: StashDeps) {
     }
     if (every) return moveAll(every as Side);
     if (tb) {
+      if (tb !== tab) void play('ui_tab');
       tab = tb as Tab;
       render();
       box.querySelectorAll('.sx-view').forEach((v) => (v.scrollTop = 0));

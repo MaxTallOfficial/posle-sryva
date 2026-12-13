@@ -1,0 +1,20 @@
+/* Окно «Друзья» (ui/friends.ts), Интерфейс 2.0: макет C_s_friends (844×390). Оболочка, шапка и главная кнопка — storage.css. */
+.fw-body { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 11px calc(32px + var(--xr)) calc(16px + var(--xb)) calc(32px + var(--xl)); }
+.fw-list, .fw-card { min-height: 0; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.fw-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 20px 16px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.sw .fw-row { flex: none; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px; text-align: left; box-shadow: inset 0 -1px 0 var(--ui-hair); }
+.sw .fw-row[aria-pressed='true'] { background: var(--ui-panel-2); box-shadow: inset 0 0 0 2px var(--ui-light); }
+.fw-row > span:last-child { min-width: 0; display: flex; flex-direction: column; line-height: 19px; }
+.fw-row b { font-weight: 500; }
+.fw-row small { font-size: var(--t13); color: var(--ui-muted); }
+.fw-row small.on { color: var(--ui-tier-1); }
+.fw-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ui-ink); font-weight: 700; font-size: 15px; }
+.fw-card { flex: none; width: 340px; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; }
+.fw-head { display: flex; align-items: center; gap: 14px; }
+.fw-head .fw-av { width: 56px; height: 56px; font-size: 22px; }
+.fw-head > span:last-child { min-width: 0; }
+.sw .fw-head h2 { font: 600 max(16px, calc(18px * var(--fk, 1)))/24px var(--ui-font); }
+.fw-head p, .fw-card > p, .fw-list > p { margin: 0; color: var(--ui-muted); }
+.fw-gap { flex: 1; }
+.fw-card .sw-go { flex: none; }
+.fw:not(.pc) kbd { display: none; }

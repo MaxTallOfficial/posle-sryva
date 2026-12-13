@@ -1,6 +1,7 @@
 // HUD вылазки, Интерфейс 2.0, вариант C «Прибор и одна кнопка»: ui-lab/ui2 C_sortie2_c, _bleed, _hp50, _hp1, _pc.
 // Сытость и «Поесть» — ТЗ этапа 2, §1. Показано только то, что есть в CombatView; остальные места макета пустые (см. ТЗ боя), чтобы потом ничего не переезжало.
 // Обесцвечивание мира делает healthFx.ts, кольцо и полоски машин — сцена.
+import { play } from '../audio';
 import './theme.css';
 import './sortieHud.css';
 import type { CombatActions, CombatHud, CombatView } from '../sortieScene';
@@ -125,7 +126,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   $('.sh-go').addEventListener('click', () => open(null));
   $('.sh-quit').addEventListener('click', () => open('ask'));
   $('.sh-stay').addEventListener('click', () => open('menu'));
-  $('.sh-leave').addEventListener('click', () => { open(null); actions.onLeave(); });
+  $('.sh-leave').addEventListener('click', () => { void play('ui_confirm'); open(null); actions.onLeave(); });
   // Esc при открытом окне закрывает его; при закрытом клавиша, как и раньше, уходит сцене
   addEventListener('keydown', (e) => {
     if (e.code !== 'Escape' || e.repeat || root.hidden || (modal.hidden && document.body.classList.contains('cw-open'))) return;
@@ -201,6 +202,7 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     on('veil', low || view.bleeding, () => (veil.hidden = !(low || view.bleeding)));
     const banner = low ? 'low' : view.bleeding ? 'bleed' : share <= HALF ? 'half' : '';
     on('banner', banner, () => {
+      if (banner) void play('ui_warn');
       state.hidden = !banner;
       state.classList.toggle('warn', banner === 'half');
       state.innerHTML = !banner ? '' : banner === 'bleed' ? `${DROP}Кровотечение` : `${HEART}${banner === 'low' ? 'Здоровья почти нет' : 'Здоровья половина'}`;

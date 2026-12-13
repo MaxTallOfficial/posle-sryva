@@ -256,13 +256,6 @@
   .cw:not(.pc) .cw-status { margin-top: 4px !important; }
 }
 
-/* значок-буква для вещи без картинки (торговец) */
-.cw-noicon {
-  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-  font: 600 calc(16px * var(--fk, 1))/1 var(--font); font-style: normal; color: var(--light);
-  border: 1.5px dashed #6E7A70; border-radius: 4px;
-}
-
 /* ---- бирки и жетоны над постройками (C_home_ready): позицию и масштаб ставит stations.ts ---- */
 .st-jetons { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; } /* под шапкой и кнопками HUD */
 body.cw-open .st-jetons { display: none; }
@@ -278,7 +271,6 @@ body.cw-open .st-jetons { display: none; }
 .st-jetons .st-jeton.tag { padding: 0 10px !important; font-size: max(13px, calc(15px * var(--fk, 1))); }
 .st-jetons .st-jeton.tag b { margin-right: -6px; padding: 0 7px; background: var(--ui-action); font-size: max(13px, calc(13px * var(--fk, 1))); }
 .st-jetons .st-jeton img, .st-jetons .st-jeton .st-noicon { width: 22px; height: 22px; object-fit: contain; }
-.st-jetons .st-jeton .st-check { display: none; }
 .st-noicon { display: grid; place-items: center; font-style: normal; }
 
 /* открыто окно постройки или стройка — от HUD остаётся только меню (стройка — своя шапка) */
@@ -287,19 +279,20 @@ body.cw-open .hh > :not(.hh-menu), body.cw-open .hh-over, body.bb-open .hh, body
 body.cw-open .hp-hint, body.bb-open .hp-hint { display: none !important; }
 
 /* ---- обучение: метка, карточка шага, реплика (временный слой, tutorialScene.ts) ---- */
-.tt-pin { position: absolute; left: 0; top: 0; margin: -30px 0 0 -11px; pointer-events: none; z-index: 2; transform-origin: 50% 100%; }
+.tt-pin { position: absolute; left: 0; top: 0; margin: -23px 0 0 -54px; width: 108px; height: 46px; pointer-events: none; z-index: 2; }
 .tt-pin[hidden] { display: none; }
-.tt-pin svg { display: block; animation: ttBob 1.1s ease-in-out infinite; filter: drop-shadow(0 2px 0 rgba(10, 8, 6, .5)); }
-@keyframes ttBob { 50% { transform: translateY(-5px); } }
-@media (prefers-reduced-motion: reduce) { .tt-pin svg { animation: none; } }
+.tt-pin i { display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ui-tier-4);
+  box-shadow: 0 0 0 2px rgba(10, 14, 19, .45), inset 0 0 0 2px rgba(10, 14, 19, .45); animation: ttPulse 1.4s ease-in-out infinite; }
+@keyframes ttPulse { 50% { transform: scale(1.08); opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .tt-pin i { animation: none; } }
 body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 
-.tt-card, .tt-radio { position: absolute; pointer-events: auto; z-index: 7; color: var(--ink); }
+.tt-card, .tt-radio { position: absolute; pointer-events: auto; z-index: 7; color: var(--ui-light); }
 .tt-card[hidden], .tt-radio[hidden] { display: none; }
 /* «Цели» — панель справа (макет C_s_goals, Интерфейс 2.0). Разметка — tutorialScene.ts, здесь только вид */
 .tt-card {
   right: 0; top: 0; width: 400px; height: calc(100dvh / var(--hs, 1)); transform: scale(var(--hs, 1)); transform-origin: 100% 0;
-  color: var(--ui-light); font-family: var(--ui-font); font-variant-numeric: tabular-nums;
+  font-family: var(--ui-font); font-variant-numeric: tabular-nums;
   --t13: max(13px, calc(13px * var(--fk, 1))); --t15: max(13px, calc(15px * var(--fk, 1)));
   --xr: max(0px, calc(env(safe-area-inset-right, 0px) / var(--hs, 1) - 24px));
 }
@@ -323,42 +316,35 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .tt-card li.ok { color: var(--ui-dim); }
 .tt-card li.ok b { display: none; }
 .tt-card li.ok::before { width: 6px; height: 12px; left: 7px; margin-top: -8px; border: solid var(--ui-green); border-width: 0 3px 3px 0; transform: rotate(45deg); }
-/* кнопка закрытия — крестик в углу, имя для диктора остаётся её текстом */
-.jh .tt-card .j-btn { position: absolute; top: 10px; right: calc(12px + var(--xr)); width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
-  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none; color: var(--ui-light) !important; transform: none; } /* !important: перебить .j-btn.dark */
-.jh .tt-card .j-btn b { font-size: 0; }
-.jh .tt-card .j-btn b::after { content: '×'; font: 400 26px/1 var(--ui-font); }
-.jh .tt-card .j-btn:focus-visible { outline: 2px solid var(--ui-action); outline-offset: -2px; }
+/* кнопка закрытия — крестик в углу */
+.jh .tt-card .tt-close { position: absolute; top: 10px; right: calc(12px + var(--xr)); width: 44px; height: 44px; display: grid; place-items: center; }
+.jh .tt-card .tt-close:focus-visible { outline-offset: -2px; }
+/* реплика по радио — плашка под шапкой HUD (макет C_home_radio) */
 .tt-radio {
-  left: 50%; bottom: calc(max(0px, env(safe-area-inset-bottom)) + 12px * var(--s));
-  transform: translateX(-50%) scale(var(--s)); transform-origin: 50% 100%;
+  left: 50%; top: calc(max(0px, env(safe-area-inset-top)) + 76px * var(--hs, 1));
+  transform: translateX(-50%) scale(var(--hs, 1)); transform-origin: 50% 0;
+  font-family: var(--ui-font); font-variant-numeric: tabular-nums;
 }
 .tt-radio .tt-in {
-  width: 420px; max-width: calc(100vw / var(--s) - 120px); box-sizing: border-box; padding: 10px 14px 12px;
-  background: var(--plate); color: var(--light); border: 2px solid var(--plate-line); border-radius: 6px;
-  box-shadow: 0 3px 0 rgba(10, 8, 6, .5); display: flex; flex-direction: column; gap: 6px;
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 56px; width: max-content;
+  max-width: calc(100vw / var(--hs, 1) - 48px); padding: 6px 6px 6px 8px; border-radius: 28px;
+  background: rgba(10, 14, 19, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.tt-radio b { font: 600 calc(14px * var(--fk, 1))/calc(18px * var(--fk, 1)) var(--font); color: var(--amber); }
-.tt-radio p { margin: 0; font: 500 calc(14px * var(--fk, 1))/calc(19px * var(--fk, 1)) var(--font); }
-.tt-radio .j-btn { align-self: flex-end; height: 40px; padding: 0 16px; }
-.tt-radio .j-btn b { color: var(--ink); }
-.tt-radio .tt-in { position: relative; }
-.tt-radio .tt-x { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; border: 0; background: none; color: var(--light);
-  font: 400 calc(26px * var(--fk, 1))/1 var(--font); cursor: pointer; opacity: .8; }
-.tt-radio .tt-x:hover, .tt-radio .tt-x:focus-visible { opacity: 1; }
+/* подсказка о жестах и реплика не лежат друг на друге */
+body:has(.tt-radio:not([hidden])) .hp-hint { display: none !important; }
+/* открыта панель «Цели» — реплика встаёт по центру того, что слева от неё */
+body:has(.tt-card:not([hidden])) .tt-radio { left: calc(50% - 200px * var(--hs, 1)); }
+body:has(.tt-card:not([hidden])) .tt-radio .tt-in { max-width: calc(100vw / var(--hs, 1) - 432px); }
+.tt-ico { flex: none; display: block; }
+.tt-say { min-width: 0; max-width: 420px; display: flex; flex-direction: column; }
+.tt-say b { font: 600 max(13px, calc(13px * var(--fk, 1)))/17px var(--ui-font); color: var(--ui-tier-4); }
+.tt-say p { margin: 0; font: 400 max(13px, calc(15px * var(--fk, 1)))/21px var(--ui-font); }
+.jh .tt-radio .tt-go { flex: none; min-height: 44px; padding: 0 14px; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); clip-path: var(--ui-cut); font-weight: 600; font-size: max(13px, calc(15px * var(--fk, 1))); }
+.jh .tt-radio .tt-go:focus-visible, .jh .tt-radio .tt-x:focus-visible { outline-offset: -2px; }
+.jh .tt-radio .tt-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; opacity: .7; }
+.jh .tt-radio .tt-x:hover, .jh .tt-radio .tt-x:focus-visible { opacity: 1; }
+.tt-radio .tt-x svg { display: block; }
 
-/* Старая бумажная оболочка окна (пока только торговый терминал) */
-.hp-back { position: fixed; inset: 0; z-index: 20; pointer-events: auto; display: flex; align-items: center; justify-content: center;
-  background: rgba(16, 12, 8, .65); }
-.hp-back[hidden] { display: none; }
-.hp-pop { width: 940px; box-sizing: border-box; padding: 14px 18px 18px; color: var(--ink); flex: none; transform-origin: 50% 50%;
-  background: var(--page); border: 2px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 rgba(10, 8, 6, .5); }
-.hp-pop header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
-  padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
-.hp-pop h3 { margin: 0; font: 600 calc(20px * var(--fk, 1))/calc(24px * var(--fk, 1)) var(--font); }
-.jh .hp-x { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 5px; background: var(--light);
-  font: 600 calc(22px * var(--fk, 1))/1 var(--font); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 rgba(10, 8, 6, .35); }
-/* Подсказка при первом входе (help.ts startHint) */
 /* Стик телефона (ui/stick.ts): основание там, где коснулись */
 .st-base { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; width: 104px; height: 104px; margin: -52px 0 0 -52px;
   border-radius: 50%; background: rgba(10, 14, 19, .22); box-shadow: inset 0 0 0 1.5px rgba(238, 243, 248, .55);
@@ -367,44 +353,8 @@ body.cw-open .tt-pin, body.bb-open .tt-pin { display: none; }
 .st-knob { width: 40px; height: 40px; border-radius: 50%; background: rgba(238, 243, 248, .75); }
 
 /* Номера очереди добычи над точками */
-.gq-n { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; width: 24px; height: 24px; margin: -26px 0 0 -12px;
-  display: flex; align-items: center; justify-content: center; border-radius: 50%; transform-origin: 50% 100%;
-  font: 700 calc(14px * var(--fk, 1))/1 var(--font); color: var(--amber-ink); background: var(--amber); border: 2px solid var(--ink);
-  box-shadow: 0 2px 0 rgba(10, 8, 6, .45); }
+.gq-n { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; height: 24px; margin: -26px 0 0; padding: 0 8px; translate: -50% 0;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap; border-radius: 12px; transform-origin: 50% 100%;
+  font: 600 max(13px, calc(13px * var(--fk, 1)))/1 var(--ui-font); color: var(--ui-ink); background: var(--ui-light); box-shadow: 0 0 0 2px var(--ui-ink); }
+.gq-n::before { content: 'Очередь\00a0'; }
 .gq-n[hidden] { display: none; }
-
-/* ---------- торговый терминал (ui/trade.ts) ---------- */
-.hp-pop.tr-pop { width: 1160px; }
-.tr-pop .tr-credits { margin-left: auto; margin-right: 14px; font: 700 calc(18px * var(--fk, 1))/calc(22px * var(--fk, 1)) var(--font); }
-.tr-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 20px; }
-/* продажа в две колонки: окно шире и ниже — на телефоне боком крупнее */
-.tr-pop .tr-sell ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
-.tr-cols section + section { padding-left: 20px; border-left: 1px dashed rgba(35, 28, 21, .35); }
-.tr-pop h4 { margin: 0 0 6px; font: 600 calc(11px * var(--fk, 1))/calc(14px * var(--fk, 1)) var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
-.tr-pop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.tr-pop li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
-.tr-pop li img, .tr-pop li .cw-noicon { display: block; }
-.tr-name { display: flex; flex-direction: column; min-width: 0; }
-.tr-name b { font: 600 calc(14px * var(--fk, 1))/calc(17px * var(--fk, 1)) var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tr-name small { font: 500 calc(12px * var(--fk, 1))/calc(15px * var(--fk, 1)) var(--font); color: var(--ink-2); }
-.tr-price { font: 700 calc(14px * var(--fk, 1))/calc(17px * var(--fk, 1)) var(--font); white-space: nowrap; }
-.tr-price.down { color: #8a3b12; }
-.tr-btns { display: flex; gap: 4px; }
-.jh .tr-pop .j-btn { height: 34px; min-width: 40px; padding: 0 10px; font: 600 calc(13px * var(--fk, 1))/1 var(--font); color: var(--ink);
-  background: var(--light); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(10, 8, 6, .35); }
-.jh .tr-pop .j-btn[disabled] { opacity: .35; cursor: default; box-shadow: none; }
-.tr-empty, .tr-reset { margin: 8px 0 0; font: 500 calc(12px * var(--fk, 1))/calc(16px * var(--fk, 1)) var(--font); color: var(--ink-2); }
-/* на весь экран (телефон, маленькое окно): цели от 44 px, текст от 13 px, колонки листаются по отдельности */
-.tr-back.full .tr-pop { width: 100%; height: 100%; display: flex; flex-direction: column; border: 0; border-radius: 0; box-shadow: none;
-  padding: max(8px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px)); }
-.tr-back.full .tr-pop header { flex: none; margin-bottom: 0; }
-.tr-back.full .tr-cols { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); }
-.tr-back.full .tr-cols section { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding-top: 8px; padding-right: 8px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
-.tr-back.full .tr-sell ul { grid-template-columns: minmax(0, 1fr); }
-.tr-back.full li { gap: 8px; }
-.tr-back.full .tr-btns { gap: 8px; }
-.tr-back.full .tr-name b { white-space: normal; }
-.tr-back.full :is(h4, small, .tr-empty, .tr-reset) { font-size: max(13px, calc(13px * var(--fk, 1))); line-height: 1.3; }
-.tr-back.full :is(.tr-name b, .tr-price) { font-size: max(14px, calc(14px * var(--fk, 1))); }
-.jh .tr-back.full .j-btn { height: 44px; min-width: 44px; font-size: max(14px, calc(14px * var(--fk, 1))); }
-.jh .tr-back.full .hp-x { width: 44px; height: 44px; }

@@ -1,6 +1,7 @@
 // Окно станка, Интерфейс 2.0: макеты ui2 C_craft, C_craft_pc, C_s_queue_full, C_s_repair, C_s_where,
 // C_s_build_menu, C_s_build_progress. Постройка с рецептами — на весь экран; без рецептов, сломанная
 // или строящаяся — панель справа, двор виден. Цифры — из реестра и sim, здесь только разметка.
+import { play } from '../audio';
 import './theme.css';
 import './craft.css';
 import {
@@ -552,6 +553,7 @@ export function createCraftWindow(
     if (t.dataset.pick) choose(t.dataset.pick as RecipeId | 'upgrade');
     else if (t.dataset.fix) fix = Number(t.dataset.fix);
     else if (t.dataset.tab) {
+      if (t.dataset.tab !== tab) void play('ui_tab');
       tab = t.dataset.tab as Tab;
       pick = null;
       count = 1;

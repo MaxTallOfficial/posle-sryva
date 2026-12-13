@@ -3,6 +3,7 @@
 // В режиме стройки объект берётся сразу, в обычном — долгим нажатием 0,35 с.
 // Документ: design/Камера и сетка.md, раздел 3.
 import { prefs } from './ui/prefs';
+import { ui } from './ui/hudIcons';
 import { Vector3, type AbstractMesh, type Scene, type TransformNode, Matrix } from '@babylonjs/core';
 import type { IsoCamera } from './camera';
 import {
@@ -59,7 +60,7 @@ export class Placer {
     this.rotBtn.type = 'button';
     this.rotBtn.className = 'grid-rotate';
     this.rotBtn.title = 'Повернуть (R)';
-    this.rotBtn.textContent = '↻';
+    this.rotBtn.innerHTML = `${ui('rotate', 22)}<span>Повернуть</span>`;
     this.rotBtn.hidden = true;
     this.rotBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.rotBtn.addEventListener('click', () => this.rotate());

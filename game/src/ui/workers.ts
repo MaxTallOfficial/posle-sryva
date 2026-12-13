@@ -1,5 +1,6 @@
 // Станок сборки, «Работники» и карточка работника, Интерфейс 2.0: ui-lab/ui2 C_s_rig*, C_s_workers*, C_s_worker_card*.
 // Правила — ТЗ этапа 2, §3; числа и отказы — sim/workers.ts.
+import { play } from '../audio';
 import {
   BUILDING_NAME, ITEM_NAME, MASTER_QUEUE, WORKERS, entries, itemLinks,
   type Links, type ResourceId, type Shelter, type Worker, type WorkerRole,
@@ -340,6 +341,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       if (r.t === 'assembled' && r.ok) d.say(`${WORKERS[role].name}: ${WORKERS[role].workshop && s().staff.some((w) => w.role === role && workshopOf(w)) ? 'в мастерской' : 'в резерве'}`);
       d.changed();
     } else if (what === 'doscrap') {
+      void play('ui_confirm');
       scrap = false;
       d.save.act({ t: 'scrap_worker', id: picked });
       d.changed();
@@ -369,7 +371,10 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     note = '';
     if (r) role = r as WorkerRole;
     else if (id) picked = id;
-    else if (tb) tab = tb as Tab;
+    else if (tb) {
+      if (tb !== tab) void play('ui_tab');
+      tab = tb as Tab;
+    }
     render(true);
   }
   win.box.addEventListener('click', click);

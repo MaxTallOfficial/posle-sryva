@@ -143,10 +143,10 @@ export function sortieShell(cls: string, label: string, onEsc: () => void): Shel
 }
 
 /** Шапка: «назад», заголовок с подписью, справа кредиты, свои кнопки и «×». */
-export function header(o: { title: string; sub?: string; back?: boolean; close?: boolean; credits?: number; extra?: string }): string {
+export function header(o: { title: string; sub?: string; back?: boolean; close?: boolean; credits?: number; mid?: string; extra?: string }): string {
   return `<header class="sw-top${o.back ? '' : ' so-nb'}">
     ${o.back ? `<button type="button" class="sw-ico" data-act="back" aria-label="${KT.back}">${ui('back', 20)}</button>` : ''}
-    <h1>${esc(o.title)}</h1>${o.sub ? `<span class="so-sub">${esc(o.sub)}</span>` : ''}
+    <h1>${esc(o.title)}</h1>${o.sub ? `<span class="so-sub">${esc(o.sub)}</span>` : ''}${o.mid ?? ''}
     <span class="sw-right">
       ${o.credits === undefined ? '' : `<span class="sw-cr" role="img" aria-label="${KT.cr}: ${o.credits}">${ui('coin', 18)}<b class="m">${num(o.credits)}</b></span>`}
       ${o.extra ?? ''}

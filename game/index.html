@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <title>После Срыва</title>
-    <meta name="theme-color" content="#1E1A17" />
+    <meta name="theme-color" content="#0A0E13" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,33 +12,35 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/Rubik[wght].ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Unbounded-600-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Onest-600-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- цвета и шрифты Интерфейса 2.0: те же переменные, что в игре -->
+    <link rel="stylesheet" href="/src/ui/theme.css" />
     <!-- Заставка и «Поверните телефон» — здесь, а не в style.css: тот грузится вместе со скриптом игры, и до него страница была голой -->
     <style>
-      @font-face { font-family: 'Rubik'; src: url('/fonts/Rubik[wght].ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1a17; color: #efe4cc;
-        font-family: 'Rubik', system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ui-ink); color: var(--ui-light);
+        font-family: var(--ui-font); -webkit-user-select: none; user-select: none; }
       .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 18px; text-align: center; box-sizing: border-box;
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
       .overlay.hidden { display: none; }
-      #start { z-index: 5; background: radial-gradient(120% 90% at 50% 40%, #2d3830 0%, #1e1a17 70%); }
-      #start h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 7vw, 64px); line-height: 1; letter-spacing: .01em; color: #efe4cc;
-        text-shadow: 0 3px 0 rgba(10, 8, 6, .6); }
-      #start .bar { width: min(260px, 60vw); height: 6px; border-radius: 3px; background: rgba(239, 228, 204, .14); overflow: hidden; }
-      #start .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: #ffb547; animation: load 1.3s ease-in-out infinite; }
+      #start { z-index: 5; background: radial-gradient(120% 90% at 50% 40%, var(--ui-panel-2) 0%, var(--ui-ink) 70%); }
+      #start h1 { margin: 0; font: 600 clamp(30px, 6vw, 56px)/1.1 var(--ui-head); }
+      #start .bar { width: min(260px, 60vw); height: 6px; background: var(--ui-hair-2); overflow: hidden; }
+      #start .bar i { display: block; width: 40%; height: 100%; background: var(--ui-action); animation: load 1.3s ease-in-out infinite; }
       @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-      #status { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: rgba(239, 228, 204, .6); }
-      #play { display: none; min-width: 200px; height: 54px; padding: 0 32px; font: 700 20px/1 'Rubik', system-ui, sans-serif;
-        color: #2a1a06; background: #ffb547; border: 2px solid #231c15; border-radius: 8px; box-shadow: 0 4px 0 #231c15; cursor: pointer; }
-      #play:active { transform: translateY(3px); box-shadow: 0 1px 0 #231c15; }
+      #status { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
+      #play { display: none; min-width: 200px; height: 54px; padding: 0 32px; font: 600 20px/1 var(--ui-font);
+        color: var(--ui-ink); background: var(--ui-action); border: 0; border-radius: 0; clip-path: var(--ui-cut); cursor: pointer; }
+      #play:active { filter: brightness(.9); }
+      #play:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: -6px; }
       body.ready #start .bar, body.ready #status { display: none; }
       body.ready #play { display: block; }
       body.failed #start .bar { display: none; }
-      body.failed #status { color: #ffb547; }
-      #rotate { display: none; z-index: 10; background: #1e1a17; }
+      body.failed #status { color: var(--ui-orange); }
+      #rotate { display: none; z-index: 10; background: var(--ui-ink); }
       #rotate p { margin: 0; font-size: 18px; font-weight: 600; }
-      .phone { width: 44px; height: 76px; border: 4px solid #efe4cc; border-radius: 10px; animation: turn 2.4s ease-in-out infinite; }
+      .phone { width: 44px; height: 76px; border: 4px solid var(--ui-light); border-radius: 10px; animation: turn 2.4s ease-in-out infinite; }
       @keyframes turn { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
       @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
     </style>
@@ -54,7 +56,7 @@
       <button id="play" type="button">Играть</button>
     </div>
 
-    <!-- Отладка: открывается клавишей ` (Backquote). HUD «Журнал» собирает src/ui/hud.ts -->
+    <!-- Отладка: открывается клавишей ` (Backquote). HUD собирает src/ui/hud.ts -->
     <div id="hud" class="debug" hidden>
       <button id="night" type="button">Ночь</button>
       <button id="state" type="button" title="Состояние косилки (клавиши 1–5)">Покой</button>

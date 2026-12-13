@@ -124,10 +124,10 @@ export function showWorldBadge(root: HTMLElement, w: World) {
   const el = document.createElement('div');
   el.className = 'mods-badge';
   el.textContent = T.badge(w.mods);
-  // стиль здесь же: метка временная, весь интерфейс переделывается (design/Интерфейс — без нейрослопа.md)
+  // стиль здесь же: одна метка, токены — ui/theme.css
   Object.assign(el.style, {
-    position: 'fixed', right: '10px', bottom: '10px', zIndex: '50', padding: '4px 10px', borderRadius: '8px',
-    background: 'rgba(33,30,26,0.82)', color: '#FFB547', font: '600 13px Rubik, sans-serif', pointerEvents: 'none',
+    position: 'fixed', right: '10px', bottom: '10px', zIndex: '50', padding: '4px 10px', clipPath: 'var(--ui-cut)',
+    background: 'var(--ui-plate)', color: 'var(--ui-muted)', font: '600 13px var(--ui-font)', pointerEvents: 'none',
   });
   root.append(el);
 }

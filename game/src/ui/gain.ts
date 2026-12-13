@@ -1,9 +1,10 @@
-// Бумажки добычи в HUD «Журнал»: «+2 доски, на складе 6» и короткие причины («Нужна кирка»).
+// Плашки добычи в HUD (Интерфейс 2.0, макет C_s_gather): «+2 доски, на складе 6» и короткие причины («Нужна кирка»).
 // Тексты черновые — финальные даст копирайтер (design/Голос игры.md).
+import { play } from '../audio';
+import './theme.css';
 import './gain.css';
 import { registry, type ResourceId } from '../sim/index.ts';
 import { ITEM_NAME } from '../strings';
-import { torn } from './hud';
 import { itemArt } from './itemArt';
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,med_*,food_*,tool_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,bed,bed_planted,note}_128.png', {
@@ -44,17 +45,17 @@ function word(id: ResourceId, n: number) {
 export const counted = (id: ResourceId, n: number) => (WORDS[id] ? `${n} ${word(id, n)}` : `${word(id, n)} ×${n}`);
 
 const LIFE_MS = 3500;
-const ROOM = 340; // две бумажки рядом, px макета
+const ROOM = 340; // две плашки рядом, px макета
 
 export interface GainHud {
-  /** получено n, всего на складе total; пока бумажка видна, число на ней растёт */
+  /** получено n, всего на складе total; пока плашка видна, число на ней растёт */
   gain(id: ResourceId, n: number, total: number): void;
   /** короткая причина; icon — имя значка из art/export/icons */
   say(text: string, icon?: string): void;
 }
 
 let current: GainHud | undefined;
-/** та же бумажка из окна, у которого нет своей ссылки на HUD */
+/** та же плашка из окна, у которого нет своей ссылки на HUD */
 export const sayGain = (text: string, icon?: string): void => current?.say(text, icon);
 
 export function createGainHud(root: HTMLElement): GainHud {
@@ -85,8 +86,7 @@ export function createGainHud(root: HTMLElement): GainHud {
       // причине освобождаем место: в ряду помещаются две
       if (!n) while (live.size > 1) drop(live.keys().next().value!);
       const el = document.createElement('div');
-      el.className = n ? 'j-paper j-gain num' : 'j-paper j-gain';
-      const bg = document.createElement('i');
+      el.className = n ? 'j-gain num' : 'j-gain';
       const row = document.createElement('div');
       const url = icon && iconUrl(icon);
       if (url) {
@@ -98,15 +98,13 @@ export function createGainHud(root: HTMLElement): GainHud {
       const text = document.createElement('p');
       text.append(document.createElement('b'), document.createElement('span'));
       row.append(text);
-      el.append(bg, row);
+      el.append(row);
       line.append(el);
       live.set(key, (s = { el, n: 0, timer: 0 }));
     }
     s.n += n;
     s.el.querySelector('b')!.textContent = text(s.n);
     s.el.querySelector('span')!.textContent = sub;
-    const { el } = s;
-    el.querySelector('i')!.style.clipPath = torn(el.offsetWidth, el.offsetHeight, 7);
     const scale = Number(getComputedStyle(root).getPropertyValue('--s')) || 1;
     group.classList.remove('low');
     group.classList.toggle('low', group.clientWidth + 1 < ROOM * scale);
@@ -116,6 +114,9 @@ export function createGainHud(root: HTMLElement): GainHud {
 
   return current = {
     gain: (id, n, total) => show(id, id, n, (sum) => `+${sum} ${word(id, sum)}`, `на складе ${total}`),
-    say: (text, icon) => show('say:' + text, icon, 0, () => text, ''),
+    say: (text, icon) => {
+      void play('ui_toast');
+      show('say:' + text, icon, 0, () => text, '');
+    },
   };
 }

@@ -56,9 +56,19 @@
   --ui-orange-bg: #7A3B10;
   --ui-orange: #FF9040;
   --ui-action: #E8F23C;
+  --ui-coin: #FFC24D;
+  --ui-off: #3A3D40;
+  --ui-off-text: #8B9094;
+  --ui-dialog: #1D2734;
+  --ui-veil: rgba(6, 9, 13, .72);
 
   /* срезанный правый верхний угол плашек */
   --ui-cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  /* «остров» HUD: фон плотнее плашки, срезаны нижние углы */
+  --ui-isl-bg: rgba(13, 18, 25, .92);
+  --ui-isl: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+  /* размер текста окон (настройка «Экран»); HUD его не берёт — у него «Размер интерфейса» */
+  --fk: 1;
   /* обводка текста и значков поверх мира */
   --ui-text-halo: 0 0 2px #0A0E13, 0 0 2px #0A0E13, 0 1px 1px #0A0E13;
   --ui-icon-halo: drop-shadow(0 0 1px #0A0E13) drop-shadow(0 1px 1px #0A0E13);

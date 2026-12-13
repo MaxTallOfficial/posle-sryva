@@ -104,13 +104,13 @@
 .wk-keys { flex: none; height: 52px; display: flex; align-items: center; gap: 28px; padding: 0 calc(44px + var(--xl)); box-shadow: inset 0 1px 0 var(--ui-hair); font-size: var(--t16); color: var(--ui-muted); }
 
 /* ---------- вопрос ---------- */
-.wk-veil { position: absolute; inset: 0; z-index: 10; display: flex; justify-content: center; align-items: flex-start; padding-top: 96px; background: rgba(6, 9, 13, .72); }
+.wk-veil { position: absolute; inset: 0; z-index: 10; display: flex; justify-content: center; align-items: flex-start; padding-top: 96px; background: var(--ui-veil); }
 .sw.pc .wk-veil { align-items: center; padding-top: 0; }
-.wk-dialog { width: 380px; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px; background: #1d2734; box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 12px 32px rgba(0, 0, 0, .5); }
+.wk-dialog { width: 380px; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px; background: var(--ui-dialog); box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 12px 32px rgba(0, 0, 0, .5); }
 .wk-dialog > b { font-size: max(16px, calc(18px * var(--fk, 1))); font-weight: 600; }
 .wk-dialog p { line-height: 21px; color: var(--ui-muted); }
 .wk-dialog > div { display: flex; gap: 12px; }
-.sw .wk-dialog > div button { flex: 1; height: 48px; }
+:is(.sw, .ui-kit) .wk-dialog > div button { flex: 1; height: 48px; }
 
 /* ---------- карточка во дворе: панель 360 справа ---------- */
 .wk-cardback { position: fixed; inset: 0; z-index: 12; pointer-events: auto; overflow: hidden; }

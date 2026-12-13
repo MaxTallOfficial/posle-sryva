@@ -1,13 +1,11 @@
 // Состояние HUD убежища. Пока заглушка: числа и записи из макета r3_hud / r3_hud_open.
 // Потом сюда подключится игра (герой, кредиты, часы, задания, очереди станков).
 // Тексты черновые — финальные даст копирайтер (design/Голос игры.md).
-import type { IconName } from './icons';
-
 export type FeedRight = { kind: 'hand'; text: string } | { kind: 'timer'; text: string };
 
 export interface FeedEntry {
   id: string;
-  icon: IconName;
+  icon: string;
   title: string;
   sub: string;
   /** готово к сбору — зелёная галка и счёт в «Готово N» */
@@ -28,7 +26,7 @@ export interface HudState {
   /** «47 мин» — до ночи днём, до утра ночью */
   timeLeft: string;
   /** null — цели нет, плашка спрятана */
-  goal: { icon: IconName; title: string; have: number; need: number; label: string } | null;
+  goal: { icon: string; title: string; have: number; need: number; label: string } | null;
   feed: FeedEntry[];
   /** плитка «Работники»: станок построен; сколько стоит без батареи */
   workers?: { open: boolean; stopped: number };

@@ -1,0 +1,31 @@
+/* Торговый терминал (ui/trade.ts), Интерфейс 2.0: макеты C_s_trader, C_s_trader_sell (844×390). Оболочка,
+   шапка, вкладки, ячейки и главная кнопка — storage.css. */
+.tr-win .sw-tabs { margin-left: 8px; }
+.tr-body { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px calc(32px + var(--xr)) calc(24px + var(--xb)) calc(32px + var(--xl)); }
+.tr-list { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.tr-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 212px)); grid-auto-rows: 128px; gap: 12px; align-content: start; }
+.sw.pc .tr-tiles { grid-template-columns: repeat(auto-fill, 212px); }
+.tr-tiles + .tr-side { width: 328px; }
+.sw .tr-tile { display: flex; align-items: center; gap: 14px; padding: 12px; text-align: left; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.sw .tr-tile[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ui-light); }
+.tr-tile img, .tr-tile > svg { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.tr-tile > span { min-width: 0; display: flex; flex-direction: column; gap: 8px; font-weight: 500; line-height: 19px; }
+.tr-price { display: flex; align-items: center; gap: 6px; }
+.tr-price b { font-weight: 500; }
+.tr-cells { display: grid; grid-template-columns: repeat(auto-fill, 72px); gap: 16px; padding: 5px; }
+.tr-side { flex: none; width: 336px; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px 20px 20px; overflow-y: auto; scrollbar-width: none;
+  background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.tr-side > img, .tr-side > svg { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.sw .tr-side h2 { font: 600 max(16px, calc(18px * var(--fk, 1)))/22px var(--ui-font); }
+.tr-side p, .tr-list p { margin: 0; color: var(--ui-muted); }
+.tr-side .tr-have { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--t13); }
+.tr-price { display: flex; align-items: center; gap: 4px; }
+.tr-side .tr-down { display: flex; align-items: center; gap: 6px; color: var(--ui-coin); }
+.tr-gap { flex: 1; }
+.tr-qty { flex: none; display: flex; gap: 8px; }
+.sw .tr-qty button { flex: 1; min-width: 44px; height: 48px; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-weight: 500; }
+.sw .tr-qty button[aria-pressed='true'] { background: var(--ui-light); color: var(--ui-ink); box-shadow: none; font-weight: 600; }
+.sw .tr-qty button:disabled { color: var(--ui-off-text); }
+.tr-side .sw-go { flex: none; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tr-list .tr-reset { margin-top: 12px; font-size: var(--t13); }
+.tr-list .tr-empty { padding: 24px 0 0; }

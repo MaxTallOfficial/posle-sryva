@@ -1,16 +1,15 @@
 // HUD убежища, Интерфейс 2.0 (вариант C). Макеты ui-lab/ui2: C_hud_home, C_home_ready, C_home_feed, C_hub.
 // Шапка-островок, колокольчик со «Сводкой», кнопка-«планшет» с хабом разделов, «Забрать».
 // Уровня героя, счётчиков на плитках, событий и пометки «Новое» в sim нет — не показываем.
+import { play } from '../audio';
 import './goalsCard';
 import { DAY_MS, NIGHT_MS, type BuildingId } from '../sim/index.ts';
 import { device } from '../device';
 import { BUILDING_NAME } from '../strings';
 import { onPrefs, prefs } from './prefs';
 import './theme.css';
-import './journal.css';
 import './hud.css';
 import { ui } from './hudIcons';
-import { iconSprite } from './icons';
 import { hudState, type FeedEntry, type HudState } from './state';
 
 export interface HudHandlers {
@@ -72,21 +71,6 @@ const MAP = `<svg class="hh-map" viewBox="0 0 256 298" preserveAspectRatio="xMid
 const SCALE_MIN = 0.9; // маленький телефон: касание всё ещё ≥ 40 px
 const SCALE_MAX = 1.6; // на ПК крупнее, но не бесконечно
 
-/** Рваный край бумажки: полигон из кусочков. Один seed — одна форма. */
-export function torn(w: number, h: number, seed: number, amp = 1.6, step = 18): string {
-  let s = seed * 9301 + 49297;
-  const rnd = (a: number, b: number) => {
-    s = (s * 9301 + 49297) % 233280;
-    return a + (s / 233280) * (b - a);
-  };
-  const pts: string[] = [];
-  for (let x = 0; x < w; x += rnd(step * 0.6, step * 1.3)) pts.push(`${x.toFixed(0)}px ${rnd(0, amp).toFixed(1)}px`);
-  pts.push(`${w}px ${rnd(0, amp).toFixed(1)}px`, `${(w - rnd(0, amp)).toFixed(1)}px ${h}px`);
-  for (let x = w; x > 0; x -= rnd(step * 0.6, step * 1.3)) pts.push(`${x.toFixed(0)}px ${(h - rnd(0, amp)).toFixed(1)}px`);
-  pts.push(`0px ${(h - rnd(0, amp)).toFixed(1)}px`);
-  return `polygon(${pts.join(',')})`;
-}
-
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -143,7 +127,6 @@ export interface Hud {
 export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandlers> = {}, state: HudState = hudState): Hud {
   const h: HudHandlers = { ...stubs, ...handlers };
   const root = el('div', 'jh');
-  root.append(iconSprite());
   let st = state;
 
   // ---------- двор ----------
@@ -286,8 +269,13 @@ export function createHud(canvas: HTMLCanvasElement, handlers: Partial<HudHandle
       renderFeed();
       renderBell();
     }
+    const was = !feed.hidden || !hub.hidden;
     feed.hidden = what !== 'feed';
     hub.hidden = what !== 'hub';
+    // «Планшет» и «Сводка» не ставят body.cw-open (soundscape.ts) — их открытие озвучиваем здесь
+    if (!was && what) void play('ui_open');
+    // из «Планшета» открыли окно — озвучит оно, «закрылось» тут лишнее
+    else if (was && !what) queueMicrotask(() => { if (!document.body.classList.contains('cw-open')) void play('ui_close'); });
   }
 
   // Esc закрывает «Сводку» и хаб раньше, чем main.ts откроет меню

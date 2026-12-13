@@ -1,5 +1,6 @@
 // Окно «Настройки» (ТЗ «Склад и настройки», раздел 2). Интерфейс 2.0: макеты C_settings, _screen, _graphics,
 // _controls, _account и C_settings_pc. Слева разделы, справа настройки. Всё применяется сразу (prefs.ts).
+import { play } from '../audio';
 import { device } from '../device';
 import pkg from '../../package.json';
 import { DEFAULTS, TEXT_SIZES, fps, prefs, quality, setPrefs, type Prefs } from './prefs';
@@ -158,6 +159,7 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
     const k = t.dataset.range as keyof Prefs | undefined;
     if (!k) return;
     const v = Number(t.value);
+    void play('ui_slider');
     t.style.setProperty('--p', `${((v - Number(t.min)) / (Number(t.max) - Number(t.min))) * 100}%`);
     const val = t.nextElementSibling?.querySelector('b');
     if (val) val.textContent = String(v);
@@ -187,7 +189,10 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!b || b.disabled) return;
     const ds = b.dataset;
-    if (ds.sec) sec = ds.sec as Section;
+    if (ds.sec) {
+      if (ds.sec !== sec) void play('ui_tab');
+      sec = ds.sec as Section;
+    }
     else if (ds.sw) setPrefs({ [ds.sw]: !prefs[ds.sw as keyof Prefs] } as Partial<Prefs>);
     else if (ds.seg) {
       const k = ds.seg as keyof Prefs;
@@ -226,6 +231,7 @@ export function createSettings(root: HTMLElement, d: { back(): void; transfer():
     else if (e.code === 'KeyQ' || e.code === 'KeyE') {
       const i = SECTIONS.indexOf(sec) + (e.code === 'KeyE' ? 1 : -1);
       sec = SECTIONS[(i + SECTIONS.length) % SECTIONS.length];
+      void play('ui_tab');
       render();
     } else if (e.code === 'KeyR' && SECTION_KEYS[sec].length) {
       reset();

@@ -35,6 +35,7 @@ import {
 } from './sim/index.ts';
 import type { Stations } from './stations';
 import { ITEM_NAME, MSG } from './strings';
+import { ui } from './ui/hudIcons';
 import type { GainHud } from './ui/gain';
 import type { HudState } from './ui/state';
 import type { Workbench } from './workbench';
@@ -72,6 +73,9 @@ interface Prop {
   mark: number;
 }
 
+/** значок радио реплики (макет C_home_radio) */
+const RADIO = '<svg class="tt-ico" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#0D1219" stroke="#2E3A49" stroke-width="2"/><circle cx="20" cy="20" r="18.5" fill="none" stroke="#35E3D0" stroke-width="2" stroke-dasharray="72 117" transform="rotate(-90 20 20)"/><path d="M17 13V9" stroke="#DCE4EC" stroke-width="2.5" stroke-linecap="round"/><rect x="13" y="13" width="14" height="19" rx="3" fill="#DCE4EC"/><rect x="16" y="16" width="8" height="5" rx="1" fill="#35E3D0"/><path d="M16 25h8M16 28h8" stroke="#0D1219" stroke-width="1.6"/></svg>';
+
 // места вещей двора: восток, север, м (как POINTS в gatherScene)
 const AT = {
   axe_rusty: [2.25, -2.25],
@@ -95,7 +99,7 @@ export class TutorialScene {
   private busy = false;
 
   private constructor(private d: TutorialDeps) {
-    this.pin = el('div', 'tt-pin', '<svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><path d="M11 27 L3 13 A9 9 0 1 1 19 13 Z" fill="#F2B43A" stroke="#231C15" stroke-width="2.5" stroke-linejoin="round"/><circle cx="11" cy="10" r="3.2" fill="#231C15"/></svg>');
+    this.pin = el('div', 'tt-pin', '<i></i>'); // кольцо цели на земле (макет C_s_tut_box)
     this.pin.hidden = true;
     this.card = el('div', 'tt-card');
     this.card.hidden = true;
@@ -175,7 +179,7 @@ export class TutorialScene {
         const ok = have >= g.need;
         return `<li class="${ok ? 'ok' : ''}"><span>${esc(g.text)}</span><b>${ok ? '✓' : `${have} / ${g.need}`}</b></li>`;
       }).join('')}</ul>
-      <button type="button" class="j-btn dark" data-act="close"><b>Понятно</b></button>
+      <button type="button" class="tt-close" data-act="close" aria-label="Понятно">${ui('close', 16)}</button>
     </div>`;
     this.card.hidden = false;
     this.card.querySelector<HTMLButtonElement>('[data-act=close]')!.onclick = () => (this.card.hidden = true);
@@ -279,10 +283,10 @@ export class TutorialScene {
     });
   }
 
-  /** Реплика внизу экрана: имя, текст, кнопка */
+  /** Реплика по радио под шапкой HUD: имя, текст, кнопка (макет C_home_radio) */
   private say(who: string, text: string, ok: () => void, button: string = MSG.radioOff) {
     // крестик закрывает реплику так же, как кнопка: дело обучения не теряется (решение 2026-12-10)
-    this.radio.innerHTML = `<div class="tt-in"><button type="button" class="tt-x" aria-label="${esc(MSG.close)}">×</button><b>${esc(who)}</b><p>${esc(text)}</p><button type="button" class="j-btn amber"><b>${esc(button)}</b></button></div>`;
+    this.radio.innerHTML = `<div class="tt-in">${RADIO}<div class="tt-say"><b>${esc(who)}</b><p>${esc(text)}</p></div><button type="button" class="tt-go">${esc(button)}</button><button type="button" class="tt-x" aria-label="${esc(MSG.close)}">${ui('close', 14)}</button></div>`;
     this.radio.hidden = false;
     for (const b of this.radio.querySelectorAll('button')) b.onclick = () => {
       if (this.radio.hidden) return;
@@ -471,7 +475,7 @@ export class TutorialScene {
     const goal = currentGoal(this.s);
     const at = goal?.target ? this.where(goal.target) : null;
     this.d.highlightTab(goal?.target?.kind === 'item' && goal.target.id === 'friends' ? 'Друзья' : goal?.target && this.wantsBuildTab(goal.target) ? 'Строить' : null);
-    const scr = at && !this.d.stations.building ? this.d.stations.project(at) : null;
+    const scr = at && !this.d.stations.building ? this.d.stations.project(new Vector3(at.x, 0.05, at.z)) : null;
     this.pin.hidden = !scr;
     if (scr) this.pin.style.transform = `translate(${scr.x}px, ${scr.y}px) scale(${this.d.stations.scale})`;
   }

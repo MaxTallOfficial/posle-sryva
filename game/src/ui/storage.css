@@ -15,6 +15,14 @@
 }
 .sw.pc { --cell: 72px; --img: 54px; --gap: 16px; --side: min(420px, 42%); --list: 44px; }
 .sw * { box-sizing: border-box; }
+/* те же кнопки, плашки и kbd вне окна на весь экран: карточки и реплики поверх мира (участок, радио, гости) */
+.ui-kit { font: 400 var(--t15)/1.35 var(--ui-font); color: var(--ui-light); font-variant-numeric: tabular-nums;
+  --t13: max(13px, calc(13px * var(--fk, 1))); --t15: max(13px, calc(15px * var(--fk, 1))); --t16: max(14px, calc(16px * var(--fk, 1))); }
+.ui-kit * { box-sizing: border-box; }
+.ui-kit svg { display: block; flex: none; }
+:where(.sw-plate, .sw-cell) > :where(svg) { position: relative; } /* иначе рамка тира ложится поверх значка */
+:is(.sw, .ui-kit) .sw-go kbd { color: var(--ui-ink); box-shadow: inset 0 0 0 1px rgba(10, 14, 19, .45); }
+body:not(.dev-pc) .ui-kit kbd { display: none; } /* подсказки клавиш — только на ПК */
 .sw button { margin: 0; border: 0; border-radius: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
 .sw button:disabled { cursor: default; }
 .sw button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
@@ -38,7 +46,7 @@
 .sw-search input { flex: 1; min-width: 0; height: 100%; margin: 0; border: 0; padding: 0; background: none; outline: none; color: var(--ui-light); font: 400 var(--t15) var(--ui-font); }
 .sw:not(.pc) .sw-search input { font-size: max(16px, var(--t16)); } /* меньше 16 px телефон увеличивает экран при вводе */
 .sw-search input::placeholder { color: var(--ui-muted); }
-.sw kbd { padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--ui-line-strong); font: 400 13px/18px var(--ui-mono); color: var(--ui-light); }
+:is(.sw, .ui-kit) kbd { padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--ui-line-strong); font: 400 13px/18px var(--ui-mono); color: var(--ui-light); }
 
 /* ---------- разделы и сортировка ---------- */
 .sw-filters { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 49px;
@@ -79,7 +87,7 @@
 .sw-keys { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 calc(44px + var(--xl)); box-shadow: inset 0 1px 0 var(--ui-hair); color: var(--ui-muted); }
 
 /* плашка вещи: лунка, рамка тира, точки тира (--d), число */
-.sw .sw-cell, .sw .sw-plate { position: relative; flex: none; width: var(--cell); height: var(--cell); display: grid; place-items: center; }
+.sw .sw-cell, :is(.sw, .ui-kit) .sw-plate { position: relative; flex: none; width: var(--cell); height: var(--cell); display: grid; place-items: center; }
 .sw-cell::before, .sw-plate::before {
   content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--q);
   background: repeating-linear-gradient(90deg, var(--q) 0 4px, transparent 0 6px) 5px calc(100% - 5px) / calc(var(--d, 0) * 6px) 4px no-repeat,
@@ -145,10 +153,10 @@
 .sw-qty b { display: block; font-size: max(16px, calc(18px * var(--fk, 1))); font-weight: 600; }
 .sw-qty small { display: block; font-size: var(--t15); color: var(--ui-dim); }
 .sw.pc .sw-qty small { font-size: var(--t13); }
-.sw .sw-go { height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; background: var(--ui-action); color: var(--ui-ink);
+:is(.sw, .ui-kit) .sw-go { height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; background: var(--ui-action); color: var(--ui-ink);
   font-size: var(--t16); font-weight: 600; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
-.sw .sw-go:active { filter: brightness(.9); }
-.sw .sw-go:disabled { background: #3a3d40; color: #8b9094; cursor: default; }
+:is(.sw, .ui-kit) .sw-go:active { filter: brightness(.9); }
+:is(.sw, .ui-kit) .sw-go:disabled { background: var(--ui-off); color: var(--ui-off-text); cursor: default; }
 .sw .sw-sell .sw-go { flex: 1 0 100%; }
 .sw.pc .sw-sell .sw-go { flex: 1 1 0; height: 52px; min-width: 0; }
 /* «Улучшить» в шапке окон ящика и гардероба */
@@ -156,7 +164,7 @@
 .sw .sw-right:has(> .sw-up) { flex: none; } /* кнопка не выталкивает крестик: сжимаются и крутятся вкладки */
 .sw-coin { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-ink); }
 .sw-foot { flex: none; display: flex; align-items: center; gap: 12px; }
-.sw .sw-no { flex: none; height: 48px; padding: 0 16px; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-weight: 500; }
+:is(.sw, .ui-kit) .sw-no { flex: none; height: 48px; padding: 0 16px; background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2); font-weight: 500; }
 .sw .sw-foot .sw-go { flex: 1; min-width: 0; }
 .sw .sw-nosale { flex: 1; color: var(--ui-muted); }
 .sw-ask { flex: none; display: flex; flex-direction: column; gap: 6px; }
@@ -199,8 +207,8 @@
 .sw-side:not(.open) .sw-desc { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 /* нет значка — серый силуэт по виду вещи */
-.sw .sw-shape { color: #56667A; }
-.sw .sw-cell .sw-shape, .sw .sw-plate .sw-shape { position: relative; width: var(--img); height: var(--img); }
+:is(.sw, .ui-kit) .sw-shape { color: #56667A; }
+.sw .sw-cell .sw-shape, :is(.sw, .ui-kit) .sw-plate .sw-shape { position: relative; width: var(--img); height: var(--img); }
 
 /* необратимое — красная кнопка */
 .sw .sw-ask .sw-go.danger { background: var(--ui-red); color: var(--ui-ink); }

@@ -2,6 +2,7 @@
 // Слева герой с комплектами, справа места надетого, вещи для выбранного места и карточка выбранной вещи.
 // Показано только то, что есть в sim: надеть и снять, разобрать и продать, комплекты и образы. Всё — действиями save.act.
 // Общая шапка, вкладки, кнопки и вопрос — классы склада (storage.css), своё — wardrobe.css.
+import { play } from '../audio';
 import {
   ITEM_NAME, MAX_HP, bagSize, presetName, BUILDING_NAME, DYES, FREE_COLORS, NAME_MAX, colorOpen, itemLinks, repairQuote, RECIPES, RESOURCES, armorOf, damageTaken, entries, gearKind, gearSellPrice, gearStats,
   outfitLimit, slotBroken, slotDurability, slotsFor, speedFactor, wardrobeLevel, wearShare, WORN_SHARE,
@@ -704,6 +705,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
 
   function setTab(t: Tab) {
     if (t === tab) return;
+    void play('ui_tab');
     tab = t;
     picked = null;
     ask = null;
@@ -787,6 +789,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       g.innerHTML = `${plate(drag.id)}<div><b>${esc(nameOf(drag.id))}</b>${gearStats(drag.id)?.armor ? `<span>${WT.armor} <span class="m">+${gearStats(drag.id)!.armor}</span></span>` : ''}</div>`;
       box.append(g);
       drag.ghost = g;
+      void play('ui_drag');
       dragged = true;
       box.classList.add('drag');
       for (const el of box.querySelectorAll<HTMLElement>('.wd-slot')) el.classList.toggle('drop', to.includes(el.dataset.slot as GearSlot));
@@ -805,6 +808,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
     box.classList.remove('drag');
     for (const el of box.querySelectorAll('.wd-slot.drop')) el.classList.remove('drop', 'over');
     if (to) {
+      void play('ui_drop');
       wear(g.id, to);
       render();
     }
@@ -936,6 +940,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
         const { on, n: at } = ask;
         ask = null;
         edit = null;
+        void play('ui_confirm');
         if (d.save.act({ t: 'preset_remove', kind: on, n: at }).ok) done();
       } else if (act === 'yes' && ask?.kind === 'dye') {
         const to = ask.id as ResourceId;
@@ -957,6 +962,7 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       else if (act === 'yes' && (ask?.kind === 'sell' || ask?.kind === 'dismantle')) {
         const kind = ask.kind;
         ask = null;
+        if (kind === 'dismantle') void play('ui_confirm');
         remove(sel, kind);
       }
     }

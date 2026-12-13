@@ -1,6 +1,7 @@
 // Окно «Склад», Интерфейс 2.0, вариант C: ui-lab/ui2 C_storage, _sort, _select и их _pc.
 // Сверху название и разделы с сортировкой, слева сетка вещей, справа выбранная вещь и продажа; в режиме выбора — продажа пачкой.
 // Показано только то, что есть в sim. Продажа — тем же действием, что у торговца (trade_sell).
+import { loop, play } from '../audio';
 import {
   ITEM_NAME, MAX_TRADE, RECIPES, RESOURCES, TOOLS, categoryOf, entries, isLocked, isRare, itemLinks, sellQuote, toolSellPrice, unitPrice, unseen,
   type Category, type Links, type ResourceId, type Shelter, type Tool, type ToolId,
@@ -445,6 +446,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   const release = () => {
     clearTimeout(wait);
     clearInterval(repeat);
+    loop('ui_count', false);
   };
   box.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-step]');
@@ -454,6 +456,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     const dir = Number(b.dataset.step);
     wait = window.setTimeout(() => {
       held = true;
+      loop('ui_count', true);
       step(dir * 5);
       repeat = window.setInterval(() => step(dir * 5), 200);
     }, 450);
@@ -497,6 +500,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
       return;
     }
     if (t) {
+      if (t !== tab) void play('ui_tab');
       tab = t as Tab;
       picked = null;
       asking = false;
@@ -669,6 +673,7 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     layout();
     box.innerHTML = '';
     render();
+    if (box.querySelector('.sw-new')) void play('ui_new');
     // ширина вкладок меняется, когда догружается шрифт
     document.fonts.ready.then(fadeTabs);
     if (id && picked) seen([id]);
