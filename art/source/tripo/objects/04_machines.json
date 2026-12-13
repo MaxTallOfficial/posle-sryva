@@ -804,11 +804,7 @@
   ],
   "family": "industrial",
   "kind": "machine",
-  "size_m": [
-   1.7,
-   5.0,
-   3.0
-  ],
+  "size_m": [2.16, 4.35, 3.0],
   "summary_ru": "Складской вилочный погрузчик без водителя: огромные вилы на мачте, тяжёлый противовес сзади, кабина наглухо закрыта бронеплитами. Смотрит фарой и камерой на штанге.",
   "what_en": "Driverless warehouse forklift truck, standing still",
   "parts": [
@@ -1421,11 +1417,7 @@
   ],
   "conflicts": "«Стиль» 4.1 даёт промышленным машинам жёлтый, 4.2 даёт тяжёлым тёмный тон. Взята тёмно-жёлтая стёртая краска на тёмной стали.",
   "note": "Вид утверждён пользователем 2026-12-08. «Лут» 6 упоминает ещё «машины Энергостанции» с конденсаторами, но в бестиарии «Вылазок» их нет. Отличие от босса «Грузчик» решить вместе с ним. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами.",
-  "size_m": [
-   2.4,
-   1.3,
-   2.7
-  ],
+  "size_m": [2.4, 1.63, 2.7],
   "proportions": "width : depth : height = 2.4 : 1.3 : 2.7. Legs the lower half of the height, torso with shoulders two fifths, lamp the top tenth. Hollow takes half of the torso width. Claws as wide as the thighs, reaching knee level.",
   "tones": [
    "worn yellow paint",
@@ -8527,11 +8519,7 @@
   ],
   "family": "salvage",
   "kind": "tool",
-  "size_m": [
-   0.9,
-   0.24,
-   0.7
-  ],
+  "size_m": [0.9, 0.3, 0.7],
   "summary_ru": "Железный вал с тремя коваными звёздочками загнутых зубьев.",
   "what_en": "Garden tiller head for a robot arm, hand-forged",
   "parts": [
