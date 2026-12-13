@@ -79,7 +79,7 @@ export const MOTION: Record<string, Motion> = {
 export const LONG_SPIN = /^(roller_\d|saws)$/;
 
 /** Дверцы и клапаны ящиков вылазки: открываются, когда обыскали */
-export const LOOT_HINGE = /^(door(_[lr])?|flap_[fblr]|lid)$/;
+export const LOOT_HINGE = /^(door(_[lr]|_top|_low(_[lr])?)?|flap_[fblr]|lid)$/;
 
 type V3 = [number, number, number];
 
