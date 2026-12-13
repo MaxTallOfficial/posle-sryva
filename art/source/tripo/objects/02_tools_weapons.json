@@ -712,11 +712,7 @@
   ],
   "family": "smith",
   "kind": "tool",
-  "size_m": [
-   0.5,
-   0.07,
-   0.9
-  ],
+  "size_m": [0.07, 0.5, 0.9],
   "summary_ru": "Двусторонняя кирка: клюв и узкое долото из стального проката. Голова прижата к рукояти тёмными щёками на двух болтах, хват в бирюзовой ткани.",
   "what_en": "Two-sided steel pickaxe with a bolted head",
   "parts": [
@@ -890,11 +886,7 @@
   ],
   "family": "smith",
   "kind": "tool",
-  "size_m": [
-   0.55,
-   0.06,
-   0.95
-  ],
+  "size_m": [0.06, 0.55, 0.95],
   "summary_ru": "Титановая кирка с вырезами в голове. Примета — почти чёрный вольфрамовый конус на клюве, посаженный на обжимное кольцо.",
   "what_en": "Light titanium pickaxe with a tungsten tip and a tube handle",
   "parts": [
