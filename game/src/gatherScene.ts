@@ -15,6 +15,7 @@ import {
   type ShadowGenerator,
   type StandardMaterial,
 } from '@babylonjs/core';
+import { play } from './audio';
 import toolsHeroUrl from '../../art/export/tools_hero.glb?url';
 import toolsT1Url from '../../art/export/tools_t1.glb?url';
 import yardUrl from '../../art/export/yard_sources.glb?url';
@@ -547,6 +548,10 @@ export class GatherScene {
       }
       job.node = this.d.save.shelter.nodes.get(view.point.id)!;
       this.impact(view, model, tool);
+      const kind = TOOLS[tool.def].kind;
+      // последний удар звучит своим звуком вместо обычного
+      void play(r.depleted ? (view.look.fall ? 'tree_fall' : 'node_break')
+        : kind === 'axe' ? 'chop_wood' : kind === 'shovel' ? 'dig' : 'res_stone' in r.gained || node.def.includes('stone') ? 'mine_stone' : 'mine_scrap');
       this.gained(r.gained);
       if (r.depleted) {
         this.d.onGather?.(node.def);
@@ -558,6 +563,7 @@ export class GatherScene {
         const kind = TOOLS[tool.def].kind;
         if (kind !== 'shovel') this.d.hud.say(TOOL_TEXT[kind].broke, TOOL_TEXT[kind].icon);
         model.play('tool_break');
+        void play('tool_break');
         this.breaking = true;
         this.save();
       } else if (r.depleted) {
@@ -590,6 +596,7 @@ export class GatherScene {
         touch,
         onHit: () => {
           if (this.job !== job) return;
+          void play('gather_hand');
           if (pull) pull.on = true;
           else view.shake = SHAKE;
         },

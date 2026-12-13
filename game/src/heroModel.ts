@@ -11,6 +11,7 @@ import {
   type AssetContainer,
   type Scene,
 } from '@babylonjs/core';
+import { footStep } from './sound';
 import { aimNode, twoBone } from './ik';
 import femaleUrl from '../../art/export/hero_female.glb?url';
 import maleUrl from '../../art/export/hero_male.glb?url';
@@ -81,7 +82,13 @@ export class HeroModel {
     this.clips = JSON.parse(extras?.clips ?? '{}') as Record<string, ClipInfo>;
     for (const a of anims.values()) a.stop();
     this.start('idle', 1);
-    root.getScene().onAfterAnimationsObservable.add(() => this.reachIk());
+    for (const name of ['foot.L', 'foot.R']) {
+      const node = nodes.get(name);
+      if (!node) continue;
+      node.computeWorldMatrix(true);
+      this.feet.push({ node, rest: node.getAbsolutePosition().y - this.pivot.getAbsolutePosition().y, down: true });
+    }
+    root.getScene().onAfterAnimationsObservable.add(() => { this.reachIk(); this.steps(); });
   }
 
   // ---------- руки к вещи ----------
@@ -225,6 +232,19 @@ export class HeroModel {
   }
 
   private lastOnce = false;
+
+  /** касание стопы при ходьбе и беге — кому играть шаг */
+  onStep?: () => void;
+  private feet: { node: TransformNode; rest: number; down: boolean }[] = [];
+  private steps() {
+    if (!this.moving || this.once) return;
+    const ground = this.pivot.getAbsolutePosition().y;
+    for (const f of this.feet) {
+      const s = footStep(f.down, f.node.getAbsolutePosition().y - ground - f.rest);
+      f.down = s.down;
+      if (s.hit) this.onStep?.();
+    }
+  }
 
   /** speed — с какой скоростью героиня идёт сейчас, turn — скорость поворота, рад/с */
   update(dt: number, moving: boolean, speed: number, turn = 0) {

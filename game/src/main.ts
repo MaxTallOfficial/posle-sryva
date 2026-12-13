@@ -277,6 +277,7 @@ async function setHero(id: HeroId) {
     const place = heroModel?.place;
     heroModel?.dispose();
     heroModel = next;
+    next.onStep = () => void play(sortie?.active ? 'step_dirt' : 'step_grass');
     if (inHand) void holdItem(inHand.url, inHand.name, place);
     void wearLantern();
     heroId = id;

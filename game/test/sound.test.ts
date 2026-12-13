@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { admit, busGain, silent, type Voice } from '../src/sound.ts'
+import { admit, busGain, footStep, jitter, pickVariant, silent, type Voice } from '../src/sound.ts'
 import sounds from '../content/core/sounds.json' with { type: 'json' }
 
 const P = { vol: 80, music: 0, sfx: 50, voice: 100, bg: false }
@@ -39,4 +39,32 @@ test('каждый звуковой файл на месте и записан �
   const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.m4a'))
   for (const f of files) assert.ok(listed.includes(f), `нет источника: ${f}`)
   for (const e of Object.values(sounds)) for (const f of e.files) assert.ok(existsSync(new URL(f, dir)), `нет файла: ${f}`)
+})
+
+test('из набора кусков не повторяется прошлый; высота ±5 %, громкость ±2 дБ', () => {
+  for (let last = 0; last < 4; last++)
+    for (const r of [0, 0.3, 0.7, 0.999]) {
+      const i = pickVariant(4, last, () => r)
+      assert.ok(i >= 0 && i < 4 && i !== last)
+    }
+  assert.equal(pickVariant(1, 0, () => 0.5), 0)
+  assert.deepEqual(jitter(() => 1), { rate: 1.05, db: 2 })
+  assert.deepEqual(jitter(() => 0), { rate: 0.95, db: -2 })
+})
+
+test('шаг звучит один раз на касании стопы, дрожь у земли не считается', () => {
+  let down = true
+  const hits: number[] = []
+  for (const h of [0, 0.03, 0.05, 0.02, 0.09, 0.15, 0.06, 0.02, 0.04, 0.01, 0.12, 0]) {
+    const s = footStep(down, h)
+    down = s.down
+    if (s.hit) hits.push(h)
+  }
+  assert.deepEqual(hits, [0.02, 0])
+})
+
+test('звуки повторяющихся действий заведены, без файлов молчат', () => {
+  const list = sounds as Record<string, { files: string[]; max: number }>
+  for (const id of ['chop_wood', 'tree_fall', 'mine_stone', 'mine_scrap', 'dig', 'gather_hand', 'harvest', 'node_break', 'tool_break'])
+    assert.ok(list[id], id)
 })

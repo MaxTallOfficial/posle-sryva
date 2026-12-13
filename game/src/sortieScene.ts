@@ -1,6 +1,7 @@
 // Вылазка на Свалку техники: бой, обыск и выход; с машинами бой (ТЗ боя §5, Вылазки и бой §15.1). Правила — sim/fight.ts, здесь только 3D и ввод.
 // Боевые кнопки и полоски героя рисует HUD интерфейса (CombatHud); клавиатура и мышь работают и без него.
 import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader';
+import { play, type SoundId } from './audio';
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
@@ -682,6 +683,7 @@ export class SortieScene {
     const dir = this.aim ?? r.dir;
     this.d.root.rotation.y = Math.atan2(dir.x, dir.z);
     model.play(r.kind === 'gun' ? 'shoot_pistol' : 'melee');
+    void play(held(f).id as SoundId);
     this.pending = r.target === null ? null : { target: r.target, left: HIT_AT[r.kind] };
   }
 
@@ -696,7 +698,7 @@ export class SortieScene {
     const dead = f.health.hp <= 0;
     this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health) * useSpeed(f);
     if (this.pending && (this.pending.left -= dt) <= 0) {
-      strike(f, this.pending.target, p);
+      if (strike(f, this.pending.target, p)) void play('hit_light');
       this.pending = null;
     }
     this.openBoxes(dt);

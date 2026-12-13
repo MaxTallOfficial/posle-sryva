@@ -18,6 +18,7 @@ import {
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
+import { loop, type SoundId } from './audio';
 import { itemArt, silhouette } from './ui/itemArt';
 import constructionUrl from '../../art/export/construction.glb?url';
 import type { IsoCamera } from './camera';
@@ -351,6 +352,8 @@ export class Stations {
       if (v.id === 'workbench' && v.shown <= 1) this.d.bench.setCraft(working);
       const use = this.point(v, 'use');
       const near = !v.ghost && !!use && Vector3.Distance(use, this.d.hero.position) < 2.2;
+      // станок слышно только дома: из вылазки до двора далеко
+      loop(`loop_${v.id === 'assembly_rig' ? 'rig' : v.id}` as SoundId, working && !!use && Vector3.Distance(use, this.d.hero.position) < 60);
       for (const p of v.parts) animate(p, p.m.kind === 'hinge' && p.m.when === 'near' ? near : working, v.t, dt);
       for (const f of v.fx) {
         f.node.computeWorldMatrix(true);

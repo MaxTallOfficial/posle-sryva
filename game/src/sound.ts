@@ -22,3 +22,22 @@ export function admit<V extends Voice>(active: readonly V[], next: Voice, limit:
 }
 
 const oldest = <V extends Voice>(list: V[]): V => list.reduce((a, b) => (b.at < a.at ? b : a))
+
+/** Кусок из набора: случайный, но не тот же, что прошлый. */
+export function pickVariant(n: number, last: number, random: () => number = Math.random): number {
+  if (n < 2) return 0
+  if (last < 0 || last >= n) return Math.floor(random() * n)
+  const i = Math.floor(random() * (n - 1))
+  return i < last ? i : i + 1
+}
+
+/** Высота ±5 %, громкость ±2 дБ (design/Звук, «Повторяющиеся действия»). */
+export function jitter(random: () => number = Math.random): { rate: number; db: number } {
+  return { rate: 1 + (random() * 2 - 1) * 0.05, db: (random() * 2 - 1) * 2 }
+}
+
+/** Касание стопы: h — высота щиколотки над стойкой, м. Два порога — чтобы дрожь у земли не стучала. */
+export function footStep(down: boolean, h: number): { down: boolean; hit: boolean } {
+  if (down) return { down: h < 0.07, hit: false }
+  return h < 0.03 ? { down: true, hit: true } : { down: false, hit: false }
+}

@@ -4,7 +4,7 @@ import { CreateAudioBusAsync, CreateAudioEngineAsync, CreateSoundAsync, CreateSt
 import sounds from '../content/core/sounds.json';
 import { device } from './device';
 import { onPrefs, prefs } from './ui/prefs';
-import { admit, busGain, silent, VOICES, type Voice } from './sound';
+import { admit, busGain, jitter, pickVariant, silent, VOICES, type Voice } from './sound';
 
 export type SoundId = keyof typeof sounds;
 interface Def { files: string[]; bus: string; prio: number; max: number; loop?: boolean; db?: number; pitch?: number }
@@ -16,6 +16,9 @@ let engine: AudioEngineV2 | null = null;
 const buses: Partial<Record<string, AudioBus>> = {};
 const loaded = new Map<string, Promise<Sound>>();
 let active: Active[] = [];
+/** какой кусок набора звучал прошлым */
+const lastFile: Partial<Record<SoundId, number>> = {};
+const loops = new Map<SoundId, Sound | null>();
 
 function volumes() {
   if (!engine) return;
@@ -48,8 +51,10 @@ function load(file: string, def: Def): Promise<Sound> {
 
 export async function play(id: SoundId): Promise<void> {
   const def = DEFS[id];
-  if (!engine || !def.files.length || silent(prefs, document.hidden)) return;
-  const sound = await load(def.files[Math.floor(Math.random() * def.files.length)], def);
+  if (!engine || !def?.files.length || silent(prefs, document.hidden)) return;
+  const at = pickVariant(def.files.length, lastFile[id] ?? -1);
+  lastFile[id] = at;
+  const sound = await load(def.files[at], def);
   const next: Active = { id, prio: def.prio, at: performance.now(), sound };
   const { play: ok, stop } = admit(active, next, device.touch ? VOICES.touch : VOICES.desktop, def.max);
   if (!ok) return;
@@ -60,7 +65,27 @@ export async function play(id: SoundId): Promise<void> {
   }
   active.push(next);
   sound.onEndedObservable.addOnce(() => { active = active.filter((v) => v.sound !== sound); });
-  sound.volume = 10 ** ((def.db ?? 0) / 20);
-  if (def.pitch && def.bus !== 'music') (sound as StaticSound).playbackRate = 1 + (Math.random() * 2 - 1) * def.pitch / 100;
+  // набор кусков — повторяющееся действие: каждый раз чуть иначе
+  const j = def.files.length > 1 ? jitter() : { rate: 1, db: 0 };
+  sound.volume = 10 ** (((def.db ?? 0) + j.db) / 20);
+  if (def.bus !== 'music') (sound as StaticSound).playbackRate = def.pitch ? 1 + (Math.random() * 2 - 1) * def.pitch / 100 : j.rate;
   sound.play();
+}
+
+/** Петля работающего станка: включить или выключить; звать можно каждый кадр. */
+export function loop(id: SoundId, on: boolean): void {
+  const def = DEFS[id];
+  if (!on) {
+    loops.get(id)?.stop();
+    loops.delete(id);
+    return;
+  }
+  if (!engine || !def?.files.length || loops.has(id)) return;
+  loops.set(id, null);
+  void load(def.files[0], def).then((sound) => {
+    if (!loops.has(id)) return; // пока грузился, станок встал
+    loops.set(id, sound);
+    sound.volume = 10 ** ((def.db ?? 0) / 20);
+    sound.play();
+  });
 }

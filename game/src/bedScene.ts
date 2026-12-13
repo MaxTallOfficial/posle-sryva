@@ -12,6 +12,7 @@ import {
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
+import { play } from './audio';
 import bedUrl from '../../art/export/bed.glb?url';
 import floraUrl from '../../art/export/flora.glb?url';
 import { reachFor, type Hero } from './hero';
@@ -203,6 +204,7 @@ export class BedScene {
           this.d.gain.gain(res as never, n, this.shelter.storage.count(res as never));
         }
         this.d.save.save();
+        void play('harvest');
         this.d.onChange('harvested');
       }
     });
