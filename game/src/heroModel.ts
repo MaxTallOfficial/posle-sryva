@@ -197,8 +197,8 @@ export class HeroModel {
     const a = this.anims.get(name);
     if (!a) return;
     a.start(this.clips[name]?.loop ?? true, 1, a.from, a.to);
-    this.matchStep(name, a);
     a.setWeightForAllAnimatables(weight);
+    this.matchStep(name, a); // после веса: прыжок на кадр с полной силой дёргал бы ногу
     this.weights.set(name, weight);
   }
 

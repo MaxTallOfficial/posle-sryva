@@ -37,7 +37,7 @@ test('core собирается из JSON и совпадает с прежни�
   assert.ok(r.ok)
   assert.equal(Object.keys(r.registry.tools).length, 7)
   assert.equal(Object.keys(r.registry.nodes).length, 25)
-  assert.equal(Object.keys(r.registry.points).length, 135)
+  assert.equal(Object.keys(r.registry.points).length, 198)
   assert.equal(TOOLS.tool_axe_1.power, 10)
   assert.equal(RECIPES.res_planks.ms, 5 * 60_000)
   assert.equal(BUILDINGS.workbench.length, 2)
