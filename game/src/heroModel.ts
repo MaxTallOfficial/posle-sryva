@@ -1,6 +1,6 @@
 // Тело героя: девушка или мужчина (art/export/hero_female.glb, hero_male.glb), анимации и предметы в гнёздах.
 // Договор о сетках, костях, гнёздах и клипах — шапка art/source/hero/export_hero.py.
-import { runShare } from './sim/gait';
+import { RUN_SPEED, gaitCycles, gaitPhase, runShare } from './sim/gait';
 import {
   ImportMeshAsync,
   LoadAssetContainerAsync,
@@ -20,10 +20,6 @@ import maleUrl from '../../art/export/hero_male.glb?url';
 export type HeroId = 'female' | 'male';
 export const HERO_IDS: HeroId[] = ['female', 'male'];
 const URLS: Record<HeroId, string> = { female: femaleUrl, male: maleUrl };
-/** скорость, под которую сделан клип run, м/с */
-const RUN_SPEED = 3.6;
-/** под какую скорость сделан клип walk, м/с */
-const WALK_SPEED = 1.5;
 const smooth = (u: number) => u * u * (3 - 2 * u);
 /** где боёк инструмента в момент удара клипа, м над землёй (замер 2026-12-10) */
 const STRIKE_HEAD: Record<string, number> = { chop_down: 0.3, pick_strike: 0.4, pick_pry: 0.55 };
@@ -201,8 +197,17 @@ export class HeroModel {
     const a = this.anims.get(name);
     if (!a) return;
     a.start(this.clips[name]?.loop ?? true, 1, a.from, a.to);
+    this.matchStep(name, a);
     a.setWeightForAllAnimatables(weight);
     this.weights.set(name, weight);
+  }
+
+  /** шаг и бег — в одной фазе ног: новый подхватывает ход с той же ноги */
+  private matchStep(name: string, a: AnimationGroup) {
+    if (name !== 'walk' && name !== 'run') return;
+    const other = this.anims.get(name === 'walk' ? 'run' : 'walk');
+    const at = other?.isStarted ? other.animatables[0]?.masterFrame : undefined;
+    if (other && at !== undefined) a.goToFrame(a.from + gaitPhase(name, (at - other.from) / (other.to - other.from)) * (a.to - a.from));
   }
 
   /** сыграть клип один раз (петлю — repeat раз) и вернуться к стойке или бегу */
@@ -313,11 +318,17 @@ export class HeroModel {
         this.weights.delete(n);
       } else a.setWeightForAllAnimatables(sum > 0 ? smooth(w) / sum : 1);
     }
-    // шаг и бег — в такт скорости, чтобы ноги не скользили
+    // шаг и бег — в такт скорости, чтобы ноги не скользили; частота на двоих одна
     const run = this.anims.get('run');
-    if (run?.isStarted) run.speedRatio = Math.max(0.5, this.lean.speed / RUN_SPEED);
     const walk = this.anims.get('walk');
-    if (walk?.isStarted) walk.speedRatio = this.moving ? Math.min(1.6, Math.max(0.6, this.lean.speed / WALK_SPEED)) : 0.8;
+    if (run && walk) {
+      // длина самого клипа: в extras она округлена, и фазы понемногу расходились бы
+      const len = (g: AnimationGroup) => (g.to - g.from) / g.targetedAnimations[0].animation.framePerSecond;
+      const walkDur = len(walk), runDur = len(run);
+      const cycles = gaitCycles(this.lean.speed, running, walkDur, runDur);
+      if (run.isStarted) run.speedRatio = cycles * runDur;
+      if (walk.isStarted) walk.speedRatio = this.moving ? cycles * walkDur : 0.8;
+    }
     // наклон: в повороте — внутрь дуги, на бегу — чуть вперёд; за делом — ровно
     const side = this.once || !this.moving ? 0 : Math.max(-LEAN_MAX, Math.min(LEAN_MAX, turn * LEAN_TURN * (this.lean.speed / RUN_SPEED)));
     const fwd = this.once ? 0 : (this.lean.speed / RUN_SPEED) * 0.06;

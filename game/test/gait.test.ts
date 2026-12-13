@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stickPace, runShare } from '../src/sim/gait.ts';
+import { stickPace, runShare, gaitPhase, gaitCycles } from '../src/sim/gait.ts';
 
 const SPEED = 3.6;
 
@@ -22,4 +22,20 @@ test('в мёртвой зоне стоим, шаг растёт с отклон
   assert.equal(stickPace(0.1), 0);
   assert.ok(stickPace(0.3) < stickPace(0.7));
   assert.ok(stickPace(0.2) * SPEED >= 0.8);
+});
+
+test('шаг и бег в одной фазе ног: бег опережает шаг на четверть цикла, туда и обратно', () => {
+  assert.equal(gaitPhase('run', 0), 0.25);
+  assert.equal(gaitPhase('run', 0.9), 0.15);
+  assert.equal(gaitPhase('walk', 0.25), 0);
+  assert.equal(gaitPhase('walk', 0.1), 0.85);
+});
+
+test('шаг и бег крутят ноги с одной частотой — смесь не расползается', () => {
+  for (const speed of [1.2, 2.0, 2.3, 2.6, 3.6]) {
+    const c = gaitCycles(speed, runShare(speed), 7 / 6, 0.7);
+    assert.ok(c > 0.4 && c < 1.6, `${speed} м/с: ${c} циклов/с`);
+  }
+  assert.ok(Math.abs(gaitCycles(1.5, 0, 7 / 6, 0.7) - 1 / (7 / 6)) < 1e-9);
+  assert.ok(Math.abs(gaitCycles(3.6, 1, 7 / 6, 0.7) - 1 / 0.7) < 1e-9);
 });
