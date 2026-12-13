@@ -34,6 +34,7 @@ import itemsP1bUrl from '../../art/export/items_p1b.glb?url';
 import { OUTLINE, fromBlender, look, mixLook } from './look';
 import { MOWER_STATES, Mower, loadMowerFaces, type MowerState } from './mower';
 import { Outline } from './outline';
+import { createAutoScale } from './autoScale';
 import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
@@ -93,7 +94,8 @@ import { KEEP_EXTRA_M, RANK, pickTarget, type PickCandidate } from './sim/pick.t
 import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
-const engine = new Engine(canvas, true, { stencil: false, powerPreference: 'high-performance' }, false);
+// холсту сглаживание не нужно: на него идёт только готовая картинка с пост-эффекта (сглаживает он — outline.ts)
+const engine = new Engine(canvas, false, { stencil: false, powerPreference: 'high-performance' }, false);
 // плотность пикселей и частота кадров — по настройке «Графика» (ниже, onPrefs)
 engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2));
 
@@ -153,7 +155,7 @@ function shadowReach() {
   const hw = (camera.orthoRight! - camera.orthoLeft!) / 2, hh = (camera.orthoTop! - camera.orthoBottom!) / 2;
   return Math.max(hw, hh / Math.max(0.3, Math.cos(camera.beta))) + 1;
 }
-shadows.getShadowMap()!.getCustomRenderList = (_layer, list, n) => {
+const shadowList = (_layer: number, list: ArrayLike<unknown> | null, n: number) => {
   casters.length = 0;
   if (!list) return null;
   const c = camera.target;
@@ -171,6 +173,12 @@ shadows.getShadowMap()!.getCustomRenderList = (_layer, list, n) => {
   }
   return casters;
 };
+// Смена размера карты пересоздаёт её внутри Babylon вместе с настройками: отбор вешаем заново
+function shadowSize(size: number) {
+  if (shadows.mapSize !== size) shadows.mapSize = size;
+  shadows.getShadowMap()!.getCustomRenderList = shadowList;
+}
+shadowSize(2048);
 
 // фонарь героя (ночью): справа на груди, гнездо chest_r
 // широкий конус с крутым спадом: края круга мягкие, как в тесте (w2 = 0.45), а не обрезанные
@@ -1049,14 +1057,22 @@ const nameSave = {
 };
 const settings = createSettings(hud.root, { back: () => help.show(), transfer: () => account.open(), save: nameSave });
 const help = createMenu(hud.root, () => document.querySelector<HTMLElement>('.j-menu'), { settings: () => settings.open() });
+let autoScale: ReturnType<typeof createAutoScale> | null = null;
+scene.onAfterRenderObservable.add(() => {
+  const next = autoScale?.(engine.getDeltaTime());
+  if (next) engine.setHardwareScalingLevel(1 / next);
+});
 // настройки применяются сразу (ТЗ «Склад и настройки», 2.2)
 onPrefs((p) => {
   document.documentElement.style.setProperty('--fk', String(p.text / 100));
   document.body.classList.toggle('soft-fx', p.soft);
   const q = quality();
-  engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, q === 'high' ? 2 : q === 'mid' ? 1.5 : 1));
+  const dpr = Math.min(window.devicePixelRatio || 1, q === 'high' ? 2 : q === 'mid' ? 1.5 : 1);
+  engine.setHardwareScalingLevel(1 / dpr);
+  // «Графика» по устройству: не тянет — сами рисуем мельче; выбранное игроком не трогаем
+  autoScale = p.quality ? null : createAutoScale([dpr, ...[1.5, 1.25, 1].filter((x) => x < dpr)], 1000 / fps());
   sun.shadowEnabled = q !== 'low';
-  shadows.getShadowMap()?.resize(q === 'high' ? 2048 : 1024);
+  shadowSize(q === 'high' ? 2048 : 1024);
   engine.maxFPS = fps();
   iso.autoFollow = p.follow;
 });

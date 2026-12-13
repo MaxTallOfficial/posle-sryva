@@ -125,19 +125,41 @@ void main() {
   float outer = 0.0;
   vec2 hitUV = vUV;
   // номер -1 — листва: она прячет линии за собой и сама ни с чем линий не образует
-  if (g0.r > -0.5) for (int i = 0; i < 16; i++) {
-    float a = float(i) * 0.39269908;
-    vec2 dir = vec2(cos(a), sin(a));
-    for (int r = 1; r <= 2; r++) {
-      vec2 uv = vUV + dir * outerR * float(r) * 0.5 * texel;
-      vec4 g = texture2D(idSampler, uv);
-      if (g.r > 0.5 && abs(g.r - g0.r) > 0.5 && (!self || g.a < g0.a - 0.05)) { outer = 1.0; hitUV = uv; }
+  if (g0.r > -0.5) {
+    // дешёвая проверка по кольцу: всюду тот же номер — линии здесь взяться неоткуда (таких пикселей большинство)
+    bool near = false;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.78539816;
+      if (abs(texture2D(idSampler, vUV + vec2(cos(a), sin(a)) * (outerR + 0.7) * texel).r - g0.r) > 0.5) near = true;
+    }
+    // край линии мягкий: в пределах толщины — сплошная, ещё 0,7 пикселя дальше — в половину силы
+    if (near) for (int i = 0; i < 16; i++) {
+      float a = float(i) * 0.39269908;
+      vec2 dir = vec2(cos(a), sin(a));
+      for (int r = 0; r < 3; r++) {
+        float len = r == 0 ? outerR * 0.5 : r == 1 ? outerR : outerR + 0.7;
+        vec2 uv = vUV + dir * len * texel;
+        vec4 g = texture2D(idSampler, uv);
+        if (g.r > 0.5 && abs(g.r - g0.r) > 0.5 && (!self || g.a < g0.a - 0.05)) {
+          outer = max(outer, r == 2 ? 0.5 : 1.0);
+          hitUV = uv;
+        }
+      }
+    }
+    // пиксель самой вещи на её краю: цвет там уже смешан с фоном, а номер — нет; линия заходит на него на треть,
+    // иначе между вещью и линией остаётся светлая крошка
+    if (self && near && outerR > 0.0 && outer < 0.35) {
+      for (int i = 0; i < 4; i++) {
+        vec2 o = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
+        vec4 g = texture2D(idSampler, vUV + o * texel);
+        if (abs(g.r - g0.r) > 0.5 && g.r > -0.5 && g.a > g0.a + 0.05) { outer = 0.35; hitUV = vUV; }
+      }
     }
   }
 
   // внутренние линии: резкий излом поверхности или деталь заметно ближе к камере
   float inner = 0.0;
-  if (self && fract(g0.r) < 0.1) {
+  if (innerR > 0.0 && self && fract(g0.r) < 0.1) {
     vec3 n0 = decodeN(g0);
     vec2 offs[4];
     offs[0] = vec2(innerR, 0.0); offs[1] = vec2(-innerR, 0.0);
@@ -153,7 +175,13 @@ void main() {
 
   // подсветка того, с чем можно взаимодействовать: толстая янтарная обводка снаружи вещи (ТЗ 6.3)
   float hi = 0.0;
+  bool hiNear = false;
   if (hiR > 0.0 && !isHi(floor(g0.r + 0.01))) for (int i = 0; i < 16; i++) {
+    float a = float(i) * 0.78539816;
+    vec4 g = texture2D(idSampler, vUV + vec2(cos(a), sin(a)) * hiR * (i < 8 ? 1.0 : 0.5) * texel);
+    if (isHi(floor(g.r + 0.01))) hiNear = true;
+  }
+  if (hiNear) for (int i = 0; i < 16; i++) {
     float a = float(i) * 0.39269908;
     vec2 dir = vec2(cos(a), sin(a));
     for (int r = 1; r <= 3; r++) {
@@ -190,7 +218,11 @@ export class Outline {
   private hi: [number, number, number] = [0, 0, 0];
 
   constructor(private scene: Scene, camera: Camera) {
-    this.rt = new RenderTargetTexture('outlineIds', { ratio: 1 }, scene, {
+    // размер задан числами: при { ratio } Babylon округляет до степени двойки (3840×2160 → 2048×2048),
+    // и линии выходили лесенкой. И сам за окном такой буфер не следит — ниже подгоняем его по кадру
+    const engine = scene.getEngine();
+    const frame = () => ({ width: engine.getRenderWidth(), height: engine.getRenderHeight() });
+    this.rt = new RenderTargetTexture('outlineIds', frame(), scene, {
       type: Constants.TEXTURETYPE_HALF_FLOAT,
       samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE,
       generateMipMaps: false,
@@ -234,6 +266,8 @@ export class Outline {
     let fxOn = true;
     let idle = 0;
     scene.onBeforeRenderObservable.add(() => {
+      const size = this.rt.getSize();
+      if (size.width !== engine.getRenderWidth() || size.height !== engine.getRenderHeight()) this.rt.resize(frame());
       const alive = scene.particleSystems.some(
         (p) => p.getActiveCount() > 0 || (p.isStarted() && (p.emitRate > 0 || p.manualEmitCount > 0)),
       );
@@ -252,6 +286,8 @@ export class Outline {
 
     const pp = new PostProcess('toonOutline', 'toonOutline',
       ['texel', 'outerR', 'innerR', 'lineColor', 'tone', 'toneK', 'vig', 'hiIds', 'hiColor', 'hiR'], ['idSampler', 'fxSampler'], 1.0, camera);
+    // сцена рисуется в буфер этого эффекта: сглаживание краёв — здесь, у холста оно выключено (main.ts)
+    pp.samples = 4;
     pp.onApply = (effect) => {
       const h = pp.height;
       const k = h / 1080;
