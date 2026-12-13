@@ -89,6 +89,14 @@ export function createMapWindow(d: MapDeps): MapWindow {
   }
   const own = (id: string) => id === 'dump' && !!d.save.shelter.cleared.junkyard;
 
+  /** фигурки работников над меткой Свалки; у вставшего — пустая батарея */
+  function crew(): string {
+    const now = serverNow();
+    const staff = d.save.shelter.staff.filter(onJunk);
+    if (!staff.length) return '';
+    return `<b class="mp-crew" aria-hidden="true">${staff.map((w) => `<b><img src="${roleIcon(w.role)}" alt="">${stopped(w, now) ? `<img class="mp-out" src="${itemArt('bat_lead') ?? ''}" alt="">` : ''}</b>`).join('')}</b>`;
+  }
+
   /** «Убежище»: кто стоит и сколько мест (макет C_s_worker_slots) */
   function homeCard(): string {
     const s = d.save.shelter;
@@ -126,7 +134,7 @@ export function createMapWindow(d: MapDeps): MapWindow {
   const marker = (p: (typeof PLACES)[number]) =>
     `<button type="button" class="mp-mark${own(p.id) ? ' own' : ''}" data-place="${p.id}" aria-label="${esc(p.name)}"${p.id === picked ? ' aria-current="true"' : ''}
       style="left:${(((p.x + 52) / 664) * 100).toFixed(2)}%;top:${(((p.y - 16) / 374) * 100).toFixed(2)}%">
-      ${p.id === 'home' ? HOME : '<i class="mp-dot"></i>'}<span>${esc(p.name)}</span></button>`;
+      ${own(p.id) ? crew() : ''}${p.id === 'home' ? HOME : '<i class="mp-dot"></i>'}<span>${esc(p.name)}</span></button>`;
 
   function render() {
     shell.box.innerHTML = `

@@ -5,6 +5,7 @@ import { ui } from './hudIcons';
 import {
   PLACE, art, cells, esc, header, nameOf, sortieShell, stacks, watchRows, wornDown, type SortieWinDeps,
 } from './sortieKit';
+import { goVisit } from './workerKit';
 
 const RT = {
   title: 'Итоги',
@@ -12,6 +13,7 @@ const RT = {
   none: 'Пусто',
   again: 'Собраться снова',
   home: 'В убежище',
+  post: 'Поставить работника',
   fallen: 'Герой пал',
   body: 'Рюкзак остался на месте гибели',
   emptyBag: 'Рюкзак был пуст',
@@ -27,6 +29,8 @@ export interface SortieResult { items: Yield; dead: boolean; quit?: boolean }
 export interface ResultsDeps extends SortieWinDeps {
   /** «Собраться снова»; нет — кнопки нет */
   again?(): void;
+  /** «Поставить работника» после зачистки: открыть мирную поездку на Свалку; нет — кнопки нет */
+  visit?(): void;
   place?: string;
 }
 
@@ -40,7 +44,10 @@ export interface SortieResults {
 export function createSortieResults(d: ResultsDeps): SortieResults {
   const shell = sortieShell('so-results', RT.title, () => shell.hide());
   const place = d.place ?? PLACE;
-  const home = `<button type="button" class="sw-go" data-act="close">${RT.home}</button>`;
+  // после зачистки главная кнопка — поставить работника, «В убежище» уходит во вторые
+  const home = () => (own && d.visit
+    ? `<button type="button" class="sw-go" data-act="visit">${RT.post}</button><button type="button" class="sw-no" data-act="close">${RT.home}</button>`
+    : `<button type="button" class="sw-go" data-act="close">${RT.home}</button>`);
   // строка про зачистку — один раз, в итогах той вылазки, где флаг появился
   let was = !!d.save.shelter.cleared.junkyard;
   let own = '';
@@ -56,7 +63,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
         </section>
         <section class="so-side so-free">
           ${d.again ? `<button type="button" class="sw-no" data-act="again">${RT.again}</button>` : ''}
-          ${home}
+          ${home()}
         </section>
       </div>`;
   }
@@ -78,7 +85,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
           ${worn ? `<h2>${RT.wear}</h2><ul class="so-wear">${worn}</ul>` : ''}
           <p class="so-kept">${RT.kept}</p>
           ${own}
-          ${home}
+          ${home()}
         </section>
       </div>`;
   }
@@ -86,6 +93,10 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
   shell.box.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
     if (act === 'close') shell.hide();
+    else if (act === 'visit' && d.visit) goVisit(d.save, () => {
+      shell.hide();
+      d.visit!();
+    });
     else if (act === 'again') {
       shell.hide();
       d.again?.();
