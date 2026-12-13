@@ -29,7 +29,9 @@ IDS = ('att_rockdrill_1 bat_lead bobber bobber_2 branches_pile bunker_alarm bunk
        'stump_birch stump_pine thr_emp thr_emp_trap thr_noise_lure thr_smoke token_terminal tool_axe_1 tool_axe_2 '
        'tool_axe_3 tool_axe_rusty tool_axe_stone tool_cutter_1 tool_cutter_2p tool_lantern tool_pick_2 tool_pick_3 '
        'tool_rod_1 tool_rod_2 tool_shovel_1 tool_shovel_2 tool_shovel_2p worker_cook_1 wpn_fireaxe wpn_pipe '
-       'wpn_steel_blade wpn_ti_hammer wpn_w_breaker').split()
+       'wpn_steel_blade wpn_ti_hammer wpn_w_breaker '
+       'crop_carrot_s1 crop_flax_s1 crop_potato_ripe crop_potato_s1 deco_rubbish_b geode pack_dural pickup_plank '
+       'pickup_stick').split()
 
 
 def bounds(faces):

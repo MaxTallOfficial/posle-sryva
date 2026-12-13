@@ -20,6 +20,7 @@ for ident in sys.argv[sys.argv.index('--') + 1:]:
     c = CFG[ident]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=local(f'{T}/{ident}/raw.glb')); bpy.context.view_layer.update()
     ms = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('Icosphere')]
     W = {o: o.matrix_world.copy() for o in ms}; R = Matrix.Rotation(math.radians(c['rot']), 4, 'Z')
+    if 'down' in c: R = R @ Vector(c['down']).rotation_difference(Vector((0, 0, -1))).to_matrix().to_4x4()   # выровнять наклон сырой модели
     for o in ms: o.parent = None; o.matrix_world = Matrix(); o.data.transform(R @ W[o])
     V = lambda: [v.co.copy() for o in ms for v in o.data.vertices]
     def box(P): return Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])
