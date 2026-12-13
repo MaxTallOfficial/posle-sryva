@@ -20,11 +20,17 @@
         document.head.innerHTML = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><title>После Срыва</title><style>'
           + 'html,body{margin:0;height:100%;overflow:hidden;background:#0A0E13}'
           + 'iframe{position:fixed;border:0;left:env(safe-area-inset-left);top:0;width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));height:100vh;height:100dvh}'
-          + '@media (orientation:portrait){iframe{left:0;top:0;width:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));'
+          + '@media (orientation:portrait){html{height:var(--long,100%)}iframe{left:0;top:0;width:calc(var(--long,100dvh) - env(safe-area-inset-top) - var(--bot,env(safe-area-inset-bottom)));'
           + 'height:100vw;height:100dvw;transform-origin:0 0;transform:translate(100vw,env(safe-area-inset-top)) rotate(90deg)}}</style>';
         const frame = document.createElement('iframe');
         frame.src = url.href;
         frame.allow = 'fullscreen; autoplay; clipboard-write';
+        // ярлык на экране «Домой» iPhone: 100dvh там короче экрана на строку состояния, и справа игры (внизу
+        // телефона) оставалась чёрная полоса. Берём настоящую длину экрана и идём до самого нижнего края.
+        if (navigator.standalone) {
+          document.documentElement.style.setProperty('--long', Math.max(screen.width, screen.height) + 'px');
+          document.documentElement.style.setProperty('--bot', '0px');
+        }
         document.body?.remove();
         document.documentElement.append(document.createElement('body'));
         document.body.append(frame);
