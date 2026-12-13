@@ -592,7 +592,7 @@
   },
   "C_s_loot.dc.html": {
    "h": 390,
-   "title": "C · Обыск: не влезло",
+   "title": "C · Обыск: идёт поиск",
    "w": 844,
    "x": 3696,
    "y": 5690
@@ -1191,6 +1191,34 @@
    "title": "C · Расстановка огородника",
    "x": 4620,
    "y": 15610
+  },
+  "C_s_loot_done.dc.html": {
+   "h": 390,
+   "title": "C · Обыск: всё проявлено",
+   "w": 844,
+   "x": 924,
+   "y": 17070
+  },
+  "C_s_loot_full.dc.html": {
+   "h": 390,
+   "title": "C · Обыск: рюкзак полон",
+   "w": 844,
+   "x": 1848,
+   "y": 17070
+  },
+  "C_s_loot_pc.dc.html": {
+   "h": 720,
+   "title": "C · ПК: обыск, идёт поиск",
+   "w": 1280,
+   "x": 2772,
+   "y": 17070
+  },
+  "C_s_loot_done_pc.dc.html": {
+   "h": 720,
+   "title": "C · ПК: обыск, перетаскивание",
+   "w": 1280,
+   "x": 4132,
+   "y": 17070
   }
  },
  "createdOnFiles": {
@@ -1395,7 +1423,11 @@
   "C_weekly_last.dc.html",
   "C_weekly_done.dc.html",
   "C_s_workers_pc.dc.html",
-  "C_weekly_pc.dc.html"
+  "C_weekly_pc.dc.html",
+  "C_s_loot_done.dc.html",
+  "C_s_loot_full.dc.html",
+  "C_s_loot_pc.dc.html",
+  "C_s_loot_done_pc.dc.html"
  ],
  "pages": [],
  "title": "Интерфейс 2.0 — весь интерфейс"
