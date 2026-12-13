@@ -44,6 +44,15 @@ const fresh = (() => {
 })();
 // в разработке игра идёт и без сервера; состояние «Нет связи» там смотрят адресом ?offline
 const isOffline = () => (import.meta.env.DEV ? new URLSearchParams(location.search).has('offline') : !mods.length && !net.online);
+/** сборка выложена без сервера игры (статика): вместо /api отвечает сам сайт — «нет такого» или страницей */
+async function noServer(): Promise<boolean> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}api/time`, { signal: AbortSignal.timeout(4000) });
+    return r.status === 404 || (r.ok && !r.headers.get('content-type')?.includes('json'));
+  } catch {
+    return false;
+  }
+}
 
 const root = document.createElement('div');
 root.className = 'mm-root';
@@ -79,13 +88,20 @@ function show(): void {
   net.onLost = lost; // заслон «Игра открыта на другом устройстве» остаётся за игрой
   const settings = createSettings(root, { back: () => {}, transfer: () => account.open() });
 
-  const off = isOffline();
-  $('.mm-dim').classList.toggle('off', off);
-  $('.mm-off').hidden = !off;
-  retry.hidden = !off;
-  play.hidden = false; // без связи играть можно: прогресс копится на устройстве (net.ts), вход не запираем
   const other = root.querySelector<HTMLButtonElement>('.mm-other');
-  if (other) other.hidden = off;
+  // cut — сервер есть, но до него не достучаться (плашка и «Повторить»); без сервера вовсе играем молча
+  const link = (cut: boolean, none = false) => {
+    $('.mm-dim').classList.toggle('off', cut);
+    $('.mm-off').hidden = !cut;
+    retry.hidden = !cut;
+    if (other) other.hidden = cut || none;
+  };
+  link(false);
+  if (isOffline()) {
+    if (import.meta.env.DEV) link(true);
+    else void noServer().then((none) => link(!none, none));
+  }
+  play.hidden = false; // без связи играть можно: прогресс копится на устройстве (net.ts), вход не запираем
 
   $('.mm-set').addEventListener('click', () => settings.open());
   other?.addEventListener('click', () => {
