@@ -11,6 +11,7 @@ import {
   postWorker, spotAt, workerSlots, type ResourceId, type Shelter, type Spot, type Worker, type WorkerResult, type WorkerRole,
 } from './sim/index.ts';
 import type { Opened } from './saveStore';
+import { play } from './audio';
 import { serverNow } from './net';
 import type { IsoCamera } from './camera';
 import type { Outline } from './outline';
@@ -561,6 +562,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
   // ---------- кадр ----------
   let tick = 0;
   let hudWas = '';
+  let stoppedWas = -1;
   const set = (el: HTMLElement, at: Vector3) => {
     const p = d.project(at);
     el.hidden = !p;
@@ -576,6 +578,8 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
       const t = serverNow();
       const hud = { open: !!s().base.buildings.assembly_rig, stopped: s().staff.filter((w) => stopped(w, t)).length };
       const key = JSON.stringify(hud);
+      if (stoppedWas >= 0 && hud.stopped > stoppedWas) void play('worker_stop'); // кончился заряд
+      stoppedWas = hud.stopped;
       if (key !== hudWas) {
         hudWas = key;
         d.hud(hud);

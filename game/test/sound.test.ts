@@ -1,7 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { admit, busGain, footStep, jitter, NODE_MATERIAL, pickVariant, silent, type Voice } from '../src/sound.ts'
+import {
+  actSounds, admit, busGain, foeLoops, foeSounds, footStep, hitSound, isMetal, jitter, NODE_MATERIAL, nodeBreak, pickVariant, placeFade, placeSounds,
+  searchSounds, silent, spotSounds, stationLoop, strikeSounds, useSound, type ItemInfo, type Voice,
+} from '../src/sound.ts'
 import sounds from '../content/core/sounds.json' with { type: 'json' }
 import nodes from '../content/core/nodes.json' with { type: 'json' }
 
@@ -76,6 +79,77 @@ test('у каждой точки добычи есть материал удар
   for (const id of Object.keys(nodes)) assert.ok(id in NODE_MATERIAL, id)
   assert.equal(NODE_MATERIAL.pine, 'wood')
   assert.equal(NODE_MATERIAL.car_body, 'metal')
-  assert.equal(NODE_MATERIAL.stone_pile, 'stone')
-  assert.equal(NODE_MATERIAL.pallet_stack, 'debris')
+  assert.equal(NODE_MATERIAL.stone_pile, 'pebbles')
+  assert.equal(NODE_MATERIAL.pallet_stack, 'board')
+})
+
+const known = (...ids: (string | null)[]) => { for (const id of ids) if (id) assert.ok(id in sounds, id) }
+
+test('удар и развал точки — по матрице материалов', () => {
+  assert.equal(hitSound('thicket'), 'hit_brush')
+  assert.equal(hitSound('stone_pile'), 'hit_pebbles')
+  assert.equal(hitSound('fence_section'), 'pry_board')
+  assert.equal(nodeBreak('ruin_beams'), 'node_break_wood')
+  assert.equal(nodeBreak('car_body'), 'node_break_metal')
+  assert.equal(nodeBreak('bush'), null)
+  for (const id of Object.keys(nodes)) known(hitSound(id), nodeBreak(id))
+})
+
+test('петля станка по уровню, прежняя глушится', () => {
+  assert.deepEqual(stationLoop('sawmill', 1, sounds), { play: 'loop_sawmill', stop: ['loop_sawmill_2'] })
+  assert.deepEqual(stationLoop('sawmill', 3, sounds), { play: 'loop_sawmill_2', stop: ['loop_sawmill'] })
+  assert.deepEqual(stationLoop('assembly_rig', 2, sounds), { play: 'loop_rig_2', stop: ['loop_rig'] })
+  assert.deepEqual(stationLoop('kitchen', 2, sounds), { play: 'loop_kitchen', stop: [] })
+  assert.deepEqual(stationLoop('storage', 1, sounds), { play: null, stop: [] })
+})
+
+test('бой с косилкой: пули, датчик, крит и перемены машины', () => {
+  assert.deepEqual(strikeSounds('melee', {}), { now: ['hit_light'], late: null })
+  assert.deepEqual(strikeSounds('gun', { crit: true }), { now: ['bullet_metal'], late: 'hit_crit' })
+  assert.deepEqual(strikeSounds('melee', { part: 'sensor', broke: 'sensor' }).now, ['hit_glass', 'part_break'])
+  const at = (mode: string, hp = 100) => ({ mode, hp })
+  assert.deepEqual(foeSounds(null, at('chase')), [])
+  assert.deepEqual(foeSounds(at('idle'), at('chase', 80)), ['mower_hurt', 'mower_notice'])
+  assert.deepEqual(foeSounds(at('chase'), at('windup')), ['mower_windup'])
+  assert.deepEqual(foeSounds(at('windup'), at('rush')), ['mower_rush'])
+  assert.deepEqual(foeSounds(at('windup'), at('pause')), ['mower_attack'])
+  assert.deepEqual(foeSounds(at('rush', 10), at('rush', 0)), ['mower_off'])
+  assert.deepEqual(foeSounds(at('rush', 0), at('rush', 0)), [])
+  assert.deepEqual(foeLoops([{ mode: 'idle', hp: 1, dist: 5 }, { mode: 'chase', hp: 1, dist: 50 }]), { idle: true, move: false })
+})
+
+test('фон и музыка по месту и времени суток', () => {
+  const home = { where: 'home', night: false } as const, night = { where: 'home', night: true } as const, out = { where: 'sortie', night: true } as const
+  assert.deepEqual(placeSounds(night), { amb: 'amb_home_night', mus: 'mus_home_night' })
+  assert.deepEqual(placeSounds(out), { amb: 'amb_junkyard', mus: 'mus_sortie' })
+  assert.equal(placeFade(home, night), 60)
+  assert.equal(placeFade(night, out), 2)
+  assert.equal(placeFade(null, home), 2)
+  for (const p of [home, night, out]) known(...Object.values(placeSounds(p)), ...spotSounds(p))
+})
+
+test('лечение, броня и обыск', () => {
+  assert.equal(useSound({ food: 10 }), 'eat')
+  assert.equal(useSound({ buff: 'x' }), 'drink')
+  assert.equal(useSound({ take: 4 }), 'heal_kit')
+  assert.equal(useSound({}), 'heal')
+  assert.equal(isMetal({ armor: 8, speed: -0.05 }), true)
+  assert.equal(isMetal({ armor: 4 }), false)
+  for (const k of ['mower', 'toolbox', 'panel', 'household', 'cargo', undefined]) known(...Object.values(searchSounds(k)))
+})
+
+test('действия игрока звучат по исходу', () => {
+  const info: ItemInfo = { tier: (id) => (id === 'x' ? 4 : 0), wear: (id) => (id === 'helm' ? 'metal' : null) }
+  const say = (a: Parameters<typeof actSounds>[0], r: Omit<Parameters<typeof actSounds>[1], 't'> = {}) => actSounds(a, { t: a.t, ...r }, info)
+  assert.deepEqual(say({ t: 'enqueue' }, { ok: true }), ['craft_start'])
+  assert.deepEqual(say({ t: 'enqueue' }, { ok: false }), ['ui_deny'])
+  assert.deepEqual(say({ t: 'hit' }, { ok: false }), [])
+  assert.deepEqual(say({ t: 'equip', item: 'helm' }, { ok: true }), ['equip_metal'])
+  assert.deepEqual(say({ t: 'equip', item: 'gun' }, { ok: true }), [])
+  assert.deepEqual(say({ t: 'collect_worker' }, { taken: { a: 1 } }), ['worker_done'])
+  assert.deepEqual(say({ t: 'loot' }, { items: {} }), ['search_empty'])
+  assert.deepEqual(say({ t: 'loot' }, { items: {}, full: true }), ['bag_full'])
+  assert.deepEqual(say({ t: 'loot' }, { items: { x: 1 } }), ['loot_reveal_t2'])
+  for (const t of ['build', 'sell', 'trade_sell', 'task_claim', 'collect', 'charge_worker', 'post_worker', 'assembled', 'plant', 'repair_kit', 'outfit_apply', 'clad', 'take_loot'])
+    known(...say({ t }, { ok: true, taken: { a: 1 } }))
 })

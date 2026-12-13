@@ -19,6 +19,8 @@ let active: Active[] = [];
 /** какой кусок набора звучал прошлым */
 const lastFile: Partial<Record<SoundId, number>> = {};
 const loops = new Map<SoundId, Sound | null>();
+/** петли, что сейчас затихают */
+const ending = new Map<SoundId, { sound: Sound; timer: ReturnType<typeof setTimeout> }>();
 
 function volumes() {
   if (!engine) return;
@@ -49,7 +51,8 @@ function load(file: string, def: Def): Promise<Sound> {
   return p;
 }
 
-export async function play(id: SoundId): Promise<void> {
+/** db — поправка громкости на это исполнение (шаг пригнувшись −6). */
+export async function play(id: SoundId, db = 0): Promise<void> {
   const def = DEFS[id];
   if (!engine || !def?.files.length || silent(prefs, document.hidden)) return;
   const at = pickVariant(def.files.length, lastFile[id] ?? -1);
@@ -67,25 +70,38 @@ export async function play(id: SoundId): Promise<void> {
   sound.onEndedObservable.addOnce(() => { active = active.filter((v) => v.sound !== sound); });
   // набор кусков — повторяющееся действие: каждый раз чуть иначе
   const j = def.files.length > 1 ? jitter() : { rate: 1, db: 0 };
-  sound.volume = 10 ** (((def.db ?? 0) + j.db) / 20);
+  sound.volume = 10 ** (((def.db ?? 0) + j.db + db) / 20);
   if (def.bus !== 'music') (sound as StaticSound).playbackRate = def.pitch ? 1 + (Math.random() * 2 - 1) * def.pitch / 100 : j.rate;
   sound.play();
 }
 
-/** Петля работающего станка: включить или выключить; звать можно каждый кадр. */
-export function loop(id: SoundId, on: boolean): void {
+/** Петля (станок, мотор, фон, музыка): включить или выключить; звать можно каждый кадр. fade — плавно, секунд. */
+export function loop(id: SoundId, on: boolean, fade = 0): void {
   const def = DEFS[id];
   if (!on) {
-    loops.get(id)?.stop();
-    loops.delete(id);
+    const sound = loops.get(id);
+    if (!loops.delete(id) || !sound) return;
+    if (!fade) return sound.stop();
+    sound.setVolume(0, { duration: fade });
+    ending.set(id, { sound, timer: setTimeout(() => { ending.delete(id); sound.stop(); }, fade * 1000) });
     return;
   }
-  if (!engine || !def?.files.length || loops.has(id)) return;
+  if (!engine || !def?.files.length || !buses[def.bus] || loops.has(id)) return;
+  const volume = 10 ** ((def.db ?? 0) / 20);
+  const old = ending.get(id);
+  if (old) { // ещё не затихла — вернуть громкость, а не начинать заново
+    clearTimeout(old.timer);
+    ending.delete(id);
+    loops.set(id, old.sound);
+    old.sound.setVolume(volume, { duration: fade });
+    return;
+  }
   loops.set(id, null);
   void load(def.files[0], def).then((sound) => {
-    if (!loops.has(id)) return; // пока грузился, станок встал
+    if (!loops.has(id) || loops.get(id)) return; // пока грузился, выключили (или уже играет)
     loops.set(id, sound);
-    sound.volume = 10 ** ((def.db ?? 0) / 20);
+    sound.volume = fade ? 0 : volume;
     sound.play();
+    if (fade) sound.setVolume(volume, { duration: fade });
   });
 }

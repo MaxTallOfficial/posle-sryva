@@ -37,6 +37,8 @@ export interface ActLink {
   now(): number
   /** отправить сделанное действие на сервер */
   send(st: Stamped): void
+  /** действие сделано: на него отзываются звуки */
+  done?(a: Action, r: ActResult): void
   /** принимать ли действия отладки */
   dev: boolean
 }
@@ -86,6 +88,7 @@ export function openSave(store: () => TextStore, now: number, link: ActLink = OF
       if (r.t !== 'bad') link.send({ at, a })
       else console.warn('[act] неверное действие:', r.reason, a)
       this.save()
+      link.done?.(a, r)
       return r as ResultOf<A['t']>
     },
     save() {

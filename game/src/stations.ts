@@ -18,7 +18,9 @@ import {
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
-import { loop, type SoundId } from './audio';
+import { loop, play } from './audio';
+import { stationLoop } from './sound';
+import sounds from '../content/core/sounds.json';
 import { itemArt, silhouette } from './ui/itemArt';
 import constructionUrl from '../../art/export/construction.glb?url';
 import type { IsoCamera } from './camera';
@@ -158,6 +160,8 @@ export class Stations {
   readonly jetons: HTMLDivElement;
   private ghost: View | null = null;
   private feedKey = '';
+  private built: BuildingId | null = null;
+  private readyCount = 0;
   scale = 1;
   /** шапка и кнопки HUD в этом кадре (и уже опущенные бирки): бирки под них не заезжают */
   private keepOut: { left: number; right: number; bottom: number }[] = [];
@@ -345,6 +349,7 @@ export class Stations {
     const now = this.now();
     this.scale = Number(getComputedStyle(this.d.layer).getPropertyValue('--s')) || 1;
     this.keepOut = [...this.d.layer.querySelectorAll('.hh-top, .hh-menu, .hh-bell')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    let building = false;
     for (const v of this.views.values()) {
       v.t += dt;
       const b = this.base.buildings[v.id];
@@ -353,7 +358,11 @@ export class Stations {
       const use = this.point(v, 'use');
       const near = !v.ghost && !!use && Vector3.Distance(use, this.d.hero.position) < 2.2;
       // станок слышно только дома: из вылазки до двора далеко
-      loop(`loop_${v.id === 'assembly_rig' ? 'rig' : v.id}` as SoundId, working && !!use && Vector3.Distance(use, this.d.hero.position) < 60);
+      const hum = stationLoop(v.id, b?.level ?? 1, sounds);
+      for (const id of hum.stop) loop(id, false);
+      const heard = !!use && Vector3.Distance(use, this.d.hero.position) < 60;
+      if (hum.play) loop(hum.play, working && heard);
+      if (heard && this.base.construction?.building === v.id) building = true;
       for (const p of v.parts) animate(p, p.m.kind === 'hinge' && p.m.when === 'near' ? near : working, v.t, dt);
       for (const f of v.fx) {
         f.node.computeWorldMatrix(true);
@@ -371,6 +380,7 @@ export class Stations {
       }
       this.jeton(v, now);
     }
+    loop('build_loop', building);
     this.feed(now);
   }
 
@@ -378,6 +388,16 @@ export class Stations {
   private sync(first: boolean) {
     const base = this.base;
     advance(base, this.now());
+    // стройка кончилась, станок доделал — по переменам с прошлой сверки
+    const built = base.construction?.building ?? null;
+    if (!first && this.built && !built) {
+      void play('build_done');
+      void play('sting_build_done');
+    }
+    this.built = built;
+    const ready = Object.values(base.buildings).reduce((a, b) => a + Object.values(b!.ready).reduce<number>((n, k) => n + k!, 0), 0);
+    if (!first && ready > this.readyCount) void play('ready');
+    this.readyCount = ready;
     const ids = new Set([...Object.keys(base.buildings), ...(base.construction ? [base.construction.building] : [])] as BuildingId[]);
     for (const id of ids) if (!this.views.has(id)) this.spawn(id);
     for (const v of this.views.values()) {

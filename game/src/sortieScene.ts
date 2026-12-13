@@ -1,7 +1,8 @@
 // Вылазка на Свалку техники: бой, обыск и выход; с машинами бой (ТЗ боя §5, Вылазки и бой §15.1). Правила — sim/fight.ts, здесь только 3D и ввод.
 // Боевые кнопки и полоски героя рисует HUD интерфейса (CombatHud); клавиатура и мышь работают и без него.
 import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader';
-import { play, type SoundId } from './audio';
+import { loop, play, type SoundId } from './audio';
+import { foeLoops, foeSounds, isMetal, searchSounds, strikeSounds, useSound } from './sound';
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
@@ -35,6 +36,7 @@ import {
   ENEMIES, MAX_HP, HACK_SEC, JUNK_AT, JUNK_NODES, junkLeft, alive, dayTime, makeRelay, stepRelay, type Relay, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, weaponsToArm, AMMO, HEAL_ITEM, POCKETS, type Fight, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, GEAR_SLOTS, bagUsed, bagSize, entries, type SpotLoot,
+  MAX_FOOD, RESOURCES,
 } from './sim';
 
 export interface CombatView {
@@ -102,6 +104,8 @@ const SPEED = 3.6, CROUCH_SPEED = 1.5;
 /** момент попадания после начала замаха, с */
 const HIT_AT = { melee: 0.25, gun: 0.08 };
 const DEATH_PAUSE = 2.5;
+/** звуки (ТЗ звуков, 0.4): крит после удара, пауза между «ай», перезарядка после выстрела, пороги здоровья и сытости */
+const CRIT_LAG = 50, HURT_GAP = 500, RELOAD_LAG = 300, LOW_HP = 0.25, HUNGRY = 0.3;
 /** обыск: стоять рядом столько секунд, не дальше LOOT_RADIUS */
 const EAT_BELOW = 30;
 const LOOT_SEC = 2, LOOT_RADIUS = 1.6;
@@ -155,7 +159,13 @@ export class SortieScene {
   private ready = false;
   private busy = false;
   private hud: CombatHud | null;
-  private pending: { target: number; left: number } | null = null;
+  private pending: { target: number; left: number; kind: 'melee' | 'gun' } | null = null;
+  /** что было у машин в прошлый кадр — по переменам играют звуки */
+  private wasFoes: { mode: string; hp: number }[] = [];
+  private hurtAt = 0;
+  private hungry = false;
+  /** петля копания, пока идёт обыск */
+  private rummage: SoundId | null = null;
   private ending = -1;
   private crouch = false;
   private aim: Point | null = null;
@@ -177,15 +187,15 @@ export class SortieScene {
   constructor(private d: SortieDeps) {
     this.hud = d.hud?.({
       onAttack: () => this.attack(),
-      onSwitch: () => this.fight && switchWeapon(this.fight),
+      onSwitch: () => this.switchWeapon(),
       onPocket: (i) => this.usePocket(i),
-      onCrouch: () => (this.crouch = !this.crouch),
+      onCrouch: () => this.toggleCrouch(),
       onKit: (slot) => this.useKit(slot),
       onEat: () => this.eat(),
       onUse: (id) => {
         if (!this.fight || this.ending >= 0) return null;
         const why = useRefusal(this.fight, id);
-        if (!why) useItem(this.fight, id);
+        if (!why) this.use(id);
         return why;
       },
       onLeave: () => this.leave(true),
@@ -198,9 +208,9 @@ export class SortieScene {
       // открыто меню вылазки — удар, аптечки и смена оружия молчат
       if (!this.fight || this.peace || e.repeat || this.d.paused?.() || document.querySelector('.sh-modal:not([hidden])')) return;
       if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.attack(); }
-      else if (e.code === 'KeyQ') switchWeapon(this.fight);
+      else if (e.code === 'KeyQ') this.switchWeapon();
       else if (/^Digit[3-6]$/.test(e.code) && !document.body.classList.contains('cw-open')) this.usePocket(Number(e.code.slice(5)) - 3);
-      else if (e.code === 'KeyC') this.crouch = !this.crouch;
+      else if (e.code === 'KeyC') this.toggleCrouch();
       else if (e.code === 'KeyV') this.eat();
     });
     this.home = document.createElement('button');
@@ -236,6 +246,7 @@ export class SortieScene {
 
   get active(): boolean { return this.fight !== null; }
   get health() { return this.fight?.health; }
+  get crouched(): boolean { return this.fight !== null && this.crouch; }
   /** машины для коллизий героя */
   circles() {
     if (!this.fight) return [];
@@ -282,6 +293,8 @@ export class SortieScene {
       if (own && !this.heaps.length) await this.loadHeaps();
       this.drawHeaps();
       this.pending = null;
+      this.wasFoes = [];
+      this.hungry = false;
       this.ending = -1;
       this.crouch = false;
       this.d.hero.stop();
@@ -306,6 +319,8 @@ export class SortieScene {
     const r = this.d.save.act({ t: 'fight_end', ...report(this.fight), quit, ...(this.relay?.done ? { took: true } : {}) });
     const items = 'items' in r ? r.items : {};
     this.d.save.save();
+    this.hush();
+    if (!dead && !quit && !this.peace) void play('sting_extract');
     this.home.hidden = true;
     for (const h of this.heaps) h.node.setEnabled(false);
     // после мирной поездки «Итогов» нет: забранное уже на складе
@@ -591,11 +606,17 @@ export class SortieScene {
     const early = performance.now() - this.enteredAt < LOOT_AFTER;
     const near = early || this.d.hero.isMoving ? null : this.nearSpot(f, this.d.root.position);
     if (!near) {
+      this.dig(null);
       this.looting.spot = -2;
       bar.bar.setEnabled(false);
       return;
     }
-    if (this.looting.spot !== near.spot) this.looting = { spot: near.spot, left: LOOT_SEC };
+    if (this.looting.spot !== near.spot) {
+      this.looting = { spot: near.spot, left: LOOT_SEC };
+      const s = searchSounds(near.spot < 0 ? undefined : LOOT_SPOTS[near.spot]?.kind);
+      if (s.open) void play(s.open);
+      this.dig(s.rummage);
+    } else if (this.rummage) loop(this.rummage, true);
     this.looting.left -= dt;
     const share = 1 - Math.max(0, this.looting.left) / LOOT_SEC;
     bar.bar.setEnabled(true);
@@ -604,6 +625,7 @@ export class SortieScene {
     bar.fill.position.x = -(BAR_W * (1 - share)) / 2;
     if (this.looting.left > 0) return;
     bar.bar.setEnabled(false);
+    this.dig(null);
     this.looting.spot = -2;
     const r = near.spot < 0 ? this.d.save.act({ t: 'loot_body' }) : this.d.save.act({ t: 'loot', spot: near.spot });
     if (near.spot < 0) {
@@ -636,6 +658,64 @@ export class SortieScene {
     syncWear(f, this.d.save.shelter);
   }
 
+  /** Копание при обыске: прежняя петля глохнет. */
+  private dig(id: SoundId | null): void {
+    if (this.rummage && this.rummage !== id) loop(this.rummage, false);
+    this.rummage = id;
+    if (id) loop(id, true);
+  }
+
+  /** Всё, что крутится в вылазке, — замолчать. */
+  private hush(): void {
+    this.dig(null);
+    for (const id of ['mower_idle', 'mower_move', 'low_hp'] as const) loop(id, false);
+  }
+
+  private toggleCrouch(): void {
+    this.crouch = !this.crouch;
+    void play('hero_crouch');
+  }
+
+  private switchWeapon(): void {
+    if (this.fight && switchWeapon(this.fight)) void play('weapon_switch');
+  }
+
+  /** Съесть или применить — со своим звуком. */
+  private use(id: string): void {
+    const f = this.fight;
+    if (f && useItem(f, id)) void play(useSound(RESOURCES[id as keyof typeof RESOURCES].use!));
+  }
+
+  /** Попадание по машине. */
+  private hitFoe(kind: 'melee' | 'gun', r: NonNullable<ReturnType<typeof strike>>): void {
+    const s = strikeSounds(kind, r);
+    for (const id of s.now) void play(id);
+    if (s.late) { const late = s.late; setTimeout(() => void play(late), CRIT_LAG); }
+  }
+
+  /** Герой и машины по переменам за кадр: урон, низкое здоровье, голод, замахи и моторы. */
+  private listen(f: Fight, p: Point, taken: number): void {
+    const { hp, food } = f.health;
+    const now = performance.now();
+    if (taken >= 1 && hp > 0 && now - this.hurtAt > HURT_GAP) {
+      this.hurtAt = now;
+      const metal = Object.values(f.s.wardrobe.equipped).some((id) => !!id && isMetal(gearStats(id)));
+      void play(metal ? 'hero_hurt_metal' : 'hero_hurt');
+    }
+    loop('low_hp', hp > 0 && hp < MAX_HP * LOW_HP);
+    const hungry = food < MAX_FOOD * HUNGRY;
+    if (hungry && !this.hungry && hp > 0) void play('hunger');
+    this.hungry = hungry;
+    f.foes.forEach((foe, i) => {
+      const state = { mode: foe.m.mode, hp: foe.hp };
+      for (const id of foeSounds(this.wasFoes[i] ?? null, state)) void play(id);
+      this.wasFoes[i] = state;
+    });
+    const motor = foeLoops(f.foes.map((x) => ({ mode: x.m.mode, hp: x.hp, dist: Math.hypot(x.m.x - p.x, x.m.z - p.z) })));
+    loop('mower_idle', motor.idle);
+    loop('mower_move', motor.move);
+  }
+
   /** Карман: патроны не нажимаются, ремнабор открывает «Что чинить?», остальное применяется. */
   private usePocket(i: number): void {
     const f = this.fight;
@@ -644,7 +724,7 @@ export class SortieScene {
     if (id === KIT_ID) {
       if (this.worn(f).length) this.hud?.repair(i);
       else this.d.say(TEXT.noRepair);
-    } else if (!useRefusal(f, id)) useItem(f, id); // здоровье полное, сыты — вещь не тратится
+    } else if (!useRefusal(f, id)) this.use(id); // здоровье полное, сыты — вещь не тратится
   }
 
   /** Прочность — из копии убежища в бою: в ней износ этого боя уже списан (и f.wear тоже). */
@@ -664,7 +744,7 @@ export class SortieScene {
   private eat(): void {
     const f = this.fight;
     const id = f && this.ending < 0 ? pickFood(f) : null;
-    if (f && id) useItem(f, id);
+    if (f && id) this.use(id);
   }
 
   private attack(): void {
@@ -675,7 +755,7 @@ export class SortieScene {
     const yaw = this.d.root.rotation.y;
     const r = swing(f, p, this.aim ?? { x: Math.sin(yaw), z: Math.cos(yaw) });
     if (!r.ok) {
-      if (r.reason === 'no_ammo') this.d.say(TEXT.noAmmo);
+      if (r.reason === 'no_ammo') { this.d.say(TEXT.noAmmo); void play('gun_empty'); }
       if (r.reason === 'broken') this.d.say(TEXT.broken);
       return;
     }
@@ -684,7 +764,12 @@ export class SortieScene {
     this.d.root.rotation.y = Math.atan2(dir.x, dir.z);
     model.play(r.kind === 'gun' ? 'shoot_pistol' : 'melee');
     void play(held(f).id.replace(/^wpn_/, 'swing_') as SoundId);
-    this.pending = r.target === null ? null : { target: r.target, left: HIT_AT[r.kind] };
+    this.pending = r.target === null ? null : { target: r.target, left: HIT_AT[r.kind], kind: r.kind };
+    if (r.kind === 'gun') {
+      if (r.target === null) setTimeout(() => void play('bullet_ground'), HIT_AT.gun * 1000);
+      if (f.shots === 0) setTimeout(() => void play('reload_zip_revolver'), RELOAD_LAG); // магазин кончился
+    }
+    if (!held(f).loaner && slotDurability(f.s, f.slot)?.left === 0) void play('tool_break');
   }
 
   private update(dt: number): void {
@@ -692,13 +777,15 @@ export class SortieScene {
     if (!f) return;
     const p = this.d.root.position;
     if (this.d.paused?.()) {
+      this.dig(null);
       this.d.hero.speed = 0;
       return;
     }
     const dead = f.health.hp <= 0;
     this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health) * useSpeed(f);
     if (this.pending && (this.pending.left -= dt) <= 0) {
-      if (strike(f, this.pending.target, p)) void play('hit_light');
+      const hit = strike(f, this.pending.target, p);
+      if (hit) this.hitFoe(this.pending.kind, hit);
       this.pending = null;
     }
     this.openBoxes(dt);
@@ -713,6 +800,7 @@ export class SortieScene {
     const taken = stepFight(f, { x: p.x, z: p.z, moving: this.d.hero.isMoving, crouch: this.crouch, visible: !dead }, dt);
     if (taken >= 1 && f.health.hp > 0 && !this.pending) this.d.model()?.play('hit');
     if (fed && f.health.food <= 0) this.d.say(TEXT.starve);
+    this.listen(f, p, taken);
     this.hack(f, p, dt);
     this.bodies.forEach((b, i) => this.drawFoe(f, b, i, dt));
     this.hud?.set(this.view(f));
@@ -721,6 +809,8 @@ export class SortieScene {
     } else if (f.health.hp <= 0) {
       this.ending = DEATH_PAUSE;
       this.d.model()?.play('knockdown');
+      void play('hero_death');
+      void play('sting_death');
       this.d.say(TEXT.dead);
     } else {
       if (!this.cleared && !alive(f).length) {

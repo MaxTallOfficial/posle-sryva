@@ -16,7 +16,7 @@ import {
   type StandardMaterial,
 } from '@babylonjs/core';
 import { play, type SoundId } from './audio';
-import { NODE_MATERIAL, nodeBreak } from './sound';
+import { hitSound, nodeBreak } from './sound';
 import toolsHeroUrl from '../../art/export/tools_hero.glb?url';
 import toolsT1Url from '../../art/export/tools_t1.glb?url';
 import yardUrl from '../../art/export/yard_sources.glb?url';
@@ -550,7 +550,8 @@ export class GatherScene {
       job.node = this.d.save.shelter.nodes.get(view.point.id)!;
       this.impact(view, model, tool);
       // последний удар звучит своим звуком вместо обычного
-      void play(r.depleted ? (view.look.fall ? 'tree_fall' : nodeBreak(node.def)) : `hit_${NODE_MATERIAL[node.def]}`);
+      const end = r.depleted ? (view.look.fall ? 'tree_fall' : nodeBreak(node.def)) : null;
+      void play(end ?? hitSound(node.def));
       this.gained(r.gained);
       if (r.depleted) {
         this.d.onGather?.(node.def);
@@ -598,7 +599,7 @@ export class GatherScene {
         onHit: () => {
           if (this.job !== job) return;
           // на последней порции вместо удара прозвучит треск обрыва
-          if (node.left > 1) void play(`hit_${NODE_MATERIAL[node.def]}`);
+          if (node.left > 1 || !nodeBreak(node.def)) void play(hitSound(node.def));
           if (pull) pull.on = true;
           else view.shake = SHAKE;
         },
@@ -615,7 +616,8 @@ export class GatherScene {
     if (!r.units) return;
     this.gained(r.gained);
     if (r.depleted) {
-      void play(nodeBreak(node.def));
+      const end = nodeBreak(node.def);
+      if (end) void play(end);
       this.d.onGather?.(node.def);
       this.deplete(view);
       this.cancel(true);
@@ -627,6 +629,7 @@ export class GatherScene {
   }
 
   private gained(y: Yield) {
+    if (entries(y).length) void play('pickup');
     for (const [id, n] of entries(y)) this.d.hud.gain(id, n, this.d.save.shelter.storage.count(id));
   }
 

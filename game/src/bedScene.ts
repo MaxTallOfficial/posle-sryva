@@ -61,6 +61,8 @@ interface View {
   jetonKey: string;
   ghost: boolean;
   t: number;
+  /** фаза прошлого кадра: по переходу в «созрел» звенит */
+  phase?: string;
 }
 
 const OUTLINE_ID = 60;
@@ -372,6 +374,8 @@ export class BedScene {
       v.t += dt;
       const bed: Bed | undefined = this.shelter.beds.get(v.id);
       const phase = bed ? bedPhase(bed, now) : 'empty';
+      if (v.phase === 'growing' && phase === 'ripe' && Vector3.Distance(v.item.node.position, this.d.hero.position) < 20) void play('crop_ripe');
+      v.phase = phase;
       // переносить можно только пустую (Экон 4)
       v.item.movable = v.ghost || !bed || canMoveBed(bed);
       void this.show(v, phase === 'empty' ? 'bed' : 'bed_planted');
@@ -392,7 +396,7 @@ export class BedScene {
     if (!v.ghost && !this.d.stations.building && bed) {
       if (phase === 'ripe') {
         kind = 'ready';
-        html = `${CROP_IMG()}<svg class="st-check" width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><use href="#j-ready"/></svg>`;
+        html = `${CROP_IMG()}`;
       } else if (phase === 'growing') {
         kind = 'work';
         html = `${CROP_IMG()}<b>${duration(bed.readyAt - now)}</b>`;

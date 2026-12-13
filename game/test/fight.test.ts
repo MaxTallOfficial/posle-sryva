@@ -14,7 +14,7 @@ test('без оружия — труба; удар в спину незамеч�
   const r = swing(f, ME, { x: 0, z: 1 });
   assert.ok(r.ok && r.target === 0);
   assert.equal(swing(f, ME, { x: 0, z: 1 }).ok, false);
-  assert.deepEqual(strike(f, 0, ME), { damage: 45, killed: false });
+  assert.deepEqual(strike(f, 0, ME), { damage: 45, killed: false, crit: true });
   assert.equal(f.foes[0].m.mode, 'chase');
 });
 

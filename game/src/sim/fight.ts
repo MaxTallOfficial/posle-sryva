@@ -124,17 +124,15 @@ export function swing(f: Fight, hero: Point, move: Point): Swing {
 }
 
 /** Попадание по машине target: урон с учётом спины и неожиданности. */
-export function strike(f: Fight, target: number, hero: Point): { damage: number; killed: boolean; /** узел, сломанный этим ударом */ broke?: 'sensor' | 'drive' } | null {
+export function strike(f: Fight, target: number, hero: Point): { damage: number; killed: boolean; /** узел, сломанный этим ударом */ broke?: 'sensor' | 'drive'; /** узел, в который пришлось */ part?: 'sensor' | 'drive'; /** в спину или незамеченной */ crit?: true } | null {
   const foe = alive(f).find((x) => x.m.id === target)
   if (!foe) return null
   const g = gearStats(held(f).id)!
   const zone = hitZone(foe.m, foe.m.face, hero)
   // сломанный узел — уже просто корпус
   const part = ENEMIES[foe.kind].parts?.find((p) => p.zone === zone && foe.parts?.[p.id] !== 0)
-  const damage = hitDamage(g, ENEMIES[foe.kind], {
-    behind: zone === 'back',
-    unaware: foe.m.mode === 'idle' || foe.m.mode === 'return',
-  }) * typeMult(g.hit, part?.kind ?? 'hard')
+  const behind = zone === 'back', unaware = foe.m.mode === 'idle' || foe.m.mode === 'return'
+  const damage = hitDamage(g, ENEMIES[foe.kind], { behind, unaware }) * typeMult(g.hit, part?.kind ?? 'hard')
   let broke: 'sensor' | 'drive' | undefined
   if (part && damage > 0) {
     const left = Math.max(0, (foe.parts?.[part.id] ?? part.hp) - damage)
@@ -153,7 +151,7 @@ export function strike(f: Fight, target: number, hero: Point): { damage: number;
     foe.m.last = { x: hero.x, z: hero.z }
     foe.m.lost = 0
   }
-  return { damage, killed: foe.hp === 0, ...(broke ? { broke } : {}) }
+  return { damage, killed: foe.hp === 0, ...(broke ? { broke } : {}), ...(part ? { part: part.id } : {}), ...((behind || unaware) && damage > 0 ? { crit: true as const } : {}) }
 }
 
 /** Съесть или применить лекарство из запаса. */

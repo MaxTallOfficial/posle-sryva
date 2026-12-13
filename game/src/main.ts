@@ -38,6 +38,9 @@ import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
 import { initAudio, play } from './audio';
+import { actSounds, isMetal, type ItemInfo } from './sound';
+import { createSoundscape } from './soundscape';
+import { gearKind, gearStats } from './sim/index.ts';
 import { createMenu, startHint } from './ui/help';
 import { createSettings } from './ui/settings';
 import { fps, onPrefs, prefs, quality } from './ui/prefs';
@@ -278,7 +281,7 @@ async function setHero(id: HeroId) {
     const place = heroModel?.place;
     heroModel?.dispose();
     heroModel = next;
-    next.onStep = () => void play(sortie?.active ? 'step_dirt' : 'step_grass');
+    next.onStep = () => void play(sortie?.active ? 'step_dirt' : 'step_grass', sortie?.crouched ? -6 : 0);
     if (inHand) void holdItem(inHand.url, inHand.name, place);
     void wearLantern();
     heroId = id;
@@ -469,6 +472,7 @@ async function load() {
   if (!world.local) await boot(world.prefix + SAVE_KEY);
   const save = openSave(() => world.store(localStorage), serverNow(), {
     now: serverNow, send: world.local ? () => {} : send, dev: import.meta.env.DEV,
+    done: (a, r) => { for (const id of actSounds(a, r, ITEM_SOUND)) void play(id); },
   });
   if (!world.local) attach((at) => stateHash(save.shelter, at));
   showWorldBadge(hud.root, world);
@@ -539,8 +543,9 @@ async function load() {
     open: (id) => {
       if (id === 'assembly_rig' && save.shelter.base.buildings.assembly_rig) workersWin?.openRig();
       else if (id === 'storage' && save.shelter.base.buildings.storage) storeWin?.open();
-      else if (id === 'wardrobe' && save.shelter.base.buildings.wardrobe) wardWin?.open();
+      else if (id === 'wardrobe' && save.shelter.base.buildings.wardrobe) { void play('wardrobe_door'); wardWin?.open(); }
       else if (id === 'stash_box' && save.shelter.base.buildings.stash_box) {
+        void play('stash_lid');
         openStash({ layer: hud.root, save, icon: (i) => iconUrl(i), changed: () => { hud.set({ credits: save.shelter.credits }); buildBar?.refresh(); tut?.sync(); }, say: (t) => gain.say(t), upgrade: () => craft?.open('stash_box') });
       }
       else craft?.open(id);
@@ -1033,6 +1038,11 @@ createOcclusion(scene, camera, {
 
 let night = false;
 // ---------- общие сутки (sim/clock.ts): свет, косилка и часы в HUD идут по времени ----------
+/** что знать о вещи, чтобы озвучить действие с ней */
+const ITEM_SOUND: ItemInfo = {
+  tier: (id) => gearStats(id)?.tier ?? 0,
+  wear: (id) => (!gearKind(id) || gearKind(id) === 'weapon' ? null : isMetal(gearStats(id)) ? 'metal' : 'cloth'),
+};
 /** сдвиг часов для отладки (N): прыжок к ближайшему закату или рассвету */
 let clockShift = 0;
 const clockNow = () => serverNow() + clockShift;
@@ -1067,6 +1077,7 @@ function toggleNight() {
   tickClock();
 }
 tickClock();
+scene.onBeforeRenderObservable.add(createSoundscape({ sortie: () => !!sortie?.active, night: () => night }));
 scene.onBeforeRenderObservable.add(tickClock);
 
 document.getElementById('night')!.addEventListener('click', toggleNight);
@@ -1168,7 +1179,7 @@ document.getElementById('play')!.addEventListener('click', async () => {
   document.body.classList.add('started');
   startHint(hud.root);
   offerGift();
-  void initAudio().then(() => Promise.all([play('amb_home_day'), play('mus_home_day')])).catch((e) => console.warn('[audio]', e));
+  void initAudio().catch((e) => console.warn('[audio]', e)); // фон и музыку включает soundscape
   // На iPhone полноэкранного режима во вкладке нет: на весь экран игра открывается с иконки.
   const el = document.documentElement;
   if (el.requestFullscreen && !window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
