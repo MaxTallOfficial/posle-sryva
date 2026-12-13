@@ -4,7 +4,7 @@
 import './theme.css';
 import './sortieHud.css';
 import type { CombatActions, CombatHud, CombatView } from '../sortieScene';
-import { KIT_ID, MAX_FOOD, RESOURCES, registry, type GearSlot } from '../sim';
+import { AMMO, HEAL_ITEM, KIT_ID, MAX_FOOD, POCKETS, RESOURCES, registry, type GearSlot } from '../sim';
 import { device } from '../device';
 import { ui } from './hudIcons';
 import { itemArt } from './itemArt';
@@ -37,6 +37,8 @@ const SWAP_BTN = svg('0 0 16 16', '<path d="M2 5h10M9.5 2 13 5l-3.5 3M14 11H4M6.
 
 const PAUSE = svg('0 0 32 32', '<path d="M9 7h5v18H9zM18 7h5v18h-5z" fill="#DCE4EC"/>');
 
+const POCKET = `<button type="button" class="sh-pocket"><img alt="" hidden><span class="sh-drop" aria-hidden="true" hidden>${DROP}</span></button>`;
+
 const MARKUP = `
 <div class="sh-bl" aria-hidden="true" hidden></div>
 <button type="button" class="sh-pause" aria-label="Меню вылазки">${PAUSE}</button>
@@ -48,9 +50,7 @@ const MARKUP = `
 <div class="sh-state" role="status" hidden></div>
 <div class="sh-buffs" hidden></div>
 <button type="button" class="sh-swap">${SWAP_BTN}<img alt=""><span></span></button>
-<button type="button" class="sh-heal sh-bandage" data-k="3"><img alt=""><span class="sh-drop" aria-hidden="true" hidden>${DROP}</span></button>
-<button type="button" class="sh-heal sh-medkit" data-k="4"><img alt=""></button>
-<button type="button" class="sh-tonic" aria-keyshortcuts="5"><img alt=""><span><span></span><small></small></span><kbd>5</kbd></button>
+<div class="sh-pockets" role="group" aria-label="Карманы">${POCKET.repeat(POCKETS)}</div>
 <button type="button" class="sh-kit" hidden><img alt=""><span><span>Починить</span><small></small></span><kbd>R</kbd></button>
 <button type="button" class="sh-attack"><img alt=""><span class="m"></span></button>
 <button type="button" class="sh-crouch" aria-pressed="false">Пригнуться<kbd>C</kbd></button>
@@ -83,7 +83,12 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   const foodBox = $('.sh-food'), foodBar = $('.sh-food .sh-bar'), eat = $<HTMLButtonElement>('.sh-eat'), buffs = $('.sh-buffs');
   press(eat, () => actions.onEat());
   const swap = $<HTMLButtonElement>('.sh-swap'), card = $<HTMLButtonElement>('.sh-card'), attack = $('.sh-attack');
-  const bandage = $<HTMLButtonElement>('.sh-bandage'), medkit = $<HTMLButtonElement>('.sh-medkit'), drop = $('.sh-drop');
+  const pockets = [...root.querySelectorAll<HTMLButtonElement>('.sh-pocket')];
+  pockets.forEach((btn, i) => {
+    btn.dataset.k = String(i + 3); // клавиши 3–6 слушает сцена
+    btn.setAttribute('aria-keyshortcuts', btn.dataset.k);
+    press(btn, () => actions.onPocket(i));
+  });
   const crouch = $('.sh-crouch');
   const kit = $<HTMLButtonElement>('.sh-kit');
   let slot: GearSlot | undefined;
@@ -93,21 +98,10 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   press(attack, () => actions.onAttack());
   press(swap, () => actions.onSwitch());
   press(card, () => actions.onSwitch());
-  press(bandage, () => actions.onHeal('bandage'));
-  press(medkit, () => actions.onHeal('medkit'));
   press(crouch, () => actions.onCrouch());
   addEventListener('keydown', (e) => {
     if (e.code !== 'KeyR' || e.repeat || root.hidden || kit.hidden || !slot || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
     actions.onKit(slot);
-  });
-  // бодрящий состав: перезарядка общая с лечением и проверяется в sim; повторно — продлевает действие
-  const tonic = $<HTMLButtonElement>('.sh-tonic');
-  tonic.querySelector('img')!.src = registry().icons[TONIC_ID] ?? itemArt(TONIC_ID) ?? '';
-  tonic.querySelector('span > span')!.textContent = nameOf(TONIC_ID);
-  press(tonic, () => actions.onUse(TONIC_ID));
-  addEventListener('keydown', (e) => {
-    if (e.code !== 'Digit5' || e.repeat || root.hidden || tonic.disabled || !$('.sh-modal').hidden || document.body.classList.contains('cw-open')) return;
-    actions.onUse(TONIC_ID);
   });
   carried.use = (id) => actions.onUse(id);
   const bagBtn = $('.sh-bag');
@@ -201,31 +195,13 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       bar.style.setProperty('--p', `${hp > 0 ? Math.max(4, Math.round(share * 100)) : 0}%`);
       hpBox.setAttribute('aria-label', `Здоровье ${hp} из ${view.maxHp}`);
     });
-    on('low', low, () => {
-      hpBox.classList.toggle('low', low);
-      medkit.classList.toggle('urge', low);
-    });
+    on('low', low, () => hpBox.classList.toggle('low', low));
     on('veil', low || view.bleeding, () => (veil.hidden = !(low || view.bleeding)));
-    on('bleed', view.bleeding, () => {
-      drop.hidden = !view.bleeding;
-      delete seen.bandage; // подпись кнопки зависит от крови
-    });
     const banner = low ? 'low' : view.bleeding ? 'bleed' : share <= HALF ? 'half' : '';
     on('banner', banner, () => {
       state.hidden = !banner;
       state.classList.toggle('warn', banner === 'half');
       state.innerHTML = !banner ? '' : banner === 'bleed' ? `${DROP}Кровотечение` : `${HEART}${banner === 'low' ? 'Здоровья почти нет' : 'Здоровья половина'}`;
-    });
-  };
-
-  const setHeal = (key: string, btn: HTMLButtonElement, item: string, n: number, note: string) => {
-    on(key, `${n}`, () => {
-      btn.dataset.n = String(n);
-      btn.disabled = n <= 0;
-      btn.setAttribute('aria-label', `${nameOf(item)}, ${n} шт.${note}`);
-      const img = btn.querySelector('img')!;
-      const src = healIcon(item);
-      if (img.getAttribute('src') !== src) img.src = src;
     });
   };
 
@@ -270,14 +246,32 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
     });
   };
 
-  const setTonic = (view: CombatView) => {
-    const left = view.buffs.find((b) => b.id === 'hunger_slow')?.left ?? 0;
-    const min = Math.ceil(left / 60);
-    on('tonic', `${view.tonics}|${min}`, () => {
-      tonic.disabled = view.tonics <= 0;
-      tonic.classList.toggle('on', min > 0); // остаток времени словами — в плашке эффекта под полосами
-      tonic.querySelector('small')!.textContent = `${view.tonics} шт.`;
-      tonic.setAttribute('aria-label', `${nameOf(TONIC_ID)}, ${view.tonics} шт.${min > 0 ? ` Действует, ещё ${min} мин` : ''}`);
+  // карманы: места постоянные (view.slots), кончившаяся вещь гаснет на месте
+  const setPockets = (view: CombatView) => {
+    const low = view.maxHp > 0 && view.hp / view.maxHp < LOW;
+    const tonicMin = Math.ceil((view.buffs.find((b) => b.id === 'hunger_slow')?.left ?? 0) / 60);
+    pockets.forEach((btn, i) => {
+      const id = view.slots[i] ?? null;
+      const n = id ? view.pockets[id] ?? 0 : 0;
+      const bleed = n > 0 && id === HEAL_ITEM.bandage && view.bleeding;
+      const urge = n > 0 && id === HEAL_ITEM.medkit && low;
+      const min = id === TONIC_ID ? tonicMin : 0; // остаток словами — в плашке эффекта под полосами
+      on(`pocket${i}`, `${id}|${n}|${bleed}|${urge}|${min}`, () => {
+        btn.disabled = !id || id === AMMO || n <= 0;
+        btn.classList.toggle('still', !id || id === AMMO); // нажимать нечего: пустой карман и патроны
+        btn.classList.toggle('off', n <= 0);
+        btn.classList.toggle('on', min > 0);
+        btn.classList.toggle('urge', urge);
+        if (id) btn.dataset.n = String(n);
+        else delete btn.dataset.n;
+        btn.querySelector<HTMLElement>('.sh-drop')!.hidden = !bleed;
+        const img = btn.querySelector('img')!;
+        const src = !id ? '' : id === HEAL_ITEM.bandage || id === HEAL_ITEM.medkit ? healIcon(id) : itemIcon(id);
+        img.hidden = !src;
+        if (src && img.getAttribute('src') !== src) img.src = src;
+        const note = `${bleed ? ' Кровотечение — перевяжись' : ''}${min > 0 ? ` Действует, ещё ${min} мин` : ''}`;
+        btn.setAttribute('aria-label', `Карман ${i + 1}: ${id ? `${nameOf(id)}, ${n} шт.` : 'пусто'}${note}`);
+      });
     });
   };
 
@@ -329,10 +323,8 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
       setWeapon(view);
       setKit(view);
       setFood(view);
-      setTonic(view);
+      setPockets(view);
       setCarried(view);
-      setHeal('bandage', bandage, 'med_bandage', view.heals.med_bandage, view.bleeding ? ' Кровотечение — перевяжись' : '');
-      setHeal('medkit', medkit, 'med_kit', view.heals.med_kit, '');
       // занято/всего мест — когда сцена их отдаёт; слово «Рюкзак» на кнопке всегда
       const bag = (view as CombatView & { bag?: [used: number, size: number] }).bag;
       on('bag', bag?.join('/') ?? '', () => {

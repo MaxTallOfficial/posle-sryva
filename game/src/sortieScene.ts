@@ -29,7 +29,7 @@ import type { HeroModel } from './heroModel';
 import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, alive, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
-  pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, useHeal, weaponsToArm, AMMO, HEAL_ITEM, type Fight, type HealKind, type Point,
+  pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, weaponsToArm, AMMO, HEAL_ITEM, POCKETS, type Fight, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, bagUsed, bagSize, entries, type SpotLoot,
 } from './sim';
 
@@ -45,6 +45,8 @@ export interface CombatView {
   tonics: number;
   /** всё, что взято в карманы, и сколько осталось */
   pockets: Record<string, number>;
+  /** что в каком из 4 карманов; порядок не меняется всю вылазку, null — в карман ничего не брали */
+  slots: (string | null)[];
   /** ремнаборы в запасе и слот оружия в руке */
   kits: number;
   slot: GearSlot;
@@ -58,7 +60,7 @@ export interface CombatView {
   buffs: { id: string; left: number }[];
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; onHeal(kind: HealKind): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана; отказ — незачем (здоровье полное, сыты) */ onUse(id: string): 'full_hp' | 'full' | null; onLeave(): void; /** открыть рюкзак */ onBag(): void }
+export interface CombatActions { onAttack(): void; onSwitch(): void; /** нажатие по карману, 0–3 */ onPocket(i: number): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана; отказ — незачем (здоровье полное, сыты) */ onUse(id: string): 'full_hp' | 'full' | null; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void }
 
 export interface SortieDeps {
@@ -133,7 +135,7 @@ const FOES = [
   { kind: 'mower' as const, at: { x: CENTER.x + 0.3, z: CENTER.z - 2 }, face: { x: 0.7, z: -0.7 } },
   { kind: 'mower' as const, at: { x: CENTER.x - 6, z: CENTER.z - 5 }, face: { x: 0.7, z: 0.7 } },
 ];
-const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', starve: 'Сытость на нуле: здоровье убывает. Пора поесть', noAmmo: 'Нет патронов', broken: 'Оружие сломано' };
+const TEXT = { win: 'Машины выключены', exit: 'Выход — зелёный круг', full: 'Не влезает', empty: 'Пусто', body: 'Рюкзак снова с вами', dead: 'Героя вырубили', starve: 'Сытость на нуле: здоровье убывает. Пора поесть', noAmmo: 'Нет патронов', broken: 'Оружие сломано', noRepair: 'Чинить нечего' };
 
 interface Body { mower: Mower; bar: TransformNode; fill: Mesh; shown: number; last: number }
 
@@ -159,12 +161,14 @@ export class SortieScene {
   private looting = { spot: -2, left: 0 };
   private cleared = false;
   private enteredAt = 0;
+  /** что в каком кармане: запоминается на старте, потому что кончившаяся вещь пропадает из sortie.pockets */
+  private slots: (string | null)[] = [];
 
   constructor(private d: SortieDeps) {
     this.hud = d.hud?.({
       onAttack: () => this.attack(),
       onSwitch: () => this.fight && switchWeapon(this.fight),
-      onHeal: (k) => this.fight && useHeal(this.fight, k),
+      onPocket: (i) => this.usePocket(i),
       onCrouch: () => (this.crouch = !this.crouch),
       onKit: (slot) => this.useKit(slot),
       onEat: () => this.eat(),
@@ -185,8 +189,7 @@ export class SortieScene {
       if (!this.fight || e.repeat || this.d.paused?.() || document.querySelector('.sh-modal:not([hidden])')) return;
       if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.attack(); }
       else if (e.code === 'KeyQ') switchWeapon(this.fight);
-      else if (e.code === 'Digit3') useHeal(this.fight, 'bandage');
-      else if (e.code === 'Digit4') useHeal(this.fight, 'medkit');
+      else if (/^Digit[3-6]$/.test(e.code) && !document.body.classList.contains('cw-open')) this.usePocket(Number(e.code.slice(5)) - 3);
       else if (e.code === 'KeyC') this.crouch = !this.crouch;
       else if (e.code === 'KeyV') this.eat();
     });
@@ -219,6 +222,11 @@ export class SortieScene {
       this.d.save.act({ t: 'fight_start' }); // сначала карманы, потом бой считает их
       this.fight = makeFight(this.d.save.shelter, FOES);
       const s = this.d.save.shelter;
+      // выбранное в «Сборах» стоит на своих местах, иначе — в порядке, в котором набрал sim
+      const taken: object = s.sortie?.pockets ?? {};
+      const chosen = s.pockets ?? [];
+      const order = chosen.some(Boolean) ? chosen.map((id) => (id && Object.hasOwn(taken, id) ? id : null)) : Object.keys(taken);
+      this.slots = Array.from({ length: POCKETS }, (_, i) => order[i] ?? null);
       // большое не исчезает и после обыска
       // обысканный ящик не исчезает, а стоит открытый
       this.boxes.forEach((b, i) => { b.setEnabled(true); this.opened[i] = s.looted.includes(FOES.length + i) ? 1 : 0; });
@@ -488,6 +496,18 @@ export class SortieScene {
     syncWear(f, this.d.save.shelter);
   }
 
+  /** Карман: патроны не нажимаются, ремнабор чинит оружие в руке, остальное применяется. */
+  private usePocket(i: number): void {
+    const f = this.fight;
+    const id = this.slots[i];
+    if (!f || this.ending >= 0 || !id || id === AMMO || stock(f, id) < 1) return;
+    if (id === KIT_ID) {
+      const d = held(f).loaner ? undefined : slotDurability(f.s, f.slot);
+      if (d && d.left < d.max) this.useKit(f.slot);
+      else this.d.say(TEXT.noRepair);
+    } else if (!useRefusal(f, id)) useItem(f, id); // здоровье полное, сыты — вещь не тратится
+  }
+
   private eatView(f: Fight): CombatView['eat'] {
     const id = f.health.food < EAT_BELOW ? pickFood(f) : null;
     return id ? { id, count: stock(f, id) } : null;
@@ -595,6 +615,7 @@ export class SortieScene {
       heals: { med_bandage: stock(f, HEAL_ITEM.bandage), med_kit: stock(f, HEAL_ITEM.medkit) },
       tonics: stock(f, 'med_tonic'),
       pockets: Object.fromEntries(Object.keys(f.s.sortie?.pockets ?? {}).map((id) => [id, stock(f, id)])),
+      slots: this.slots,
       kits: stock(f, KIT_ID),
       slot: f.slot,
       bag: [bagUsed(this.d.save.shelter.sortie?.bag ?? {}), bagSize(this.d.save.shelter)],
