@@ -188,3 +188,23 @@ test('вылазка оборвалась перезагрузкой: в сле�
   assert.deepEqual(s.body, found);
   assert.deepEqual(s.sortie?.bag, {});
 });
+
+test('Свалка дарит мало готового (balance.md §2): среднее по 600 обыскам', () => {
+  const mean = (kind: string, ids: string[]) => {
+    const spot = LOOT_SPOTS.findIndex((p) => p.kind === kind);
+    let n = 0;
+    for (let seed = 1; seed <= 600; seed++) {
+      const s = makeShelter(seed);
+      start(s);
+      const r = loot(s, spot) as { items: Record<string, number> };
+      for (const id of ids) n += r.items[id] ?? 0;
+    }
+    return n / 600;
+  };
+  assert.ok(mean('cargo', ['res_planks']) < 7);
+  assert.ok(mean('cargo', ['part_frame_1', 'part_drive_1', 'part_control_1']) < 0.3);
+  assert.ok(mean('mower', ['part_control_1']) < 0.1);
+  assert.ok(mean('mower', ['part_drive_1']) < 0.085);
+  assert.ok(mean('toolbox', ['part_drive_1']) < 0.25);
+  assert.ok(mean('panel', ['part_control_1']) < 0.4);
+});

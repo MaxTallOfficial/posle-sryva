@@ -8,11 +8,11 @@ const still = { x: 0, z: 0, moving: false, crouch: false, visible: true };
 const run = (f: ReturnType<typeof makeFight>, sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) stepFight(f, still, 0.05); };
 const bag = (items: Record<string, number>) => { const s = makeShelter(); s.storage.addAll(items); return { s, f: makeFight(s, []) }; };
 
-test('сытость 100 тает за 1200 с, потом здоровье убывает на 1 в секунду', () => {
+test('сытость 100 тает за 700 с, потом здоровье убывает на 1 в секунду', () => {
   const { f } = bag({});
-  run(f, 600);
+  run(f, 350);
   assert.ok(Math.abs(f.health.food - 50) < 0.1);
-  run(f, 600);
+  run(f, 350);
   assert.ok(f.health.food < 0.1 && f.health.hp > 99);
   run(f, 10);
   assert.ok(Math.abs(f.health.hp - 90) < 0.2);
@@ -61,7 +61,7 @@ test('бодрящий состав: сытость тает в 0,7 раза, п
   const { f } = bag({ med_tonic: 2 });
   assert.equal(useItem(f, 'med_tonic'), true);
   run(f, 120);
-  assert.ok(Math.abs(f.health.food - 93) < 0.2);
+  assert.ok(Math.abs(f.health.food - 88) < 0.2);
   assert.equal(useItem(f, 'med_tonic'), true);
   assert.equal(f.health.buffs.hunger_slow, 600);
 });

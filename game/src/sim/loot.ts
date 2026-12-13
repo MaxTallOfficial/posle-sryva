@@ -17,15 +17,15 @@ const TABLES = {
   /** остов бытовой машины: одна находка быстрым обыском */
   mower: {
     finds: [1, 1], core: 0.1, lead: 1.5,
-    rows: [[50, SCRAP, 2, 4], [10, ['res_wire'], 2, 4], [15, ['part_control_1'], 1, 1], [10, ['part_drive_1'], 1, 1]] as Row[],
+    rows: [[50, SCRAP, 2, 4], [10, ['res_wire'], 2, 4], [5, ['part_control_1'], 1, 1], [5, ['part_drive_1'], 1, 1]] as Row[],
   },
   toolbox: {
     finds: [1, 3], core: 0, lead: 1.5,
-    rows: [[22, SCRAP, 3, 6], [15, ['res_wire'], 2, 4], [12, ['part_drive_1'], 1, 1], [8, ['kit_repair'], 1, 1], [8, ['res_iron'], 2, 4]] as Row[],
+    rows: [[22, SCRAP, 3, 6], [15, ['res_wire'], 2, 4], [4, ['part_drive_1'], 1, 1], [8, ['kit_repair'], 1, 1], [8, ['res_iron'], 2, 4]] as Row[],
   },
   panel: {
     finds: [1, 2], core: 0.05, chip: 0.1,
-    rows: [[25, ['res_wire'], 2, 5], [24, ['part_control_1'], 1, 2], [15, ['res_copper'], 2, 4]] as Row[],
+    rows: [[25, ['res_wire'], 2, 5], [8, ['part_control_1'], 1, 1], [15, ['res_copper'], 2, 4]] as Row[],
   },
   household: {
     finds: [1, 2], core: 0, meds: 0.15,
@@ -33,7 +33,7 @@ const TABLES = {
   },
   cargo: {
     finds: [2, 4], core: 0,
-    rows: [[30, ['res_planks', 'res_blocks'], 20, 40], [15, ['res_iron'], 5, 10], [10, PARTS, 1, 2], [10, ['res_cloth'], 5, 10], [10, ['seed_potato', 'seed_carrot'], 3, 6], [8, ['res_copper'], 1, 2]] as Row[],
+    rows: [[30, ['res_planks', 'res_blocks'], 5, 10], [15, ['res_iron'], 5, 10], [4, PARTS, 1, 1], [10, ['res_cloth'], 5, 10], [10, ['seed_potato', 'seed_carrot'], 3, 6], [8, ['res_copper'], 1, 2]] as Row[],
   },
 } as const
 

@@ -10,7 +10,7 @@ export const BLEED_DPS = 1
 export const BLEED_SEC = 10
 export const MAX_FOOD = 100
 /** Сытость тратится только в вылазке: единица за столько секунд; на нуле здоровье убывает. */
-export const FOOD_SEC = 12
+export const FOOD_SEC = 7
 export const STARVE_DPS = 1
 /** бодрящий состав: расход сытости ×0,7 */
 export const HUNGER_SLOW = 0.7
