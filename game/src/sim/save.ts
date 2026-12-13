@@ -33,6 +33,10 @@ export interface Shelter {
    */
   nodes: Map<string, Node>
   credits: number
+  /** сытость дома и на вылазке, 0–100 (sim/homeFood.ts) */
+  food: number
+  /** наиграно в своём убежище, секунд: первые 20 минут голода нет */
+  played: number
   /** Где стоят переносимые объекты (верстак, ящик, постройки): левая нижняя клетка и поворот. Нет — место по умолчанию. */
   places: Map<string, Place>
   /** Грядки по номеру; место — в places под 'bed.<номер>'. */
@@ -121,7 +125,7 @@ export interface Place {
 /** seed — зерно случайных чисел; новое убежище на сервере получает случайное. */
 export function makeShelter(seed = 1): Shelter {
   return {
-    storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
+    storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, food: 100, played: 0, places: new Map(),
     beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, wardrobe: makeWardrobe(), stash: {}, cleared: {}, junk: {}, sortie: null, body: null, tasks: makeTasks(), looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
@@ -137,6 +141,8 @@ export function serializeShelter(s: Shelter): string {
   return JSON.stringify({
     version: SAVE_VERSION,
     credits: s.credits,
+    ...(s.food < 100 ? { food: s.food } : {}),
+    ...(s.played ? { played: s.played } : {}),
     storage: s.storage.snapshot(),
     base: s.base,
     nodes: Object.fromEntries(s.nodes),
@@ -203,6 +209,9 @@ export function parseShelter(text: string, now: number): ParseResult {
     }
     const shelter: Shelter = {
       credits: int(raw.credits, 'кредиты'),
+      // полей нет в записях до 2026-12-14 (голод дома): сыт, льгота с начала
+      food: typeof raw.food === 'number' && raw.food >= 0 ? Math.min(100, raw.food) : 100,
+      played: typeof raw.played === 'number' && raw.played > 0 ? raw.played : 0,
       storage: new Storage(readYield(raw.storage, 'склад', L.storage)),
       base: readBase(raw.base),
       nodes,

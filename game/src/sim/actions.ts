@@ -1,4 +1,5 @@
 import { JUNK_HALF } from './junkyard.ts'
+import { carriedFood, eatHome, tickHome } from './homeFood.ts'
 import { HACK_SEC, RELAY_FOES } from './relay.ts'
 import { LOOT_SPOTS, POCKETS, endSortie, pocketLimit, search, spendCarried, startSortie, openBox, takeBody, takeLoot, putLoot, type SpotLoot } from './loot.ts'
 // Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
@@ -65,6 +66,10 @@ export type Action =
   | { t: 'repair'; target: RepairTarget }
   | ({ t: 'fight_end' } & FightReport)
   | { t: 'fight_start' }
+  /** прошло sec секунд в своём убежище с игрой на экране */
+  | { t: 'home_tick'; sec: number }
+  /** «Поесть» дома */
+  | { t: 'home_eat' }
   /** мирная поездка на зачищенную Свалку; заканчивается тем же fight_end */
   | { t: 'visit_start' }
   | { t: 'post_junk'; id: string; x: number; z: number }
@@ -148,6 +153,8 @@ export type ActResult =
   | { t: 'fight_end'; items: Yield; peace?: boolean }
   | { t: 'visit_start'; ok: boolean }
   | ({ t: 'post_junk' } & WorkerResult)
+  | { t: 'home_tick' }
+  | { t: 'home_eat'; item: ResourceId | null }
   | { t: 'fight_start' }
   | ({ t: 'loot' } & SpotLoot)
   | { t: 'open_box'; items: Yield }
@@ -285,7 +292,10 @@ export function badAction(a: unknown): string | null {
     case 'fight_start':
     case 'visit_start':
     case 'loot_body':
+    case 'home_eat':
       return null
+    case 'home_tick':
+      return typeof x.sec === 'number' && x.sec > 0 && x.sec <= 60 ? null : 'время'
     case 'task_claim':
       return has(TASKS, x.tpl) ? null : 'задание'
     case 'week_claim':
@@ -556,6 +566,11 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: 'set_pockets' }
     case 'loot_body':
       return { t: 'loot', ...takeBody(s) }
+    case 'home_tick':
+      tickHome(s, a.sec)
+      return { t: 'home_tick' }
+    case 'home_eat':
+      return { t: 'home_eat', item: eatHome(s) }
     case 'fight_end': {
       // сначала расход из карманов, потом остаток — на тело или на склад
       for (const [id, n] of Object.entries(a.used)) {
@@ -568,6 +583,8 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       if (a.took && run && !run.peace && now - run.at >= HACK_SEC * 1000) s.cleared.junkyard ??= now
       const items = endSortie(s, a.dead ? 'dead' : a.quit ? 'quit' : 'exit')
       applyFightWear(s, a.wear, a.dead)
+      if (a.dead) s.food = 50
+      else if (typeof a.food === 'number') s.food = carriedFood(a.food)
       return { t: 'fight_end', items, ...(run?.peace ? { peace: true } : {}) }
     }
     case 'repair_kit':

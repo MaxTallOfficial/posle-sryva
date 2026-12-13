@@ -4,6 +4,7 @@ import { ENEMIES, hitDamage, hitZone, strikeHero, typeMult, type EnemyId } from 
 import { dropMachine, makeDirector, makeMachine, stepMachine, tickDirector, type Director, type Hero, type Machine } from './enemyAi.ts'
 import { armorOf, damageTaken, gearStats } from './gear.ts'
 import { MAX_FOOD, applyUse, canUse, hurt, makeHealth, poison, tickHealth, type Health } from './health.ts'
+import { carriedFood } from './homeFood.ts'
 import { RESOURCES } from './content.ts'
 import { gearKind, haveGear } from './wardrobe.ts'
 import { aimWeapon, autoAim, type Point } from './target.ts'
@@ -44,7 +45,7 @@ export interface Fight {
 export function makeFight(s: Shelter, foes: { kind: EnemyId; at: Point; face?: Point }[]): Fight {
   return {
     s: { ...s, wardrobe: { ...s.wardrobe, left: { ...s.wardrobe.left } } },
-    health: makeHealth(),
+    health: { ...makeHealth(), food: carriedFood(s.food) },
     foes: foes.map((f, i) => ({ kind: f.kind, m: makeMachine(i, f.at, f.face), hp: ENEMIES[f.kind].hp, sprayed: false })),
     director: makeDirector(),
     slot: s.wardrobe.equipped.weapon1 || !s.wardrobe.equipped.weapon2 ? 'weapon1' : 'weapon2',
@@ -210,5 +211,5 @@ export function stepFight(f: Fight, hero: Omit<Hero, 'poisoned'>, dt: number): n
   return Math.max(0, before - f.health.hp)
 }
 
-export interface FightReport { wear: Fight['wear']; used: Record<string, number>; dead: boolean; /** сколько машин победил */ kills?: number; /** ушёл через меню, а не через выход */ quit?: boolean; /** ретранслятор взят */ took?: boolean }
-export const report = (f: Fight): FightReport => ({ wear: { ...f.wear }, used: { ...f.used }, dead: f.health.hp <= 0, kills: f.foes.filter((x) => x.hp <= 0 && !x.asleep).length })
+export interface FightReport { wear: Fight['wear']; used: Record<string, number>; dead: boolean; /** сколько машин победил */ kills?: number; /** ушёл через меню, а не через выход */ quit?: boolean; /** ретранслятор взят */ took?: boolean; /** сытость на выходе */ food?: number }
+export const report = (f: Fight): FightReport => ({ wear: { ...f.wear }, used: { ...f.used }, dead: f.health.hp <= 0, food: f.health.food, kills: f.foes.filter((x) => x.hp <= 0 && !x.asleep).length })
