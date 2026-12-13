@@ -231,7 +231,9 @@ export class BedScene {
     const go = () => {
       const m = this.d.model();
       m?.put('stow');
-      if (m) m.play(clip, { repeat: 1, touch: touchPoint(v.item.node, this.d.hero.position) });
+      const digs = clip === 'dig';
+      if (m) m.play(clip, { repeat: 1, touch: touchPoint(v.item.node, this.d.hero.position),
+        onSwing: digs ? () => void play('swing_shovel') : undefined, onHit: digs ? () => void play('hit_earth') : undefined });
       then?.();
     };
     const r = this.d.placer.rectOf(v.item);

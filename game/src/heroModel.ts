@@ -58,7 +58,7 @@ interface Held { name: string; node: TransformNode; place: Place; meshes: Abstra
 export class HeroModel {
   readonly clips: Record<string, ClipInfo>;
   private weights = new Map<string, number>();
-  private once: { name: string; left: number; total: number; hit: number; speed: number; onHit?: () => void; done?: () => void; touch?: Vector3; strike?: number; t: number } | null = null;
+  private once: { name: string; left: number; total: number; hit: number; speed: number; onHit?: () => void; done?: () => void; touch?: Vector3; strike?: number; t: number; onSwing?: () => void; swing: number } | null = null;
   /** заморозка в момент удара (отдача), с */
   private stopT = 0;
   private held: Held | null = null;
@@ -207,7 +207,7 @@ export class HeroModel {
 
   /** сыграть клип один раз (петлю — repeat раз) и вернуться к стойке или бегу */
   /** touch — точка вещи, к которой тянутся руки (ik.ts touchPoint); без неё клип как есть */
-  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; done?: () => void; touch?: Vector3 | null; strike?: number | null } = {}) {
+  play(name: string, opts: { repeat?: number; speed?: number; onHit?: () => void; onSwing?: () => void; done?: () => void; touch?: Vector3 | null; strike?: number | null } = {}) {
     const c = this.clips[name];
     if (!c || !this.anims.has(name)) throw new Error('нет клипа ' + name);
     const speed = opts.speed ?? 1;
@@ -215,7 +215,8 @@ export class HeroModel {
     this.start(name, 0.001);
     this.anims.get(name)!.speedRatio = speed;
     const left = (c.dur * (c.loop ? opts.repeat ?? 1 : 1)) / speed;
-    this.once = { name, left, total: left, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done, touch: opts.touch ?? undefined, strike: opts.strike ?? undefined, t: 0 };
+    this.once = { name, left, total: left, hit: (c.hit ?? Infinity) / speed, speed, onHit: opts.onHit, done: opts.done, touch: opts.touch ?? undefined, strike: opts.strike ?? undefined, t: 0, onSwing: opts.onSwing, swing: c.dur / speed };
+    opts.onSwing?.(); // начало замаха; в петле — ещё в начале каждого повтора
   }
 
   /** Отдача удара: клип на миг почти замирает — топор «вязнет» в дереве */
@@ -259,6 +260,11 @@ export class HeroModel {
       this.once.t += dt;
       this.once.left -= dt;
       this.once.hit -= dt;
+      this.once.swing -= dt;
+      if (this.once.swing <= 0 && this.once.left > 0 && this.clips[this.once.name].loop) {
+        this.once.swing += this.clips[this.once.name].dur / this.once.speed;
+        this.once.onSwing?.();
+      }
       if (this.once.hit <= 0 && this.once.onHit) {
         const f = this.once.onHit;
         const c = this.clips[this.once.name];

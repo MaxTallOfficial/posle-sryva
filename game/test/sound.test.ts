@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { admit, busGain, footStep, jitter, pickVariant, silent, type Voice } from '../src/sound.ts'
+import { admit, busGain, footStep, jitter, NODE_MATERIAL, pickVariant, silent, type Voice } from '../src/sound.ts'
 import sounds from '../content/core/sounds.json' with { type: 'json' }
+import nodes from '../content/core/nodes.json' with { type: 'json' }
 
 const P = { vol: 80, music: 0, sfx: 50, voice: 100, bg: false }
 
@@ -65,6 +66,16 @@ test('шаг звучит один раз на касании стопы, дро
 
 test('звуки повторяющихся действий заведены, без файлов молчат', () => {
   const list = sounds as Record<string, { files: string[]; max: number }>
-  for (const id of ['chop_wood', 'tree_fall', 'mine_stone', 'mine_scrap', 'dig', 'gather_hand', 'harvest', 'node_break', 'tool_break'])
+  for (const id of ['swing_axe', 'swing_pick', 'swing_shovel', 'swing_hand', 'hit_wood', 'hit_stone', 'hit_metal', 'hit_earth', 'hit_debris',
+    'tree_fall', 'harvest', 'node_break', 'tool_break'])
     assert.ok(list[id], id)
+  for (const id of ['chop_wood', 'mine_stone', 'mine_scrap', 'dig', 'gather_hand']) assert.ok(!list[id], id)
+})
+
+test('у каждой точки добычи есть материал удара', () => {
+  for (const id of Object.keys(nodes)) assert.ok(id in NODE_MATERIAL, id)
+  assert.equal(NODE_MATERIAL.pine, 'wood')
+  assert.equal(NODE_MATERIAL.car_body, 'metal')
+  assert.equal(NODE_MATERIAL.stone_pile, 'stone')
+  assert.equal(NODE_MATERIAL.pallet_stack, 'debris')
 })

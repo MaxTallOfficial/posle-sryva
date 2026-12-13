@@ -15,7 +15,8 @@ import {
   type ShadowGenerator,
   type StandardMaterial,
 } from '@babylonjs/core';
-import { play } from './audio';
+import { play, type SoundId } from './audio';
+import { NODE_MATERIAL } from './sound';
 import toolsHeroUrl from '../../art/export/tools_hero.glb?url';
 import toolsT1Url from '../../art/export/tools_t1.glb?url';
 import yardUrl from '../../art/export/yard_sources.glb?url';
@@ -548,10 +549,8 @@ export class GatherScene {
       }
       job.node = this.d.save.shelter.nodes.get(view.point.id)!;
       this.impact(view, model, tool);
-      const kind = TOOLS[tool.def].kind;
       // последний удар звучит своим звуком вместо обычного
-      void play(r.depleted ? (view.look.fall ? 'tree_fall' : 'node_break')
-        : kind === 'axe' ? 'chop_wood' : kind === 'shovel' ? 'dig' : 'res_stone' in r.gained || node.def.includes('stone') ? 'mine_stone' : 'mine_scrap');
+      void play(r.depleted ? (view.look.fall ? 'tree_fall' : 'node_break') : `hit_${NODE_MATERIAL[node.def]}`);
       this.gained(r.gained);
       if (r.depleted) {
         this.d.onGather?.(node.def);
@@ -578,7 +577,8 @@ export class GatherScene {
       // клип быстрее записанного: замах резче, удар с отдачей (impact)
       // по низкой или высокой вещи корпус доворачивается, чтобы боёк пришёлся в её верх (стоящее дерево рубят сбоку — как есть)
       const strike = view.look.fall ? null : touchPoint(view.holder, this.d.hero.position)?.y ?? null;
-      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED, strike, onHit: () => (job.struck = this.job === job) });
+      const swing = TOOLS[tool.def].kind === 'pickaxe' ? 'swing_pick' : `swing_${TOOLS[tool.def].kind}` as const;
+      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED, strike, onSwing: () => void play(swing as SoundId), onHit: () => (job.struck = this.job === job) });
     }
   }
 
@@ -594,9 +594,11 @@ export class GatherScene {
       const touch = pull ? pull.node.getAbsolutePosition().clone() : touchPoint(view.holder, this.d.hero.position);
       model.play(view.look.clip, {
         touch,
+        onSwing: () => void play('swing_hand'),
         onHit: () => {
           if (this.job !== job) return;
-          void play('gather_hand');
+          // на последней порции вместо удара прозвучит node_break
+          if (node.left > 1) void play(`hit_${NODE_MATERIAL[node.def]}`);
           if (pull) pull.on = true;
           else view.shake = SHAKE;
         },
@@ -613,6 +615,7 @@ export class GatherScene {
     if (!r.units) return;
     this.gained(r.gained);
     if (r.depleted) {
+      void play('node_break');
       this.d.onGather?.(node.def);
       this.deplete(view);
       this.cancel(true);

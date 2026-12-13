@@ -41,3 +41,13 @@ export function footStep(down: boolean, h: number): { down: boolean; hit: boolea
   if (down) return { down: h < 0.07, hit: false }
   return h < 0.03 ? { down: true, hit: true } : { down: false, hit: false }
 }
+
+export type Material = 'wood' | 'stone' | 'metal' | 'earth' | 'debris'
+
+/** Удар звучит от материала цели (design/Звук, «Повторяющиеся действия»). */
+export const NODE_MATERIAL: Record<string, Material> = Object.fromEntries(Object.entries({
+  wood: ['birch_young', 'birch', 'pine', 'stump', 'fallen_trunk', 'ruin_beams', 'thicket'],
+  stone: ['stone_pile', 'boulder_small', 'boulder', 'concrete_block', 'ruin_bricks'],
+  metal: ['tin_pile', 'old_machinery', 'car_body', 'truck_cab', 'mower_frame', 'battery_stack', 'cable_reel', 'ruin_roof_sheets'],
+  debris: ['branch_pile', 'deadwood', 'bush', 'fence_section', 'pallet_stack'],
+}).flatMap(([m, ids]) => ids.map((id) => [id, m as Material])))
