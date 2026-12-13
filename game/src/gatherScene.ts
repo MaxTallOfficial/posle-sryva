@@ -3,6 +3,7 @@
 // и art/source/mower/export_mower.py.
 //
 // Новая точка — строка в POINTS. Новый вид (дерево) — ещё строка в LOOKS; вид пня после дерева — LOOKS.stump.
+import { workPace } from './sim/homeFood';
 import {
   LoadAssetContainerAsync,
   MeshBuilder,
@@ -610,7 +611,7 @@ export class GatherScene {
       // по низкой или высокой вещи корпус доворачивается, чтобы боёк пришёлся в её верх (стоящее дерево рубят сбоку — как есть)
       const strike = view.look.fall ? null : touchPoint(view.holder, this.d.hero.position)?.y ?? null;
       const swing = TOOLS[tool.def].kind === 'pickaxe' ? 'swing_pick' : `swing_${TOOLS[tool.def].kind}` as const;
-      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED, strike, onSwing: () => void play(swing as SoundId), onHit: () => (job.struck = this.job === job) });
+      model.play(view.look.clip, { repeat: Infinity, speed: CHOP_SPEED / workPace(this.d.save.shelter.food), strike, onSwing: () => void play(swing as SoundId), onHit: () => (job.struck = this.job === job) });
     }
   }
 
@@ -637,7 +638,7 @@ export class GatherScene {
       });
     }
     // не каждый кадр: очередь на сервер не растёт впустую
-    job.held = (job.held ?? 0) + dt;
+    job.held = (job.held ?? 0) + dt / workPace(this.d.save.shelter.food); // голодный копается дольше
     if (job.held < HAND_STEP) return;
     const sec = job.held;
     job.held = 0;

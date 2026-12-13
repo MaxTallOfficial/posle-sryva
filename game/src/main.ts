@@ -709,6 +709,11 @@ async function load() {
   setInterval(() => {
     if (!visit?.where && gardenerDue(save.shelter, serverNow())) save.act({ t: 'sync' });
   }, 5000);
+  // сытость дома убывает, только пока игрок у себя и смотрит на игру
+  const HOME_TICK = 20;
+  setInterval(() => {
+    if (!visit?.where && !sortie?.active && !document.hidden) save.act({ t: 'home_tick', sec: HOME_TICK });
+  }, HOME_TICK * 1000);
   beds = await BedScene.create({
     pickSeed: (id) => seedPicker.open(id),
     scene, placer, outline, shadows, toonify, hero, save, gain, stations: st,
