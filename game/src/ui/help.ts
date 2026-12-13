@@ -239,7 +239,7 @@ export function startHint(root: HTMLElement) {
     /* без хранилища — покажем каждый раз */
   }
   const text = device.touch || matchMedia('(pointer: coarse)').matches
-    ? 'Палец на левой половине — идти, тап по вещи — действие. Все жесты — в меню ☰'
+    ? 'Круг слева внизу — идти, тап по вещи — действие. Все жесты — в меню ☰'
     : 'WASD — идти, клик по вещи — действие, E — ближайшая вещь. Все клавиши — в меню ☰';
   const el = document.createElement('div');
   el.className = 'hp-hint';
