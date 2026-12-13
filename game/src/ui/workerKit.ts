@@ -45,11 +45,11 @@ export function plural(n: number, [one, few, many]: [string, string, string]): s
   const d = n % 10, h = n % 100;
   return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
-/** «24 бревна», «12 лома»; остальное — «Проволока 2» */
+/** «24 бревна», «12 лома»; остальное — «Проволока ×2» */
 export function amount(id: ResourceId, n: number): string {
   const f = PLURAL[id];
   if (f) return `${n} ${plural(n, f)}`;
-  return id === 'res_scrap_iron' ? `${n} лома` : `${ITEM_NAME[id]} ${n}`;
+  return id === 'res_scrap_iron' ? `${n} лома` : `${ITEM_NAME[id]} × ${n}`;
 }
 export const yieldText = (y: Yield): string => {
   const list = (Object.entries(y) as [ResourceId, number][]).filter(([, n]) => n > 0);
@@ -63,7 +63,7 @@ export function roleHint(role: WorkerRole): string {
   const def = WORKERS[role];
   if (def.gathers) return role === 'worker_scrapper' ? `${perDay(role)} лома в день, если он рядом`
     : `${amount(def.gathers, perDay(role))} в день, если ${role === 'worker_woodcutter' ? 'лес' : 'камень'} рядом`;
-  if (def.workshop) return `${BUILDING_NAME[def.workshop]}: очередь ${MASTER_QUEUE}`;
+  if (def.workshop) return `${BUILDING_NAME[def.workshop]}: в очереди до ${MASTER_QUEUE} вещей`;
   return `До ${TEND_BEDS} грядок рядом`;
 }
 
@@ -73,7 +73,7 @@ export function roleLock(s: Shelter, role: WorkerRole): string {
   const rig = s.base.buildings.assembly_rig?.level ?? 0;
   const low = rig < def.rig;
   const shop = def.workshop && !s.base.buildings[def.workshop];
-  if (low) return `Нужен станок ур. ${def.rig}${shop ? ` и ${BUILDING_NAME[def.workshop!].toLowerCase()}` : ''}`;
+  if (low) return `Нужен станок ур. ${def.rig}${shop ? ` и ${BUILDING_NAME[def.workshop!].toLowerCase()}` : ''}`;
   if (shop) return def.workshop === 'forge' ? 'Нужна кузница' : `Нужен ${BUILDING_NAME[def.workshop!].toLowerCase()}`;
   // мастер один на мастерскую: место освобождает разбор (sim: has_master)
   if (hasMaster(s, role)) return `${def.name} уже есть`;
@@ -106,8 +106,11 @@ export const stopped = (w: Worker, now: number) => isGatherer(w) && w.at !== 're
 export function status(s: Shelter, w: Worker, now: number): { text: string; warn: boolean } {
   if (w.at === 'reserve') return { text: 'В резерве', warn: false };
   const shop = workshopOf(w);
-  // мастеру заряд не нужен (sim)
-  if (shop) return { text: s.base.buildings[shop]?.queue.length ? 'Работает' : 'Свободен', warn: false };
+  // мастер тратит заряд при постановке в очередь: заказанное доделает и разряженным
+  if (shop) {
+    if (s.base.buildings[shop]?.queue.length) return { text: 'Работает', warn: false };
+    return charged(w, now) ? { text: 'Свободен', warn: false } : { text: 'Стоит, нужна батарея', warn: true };
+  }
   return stopped(w, now) ? { text: 'Стоит, нужна батарея', warn: true } : { text: `Заряда на ${chargeLeft(w.chargeUntil - now)}`, warn: false };
 }
 
@@ -120,14 +123,14 @@ export function pileNow(w: Worker, now: number): Yield {
 
 export const timeLeft = (ms: number) => duration(Math.max(0, ms));
 
-export const roleLimitText = (role: WorkerRole) => `${FORMS[role][2]} уже двое — больше нельзя`;
+export const roleLimitText = (role: WorkerRole) => `${FORMS[role][2]} уже двое`;
 export const roleCount = (role: WorkerRole, n: number) => `${FORMS[role][1]} ${n}/${PER_ROLE}`;
 export const accusative = (role: WorkerRole) => FORMS[role][0];
 
 /** отказы sim */
 export const WHY: Record<Exclude<WorkerResult, { ok: true }>['reason'], string> = {
   no_rig: 'Нужен станок',
-  low_rig: 'Нужен станок выше уровнем',
+  low_rig: 'Сначала улучши станок',
   no_workshop: 'Нужна мастерская',
   busy: 'Станок занят',
   not_ready: 'Ещё собирается',

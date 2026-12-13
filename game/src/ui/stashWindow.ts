@@ -32,7 +32,7 @@ const BT = {
   cancel: 'Отмена',
   howMany: (name: string) => `Сколько: ${name}`,
   empty: 'Пустое место',
-  keys: { back: 'Назад', click: 'Выбрать количество', shift: 'Переложить', ctrl: 'Половину', drag: 'Перетащить' },
+  keys: { back: 'Назад', click: 'Выбрать количество', shift: 'всё', ctrl: 'половина', drag: 'Переложить' },
 };
 
 export interface StashDeps {
@@ -181,7 +181,7 @@ function createStashWindow(d: StashDeps) {
       </div>` : ''}
       <div class="sx-main">${panel('box')}${pc() ? SWAP : ''}${panel('stock')}</div>
       ${pc() ? `<div class="sx-actions">${allButton('box', 'sw-go')}${allButton('stock', 'sx-btn')}</div>
-      <div class="sw-keys sx-keys">${key('Esc', BT.keys.back)}${key('ЛКМ', BT.keys.click)}${key('Shift', `+ клик ${BT.keys.shift}`)}${key('Ctrl', `+ клик ${BT.keys.ctrl}`)}${key('Тяни', BT.keys.drag)}</div>` : ''}
+      <div class="sw-keys sx-keys">${key('Esc', BT.keys.back)}${key('ЛКМ', BT.keys.click)}${key('Shift', `+ клик: ${BT.keys.shift}`)}${key('Ctrl', `+ клик: ${BT.keys.ctrl}`)}${key('Тяни', BT.keys.drag)}</div>` : ''}
       ${menu ? `<div class="sw-veil" data-act="menu"></div><div class="sw-menu" role="listbox" aria-label="${ST.sortBy}">${options}</div>` : ''}
       ${dialog()}`;
 

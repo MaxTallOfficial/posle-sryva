@@ -51,12 +51,12 @@ const TT = {
 
 /** названия дел недели; порядок здесь — порядок строк. Числа — из DEEDS. */
 const DEED_TITLE: Record<string, (n: number) => string> = {
-  sortie: () => 'Сходить на вылазку',
+  sortie: (n) => `Сходить на вылазку ${n} ${plural(n, 'раз', 'раза', 'раз')}`,
   mower: (n) => `Победить ${n} косилок`,
-  harvest: (n) => `Собрать ${n} урожая`,
+  harvest: (n) => `Собрать урожай с ${n} ${plural(n, 'грядки', 'грядок', 'грядок')}`,
   craft: (n) => `Сделать ${n} вещей`,
   tasks: (n) => `Выполнить ${n} поручения`,
-  workers: (n) => `Забрать у работников ${n}`,
+  workers: (n) => `Забрать у работников ${n} ${plural(n, 'штуку', 'штуки', 'штук')}`,
 };
 
 /** значок карточки поручения — по делу */
@@ -73,11 +73,11 @@ function plural(n: number, one: string, few: string, many: string): string {
 }
 const points = (n: number) => plural(n, 'очко', 'очка', 'очков');
 
-/** «2 ч 40 мин», «40 мин», для недели «3 д 4 ч» */
+/** «2 ч 40 мин», «40 мин», для недели «3 дня 4 ч» */
 function left(ms: number): string {
   const min = Math.max(1, Math.ceil(ms / 60_000));
   const d = Math.floor(min / 1440), h = Math.floor(min / 60) % 24, m = min % 60;
-  if (d) return `${d} д ${h} ч`;
+  if (d) return `${d} ${plural(d, 'день', 'дня', 'дней')} ${h} ч`;
   return h ? `${h} ч ${m} мин` : `${m} мин`;
 }
 
@@ -285,13 +285,20 @@ export function createTasksWindow(d: TasksDeps): TasksWindow {
     render();
   }
 
+  /** забранная карточка уезжает, под палец встаёт соседняя: второй тап двойного не считается */
+  let quiet = 0;
+
   win.box.addEventListener('click', (e) => {
+    if (performance.now() < quiet) return;
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
     if (!b) return;
     const { act } = b.dataset;
     if (act === 'close' || act === 'back') close();
     else if (act === 'tab') show(b.dataset.tab as Tab);
-    else if (act === 'task') task(b.dataset.tpl!);
+    else if (act === 'task') {
+      quiet = performance.now() + 500;
+      task(b.dataset.tpl!);
+    }
     else if (act === 'step') step([Number(b.dataset.step)], false);
     else if (act === 'prev') step(open(s().tasks.prev), true);
     else if (act === 'gift') {

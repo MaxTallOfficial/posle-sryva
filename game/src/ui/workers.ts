@@ -16,6 +16,7 @@ import {
   LOCK_SVG, MOVE_SVG, ROLES, ROLE_NOTE, WHY, accusative, chargeText, charged, isGatherer, lackText, pileNow, placeName,
   postIcon, roleHint, roleIcon, roleLock, status, timeLeft, workshopOf, yieldText,
 } from './workerKit';
+import { aimCraft } from './craft';
 import './workers.css';
 
 export interface WorkersDeps {
@@ -67,6 +68,8 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
   document.body.append(veil);
   // закрываем тапом мимо, только если нажатие началось здесь: на телефоне после открывшего карточку тапа приходит click
   let pressed = false;
+  /** после «Забрать» и «Зарядить» на том же месте встаёт другая кнопка: второй тап двойного не считается */
+  let quiet = 0;
   veil.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     pressed = e.target === veil;
@@ -118,7 +121,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       const name = ITEM_NAME[id].replace(/ I$/, '');
       const cells = `<span class="wk-what">${pic(id)}${name}</span><span>${num(want)}</span><b>${num(have)}</b>`;
       return short
-        ? `<button type="button" class="wk-row lack" data-act="where" data-res="${id}" aria-label="${name}: нужно ${want}, есть ${have}. Где взять">${cells}</button>`
+        ? `<button type="button" class="wk-row lack" data-act="where" data-res="${id}" aria-label="${name}: нужно ${want}, есть ${have}. Где взять?">${cells}</button>`
         : `<div class="wk-row">${cells}</div>`;
     }).join('');
     const why = note || roleLock(s(), role) || (a ? '' : lack ? lackText(lack) : '');
@@ -126,7 +129,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     return `${head}
       <div class="wk-tablehead"><span>Материалы</span><span>Нужно</span><span>Есть</span></div>
       <div class="wk-rows" data-scroll="rows">${rows}</div>
-      <p class="wk-time">Время сборки: ${timeLeft(def.sec * 1000)}</p>
+      <p class="wk-time">Сборка: ${timeLeft(def.sec * 1000)}</p>
       <div class="wk-foot">${why && !a ? `<span class="wk-why" role="status">${why}</span>` : ''}${button('assemble', a ? 'Станок занят' : 'Собрать', off, why && !a ? ' narrow' : '')}</div>`;
   }
 
@@ -169,7 +172,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
   };
   const chargeButton = () => `<button type="button" class="sw-go" data-act="charge"${s().storage.count('bat_lead') ? '' : ' disabled'}>Зарядить</button>`;
   const noBattery = () => s().storage.count('bat_lead') ? ''
-    : '<div class="wk-nobat"><span role="status">Не хватает: батарея</span><button type="button" data-act="where" data-res="bat_lead">Где взять?</button></div>';
+    : '<div class="wk-nobat"><span role="status">Нет батарей</span><button type="button" data-act="where" data-res="bat_lead">Где взять?</button></div>';
 
   function listPanel(): string {
     if (picked === BUILDER) return `<h2>Строитель</h2><p class="wk-hint">Убежище</p>${fact('Стройка', builderState())}`;
@@ -191,7 +194,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     return `<h2>${WORKERS[w.role].name}</h2><p class="wk-hint">ур. ${w.level} · ${placeName(w)}</p>
       <div class="wk-facts" data-scroll="facts">${facts}${note ? `<p class="wk-why" role="status">${note}</p>` : ''}</div>
       <div class="wk-pair">
-        <button type="button" class="wk-up" disabled aria-label="Прокачать: нужны детали II">${LOCK_SVG}<span><span>Прокачать</span><small>Нужны детали II</small></span></button>
+        <button type="button" class="wk-up" disabled aria-label="Улучшить: нужны детали II">${LOCK_SVG}<span><span>Улучшить</span><small>Нужны детали II</small></span></button>
         <button type="button" class="wk-danger" data-act="scrap">Разобрать</button>
       </div>
       <div class="wk-main-btn">${main}</div>${master ? noBattery() : ''}`;
@@ -207,11 +210,11 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     }
     const tabs = (['gather', 'master'] as Tab[]).map((t) =>
       `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === tab}">${t === 'gather' ? 'Добытчики' : 'Мастера'}</button>`).join('');
-    const empty = tab === 'gather' ? 'Пока никого. Соберите работника на станке' : 'Мастеров пока нет';
+    const empty = tab === 'gather' ? 'Пока никого. Собери работника на станке' : 'Мастеров пока нет';
     const keys = device.touch ? '' : '<footer class="wk-keys"><span><kbd>Esc</kbd> Назад</span><span><kbd>Q</kbd> <kbd>E</kbd> Вкладки</span></footer>';
     const w = worker();
     const ask = scrap && w ? `<div class="wk-veil" data-act="keep"><div class="wk-dialog" role="dialog" aria-label="Разобрать ${accusative(w.role)}?">
-        <b>Разобрать ${accusative(w.role)}?</b><p>Вернётся половина каждой детали, не меньше одной. Ядро и материалы не вернутся.</p>
+        <b>Разобрать ${accusative(w.role)}?</b><p>Вернётся половина деталей каждого вида, минимум одна. Ядро и материалы не вернутся.</p>
         <div><button type="button" class="sw-go" data-act="keep">Оставить</button><button type="button" class="wk-danger" data-act="doscrap">Разобрать</button></div>
       </div></div>` : '';
     return `${header({ title: 'Работники', back: true, close: true, credits: s().credits })}
@@ -300,7 +303,9 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     if (what === 'where') {
       const id = el.dataset.res as ResourceId;
       close();
-      return d.where(id, itemLinks(id));
+      aimCraft(id);
+      d.where(id, itemLinks(id));
+      return aimCraft(null);
     }
     if (what === 'show' || what === 'place') {
       const id = picked;
@@ -314,6 +319,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       if (r.t === 'assemble' && !r.ok) note = WHY[r.reason];
       d.changed();
     } else if (what === 'take') {
+      quiet = performance.now() + 500;
       const r = d.save.act({ t: 'assembled' });
       if (r.t === 'assembled' && r.ok) d.say(`${WORKERS[role].name}: ${WORKERS[role].workshop && s().staff.some((w) => w.role === role && workshopOf(w)) ? 'в мастерской' : 'в резерве'}`);
       d.changed();
@@ -322,13 +328,14 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       d.save.act({ t: 'scrap_worker', id: picked });
       d.changed();
     } else if (what === 'charge') {
+      quiet = performance.now() + 500;
       const r = d.save.act({ t: 'charge_worker', id: picked });
       if (r.t === 'charge_worker' && !r.ok) note = WHY[r.reason];
-      else if (r.t === 'charge_worker' && r.ok && r.taken && Object.keys(r.taken).length) d.say(`Склад: ${yieldText(r.taken)}`);
+      else if (r.t === 'charge_worker' && r.ok && r.taken && Object.keys(r.taken).length) d.say(`На склад: ${yieldText(r.taken)}`);
       d.changed();
     } else if (what === 'collect') {
       const r = d.save.act({ t: 'collect_worker', id: picked });
-      if (r.t === 'collect_worker' && Object.keys(r.taken).length) d.say(`Склад: ${yieldText(r.taken)}`);
+      if (r.t === 'collect_worker' && Object.keys(r.taken).length) d.say(`На склад: ${yieldText(r.taken)}`);
       d.changed();
     }
     render(true);
@@ -340,7 +347,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     // подложка вопроса закрывает его только тапом мимо самого вопроса
     if (t.closest('.wk-dialog') && !t.closest('button')) return;
     const el = t.closest<HTMLElement>('button, .wk-veil');
-    if (!el || (el as HTMLButtonElement).disabled) return;
+    if (!el || (el as HTMLButtonElement).disabled || performance.now() < quiet) return;
     const { act: what, role: r, id, tab: tb } = el.dataset;
     if (what) return act(el);
     note = '';

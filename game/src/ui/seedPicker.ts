@@ -13,7 +13,7 @@ const ST = {
   title: 'Что посадить',
   close: 'Закрыть',
   plant: (name: string) => `Посадить: ${name}`,
-  grows: (time: string, n: number) => `Растёт ${time} · даст ${n}`,
+  grows: (time: string, n: number) => `Растёт ${time} · урожай: ${n}`,
   seeds: (n: number) => `Семян: ${n}`,
   none: 'Нет семян',
   where: 'Где взять?',
