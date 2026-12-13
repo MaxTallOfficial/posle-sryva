@@ -8803,6 +8803,7 @@
   "status": "ready",
   "id_new": true,
   "source": [
+   "Решение пользователя 2026-12-13 (пульт): ур. 2 — лазерный резак; ряд пила → лазер → мощный лазер, проще ур. 3, муфта та же",
    "«Работники» 3: разборщик — резак",
    "«Металлы» 9: легированная сталь",
    "«Стиль» 6.2, решено: тир 2 — фабричная форма на болтах, светлая сталь или дюраль",
@@ -8812,62 +8813,67 @@
   "family": "repaired",
   "kind": "tool",
   "size_m": [
-   0.2,
-   0.25,
-   0.7
+   0.18,
+   0.22,
+   0.65
   ],
-  "summary_ru": "Плазменная горелка: светлое керамическое сопло, стальной корпус на болтах, толстый кабель.",
-  "what_en": "Plasma cutting torch head for a robot arm",
+  "summary_ru": "Лазерный резак для манипулятора, средняя ступень ряда пила → лазер → мощный лазер: светлая стальная головка из двух половин на болтах, короткий тонкий ствол с одной стеклянной линзой, та же муфта, что у уровня 3.",
+  "what_en": "Simple laser cutting head for a robot arm",
   "parts": [
-   "one straight upright torch body, clean light steel, made of a front half and a back half, joined by exactly four large bolts on the right side and four on the left side",
-   "one light ceramic cone nozzle at the top, pointing up",
-   "one steel ring with faint blue heat tint under the nozzle",
-   "one thick dark insulated cable fixed along the back of the body, from the ring to the stub",
-   "one short round steel coupling stub at the bottom end"
+   "the upright head body of light clean steel: two halves, front and back, bolted together, four bolts on each side, plain solid sides",
+   "on top: one short straight round steel barrel, clearly narrower than the body, pointing up",
+   "in the end of the barrel: one round pale glass lens, unlit",
+   "one light steel ring where the barrel joins the body",
+   "one thin dark cable running down the back from the ring to the coupling",
+   "at the bottom: one short round steel coupling stub"
   ],
-  "proportions": "height : width : depth = 0.7 : 0.2 : 0.25. Nozzle one quarter of the height, oversized. Cable one third as thick as the body.",
+  "proportions": "width : depth : height = 0.18 : 0.22 : 0.65. Coupling 0.15 of the height, body 0.6, ring and barrel 0.25. Barrel 0.4 of the body width. Coupling as wide as the body is narrow, 12 cm across.",
   "tones": [
-   "steel and pale nozzle",
-   "black cable and dark bolts",
-   "blue heat tint on the ring"
+   "clean steel body",
+   "dark cable",
+   "pale glass lens"
   ],
   "wear": "working",
   "forbid": [
    "cutting disc",
-   "battery",
+   "saw blade",
+   "ceramic cone nozzle",
+   "pointed tip",
    "flame",
+   "laser beam",
+   "glow",
    "trigger",
-   "weld seams",
-   "rust",
-   "cutouts",
    "hand grip",
+   "cut-outs",
+   "battery",
    "red paint"
   ],
   "separate": [
-   "бело-голубая дуга и искры"
+   "лазерный луч и искры"
   ],
-  "conflicts": "Тир 2 из легированной стали: «Каталог» 1.3 рисует её тёмной с побежалостью, «Стиль» 6.2 (решено, о насадках) — светлой на болтах. Взят «Стиль», от «Каталога» — синеватая побежалость у кромки.",
-  "note": "Вид самого резака работника не описан: взяты описанные в «Каталоге» 3.1 резаки героя того же тира. Размер выведен: настоящий инструмент × 1,4, рабочая часть преувеличена. Приоритет выведен по «Каталогу» 4.",
+  "conflicts": "«Каталог» 3.1 называет резак 2+ плазменным: заменено решением пользователя 2026-12-13 — лазер. Запись и картинку att_cutter_3 не менял.",
+  "note": "Рецепт виден и ряд: пила (ур. 1) → простой лазер (сталь, болты) → мощный лазер (ур. 3: титан, вырезы, широкий срез). Муфта у 2 и 3 одна.",
   "views": {
-   "front": "plain body, nozzle and ring at the top, stub below, no cable, no bolts",
-   "right": "four bolts in a column, cable along the right edge, nozzle and ring at the top",
-   "back": "cable down the middle of the body, nozzle and ring at the top",
-   "left": "four bolts in a column, cable along the left edge, nozzle and ring at the top"
+   "front": "bolted body, short barrel with the lens rim on top, coupling below",
+   "right": "seam between the two halves with bolts, cable down the back at the right edge",
+   "back": "body with the cable down its middle",
+   "left": "seam between the halves with bolts, cable at the left edge"
   },
   "materials": [
    "clean_steel",
    "cable",
-   "clean_ceramic"
+   "glass"
   ],
-  "function_en": "A plasma torch head for the scrapper. Its coupling stub at the bottom plugs into the round coupling at the end of a worker's arm; the coupling turns the stub and supplies power. Power runs from the stub up the cable on the back to the nozzle, and the plasma arc cuts metal; nothing on it moves. Drawn upright, nozzle up.",
-  "layout_en": "Overall 20 cm wide, 25 cm deep, 70 cm tall, standing upright, one straight vertical axis. Coupling stub: 12 cm across, from 0 to 10 cm, the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Body: 16 cm across, from 10 cm to 47 cm, the joint between its front and back halves running up each side; four bolts in a column on each side along that joint. Ring: 47-52 cm. Nozzle: cone 18 cm tall, 52-70 cm, pointing up. Cable: 5 cm thick, running down the middle of the body back from the ring into the top of the stub.",
-  "iso_en": "The upright torch with its pale nozzle on top, the column of four bolts on the right side and the cable on the back edge visible.",
-  "fix_ru": "только раскладка",
-  "check_en": "one straight vertical axis; cable down the middle of the back from the ring into the stub; four bolts per side; stub at the bottom.",
+  "function_en": "The head sits on the arm by its round coupling; power comes by the cable; a thin laser beam leaves the lens at the top and cuts. The beam is not drawn",
+  "layout_en": "18 cm wide, 22 cm deep, 65 cm tall, standing upright on its coupling. Coupling 12 cm across, 0 to 10 cm high. Body 14 cm across, 10 to 49 cm, bolts on its left and right sides. Ring 49 to 54 cm. Barrel 6 cm across, 54 to 65 cm, lens 3 cm in its flat top. Cable down the back face",
+  "iso_en": "Upright bolted steel head, short narrow barrel with a flat end and a glass lens on top, coupling stub below, thin cable behind.",
+  "fix_ru": "Перерисовка 2026-12-13: вместо плазменной горелки с конусом — лазерная головка: плоский ствол с линзой.",
+  "check_en": "one straight flat-ended barrel with one lens; no cone, no flame, no beam; four bolts on each side; the coupling is at the bottom; the head is simpler than the dark titanium level with cut-outs",
   "points": [
    "Stub",
    "Tip"
-  ]
+  ],
+  "moving": []
  },
  {
  "id": "att_cutter_3",
@@ -9228,7 +9234,7 @@
   "summary_ru": "Фабричная дюралевая платформа: ровный ребристый настил, стойки по углам на болтах.",
   "what_en": "Flat cargo platform for a porter robot, factory-made, empty",
   "parts": [
-   "one flat rectangular deck of duralumin, exactly six straight raised ribs on top running front to back",
+   "one flat rectangular deck of duralumin, straight narrow grooves on top running front to back",
    "exactly four short upright duralumin posts, one at each deck corner, two dark bolts on the outer side of each",
    "exactly two straight duralumin side rails joining the tops of the front and back post, one on the right and one on the left side",
    "exactly two straight steel rails under the deck, right and left, running front to back",
@@ -9266,10 +9272,10 @@
    "clean_steel"
   ],
   "function_en": "A cargo platform for the porter. It lies with its two rails exactly on the two rails of the porter's basket rim and stays put by its weight; workers drop crates and loot on the deck, the posts and side rails keep the load from sliding off. The short stub under the deck is the same coupling stub every worker attachment has; it hangs free inside the basket. Drawn empty, lying on the ground on its rails.",
-  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 45 cm tall. Rails: two, running the full 1.7 m length under the deck, 0.87 m apart centre to centre (21.5 cm in from the left and right edges), to lie exactly on the porter's rim rails, standing on the ground, 7 cm tall. Deck: 5 cm thick on the rails, six raised ribs running front to back, evenly spaced. Posts: four, one on each deck corner, rising 33 cm above the deck, two bolts on the outer side of each. Side rails: one along the left and one along the right edge, joining the tops of the front and back posts. Front and back open. Coupling stub: one, 12 cm across, 6 cm long, under the centre of the deck between the rails, pointing down, ending above the ground",
+  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 45 cm tall. Rails: two, running the full 1.7 m length under the deck, 0.87 m apart centre to centre (21.5 cm in from the left and right edges), to lie exactly on the porter's rim rails, standing on the ground, 7 cm tall. Deck: 5 cm thick on the rails, narrow grooves running front to back, evenly spaced. Posts: four, one on each deck corner, rising 33 cm above the deck, two bolts on the outer side of each. Side rails: one along the left and one along the right edge, joining the tops of the front and back posts. Front and back open. Coupling stub: one, 12 cm across, 6 cm long, under the centre of the deck between the rails, pointing down, ending above the ground",
   "iso_en": "Seen from above at an angle: the ribbed deck between the two side rails, all four corner posts visible, the open front end nearest.",
   "fix_ru": "Рельсы платформы стояли на 0,9 м, рельсы на корзине носильщика — на 0,87 м: теперь ровно 0,87 м, чтобы лечь на них.",
-  "check_en": "one short round coupling stub under the centre of the deck, pointing down; two rails under the deck 0.87 m apart, running front to back; six ribs, four corner posts, side rails on the right and left, front and back open."
+  "check_en": "one short round coupling stub under the centre of the deck, pointing down; two rails under the deck 0.87 m apart, running front to back; grooved top, four corner posts, side rails on the right and left, front and back open."
  },
  {
   "id": "att_platform_3",
@@ -9293,7 +9299,7 @@
   "summary_ru": "Лёгкая титановая платформа: настил с рядами вырезов и тонкие высокие борта-рамки.",
   "what_en": "Lightweight flat cargo platform for a porter robot, empty",
   "parts": [
-   "one flat rectangular dark titanium deck, exactly three rows of four large oval cutouts",
+   "one flat rectangular dark titanium deck, exactly sixteen large oval cutouts in even rows",
    "exactly two upright slim titanium side frames, one along the right and one along the left deck edge, exactly three large rectangular openings in each",
    "exactly two slim clean steel rails under the deck, right and left, running front to back",
    "one short round steel coupling stub under the centre of the deck, pointing down, the same as on the other attachments"
@@ -9329,10 +9335,10 @@
    "clean_steel"
   ],
   "function_en": "A cargo platform for the porter. It lies with its two rails exactly on the two rails of the porter's basket rim and stays put by its weight; workers drop crates and loot on the deck, the side frames keep the load from sliding off. The short stub under the deck is the same coupling stub every worker attachment has; it hangs free inside the basket. Drawn empty, lying on the ground on its rails.",
-  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 60 cm tall. Rails: two slim rails running the full 1.7 m length under the deck, 0.87 m apart centre to centre (21.5 cm in from the left and right edges), to lie exactly on the porter's rim rails, standing on the ground, 6 cm tall. Deck: 4 cm thick on the rails, three rows of four oval cutouts, rows running left to right. Side frames: one standing on the left and one on the right deck edge, the full 1.7 m long, rising 50 cm above the deck, three rectangular openings in each, side by side along the length. Front and back open. Coupling stub: one, 12 cm across, 6 cm long, under the centre of the deck between the rails, pointing down, ending above the ground",
+  "layout_en": "Footprint 1.3 m left to right by 1.7 m front to back, 60 cm tall. Rails: two slim rails running the full 1.7 m length under the deck, 0.87 m apart centre to centre (21.5 cm in from the left and right edges), to lie exactly on the porter's rim rails, standing on the ground, 6 cm tall. Deck: 4 cm thick on the rails, sixteen oval cutouts in even rows running left to right. Side frames: one standing on the left and one on the right deck edge, the full 1.7 m long, rising 50 cm above the deck, three rectangular openings in each, side by side along the length. Front and back open. Coupling stub: one, 12 cm across, 6 cm long, under the centre of the deck between the rails, pointing down, ending above the ground",
   "iso_en": "Seen from above at an angle: the cut-out deck between the two tall side frames, the openings of the right frame clearly visible, the open front end nearest.",
   "fix_ru": "Рельсы платформы стояли на 0,9 м, рельсы на корзине носильщика — на 0,87 м: теперь ровно 0,87 м, чтобы лечь на них.",
-  "check_en": "one short round coupling stub under the centre of the deck, pointing down; two rails under the deck 0.87 m apart, running front to back; three rows of four cutouts, two side frames with three openings each, front and back open."
+  "check_en": "one short round coupling stub under the centre of the deck, pointing down; two rails under the deck 0.87 m apart, running front to back; sixteen cutouts, two side frames with three openings each, front and back open."
  },
  {
   "id": "att_oredrill_1",
@@ -9923,11 +9929,11 @@
   "summary_ru": "Плоский тёмный титановый диск с тремя окнами: медная катушка внутри, неодимовый магнит в центре, золотые контакты.",
   "what_en": "Lightweight metal detector dish for a robot arm",
   "parts": [
-   "one flat round dark titanium search plate at the top, broad side to the front, a solid plate with exactly three small oval cut-out windows through it",
+   "one flat round dark titanium search plate at the top, broad side to the front, a solid plate with exactly four small oval cut-out windows through it",
    "one copper coil: a ring of thick copper wire set into a groove on the front of the plate near its edge, clearly visible",
    "one shiny silver magnet ring in the centre of the plate",
    "exactly three small gold contact plates on the front of the plate, outside the copper ring",
-   "one white LITHIUM BATTERY lying flat in the centre of the plate back, clear of the three windows",
+   "one white LITHIUM BATTERY lying flat in the centre of the plate back, clear of the four windows",
    "one slim dark titanium rod from the lower edge of the plate to the stub",
    "one short thick dark cable from the graphite base of the battery into the back of the plate",
    "one short round steel coupling stub at the bottom end"
@@ -9972,9 +9978,9 @@
   ],
   "function_en": "A metal detector dish for the treasure hunter. Its coupling stub at the bottom plugs into the round coupling at the end of a worker's arm; the coupling turns the stub. The lithium battery on the back feeds the copper coil through one short cable, and the dish beeps when the coil passes over metal. The arm sweeps the dish flat and low over the ground; nothing on it moves. Drawn upright, broad side to the front.",
   "layout_en": "Overall 60 cm wide, 15 cm deep, 90 cm tall, standing upright. The coupling stub is the lowest part; in the game it plugs into the round coupling at the end of a worker robot's arm. Stub: 12 cm across, from 0 to 10 cm. Plate: round, 60 cm across, 4 cm thick, upright with its broad side facing front, 30-90 cm high. Copper coil: a ring 48 cm across of wire 3 cm thick in a groove on the plate front. Magnet ring: 12 cm across at the centre of the plate. Windows: three small ovals through the plate between the magnet and the coil, one above the magnet, one lower right, one lower left, each centred 16 cm from the middle. Gold plates: three, small, on the plate front outside the copper ring, evenly spaced. Rod: slim, from the top of the stub to the lower edge of the plate, 10-30 cm. Battery: about 18 cm wide, lying flat on the middle of the plate back, not covering the windows. Cable: short and thick, from the base of the battery into the plate back.",
-  "iso_en": "The solid plate face seen at an angle with the copper coil ring, three oval windows, the silver magnet in the centre and the gold contacts, the rod and stub below",
+  "iso_en": "The solid plate face seen at an angle with the copper coil ring, four oval windows, the silver magnet in the centre and the gold contacts, the rod and stub below",
   "fix_ru": "только раскладка; та же схема, что у тира 1",
-  "check_en": "one solid flat round plate with exactly three small cut-out windows and no spokes; a visible copper wire ring near the edge; silver magnet ring in the centre; three gold contacts; white battery lying flat on the back with one short cable from its base into the plate, windows left clear; slim rod; stub at the bottom; it does not look like a steering wheel",
+  "check_en": "one solid flat round plate with exactly four small cut-out windows and no spokes; a visible copper wire ring near the edge; silver magnet ring in the centre; three gold contacts; white battery lying flat on the back with one short cable from its base into the plate, windows left clear; slim rod; stub at the bottom; it does not look like a steering wheel",
   "points": [
    "Stub"
   ],

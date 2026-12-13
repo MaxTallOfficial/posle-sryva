@@ -1334,7 +1334,7 @@
  "summary_ru": "Полный зелёный куст картофельной ботвы.",
  "what_en": "Full-grown green potato plant without flowers",
  "parts": [
-  "exactly four thick tall green stems growing from one point, rising steeply upwards and leaning only slightly out to the front, back, left and right",
+  "five or six thick tall green stems growing from one point, rising steeply upwards and leaning only slightly out to the front, back, left and right",
   "exactly three pairs of large separate oval leaves on each stem, with clear gaps between them"
  ],
  "proportions": "width : depth : height = 0.6 : 0.6 : 0.75. A tall upright bush, clearly taller than wide. Each leaf is about one fifth of the plant width.",
@@ -1369,8 +1369,8 @@
  "conflicts": "Число стадий: ТЗ 7.3 — 3 стадии и «созрел», ТЗ 6.2 — 2 стадии роста и «созрела», Стиль 12.2 — 3 стадии. Взят самый подробный список ассетов, ТЗ 7.3.",
  "note": "Одно растение на одно гнездо грядки: в грядке 4 гнезда (ТЗ 7.3, `bed`). Качание и лёгкий блеск спелого — в шейдере. Листья — отдельные крупные формы, не комок (решение пользователя о листве). Если Tripo слепит зелень в комок, зелень переделать карточками, остальное оставить.",
  "function_en": "One plant in one socket of a garden bed (four sockets per 1.5 x 1.5 m bed, each socket 0.75 m). The seedling stands in the soil of the bed and grows; at stage 2 the same model is used smaller; the hero does not touch it. Drawn alone, without soil.",
- "check_en": "exactly four stems from one point leaning front, back, left, right; exactly three pairs of separate leaves on each stem with gaps; no flowers, no potatoes, no soil.",
- "layout_en": "Overall 0.6 m across, 0.75 m high, clearly taller than it is wide, filling its socket. Four stems grow from one point on the ground and lean out to the front, back, left and right; three pairs of leaves along each stem with clear gaps."
+ "check_en": "five or six stems from one point leaning outwards; exactly three pairs of separate leaves on each stem with gaps; no flowers, no potatoes, no soil.",
+ "layout_en": "Overall 0.6 m across, 0.75 m high, clearly taller than it is wide, filling its socket. Five or six stems grow from one point on the ground and lean outwards; three pairs of leaves along each stem with clear gaps."
 },
  {
   "id": "crop_potato_ripe",
@@ -5466,67 +5466,72 @@
   "check_en": "one torn piece of corrugated sheet folded once like a low roof, standing on its left and right edges; exactly four waves running across the fold; ragged edges; two rust patches; no bolts, no gears."
  },
  {
-  "id": "res_pile_logs",
-  "name": "Штабель брёвен",
-  "priority": "P1",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "«ТЗ убежища» 7.5, строка `res_piles`",
-   "«ТЗ убежища» 2.1: куча у верстака",
-   "«Каталог» 2.1, «Склад»",
-   "Решение пользователя 2026-12-06 о масштабе флоры: деревья крупнее примерно в 1,5 раза, чурбак по толщине равен стволу"
-  ],
-  "family": "nature",
-  "kind": "prop",
-  "size_m": [
-   2,
-   1,
-   0.95
-  ],
-  "summary_ru": "Аккуратный штабель коротких брёвен у склада.",
-  "what_en": "Neat stack of short logs",
-  "parts": [
-   "bottom row: exactly four equal short thick round logs lying side by side, each log pointing from front to back, white birch bark with black marks",
-   "top row: exactly three more equal logs lying in the hollows of the bottom row, pointing the same way, grey-brown pine bark in large plates",
-   "a clean flat cut without bark with four growth rings on both ends of every log"
-  ],
-  "proportions": "width : depth : height = 2 : 1 : 0.95. Each log is as thick as one quarter of the width and as long as the whole depth.",
-  "views": {
-   "front": "round cut ends: four in the bottom row, three in the top row, like a low pyramid",
-   "right": "long sides: one birch log at the bottom, one pine log above it set back",
-   "back": "round cut ends again: four in the bottom row, three in the top row",
-   "left": "long sides: one birch log at the bottom, one pine log above it set back"
-  },
-  "materials": [
-   "wood",
-   "bark"
-  ],
-  "tones": [
-   "honey-brown cut ends and white bark",
-   "gaps and pine bark",
-   "the growth rings, a deeper honey-brown"
-  ],
-  "wear": "none",
-  "forbid": [
-   "stakes",
-   "rope",
-   "planks",
-   "split firewood",
-   "moss"
-  ],
-  "separate": [
-   "склад — `storage`"
-  ],
-  "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние брёвна в Blender.",
-  "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
-  "note": "Толщина бревна — как у чурбака и ствола, около 0,5 м. Число кусков выбрано для генератора.",
-  "layout_en": "Footprint 2.0 m left to right by 1.0 m front to back, 0.95 m high. Every log is 0.5 m thick and 1.0 m long, lying from front to back, the cut ends flush at the front and at the back. Bottom row: four birch logs touching each other, side by side across the full 2.0 m width, lying on the ground. Top row: three pine logs, each lying in the hollow between two bottom logs, their tops at 0.95 m. Nothing else holds the stack.",
-  "iso_en": "Seven round cut ends with rings face the front in a low pyramid of four and three; the long bark sides of the rightmost logs are seen on the right.",
-  "fix_ru": "только раскладка",
-  "function_en": "A pile next to the storage that shows how much of this resource is stored: the full pile is drawn, smaller steps remove the top pieces. The hero does not work it; nothing moves.",
-  "check_en": "exactly four birch logs on the ground and three pine logs in the hollows on top, all lying front to back, cut ends flush at front and back; four rings on every cut; no stakes, no rope, no split firewood."
+ "id": "res_pile_logs",
+ "name": "Штабель брёвен",
+ "priority": "P1",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "«ТЗ убежища» 7.5, строка `res_piles`",
+  "«ТЗ убежища» 2.1: куча у верстака",
+  "«Каталог» 2.1, «Склад»",
+  "Решение пользователя 2026-12-06 о масштабе флоры: деревья крупнее примерно в 1,5 раза, чурбак по толщине равен стволу",
+  "Решение пользователя 2026-12-13 (пульт): все брёвна берёзовые, как принятые pickup_log_birch и log_fallen_birch (кора и срез по их картинкам)"
+ ],
+ "family": "nature",
+ "kind": "prop",
+ "size_m": [
+  2,
+  1,
+  0.95
+ ],
+ "summary_ru": "Штабель из семи берёзовых брёвен, все одной породы и вида с принятыми берёзовыми брёвнами: кремовая кора с тёмными веретёнами, тёплый карамельный срез с кольцами.",
+ "what_en": "Neat stack of short birch logs",
+ "parts": [
+  "bottom row: exactly four equal thick round birch logs lying front to back, side by side and touching: cream-white bark in thin horizontal layers with dark grey-brown spindle-shaped marks in raised relief",
+  "top row: exactly three birch logs of the same thickness, bark and marks, resting in the hollows between the bottom ones",
+  "every log end, on both sides: a flat warm caramel-brown cut with several darker growth rings, a small darker centre and a thin brown rim around it"
+ ],
+ "proportions": "width : depth : height = 2 : 1 : 0.95. Each log is as thick as one quarter of the width and as long as the whole depth.",
+ "views": {
+  "front": "seven round cut ends stacked four below and three above",
+  "right": "long white birch side of the outer bottom log and the top log above it",
+  "back": "seven round cut ends stacked four and three",
+  "left": "long white birch side of the outer bottom log and the top log above it"
  },
+ "materials": [
+  "bark",
+  "wood"
+ ],
+ "tones": [
+  "cream-white birch bark",
+  "dark spindle marks and gaps between logs",
+  "the warm caramel-brown cut ends"
+ ],
+ "wear": "none",
+ "forbid": [
+  "pine bark",
+  "dark or grey-brown logs",
+  "stakes",
+  "rope",
+  "planks",
+  "split firewood",
+  "moss",
+  "branch stubs",
+  "leaves"
+ ],
+ "separate": [
+  "склад — `storage`"
+ ],
+ "variants": "Растёт с запасом: генерируем полную, меньшие ступени — снять верхние брёвна в Blender.",
+ "conflicts": "ТЗ 7.5: 2 × 1 × 1 м, а место «кучи у верстака» — около 1,2 × 0,8 м (ТЗ 2.1). Полная куча 2 × 1 м стоит у склада; у верстака — меньшая ступень.",
+ "note": "Толщина бревна — как у чурбака и ствола, около 0,5 м. Число кусков выбрано для генератора.",
+ "layout_en": "2.0 m left to right, 1.0 m front to back, 0.95 m tall. The logs lie front to back: four in the bottom row, three birch logs on top in the hollows. All seven cut ends face the front and the back",
+ "iso_en": "Seven round caramel cut ends stacked four and three face the lower left; the cream-white birch sides of the logs run to the right.",
+ "fix_ru": "Перерисовка 2026-12-13: верхние сосновые брёвна заменены берёзовыми, кора и срез — как у pickup_log_birch и log_fallen_birch. После картинки (2026-12-13): кору сделать холоднее (как pickup_log_birch), метки тёмные горизонтальные веретёна, слои бересты; срезы чуть темнее, менее оранжевые.",
+ "function_en": "A pile next to the storage that shows how much of this resource is stored: the full pile is drawn, smaller steps remove the top pieces. The hero does not work it; nothing moves.",
+ "check_en": "exactly seven logs, four below and three above; all seven have the same white birch bark with dark marks; no dark pine log; the cut ends are warm caramel-brown with rings"
+},
  {
   "id": "res_pile_stones",
   "name": "Куча камня у склада",
