@@ -36,6 +36,9 @@ import {
 import type { Stations } from './stations';
 import { ITEM_NAME, MSG } from './strings';
 import { ui } from './ui/hudIcons';
+import { createNextCard } from './ui/nextCard';
+import { pointCard } from './ui/build';
+import { nextStep, type Aim } from './ui/nextStep';
 import type { GainHud } from './ui/gain';
 import type { HudState } from './ui/state';
 import type { Workbench } from './workbench';
@@ -97,6 +100,13 @@ export class TutorialScene {
   private radio: HTMLDivElement;
   private goalKey = '';
   private busy = false;
+  /** карточка «что делать дальше» (ui/nextCard.ts) */
+  private next: ReturnType<typeof createNextCard>;
+  private nextWait = 0;
+  /** метка после «Показать» у поручения: у целей обучения она стоит и так */
+  private shown: { at: Vector3; until: number } | null = null;
+  /** шаг, на котором «Показать» увела камеру: сменился — назад к герою */
+  private panned: string | null = null;
 
   private constructor(private d: TutorialDeps) {
     this.pin = el('div', 'tt-pin', '<i></i>'); // кольцо цели на земле (макет C_s_tut_box)
@@ -108,6 +118,7 @@ export class TutorialScene {
     this.radio.hidden = true;
     this.radio.addEventListener('pointerdown', (e) => e.stopPropagation());
     d.layer.append(this.pin, this.card, this.radio);
+    this.next = createNextCard(d.layer);
   }
 
   static async create(deps: TutorialDeps) {
@@ -129,11 +140,9 @@ export class TutorialScene {
     const cur = currentStep(this.s);
     const r = cur && stepDone(this.s, cur) ? this.d.save.act({ t: 'sync' }) : null;
     const done = r?.t === 'sync' ? r.steps : [];
-    for (const st of done) {
-      const next = currentStep(this.s);
-      this.d.gain.say(next ? MSG.stepDone(st.title, next.title) : MSG.tutorialDone, 'ready');
-    }
+    // что дальше, говорит карточка «что делать дальше» — тост только в конце обучения
     if (done.length) {
+      if (!currentStep(this.s)) this.d.gain.say(MSG.tutorialDone, 'ready');
       this.d.save.save();
     }
     // открытая карточка целей показывает прогресс сразу, а не после всего шага
@@ -143,18 +152,12 @@ export class TutorialScene {
     this.d.setCredits(this.s.credits);
     const step = currentStep(this.s);
     const goal = currentGoal(this.s);
-    if (!step || !goal) {
-      this.d.setGoal(null);
-      return;
-    }
-    const have = Math.min(goal.have(this.s), goal.need);
-    const g = {
-      icon: 'tasks' as const,
-      title: goal.text,
-      have,
-      need: goal.need,
-      label: MSG.stepLabel(step.title, goal.text, have, goal.need),
-    };
+    const have = goal ? Math.min(goal.have(this.s), goal.need) : 0;
+    // после обучения «Цели» остаются: в них задания
+    const task = step ? null : nextStep(this.s);
+    const g = step && goal
+      ? { icon: 'tasks' as const, title: goal.text, have, need: goal.need, label: MSG.stepLabel(step.title, goal.text, have, goal.need) }
+      : { icon: 'tasks' as const, title: task?.title ?? 'Задания', have: 0, need: 0, label: task ? `Задания: ${task.title}` : 'Задания' };
     const key = JSON.stringify(g);
     if (key !== this.goalKey) {
       this.goalKey = key;
@@ -186,7 +189,9 @@ export class TutorialScene {
   }
 
   toggleCard() {
-    if (this.card.hidden) this.openCard();
+    // после обучения «Цели» ведут в «Задания»
+    if (!currentStep(this.s)) this.d.layer.querySelector<HTMLButtonElement>('.j-tab[aria-label^="Задания"]')?.click();
+    else if (this.card.hidden) this.openCard();
     else this.card.hidden = true;
   }
 
@@ -469,14 +474,74 @@ export class TutorialScene {
     else this.d.placer.remove(p.item);
   }
 
+  // ---------- что дальше ----------
+  private updateNext(dt: number) {
+    if ((this.nextWait += dt) < 200) return;
+    const n = nextStep(this.s);
+    const aim = n?.aim;
+    if (this.panned && n?.key !== this.panned) {
+      this.panned = null;
+      this.shown = null;
+      this.d.stations.unfocus();
+    }
+    this.next.update(n, n && aim && this.canShow(aim) ? () => this.show(aim, n.key) : null, this.nextWait);
+    this.nextWait = 0;
+  }
+
+  private canShow(a: Aim): boolean {
+    if (a.kind === 'map' || a.kind === 'tab' || (a.kind === 'item' && a.id === 'friends')) return true;
+    if (a.kind === 'res') return !!this.d.gather.nearest(a.res);
+    return this.wantsBuildTab(a) || !!this.spot(a);
+  }
+
+  /** «Показать»: кадр и метка на место; постройки, которой ещё нет, — в «Строить»; не во дворе — открыть раздел */
+  private show(a: Aim, key: string) {
+    const click = (sel: string) => this.d.layer.querySelector<HTMLButtonElement>(sel)?.click();
+    const tab = (name: string) => click(`.j-tab[aria-label="${name}"]`);
+    if (a.kind === 'map') return click('.hh-range');
+    if (a.kind === 'tab') return tab(a.name);
+    if (a.kind === 'item' && a.id === 'friends') return tab('Друзья');
+    if (a.kind !== 'res' && this.wantsBuildTab(a)) {
+      tab('Строить');
+      pointCard(a.kind === 'build' ? a.id : 'bed');
+      return;
+    }
+    const at = this.spot(a);
+    if (!at) return;
+    this.d.stations.focus(at);
+    this.panned = key;
+    this.shown = { at, until: performance.now() + 8000 };
+  }
+
+  /** место цели во дворе */
+  private spot(a: Aim): Vector3 | null {
+    switch (a.kind) {
+      case 'map':
+      case 'tab': return null;
+      case 'res': {
+        const id = this.d.gather.nearest(a.res);
+        const it = this.d.placer.items.find((p) => p.id === id);
+        return it ? it.node.position.clone() : null;
+      }
+      // стройка уже идёт — показать леса
+      case 'build': return this.where({ kind: 'building', id: a.id });
+      // все грядки растут — всё равно показать грядку
+      case 'bed': return this.where(a) ?? this.d.placer.items.find((p) => p.id.startsWith('bed.'))?.node.position.clone() ?? null;
+      default: return this.where(a);
+    }
+  }
+
   // ---------- метка ----------
   private update() {
     if (Math.random() < 0.1) this.sync(); // время грядок и очередей идёт само
     const goal = currentGoal(this.s);
-    const at = goal?.target ? this.where(goal.target) : null;
+    this.updateNext(this.d.scene.getEngine().getDeltaTime());
+    const shown = !goal && this.shown && performance.now() < this.shown.until ? this.shown.at : null;
+    const at = goal?.target ? this.where(goal.target) : shown;
     this.d.highlightTab(goal?.target?.kind === 'item' && goal.target.id === 'friends' ? 'Друзья' : goal?.target && this.wantsBuildTab(goal.target) ? 'Строить' : null);
     const scr = at && !this.d.stations.building ? this.d.stations.project(new Vector3(at.x, 0.05, at.z)) : null;
     this.pin.hidden = !scr;
+    this.d.stations.uncover(at && !this.d.stations.building ? new Vector3(at.x, 0.05, at.z) : null, this.next.openBox());
     if (scr) this.pin.style.transform = `translate(${scr.x}px, ${scr.y}px) scale(${this.d.stations.scale})`;
   }
 

@@ -203,6 +203,7 @@ body.dev-pc .bb kbd { display: inline-block; }
   font-size: var(--t13); line-height: 17px; color: var(--ui-muted); background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2);
 }
 .jh .bb .bb-card.dim { background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-hair); }
+.jh .bb .bb-card.tt-hl { box-shadow: inset 0 0 0 3px var(--ui-action); }
 .bb-card > img, .bb-noimg { flex: none; width: 56px; height: 56px; object-fit: contain; }
 .bb-card.dim > img { filter: grayscale(1); opacity: .45; }
 .bb-name { font-weight: 600; font-size: var(--t15); line-height: 20px; white-space: nowrap; color: var(--ui-light); }

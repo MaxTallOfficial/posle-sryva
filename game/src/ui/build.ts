@@ -25,6 +25,14 @@ export interface BuildBar {
   refresh(): void;
 }
 
+/** плитка, на которую указала «Показать» (карточка «что делать дальше»): id постройки или 'bed' */
+let pointed: string | null = null;
+let repaint = () => {};
+export function pointCard(id: string) {
+  pointed = id;
+  repaint();
+}
+
 export function createBuildBar(
   layer: HTMLElement, st: Stations, opts: { done(): void; rotate(): void; beds(): BedScene | null; credits(): number },
 ): BuildBar {
@@ -70,7 +78,7 @@ export function createBuildBar(
       return;
     }
     const card = (attr: string, name: string, src: string | null | undefined, body: string, off: boolean, dim: boolean, title: string) =>
-      `<button type="button" class="bb-card${dim ? ' dim' : ''}" ${attr} title="${esc(title)}"${off ? ' aria-disabled="true"' : ''}>
+      `<button type="button" class="bb-card${dim ? ' dim' : ''}${pointed && attr.startsWith(pointed === 'bed' ? 'data-bed' : `data-id="${pointed}"`) ? ' tt-hl' : ''}" ${attr} title="${esc(title)}"${off ? ' aria-disabled="true"' : ''}>
         ${art(src)}<span class="bb-name">${esc(name)}</span>${body}</button>`;
     const status = (icon: 'check' | 'lock', text: string) => `<span class="bb-state">${ui(icon, 14)}<span>${esc(text)}</span></span>`;
     const cards = buildList().map((id) => {
@@ -132,6 +140,7 @@ export function createBuildBar(
     } else if (t.dataset.act === 'ok') {
       const r = st.confirmPlace();
       if (!r.ok) say = r.reason === 'no_resources' ? 'Не хватает ресурсов' : REASON[r.reason];
+      else pointed = null;
     } else if (t.dataset.act === 'cancel') st.cancelPlace();
     else if (t.dataset.act === 'rot') opts.rotate();
     else if (t.dataset.act === 'done') opts.done();
@@ -165,12 +174,18 @@ export function createBuildBar(
     }
   }, true);
   window.setInterval(render, 250);
+  repaint = () => {
+    key = '';
+    render();
+    root.querySelector('.bb-card.tt-hl')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  };
 
   return {
     show(on) {
       root.hidden = !on;
       document.body.classList.toggle('bb-open', on);
       if (!on) {
+        pointed = null;
         st.cancelPlace();
         opts.beds()?.cancelPlace();
       }

@@ -347,6 +347,11 @@ export class Stations {
     this.changed();
   }
 
+  /** «Показать»: плавно подвести кадр к месту во дворе */
+  focus(at: Vector3) {
+    this.d.camera.panTo(at);
+  }
+
   /** Прервать добычу: герой занят другим делом */
   cancelWork() {
     this.d.gather.cancel();
@@ -731,6 +736,30 @@ export class Stations {
     if (s.x < -40 || s.y < -40 || s.x > w + 40 || s.y > h + 40) return null;
     const k = this.d.canvas.clientWidth / w;
     return { x: s.x * k, y: s.y * k };
+  }
+
+  /** Назад к герою после focus */
+  unfocus() {
+    this.d.camera.resume(true);
+  }
+
+  /** Карточка box не закрывает точку at: кадр сдвигается на заслонённое, камера идёт за героем как шла; null — вернуть */
+  uncover(at: Vector3 | null, box: DOMRect | null) {
+    const cam = this.d.camera;
+    const f = at && box ? cam.follow?.() : null;
+    const a = f && this.project(at!), b = f && this.project(f);
+    let lift = 0;
+    if (a && b && box) {
+      // место точки без сдвига: от середины кадра, где стоит то, за чем идём
+      const c = this.d.canvas.getBoundingClientRect();
+      const x = c.left + c.width / 2 + a.x - b.x, y = c.top + c.height / 2 + a.y - b.y;
+      if (x > box.left - 24 && x < box.right + 24) {
+        if (box.top > c.top + c.height / 2) lift = Math.max(0, y + 16 - box.top);
+        else if (y > box.top && y - 56 < box.bottom) lift = y - 56 - box.bottom; // ПК: карточка сверху
+      }
+    }
+    const max = this.d.canvas.clientHeight * 0.22;
+    cam.lift = Math.max(-max, Math.min(max, lift));
   }
 
   private goTo(v: View) {

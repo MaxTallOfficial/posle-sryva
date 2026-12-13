@@ -146,6 +146,9 @@ export class IsoCamera {
   private shake = 0;
   private shakeAmp = 0;
 
+  /** на сколько пикселей картинка выше точки, за которой идём: открытая карточка не закрывает цель (stations.uncover) */
+  lift = 0;
+
   private update() {
     const dt = Math.min(this.scene.getEngine().getDeltaTime() / 1000, 0.1);
     // масштаб — плавно, за ~0,15 с
@@ -153,7 +156,8 @@ export class IsoCamera {
     this.shake = Math.max(0, this.shake - dt);
     this.applyOrtho();
     if (this.follow) {
-      const p = this.follow();
+      const m = (this.lift * this.metersPerPx()) / Math.sin(iso.elevation_deg * DEG);
+      const p = this.follow().subtract(this.screenAxes().up.scale(m));
       // плавный догон: за 0,17 с — 2/3 расстояния (Камера и сетка 1.3)
       const k = 1 - Math.exp(-dt * 6.5);
       const t = this.cam.target;

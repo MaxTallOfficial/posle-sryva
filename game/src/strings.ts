@@ -68,7 +68,6 @@ export const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 export const MSG = {
   close: 'Закрыть',
   // обучение
-  stepDone: (done: string, next: string) => `Готово: ${low(done)}. Дальше — ${low(next)}`,
   tutorialDone: 'Обучение пройдено',
   stepLabel: (step: string, goal: string, have: number, need: number) => `Обучение, ${step}: ${low(goal)}, ${have} из ${need}. Открыть шаг`,
   noteToolbox: 'Записка: «Палка, камень, проволока — вот и кирка»',
