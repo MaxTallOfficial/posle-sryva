@@ -21,7 +21,7 @@ test('копка: кредиты и копка лопаты; без лопаты
   const s = garden()
   assert.deepEqual(dig(s, 'x'), { ok: true, price: 10, toolBroke: false })
   assert.equal(s.credits, 90)
-  assert.equal(s.base.tools[0].left, 19)
+  assert.equal(s.base.tools[0].left, 59)
   assert.deepEqual(dig(s, 'x'), { ok: false, reason: 'exists' })
   s.credits = 5
   assert.deepEqual(dig(s, 'y'), { ok: false, reason: 'no_credits' })

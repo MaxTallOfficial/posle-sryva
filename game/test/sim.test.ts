@@ -70,9 +70,9 @@ const START_TOTAL = {
 test('вся стартовая зона железными инструментами даёт ровно итог таблицы 2.3', () => {
   const { storage, axeHits, pickHits } = clearStartZone('tool_axe_1', 'tool_pick_1', never)
   assert.deepEqual(storage.snapshot(), START_TOTAL)
-  // в ТЗ: «около 280 ударов топором и 300 ударов киркой»
-  assert.ok(Math.abs(axeHits - 280) <= 15, `ударов топором: ${axeHits}`)
-  assert.ok(Math.abs(pickHits - 300) <= 15, `ударов киркой: ${pickHits}`)
+  // в ТЗ: «добыча дольше»: втрое против 280 топором и 300 киркой
+  assert.ok(Math.abs(axeHits - 770) <= 30, `ударов топором: ${axeHits}`)
+  assert.ok(Math.abs(pickHits - 900) <= 45, `ударов киркой: ${pickHits}`)
 })
 
 test('тем же итогом — ржавым топором и самодельной киркой', () => {
@@ -91,24 +91,24 @@ test('семена с кустов не меняют итог сырья', () =>
 test('удары по точкам совпадают со столбцом таблицы', () => {
   const cases: [NodeId, number, number][] = [
     // точка, ударов железным, ударов ржавым/самодельным
-    ['birch_young', 6, 10],
-    ['birch', 10, 17],
-    ['pine', 14, 24],
-    ['stump', 2, 4],
-    ['fallen_trunk', 6, 10],
-    ['ruin_beams', 6, 10],
-    ['boulder_small', 6, 10],
-    ['boulder', 12, 20],
-    ['concrete_block', 12, 20],
-    ['ruin_bricks', 12, 20],
-    ['tin_pile', 6, 10],
-    ['old_machinery', 10, 17],
-    ['car_body', 16, 27],
-    ['truck_cab', 16, 27],
-    ['mower_frame', 8, 14],
-    ['battery_stack', 4, 7],
-    ['cable_reel', 5, 9],
-    ['ruin_roof_sheets', 4, 7],
+    ['birch_young', 15, 25],
+    ['birch', 30, 50],
+    ['pine', 42, 70],
+    ['stump', 4, 7],
+    ['fallen_trunk', 18, 30],
+    ['ruin_beams', 18, 30],
+    ['boulder_small', 18, 30],
+    ['boulder', 36, 60],
+    ['concrete_block', 36, 60],
+    ['ruin_bricks', 36, 60],
+    ['tin_pile', 18, 30],
+    ['old_machinery', 30, 50],
+    ['car_body', 48, 80],
+    ['truck_cab', 48, 80],
+    ['mower_frame', 24, 40],
+    ['battery_stack', 12, 20],
+    ['cable_reel', 15, 25],
+    ['ruin_roof_sheets', 12, 20],
   ]
   for (const [id, iron, crude] of cases) {
     const isAxe = NODES[id].mode === 'hit' && NODES[id].tool === 'axe'
@@ -121,38 +121,23 @@ test('удар: прочность, пропорциональный выход,
   const s = new Storage()
   const birch = makeNode('birch')
   const axe = makeTool('tool_axe_rusty')
-  // 6 прочности × 0,2 = 1,2 бревна → 1, остаток копится
+  // 6 прочности из 300 × 20 брёвен = 0,4 бревна: остаток копится
   let r = hit(birch, axe, s)
   assert.ok(r.ok)
-  assert.deepEqual(r.gained, { res_logs: 1 })
-  assert.equal(birch.left, 94)
-  assert.equal(axe.left, 59)
-  // ещё 1,2 → накоплено 2,4 → 2
-  r = hit(birch, axe, s)
-  assert.ok(r.ok)
-  assert.deepEqual(r.gained, { res_logs: 1 })
-  // 18 прочности → 3,6 → 3: третий удар даёт 1
-  r = hit(birch, axe, s)
-  assert.ok(r.ok)
-  assert.deepEqual(r.gained, { res_logs: 1 })
-  // 24 → 4,8 → 4; 30 → 6 → 6: пятый удар даёт 2
-  hit(birch, axe, s)
-  r = hit(birch, axe, s)
-  assert.ok(r.ok)
-  assert.deepEqual(r.gained, { res_logs: 2 })
-  assert.equal(s.count('res_logs'), 6)
+  assert.equal(birch.left, 294)
+  assert.equal(axe.left, 179)
+  assert.equal(s.count('res_logs'), 0)
+  for (let i = 0; i < 9; i++) { r = hit(birch, axe, s); assert.ok(r.ok) }
+  assert.equal(s.count('res_logs'), 4)
 })
 
-test('железный топор: берёза за 10 ударов по 2 бревна', () => {
+test('железный топор: берёза за 30 ударов, все 20 брёвен', () => {
   const s = new Storage()
   const birch = makeNode('birch')
   const axe = makeTool('tool_axe_1')
-  for (let i = 0; i < 10; i++) {
-    const r = hit(birch, axe, s)
-    assert.ok(r.ok)
-    assert.deepEqual(r.gained, { res_logs: 2 })
-  }
+  for (let i = 0; i < 30; i++) assert.ok(hit(birch, axe, s).ok)
   assert.equal(birch.left, 0)
+  assert.equal(s.count('res_logs'), 20)
 })
 
 test('после дерева остаётся пень, после пня — ничего', () => {
@@ -161,7 +146,7 @@ test('после дерева остаётся пень, после пня — �
   chopAll(makeNode('pine'), s, 'tool_axe_1', spawned)
   assert.equal(spawned.length, 1)
   assert.equal(spawned[0].def, 'stump')
-  assert.equal(spawned[0].left, 20)
+  assert.equal(spawned[0].left, 40)
   chopAll(spawned[0], s, 'tool_axe_1', spawned)
   assert.equal(spawned.length, 1)
   assert.equal(s.count('res_logs'), 30)
@@ -184,7 +169,7 @@ test('инструмент изнашивается и ломается на н�
       if (r.toolBroke) broke++
     }
   }
-  assert.equal(hits, 60)
+  assert.equal(hits, 180)
   assert.equal(broke, 1)
   assert.equal(axe.left, 0)
   const r = hit(makeNode('birch'), axe, s)
@@ -200,50 +185,50 @@ test('не тот инструмент, ручная точка, истощён�
   chopAll(stump, s, 'tool_axe_1')
   const axe = makeTool('tool_axe_1')
   assert.deepEqual(hit(stump, axe, s), { ok: false, reason: 'depleted' })
-  assert.equal(axe.left, 150, 'неудачный удар не изнашивает')
+  assert.equal(axe.left, 450, 'неудачный удар не изнашивает')
 })
 
 test('сбор руками: по времени, порциями', () => {
   const s = new Storage()
   const stones = makeNode('stone_pile')
-  let r = gatherByHand(stones, 1, s, never)
+  let r = gatherByHand(stones, 2.5, s, never)
   assert.equal(r.units, 0)
   assert.equal(s.count('res_stone'), 0)
-  r = gatherByHand(stones, 0.5, s, never)
+  r = gatherByHand(stones, 0.8, s, never)
   assert.equal(r.units, 1)
   assert.ok(r.depleted)
   assert.ok(Math.abs(r.leftover - 0.3) < 1e-9)
   assert.equal(s.count('res_stone'), 3)
 
   const pallets = makeNode('pallet_stack')
-  r = gatherByHand(pallets, 2, s, never)
+  r = gatherByHand(pallets, 4, s, never)
   assert.deepEqual(r.gained, { res_planks: 2 })
   assert.equal(r.depleted, false)
-  r = gatherByHand(pallets, 10, s, never)
+  r = gatherByHand(pallets, 20, s, never)
   assert.deepEqual(r.gained, { res_planks: 2 })
   assert.ok(r.depleted)
-  assert.equal(r.leftover, 8)
+  assert.equal(r.leftover, 16)
 
   const fence = makeNode('fence_section')
-  r = gatherByHand(fence, 2, s, never)
+  r = gatherByHand(fence, 4, s, never)
   assert.deepEqual(r.gained, { res_planks: 2, res_wire: 3 })
 })
 
 test('сбор руками не трогает инструменты', () => {
   const s = new Storage()
   const axe = makeTool('tool_axe_rusty')
-  gatherByHand(makeNode('deadwood'), 1.5, s, never)
-  assert.equal(axe.left, 60)
+  gatherByHand(makeNode('deadwood'), 3, s, never)
+  assert.equal(axe.left, 180)
   assert.throws(() => gatherByHand(makeNode('birch'), 1, s, never))
 })
 
 test('семена с куста — от переданной случайности', () => {
   const seq = (...xs: number[]) => () => xs.shift()!
   let s = new Storage()
-  gatherByHand(makeNode('bush'), 2, s, seq(0.1, 0.7, 0.9)) // выпало, 2 штуки, морковь
+  gatherByHand(makeNode('bush'), 4, s, seq(0.1, 0.7, 0.9)) // выпало, 2 штуки, морковь
   assert.deepEqual(s.snapshot(), { res_sticks: 1, seed_carrot: 2 })
   s = new Storage()
-  gatherByHand(makeNode('bush'), 2, s, seq(0.3))
+  gatherByHand(makeNode('bush'), 4, s, seq(0.3))
   assert.deepEqual(s.snapshot(), { res_sticks: 1 })
 })
 

@@ -143,7 +143,7 @@ test('инструменты — герою с полной прочностью
   enqueue(base, s, 'tool_axe_1', 1, T0)
   enqueue(base, s, 'med_bandage', 1, T0)
   collect(base, s, 'workbench', T0 + 6 * MIN)
-  assert.deepEqual(base.tools, [{ def: 'tool_axe_1', left: 150 }])
+  assert.deepEqual(base.tools, [{ def: 'tool_axe_1', left: 450 }])
   assert.equal(s.count('med_bandage'), 2)
 })
 

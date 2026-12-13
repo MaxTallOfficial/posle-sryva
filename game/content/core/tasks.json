@@ -1,6 +1,6 @@
 {
   "tasks": {
-    "t_chop": { "title": "Срубить 6 деревьев", "need": 6, "deed": "chop", "credits": 40, "items": { "res_planks": 8 } },
+    "t_chop": { "title": "Срубить 3 дерева", "need": 3, "deed": "chop", "credits": 40, "items": { "res_planks": 8 } },
     "t_stone": { "title": "Добыть 20 камней", "need": 20, "deed": "stone", "credits": 30, "items": { "res_blocks": 4 } },
     "t_harvest": { "title": "Собрать 8 урожаев", "need": 8, "deed": "harvest", "credits": 30, "items": { "seed_potato": 6 } },
     "t_cook": { "title": "Сварить 2 блюда", "need": 2, "deed": "cook", "credits": 30, "items": { "seed_corn": 4 }, "building": "kitchen" },

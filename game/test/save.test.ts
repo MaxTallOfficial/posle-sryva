@@ -57,8 +57,8 @@ test('новое убежище: 100 кредитов, пусто, пережи�
 
 test('убранная точка остаётся убранной, недобитая — с тем же остатком и given', () => {
   const s = makeShelter()
-  gatherByHand(touchNode(s, 'deadwood_1', 'deadwood'), 1.5, s.storage, Math.random)
-  gatherByHand(touchNode(s, 'pallets_1', 'pallet_stack'), 2.5, s.storage, Math.random)
+  gatherByHand(touchNode(s, 'deadwood_1', 'deadwood'), 3, s.storage, Math.random)
+  gatherByHand(touchNode(s, 'pallets_1', 'pallet_stack'), 4.5, s.storage, Math.random)
   const pick = makeTool('tool_pick_stone')
   s.base.tools.push(pick)
   for (let i = 0; i < 5; i++) hit(touchNode(s, 'mower_frame_1', 'mower_frame'), pick, s.storage)
@@ -67,8 +67,8 @@ test('убранная точка остаётся убранной, недоб�
   assert.deepEqual(r, s)
   assert.equal(touchNode(r, 'deadwood_1', 'deadwood').left, 0)
   assert.deepEqual(r.nodes.get('pallets_1'), { def: 'pallet_stack', left: 1, progress: 0.5, given: {} })
-  assert.equal(r.nodes.get('mower_frame_1')!.left, 50)
-  assert.equal(r.base.tools[0].left, 55)
+  assert.equal(r.nodes.get('mower_frame_1')!.left, 210)
+  assert.equal(r.base.tools[0].left, 175)
 
   // добитая после загрузки точка даёт ровно табличный выход
   while (hit(r.nodes.get('mower_frame_1')!, r.base.tools[0], r.storage).ok);
@@ -151,9 +151,9 @@ test('незнакомые ключи — не порча: уходят в по�
 })
 
 test('остаток больше табличного срезается', () => {
-  const r = parseShelter(spoiled(working(), 'nodes.mower_frame_1.left', 500), T0)
+  const r = parseShelter(spoiled(working(), 'nodes.mower_frame_1.left', 900), T0)
   assert.ok(r.ok)
-  assert.equal(r.shelter.nodes.get('mower_frame_1')!.left, 80)
+  assert.equal(r.shelter.nodes.get('mower_frame_1')!.left, 240)
 })
 
 // ---------- обёртка над хранилищем ----------

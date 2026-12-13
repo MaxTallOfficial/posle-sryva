@@ -3,7 +3,7 @@
     "name": "Молодая берёза",
     "mode": "hit",
     "tool": "axe",
-    "hp": 60,
+    "hp": 150,
     "yield": {
       "res_logs": 12
     },
@@ -13,7 +13,7 @@
     "name": "Берёза",
     "mode": "hit",
     "tool": "axe",
-    "hp": 100,
+    "hp": 300,
     "yield": {
       "res_logs": 20
     },
@@ -23,7 +23,7 @@
     "name": "Сосна",
     "mode": "hit",
     "tool": "axe",
-    "hp": 140,
+    "hp": 420,
     "yield": {
       "res_logs": 28
     },
@@ -33,7 +33,7 @@
     "name": "Пень",
     "mode": "hit",
     "tool": "axe",
-    "hp": 20,
+    "hp": 40,
     "yield": {
       "res_logs": 2
     }
@@ -42,7 +42,7 @@
     "name": "Упавший ствол",
     "mode": "hit",
     "tool": "axe",
-    "hp": 60,
+    "hp": 180,
     "yield": {
       "res_logs": 12
     }
@@ -51,7 +51,7 @@
     "name": "Балки руин",
     "mode": "hit",
     "tool": "axe",
-    "hp": 60,
+    "hp": 180,
     "yield": {
       "res_logs": 12
     }
@@ -59,7 +59,7 @@
   "branch_pile": {
     "name": "Куча веток",
     "mode": "hand",
-    "seconds": 2,
+    "seconds": 4,
     "units": 1,
     "yield": {
       "res_sticks": 4
@@ -68,7 +68,7 @@
   "deadwood": {
     "name": "Валежник",
     "mode": "hand",
-    "seconds": 1.5,
+    "seconds": 3,
     "units": 1,
     "yield": {
       "res_sticks": 3
@@ -77,7 +77,7 @@
   "bush": {
     "name": "Куст",
     "mode": "hand",
-    "seconds": 2,
+    "seconds": 4,
     "units": 1,
     "yield": {
       "res_sticks": 1
@@ -87,7 +87,7 @@
   "fence_section": {
     "name": "Старый забор",
     "mode": "hand",
-    "seconds": 2,
+    "seconds": 4,
     "units": 1,
     "yield": {
       "res_planks": 2,
@@ -97,7 +97,7 @@
   "pallet_stack": {
     "name": "Поддоны",
     "mode": "hand",
-    "seconds": 2,
+    "seconds": 4,
     "units": 2,
     "yield": {
       "res_planks": 2
@@ -106,7 +106,7 @@
   "stone_pile": {
     "name": "Кучка камней",
     "mode": "hand",
-    "seconds": 1.2,
+    "seconds": 3,
     "units": 1,
     "yield": {
       "res_stone": 3
@@ -116,7 +116,7 @@
     "name": "Малый валун",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 60,
+    "hp": 180,
     "yield": {
       "res_stone": 8
     }
@@ -125,7 +125,7 @@
     "name": "Валун",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 120,
+    "hp": 360,
     "yield": {
       "res_stone": 15
     }
@@ -134,7 +134,7 @@
     "name": "Бетонный блок",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 120,
+    "hp": 360,
     "yield": {
       "res_stone": 12,
       "res_scrap_iron": 3
@@ -144,7 +144,7 @@
     "name": "Кирпич руин",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 120,
+    "hp": 360,
     "yield": {
       "res_stone": 15
     }
@@ -153,7 +153,7 @@
     "name": "Куча жести",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 60,
+    "hp": 180,
     "yield": {
       "res_scrap_iron": 15
     }
@@ -162,7 +162,7 @@
     "name": "Старая техника",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 100,
+    "hp": 300,
     "yield": {
       "res_scrap_iron": 18,
       "res_scrap_copper": 4
@@ -172,7 +172,7 @@
     "name": "Кузов легковушки",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 160,
+    "hp": 480,
     "yield": {
       "res_scrap_iron": 34,
       "res_scrap_copper": 2,
@@ -183,7 +183,7 @@
     "name": "Кабина грузовичка",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 160,
+    "hp": 480,
     "yield": {
       "res_scrap_iron": 36,
       "res_scrap_copper": 2
@@ -193,7 +193,7 @@
     "name": "Остов косилки",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 80,
+    "hp": 240,
     "yield": {
       "res_scrap_iron": 14,
       "res_scrap_copper": 4
@@ -203,7 +203,7 @@
     "name": "Старые аккумуляторы",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 40,
+    "hp": 120,
     "yield": {
       "res_scrap_lead": 6,
       "res_scrap_copper": 2
@@ -213,7 +213,7 @@
     "name": "Кабельная катушка",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 50,
+    "hp": 150,
     "yield": {
       "res_scrap_copper": 12
     }
@@ -222,7 +222,7 @@
     "name": "Листы кровли",
     "mode": "hit",
     "tool": "pickaxe",
-    "hp": 40,
+    "hp": 120,
     "yield": {
       "res_scrap_iron": 10
     }
@@ -231,7 +231,7 @@
     "name": "Густые заросли",
     "mode": "hit",
     "tool": "axe",
-    "hp": 40,
+    "hp": 100,
     "yield": {
       "res_logs": 4
     }

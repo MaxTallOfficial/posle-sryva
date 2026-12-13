@@ -19,12 +19,12 @@ test('одни действия — одно состояние: ящик со �
   const game = makeShelter(12345);
   const server = copy(game, T0);
   const acts: [number, Action][] = [[T0, { t: 'find', what: 'toolbox' }], [T0 + 100, { t: 'find', what: 'axe_rusty' }]];
-  for (let i = 0; i < 20; i++) acts.push([T0 + 1000 + i * 800, { t: 'hit', id: birch.id, def: 'birch' }]);
-  if (bush) for (let i = 0; i < 30; i++) acts.push([T0 + 20_000 + i * 100, { t: 'hand', id: bush.id, def: 'bush', sec: 0.1 }]);
+  for (let i = 0; i < 60; i++) acts.push([T0 + 1000 + i * 800, { t: 'hit', id: birch.id, def: 'birch' }]);
+  if (bush) for (let i = 0; i < 50; i++) acts.push([T0 + 60_000 + i * 100, { t: 'hand', id: bush.id, def: 'bush', sec: 0.1 }]);
   // игра применяет по одному, сервер — пачкой и позже: досчитанное время не влияет
   for (const [at, a] of acts) act(game, a, at);
   for (const [at, a] of acts) act(server, a, at);
-  const at = T0 + 60_000;
+  const at = T0 + 90_000;
   assert.equal(stateHash(game, at), stateHash(server, at));
   assert.ok(game.storage.count('res_logs') > 0);
   assert.equal(game.progress.gathered.birch, 1, 'берёза срублена и записана в обучение');
