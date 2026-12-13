@@ -1,0 +1,27 @@
+{
+  "nodes": {
+    "heap_1": {"res": "res_scrap_iron", "stock": 60, "at": [-10, -4]},
+    "heap_2": {"res": "res_scrap_iron", "stock": 60, "at": [-6, -4]},
+    "heap_3": {"res": "res_scrap_iron", "stock": 60, "at": [6, -4]},
+    "heap_4": {"res": "res_scrap_iron", "stock": 60, "at": [10, -4]},
+    "heap_5": {"res": "res_scrap_iron", "stock": 60, "at": [-10, 0]},
+    "heap_6": {"res": "res_scrap_iron", "stock": 60, "at": [-6, 0]},
+    "heap_7": {"res": "res_scrap_iron", "stock": 60, "at": [6, 0]},
+    "heap_8": {"res": "res_scrap_iron", "stock": 60, "at": [10, 0]},
+    "heap_9": {"res": "res_scrap_iron", "stock": 60, "at": [-10, 4]},
+    "heap_10": {"res": "res_scrap_iron", "stock": 60, "at": [-6, 4]},
+    "heap_11": {"res": "res_scrap_iron", "stock": 60, "at": [6, 4]},
+    "heap_12": {"res": "res_scrap_iron", "stock": 60, "at": [10, 4]},
+    "heap_13": {"res": "res_scrap_iron", "stock": 60, "at": [-10, 8]},
+    "heap_14": {"res": "res_scrap_iron", "stock": 60, "at": [-6, 8]},
+    "heap_15": {"res": "res_scrap_iron", "stock": 60, "at": [6, 8]},
+    "heap_16": {"res": "res_scrap_iron", "stock": 60, "at": [10, 8]},
+    "rubble_1": {"res": "res_stone", "stock": 30, "at": [-4, -11]},
+    "rubble_2": {"res": "res_stone", "stock": 30, "at": [0, -11]},
+    "rubble_3": {"res": "res_stone", "stock": 30, "at": [4, -11]},
+    "rubble_4": {"res": "res_stone", "stock": 30, "at": [-4, -8]},
+    "rubble_5": {"res": "res_stone", "stock": 30, "at": [0, -8]},
+    "rubble_6": {"res": "res_stone", "stock": 30, "at": [4, -8]}
+  },
+  "extra": {"worker_scrapper": {"res_scrap_copper": 0.15, "res_scrap_lead": 0.1}}
+}

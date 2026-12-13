@@ -140,7 +140,7 @@ export const WHY: Record<Exclude<WorkerResult, { ok: true }>['reason'], string> 
   role_limit: 'Двое уже стоят',
   has_master: 'Мастер уже есть',
   too_far: 'Ресурс далеко',
-  no_credits: 'Не хватает кредитов',
+  not_there: 'Только на Свалке', no_credits: 'Не хватает кредитов',
 };
 
 export const LOCK_SVG = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="6" width="10" height="7" fill="currentColor"/><path d="M4 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';

@@ -5,6 +5,7 @@ import data from '../../content/core/workers.json' with { type: 'json' }
 import type { Shelter } from './save.ts'
 import type { ResourceId, Yield } from './data.ts'
 import { CROPS, MAP_POINTS, NODES, PLOTS, type BuildingId } from './content.ts'
+import { JUNK_EXTRA, JUNK_HALF, JUNK_SLOTS, junkNear } from './junkyard.ts'
 import { isOpenAt, isPlotOpen, spotAt, type PlotId } from './plots.ts'
 
 export type WorkerRole = keyof typeof data
@@ -27,7 +28,7 @@ export interface Worker {
   id: string
   role: WorkerRole
   level: number
-  at: 'reserve' | Cell | { workshop: BuildingId }
+  at: 'reserve' | Cell | { workshop: BuildingId } | { loc: 'junkyard'; x: number; z: number }
   /** множитель длины ходки от дальности до ресурса: 1…2 */
   k: number
   chargeUntil: number
@@ -46,6 +47,9 @@ export const CHARGE_MS = 24 * 3600_000
 export const SLOT_PRICES = [5000, 15000, 45000]
 
 export const isPosted = (w: Worker): w is Worker & { at: Cell } => typeof w.at === 'object' && 'i' in w.at
+export const onJunk = (w: Worker): w is Worker & { at: { loc: 'junkyard'; x: number; z: number } } => typeof w.at === 'object' && 'loc' in w.at
+/** работника Свалки обслуживают только лично, в мирной поездке */
+const away = (s: Shelter, w: Worker): boolean => onJunk(w) && !s.sortie?.peace
 export const workerSlots = (s: Shelter): number => Math.min(12, 6 + Object.keys(PLOTS).filter((p) => !PLOTS[p as PlotId].start && isPlotOpen(s, p as PlotId)).length) + s.slotsBought
 
 /** Сколько метров от клетки до ближайшей открытой точки ресурса; Infinity — нет. */
@@ -73,9 +77,35 @@ export function accrue(w: Worker, now: number, random: () => number): void {
     for (let i = 0; i < trips; i++) if (random() < chance) w.pile[id] = (w.pile[id] ?? 0) + 1
 }
 
+const ratio = (d: number): number => (d <= NEAR ? 1 : 1 + (d - NEAR) / (RING - NEAR))
+
+/** То же на Свалке: штуки берутся из запаса ближних узлов; кончились — работник стоит. */
+function accrueJunk(s: Shelter, w: Worker, now: number, random: () => number): void {
+  const def = WORKERS[w.role]
+  if (!onJunk(w) || !def.gathers) return
+  const trip = def.trip! * 1000 * w.k
+  const trips = Math.floor((Math.min(now, w.chargeUntil) - w.since) / trip)
+  if (trips <= 0) return
+  w.since += trips * trip
+  let got = 0
+  for (const { node } of junkNear(s, def.gathers, w.at, RING)) {
+    const n = Math.min(trips - got, node.stock - (s.junk[node.id] ?? 0))
+    s.junk[node.id] = (s.junk[node.id] ?? 0) + n
+    got += n
+    if (got === trips) break
+  }
+  if (!got) return
+  w.pile[def.gathers] = (w.pile[def.gathers] ?? 0) + got
+  for (const [id, chance] of Object.entries({ ...def.extra, ...JUNK_EXTRA[w.role] }) as [ResourceId, number][])
+    for (let i = 0; i < got; i++) if (random() < chance) w.pile[id] = (w.pile[id] ?? 0) + 1
+}
+
+const settle = (s: Shelter, w: Worker, now: number, random: () => number): void =>
+  onJunk(w) ? accrueJunk(s, w, now, random) : accrue(w, now, random)
+
 export type WorkerResult =
   | { ok: true }
-  | { ok: false; reason: 'no_rig' | 'low_rig' | 'no_workshop' | 'busy' | 'not_ready' | 'no_resources' | 'no_worker' | 'no_slots' | 'role_limit' | 'has_master' | 'too_far' | 'no_credits' }
+  | { ok: false; reason: 'no_rig' | 'low_rig' | 'no_workshop' | 'busy' | 'not_ready' | 'no_resources' | 'no_worker' | 'no_slots' | 'role_limit' | 'has_master' | 'too_far' | 'no_credits' | 'not_there' }
 
 const no = (reason: Exclude<WorkerResult, { ok: true }>['reason']): WorkerResult => ({ ok: false, reason })
 
@@ -190,14 +220,33 @@ const find = (s: Shelter, id: string) => s.staff.find((w) => w.id === id)
 export function postWorker(s: Shelter, id: string, place: Cell & { rot?: number }, now: number, random: () => number): WorkerResult {
   const w = find(s, id)
   if (!w || WORKERS[w.role].workshop) return no('no_worker')
+  if (away(s, w)) return no('not_there')
   const others = s.staff.filter((x) => x !== w && isPosted(x))
   if (!isPosted(w) && others.length >= workerSlots(s)) return no('no_slots')
   if (others.filter((x) => x.role === w.role).length >= PER_ROLE) return no('role_limit')
   const d = WORKERS[w.role].gathers ? reach(s, w.role, place) : w.role === 'worker_gardener' && !bedsNear(s, place).length ? Infinity : 0
   if (d > RING) return no('too_far')
-  accrue(w, now, random)
+  settle(s, w, now, random)
   w.at = { i: place.i, j: place.j, ...(place.rot ? { rot: place.rot } : {}) }
-  w.k = d <= NEAR ? 1 : 1 + (d - NEAR) / (RING - NEAR)
+  w.k = ratio(d)
+  w.since = now
+  return { ok: true }
+}
+
+/** Поставить добытчика на зачищенной Свалке; только стоя на ней. */
+export function postJunk(s: Shelter, id: string, x: number, z: number, now: number, random: () => number): WorkerResult {
+  const w = find(s, id)
+  if (!w || WORKERS[w.role].workshop) return no('no_worker')
+  if (!s.sortie?.peace) return no('not_there')
+  const others = s.staff.filter((o) => o !== w && onJunk(o))
+  if (!onJunk(w) && others.length >= JUNK_SLOTS) return no('no_slots')
+  if (others.filter((o) => o.role === w.role).length >= PER_ROLE) return no('role_limit')
+  const res = WORKERS[w.role].gathers
+  const near = res && Math.abs(x) <= JUNK_HALF && Math.abs(z) <= JUNK_HALF ? junkNear(s, res, { x, z }, RING)[0] : undefined
+  if (!near) return no('too_far')
+  settle(s, w, now, random)
+  w.at = { loc: 'junkyard', x, z }
+  w.k = ratio(near.d)
   w.since = now
   return { ok: true }
 }
@@ -205,8 +254,8 @@ export function postWorker(s: Shelter, id: string, place: Cell & { rot?: number 
 /** Забрать кучку; вернуть, что легло на склад. */
 export function collectWorker(s: Shelter, id: string, now: number, random: () => number): Yield {
   const w = find(s, id)
-  if (!w) return {}
-  accrue(w, now, random)
+  if (!w || away(s, w)) return {}
+  settle(s, w, now, random)
   const taken = w.pile
   w.pile = {}
   s.storage.addAll(taken)
@@ -217,6 +266,7 @@ export function collectWorker(s: Shelter, id: string, now: number, random: () =>
 export function chargeWorker(s: Shelter, id: string, now: number, random: () => number): WorkerResult & { taken?: Yield } {
   const w = find(s, id)
   if (!w) return no('no_worker')
+  if (away(s, w)) return no('not_there')
   if (!s.storage.has('bat_lead', 1)) return no('no_resources')
   const taken = collectWorker(s, id, now, random)
   s.storage.take({ bat_lead: 1 })
@@ -229,7 +279,9 @@ export function chargeWorker(s: Shelter, id: string, now: number, random: () => 
 
 /** Разбор: половина каждой детали (не меньше одной); ядро и материалы не возвращаются. */
 export function scrapWorker(s: Shelter, id: string, now: number, random: () => number): WorkerResult {
-  if (!find(s, id)) return no('no_worker')
+  const at = find(s, id)
+  if (!at) return no('no_worker')
+  if (away(s, at)) return no('not_there')
   collectWorker(s, id, now, random)
   const w = find(s, id)!
   for (const [item, n] of Object.entries(WORKERS[w.role].cost) as [ResourceId, number][])

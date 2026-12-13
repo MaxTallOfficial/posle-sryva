@@ -52,7 +52,8 @@ export const LOOT_AFTER = 3000
 const LOOT_REFILL = 2 * 3600_000
 
 /** pockets — что взято из карманов (Сценарии — правила: 4 стопки расходников) */
-export interface Sortie { at: number; bag: Yield; searched: number[]; pockets?: Yield }
+/** peace — мирная поездка на зачищенную Свалку: без боя и карманов */
+export interface Sortie { at: number; bag: Yield; searched: number[]; pockets?: Yield; peace?: boolean }
 
 export const POCKETS = 4
 
@@ -97,17 +98,17 @@ export function spendCarried(s: Shelter, id: ResourceId, n: number): boolean {
   return true
 }
 
-export const startSortie = (s: Shelter, now: number): void => {
+export const startSortie = (s: Shelter, now: number, peace = false): void => {
   // прошлую вылазку оборвали (закрыли игру) — это уход: найденное остаётся лежать там
   endSortie(s, 'quit')
-  // ящики пополняются раз в 2 часа по серверным часам
+  // ящики пополняются раз в 2 часа по серверным часам; на своей локации — больше не пополняются
   const slot = Math.floor(now / LOOT_REFILL)
-  if (s.lootSlot !== slot) {
+  if (!s.cleared.junkyard && s.lootSlot !== slot) {
     s.lootSlot = slot
     s.looted = []
     s.lootLeft = {}
   }
-  s.sortie = { at: now, bag: {}, searched: [], pockets: fillPockets(s) }
+  s.sortie = { at: now, bag: {}, searched: [], ...(peace ? { peace } : { pockets: fillPockets(s) }) }
 }
 
 const addTo = (to: Yield, items: Yield): void => {

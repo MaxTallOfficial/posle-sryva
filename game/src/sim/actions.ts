@@ -1,3 +1,5 @@
+import { JUNK_HALF } from './junkyard.ts'
+import { HACK_SEC, RELAY_FOES } from './relay.ts'
 import { LOOT_SPOTS, POCKETS, endSortie, pocketLimit, search, spendCarried, startSortie, takeBody, type SpotLoot } from './loot.ts'
 // Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
 // сервер применяет то же действие этим же кодом и сверяет итог: так добычу, износ и таймеры считает сервер,
@@ -24,7 +26,7 @@ import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
 import { digClad, type CladResult } from './visits.ts'
-import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters, tendBeds, spendMaster } from './workers.ts'
+import { WORKERS, assemble, takeAssembled, postWorker, postJunk, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters, tendBeds, spendMaster } from './workers.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
 import { cleanName, makeShelter, parseShelter, serializeShelter, touchNode, type Shelter } from './save.ts'
 
@@ -63,6 +65,9 @@ export type Action =
   | { t: 'repair'; target: RepairTarget }
   | ({ t: 'fight_end' } & FightReport)
   | { t: 'fight_start' }
+  /** мирная поездка на зачищенную Свалку; заканчивается тем же fight_end */
+  | { t: 'visit_start' }
+  | { t: 'post_junk'; id: string; x: number; z: number }
   | { t: 'loot'; spot: number }
   | { t: 'loot_body' }
   | { t: 'set_pockets'; items: (string | null)[] }
@@ -136,7 +141,9 @@ export type ActResult =
   | { t: 'player_name' }
   | ({ t: 'calendar_claim' } & CalendarResult)
   | ({ t: 'repair' } & RepairResult)
-  | { t: 'fight_end'; items: Yield }
+  | { t: 'fight_end'; items: Yield; peace?: boolean }
+  | { t: 'visit_start'; ok: boolean }
+  | ({ t: 'post_junk' } & WorkerResult)
   | { t: 'fight_start' }
   | ({ t: 'loot' } & SpotLoot)
   | { t: 'set_pockets' }
@@ -224,6 +231,8 @@ export function badAction(a: unknown): string | null {
       return null
     case 'post_worker':
       return isId(x.id) && isSpot(x.place) ? null : 'место'
+    case 'post_junk':
+      return isId(x.id) && [x.x, x.z].every((n) => typeof n === 'number' && Math.abs(n) <= JUNK_HALF) ? null : 'место'
     case 'charge_worker':
     case 'collect_worker':
     case 'scrap_worker':
@@ -267,6 +276,7 @@ export function badAction(a: unknown): string | null {
     case 'seen':
       return Array.isArray(x.items) && x.items.length <= 500 && x.items.every((id) => typeof id === 'string') ? null : 'новое'
     case 'fight_start':
+    case 'visit_start':
     case 'loot_body':
       return null
     case 'task_claim':
@@ -281,7 +291,7 @@ export function badAction(a: unknown): string | null {
       if (!isWear(x.wear) || typeof x.dead !== 'boolean') return 'бой'
       const used = x.used as Record<string, unknown> | null
       const ok = !!used && typeof used === 'object' && Object.entries(used).every(([id, n]) => (id === AMMO || (Object.hasOwn(RESOURCES, id) && !!RESOURCES[id as ResourceId].use)) && count(n))
-      return ok && (x.quit === undefined || typeof x.quit === 'boolean') ? null : 'бой'
+      return ok && [x.quit, x.took].every((v) => v === undefined || typeof v === 'boolean') ? null : 'бой'
     }
     case 'repair': {
       const g = x.target as Record<string, unknown> | null
@@ -351,9 +361,9 @@ function countDeeds(s: Shelter, a: Action, r: ActResult, before: Map<string, num
     if (a.building === 'smelter') addDeed(s, 'smelt', gain('res_iron'))
     addDeed(s, 'battery', gain('bat_lead'))
   } else if (a.t === 'fight_end' && r.t === 'fight_end') {
-    if (!a.quit) addDeed(s, 'sortie', 1)
+    if (!a.quit && !r.peace) addDeed(s, 'sortie', 1)
     addDeed(s, 'scrap', sum(Object.fromEntries(Object.entries(r.items).filter(([id]) => id.startsWith('res_scrap')))))
-    addDeed(s, 'mower', Math.min(FOES_MAX, Math.max(0, Math.floor(a.kills ?? 0))))
+    addDeed(s, 'mower', Math.min(FOES_MAX + (a.took ? RELAY_FOES : 0), Math.max(0, Math.floor(a.kills ?? 0))))
   } else if (r.t === 'collect_worker' || r.t === 'charge_worker') {
     const taken: Partial<Record<string, number>> = (r as { taken?: object }).taken ?? {}
     addDeed(s, 'workers', sum(taken))
@@ -509,6 +519,12 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     case 'fight_start':
       startSortie(s, now)
       return { t: 'fight_start' }
+    case 'visit_start':
+      if (!s.cleared.junkyard) return { t: 'visit_start', ok: false }
+      startSortie(s, now, true)
+      return { t: 'visit_start', ok: true }
+    case 'post_junk':
+      return { t: a.t, ...postJunk(s, a.id, a.x, a.z, now, rng) }
     case 'loot':
       return { t: 'loot', ...search(s, a.spot, now, shelterRng(s)) }
     case 'task_claim':
@@ -527,9 +543,12 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
         const take = Math.min(n, has)
         if (take > 0) spendCarried(s, id as ResourceId, take)
       }
+      const run = s.sortie
+      // взлом и волны короче HACK_SEC не бывают; победил и потом погиб — локация всё равно взята
+      if (a.took && run && !run.peace && now - run.at >= HACK_SEC * 1000) s.cleared.junkyard ??= now
       const items = endSortie(s, a.dead ? 'dead' : a.quit ? 'quit' : 'exit')
       applyFightWear(s, a.wear, a.dead)
-      return { t: 'fight_end', items }
+      return { t: 'fight_end', items, ...(run?.peace ? { peace: true } : {}) }
     }
     case 'repair_kit':
       if (a.wear) applyFightWear(s, a.wear, false)

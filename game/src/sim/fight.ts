@@ -21,7 +21,7 @@ export type HealKind = keyof typeof HEAL_ITEM
 const USE_SEC = 2, USE_SLOW = 0.5
 export type WeaponSlot = 'weapon1' | 'weapon2'
 
-export interface Foe { kind: EnemyId; m: Machine; hp: number; /** броня героя уже стёрта этим облаком */ sprayed: boolean }
+export interface Foe { kind: EnemyId; m: Machine; hp: number; /** броня героя уже стёрта этим облаком */ sprayed: boolean; /** уснула после зачистки: не в счёт побед */ asleep?: boolean }
 
 export interface Fight {
   /** копия убежища: прочность в ней тает по ходу боя */
@@ -198,5 +198,5 @@ export function stepFight(f: Fight, hero: Omit<Hero, 'poisoned'>, dt: number): n
   return Math.max(0, before - f.health.hp)
 }
 
-export interface FightReport { wear: Fight['wear']; used: Record<string, number>; dead: boolean; /** сколько машин победил */ kills?: number; /** ушёл через меню, а не через выход */ quit?: boolean }
-export const report = (f: Fight): FightReport => ({ wear: { ...f.wear }, used: { ...f.used }, dead: f.health.hp <= 0, kills: f.foes.filter((x) => x.hp <= 0).length })
+export interface FightReport { wear: Fight['wear']; used: Record<string, number>; dead: boolean; /** сколько машин победил */ kills?: number; /** ушёл через меню, а не через выход */ quit?: boolean; /** ретранслятор взят */ took?: boolean }
+export const report = (f: Fight): FightReport => ({ wear: { ...f.wear }, used: { ...f.used }, dead: f.health.hp <= 0, kills: f.foes.filter((x) => x.hp <= 0 && !x.asleep).length })

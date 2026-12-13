@@ -56,6 +56,10 @@ export interface Shelter {
   wardrobe: Wardrobe
   /** Ящик-хранилище (sim/stash.ts): вещь → штук. */
   stash: Record<string, number>
+  /** зачищенные локации: когда взят ретранслятор */
+  cleared: { junkyard?: number }
+  /** Свалка: сколько выбрано из каждого узла (sim/junkyard.ts) */
+  junk: Record<string, number>
   /** идущая вылазка: что в рюкзаке и что уже обыскано (sim/loot.ts) */
   sortie: Sortie | null
   /** рюкзак на теле после смерти в вылазке */
@@ -118,7 +122,7 @@ export interface Place {
 export function makeShelter(seed = 1): Shelter {
   return {
     storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, places: new Map(),
-    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, wardrobe: makeWardrobe(), stash: {}, sortie: null, body: null, tasks: makeTasks(), looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
+    beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, wardrobe: makeWardrobe(), stash: {}, cleared: {}, junk: {}, sortie: null, body: null, tasks: makeTasks(), looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }
 
@@ -154,6 +158,8 @@ export function serializeShelter(s: Shelter): string {
     ...(s.assembly ? { assembly: s.assembly } : {}),
     ...(s.slotsBought ? { slotsBought: s.slotsBought } : {}),
     ...(s.sortie ? { sortie: s.sortie } : {}),
+    ...(s.cleared.junkyard ? { cleared: s.cleared } : {}),
+    ...(Object.keys(s.junk).length ? { junk: s.junk } : {}),
     ...(s.body ? { body: s.body } : {}),
     ...(s.tasks.week.start ? { tasks: s.tasks } : {}),
     ...(s.pockets?.some(Boolean) ? { pockets: s.pockets } : {}),
@@ -226,7 +232,10 @@ export function parseShelter(text: string, now: number): ParseResult {
       calendar: raw.calendar === undefined ? makeCalendar() : readCalendar(raw.calendar),
       repair: raw.repair === undefined ? null : readRepair(raw.repair),
       // вылазка: чего в записях нет — того нет; вещь убранного мода из рюкзака выпадает
-      sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched), ...(isRecord(raw.sortie.pockets) ? { pockets: readBag(raw.sortie.pockets) } : {}) } : null,
+      sortie: isRecord(raw.sortie) ? { at: Number(raw.sortie.at) || 0, bag: readBag(raw.sortie.bag), searched: readSpots(raw.sortie.searched), ...(isRecord(raw.sortie.pockets) ? { pockets: readBag(raw.sortie.pockets) } : {}), ...(raw.sortie.peace === true ? { peace: true } : {}) } : null,
+      // полей нет в записях до 2026-12-13 (зачистка): Свалка чужая, запасы целы
+      cleared: isRecord(raw.cleared) && Number(raw.cleared.junkyard) > 0 ? { junkyard: Number(raw.cleared.junkyard) } : {},
+      junk: isRecord(raw.junk) ? Object.fromEntries(Object.entries(raw.junk).filter(([, n]) => Number.isSafeInteger(n) && (n as number) > 0)) as Record<string, number> : {},
       body: isRecord(raw.body) ? readBag(raw.body) : null,
       tasks: readTasks(raw.tasks),
       ...(Array.isArray(raw.pockets) ? { pockets: raw.pockets.slice(0, 4).map((id) => (typeof id === 'string' && Object.hasOwn(RESOURCES, id) ? id : null)) } : {}),
@@ -526,7 +535,7 @@ function readStaff(v: unknown): Worker[] {
     if (typeof w.id !== 'string' || !Object.hasOwn(WORKERS, role) || typeof w.k !== 'number' || !(w.k >= 1 && w.k <= 2)) fail('работник')
     return {
       id: w.id as string, role, level: int(w.level, 'работник'),
-      at: at === 'reserve' ? at : 'workshop' in at ? { workshop: at.workshop as BuildingId } : { i: Number(at.i) | 0, j: Number(at.j) | 0, ...(Number(at.rot) | 0 ? { rot: Number(at.rot) | 0 } : {}) },
+      at: at === 'reserve' ? at : at.loc === 'junkyard' ? { loc: 'junkyard' as const, x: Number(at.x) || 0, z: Number(at.z) || 0 } : 'workshop' in at ? { workshop: at.workshop as BuildingId } : { i: Number(at.i) | 0, j: Number(at.j) | 0, ...(Number(at.rot) | 0 ? { rot: Number(at.rot) | 0 } : {}) },
       k: w.k as number, chargeUntil: Number(w.chargeUntil) || 0, since: Number(w.since) || 0, ...(Number(w.charge) > 0 ? { charge: Number(w.charge) } : {}), pile: readYield(w.pile, 'кучка', {}),
     }
   })
