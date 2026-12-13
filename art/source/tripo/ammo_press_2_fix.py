@@ -1,6 +1,7 @@
 """Патронный пресс ур. 2: механика построена заново по записи (ось под ползуном, кривошип, две тяги вверх, толкатель от того же
 пальца, шкив на прямой оси, ремень, подшипниковая стойка), без шестигранника под ползуном; рама светлой сталью; прутков 12;
-стенка выше на ряд блоков (по высоте не плющим). Узлы turret, ram, pulley, links, push_rod, drive_belt.
+стенка ровная: скошенный верх срезан на 2,80, сверху ряд блоков до 3,15
+(size_m 3,1); карта цвета 2048. Узлы turret, ram, pulley, links, push_rod, drive_belt.
 art/source/lib/brun.sh art/source/tripo/ammo_press_2_fix.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -216,21 +217,22 @@ for q in (0.378,):
 for i in range(12):
     p = A.lerp(B, i / 11)
     tube_bm(bm, atlas, 'rod', [(p.x, p.y, 0.36), (p.x, p.y, 0.615), (p.x, p.y, 0.63)], 0.029, n=10, rfn=lambda k: 0.029 if k < 2 else 0.019)
-# ряд блоков поверх стенки: швы вразбежку, уклон как у верхнего ряда
-ztop = lambda x: 3.12 - 0.082 * (x + 1.69)
-yb_ = wall(body, (-1.5, 10, 2.9), (0, -1, 0))
-yf_ = wall(body, (-1.5, -10, 2.9), (0, 1, 0))
+# задняя стенка ровная: у Tripo верх наклонный (3,13 слева, 2,87 справа) — срезаем на ZC, сверху ряд блоков до ZT;
+# боковые крылья ниже ZC и не задеты
+ZC, ZT = 2.80, 3.15
+yb_ = wall(body, (-1.5, 10, 2.7), (0, -1, 0))
+yf_ = wall(body, (-1.5, -10, 2.7), (0, 1, 0))
 print('WALL top y', round(yf_, 3), round(yb_, 3))
+top = lambda c: c.y > 0.45 and -1.75 < c.x < 1.5
+cut_faces(bm, lambda f: top(f.calc_center_median()) and f.calc_center_median().z > 2.4, [((0, 0, ZC), (0, 0, 1))])
+print('DROP wall top', drop(bm, lambda c, n: top(c) and c.z > ZC))
+add_box(bm, atlas, 'mortar', (-1.672, yf_ + 0.02, ZC - 0.015), (1.342, yb_ - 0.02, ZC + 0.02))      # закрыть срез
 joints = [-1.69, -1.42, -0.73, 0.12, 0.93, 1.36]
 for i, (x0, x1) in enumerate(zip(joints, joints[1:])):
-    tmp = empty_bm()
     jit = (0.0, 0.008, -0.006, 0.005, -0.004)[i]
-    add_box(tmp, atlas, ('blockA', 'blockB')[i % 2], (x0 + 0.006, yf_ + jit, -0.012), (x1 - 0.006, yb_ - jit, 0.335), bevel=0.022)
-    for v in tmp.verts:
-        v.co.z += ztop(v.co.x)
-    add_bm(bm, tmp)
-    tmp.free()
-    add_box(bm, atlas, 'mortar', (x0 - 0.008, yf_ + 0.035, ztop((x0 + x1) / 2) - 0.035), (x0 + 0.02, yb_ - 0.035, ztop((x0 + x1) / 2) + 0.25)) if i else None
+    add_box(bm, atlas, ('blockA', 'blockB')[i % 2], (x0 + 0.006, yf_ + jit, ZC), (x1 - 0.006, yb_ - jit, ZT), bevel=0.022)
+    if i:
+        add_box(bm, atlas, 'mortar', (x0 - 0.008, yf_ + 0.035, ZC), (x0 + 0.02, yb_ - 0.035, ZT - 0.04))
 
 # за прежним шкивом в стенке дыра и смазанная фактура: два ряда блоков заново поверх
 face = min(wall(bm, (x, -10, z), (0, 1, 0)) for x, z in ((1.44, 1.66), (1.44, 2.0), (0.62, 1.66), (0.62, 2.05)))
@@ -240,6 +242,18 @@ for i, (z0, z1, xs) in enumerate(((1.49, 1.83, (0.60, 1.11, 1.50)), (1.83, 2.17,
         add_box(bm, atlas, ('blockA', 'blockB')[(i + j) % 2], (x0 + 0.005, face - 0.022 + 0.003 * j, z0 + 0.005), (x1 - 0.005, face + 0.09, z1 - 0.005), bevel=0.02)
 
 repaint(mat, light_steel)
+# карта цвета не больше 2048 (у Tripo 4096)
+tex = next(t for t in mat.node_tree.nodes if t.bl_idname == 'ShaderNodeTexImage')
+small = tex.image.copy()
+small.scale(2048, 2048)
+sc = bpy.context.scene
+sc.render.image_settings.file_format, sc.render.image_settings.quality = 'JPEG', 90
+sc.view_settings.view_transform = 'Standard'
+path = os.path.join(tempfile.mkdtemp(), 'ammo_press_2_basecolor.jpg')
+small.save_render(path, scene=sc)
+tex.image = bpy.data.images.load(path)
+tex.image.pack()
+bpy.data.images.remove(small)
 set_body(body, bm)
 body.data.materials.append(atlas.mat)
 mats = [mat, atlas.mat]
@@ -249,5 +263,5 @@ add_part(root, mats, pulley, 'pulley', (0.0, AY, AZ))
 add_part(root, mats, links, 'links', (0.0, WY, WZ))
 add_part(root, mats, push, 'push_rod', (0.31, PY, PZ))
 add_part(root, mats, belt, 'drive_belt', (WX, AY, AZ))
-points(root, use=(0, -1.6, 0), bubble=(0, 0, 3.95), ready=(0.78, -0.82, 2.4), out_boxes=(0.78, -0.82, 1.26))
+points(root, use=(0, -1.6, 0), bubble=(0, 0, 3.65), ready=(0.78, -0.82, 2.4), out_boxes=(0.78, -0.82, 1.26))
 done('ammo_press_2')
