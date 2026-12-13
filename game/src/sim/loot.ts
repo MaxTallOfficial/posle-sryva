@@ -21,19 +21,19 @@ const TABLES = {
   },
   toolbox: {
     finds: [1, 3], core: 0, lead: 1.5,
-    rows: [[22, SCRAP, 3, 6], [15, ['res_wire'], 2, 4], [4, ['part_drive_1'], 1, 1], [8, ['kit_repair'], 1, 1], [8, ['res_iron'], 2, 4]] as Row[],
+    rows: [[22, SCRAP, 3, 6], [15, ['res_wire'], 2, 4], [4, ['part_drive_1'], 1, 1], [8, ['kit_repair'], 1, 1], [4, ['res_iron'], 1, 2]] as Row[],
   },
   panel: {
     finds: [1, 2], core: 0.05, chip: 0.1,
-    rows: [[25, ['res_wire'], 2, 5], [8, ['part_control_1'], 1, 1], [15, ['res_copper'], 2, 4]] as Row[],
+    rows: [[25, ['res_wire'], 2, 5], [8, ['part_control_1'], 1, 1], [8, ['res_copper'], 1, 2]] as Row[],
   },
   household: {
     finds: [1, 2], core: 0, meds: 0.15,
     rows: [[18, ['res_cloth', 'res_flax'], 2, 4], [15, SCRAP, 2, 4], [14, ['seed_potato', 'seed_carrot'], 2, 4], [10, ['food_canned'], 1, 2], [8, ['med_bandage'], 1, 2], [5, ['ammo_scrap'], 5, 10]] as Row[],
   },
   cargo: {
-    finds: [2, 4], core: 0,
-    rows: [[30, ['res_planks', 'res_blocks'], 5, 10], [15, ['res_iron'], 5, 10], [4, PARTS, 1, 1], [10, ['res_cloth'], 5, 10], [10, ['seed_potato', 'seed_carrot'], 3, 6], [8, ['res_copper'], 1, 2]] as Row[],
+    finds: [2, 3], core: 0,
+    rows: [[20, ['res_planks', 'res_blocks'], 2, 4], [15, ['res_iron'], 1, 3], [4, PARTS, 1, 1], [10, ['res_cloth'], 1, 3], [10, ['seed_potato', 'seed_carrot'], 2, 4], [8, ['res_copper'], 1, 2]] as Row[],
   },
 } as const
 
