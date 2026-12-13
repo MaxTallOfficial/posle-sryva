@@ -43,16 +43,17 @@ body:not(.started) .jh { display: none; }
 .jh .hh .hh-bell { right: calc(24px + var(--xr)); }
 .hh-dot { display: none; position: absolute; right: 5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #B98CFF; box-shadow: 0 0 0 2px var(--bg); }
 .hh-bell.on .hh-dot { display: block; }
-.hh-top {
-  position: absolute; left: 50%; top: calc(16px + var(--xt)); transform: translateX(-50%); height: 48px; display: flex; align-items: center;
-  background: var(--bg); clip-path: var(--isl); white-space: nowrap; pointer-events: auto;
+.hh-top { /* тонкая полупрозрачная плашка (баг 2026-12-13: тяжёлая): видно 36 px, касание 44 */
+  position: absolute; left: 50%; top: calc(8px + var(--xt)); transform: translateX(-50%); height: 44px; display: flex; align-items: center;
+  isolation: isolate; white-space: nowrap; pointer-events: auto;
 }
-.hh-top > i { width: 1px; height: 24px; background: var(--ui-hair); }
-.jh .hh .hh-credits { height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.hh-time { display: flex; align-items: center; gap: 8px; padding: 0 16px 0 12px; }
+.hh-top::before { content: ''; position: absolute; inset: 4px 0; z-index: -1; background: rgba(10, 14, 19, .55); clip-path: var(--isl); }
+.hh-top > i { width: 1px; height: 18px; background: var(--ui-hair); }
+.jh .hh .hh-credits { height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.hh-time { display: flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; }
 .hh-time span { color: var(--ui-muted); }
 .hh-time b { font-weight: 600; }
-.jh .hh .hh-goal { height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 8px; font-weight: 600; background: #0E5A52; box-shadow: inset 0 -3px 0 var(--ui-tier-4); }
+.jh .hh .hh-goal { height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
 
 .hh-stick {
   position: absolute; left: calc(24px + var(--xl)); bottom: calc(16px + var(--xb)); width: 104px; height: 104px; border-radius: 50%;
@@ -151,8 +152,8 @@ body.dev-touch.ab-take .jh .hh .hh-take[data-n='1'] { display: none; }
 .hh-tile.soon img { filter: grayscale(1); opacity: .45; }
 /* закрыто до обучения: название выше, под ним замок с условием (C_s_locked) */
 .hh-tile.locked img { opacity: .3; }
-.hh-tile.locked .hh-name { bottom: 34px; color: var(--ui-muted); }
-.hh-lock { position: absolute; left: 14px; right: 8px; bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: var(--t13, 13px); line-height: 18px; color: var(--ui-light); white-space: nowrap; }
+.hh-tile.locked .hh-name { bottom: 46px; color: var(--ui-muted); }
+.hh-lock { position: absolute; left: 10px; right: 4px; bottom: 8px; display: flex; align-items: center; gap: 4px; font-size: var(--t13, 13px); line-height: 16px; color: var(--ui-light); }
 .jh .hh-over .hh-tile.tt-hl { box-shadow: inset 0 0 0 3px var(--ui-action); }
 
 /* на широком экране хаб не растягивается: тот же размер по центру */
