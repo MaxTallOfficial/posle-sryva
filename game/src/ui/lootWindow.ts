@@ -1,13 +1,13 @@
 // Окно обыска и рюкзак в поле, Интерфейс 2.0: ui-lab/ui2 C_s_loot, _done, _full, _pc, _done_pc, C_s_loot_bag.
 // Обыск: две сетки «объект | рюкзак», находки проявляются по одной, берёт sim (open_box, take_loot); игра не на паузе.
-// Старый вызов open(found, spot) — находки уже в рюкзаке (sim search) — живёт, пока сцена не перейдёт на open(spot).
+// Двойной тап или перетаскивание — стопка (из объекта take_loot, обратно put_loot), удержание — сколько, рюкзак полон — обмен.
 import { play } from '../audio';
 import { device } from '../device';
-import { LOOT_SPOTS, RESOURCES, bagSize, bagUsed, isRare, registry, type ResourceId, type SpotLoot, type Yield } from '../sim/index.ts';
+import { LOOT_SPOTS, RESOURCES, bagSize, bagUsed, isRare, registry, type ResourceId, type Yield } from '../sim/index.ts';
 import {
   KT, art, esc, header, nameOf, num, sortieShell, stacks, tierOf, tierStyle, type SortieWinDeps,
 } from './sortieKit';
-import { scrollEdges } from './stashWindow';
+import { holdRepeat, paintQty, qtyDialog, scrollEdges } from './stashWindow';
 import { short } from './storage';
 import { ui } from './hudIcons';
 import './sortieHud.css';
@@ -19,10 +19,7 @@ const LT = {
   title: 'Обыск',
   /** рюкзак, оставшийся на месте гибели (loc.bag) */
   body: 'Рюкзак павшего',
-  taken: 'Взято в рюкзак',
-  rest: 'Взято в рюкзак. Остальное не влезло',
   empty: 'Пусто',
-  full: 'Не влезло: рюкзак полон',
   pockets: 'Карманы',
   eat: 'Съесть',
   heal: 'Лечиться',
@@ -32,7 +29,13 @@ const LT = {
   searched: 'Обыскан',
   missed: (n: number) => `Не влезло: ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'вещь' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'вещи' : 'вещей'}`,
   again: 'Ещё раз — в рюкзак',
+  back: 'Ещё раз — обратно',
   noRoom: 'Рюкзак полон',
+  /** обмен при полном рюкзаке (C_s_loot_full) */
+  swapAsk: (out: string, want: string) => `Поменять ${out} на ${want}?`,
+  swapStays: (name: string, many: boolean, where: string) => `${name} ${many ? 'останутся' : 'останется'} ${where}`,
+  swap: 'Поменять',
+  cancel: 'Отмена',
   takeAll: 'Взять всё',
   near: 'Рядом машина',
   attack: 'Атака',
@@ -43,7 +46,6 @@ const LT = {
   /** подсказка только пока враг рядом */
   strike: ['Space', 'Удар'],
   bagKeys: [['Tab / Esc', 'Закрыть'], ['ЛКМ', 'Выбрать']],
-  foundKeys: [['Esc', 'Закрыть']],
 };
 /** сколько проявляется находка, с: от 0,5 до 1,5 — чем реже вещь, тем дольше */
 const revealSec = (id: string) => Math.min(1.5, 0.5 + 0.25 * Math.max(tierOf(id), isRare(id as ResourceId) ? 3 : 0));
@@ -53,6 +55,17 @@ const MOVE_KEYS = /^(Key[WASD]|Arrow)/;
 const SPOT: Record<(typeof LOOT_SPOTS)[number]['kind'], string> = {
   mower: 'Остов косилки', toolbox: 'Ящик с инструментом', panel: 'Электрощит', household: 'Бытовой шкаф', cargo: 'Грузовой контейнер',
 };
+/** где остаётся отданное при обмене */
+const IN: Record<(typeof LOOT_SPOTS)[number]['kind'] | 'body', string> = {
+  mower: 'в остове', toolbox: 'в ящике', panel: 'в щите', household: 'в шкафу', cargo: 'в контейнере', body: 'в рюкзаке павшего',
+};
+
+/** винительный для «Поменять … на …»: у вещей меняется только женский род в единственном числе */
+const accus = (name: string) => /^(Семена|Брёвна)/.test(name) ? name
+  : name.replace(/^((?:\S+(?:ая|яя) )*)(\S+)/, (_, adj: string, noun: string) =>
+    adj.replace(/ая /g, 'ую ').replace(/яя /g, 'юю ') + noun.replace(/а$/, 'у').replace(/я$/, 'ю'));
+const plural = (name: string) => /^(Семена|Брёвна)|^(?:\S+(?:ые|ие) )*\S+[ыи](?= |$)/.test(name);
+const lower = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 
 /** вид места — рендер модели из art/export/icons */
 const BOXES = import.meta.glob<string>('../../../art/export/icons/{mower_wreck,toolbox_old,supply_box,stash_box_1,loot_container}_128.png', { eager: true, query: '?url', import: 'default' });
@@ -71,24 +84,29 @@ export interface LootDeps extends SortieWinDeps {
 }
 
 export interface LootWindow {
-  /** открыть обыск места (spot −1 — тело с рюкзаком); окно само зовёт open_box и take_loot */
+  /** открыть обыск места (spot −1 — тело с рюкзаком); окно само зовёт open_box, take_loot и put_loot */
   open(spot: number): void;
-  /** старый путь: результат search (SortieDeps.onLoot); spot — номер места из LOOT_SPOTS, если известен */
-  open(r: SpotLoot, spot?: number): void;
   openBag(): void;
   close(): void;
   readonly isOpen: boolean;
 }
 
+type Side = 'obj' | 'bag';
+/** ячейка объекта: при n = 0 пустая, но место за ней остаётся до нового обыска */
+interface Slot { id: string; n: number }
+
 /** открытый объект: что лежит, что выбрано */
 interface Box {
   spot: number;
   items: Yield;
-  /** ячейки объекта по порядку, как при открытии: взятая остаётся пустой на месте до нового обыска */
-  slots: [string, number][];
+  slots: Slot[];
   seen: Set<string>;
   now: { id: string; at: number; ms: number } | null;
-  sel: { side: 'obj' | 'bag'; id: string; i: number } | null;
+  sel: { side: Side; id: string; i: number } | null;
+  /** обмен: ячейка рюкзака, которую отдаём; null — предлагает окно */
+  out: number | null;
+  /** открыт вопрос «сколько» */
+  ask: { side: Side; id: string; i: number; n: number; max: number } | null;
   /** не влезли в рюкзак при последней попытке */
   missed: Set<string>;
   /** только что легли в рюкзак — вспышка */
@@ -97,14 +115,14 @@ interface Box {
 }
 
 export function createLootWindow(d: LootDeps): LootWindow {
-  let view: 'box' | 'bag' | 'found' = 'bag';
-  let found: { r: SpotLoot; spot?: number } | null = null;
+  let view: 'box' | 'bag' = 'bag';
   let box: Box | null = null;
   /** проявленное не сбрасывается, пока лежит то же самое */
   const revealed = new Map<string, Set<string>>();
   /** выбранная ячейка рюкзака */
   let at = 0;
-  const shell = sortieShell('so-loot sx', LT.title, () => close());
+  // Esc сначала закрывает вопрос «сколько», потом окно
+  const shell = sortieShell('so-loot sx', LT.title, () => (view === 'box' && box?.ask ? unask() : close()));
   const bag = () => d.save.shelter.sortie?.bag ?? {};
   const places = () => KT.places(bagUsed(bag()), bagSize(d.save.shelter));
 
@@ -116,7 +134,7 @@ export function createLootWindow(d: LootDeps): LootWindow {
   const bagPic = () => `<i class="lt-bagpic">${ui('bag', pc() ? 48 : 36)}</i>`;
   const head = (pic: string, name: string, cap = '', strong = false) =>
     `${pic}<div><b>${esc(name)}</b><span class="sx-cap${strong ? ' lt-strong' : ''}">${esc(cap)}</span></div>`;
-  const side = (name: 'obj' | 'bag', top: string, body: string, foot = '') => `<section class="sx-side lt-${name}" data-drop="${name}">
+  const side = (name: Side, top: string, body: string, foot = '') => `<section class="sx-side lt-${name}" data-drop="${name}">
       <header class="sx-head">${top}</header>
       <div class="sx-scroll"><div class="sx-view">${body}</div><i class="sx-fade up"></i><i class="sx-fade down"></i><i class="sx-track" aria-hidden="true"><b></b></i></div>${foot}
     </section>`;
@@ -130,22 +148,6 @@ export function createLootWindow(d: LootDeps): LootWindow {
     shell.box.querySelectorAll<HTMLElement>('.sx-view').forEach((v) => v.addEventListener('scroll', () => scrollEdges(v), { passive: true }));
     edges();
   };
-
-  /** старый путь (SortieDeps.onLoot): найденное sim уже положил в рюкзак — так и пишем */
-  function searchView(r: SpotLoot, spot?: number): string {
-    const kind = spot === undefined ? undefined : LOOT_SPOTS[spot]?.kind;
-    const got = stacks(r.items);
-    const size = bagSize(d.save.shelter);
-    const note = got.length ? (r.full ? LT.rest : LT.taken) : r.full ? LT.full : LT.empty;
-    const still = ([id, n]: [string, number]) =>
-      `<span class="sw-cell" role="img" aria-label="${esc(nameOf(id))}, ${n}" data-n="${short(n)}" style="${tierStyle(id)}">${art(d, id, img())}</span>`;
-    const cols = pc() ? 5 : 4;
-    return `${header({ title: LT.title, close: true })}
-      <div class="sx-main">
-        ${side('obj', head(kind ? boxPic(BOX[kind]) : bagPic(), kind ? SPOT[kind] : LT.body, note, !!r.full), grid(pad(got.map(still), Math.max(cols * 2, Math.ceil(got.length / cols) * cols))))}
-        ${side('bag', head(bagPic(), KT.bag, places(), bagUsed(bag()) >= size), grid(pad(stacks(bag()).map(still), size)))}
-      </div>${keysBar(LT.foundKeys)}`;
-  }
 
   /** «Рюкзак»: сверху то, что взято в карманы (его можно съесть или применить), ниже находки */
   function bagView(): string {
@@ -180,6 +182,11 @@ export function createLootWindow(d: LootDeps): LootWindow {
   const picOf = (spot: number) => (spot < 0 ? bagPic() : boxPic(BOX[LOOT_SPOTS[spot].kind]));
   const scale = () => Number(shell.box.style.getPropertyValue('--s')) || 1;
 
+  /** сколько штук вещи в одной ячейке */
+  const stackOf = (id: string) => stacks({ [id]: 999 } as Yield)[0][1];
+  /** сколько колонок встало в сетку: пустые ячейки добиваются под них */
+  const columns = (el: HTMLElement) => getComputedStyle(el).gridTemplateColumns.split(' ').filter((x) => x.endsWith('px')).length || 4;
+
   /** вещь поместится хоть частично */
   const fits = (id: string) => {
     const b = bag();
@@ -192,7 +199,7 @@ export function createLootWindow(d: LootDeps): LootWindow {
     const [key, what] = LT.strike;
     shell.box.innerHTML = `${header({ title: LT.title, close: true })}
       <div class="sx-main">
-        ${side('obj', head(picOf(b.spot), titleOf(b.spot)), grid(), `<div class="lt-foot"><div class="lt-line" role="status"></div><button type="button" class="sw-go lt-all" data-act="all">${LT.takeAll}${kbd}</button></div>`)}
+        ${side('obj', head(picOf(b.spot), titleOf(b.spot)), grid(), `<div class="lt-foot"><div class="lt-line" role="status"></div><button type="button" class="sw-go lt-all" data-act="all">${LT.takeAll}${kbd}</button><div class="lt-swap" hidden></div></div>`)}
         ${side('bag', head(bagPic(), KT.bag), grid())}
       </div>
       ${keysBar(LT.keys, `<span class="lt-kstrike" hidden><kbd>${key}</kbd> ${what}</span>`)}
@@ -219,33 +226,79 @@ export function createLootWindow(d: LootDeps): LootWindow {
     while (grid.children.length > list.length) grid.lastElementChild!.remove();
   }
 
-  const cell = (side: 'obj' | 'bag', id: string, n: number, i: number, cls: string) =>
+  const cell = (side: Side, id: string, n: number, i: number, cls: string) =>
     `<button type="button" class="sw-cell${cls}" data-side="${side}" data-id="${esc(id)}" data-i="${i}" data-n="${short(n)}" style="${tierStyle(id)}" aria-label="${esc(nameOf(id))}, ${n}" title="${esc(nameOf(id))}">${art(d, id, img())}</button>`;
+
+  /** ячейки объекта догоняют sim: взятое уходит сначала из нажатой, возвращённое ложится в свои и пустые */
+  function settle(b: Box, from?: number) {
+    const items = b.items as Record<string, number>;
+    for (const id of new Set([...b.slots.map((x) => x.id), ...Object.keys(items)])) {
+      const own = b.slots.filter((x) => x.id === id);
+      let diff = (items[id] ?? 0) - own.reduce((sum, x) => sum + x.n, 0);
+      if (diff < 0) {
+        const first = from === undefined ? undefined : b.slots[from];
+        for (const x of [...(first?.id === id ? [first] : []), ...own.reverse()]) {
+          const cut = Math.min(x.n, -diff);
+          x.n -= cut;
+          diff += cut;
+        }
+      } else if (diff > 0) {
+        const size = stackOf(id);
+        for (let k = 0; diff > 0; k++) {
+          let x = k < own.length ? own[k] : b.slots.find((y) => !y.n);
+          if (!x) b.slots.push((x = { id, n: 0 }));
+          if (!x.n) x.id = id;
+          const add = Math.min(size - x.n, diff);
+          x.n += add;
+          diff -= add;
+        }
+      }
+    }
+  }
+
+  /** какую ячейку рюкзака предложить взамен: самый низкий тир, еду, лекарства и патроны — в последнюю очередь */
+  function spare(want: string): number {
+    const worth = (id: string) => tierOf(id) * 2 + (RESOURCES[id as ResourceId]?.use || id.startsWith('ammo_') ? 1 : 0);
+    let best = -1;
+    const packed = stacks(bag());
+    packed.forEach(([id], i) => {
+      if (id !== want && (best < 0 || worth(id) < worth(packed[best][0]))) best = i;
+    });
+    return best;
+  }
+
+  /** обмен: выбрана вещь объекта, а в рюкзак она не влезает */
+  function swapping(b: Box): { want: NonNullable<Box['sel']>; out: number } | null {
+    const want = b.sel;
+    if (want?.side !== 'obj' || b.ask || !b.slots[want.i]?.n || fits(want.id)) return null;
+    const packed = stacks(bag());
+    const out = b.out !== null && packed[b.out] && packed[b.out][0] !== want.id ? b.out : spare(want.id);
+    return out < 0 ? null : { want, out };
+  }
 
   function update() {
     const b = box!;
     const items = b.items as Record<string, number>;
     const ids = Object.keys(items);
     const size = bagSize(d.save.shelter);
-    const on = (side: string, i: number) => (b.sel?.side === side && b.sel.i === i ? ' sx-on' : '');
+    const swap = swapping(b);
+    const on = (side: Side, i: number) => (b.sel?.side === side && b.sel.i === i ? ' sx-on' : '');
 
-    const rest = { ...items };
-    const obj = b.slots.map(([id, max], i) => {
-      if (!b.seen.has(id)) {
-        if (id !== b.now?.id || b.slots.findIndex(([x]) => x === id) !== i) return `<div class="lt-rv lt-wait" role="img" aria-label="${LT.hidden}"></div>`;
-        return `<div class="lt-rv lt-now" role="progressbar" aria-label="${LT.revealing}" style="${tierStyle(id)}">${art(d, id, img())}<i class="lt-scan"></i><i class="lt-corners"></i><i class="lt-bar"><i></i></i></div>`;
-      }
-      const n = Math.min(max, rest[id] ?? 0);
-      rest[id] = (rest[id] ?? 0) - n;
-      return n ? cell('obj', id, n, i, on('obj', i)) : emptyCell();
+    const obj = b.slots.map(({ id, n }, i) => {
+      if (!n) return emptyCell();
+      if (b.seen.has(id)) return cell('obj', id, n, i, on('obj', i));
+      if (id !== b.now?.id || b.slots.findIndex((x) => x.id === id) !== i) return `<div class="lt-rv lt-wait" role="img" aria-label="${LT.hidden}"></div>`;
+      return `<div class="lt-rv lt-now" role="progressbar" aria-label="${LT.revealing}" style="${tierStyle(id)}">${art(d, id, img())}<i class="lt-scan"></i><i class="lt-corners"></i><i class="lt-bar"><i></i></i></div>`;
     });
-    const cols = pc() ? 5 : 4;
-    fill($('.lt-obj .sx-grid'), pad(obj, Math.max(cols * 2, Math.ceil(obj.length / cols) * cols)));
+    const grids = { obj: $('.lt-obj .sx-grid'), bag: $('.lt-bag .sx-grid') };
+    const cols = columns(grids.obj);
+    // два ряда, при обмене — один: под сеткой вопрос и две кнопки (C_s_loot_full)
+    fill(grids.obj, pad(obj, Math.max(swap ? 1 : 2, Math.ceil(obj.length / cols)) * cols));
 
     const packed = stacks(bag());
     const last = new Map(packed.map(([id], i) => [id, i]));
-    fill($('.lt-bag .sx-grid'), pad(packed.map(([id, n], i) =>
-      cell('bag', id, n, i, on('bag', i) + (b.fresh.has(id) && last.get(id) === i ? ' lt-fl' : ''))), size));
+    fill(grids.bag, pad(packed.map(([id, n], i) =>
+      cell('bag', id, n, i, (swap?.out === i ? ' sx-on' : on('bag', i)) + (b.fresh.has(id) && last.get(id) === i ? ' lt-fl' : ''))), size));
 
     const missed = stacks(Object.fromEntries(ids.filter((id) => b.missed.has(id)).map((id) => [id, items[id]])) as Yield).length;
     const busy = ids.some((id) => !b.seen.has(id));
@@ -258,31 +311,115 @@ export function createLootWindow(d: LootDeps): LootWindow {
     note('.lt-bag .sx-cap', places(), bagUsed(bag()) >= size);
 
     const sel = b.sel;
-    const count = !sel ? 0 : sel.side === 'obj' ? items[sel.id] : packed[sel.i]?.[1];
+    const count = !sel ? 0 : sel.side === 'obj' ? b.slots[sel.i]?.n : packed[sel.i]?.[1];
     $('.lt-line').innerHTML = sel && count
-      ? `<b>${esc(nameOf(sel.id))} × ${num(count)}</b>${sel.side === 'obj' ? `<span>${fits(sel.id) ? LT.again : LT.noRoom}</span>` : ''}`
+      ? `<b>${esc(nameOf(sel.id))} × ${num(count)}</b><span>${sel.side === 'bag' ? LT.back : fits(sel.id) ? LT.again : LT.noRoom}</span>`
       : '';
+
+    const ask = $<HTMLElement>('.lt-swap') as HTMLElement & { html?: string };
+    let html = '';
+    if (swap) {
+      const out = nameOf(packed[swap.out][0]);
+      const where = IN[b.spot < 0 ? 'body' : LOOT_SPOTS[b.spot].kind];
+      html = `<p class="lt-q">${esc(LT.swapAsk(lower(accus(out)), lower(accus(nameOf(swap.want.id)))))}</p><p class="lt-where">${esc(LT.swapStays(out, plural(out), where))}</p>
+        <div class="sx-answer"><button type="button" class="sx-btn" data-act="cancel">${LT.cancel}</button><button type="button" class="sw-go" data-act="swap">${LT.swap}</button></div>`;
+    }
+    if (ask.html !== html) ask.innerHTML = ask.html = html;
+    ask.hidden = !swap;
+    ask.parentElement!.classList.toggle('lt-trade', !!swap);
+    $('.lt-line').hidden = $('.lt-all').hidden = !!swap;
     $<HTMLButtonElement>('.lt-all').disabled = !ids.some((id) => b.seen.has(id) && fits(id));
     edges();
+    // выбранная вещь не уезжает под вопрос
+    if (swap) {
+      const view = $('.lt-obj .sx-view');
+      const low = grids.obj.children[swap.want.i].getBoundingClientRect().bottom - view.getBoundingClientRect().bottom;
+      if (low > 0) view.scrollTop += low / scale() + 4;
+    }
   }
 
-  /** item не задан — всё проявленное */
-  function take(item?: string) {
+  /** item не задан — всё проявленное; n и from — стопка из нажатой ячейки или выбранное число */
+  function take(item?: string, n?: number, from?: number) {
     const b = box!;
     const known = Object.keys(b.items).filter((id) => b.seen.has(id));
     const list = item !== undefined ? [item] : known.length === Object.keys(b.items).length ? [undefined] : known;
     const before = { ...bag() } as Record<string, number>;
     b.missed.clear();
     for (const id of list) {
-      const r = d.save.act({ t: 'take_loot', spot: b.spot, item: id as ResourceId | undefined });
+      const r = d.save.act({ t: 'take_loot', spot: b.spot, item: id as ResourceId | undefined, n });
       if (r.t !== 'take_loot') break;
       b.items = r.left;
       // не влезло то из просимого, что осталось лежать
       if (r.full) for (const x of id === undefined ? Object.keys(r.left) : [id]) if ((r.left as Record<string, number>)[x]) b.missed.add(x);
     }
-    b.fresh = new Set(Object.entries(bag()).filter(([id, n]) => (n as number) > (before[id] ?? 0)).map(([id]) => id));
-    b.sel = null;
+    b.fresh = new Set(Object.entries(bag()).filter(([id, have]) => (have as number) > (before[id] ?? 0)).map(([id]) => id));
+    moved(b, from);
+  }
+
+  /** положить из рюкзака обратно; false — sim не взял */
+  function stow(b: Box, id: string, n: number): boolean {
+    const r = d.save.act({ t: 'put_loot', spot: b.spot, item: id as ResourceId, n });
+    if (r.t !== 'put_loot' || !Object.keys(r.items).length) return false;
+    b.items = r.left;
+    // свою вещь герой знает: проявлять заново нечего
+    b.seen.add(id);
+    if (b.now?.id === id) b.now = null;
+    settle(b);
+    return true;
+  }
+
+  function put(id: string, n: number) {
+    const b = box!;
+    if (!stow(b, id, n)) return;
+    b.missed.clear();
+    b.fresh.clear();
+    moved(b);
+  }
+
+  /** обмен: стопка из рюкзака — в объект, выбранная — в освободившееся место */
+  function trade() {
+    const b = box!;
+    const swap = swapping(b);
+    if (!swap) return;
+    const [id, n] = stacks(bag())[swap.out];
+    const { id: want, i } = swap.want;
+    if (stow(b, id, n)) take(want, b.slots[i].n, i);
+  }
+
+  function moved(b: Box, from?: number) {
+    settle(b, from);
+    b.sel = b.out = null;
     d.save.save();
+    update();
+  }
+
+  const have = (side: Side, id: string) => ((side === 'obj' ? box!.items : bag()) as Record<string, number>)[id] ?? 0;
+
+  /** удержание: спросить, сколько; одну штуку и то, что не влезет, спрашивать не о чем */
+  function choose(side: Side, id: string, i: number): boolean {
+    const b = box!;
+    const max = have(side, id);
+    if (max < 2 || (side === 'obj' && !fits(id))) return false;
+    const n = Math.ceil(max / 2);
+    b.ask = { side, id, i, n, max };
+    b.sel = { side, id, i };
+    update();
+    shell.box.insertAdjacentHTML('beforeend', qtyDialog(art(d, id, 48), nameOf(id), n, max));
+    return true;
+  }
+
+  function count(n: number) {
+    const a = box?.ask;
+    if (!a) return;
+    a.n = Math.max(1, Math.min(a.max, n));
+    paintQty(shell.box, a.n, a.max);
+  }
+
+  function unask() {
+    const b = box!;
+    steps.stop();
+    b.ask = b.sel = b.out = null;
+    shell.box.querySelector('.sx-veil')?.remove();
     update();
   }
 
@@ -329,7 +466,8 @@ export function createLootWindow(d: LootDeps): LootWindow {
     void play('ui_glitch');
     if (!Object.keys(r.items).length) void play('search_empty');
     view = 'box';
-    box = { spot, items: r.items, slots: stacks(r.items), seen, now: null, sel: null, missed: new Set(), fresh: new Set(), hits: d.hits?.() };
+    const slots = stacks(r.items).map(([id, n]) => ({ id, n }));
+    box = { spot, items: r.items, slots, seen, now: null, sel: null, out: null, ask: null, missed: new Set(), fresh: new Set(), hits: d.hits?.() };
     shell.show();
     skeleton(box);
     update();
@@ -342,11 +480,19 @@ export function createLootWindow(d: LootDeps): LootWindow {
     d.attack?.();
   }
 
-  // ---------- перетаскивание и «подробнее» ----------
-  let drag: { id: string; i: number; x: number; y: number; cell: HTMLElement; ghost?: HTMLElement } | null = null;
-  /** после перетаскивания браузер не должен засчитать клик */
+  // ---------- удержание, перетаскивание и «подробнее» ----------
+  let drag: { side: Side; id: string; i: number; n: number; x: number; y: number; cell: HTMLElement; ghost?: HTMLElement } | null = null;
+  /** после удержания и перетаскивания браузер не должен засчитать клик */
   let swallow = false;
-  const over = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drop]')?.dataset.drop;
+  /** удержание вещи — «сколько»; «−» и «+» под пальцем шагают сами */
+  let hold = 0;
+  const steps = holdRepeat();
+  const release = () => {
+    clearTimeout(hold);
+    steps.stop();
+  };
+  const under = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY);
+  const over = (e: PointerEvent) => under(e)?.closest<HTMLElement>('[data-drop]')?.dataset.drop;
   const endDrag = () => {
     drag?.ghost?.remove();
     drag?.cell.classList.remove('sx-taken');
@@ -355,45 +501,71 @@ export function createLootWindow(d: LootDeps): LootWindow {
   };
   shell.box.addEventListener('pointerdown', (e) => {
     swallow = false;
+    steps.held = false;
+    release();
     shell.box.querySelector('.lt-tip')?.remove();
     if (view !== 'box' || e.button !== 0) return;
     const el = e.target as HTMLElement;
     // удар — по нажатию, как на кнопке HUD
     if (el.closest('.sh-attack')) return strike();
-    const c = el.closest<HTMLElement>('.sw-cell[data-side="obj"]');
-    if (c) drag = { id: c.dataset.id!, i: Number(c.dataset.i), x: e.clientX, y: e.clientY, cell: c };
+    const step = el.closest<HTMLElement>('[data-step]');
+    if (step) return steps.start(() => count((box!.ask?.n ?? 0) + Number(step.dataset.step) * 5));
+    const c = el.closest<HTMLElement>('.sw-cell[data-side]');
+    if (!c) return;
+    const side = c.dataset.side as Side;
+    const id = c.dataset.id!;
+    const i = Number(c.dataset.i);
+    const n = side === 'obj' ? box!.slots[i].n : stacks(bag())[i][1];
+    drag = { side, id, i, n, x: e.clientX, y: e.clientY, cell: c };
+    hold = window.setTimeout(() => {
+      if (!choose(side, id, i)) return;
+      swallow = true;
+      endDrag();
+    }, 450);
   });
   addEventListener('pointermove', (e) => {
     if (!drag) return;
     const k = scale();
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-      const n = (box!.items as Record<string, number>)[drag.id];
+      clearTimeout(hold);
       drag.ghost = document.createElement('div');
       drag.ghost.className = 'sx-ghost';
-      drag.ghost.innerHTML = `<span class="sw-plate" style="${tierStyle(drag.id)}" data-n="${short(n)}">${art(d, drag.id, pc() ? 54 : 48)}</span><b>${esc(nameOf(drag.id))} × ${num(n)}</b>`;
+      drag.ghost.innerHTML = `<span class="sw-plate" style="${tierStyle(drag.id)}" data-n="${short(drag.n)}">${art(d, drag.id, img())}</span><b>${esc(nameOf(drag.id))} × ${num(drag.n)}</b>`;
       shell.box.append(drag.ghost);
       drag.cell.classList.add('sx-taken');
       void play('ui_drag');
     }
     drag.ghost.style.transform = `translate(${e.clientX / k - 36}px, ${e.clientY / k - 36}px)`;
-    $('.lt-bag').classList.toggle('sx-target', over(e) === 'bag');
+    const to = over(e);
+    shell.box.querySelectorAll<HTMLElement>('[data-drop]').forEach((p) => p.classList.toggle('sx-target', p.dataset.drop === to && to !== drag!.side));
   });
   addEventListener('pointerup', (e) => {
+    release();
     if (!drag?.ghost) {
       drag = null;
       return;
     }
-    const { id } = drag;
-    const drop = over(e) === 'bag';
+    const { side, id, i, n } = drag;
+    const to = over(e);
+    const onto = under(e)?.closest<HTMLElement>('.sw-cell[data-side="bag"]')?.dataset.i;
     swallow = true;
     endDrag();
-    if (drop) {
-      void play('ui_drop');
-      take(id);
+    if (!to || to === side) return;
+    void play('ui_drop');
+    if (side === 'bag') put(id, n);
+    else if (fits(id)) take(id, n, i);
+    else {
+      // рюкзак полон: вещь под пальцем — та, на что меняем
+      box!.sel = { side, id, i };
+      box!.out = onto === undefined ? null : Number(onto);
+      update();
     }
   });
-  addEventListener('pointercancel', endDrag);
+  addEventListener('pointercancel', () => {
+    release();
+    endDrag();
+  });
   shell.box.addEventListener('contextmenu', (e) => {
     e.preventDefault(); // долгое касание не открывает меню браузера
     const c = (e.target as HTMLElement).closest<HTMLElement>('.sw-cell[data-side]');
@@ -413,22 +585,47 @@ export function createLootWindow(d: LootDeps): LootWindow {
   function boxClick(e: MouseEvent) {
     if (swallow) {
       swallow = false;
-      return;
+      if (e.detail) return;
     }
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],.sw-cell');
+    const t = e.target as HTMLElement;
+    // тап мимо вопроса «сколько» закрывает его
+    if (t.classList.contains('sx-veil')) return unask();
+    const el = t.closest<HTMLElement>('[data-act],[data-step],.sw-cell');
     if (!el || !box) return;
-    const { act, side, id, i } = el.dataset;
-    if (act === 'close') close();
+    const { act, side, id, i, step } = el.dataset;
+    const ask = box.ask;
+    if (step) {
+      // после удержания отпускание даёт ещё один click — его не считаем
+      if (!steps.held || e.detail === 0) count((ask?.n ?? 0) + Number(step));
+      steps.held = false;
+    } else if (act === 'close') close();
     else if (act === 'all') take();
     // с клавиатуры (Enter) pointerdown не приходит
     else if (act === 'attack') strike();
-    else if (side) {
-      const sel = box.sel;
-      // второй тап по выбранной вещи объекта переносит всю стопку
-      if (side === 'obj' && sel?.side === 'obj' && sel.i === Number(i) && sel.id === id) return take(id);
-      box.sel = { side: side as 'obj' | 'bag', id: id!, i: Number(i) };
-      update();
+    else if (act === 'max') count(ask?.max ?? 1);
+    else if (act === 'cancel') unask();
+    else if (act === 'swap') trade();
+    else if (act === 'move' && ask) {
+      unask();
+      if (ask.side === 'obj') take(ask.id, ask.n, ask.i);
+      else put(ask.id, ask.n);
+    } else if (side) tap(side as Side, id!, Number(i));
+  }
+
+  /** тап выбирает, второй тап переносит всю стопку; при обмене тап по рюкзаку меняет, что отдать */
+  function tap(side: Side, id: string, i: number) {
+    const b = box!;
+    const sel = b.sel;
+    const swap = swapping(b);
+    if (swap && side === 'bag') b.out = i;
+    else if (sel?.side === side && sel.i === i && sel.id === id) {
+      if (side === 'bag') return put(id, stacks(bag())[i][1]);
+      if (!swap) return take(id, b.slots[i].n, i);
+    } else {
+      b.sel = { side, id, i };
+      b.out = null;
     }
+    update();
   }
 
   // игра идёт: пока открыт обыск, клавиши боя и двора молчат, ходьба работает
@@ -438,27 +635,31 @@ export function createLootWindow(d: LootDeps): LootWindow {
     if ((e.code === 'Space' || e.code === 'KeyJ') && d.foeNear?.()) {
       e.preventDefault();
       if (!e.repeat) strike();
-    } else if (e.code === 'KeyF' && !e.repeat && !$<HTMLButtonElement>('.lt-all').disabled) take();
+    } else if (e.code === 'KeyF' && !e.repeat && !box?.ask && !$<HTMLButtonElement>('.lt-all').disabled) take();
   }, true);
 
   addEventListener('resize', () => {
-    if (shell.isOpen) edges();
+    if (!shell.isOpen) return;
+    if (view === 'box') update();
+    else edges();
   });
   device.onChange(() => {
     if (!shell.isOpen) return;
     if (view !== 'box') return render();
+    box!.ask = null;
     skeleton(box!);
     update();
   });
 
   function close() {
     cancelAnimationFrame(frame);
+    release();
     endDrag();
     shell.hide();
   }
 
   function render() {
-    shell.box.innerHTML = view === 'found' ? searchView(found!.r, found!.spot) : bagView();
+    shell.box.innerHTML = bagView();
     watch();
   }
 
@@ -491,14 +692,7 @@ export function createLootWindow(d: LootDeps): LootWindow {
   }, true);
 
   return {
-    open(r: SpotLoot | number, spot?: number) {
-      if (typeof r === 'number') return openBox(r);
-      void play('ui_glitch');
-      view = 'found';
-      found = { r, spot };
-      shell.show();
-      render();
-    },
+    open: openBox,
     openBag() {
       view = 'bag';
       at = 0;

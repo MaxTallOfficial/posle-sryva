@@ -36,6 +36,52 @@ const BT = {
   keys: { back: 'Назад', click: 'Выбрать количество', shift: 'всё', ctrl: 'половина', drag: 'Переложить' },
 };
 
+/** «Сколько переложить»: тот же вопрос задаёт окно обыска (pic — готовая разметка значка) */
+export function qtyDialog(pic: string, name: string, n: number, max: number): string {
+  return `<div class="sx-veil"><div class="sx-dialog" role="dialog" aria-label="${esc(BT.howMany(name))}">
+    <div class="sx-what">${pic}<b>${esc(name)}</b></div>
+    <div class="sx-count">
+      <button type="button" data-step="-1" aria-label="${BT.less}" ${n <= 1 ? 'disabled' : ''}>−</button>
+      <span role="spinbutton" aria-valuenow="${n}"><b class="m">${num(n)}</b> <small>${BT.of(max)}</small></span>
+      <button type="button" data-step="1" aria-label="${BT.more}" ${n >= max ? 'disabled' : ''}>+</button>
+      <button type="button" class="sx-max" data-act="max">${BT.all}</button>
+    </div>
+    <div class="sx-answer"><button type="button" class="sx-btn" data-act="cancel">${BT.cancel}</button><button type="button" class="sw-go" data-act="move">${BT.move(n)}</button></div>
+  </div></div>`;
+}
+
+/** счётчик меняется на месте: кнопку под пальцем нельзя перерисовывать, пока её держат */
+export function paintQty(root: HTMLElement, n: number, max: number): void {
+  const q = root.querySelector('.sx-count [role="spinbutton"]')!;
+  q.setAttribute('aria-valuenow', String(n));
+  q.querySelector('b')!.textContent = num(n);
+  root.querySelector('[data-act="move"]')!.textContent = BT.move(n);
+  root.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = n <= 1;
+  root.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = n >= max;
+}
+
+/** удержание «−» и «+»: через 0,45 с шагает само; held — отпускание даст ещё один click, его не считают */
+export function holdRepeat() {
+  let wait = 0, repeat = 0;
+  const h = {
+    held: false,
+    start(step: () => void) {
+      wait = window.setTimeout(() => {
+        h.held = true;
+        loop('ui_count', true);
+        step();
+        repeat = window.setInterval(step, 200);
+      }, 450);
+    },
+    stop() {
+      clearTimeout(wait);
+      clearInterval(repeat);
+      loop('ui_count', false);
+    },
+  };
+  return h;
+}
+
 export interface StashDeps {
   layer: HTMLElement;
   save: Opened;
@@ -151,20 +197,7 @@ function createStashWindow(d: StashDeps) {
     return `<button type="button" class="${cls}" data-all="${side}" ${shown(side).length ? '' : 'disabled'}>${label}${key}</button>`;
   }
 
-  function dialog(): string {
-    if (!ask) return '';
-    const name = nameOf(ask.id);
-    return `<div class="sx-veil"><div class="sx-dialog" role="dialog" aria-label="${esc(BT.howMany(name))}">
-      <div class="sx-what">${pic(ask.id)}<b>${esc(name)}</b></div>
-      <div class="sx-count">
-        <button type="button" data-step="-1" aria-label="${BT.less}" ${ask.n <= 1 ? 'disabled' : ''}>−</button>
-        <span role="spinbutton" aria-valuenow="${ask.n}"><b class="m">${num(ask.n)}</b> <small>${BT.of(ask.max)}</small></span>
-        <button type="button" data-step="1" aria-label="${BT.more}" ${ask.n >= ask.max ? 'disabled' : ''}>+</button>
-        <button type="button" class="sx-max" data-act="max">${BT.all}</button>
-      </div>
-      <div class="sx-answer"><button type="button" class="sx-btn" data-act="cancel">${BT.cancel}</button><button type="button" class="sw-go" data-act="move">${BT.move(ask.n)}</button></div>
-    </div></div>`;
-  }
+  const dialog = () => (ask ? qtyDialog(pic(ask.id), nameOf(ask.id), ask.n, ask.max) : '');
 
   const key = (k: string, label: string) => `<span><kbd>${k}</kbd> ${label}</span>`;
 
@@ -258,31 +291,21 @@ function createStashWindow(d: StashDeps) {
   }
   const countOf = (side: Side, id: ResourceId) => all(side).find(([x]) => x === id)?.[1] ?? 0;
 
-  /** счётчик меняется на месте: кнопку под пальцем нельзя перерисовывать, пока её держат */
   function setCount(n: number) {
     if (!ask) return;
     ask.n = Math.max(1, Math.min(ask.max, n));
-    const q = box.querySelector('.sx-count [role="spinbutton"]')!;
-    q.setAttribute('aria-valuenow', String(ask.n));
-    q.querySelector('b')!.textContent = num(ask.n);
-    box.querySelector('[data-act="move"]')!.textContent = BT.move(ask.n);
-    box.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = ask.n <= 1;
-    box.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = ask.n >= ask.max;
+    paintQty(box, ask.n, ask.max);
   }
 
   // ---------- мышь и касания ----------
-  let wait = 0, repeat = 0, held = false;
+  const steps = holdRepeat();
   /** ПК: вещь под мышью; ghost появляется, когда её потянули */
   let drag: { side: Side; id: ResourceId; x: number; y: number; cell: HTMLElement; ghost?: HTMLElement } | null = null;
   /** после перетаскивания и Ctrl+клика на Mac браузер не должен открыть «сколько» */
   let swallow = false;
   /** окно открывает тап по двору: его же click прилетает уже в окно — считаем только нажатия, начатые внутри */
   let armed = false;
-  const release = () => {
-    clearTimeout(wait);
-    clearInterval(repeat);
-    loop('ui_count', false);
-  };
+  const release = () => steps.stop();
   const dropSide = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drop]')?.dataset.drop;
   function endDrag() {
     drag?.ghost?.remove();
@@ -294,19 +317,14 @@ function createStashWindow(d: StashDeps) {
   box.addEventListener('pointerdown', (e) => {
     const t = e.target as HTMLElement;
     armed = true;
-    held = false;
+    steps.held = false;
     swallow = false;
     release();
     if (e.button !== 0) return;
     const step = t.closest<HTMLElement>('[data-step]');
     if (step) {
       const dir = Number(step.dataset.step) * 5;
-      wait = window.setTimeout(() => {
-        held = true;
-        loop('ui_count', true);
-        setCount((ask?.n ?? 0) + dir);
-        repeat = window.setInterval(() => setCount((ask?.n ?? 0) + dir), 200);
-      }, 450);
+      steps.start(() => setCount((ask?.n ?? 0) + dir));
       return;
     }
     const c = t.closest<HTMLElement>('.sw-cell');
@@ -382,8 +400,8 @@ function createStashWindow(d: StashDeps) {
     const { tab: tb, sort: so, step, act, side, id, all: every } = b.dataset;
     if (step) {
       // после удержания отпускание даёт ещё один click — его не считаем
-      if (!held || e.detail === 0) setCount((ask?.n ?? 0) + Number(step));
-      held = false;
+      if (!steps.held || e.detail === 0) setCount((ask?.n ?? 0) + Number(step));
+      steps.held = false;
       return;
     }
     if (id) {

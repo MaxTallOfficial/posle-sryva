@@ -46,9 +46,23 @@
 @keyframes lt-fl { from { filter: brightness(2); } to { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .lt-scan, .sw .sw-cell.lt-fl { animation: none; } }
 
-/* тянуть вещь объекта можно вбок, к рюкзаку; вверх-вниз список листается */
-.sw .lt-obj .sw-cell { touch-action: pan-y; }
-.so-loot .lt-bag.sx-target { outline: 2px dashed rgba(232, 242, 60, .5); outline-offset: -4px; }
+/* тянуть вещь можно вбок, к другой половине; вверх-вниз список листается. Удержание — «сколько», а не меню браузера */
+.sw.so-loot .sx-grid .sw-cell { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.so-loot .sx-side.sx-target { outline: 2px dashed rgba(232, 242, 60, .5); outline-offset: -4px; }
+
+/* ---------- обмен при полном рюкзаке (C_s_loot_full) ---------- */
+.lt-q { font-size: var(--t15); line-height: 21px; font-weight: 600; }
+.so .lt-where { font-size: var(--t13); line-height: 19px; color: var(--ui-muted); }
+.lt-swap .sx-answer { margin-top: 8px; }
+.sw.so-loot .lt-swap .sx-answer > * { height: 48px; }
+.sw.so-loot .lt-swap .sx-answer .sw-go { flex: 1.4; }
+/* с вопросом под сеткой два ряда объекта остаются видны */
+.so-loot.sx:not(.pc) .lt-foot.lt-trade { padding-bottom: 8px; }
+.so-loot.sx:not(.pc) .lt-trade .lt-q { line-height: 19px; }
+.so-loot.sx:not(.pc) .lt-trade .lt-where { line-height: 17px; }
+.so-loot.sx:not(.pc) .lt-trade .sx-answer { margin-top: 6px; }
+.so-loot.sx:not(.pc) .lt-obj:has(.lt-trade) .sx-view { padding-top: 4px; padding-bottom: 4px; }
+.so-loot.sx.pc .lt-foot.lt-trade { padding-top: 0; padding-bottom: 8px; }
 
 /* ПКМ «Подробнее» */
 .lt-tip { position: absolute; z-index: 9; max-width: 260px; padding: 8px 12px; pointer-events: none; font-size: var(--t14);
@@ -60,7 +74,7 @@
 .lt-near { position: absolute; inset: 0; z-index: 9; pointer-events: none; box-shadow: inset 0 0 0 2px var(--ui-red), inset 0 0 28px rgba(255, 90, 95, .35); }
 .lt-alert { position: absolute; left: 50%; top: 8px; z-index: 8; transform: translateX(-50%); height: 36px; padding: 0 16px; display: flex; align-items: center; white-space: nowrap;
   background: var(--ui-dialog); box-shadow: inset 0 0 0 1px var(--ui-red), 0 8px 20px rgba(0, 0, 0, .5); }
-.so.so-loot .sh-attack { z-index: 10; }
+.so.so-loot .sh-attack { z-index: 11; } /* круг доступен и поверх «сколько» */
 .so.so-loot [hidden] { display: none; }
 
 /* ---------- «Рюкзак»: находки и карточка вещи (C_s_loot_bag: слева пять ячеек по 60) ---------- */
@@ -75,6 +89,15 @@
 .so-loot.sx .lt-card .lt-foot { padding: 0 20px 20px; }
 .sw .lt-card .sw-go { width: 100%; }
 .so .lt-none { margin: auto; padding: 16px; color: var(--ui-muted); }
+
+/* узкий ПК (1024×768): поля половин ужаты, в сетке пять колонок, как в макете */
+@media (max-width: 1250px) {
+  .so-loot.sx.pc .sx-main { gap: 32px; }
+  .so-loot.sx.pc .sx-scroll { margin-left: 14px; margin-right: 14px; }
+  .so-loot.sx.pc .sx-grid { column-gap: 10px; }
+  .so-loot.sx.pc .sx-head { margin-left: 24px; margin-right: 24px; }
+  .so-loot.sx.pc .lt-foot { padding-left: 24px; padding-right: 24px; }
+}
 
 /* узкий телефон (740×360): четыре ячейки в ряд остаются */
 @media (max-width: 830px) {
@@ -92,5 +115,7 @@
   .so-loot.sx:not(.pc) .sx-view { padding-top: 4px; padding-bottom: 4px; }
   .so-loot.sx:not(.pc) .lt-foot { padding-bottom: 8px; }
   .so-loot.sx:not(.pc) .lt-line { height: 17px; margin-bottom: 4px; }
+  .so-loot.sx:not(.pc) .lt-q { font-size: var(--t14); line-height: 18px; }
+  .so-loot.sx:not(.pc) .lt-where { line-height: 17px; }
   .so-loot.sx:not(.pc) .lt-card .sx-head { margin-top: 12px; margin-bottom: 0; }
 }
