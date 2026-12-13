@@ -36,6 +36,7 @@ import { Outline } from './outline';
 import { Workbench } from './workbench';
 import { toonFromGltf } from './toon';
 import { createHud } from './ui/hud';
+import { initAudio, play } from './audio';
 import { createMenu, startHint } from './ui/help';
 import { createSettings } from './ui/settings';
 import { fps, onPrefs, prefs, quality } from './ui/prefs';
@@ -1162,6 +1163,7 @@ document.getElementById('play')!.addEventListener('click', async () => {
   document.body.classList.add('started');
   startHint(hud.root);
   offerGift();
+  void initAudio().then(() => Promise.all([play('amb_home_day'), play('mus_home_day')])).catch((e) => console.warn('[audio]', e));
   // На iPhone полноэкранного режима во вкладке нет: на весь экран игра открывается с иконки.
   const el = document.documentElement;
   if (el.requestFullscreen && !window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
