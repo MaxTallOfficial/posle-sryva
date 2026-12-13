@@ -7,7 +7,7 @@ import os, re, json, glob
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 DOCS = os.path.join(ROOT, 'design', 'Промпты моделей')
-SRC = os.path.join(DOCS, 'Осталось')
+SRC = os.path.join(DOCS, '_Архив (устарело)', 'Осталось')
 OUT = os.path.join(DOCS, 'Nano Banana')
 T = 'art/concept/tripo/'
 # Образцы стиля (решение 2026-12-08): топор и верстак 1 — первые удачные картинки; лист из девяти вещей Gemini вставлял в картинку.

@@ -52,6 +52,12 @@
   "from": "tripo",
   "reason": "выкинутый вариант из Tripo Studio"
  },
+ "art/concept/tripo/sawmill_2/brak/old_2026-12-09_6f8ceb10.png": {
+  "date": "2026-12-09",
+  "from": "history",
+  "oid": "6f8ceb1003cf5bc969572aa4e816a59fc1a8abab60e7c7b40c7ad620a87f56f7",
+  "reason": "прежняя версия, заменена: Лесопилка 2: новая картинка пользователя (один вид в изометрии), увеличена до 4096 в Tripo"
+ },
  "art/concept/tripo/tool_pick_1/brak/tripo_1.jpg": {
   "date": "2026-12-08",
   "from": "tripo",
@@ -119,6 +125,30 @@
   "from": "history",
   "oid": "a5be45d1aec07311dbebc1c098e0d50337788fdee4fac30128187fc3078757db",
   "reason": "прежняя версия, заменена: Верстак: щит с инструментами на всех уровнях, улучшения по тому, что открывает уровень (зо"
+ },
+ "art/concept/tripo/workbench_2/brak/old_2026-12-09_3c163408.png": {
+  "date": "2026-12-09",
+  "from": "history",
+  "oid": "3c163408dddcb87e7a1a22a6db78a19d2b13d20b511ab150a7b6bdbaa9cb40c0",
+  "reason": "прежняя версия, заменена: Верстак 2: лист из 4 видов в 4K (апскейл Tripo, 4096 × 2720)"
+ },
+ "art/concept/tripo/workbench_2/brak/old_2026-12-09_803d6c28.png": {
+  "date": "2026-12-09",
+  "from": "history",
+  "oid": "803d6c28f2d828e77074b07aac780a4c37f64ff31559f6069e7772ab2c395411",
+  "reason": "прежняя версия, заменена: Верстак 2: лист пользователя из 4 видов, 3D по 4 видам (HD v3.5, 2K, 40 кр.); прошлая моде"
+ },
+ "art/concept/tripo/workbench_2/brak/old_2026-12-09_effad35e.png": {
+  "date": "2026-12-09",
+  "from": "history",
+  "oid": "effad35ea8a5e7c0a1ada3b076fd15cb11c8486ed073cb0a266fbd1a64f7f2a5",
+  "reason": "прежняя версия, заменена: Верстак 2: 3D из одной картинки пользователя в изометрии (нарисована от рендера верстака 1"
+ },
+ "art/concept/tripo/workbench_2/brak/old_2026-12-09_f4487bad.png": {
+  "date": "2026-12-09",
+  "from": "history",
+  "oid": "f4487badd642dd240c870ec8de3b3d519459f2550e32afa1248285d89e51a7ae",
+  "reason": "прежняя версия, заменена: Верстак 2: новый лист пользователя (4 вида чуть сверху, апскейл до 4K, 10 кр.) и 3D по 4 в"
  },
  "art/concept/tripo/workbench_2/brak/tripo_1.jpg": {
   "date": "2026-12-08",

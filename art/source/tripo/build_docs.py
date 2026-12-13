@@ -224,7 +224,7 @@ def icon_prompt(o):
     """2D-значок вместо изометрии для Tripo."""
     t = o['tones']
     s = ['ONE image: ONE inventory icon of a game item, painted to match icons rendered from the game\'s 3D models. Square image, highest resolution, '
-         'the item whole and centred, filling about four fifths of the picture. View: three-quarters from the front-LEFT, seen from about 35 degrees above, '
+         'the item whole and centred, filling about four fifths of the picture. View: three-quarters, the front facing the lower left and the right side facing the lower right, seen from about 35 degrees above, '
          'no perspective. Plain flat light grey background that is easy to cut out, soft even light from the upper left, no cast shadow, no ground, no frame, no text. '
          'The silhouette must be clear and unique when the icon is small.', '', REF, '',
          f'THE ITEM: {wood(o["what_en"]).rstrip(".")}.']

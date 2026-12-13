@@ -2,7 +2,7 @@
 Бесшовность: смесь плитки и её сдвига на полпериода; у краёв берётся сдвиг (он склеен по краю), в центре — оригинал."""
 import bpy, numpy as np, os
 
-D = '/private/tmp/claude-501/s/218699006980/scratchpad/gem2'
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw', 'items')
 OUT = D + '/tiles'
 # лист: [(имя, (обрезка сверху, снизу, слева, справа)) для TL, TR, BL, BR]
 SHEETS = {

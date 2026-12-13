@@ -21,7 +21,7 @@
 - Blender: Steam/…/Blender.app/Contents/MacOS/Blender -b … --python …; перед стартом pgrep Blender пуст.
 - Скачивание: fetch.py (curl --range 0-); задача Tripo «submit» не зависла раньше 15 минут по реальному запросу.
 - offload.py push "сообщение" файлы (без отдельного free); gen.py set / gen.py blender ID "что правили".
-- Сайт ассетов: tools/assets_site/build.py, check.py (артефакт 4a6bde8c-ab1e-44fb-8ade-30475221d6b4) — не обновлялся после последних пачек.
+- Сайт ассетов: tools/assets_site/build.py, check.py (артефакт dfe38517-0eef-4b23-8add-73ddcb5c0415) — не обновлялся после последних пачек.
 
 ## Открытые вопросы
 - Сказать Оркестратору: помещается ли cleaner глубиной 5,94 м на участок станции.

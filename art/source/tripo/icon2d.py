@@ -5,7 +5,10 @@
 Общее правило для build_docs.py и сайта ассетов (tools/assets_site/build.py).
 """
 ICON_PRE = ('res_', 'col_', 'part_', 'token_', 'bat_', 'core_', 'card_', 'kit_', 'med_', 'food_', 'ammo_')
-ICON_IDS = {'credit_chip', 'fuel_can', 'parcel', 'note', 'rent_tag'}
+ICON_IDS = {'credit_chip', 'fuel_can', 'parcel', 'note', 'rent_tag', 'key_core',
+            'seed_potato', 'seed_carrot', 'dye_raspberry', 'bp_fragment', 'ar_cloth_helm', 'ar_cloth_body',
+            'ar_cloth_boots', 'ar_iron_helm', 'ar_iron_body', 'ar_iron_boots', 'cl_cap', 'cl_beanie',
+            'cl_overalls', 'cl_travel_cloak', 'cl_travel_pants', 'cl_travel_boots'}
 SIMPLE_PRE = ('med_', 'bat_', 'card_')
 
 

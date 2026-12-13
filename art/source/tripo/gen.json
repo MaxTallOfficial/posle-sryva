@@ -18,6 +18,28 @@
   "credits": 0,
   "note": "Сделано в Blender без Tripo: art/source/ammo_scrap/build_ammo_scrap.py. Цвет стенки банки снят с четырёх видов картинки (can_panorama.py → цилиндрическая развёртка) и запечён свечением; 9 патронов и внутренность — запекание со светом с подробной копии. Банка 64 сегмента, гильзы и пули 10; одна карта 1024."
  },
+ "android_commander": {
+  "task": "01a26b55-ac88-772d-b3b0-18b74a9423cb",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 14762,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "assault_android": {
+  "task": "01a26b55-a10c-75c3-973e-fb3be6ec0044",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9940,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "assembly_rig_1": {
   "src": "ledger",
   "task": "01a251c1-5e9c-76b1-baef-a1906f28af77",
@@ -62,6 +84,94 @@
   "credits": 65,
   "date": "2026-12-11"
  },
+ "assembly_rig_5": {
+  "task": "01a26b47-4291-7027-93bd-61fa3404ae9e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 13648,
+  "credits": 65,
+  "date": "2026-12-13"
+ },
+ "att_cutter_1": {
+  "task": "01a26b5d-7917-7c24-9333-e9295178f2d3",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3946,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "att_cutter_3": {
+  "task": "01a26e70-a802-7a81-a185-e47ddfa5b058",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "att_detector_2": {
+  "task": "01a26e70-9ec6-7922-964e-ee2d02010643",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "att_detector_3": {
+  "task": "01a26e70-a315-71d9-a228-b160b79a9a1a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4800,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "att_platform_1": {
+  "task": "01a26e70-905d-70bb-9b7f-e7debe8150fb",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "att_platform_2": {
+  "task": "01a26e70-9600-782b-b394-6d771e04bd45",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "att_platform_3": {
+  "task": "01a26e70-9a45-729b-b4ed-676df8f3fc89",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "att_rockdrill_1": {
   "task": "01a260de-a7d2-7ddb-bba5-5918b7a42c2a",
   "route": "image",
@@ -85,6 +195,17 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "правки в Blender: узлы, точки, дыры"
+ },
+ "att_tiller_1": {
+  "task": "01a26b5d-7373-7029-8231-63a411207fdf",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3956,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "bat_lead": {
   "src": "ledger",
@@ -117,6 +238,17 @@
   "credits": 40,
   "date": "2026-12-09"
  },
+ "bed_border": {
+  "task": "01a26b47-2cff-7b1b-9b62-bb65d28237f8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2258,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "bobber": {
   "task": "01a25f09-186d-75c3-a327-52a5152c566a",
   "route": "image",
@@ -141,6 +273,83 @@
   "date": "2026-12-11",
   "blender": "2026-12-11: bobber_2_fix.py — корпус 4 см, антенна 0,5 см; низ перекрашен в белый, верх — в оранжевый с ровной границей (bobber_2_base.jpg); точка line; 1990 тр."
  },
+ "boss_loader": {
+  "task": "01a26b55-b091-717f-873e-7528c9d5a26e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 19516,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boss_strider": {
+  "task": "01a26b55-bbfc-7dca-b12f-4ec2d23df64c",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 19656,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boss_swarm_core": {
+  "task": "01a26b55-bfdd-7185-b2da-ae2ca85e75a8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 19748,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boss_swarm_drone": {
+  "task": "01a26b5c-843c-78d7-ae7d-18441724755c",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 770,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boss_swarm_heart": {
+  "task": "01a26b5c-7f66-76df-b826-c5a3231524f1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1470,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boss_transformer": {
+  "task": "01a26b55-b468-7e5e-abf0-ce133b5f4ebe",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 19514,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boss_transformer_coil": {
+  "task": "01a26b55-b7fc-72f7-a23a-e5422a1b8b3f",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3802,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "boss_warden": {
   "task": "01a25f66-896e-7a00-89bc-d406f7bfe21c",
   "route": "image",
@@ -152,6 +361,28 @@
   "credits": 40,
   "date": "2026-12-10"
  },
+ "boulder": {
+  "task": "01a26b40-d094-7c96-a2b3-65878c0696ce",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 598,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "boulder_small": {
+  "task": "01a26b40-ca58-70cc-8c29-6d6cfc78ed50",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 588,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "branches_pile": {
   "src": "ledger",
   "task": "01a254d0-ccd3-7e18-9f96-070e880394ba",
@@ -160,6 +391,17 @@
   "credits": 40,
   "date": "2026-12-08",
   "blender": "2026-12-10 («много полигонов»): 3 808 → 1 500 (decimate.py)"
+ },
+ "bridge_ravine_broken": {
+  "task": "01a26b64-bc6c-7dc0-a8bb-10b04c4bf031",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 8610,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "bunker_alarm": {
   "task": "01a2616c-66b5-76d3-a0c2-398eec3755dd",
@@ -233,6 +475,17 @@
   "date": "2026-12-12",
   "blender": "построен заново по записи: блок вдоль балки в пазу, створки gate_l/gate_r, рельсы, пульт; 5552 тр."
  },
+ "bunker_entrance_1": {
+  "task": "01a26e76-3014-727e-a499-c2b20f142c96",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "bunker_lamp": {
   "task": "01a2616c-6302-7403-be81-cf453fb4dad8",
   "route": "image",
@@ -269,6 +522,17 @@
   "date": "2026-12-11",
   "blender": "Blender: плита и плитка заново, текстура с картинки, 4 плитки сбиты; 960 тр."
  },
+ "cable_drum": {
+  "task": "01a26b40-ddfa-7612-85b2-d2cc5e3dd72e",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2352,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "campfire": {
   "src": "ledger",
   "task": "01a25469-e696-72ce-877d-c13d2f9d9173",
@@ -289,6 +553,28 @@
   "credits": 40,
   "date": "2026-12-09"
  },
+ "card_reader_1": {
+  "task": "01a26e70-8cd2-74b2-9562-27bf696a5ac1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1500,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "cellar_village": {
+  "task": "01a26b64-cd36-7248-9950-e9fdea42c977",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9734,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "chemlab": {
   "task": "01a26112-45ba-7eab-a5e2-742ecea5847c",
   "route": "image",
@@ -300,6 +586,17 @@
   "credits": 40,
   "date": "2026-12-11",
   "blender": "Blender: будка заново по раскладке (блоки, крыша 3,5, витрина и стеклянная дверь внутрь, стол с 5 колбами, труба до 5,0), куб Tripo (зеркало целой половины) на основании с топкой и потёками, бочка Tripo, медная труба, змеевик, носик, стеллаж; узлы door, steam, bubble_1–5, drip; 8208 тр."
+ },
+ "chest_secret": {
+  "task": "01a26b64-b831-7e0b-9203-85234062306f",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4340,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "cleaner": {
   "task": "01a25f66-858a-74f8-bb7c-2fcfaa6f1eaa",
@@ -347,6 +644,17 @@
   "faces": 2000,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "concrete_block": {
+  "task": "01a26b6d-53d4-7bde-b4b2-7a1cf5a1e400",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 600,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "concrete_block_s2": {
   "src": "studio",
@@ -401,6 +709,105 @@
   "date": "2026-12-10",
   "blender": "узлы Wheel_FL/FR/RL/RR (колёса цилиндрами), Arm_L/Arm_R (руки прямо, зазор 3,5 см), Lid (петля слева); решётка на спине; courier_fix.py; 2026-12-12: упрощено в скрипте до 9942 тр. (decimate_to)"
  },
+ "cowshed_old": {
+  "task": "01a26b64-d6a1-71fd-b9e1-fcc6c1a60cd4",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9748,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_carrot_ripe": {
+  "task": "01a26b5d-8387-7e2c-bbac-fc51831a8150",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1924,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_carrot_s1": {
+  "task": "01a26b5d-7cf9-7b2a-9c42-60f511eb34ad",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 790,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_flax_ripe": {
+  "task": "01a26b5d-8e69-79b5-bd1a-800e5b1b3800",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1850,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_flax_s1": {
+  "task": "01a26b5d-8a73-7d34-8147-642b5002f83b",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 794,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_potato_ripe": {
+  "task": "01a26b40-d549-734e-9937-84e0a59d6242",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1958,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_potato_s1": {
+  "task": "01a26b6d-592c-7ed3-98d3-24c44814c528",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 800,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "crop_potato_s3": {
+  "task": "01a26e76-34c3-7b67-a04b-2af36910bf47",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "dam": {
+  "task": "01a26e70-b75a-7cf0-b676-d10e99643bee",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "deadwood_a": {
   "src": "ledger",
   "task": "01a254d0-d8a9-7eba-814b-e98ac47be8c1",
@@ -419,6 +826,120 @@
   "faces": 1400,
   "credits": 40,
   "date": "2026-12-09"
+ },
+ "deco_rubbish_a": {
+  "task": "01a26b64-a5ee-782d-9fcc-0cc10db1c46f",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2478,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "deco_rubbish_b": {
+  "task": "01a26b64-a9d2-71ff-a218-878a4d42471e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2792,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "deco_rubbish_c": {
+  "task": "01a26aa1-7ea1-70f7-a079-16f9edb6ec98",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "резина пяти шин перекрашена в пыльно-серый, бурая грязь оставлена; высота стопки 0,8 м; deco_rubbish_c_fix.py"
+ },
+ "deco_rubbish_d": {
+  "task": "01a26b64-adc3-7004-b411-edeb7c3fde8a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2978,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "delivery_drone": {
+  "task": "01a26b51-f72f-73e9-96b3-048fa4ac2b60",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1450,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "drill_walker": {
+  "task": "01a26b55-a8fe-7b51-a36f-291f2f6873f6",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9824,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "dump_ev": {
+  "task": "01a26aa1-71d0-78c6-a929-67f14c6f63f5",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "растянут до 4 × 1,8 × 1,5 м; два задних боковых окна закрыты крышками вровень с кузовом в цвет панели; точка hit; dump_ev_fix.py"
+ },
+ "dump_van": {
+  "task": "01a26aa1-688b-7ea8-947c-ebecbbe88022",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2800,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "растянут по осям до 5 × 2 × 2,3 м; в лобовом проёме всё залито тёмным #3C322D и за рамой поставлена ровная тёмная перегородка (руль был слит с кузовом); точка hit; dump_van_fix.py"
+ },
+ "dump_wheels": {
+  "task": "01a26aa1-7885-7269-ab94-3b82b0bbab3c",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "повёрнут фасадом, равномерный масштаб до ширины 3 м, точка hit; finish.py"
+ },
+ "ev_charger": {
+  "task": "01a26b69-306e-7079-81e7-178fb4871c93",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3554,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "fence_junkyard": {
   "task": "01a2616d-724a-77c2-afba-6e9daed3ff92",
@@ -455,6 +976,17 @@
   "date": "2026-12-09",
   "blender": "по замечаниям пользователя 2026-12-09 («две наклонённые доски друг за другом», «у доски сбоку виден артефакт»): обе наклонные доски и обрывки у жердей удалены, на месте передней — ровная доска; текстура — вид спереди с картинки, бока и торцы берут полоску у края, фон картинки обходится (fence_board.py, front_view.png)"
  },
+ "fence_picket": {
+  "task": "01a26b40-e556-7bb2-a8f4-56fad21de4cc",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 472,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "firewood_stack": {
   "task": "01a2579a-a116-7d1e-ad1e-60b2ad5b1933",
   "route": "image",
@@ -487,6 +1019,17 @@
   "date": "2026-12-09",
   "blender": "по замечанию пользователя 2026-12-09 («наковальню, сейчас её форма не соответствует»): кривая наковальня удалена, новая построена по силуэту с картинки (рог, шейка, тело, пятка, перехват, ноги с аркой), текстура — вырезка картинки; дыра в пне закрыта срезом (forge_anvil.py, anvil_view.png)"
  },
+ "forklift": {
+  "task": "01a26b51-ee7d-7840-aafd-adfd81638863",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9704,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "garage_1": {
   "task": "01a26126-1e03-70db-964a-7689ed8d1577",
   "route": "image",
@@ -499,6 +1042,17 @@
   "date": "2026-12-11",
   "blender": "2026-12-11: garage_1_fix.py — собран заново из простых тел, фактуры с картинки; 3492 тр."
  },
+ "garage_2": {
+  "task": "01a26b32-2c58-714c-bd33-35e2590716c4",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-13"
+ },
  "gate_junk_road": {
   "task": "01a26176-9baa-7f29-9d5a-ee151ab78dc2",
   "route": "image",
@@ -510,6 +1064,28 @@
   "credits": 40,
   "date": "2026-12-11",
   "blender": "2026-12-11: gate_junk_road_fix.py — собраны заново (столбы, створка leaf на петлях, use/snap_l/snap_r); 428 тр."
+ },
+ "gate_main": {
+  "task": "01a26b40-ea08-7993-80a9-75cb2b70ed2a",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 550,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "geode": {
+  "task": "01a26b51-ea8a-7c5d-95bb-2063dc866fe8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1930,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "guard_dog": {
   "task": "01a25f66-6cc0-7402-b3c2-a25a0d3f46ed",
@@ -628,6 +1204,17 @@
   "date": "2026-12-08",
   "blender": "2026-12-10 («барабан должен откидываться вбок: достроить ось и рамку»): слитый с рамкой барабан снят, новый барабан с шестью каморами, шомполом и откидным рычагом — узел drum на оси качания вдоль ствола (x 0,014; z 0,056), поворот до 90° выводит его влево (zip_revolver_drum.py)"
  },
+ "heavy_exoskeleton": {
+  "task": "01a26b52-0506-78b2-9345-b97dc10c6005",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 14396,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "hero_female": {
   "src": "ledger",
   "task": "01a2542b-3d64-749e-ad28-b4552c688c48",
@@ -646,6 +1233,39 @@
   "date": "2026-12-08",
   "blender": "по заявке пользователя 2026-12-09 («Много полигонов. Облегчи в блендере модельку»): сетка ~17 900 → 10 000 треугольников, голова сбережена весом кости Head, веса 65 костей сохранены, цвет и нормали запечены со старой сетки в 2048 (hero_lod.py); кости прежние — клипы anim/ подходят"
  },
+ "house_module": {
+  "task": "01a26b64-c494-7227-b117-313e51fc51c9",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 8494,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "house_village": {
+  "task": "01a26b64-c8f8-7800-a9a8-a1a6d58d09fb",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9166,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "hut_watchman": {
+  "task": "01a26b69-3975-762e-85a8-6905f7688977",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 8664,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "kitchen": {
   "task": "01a257ae-d4db-7c03-b39c-babcc496cab7",
   "route": "views",
@@ -657,6 +1277,17 @@
   "credits": 40,
   "date": "2026-12-09",
   "blender": "по замечанию пользователя 2026-12-09 («стол наклонило, у чайника второй носик, у кастрюли лишние 2 ручки»): стол повёрнут на 7,4° вокруг переднего края; чайник построен заново (корпус с крышкой, дужка, один носик справа); у кастрюли новая оболочка стенки и бортика, передняя и задняя ручки убраны, ушки по бокам; текстура — с картинки (kitchen_fix.py, pots_view.png); 2026-12-10 («у плиты нет топки»): чугунные дверцы топки и поддувала под чайником, узлы firebox и firebox_door (петли), точка fire; развёрнуто 2006 вывернутых граней — дыры в фасаде при отсечении задних граней (kitchen_firebox.py); 2026-12-10 («стол всё равно кривой», «деформировал кастрюлю»): старая столешница, царга, кастрюли, нижняя доска и обе стойки полки сняты (их перекосила правка 2026-12-09) и построены заново ровными: плита-дверь с её же рисунком (door_top.png), царга, ножки дотянуты, две одинаковые эмалевые кастрюли с крышками и ушками; у печи нет правого торца (на картинке закрыт столом) — кирпичная стенка, накладка на рваный край фасада и чугунная кромка плиты с текстурой той же печи (kitchen_table.py, kitchen_door_tex.py, kitchen_stove_tex.py); 10 649 треугольников; 2026-12-10 (замечания «кастрюли без текстур, стол другого оттенка и недоделан, модель дырявая, ножки стола, граница стола странной формы»): стол построен заново целиком — дверь 1,34 × 1,58 × 0,12 м с ровным рисунком в цвет картинки, торцы и четыре ножки 0,20 м до земли и царга — дерево с картинки (table_door/leg/edge.png); ножки Tripo, обрывки царги и брус к полке убраны; кастрюли — UV и атлас эмали с картинки (pot_enamel.png); обе доски полки заменены ровными; осколки у левой стойки полки и сквозь торец печи убраны, задний правый угол печи закрыт кладкой (kitchen_table_tex.py, kitchen_table2.py); 9 995 треугольников"
+ },
+ "log_fallen_birch": {
+  "task": "01a26b40-c5cd-739c-89c9-8791d506d79b",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4314,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "log_fallen_pine": {
   "src": "ledger",
@@ -691,6 +1322,18 @@
   "date": "2026-12-10",
   "blender": "loom2_fix.py: поворот −90°, глубина 3,0 м (2,58 × 3,0 × 2,37); ремизки — внутренние стойки половинок сняты, зазор закрыт копией куска рам: две рамы во всю ширину; средний вал опущен на 0,25 м — наполовину в масле; кабель мотора в помост; узлы heddles и rollers отдельными мешами (батан не выделен). 14 601 треугольник.; 2026-12-10 (замечание «Весь дырявый»): loom2_rebuild.py — помост заново (12 досок с фаской, 3 лаги, верх с родного рисунка досок); ванна заново сплошной коробкой из чёрной стали с отбортовкой, масло ровной гладью на 0,87, 4 ножки, золотая пластина за ванной и битая левая стойка валов сняты, левая стойка-щека заново; основа ровным слоем нитей; узел heddles заново (две стальные ремизки во всю ширину, глазки на уровне основы); новый узел batan (брус с бердом); узел rollers заново (3 вала r 0,11 с торцами и осями, средний наполовину в масле); кабель на атласе в помост; бахрома, обрывки, 510 осколков и обломок в воздухе сняты. 10 255 треугольников"
  },
+ "loot_boxes": {
+  "task": "01a26ae3-057d-764f-b451-046e4187027c",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "loot_boxes_fix.py: по fix_ru, подвижные узлы отделены, выгружено в art/export (2026-12-12)"
+ },
  "loot_container": {
   "task": "01a25ef5-4a9e-7717-b9aa-13ff1aa42506",
   "route": "image",
@@ -702,6 +1345,30 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "2026-12-10 (узлы): loot_container_fix.py — створки door_l/door_r на петлях у наружных кромок торца (до 180°), за ними тёмная закрытая полость 5,7 м; глухой торец перекрашен с картинки; 6112 тр."
+ },
+ "loot_fusebox": {
+  "task": "01a26ae2-fe23-7693-a18b-a745a9a76b01",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "loot_fusebox_fix.py: по fix_ru, подвижные узлы отделены, выгружено в art/export (2026-12-12)"
+ },
+ "loot_locker": {
+  "task": "01a26ae3-0e11-75fc-8a20-3faf64484cb3",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4400,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "loot_locker_fix.py: по fix_ru, подвижные узлы отделены, выгружено в art/export (2026-12-12)"
  },
  "loot_stash": {
   "task": "01a25ef5-4f73-7afc-b465-23f3701b75a6",
@@ -726,6 +1393,18 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "задняя стенка перекрашена с картинки"
+ },
+ "loot_trailer": {
+  "task": "01a26ae3-09b3-791f-9773-c488cb221ac0",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 8000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "loot_trailer_fix.py: по fix_ru, подвижные узлы отделены, выгружено в art/export (2026-12-12)"
  },
  "loot_wardrobe": {
   "task": "01a25ef5-3dd5-7923-83ab-41dd2316099b",
@@ -783,6 +1462,39 @@
   "date": "2026-12-11",
   "blender": "Blender: собран по раскладке 4×4×7 — башня светлой стали заново (2,4 → рама 1,8 на 5,8, раскосы, передняя нижняя панель открыта), шкив Ø1,0 на стойках (верх 7,0), будка 1,2×1,4×2,3 тёмная с прорезью, лебёдка осью спереди назад, трос общей касательной снаружи башни, борт ствола с обшивкой и лестницей, жёлоб на стойках переднего борта (1,5→0,6), ящик из досок, воздуховод 0,3 на 0,4 за задними ногами; от Tripo бадья (новая дужка) и вентилятор на земле; узлы sheave, winch, bucket, rope, chute, ore_fill; 13644 тр."
  },
+ "mine_headframe_3": {
+  "task": "01a26b32-3840-74fd-b2ca-7025fd264864",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-13"
+ },
+ "mower": {
+  "task": "01a26b50-8db2-718e-9d3b-72ea595e2f8f",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9870,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "mower_wreck": {
+  "task": "01a26b47-247e-7b32-a6f9-de8e28676646",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2706,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "night_hunter": {
   "task": "01a25f66-81f7-7cc5-9d6e-d9eff71e611e",
   "route": "image",
@@ -795,6 +1507,17 @@
   "date": "2026-12-10",
   "blender": "решётка с кабелями перенесена на спину коробом, боковые закрыты панелями; узлы HeadPivot (ось Z), Leg_L/Leg_R→Knee_*→Foot_*; night_hunter_fix.py; 2026-12-12: переписано — решётки остаются на обоих боках (решение 2026-12-11), короба на спине и панелей нет; силуэт Tripo (корпус 0,46, визор 0,64, 2,4 м); упрощено в скрипте до 9942 тр."
  },
+ "oil_press": {
+  "task": "01a26b47-30d6-722f-a709-db8befcf477a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10700,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "ore_incubator_1": {
   "task": "01a26150-9cc4-7897-af8a-55605967c825",
   "route": "image",
@@ -806,6 +1529,28 @@
   "credits": 65,
   "date": "2026-12-11",
   "blender": "2026-12-11: ore_incubator_1_fix.py — собран заново (две ванны, шины, провода дугой с изоляторами, плёнка film); 5378 тр."
+ },
+ "ore_incubator_2": {
+  "task": "01a26b32-300c-77b3-ae13-6db54465078a",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-13"
+ },
+ "ore_incubator_3": {
+  "task": "01a26b32-33c3-7cb3-9afa-cde5ac0af5a1",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "detailed",
+  "texture": "4K",
+  "faces": 15000,
+  "credits": 65,
+  "date": "2026-12-13"
  },
  "overseer_post": {
   "task": "01a25ef5-5700-79b5-a1ad-8296a296e047",
@@ -831,6 +1576,28 @@
   "date": "2026-12-10",
   "blender": "заплатка вперёд, глубина x0,72, две лямки заново узлом straps"
  },
+ "pack_dural": {
+  "task": "01a26b32-3c57-7568-b61d-3ba24f7de5bf",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "pack_ti": {
+  "task": "01a26b32-4083-75b1-8cb0-c095867515a0",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "pallets": {
   "task": "01a2579a-90bd-71cd-abbe-a5eefcd19443",
   "route": "views",
@@ -843,6 +1610,17 @@
   "date": "2026-12-09",
   "blender": "2026-12-10: собрана заново pallets_build.py — сетка Tripo была мятой кашей с просветами; два европоддона (доски, 9 шашек с синими торцами, поперечины), текстура из вырезок концепта, 976 треугольников, точка use"
  },
+ "parcel_locker": {
+  "task": "01a26b69-34b6-738c-99a0-6a4fb841babc",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3250,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "part_drive_1": {
   "src": "ledger",
   "task": "01a254c7-48d4-7d5e-a67b-d0fdeb704129",
@@ -850,6 +1628,72 @@
   "family": "hd",
   "credits": 40,
   "date": "2026-12-08"
+ },
+ "path_quarry_descent": {
+  "task": "01a26b64-c023-7998-ab16-20b21fae2e57",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9600,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "perimeter_gate": {
+  "task": "01a26e70-b25a-7817-8e44-ca8972e2091d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 12000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "pickup_log_birch": {
+  "task": "01a26b6d-6039-759b-939a-18f514e860d7",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "pickup_log_pine": {
+  "task": "01a26b40-f6e3-7262-9ea3-ff48869a8ddf",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1996,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "pickup_log_willow": {
+  "task": "01a26b47-3b73-7732-bc6f-d8307ce0d7c7",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1924,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "pickup_plank": {
+  "task": "01a26b47-28e5-778c-ad7c-9eff967e2fc4",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 750,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "pickup_scrap": {
   "task": "01a25ef5-335d-7e20-9b14-a120259d56e0",
@@ -862,6 +1706,17 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "2026-12-10 (первый отсмотр): чистая, правок нет; 1130 тр."
+ },
+ "pickup_stick": {
+  "task": "01a26b47-1eb4-76d0-8978-60aea3e4c9c7",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 734,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "pickup_stone": {
   "task": "01a25ef5-2c49-7a55-890e-2597cb966750",
@@ -899,6 +1754,28 @@
   "date": "2026-12-10",
   "blender": "высота 2,4, черви в банке узлом worms, fish_spot"
  },
+ "plot_marker": {
+  "task": "01a26b40-efff-7f3e-a0db-191ec2055487",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 476,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "power_battery_cabinet": {
+  "task": "01a26e76-285a-7784-9c4a-72eb33d40b9d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "rapeseed_sack": {
   "task": "01a2579a-a4ce-75f8-b725-ecd7b0fbc0dc",
   "route": "image",
@@ -921,6 +1798,39 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "основание 3×3,5, терминал 1,3 м по центру"
+ },
+ "repair_robot": {
+  "task": "01a26b51-fd9b-7871-bd2b-710f08f14591",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9612,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "res_pile_scrap": {
+  "task": "01a26b47-3f10-760e-854a-4a5bad3d5fd8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 4784,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "res_pile_stones": {
+  "task": "01a26b69-2078-7ae4-9c05-bf0f5e729358",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3790,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "ruin_annex": {
   "task": "01a257ae-e130-7f0a-ae81-f6e8b78a5007",
@@ -968,6 +1878,125 @@
   "date": "2026-12-10",
   "blender": "2026-12-10 (заказ сессии картинок, вариант «а»): крыша наклонена вниз к задней стороне — верх спереди 2,93 м, сзади 2,44 м, стойки и фермы подняты, станок не растянут; циклон поднят до 4,50 м по трубе (ноги удлинены), воздуховод проложен заново от кожуха вбок за край крыши и вверх в бок конуса, спуск от носика конуса в бочку; кусок правой балки построен заново (sawmill3_raise.py). Механика проверена: мотор осью спереди назад, ремень по задней стенке, бочка под конусом; 2026-12-10 (замечания: труба обрезана и в дырах, циклон поехал и дырявый, забор сверху не доделан, оптимизировать): циклон Tripo удалён, построен заново телом вращения (труба до 4,50 м, обечайка с клёпаным поясом, конус, спуск в новую открытую бочку, три ноги с распорками); воздуховод — одна цельная труба от кожуха в бок циклона с фланцами и хомутами, рваный передний патрубок под заглушкой, правая балка крыши заново; нижняя задняя ферма собрана целой (пояс, раскосы W, подкосы); текстура новых деталей — атлас из concept.png; Body упрощён (sawmill_3_cyclone.py); удалены 120 граней-игл и 59 граней островов-проволок (slivers.py, wires.py)"
  },
+ "scrap_appliances": {
+  "task": "01a26af5-6052-73c8-8b4c-260164d7492c",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "собрано заново с фактурой картинки: холодильник, узел fridge_door, печь, решётка, стиралка с наклоном"
+ },
+ "scrap_car": {
+  "task": "01a26af2-85c5-7680-bab4-b31da48bb98f",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2800,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "поворот +90, 4 м, стопки 0,18, кузов опущен, салон тёмный, точка hit"
+ },
+ "scrap_car_s2": {
+  "task": "01a26af3-4ca7-7dd0-a10f-5dc98a9ff1b0",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3200,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "как car; аккумулятор у лобового проёма, блок посреди отсека убран, пол салона ровный"
+ },
+ "scrap_car_s4": {
+  "task": "01a26af3-521e-78be-ab91-ae3af1f98f3a",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "рама собрана заново: швеллеры, 5 поперечин, лист пола, кирпичи"
+ },
+ "scrap_sheets_b": {
+  "task": "01a26af5-6550-718c-9f59-1da5ef56a529",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "собрано заново: 4 толстые и 3 тонкие трубы с открытыми торцами, 5 уголков"
+ },
+ "scrap_sheets_c": {
+  "task": "01a26af5-6e1b-724d-b4da-a370ae8db5fe",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "поворот -90, столбики и трубы заново без муфт, верх рулона светлее"
+ },
+ "scrap_truckcab": {
+  "task": "01a26af4-1d38-7b39-b34e-8d0e13235ab8",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "поворот +90, 2,4x2,2x2,2; задняя стенка с одним окном, фары дырами, жалюзи закрашены"
+ },
+ "scrap_truckcab_s2": {
+  "task": "01a26af4-22d0-731d-a30e-15a330172e7d",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3000,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "как truckcab; пол сплошным листом"
+ },
+ "scrap_truckcab_s4": {
+  "task": "01a26af5-5b2a-7961-9a8f-c316a1ded5ec",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 2500,
+  "credits": 40,
+  "date": "2026-12-12",
+  "blender": "рама собрана заново: два швеллера 0,3 и 4 поперечины"
+ },
+ "security_android": {
+  "task": "01a26b52-0179-7370-82bd-bf9b758e03e0",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 14648,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "security_drone": {
   "task": "01a260fb-7694-7094-8f9f-661e123efc59",
   "route": "image",
@@ -991,6 +2020,17 @@
   "credits": 40,
   "date": "2026-12-09",
   "blender": "2026-12-10 проверено («есть ли ремень от махового колеса к машинке»): ремень есть — от маховика машинки через столешницу к маховому колесу у правой станины, правок нет"
+ },
+ "sign_kitchen": {
+  "task": "01a26e70-ad2d-7172-86d6-df31e1d94f49",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 1000,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "smelter_1": {
   "task": "01a257b3-45d7-7d40-8ef5-f28becd47380",
@@ -1027,6 +2067,28 @@
   "credits": 65,
   "date": "2026-12-09",
   "blender": "загиб рельсов прижат к цилиндру в 15 см снаружи края крышки (было впритык); газоотвод разрезан по фланцу у трубы — колено отдельно от раструба (smelter3_fix.py). Файл получен экспортом GLB: model_url Tripo не отдавал; 2026-12-10 (замечания «тросик пропал и кривой; на чём держится лестница»): старые рваные тросы и шкив сняты, новый шкив с щеками и осью; лебёдка перенесена к подножию рельсов (y −1,535); два ровных натянутых троса через ручей шкива — к дужке бадьи (с гильзой) и к барабану лебёдки; головка рельсов поставлена на правый бык на две стойки с плитами, поперечиной и связью; 14 780 → decimate 13 949 (smelter3_rope_ladder.py)"
+ },
+ "solar_panel": {
+  "task": "01a26b69-3d5b-7000-9efb-c8a4260d7d75",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3404,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "spider_turret": {
+  "task": "01a26b55-a4f7-72d0-8326-b0697ef5b387",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9796,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "stash_box_1": {
   "task": "01a265db-12e4-79a6-8fa7-21eaa179b1f1",
@@ -1118,6 +2180,28 @@
   "date": "2026-12-08",
   "blender": "2026-12-10: finish.py — поворот −90° (дверь вперёд), ширина 4,0 м; storage_lower.py — высота 3,20 м (столбики 0,32, стены ~2,0, крыша ×0,73), створки door_l/door_r на осях петель, тёмная ниша 0,35 м, точки use/out_stack/bubble"
  },
+ "street_lamp": {
+  "task": "01a26b69-2664-77bb-aa59-29be5918d8ea",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3772,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "street_speaker": {
+  "task": "01a26b69-2a2c-7e97-ad5c-09cad25d70e7",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 3676,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "stump_birch": {
   "src": "ledger",
   "task": "01a254d0-b5da-7740-8bfe-273975a54fcb",
@@ -1135,6 +2219,28 @@
   "credits": 40,
   "date": "2026-12-08",
   "blender": "по заявке пользователя 2026-12-09 («много полигонов, лимит 600»): сетка сварена и упрощена до 600 треугольников, новая развёртка, цвет запечён со старой модели в 1024 (decimate.py)"
+ },
+ "stump_willow": {
+  "task": "01a26b47-37f3-73a2-95fb-855bc0fccbd3",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 584,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "substation_transformer": {
+  "task": "01a26b6d-64d4-7cf3-bfc0-9b19031079db",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "supply_box": {
   "task": "01a26150-943d-78a8-a7f7-96b1704ae440",
@@ -1431,6 +2537,28 @@
   "credits": 40,
   "date": "2026-12-10"
  },
+ "veh_buggy": {
+  "task": "01a26b51-e645-72b7-88f5-4c82bb083ec2",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 18942,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "veh_rover": {
+  "task": "01a26b51-dffb-708c-b6a0-3c15fd916f56",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 19270,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "warden_drone": {
   "task": "01a260de-8426-70e9-905b-716367a15c56",
   "route": "image",
@@ -1478,6 +2606,17 @@
   "credits": 65,
   "date": "2026-12-10",
   "blender": "вешалки с одеждой и ботинки перенесены с ур. 2; створки, манекен, лампа — узлы, точки"
+ },
+ "welding_arm": {
+  "task": "01a26b51-f339-7b62-be24-f81dbbb3d799",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9660,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "workbench_0": {
   "task": "01a257b3-33a2-7155-b443-4e387fd4b994",
@@ -1545,6 +2684,28 @@
   "date": "2026-12-09",
   "blender": "левый бок: Tripo порвал панель (две дыры) — бок заменён зеркальной копией правого, текстура родная (workbench5_side.py). Клетка Фарадея (workbench5_cage.py, по слову пользователя 2026-12-10): правая треть стола снята, торец с ножкой и тиски перенесены на −0,63 м, тиски — узел vise; в правом переднем углу на земле медная клетка 0,8 × 0,8 × 0,8 м с дверцей (узел cage, свои материалы медь), точки fx_arc и cage_door; 14 919 треугольников.; 2026-12-10 (замечание «не хватает текстуры для клетки»): упрощение 14 919 → 11 497 (decimate.py); клетке Фарадея — свой атлас меди 2048×1024 (потёртости, царапины, патина у земли), UV проекцией на прутья, раму и дверцу, один материал cage_copper (workbench5_cage_tex.py); за клеткой убраны рваные осколки снятой трети стола, шипы у столба и лоскуты торца, поставлены задняя стенка ниши и боковина тумбы с родной текстурой (workbench5_nook.py); 11 366 треугольников. Узел vise разделён неверно (в нём торец стола, губки в Body) — не исправлено"
  },
+ "worker_builder_1": {
+  "task": "01a26b40-be28-7b03-b2f4-5770cd22a211",
+  "route": "views",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9550,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_builder_2": {
+  "task": "01a26b73-4d23-777e-b2bb-53f9a70fa2d8",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
  "worker_cook_1": {
   "task": "01a260de-8cf2-7373-802d-c62693ce5a36",
   "route": "image",
@@ -1556,6 +2717,61 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "отражён по X; колёса роликов построены заново (worker_kit.new_wheel); узлы Wheel_FL/FR/RL/RR, Arm_1→Arm_2→Hand(LadleBowl), HeadPivot; BatterySlot в нише на левом боку; decimate до 10000; worker_cook_1_fix.py"
+ },
+ "worker_cook_2": {
+  "task": "01a26b73-3d83-7b6c-9087-dcc0d3cf6da7",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_cook_3": {
+  "task": "01a26b73-456f-7cbc-87d8-2e4024472218",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_fisher_1": {
+  "task": "01a26b73-2c7d-73b2-8c13-9d4c9ec62937",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_fisher_2": {
+  "task": "01a26b73-3602-78fc-b99c-3077915fd68e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_fisher_3": {
+  "task": "01a26b73-416c-7a0a-9f81-19d318796119",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "worker_gardener_1": {
   "task": "01a260de-94cd-7b46-9199-e2b68430ca3d",
@@ -1592,6 +2808,39 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "правки в Blender: узлы, точки, дыры"
+ },
+ "worker_porter_1": {
+  "task": "01a26b5c-8873-73c7-a14d-bb2ff209f70e",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9670,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_porter_2": {
+  "task": "01a26b73-2415-75be-aa5d-cc8472a4bc0d",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_porter_3": {
+  "task": "01a26b73-39c8-7304-9ff5-7e42ad58f0c6",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "worker_post": {
   "task": "01a25f09-109f-7471-92b4-8b1c9f13f99e",
@@ -1640,6 +2889,28 @@
   "credits": 40,
   "date": "2026-12-10",
   "blender": "узлы Wheel_FL/FR/RL/RR, Arm_1→Arm_2→Coupling(ToolMount), HeadPivot; точка BatterySlot; decimate до 10000; worker_woodcutter_1_fix.py"
+ },
+ "worker_woodcutter_2": {
+  "task": "01a26b5c-8c44-7476-82e0-171c9e74bb05",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 9452,
+  "credits": 40,
+  "date": "2026-12-13"
+ },
+ "worker_woodcutter_3": {
+  "task": "01a26b73-30d1-73cd-8d2a-e2153e0ab2cb",
+  "route": "image",
+  "family": "hd",
+  "version": "v3.5-20261108",
+  "geometry": "standard",
+  "texture": "2K",
+  "faces": 10000,
+  "credits": 40,
+  "date": "2026-12-13"
  },
  "wpn_fireaxe": {
   "task": "01a25f09-28e4-79cd-9f73-746217837ef1",

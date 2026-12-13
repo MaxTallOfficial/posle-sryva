@@ -62,6 +62,56 @@ def dump(name, rows, meta):
         json.dump({"rows": rows, "meta": meta}, f, ensure_ascii=False, indent=0)
 
 
+def project_name(folder):
+    f = folder.split("--claude-worktrees")[0]
+    if f.startswith("-Users-maxtall-Farm"): return "Игра (После Срыва)"
+    if "spectre" in f.lower(): return "Spectre"
+    for key, name in (("Letteros", "Letteros"), ("SiteConstructor", "Letteros"), ("Cameramty", "Cameramty"),
+                      ("Vibelock", "Vibelock"), ("SuperProjects", "SuperProjects"), ("scratch", "Разовые чаты")):
+        if key in f: return name
+    return "Прочее"
+
+
+def project_rows():
+    """Доли проектов по ценам API: сегодня, 7 дней и текущее пятичасовое окно (начало — оценка)."""
+    now = datetime.now().astimezone()
+    start = (date.today() - timedelta(days=6)).isoformat()
+    old, pts = t.PROJECT_GLOB, []
+    for d in os.listdir(t.ROOT):
+        if not os.path.isdir(os.path.join(t.ROOT, d)): continue
+        t.PROJECT_GLOB = glob.escape(d)
+        pts += [(r["ts"], r["cost"], project_name(d)) for r in t.collect(day_from=start)]
+    t.PROJECT_GLOB = old
+    for f in glob.glob(os.path.join(HERE, "external", "usage-*.json")):  # другие компьютеры: remote_usage.py
+        for r in json.load(open(f, encoding="utf-8"))["rows"]:
+            ts = datetime.fromisoformat(r["hour"])
+            if ts.astimezone().date().isoformat() < start: continue
+            name = "Spectre" if "spectre" in r["project"].lower() else r["project"] + " (другой компьютер)"
+            pts.append((ts, r["cost"], name))
+    pts.sort(key=lambda x: x[0])
+    group = lambda n: n if n in ("Игра (После Срыва)", "Spectre") else "Остальное"  # пульт открыт по ссылке: без названий
+    pts = [(ts, c, group(n)) for ts, c, n in pts]
+    block = None
+    for ts, _, _ in pts:  # окно 5 ч открывается первым шагом после конца прошлого, с начала часа
+        if block is None or ts >= block + timedelta(hours=5):
+            block = ts.astimezone().replace(minute=0, second=0, microsecond=0)
+    if block and now >= block + timedelta(hours=5): block = None
+    today = date.today()
+    out = []
+    for period, keep in (("5-часовое окно", lambda ts: block is not None and ts >= block),
+                         ("Сегодня", lambda ts: ts.astimezone().date() == today),
+                         ("7 дней", lambda ts: True)):
+        sums = {"Игра (После Срыва)": 0.0, "Spectre": None}
+        for ts, c, name in pts:
+            if keep(ts): sums[name] = (sums.get(name) or 0.0) + c
+        total = sum(v for v in sums.values() if v) or 0
+        for name, v in sorted(sums.items(), key=lambda kv: -(kv[1] or -1)):
+            out.append({"period": period, "project": name, "cost": None if v is None else round(v, 2),
+                        "share": None if v is None or not total else round(100 * v / total, 1)})
+    label = block.strftime("%H:%M") + "–" + (block + timedelta(hours=5)).strftime("%H:%M") if block else "нет активного"
+    return out, label
+
+
 def main():
     today = date.today().isoformat()
     week_from = (date.today() - timedelta(days=6)).isoformat()
@@ -208,6 +258,10 @@ def main():
     dump("agent_runs.json", run_rows, [src, when, note])
     dump("roster.json", roster, [src, when, {"label": "Источник", "value": ".claude/agents/*.md"}])
     dump("daily.json", daily_rows, [src, when, note])
+    proj_rows, win = project_rows()
+    dump("projects.json", proj_rows, [{"label": "Источник", "value": "журналы Claude Code этого Mac, все проекты"}, when, note,
+         {"label": "Пятичасовое окно (оценка по первому шагу)", "value": win},
+         {"label": "Другие компьютеры", "value": "по присланным файлам расхода, точность до часа; без них Spectre не посчитан"}])
     print(f"chats {len(chat_rows)}, runs {len(run_rows)}, roster {len(roster)}, days {len(daily_rows)} → {OUT}")
 
 

@@ -110,7 +110,7 @@ def collect(day_from=None, day_to=None):
             if model == "<synthetic>":
                 continue
             rows.append({
-                "mid": mid, "day": day, "session": sid, "title": titles.get(sid) or sid[:8],
+                "mid": mid, "day": day, "ts": datetime.fromisoformat(ts.replace("Z", "+00:00")), "session": sid, "title": titles.get(sid) or sid[:8],
                 "agent": (meta or {}).get("agentType") if meta is not None else "main",
                 "agent_desc": (meta or {}).get("description"),
                 "model": model, "effort": d.get("effort"),
