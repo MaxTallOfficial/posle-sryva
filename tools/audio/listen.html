@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="После Срыва: проба звука, музыка и эффекты, отметки годится или переделать">
+<title>После Срыва — проба звука</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d1f1c;--mute:#66695f;--line:#dcd7ca;--ok:#2f7d46;--redo:#b4531f;--accent:#1d5c63}
+@media(prefers-color-scheme:dark){:root{--bg:#151714;--card:#1f221d;--ink:#eceae3;--mute:#a2a59a;--line:#353930;--ok:#6fc58a;--redo:#e8956a;--accent:#7fc4cc}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 8px}
+h2{font-size:19px;margin:32px 0 4px}
+p{margin:4px 0 12px;color:var(--mute)}
+a{color:var(--accent)}
+.s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.s h3{margin:0;font-size:16px}
+audio{width:100%;margin:8px 0}
+.b{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button[data-v=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--card)}
+button[data-v=redo][aria-pressed=true]{background:var(--redo);border-color:var(--redo);color:var(--card)}
+input[type=text]{width:100%;margin-top:8px;font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#state{position:sticky;top:0;background:var(--bg);padding:8px 0;margin:0;z-index:1}
+</style>
+</head>
+<body>
+<main>
+<h1>Проба звука</h1>
+<p>Отметьте каждый звук: «Годится» или «Переделать». Что не так — напишите строкой под ним. Отметки сохраняются сами.</p>
+<p>Какое направление музыки берём — ответьте в <a href="https://claude.ai/artifact/1sNeFz9sWVY2RUk2b18DMH" target="_blank" rel="noopener">пульте</a>.</p>
+<p>Громкость здесь выровнена: многие звуки пришли очень тихими, в игре это поправит обработка. Послушайте и с телефона: он почти не играет бас.</p>
+<p id="state" role="status">Загружаю отметки…</p>
+<div id="list"></div>
+</main>
+<script>
+const G=[
+["Направление А — «Тёплая рация»","Акустическая гитара, домра, мягкий синтезатор, шорох эфира. Уют убежища и голос по радио.",[["mus_A_home","Двор днём",2.9],["mus_A_sortie","Вылазка",6.3]]],
+["Направление Б — «Мастерская»","Щипковые и стук по банкам, бутылкам, доскам. Живее и с усмешкой: всё самодельное.",[["mus_B_home","Двор днём",-0.3],["mus_B_sortie","Вылазка",0.4]]],
+["Направление В — «Свет и пластик»","Мягкие синтезаторы, маримба, стеклянные колокольчики, тихое пианино. Умный мир, который ещё светится.",[["mus_V_home","Двор днём",-5.6],["mus_V_sortie","Вылазка",-3.6]]],
+["Кнопки и сообщения","",[["ui_tap","Нажатие кнопки",4.8],["ui_claim","Забрать награду",18.5],["ready","Станок закончил работу",3.2],["sting_dawn","Наступил рассвет",22.1]]],
+["Действия","",[["step_grass","Шаг по траве",25.8],["chop_wood","Удар топором по берёзе",7.4],["gun_zip_revolver","Выстрел самодельного револьвера",26.4]]],
+["Робот-косилка","",[["mower_windup","Разгоняется перед атакой",8.9],["mower_off","Выключается",18.1]]],
+["Звуки по кругу","Играют без конца. Короткая пауза на стыке здесь — от формата файла.",[["loop_sawmill","Лесопилка работает",25,1],["amb_home_day","Двор днём: птицы и ветер",30,1]]]
+];
+const list=document.getElementById('list'),state=document.getElementById('state'),ui={},ids=[];
+const el=(t,a,txt)=>{const e=document.createElement(t);Object.assign(e,a||{});if(txt!=null)e.textContent=txt;return e};
+let ctx=null,db=null;
+for(const [title,note,items] of G){
+  list.append(el('h2',null,title));if(note)list.append(el('p',null,note));
+  for(const [id,name,gain,loop] of items){
+    ids.push(id);
+    const card=el('div',{className:'s'}),au=el('audio',{controls:true,preload:'metadata',src:'a/'+id+'.mp3',loop:!!loop});
+    let wired=false;
+    au.addEventListener('play',()=>{
+      document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause()});
+      try{ctx=ctx||new AudioContext();ctx.resume();
+        if(!wired){const g=ctx.createGain();g.gain.value=Math.pow(10,gain/20);ctx.createMediaElementSource(au).connect(g).connect(ctx.destination);wired=true}
+      }catch(e){}
+    });
+    const row=el('div',{className:'b'}),u=ui[id]={v:null,c:'',btn:{}};
+    for(const [v,label] of [['ok','Годится'],['redo','Переделать']]){
+      const b=el('button',{type:'button',disabled:true},label);b.dataset.v=v;b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{u.v=u.v===v?null:v;paint(id);save(id)};u.btn[v]=b;row.append(b);
+    }
+    u.input=el('input',{type:'text',placeholder:'Что не так или что понравилось',disabled:true,maxLength:500});
+    u.input.setAttribute('aria-label','Замечание: '+name);
+    u.input.onchange=()=>{u.c=u.input.value.trim();save(id)};
+    card.append(el('h3',null,name),au,row,u.input);list.append(card);
+  }
+}
+function paint(id){const u=ui[id];for(const v in u.btn)u.btn[v].setAttribute('aria-pressed',String(u.v===v));if(document.activeElement!==u.input)u.input.value=u.c;count()}
+function count(){const n=ids.filter(i=>ui[i].v).length;state.textContent='Отмечено '+n+' из '+ids.length}
+const queue={};
+function save(id){const u=ui[id],d={v:u.v,comment:u.c,at:new Date().toISOString()};
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>db.doc('marks/'+id).set(d)).then(count,()=>{state.textContent='Не сохранилось. Нажмите ещё раз.'})}
+(async()=>{
+  const fail=()=>{state.textContent='Отметки сейчас не сохраняются: откройте страницу на claude.ai под своим входом.'};
+  const timer=setTimeout(fail,10000);
+  try{
+    db=await claude.use('db');if(!db){clearTimeout(timer);return fail()}
+    let ready=false;
+    db.collection('marks').onSnapshot(s=>{
+      clearTimeout(timer);
+      s.docs.forEach(d=>{const u=ui[d.id];if(!u)return;const x=d.data();u.v=x.v||null;u.c=x.comment||''});
+      if(!ready){ready=true;ids.forEach(i=>{ui[i].input.disabled=false;Object.values(ui[i].btn).forEach(b=>b.disabled=false)})}
+      ids.forEach(paint);
+    },fail);
+  }catch(e){clearTimeout(timer);fail()}
+})();
+</script>
+</body>
+</html>
