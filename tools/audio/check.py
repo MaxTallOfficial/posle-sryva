@@ -4,7 +4,7 @@
 Запуск: python3 tools/audio/check.py <файл или папка> ...
 Нужен macOS (afconvert). Громкость — средняя RMS в dBFS, не LUFS.
 """
-import array, math, subprocess, sys, tempfile, wave
+import array, math, subprocess, sys, tempfile
 from pathlib import Path
 
 LOOPS = ("loop_", "amb_")          # по имени: такие играют по кругу
@@ -18,9 +18,15 @@ def db(v):
 def read(path, tmp):
     out = Path(tmp) / (path.stem + ".wav")
     subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16", str(path), str(out)], check=True)
-    with wave.open(str(out)) as w:
-        ch, rate = w.getnchannels(), w.getframerate()
-        data = array.array("h", w.readframes(w.getnframes()))
+    # wave не читает WAVE_FORMAT_EXTENSIBLE (так afconvert пишет из m4a) — разбираем куски сами
+    b, i, data = out.read_bytes(), 12, array.array("h")
+    while i + 8 <= len(b):
+        tag, n = b[i:i + 4], int.from_bytes(b[i + 4:i + 8], "little")
+        if tag == b"fmt ":
+            ch, rate = int.from_bytes(b[i + 10:i + 12], "little"), int.from_bytes(b[i + 12:i + 16], "little")
+        elif tag == b"data":
+            data.frombytes(b[i + 8:i + 8 + n])
+        i += 8 + n + n % 2
     if sys.byteorder == "big":
         data.byteswap()
     return data, ch, rate

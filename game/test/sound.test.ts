@@ -67,7 +67,7 @@ test('шаг звучит один раз на касании стопы, дро
 test('звуки повторяющихся действий заведены, без файлов молчат', () => {
   const list = sounds as Record<string, { files: string[]; max: number }>
   for (const id of ['swing_axe', 'swing_pick', 'swing_shovel', 'swing_hand', 'hit_wood', 'hit_stone', 'hit_metal', 'hit_earth', 'hit_debris',
-    'tree_fall', 'harvest', 'node_break', 'tool_break'])
+    'tree_fall', 'harvest', 'node_break_wood', 'node_break_stone', 'node_break_metal', 'tool_break'])
     assert.ok(list[id], id)
   for (const id of ['chop_wood', 'mine_stone', 'mine_scrap', 'dig', 'gather_hand']) assert.ok(!list[id], id)
 })

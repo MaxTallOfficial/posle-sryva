@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="После Срыва: проба звука, музыка и эффекты, отметки годится или переделать">
-<title>После Срыва — проба звука</title>
+<meta name="claude:search" content="После Срыва: все звуки и музыка игры, отметить только плохие">
+<title>После Срыва — звуки</title>
 <style>
 :root{--bg:#f4f1ea;--card:#fff;--ink:#1d1f1c;--mute:#66695f;--line:#dcd7ca;--ok:#2f7d46;--redo:#b4531f;--accent:#1d5c63}
 @media(prefers-color-scheme:dark){:root{--bg:#151714;--card:#1f221d;--ink:#eceae3;--mute:#a2a59a;--line:#353930;--ok:#6fc58a;--redo:#e8956a;--accent:#7fc4cc}}
@@ -17,10 +17,11 @@ p{margin:4px 0 12px;color:var(--mute)}
 a{color:var(--accent)}
 .s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
 .s h3{margin:0;font-size:16px}
-audio{width:100%;margin:8px 0}
+.v{margin-top:8px;align-items:center}
+.v button[data-play]{min-width:96px}
 .b{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-button[data-v=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--card)}
+button[data-play].on{border-color:var(--accent);color:var(--accent)}
 button[data-v=redo][aria-pressed=true]{background:var(--redo);border-color:var(--redo);color:var(--card)}
 input[type=text]{width:100%;margin-top:8px;font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
 #state{position:sticky;top:0;background:var(--bg);padding:8px 0;margin:0;z-index:1}
@@ -28,58 +29,49 @@ input[type=text]{width:100%;margin-top:8px;font:inherit;min-height:44px;padding:
 </head>
 <body>
 <main>
-<h1>Проба звука</h1>
-<p>Отметьте каждый звук: «Годится» или «Переделать». Что не так — напишите строкой под ним. Отметки сохраняются сами.</p>
-<p>Какое направление музыки берём — ответьте в <a href="https://claude.ai/artifact/1sNeFz9sWVY2RUk2b18DMH" target="_blank" rel="noopener">пульте</a>.</p>
-<p>Громкость здесь выровнена: многие звуки пришли очень тихими, в игре это поправит обработка. Послушайте и с телефона: он почти не играет бас.</p>
+<h1>Звуки игры</h1>
+<p>Отмечайте только плохие: всё без отметки считается принятым. Что не так — напишите строкой под звуком. Отметки сохраняются сами.</p>
+<p>Послушайте и с телефона: он почти не играет бас.</p>
 <p id="state" role="status">Загружаю отметки…</p>
 <div id="list"></div>
 </main>
+<script src="sounds.js"></script>
 <script>
-const G=[
-["Новое: музыка Б «Мастерская», двор днём","Вместо «плоского» куска: объёмнее, живее.",[["mus_B_home_2","Двор днём, новый",-2.8]]],
-["Новое: двор днём, птицы и ветер","Меньше фонового шума. Звучит по кругу. Паузы длинные: первый щебет слышно секунд через восемь.",[["amb_home_day_2","Вариант 1: тихий двор",30,1],["amb_home_day_3","Вариант 2: только редкие птицы",26.6,1]]],
-["Новое: удар топором","Все годные пойдут в игру по очереди, чтобы удары не повторялись.",[["chop_wood_2","Удар, вариант 1",-1.4],["chop_wood_3","Удар, вариант 2",-1.3],["chop_wood_4","Удар, вариант 3",-1.6],["chop_wood_5","Удар, вариант 4",-1.4]]],
-["Новое: выстрел","",[["gun_zip_revolver_2","Выстрел, вариант 1",-0.3],["gun_zip_revolver_3","Выстрел, вариант 2",-0.3],["gun_zip_revolver_4","Выстрел, вариант 3",11.6],["gun_zip_revolver_5","Выстрел, вариант 4",3.1]]],
-["Новое: забрать награду","",[["ui_claim_2","Награда, вариант 1",4.9],["ui_claim_3","Награда, вариант 2",10.8],["ui_claim_4","Награда, вариант 3",11.5],["ui_claim_5","Награда, вариант 4",0.1]]],
-["Новое: шаг по траве","Годные варианты чередуются при ходьбе.",[["step_grass_2","Трава, вариант 1",29.5],["step_grass_3","Трава, вариант 2",30],["step_grass_4","Трава, вариант 3",24.9]]],
-["Новое: шаг по земле","",[["step_dirt_1","Земля, вариант 1",12.4],["step_dirt_2","Земля, вариант 2",12.1],["step_dirt_3","Земля, вариант 3",7.8]]],
-["Новое: шаг по железу","",[["step_metal_1","Железо, вариант 1",24.2],["step_metal_2","Железо, вариант 2",7.2],["step_metal_3","Железо, вариант 3",10.9]]],
-["Новое: шаг по доскам","",[["step_wood_1","Доски, вариант 1",9.3],["step_wood_2","Доски, вариант 2",-1.5],["step_wood_3","Доски, вариант 3",9.3]]],
-["Уже принято: музыка","Направление выбирается в пульте.",[["mus_A_home","А «Тёплая рация»: двор днём",1.9],["mus_A_sortie","А «Тёплая рация»: вылазка",6.3],["mus_B_sortie","Б «Мастерская»: вылазка",0.4],["mus_V_home","В «Свет и пластик»: двор днём",-5.6],["mus_V_sortie","В «Свет и пластик»: вылазка",-3.6]]],
-["Уже принято: эффекты","",[["ui_tap","Нажатие кнопки",4.8],["ready","Станок закончил работу",3.2],["sting_dawn","Наступил рассвет",22.1],["mower_windup","Косилка разгоняется",8.9],["mower_off","Косилка выключается",18.1],["loop_sawmill","Лесопилка работает",25.0,1]]]
-];
-const list=document.getElementById('list'),state=document.getElementById('state'),ui={},ids=[];
+const G=[["Герой",[["step_grass","шаг ботинка по траве с сухими веточками",0,["step_grass_1.m4a","step_grass_2.m4a","step_grass_3.m4a"]],["step_dirt","шаг по сухой утоптанной земле с гравием",0,["step_dirt_1.m4a","step_dirt_2.m4a","step_dirt_3.m4a"]],["step_metal","гулкий шаг по ржавому листу",0,["step_metal_1.m4a","step_metal_2.m4a","step_metal_3.m4a"]],["step_wood","шаг по старым доскам со скрипом",0,["step_wood_1.m4a","step_wood_2.m4a","step_wood_3.m4a"]],["hero_hurt","глухой удар в ватник, хлопок ткани",0,["hero_hurt_1.m4a","hero_hurt_2.m4a","hero_hurt_3.m4a"]],["heal","бинт разматывают и туго наматывают",0,["heal_1.m4a"]],["eat","два укуса и жевание",0,["eat_1.m4a","eat_2.m4a","eat_3.m4a"]],["pickup","шорох и стук в рюкзак",0,["pickup_1.m4a","pickup_2.m4a","pickup_3.m4a"]],["bag_full","тугая молния и хлопок брезента",0,["bag_full_1.m4a"]],["harvest","шелест листвы и выдернутый корень",0,["harvest_1.m4a","harvest_2.m4a","harvest_3.m4a"]],["battery_insert","тяжёлый блок входит в гнездо и защёлкивается",0,["battery_insert_1.m4a"]],["crop_ripe","мягкий шелест и тихий деревянный стук",0,["crop_ripe_1.m4a"]],["drink","пробка и два глотка",0,["drink_1.m4a"]],["gate_yard","скрип ржавой петли",0,["gate_yard_1.m4a","gate_yard_2.m4a"]],["heal_kit","защёлки, рвётся пакет, бинт, защёлки",0,["heal_kit_1.m4a"]],["hero_crouch","шорох плотного ватника",0,["hero_crouch_1.m4a","hero_crouch_2.m4a"]],["hero_death","тело с рюкзаком падает, гремят вещи",0,["hero_death_1.m4a"]],["hero_hurt_metal","глухой звяк по нагруднику",0,["hero_hurt_metal_1.m4a","hero_hurt_metal_2.m4a","hero_hurt_metal_3.m4a"]],["hunger","тихое урчание живота",0,["hunger_1.m4a"]],["item_drop","свёрток падает на землю",0,["item_drop_1.m4a","item_drop_2.m4a"]],["low_hp","медленный приглушённый пульс",1,["low_hp_1.m4a"]],["plant","семя в мягкую землю, похлопали",0,["plant_1.m4a","plant_2.m4a","plant_3.m4a"]],["repair_kit","раскатал свёрток, постучал молоточком, свернул",0,["repair_kit_1.m4a"]],["water","вода из лейки на землю",0,["water_1.m4a","water_2.m4a"]]]],["Добыча двора и Свалки",[["swing_axe","быстрый свист тяжёлого топора",0,["swing_axe_1.m4a","swing_axe_2.m4a","swing_axe_3.m4a"]],["swing_pick","низкий тяжёлый взмах",0,["swing_pick_1.m4a","swing_pick_2.m4a","swing_pick_3.m4a"]],["swing_shovel","короткий мягкий взмах",0,["swing_shovel_1.m4a","swing_shovel_2.m4a","swing_shovel_3.m4a"]],["swing_hand","шорох рукава",0,["swing_hand_1.m4a","swing_hand_2.m4a","swing_hand_3.m4a"]],["hit_wood","плотный «тюк» и щепа",0,["hit_wood_1.m4a","hit_wood_2.m4a","hit_wood_3.m4a","hit_wood_4.m4a"]],["hit_stone","звонкий удар и крошка",0,["hit_stone_1.m4a","hit_stone_2.m4a","hit_stone_3.m4a","hit_stone_4.m4a"]],["hit_metal","лязг жести",0,["hit_metal_1.m4a","hit_metal_2.m4a","hit_metal_3.m4a","hit_metal_4.m4a"]],["hit_earth","хрусткий вход в сырую землю",0,["hit_earth_1.m4a","hit_earth_2.m4a","hit_earth_3.m4a"]],["hit_debris","сухой треск досок и хлам",0,["hit_debris_1.m4a","hit_debris_2.m4a","hit_debris_3.m4a"]],["tree_fall","треск ствола и тяжёлый шлепок кроны",0,["tree_fall_1.m4a","tree_fall_2.m4a"]],["tool_break","треск черенка, голова падает",0,["tool_break_1.m4a"]],["hit_brush","хруст сучьев",0,["hit_brush_1.m4a","hit_brush_2.m4a","hit_brush_3.m4a"]],["hit_pebbles","горсть камней стучит",0,["hit_pebbles_1.m4a","hit_pebbles_2.m4a","hit_pebbles_3.m4a"]],["node_break_metal","листы лязгают и затихают",0,["node_break_metal_1.m4a","node_break_metal_2.m4a"]],["node_break_stone","камни рассыпаются и оседают",0,["node_break_stone_1.m4a","node_break_stone_2.m4a"]],["node_break_wood","короткий деревянный стук осыпи",0,["node_break_wood_1.m4a","node_break_wood_2.m4a"]],["pry_board","визг гвоздей и треск доски",0,["pry_board_1.m4a","pry_board_2.m4a"]]]],["Бой: оружие и попадания",[["gun_zip_revolver","резкий хлопок с жестяным звоном",0,["gun_zip_revolver_1.m4a","gun_zip_revolver_2.m4a","gun_zip_revolver_3.m4a","gun_zip_revolver_4.m4a"]],["gun_empty","сухой щелчок",0,["gun_empty_1.m4a"]],["hit_light","хруст пластика и жести",0,["hit_light_1.m4a","hit_light_2.m4a","hit_light_3.m4a","hit_light_4.m4a"]],["bullet_ground","короткий глухой пых",0,["bullet_ground_1.m4a","bullet_ground_2.m4a","bullet_ground_3.m4a"]],["bullet_metal","звонкий «пинг» и дребезг",0,["bullet_metal_1.m4a","bullet_metal_2.m4a","bullet_metal_3.m4a","bullet_metal_4.m4a"]],["gun_misfire","глухой щелчок курка",0,["gun_misfire_1.m4a"]],["hit_crit","яркий металлический «пинг»",0,["hit_crit_1.m4a","hit_crit_2.m4a"]],["hit_glass","хруст и звон стекла",0,["hit_glass_1.m4a","hit_glass_2.m4a","hit_glass_3.m4a"]],["part_break","щелчок и отскок деталей",0,["part_break_1.m4a","part_break_2.m4a","part_break_3.m4a"]],["reload_zip_revolver","барабан, гильзы, патроны, защёлка",0,["reload_zip_revolver_1.m4a"]],["swing_fireaxe","низкий широкий взмах",0,["swing_fireaxe_1.m4a","swing_fireaxe_2.m4a","swing_fireaxe_3.m4a"]],["swing_heavy","рывок корпуса и глубокий воздух",0,["swing_heavy_1.m4a","swing_heavy_2.m4a"]],["swing_machete","тонкий свист",0,["swing_machete_1.m4a","swing_machete_2.m4a","swing_machete_3.m4a"]],["swing_pipe","тяжёлый гул воздуха",0,["swing_pipe_1.m4a","swing_pipe_2.m4a","swing_pipe_3.m4a"]],["weapon_switch","ремень и звяк металла",0,["weapon_switch_1.m4a","weapon_switch_2.m4a"]]]],["Машины-противники",[["mower_attack","рывок ножа и скрежет",0,["mower_attack_1.m4a","mower_attack_2.m4a"]],["mower_windup","обороты растут, искры под декой",0,["mower_windup_1.m4a"]],["mower_idle","ленивое тарахтение моторчика",1,["mower_idle_1.m4a"]],["mower_move","мотор и нож шелестят в траве",1,["mower_move_1.m4a"]],["mower_notice","бодрый «дзынь», кривой и фальшивый",0,["mower_notice_1.m4a"]],["mower_hurt","кашель мотора и писк",0,["mower_hurt_1.m4a","mower_hurt_2.m4a","mower_hurt_3.m4a"]],["mower_off","грустная мелодия старой техники, мотор глохнет",0,["mower_off_1.m4a"]],["mower_rush","мотор на полном газу, колёса буксуют",0,["mower_rush_1.m4a"]]]],["Убежище: стройка, станки, работники",[["build_loop","молоток по гвоздям, неровно",1,["build_loop_1.m4a"]],["build_done","последний гвоздь и хлопок ладонью",0,["build_done_1.m4a"]],["ready","кухонный таймер «дзынь»",0,["ready_1.m4a"]],["loop_sawmill","диск в доске, ремень, мотор",1,["loop_sawmill_1.m4a"]],["loop_stonecutter","мокрый скрежет по камню",1,["loop_stonecutter_1.m4a"]],["loop_smelter","гул огня, треск, скрип цепи",1,["loop_smelter_1.m4a"]],["loop_loom","стук челнока и батана",1,["loop_loom_1.m4a"]],["loop_kitchen","бульканье, подпрыгивает крышка",1,["loop_kitchen_1.m4a"]],["loop_forge","мехи, горн, редкий молот",1,["loop_forge_1.m4a"]],["loop_rig","трещотка тали, звон цепи, сварка",1,["loop_rig_1.m4a"]],["loop_medbay","тихий насос, писк прибора, полог",1,["loop_medbay_1.m4a"]],["worker_done","довольный «дзынь»",0,["worker_done_1.m4a"]],["worker_trip","тихий сервопривод",0,["worker_trip_1.m4a"]],["worker_stop","грустный писк вниз",0,["worker_stop_1.m4a"]],["build_demolish","доски трещат и падают",0,["build_demolish_1.m4a"]],["build_place","рама встала на землю",0,["build_place_1.m4a","build_place_2.m4a"]],["campfire","мягкое потрескивание",1,["campfire_1.m4a"]],["loop_rig_2","тележка по балке, звяк цепи",1,["loop_rig_2_1.m4a"]],["loop_sawmill_2","вой ленты, ход каретки туда и обратно",1,["loop_sawmill_2_1.m4a"]],["loop_stonecutter_2","ровный скрежет и шипение воды",1,["loop_stonecutter_2_1.m4a"]],["loop_workbench","вороток тисков и напильник",1,["loop_workbench_1.m4a"]],["loop_workbench_2","ровное жужжание сверла по железу",1,["loop_workbench_2_1.m4a"]],["stash_lid","крышка с уголками, скрип петли",0,["stash_lid_1.m4a","stash_lid_2.m4a"]],["station_broken","медленный ржавый скрип",1,["station_broken_1.m4a"]],["storage_in","створки распахнулись, ящики встали",0,["storage_in_1.m4a"]],["wardrobe_door","скрип створок",0,["wardrobe_door_1.m4a","wardrobe_door_2.m4a"]],["wk_gardener","культиватор и лейка",0,["wk_gardener_1.m4a","wk_gardener_2.m4a"]],["wk_mason","дробь бура по камню",0,["wk_mason_1.m4a","wk_mason_2.m4a","wk_mason_3.m4a"]],["wk_medic","звяк стеклянной дверцы и флаконов",0,["wk_medic_1.m4a","wk_medic_2.m4a"]],["wk_move_legs","лёгкие шаги и сервоприводы",1,["wk_move_legs_1.m4a"]],["wk_move_tracks","гусеницы и мотор",1,["wk_move_tracks_1.m4a"]],["wk_move_wheels","моторчик и дребезг корпуса",1,["wk_move_wheels_1.m4a"]],["wk_scrapper","резак и стук магнита",0,["wk_scrapper_1.m4a","wk_scrapper_2.m4a"]],["wk_smith","звонкий молоток по наковальне",0,["wk_smith_1.m4a","wk_smith_2.m4a","wk_smith_3.m4a"]],["wk_woodcutter","короткий визг дисковой пилы",0,["wk_woodcutter_1.m4a","wk_woodcutter_2.m4a","wk_woodcutter_3.m4a"]]]],["Обыск и контейнеры",[["loot_reveal_t0","сухой тик верньера",0,["loot_reveal_t0_1.m4a","loot_reveal_t0_2.m4a"]],["loot_reveal_t1","щелчок и тёплый низкий писк",0,["loot_reveal_t1_1.m4a"]],["loot_reveal_t2","щелчок и ярче, две ноты",0,["loot_reveal_t2_1.m4a"]],["loot_take_all","горсть вещей в рюкзак",0,["loot_take_all_1.m4a"]],["open_boxes","рвётся картон",0,["open_boxes_1.m4a","open_boxes_2.m4a"]],["open_container","рычаг двери и долгий ржавый скрип",0,["open_container_1.m4a"]],["open_fusebox","тонкая жестяная дверца",0,["open_fusebox_1.m4a","open_fusebox_2.m4a"]],["open_toolbox","щёлк защёлок, крышка, звяк инструмента",0,["open_toolbox_1.m4a","open_toolbox_2.m4a"]],["search_empty","глухой стук по пустому ящику",0,["search_empty_1.m4a"]],["search_rummage_hard","руки перебирают железки",1,["search_rummage_hard_1.m4a"]],["search_rummage_soft","мягкий шорох",1,["search_rummage_soft_1.m4a"]],["search_wreck","руки в обломках пластика и железа",0,["search_wreck_1.m4a","search_wreck_2.m4a"]]]],["Интерфейс",[["ui_tap","сухой щелчок тумблера",0,["ui_tap_1.m4a"]],["ui_open","реле и короткий шорох вверх",0,["ui_open_1.m4a"]],["ui_close","реле и шорох вниз",0,["ui_close_1.m4a"]],["ui_tab","лёгкий щелчок переключателя",0,["ui_tab_1.m4a"]],["ui_claim","реле и мягкий «дзынь»",0,["ui_claim_1.m4a","ui_claim_2.m4a","ui_claim_3.m4a","ui_claim_4.m4a"]],["ui_deny","глухой двойной щелчок",0,["ui_deny_1.m4a"]],["ui_toast","короткий писк настройки",0,["ui_toast_1.m4a"]],["ui_slider","тик верньера",0,["ui_slider_1.m4a"]],["craft_start","реле и короткая трещотка",0,["craft_start_1.m4a"]],["equip_cloth","шорох одежды",0,["equip_cloth_1.m4a","equip_cloth_2.m4a"]],["equip_metal","пластина встала, пряжка",0,["equip_metal_1.m4a","equip_metal_2.m4a"]],["task_new","короткая дробь телетайпа",0,["task_new_1.m4a"]],["ui_confirm","тяжёлый тумблер «клац»",0,["ui_confirm_1.m4a"]],["ui_count","быстрый механический счётчик",1,["ui_count_1.m4a"]],["ui_drag","лёгкий щелчок",0,["ui_drag_1.m4a"]],["ui_drop","плотный щелчок на место",0,["ui_drop_1.m4a"]],["ui_glitch","всплеск эфира и цифровой сбой вверх",0,["ui_glitch_1.m4a","ui_glitch_2.m4a","ui_glitch_3.m4a"]],["ui_hold","верньер крутится, свист растёт",1,["ui_hold_1.m4a"]],["ui_new","мягкий яркий блип",0,["ui_new_1.m4a"]],["ui_sell","монеты и жетоны в жестянку",0,["ui_sell_1.m4a","ui_sell_2.m4a"]],["ui_warn","два коротких настойчивых писка",0,["ui_warn_1.m4a"]]]],["Рация и голоса",[["radio_off","хвост шумоподавителя и щелчок",0,["radio_off_1.m4a"]],["radio_on","щелчок тангенты, свист настройки, шорох",0,["radio_on_1.m4a","radio_on_2.m4a"]],["radio_static","мягкий эфир с треском",1,["radio_static_1.m4a"]]]],["Окружение",[["amb_home_day","редкие птицы, тишина и паузы",1,["amb_home_day_1.m4a"]],["amb_home_night","сверчки, редкая сова",1,["amb_home_night_1.m4a"]],["amb_junkyard","редкий скрип железа, хлопает лист, паузы",1,["amb_junkyard_1.m4a"]],["spot_bird","одна птица",0,["spot_bird_1.m4a","spot_bird_2.m4a","spot_bird_3.m4a"]],["spot_crow","карканье вороны",0,["spot_crow_1.m4a","spot_crow_2.m4a"]],["spot_scrap_settle","лом оседает с лязгом",0,["spot_scrap_settle_1.m4a","spot_scrap_settle_2.m4a","spot_scrap_settle_3.m4a"]]]],["Музыка",[["mus_home_day","тёплая акустика, мотив на металлофоне, уют и работа",1,["mus_home_day_1.m4a"]],["mus_home_night","та же тема тише: одна гитара и пианино",1,["mus_home_night_1.m4a"]],["mus_sortie","реже и настороженнее, синтезаторный пульс",1,["mus_sortie_1.m4a"]],["radio_motif","три тёплые ноты звонка умного дома",0,["radio_motif_1.m4a"]],["sting_build_done","короткий тёплый мотив",0,["sting_build_done_1.m4a"]],["sting_collection","бодрый перелив",0,["sting_collection_1.m4a"]],["sting_dawn","облегчение",0,["sting_dawn_1.m4a"]],["sting_death","тихо и грустно, без драмы",0,["sting_death_1.m4a"]],["sting_extract","облегчение",0,["sting_extract_1.m4a"]],["sting_night","тревожно-тихо",0,["sting_night_1.m4a"]],["sting_worker_built","весело, игрушечно",0,["sting_worker_built_1.m4a"]]]]];
+const list=document.getElementById('list'),state=document.getElementById('state'),ui={},notes={};
 const el=(t,a,txt)=>{const e=document.createElement(t);Object.assign(e,a||{});if(txt!=null)e.textContent=txt;return e};
-let ctx=null,db=null;
-for(const [title,note,items] of G){
-  list.append(el('h2',null,title));if(note)list.append(el('p',null,note));
-  for(const [id,name,gain,loop] of items){
-    ids.push(id);
-    const card=el('div',{className:'s'}),au=el('audio',{controls:true,preload:'metadata',src:'a/'+id+'.mp3',loop:!!loop});
-    let wired=false;
-    au.addEventListener('play',()=>{
-      document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause()});
-      try{ctx=ctx||new AudioContext();ctx.resume();
-        if(!wired){const g=ctx.createGain();g.gain.value=Math.pow(10,gain/20);ctx.createMediaElementSource(au).connect(g).connect(ctx.destination);wired=true}
-      }catch(e){}
+let db=null,playing=null;
+const au=new Audio();
+const stop=()=>{au.pause();if(playing){playing.classList.remove('on');playing=null}};
+au.onended=stop;
+for(const [title,items] of G){
+  list.append(el('h2',null,title));
+  for(const [id,name,loop,files] of items){
+    const card=el('div',{className:'s'});card.append(el('h3',null,name));
+    files.forEach((f,i)=>{
+      const key=f.replace('.m4a',''),row=el('div',{className:'b v'});
+      const p=el('button',{type:'button'},(loop?'▶ петля ':'▶ вариант ')+(i+1));p.dataset.play='1';
+      p.onclick=()=>{const again=playing===p;stop();if(again)return;au.src='data:audio/mp4;base64,'+A[f];au.loop=!!loop;au.play();playing=p;p.classList.add('on')};
+      const b=el('button',{type:'button',disabled:true},'Плохой');b.dataset.v='redo';b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label','Плохой: '+name+', вариант '+(i+1));
+      b.onclick=()=>{ui[key].bad=!ui[key].bad;paint();save('marks/'+key,{v:ui[key].bad?'redo':null})};
+      ui[key]={bad:false,btn:b};row.append(p,b);card.append(row);
     });
-    const row=el('div',{className:'b'}),u=ui[id]={v:null,c:'',btn:{}};
-    for(const [v,label] of [['ok','Годится'],['redo','Переделать']]){
-      const b=el('button',{type:'button',disabled:true},label);b.dataset.v=v;b.setAttribute('aria-pressed','false');
-      b.onclick=()=>{u.v=u.v===v?null:v;paint(id);save(id)};u.btn[v]=b;row.append(b);
-    }
-    u.input=el('input',{type:'text',placeholder:'Что не так или что понравилось',disabled:true,maxLength:500});
-    u.input.setAttribute('aria-label','Замечание: '+name);
-    u.input.onchange=()=>{u.c=u.input.value.trim();save(id)};
-    card.append(el('h3',null,name),au,row,u.input);list.append(card);
+    const input=el('input',{type:'text',placeholder:'Что не так',disabled:true,maxLength:500});
+    input.setAttribute('aria-label','Замечание: '+name);
+    input.onchange=()=>{notes[id].c=input.value.trim();save('marks/'+id,{comment:notes[id].c})};
+    notes[id]={c:'',input};card.append(input);list.append(card);
   }
 }
-function paint(id){const u=ui[id];for(const v in u.btn)u.btn[v].setAttribute('aria-pressed',String(u.v===v));if(document.activeElement!==u.input)u.input.value=u.c;count()}
-function count(){const n=ids.filter(i=>ui[i].v).length;state.textContent='Отмечено '+n+' из '+ids.length}
+function paint(){
+  let n=0;
+  for(const k in ui){ui[k].btn.setAttribute('aria-pressed',String(ui[k].bad));n+=ui[k].bad}
+  for(const k in notes){const x=notes[k];if(document.activeElement!==x.input)x.input.value=x.c}
+  state.textContent='Плохих: '+n+' из '+Object.keys(ui).length;
+}
 const queue={};
-function save(id){const u=ui[id],d={v:u.v,comment:u.c,at:new Date().toISOString()};
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>db.doc('marks/'+id).set(d)).then(count,()=>{state.textContent='Не сохранилось. Нажмите ещё раз.'})}
+function save(path,d){d.at=new Date().toISOString();
+  queue[path]=(queue[path]||Promise.resolve()).then(()=>db.doc(path).set(d)).catch(()=>{state.textContent='Не сохранилось. Нажмите ещё раз.'})}
 (async()=>{
   const fail=()=>{state.textContent='Отметки сейчас не сохраняются: откройте страницу на claude.ai под своим входом.'};
   const timer=setTimeout(fail,10000);
@@ -88,9 +80,9 @@ function save(id){const u=ui[id],d={v:u.v,comment:u.c,at:new Date().toISOString(
     let ready=false;
     db.collection('marks').onSnapshot(s=>{
       clearTimeout(timer);
-      s.docs.forEach(d=>{const u=ui[d.id];if(!u)return;const x=d.data();u.v=x.v||null;u.c=x.comment||''});
-      if(!ready){ready=true;ids.forEach(i=>{ui[i].input.disabled=false;Object.values(ui[i].btn).forEach(b=>b.disabled=false)})}
-      ids.forEach(paint);
+      s.docs.forEach(d=>{const x=d.data();if(ui[d.id])ui[d.id].bad=x.v==='redo';if(notes[d.id])notes[d.id].c=x.comment||''});
+      if(!ready){ready=true;Object.values(ui).forEach(u=>u.btn.disabled=false);Object.values(notes).forEach(x=>x.input.disabled=false)}
+      paint();
     },fail);
   }catch(e){clearTimeout(timer);fail()}
 })();

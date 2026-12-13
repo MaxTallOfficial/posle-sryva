@@ -683,7 +683,7 @@ export class SortieScene {
     const dir = this.aim ?? r.dir;
     this.d.root.rotation.y = Math.atan2(dir.x, dir.z);
     model.play(r.kind === 'gun' ? 'shoot_pistol' : 'melee');
-    void play(held(f).id as SoundId);
+    void play(held(f).id.replace(/^wpn_/, 'swing_') as SoundId);
     this.pending = r.target === null ? null : { target: r.target, left: HIT_AT[r.kind] };
   }
 

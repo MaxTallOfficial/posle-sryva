@@ -51,3 +51,9 @@ export const NODE_MATERIAL: Record<string, Material> = Object.fromEntries(Object
   metal: ['tin_pile', 'old_machinery', 'car_body', 'truck_cab', 'mower_frame', 'battery_stack', 'cable_reel', 'ruin_roof_sheets'],
   debris: ['branch_pile', 'deadwood', 'bush', 'fence_section', 'pallet_stack'],
 }).flatMap(([m, ids]) => ids.map((id) => [id, m as Material])))
+
+/** Звук развалившейся точки: у земли и мусора своего нет — деревянный. */
+export function nodeBreak(node: string): 'node_break_wood' | 'node_break_stone' | 'node_break_metal' {
+  const m = NODE_MATERIAL[node]
+  return m === 'stone' || m === 'metal' ? `node_break_${m}` : 'node_break_wood'
+}
