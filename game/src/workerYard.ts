@@ -71,7 +71,7 @@ export interface WorkerYard {
   tap(itemId: string): boolean;
   /** тап по мастеру в мастерской; true — под пальцем он, открыта его карточка */
   tapMaster(x: number, y: number): boolean;
-  /** камера к работнику или постройке мастера; aside — px справа, занятые карточкой */
+  /** камера к работнику или постройке мастера; aside — px справа, занятые карточкой; '' — назад к герою */
   show(id: string, aside?: number): void;
 }
 
@@ -647,6 +647,7 @@ export function createWorkerYard(d: WorkerYardDeps): WorkerYard {
       return true;
     },
     show(id, aside = 0) {
+      if (!id) return d.iso.resume();
       const w = s().staff.find((x) => x.id === id);
       const shop = w && typeof w.at === 'object' && 'workshop' in w.at ? w.at.workshop : null;
       const node = shop ? d.placer.items.find((p) => p.id === 'st.' + shop)?.node : views.get(id)?.node;

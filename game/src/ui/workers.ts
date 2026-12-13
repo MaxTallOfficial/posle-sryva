@@ -27,7 +27,7 @@ export interface WorkersDeps {
   say(text: string): void;
   /** «Улучшить» станок: окно уже закрыто */
   upgrade(): void;
-  /** «Показать» поставленного или мастера во дворе */
+  /** «Показать» поставленного или мастера во дворе; '' — карточка закрылась, камера назад к герою */
   show(id: string): void;
   /** «Поставить» и «Переставить»: расстановка во дворе или на Свалке */
   place(id: string): void;
@@ -293,6 +293,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     if (!veil.hidden) {
       veil.hidden = true;
       document.body.classList.remove('cw-open');
+      d.show('');
     }
   }
 
