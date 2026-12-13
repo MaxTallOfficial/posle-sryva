@@ -6,6 +6,7 @@ import './gain.css';
 import { registry, type ResourceId } from '../sim/index.ts';
 import { ITEM_NAME } from '../strings';
 import { itemArt } from './itemArt';
+import { ui } from './hudIcons';
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{res_*,med_*,food_*,tool_*,core_simple,gun_zip_revolver,wpn_pipe,ammo_scrap,bed,bed_planted,note}_128.png', {
   query: '?url', import: 'default', eager: true,
@@ -50,8 +51,8 @@ const ROOM = 340; // две плашки рядом, px макета
 export interface GainHud {
   /** получено n, всего на складе total; пока плашка видна, число на ней растёт */
   gain(id: ResourceId, n: number, total: number): void;
-  /** короткая причина; icon — имя значка из art/export/icons */
-  say(text: string, icon?: string): void;
+  /** короткая причина; icon — имя значка из art/export/icons или 'ui:food' (значок HUD, как на плашке сытости) */
+  say(text: string, icon?: string, sound?: 'ui_toast' | 'hunger'): void;
 }
 
 let current: GainHud | undefined;
@@ -88,8 +89,11 @@ export function createGainHud(root: HTMLElement): GainHud {
       const el = document.createElement('div');
       el.className = n ? 'j-gain num' : 'j-gain';
       const row = document.createElement('div');
-      const url = icon && iconUrl(icon);
-      if (url) {
+      const url = icon && icon !== 'ui:food' && iconUrl(icon);
+      if (icon === 'ui:food') {
+        row.innerHTML = ui('food', 28);
+        el.classList.add('j-food');
+      } else if (url) {
         const img = document.createElement('img');
         img.src = url;
         img.alt = '';
@@ -114,8 +118,8 @@ export function createGainHud(root: HTMLElement): GainHud {
 
   return current = {
     gain: (id, n, total) => show(id, id, n, (sum) => `+${sum} ${word(id, sum)}`, `на складе ${total}`),
-    say: (text, icon) => {
-      void play('ui_toast');
+    say: (text, icon, sound = 'ui_toast') => {
+      void play(sound);
       show('say:' + text, icon, 0, () => text, '');
     },
   };

@@ -36,7 +36,7 @@ const STICK_R = 52, STICK_DEAD = 10; // как в ui/stick.ts
 const svg = (box: string, body: string, attrs = '') => `<svg viewBox="${box}" aria-hidden="true"${attrs}>${body}</svg>`;
 const HEART = svg('0 0 32 32', '<path d="M16 28C8 22 3 17.4 3 11.6A6.4 6.4 0 0 1 16 8a6.4 6.4 0 0 1 13 3.6C29 17.4 24 22 16 28z" fill="#EEF3F8"/><path d="M7 11.4a3.6 3.6 0 0 1 3-3.4" stroke="#8291A5" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
 const DROP = svg('0 0 32 32', '<path d="M16 3c4.6 6.4 8 11 8 15.4a8 8 0 0 1-16 0C8 14 11.4 9.4 16 3z" fill="#FF5A5F"/><path d="M12 18.6a4 4 0 0 0 3 3.6" stroke="#FFC2C4" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
-const FOOD = svg('0 0 32 32', '<path d="M3 15h26c0 7-5.4 12-13 12S3 22 3 15z" fill="#D9B36C"/><path d="M8 13c0-4 3.6-7 8-7s8 3 8 7z" fill="#9A6234"/><path d="M6 18.4c1.4 3.4 4.4 5.6 8 6" stroke="#F1D9A6" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+const FOOD = ui('food', 22);
 const SWAP_CARD = svg('0 0 32 32', '<path d="M3 9h17V4l9 7-9 7v-5H3z" fill="#DCE4EC"/><path d="M29 23H12v5l-9-7 9-7v5h17z" fill="#8291A5"/>');
 const SWAP_BTN = svg('0 0 16 16', '<path d="M2 5h10M9.5 2 13 5l-3.5 3M14 11H4M6.5 8 3 11l3.5 3" fill="none" stroke="#EEF3F8" stroke-width="1.6"/>');
 

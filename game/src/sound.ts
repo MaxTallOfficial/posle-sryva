@@ -157,10 +157,11 @@ const DENY = new Set(['enqueue', 'build', 'dig', 'plant', 'assemble', 'assembled
 const some = (y: object | undefined): boolean => !!y && Object.keys(y).length > 0
 
 /** Звук сделанного действия игрока: так звучат и кнопки окон, не трогая сами окна. */
-export function actSounds(a: { t: string; item?: string; what?: string }, r: { t: string; ok?: boolean; taken?: object; items?: object; full?: boolean }, info: ItemInfo): SoundName[] {
+export function actSounds(a: { t: string; item?: string; what?: string }, r: { t: string; ok?: boolean; taken?: object; items?: object; full?: boolean; item?: string | null }, info: ItemInfo): SoundName[] {
   if (r.t === 'bad') return []
   if (r.ok === false) return DENY.has(a.t) ? ['ui_deny'] : []
   switch (a.t) {
+    case 'home_eat': return r.item ? ['eat'] : []
     case 'enqueue': return ['craft_start']
     case 'build': case 'place': return ['build_place']
     case 'sell': return ['build_demolish']

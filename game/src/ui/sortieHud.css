@@ -63,7 +63,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 }
 .sh-hp > svg, .sh-food > svg { width: 22px; height: 22px; filter: var(--ui-icon-halo); }
 .sh-hp > span:last-child, .sh-food > span:last-child { font-size: 13px; line-height: 16px; font-weight: 600; text-shadow: var(--ui-text-halo); }
-.sh-food .sh-bar { --fill: #D9B36C; width: 8px; }
+.sh-food .sh-bar { --fill: var(--ui-food); width: 8px; }
 .sh-hp.low .sh-bar, .sh-food.low .sh-bar { --fill: var(--ui-red); }
 .sh-food.low .sh-bar { box-shadow: 0 0 0 1.5px var(--ui-red); }
 .sh-hp.low > span:last-child, .sh-food.low > span:last-child { color: var(--ui-red); }
@@ -71,7 +71,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 /* «Поесть» — рядом с рюкзаком (И §6), ниже 30 % сытости */
 .sh .sh-eat {
   left: calc(224px + var(--xl)); top: calc(16px + var(--xt)); min-width: 104px; height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 15px; font-weight: 500; text-align: left; white-space: nowrap; background: var(--ui-plate); box-shadow: inset 0 -3px 0 #D9B36C; clip-path: var(--ui-cut);
+  font-size: 15px; font-weight: 500; text-align: left; white-space: nowrap; background: var(--ui-plate); box-shadow: inset 0 -3px 0 var(--ui-food); clip-path: var(--ui-cut);
 }
 .sh-eat img { width: 30px; height: 30px; object-fit: contain; }
 .sh-eat > span, .sh-buffs > div > span { display: flex; flex-direction: column; line-height: 18px; }

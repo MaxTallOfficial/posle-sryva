@@ -1,5 +1,6 @@
 // Значки HUD двора и стройки — из символов макетов C_hud_home и C_s_build (Интерфейс 2.0).
 const P = {
+  food: '<path d="M3 15h26c0 7-5.4 12-13 12S3 22 3 15z" fill="#D9B36C"/><path d="M8 13c0-4 3.6-7 8-7s8 3 8 7z" fill="#9A6234"/><path d="M6 18.4c1.4 3.4 4.4 5.6 8 6" stroke="#F1D9A6" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
   menu: '<path d="M5 8h22v3H5zM5 14.5h22v3H5zM5 21h14v3H5z" fill="#DCE4EC"/>',
   bell: '<path d="M16 4c-5 0-8 3.6-8 8.4v5.2L5.4 22v1.6h21.2V22L24 17.6v-5.2C24 7.6 21 4 16 4z" fill="#DCE4EC"/><path d="M12.6 25.4a3.4 3.4 0 0 0 6.8 0z" fill="#DCE4EC"/><path d="M10.4 12.4c0-2.6 1.4-4.6 3.8-5.4" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
   hand: '<path d="M9 15V7.6a2 2 0 0 1 4 0V14V5.6a2 2 0 0 1 4 0V14V7a2 2 0 0 1 4 0v8V10a2 2 0 0 1 4 0v9.4c0 5.6-3.4 9.6-9 9.6-4 0-6-2-8-5l-3.4-5.4a2 2 0 0 1 3.4-2z" fill="#0A0E13"/><path d="M13 14V5.6M17 14V7M21 15V10" stroke="#E8F23C" stroke-width="1"/>',

@@ -37,6 +37,7 @@ import type { Stations } from './stations';
 import { ITEM_NAME, MSG } from './strings';
 import { ui } from './ui/hudIcons';
 import { createNextCard } from './ui/nextCard';
+import { createHunger } from './ui/hunger';
 import { pointCard } from './ui/build';
 import { nextStep, type Aim } from './ui/nextStep';
 import type { GainHud } from './ui/gain';
@@ -103,6 +104,8 @@ export class TutorialScene {
   /** карточка «что делать дальше» (ui/nextCard.ts) */
   private next: ReturnType<typeof createNextCard>;
   private nextWait = 0;
+  /** плашка сытости на дворе (ui/hunger.ts) */
+  private hunger: ReturnType<typeof createHunger>;
   /** метка после «Показать» у поручения: у целей обучения она стоит и так */
   private shown: { at: Vector3; until: number } | null = null;
   /** шаг, на котором «Показать» увела камеру: сменился — назад к герою */
@@ -119,6 +122,7 @@ export class TutorialScene {
     this.radio.addEventListener('pointerdown', (e) => e.stopPropagation());
     d.layer.append(this.pin, this.card, this.radio);
     this.next = createNextCard(d.layer);
+    this.hunger = createHunger(d.layer, d.save, d.gain);
   }
 
   static async create(deps: TutorialDeps) {
@@ -534,6 +538,7 @@ export class TutorialScene {
   // ---------- метка ----------
   private update() {
     if (Math.random() < 0.1) this.sync(); // время грядок и очередей идёт само
+    this.hunger.update();
     const goal = currentGoal(this.s);
     this.updateNext(this.d.scene.getEngine().getDeltaTime());
     const shown = !goal && this.shown && performance.now() < this.shown.until ? this.shown.at : null;

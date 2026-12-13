@@ -20,6 +20,7 @@ import './theme.css';
 import './storage.css';
 import './wardrobe.css';
 import { upgradeButton } from './upgradeButton';
+import { HT, foodLabel, foodMeter } from './hunger';
 
 const placeWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'место' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'места' : 'мест');
 
@@ -444,9 +445,13 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       <div><small>${WT.armor}</small><div class="wd-big"><h2>${now.armor}</h2>${arrow}</div><span>${WT.cuts} <span class="m">${cut(next.armor)}</span> ${WT.damage}</span></div>
       <div><small>${WT.dmg1}</small><span class="m">${now.dmg ?? WT.dash}</span></div>
       <div><small>${WT.speed}</small><span class="m">${percent(now.speed)}</span></div>
+      ${foodBlock()}
       <button type="button" class="sw-link" data-act="stats">${WT.all}</button>
     </div>`;
   }
+
+  /** Сытость видна всегда: на ПК строкой в свойствах, на касании — в углу у фигуры. */
+  const foodBlock = () => `<div class="wd-food" role="img" aria-label="${foodLabel(s().food)}"><span>${HT.food}</span>${foodMeter(s().food)}</div>`;
 
   // ---------- комплекты и образы ----------
   const same = (saved: Partial<Record<GearSlot, string>>, fit: boolean) =>
@@ -601,8 +606,9 @@ export function createWardrobeWindow(d: WardrobeDeps): WardrobeWindow {
       <div class="wd-main">
         <div class="wd-left">
           <div class="wd-upper">${pc && tab === 'gear' ? summary(sel) : ''}
-            <div class="wd-stage">${tab === 'fit' ? `<button type="button" class="wd-armor" data-act="armor" aria-pressed="${!s().wardrobe.hideArmor}" aria-label="${WT.armorShow}">${ICON.eye(s().wardrobe.hideArmor)}${WT.armorShort}</button>` : pc ? '' : `<button type="button" class="sw-link" data-act="stats">${WT.all}</button>`}${hero()}</div>
+            <div class="wd-stage">${tab === 'fit' ? `<button type="button" class="wd-armor" data-act="armor" aria-pressed="${!s().wardrobe.hideArmor}" aria-label="${WT.armorShow}">${ICON.eye(s().wardrobe.hideArmor)}${WT.armorShort}</button>` : pc ? '' : `<button type="button" class="sw-link" data-act="stats">${WT.all}</button>`}${hero()}${pc ? '' : foodBlock()}</div>
           </div>
+          ${pc && tab !== 'gear' ? foodBlock() : ''}
           ${pc ? looks('sets') + looks('outfits') : looks(tab === 'fit' ? 'outfits' : 'sets')}
         </div>
         <div class="wd-right${panel && !pc ? ' props' : ''}">${panel && !pc ? panel : `

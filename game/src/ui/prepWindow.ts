@@ -5,6 +5,8 @@ import {
   weaponsToArm, type GearKind, type GearSlot, type ResourceId, type Shelter, type Yield,
 } from '../sim/index.ts';
 import { slotShape } from './itemArt';
+import { HT, foodLabel, foodMeter } from './hunger';
+import { HUNGER_SHOW, nextMeal } from './hungerRule';
 import { ui } from './hudIcons';
 import {
   KT, PLACE, art, esc, header, hole, nameOf, plate, sortieShell, snapshotGear, tierStyle, type SortieWinDeps,
@@ -116,6 +118,14 @@ export function createPrepWindow(d: PrepDeps): PrepWindow {
       ${id ? art(d, id, 32) : slotShape(x, 32)}<b>${SLOT[x]}</b><small>${esc(word)}</small></button>`;
   }
 
+  /** голоден перед выездом: сказать и дать поесть; выезду не мешает */
+  function hunger(): string {
+    const food = s().food;
+    if (food >= HUNGER_SHOW) return '';
+    return `<div class="pr-hunger"><span role="img" aria-label="${foodLabel(food)}">${foodMeter(food)}</span><span>${HT.hungry}</span>
+      <button type="button" class="sw-no" data-act="eat"${nextMeal(s()) ? '' : ' disabled'}>${HT.eat}</button></div>`;
+  }
+
   function mainView(): string {
     const e = s().wardrobe.equipped;
     const places = KT.places(0, bagSize(s()));
@@ -127,8 +137,8 @@ export function createPrepWindow(d: PrepDeps): PrepWindow {
           <section class="pr-arm"><h2>${PT.armor}</h2>${armor('helm')}${armor('body')}${armor('boots')}</section>
           <section class="pr-pockets"><h2>${PT.pockets}</h2><div>${pockets()}</div></section>
         </div>
-        <button type="button" class="pr-row pr-bag" data-slot="pack" aria-label="${KT.bag}: ${places}. ${PT.change}">
-          ${ui('bag', 34)}<span><b>${KT.bag}</b><small>${places}</small></span>${e.pack ? art(d, e.pack, 40) : ''}</button>
+        <div class="pr-foot"><button type="button" class="pr-row pr-bag" data-slot="pack" aria-label="${KT.bag}: ${places}. ${PT.change}">
+          ${ui('bag', 34)}<span><b>${KT.bag}</b><small>${places}</small></span>${e.pack ? art(d, e.pack, 40) : ''}</button>${hunger()}</div>
       </div>`;
   }
 
@@ -273,6 +283,11 @@ export function createPrepWindow(d: PrepDeps): PrepWindow {
     } else if (act === 'back') back();
     else if (act === 'close') shell.hide();
     else if (act === 'wear') wear();
+    else if (act === 'eat') {
+      d.save.act({ t: 'home_eat' });
+      d.changed?.();
+      render();
+    }
     else if (act === 'put') put(picked);
     else if (act === 'free') put(null);
     else if (act === 'go') {

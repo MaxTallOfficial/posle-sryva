@@ -11,6 +11,8 @@ import { serverNow } from '../net';
 import { device } from '../device';
 import { onPrefs, prefs } from './prefs';
 import { aimCraft } from './craft';
+import { HT } from './hunger';
+import { canEatItem } from './hungerRule';
 import { itemArt, silhouette } from './itemArt';
 import './theme.css';
 import './storage.css';
@@ -319,7 +321,9 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
   function card(it: Item | undefined) {
     if (!it) return '<aside class="sw-side"></aside>';
     const tier = tierOf(it);
-    const head = `<div class="sw-head"><span class="sw-plate big" style="--q:var(--ui-tier-${tier});--d:${tier}">${pic(it.id)}</span><h2>${esc(nameOf(it.id))}</h2></div>`;
+    const eat = !it.tool && canEatItem(s(), it.id as ResourceId) ? `<button type="button" class="sw-no" data-act="eat">${HT.eatItem}</button>` : '';
+    const title = `<h2>${esc(nameOf(it.id))}</h2>`;
+    const head = `<div class="sw-head"><span class="sw-plate big" style="--q:var(--ui-tier-${tier});--d:${tier}">${pic(it.id)}</span>${eat ? `<div class="sw-name">${title}${eat}</div>` : title}</div>`;
     let state = '';
     if (it.tool) {
       const t = it.tool, max = TOOLS[t.def].durability, hits = ST.hits(t.left);
@@ -572,7 +576,8 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
         d.save.save();
         asking = false;
         d.changed();
-      } else if (act === 'sell' && precious(it)) asking = true;
+      } else if (act === 'eat') return eatItem(it);
+      else if (act === 'sell' && precious(it)) asking = true;
       else if (act === 'sell' || act === 'yes') return sell(it);
     }
     render();
@@ -604,6 +609,15 @@ export function createStorageWindow(d: StorageDeps): StorageWindow {
     d.save.save();
     d.say(text);
     d.changed();
+  }
+
+  function eatItem(it: Item) {
+    const near = neighbor(it);
+    d.save.act({ t: 'home_eat', item: it.id as ResourceId });
+    if (!items().some((x) => x.key === it.key)) picked = near?.key ?? '';
+    d.save.save();
+    d.changed();
+    render();
   }
 
   function sellTool(it: Item) {
