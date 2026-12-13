@@ -23,6 +23,7 @@ audio{width:100%;margin:8px 0}
 .b{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button[data-play].on{border-color:var(--accent);color:var(--accent)}
+button[data-v=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--card)}
 button[data-v=redo][aria-pressed=true]{background:var(--redo);border-color:var(--redo);color:var(--card)}
 input[type=text]{width:100%;margin-top:8px;font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
 #state{position:sticky;top:0;background:var(--bg);padding:8px 0;margin:0;z-index:1}
@@ -34,6 +35,9 @@ input[type=text]{width:100%;margin-top:8px;font:inherit;min-height:44px;padding:
 <p>Отмечайте только плохие: всё без отметки считается принятым. Что не так — напишите строкой под звуком. Отметки сохраняются сами.</p>
 <p>Послушайте и с телефона: он почти не играет бас.</p>
 <p id="state" role="status">Загружаю отметки…</p>
+<h2>Проба: новый трек</h2>
+<p>Двор днём, 3 минуты с развитием. От вашей отметки зависят остальные треки.</p>
+<div id="trial"></div>
 <h2>Музыка</h2>
 <p>Пробные направления А, Б и В, затем темы и вставки, которые уже стоят в игре.</p>
 <div id="music"></div>
@@ -61,6 +65,18 @@ function note(card,id,label){
   input.onchange=()=>{notes[id].c=input.value.trim();save('marks/'+id,{comment:notes[id].c})};
   notes[id]={c:'',input};card.append(input);
 }
+{
+  const key='trial_mus_home_day_180',name='Проба: новый трек, двор днём';
+  const card=el('div',{className:'s'}),player=el('audio',{controls:true,preload:'metadata',src:'a/mus_home_day_180.mp3'}),row=el('div',{className:'b'});
+  player.onplay=()=>{stop();document.querySelectorAll('audio').forEach(o=>{if(o!==player)o.pause()})};
+  const bad=badButton(key,name);bad.textContent='Переделать';bad.setAttribute('aria-label','Переделать: '+name);
+  const good=el('button',{type:'button',disabled:true},'Годится');good.dataset.v='ok';good.setAttribute('aria-pressed','false');
+  const u=ui[key];u.okBtn=good;
+  bad.onclick=()=>{u.bad=!u.bad;u.ok=false;paint();save('marks/'+key,{v:u.bad?'redo':null})};
+  good.onclick=()=>{u.ok=!u.ok;u.bad=false;paint();save('marks/'+key,{v:u.ok?'ok':null})};
+  row.append(good,bad);card.append(el('h3',null,name),player,row);note(card,key,name);
+  document.getElementById('trial').append(card);
+}
 for(const [key,file,name] of MUSIC){
   const card=el('div',{className:'s'}),player=el('audio',{controls:true,preload:'metadata',src:'a/'+file}),row=el('div',{className:'b'});
   player.onplay=()=>{stop();document.querySelectorAll('audio').forEach(o=>{if(o!==player)o.pause()})};
@@ -82,7 +98,7 @@ for(const [title,items] of G){
 }
 function paint(){
   let n=0;
-  for(const k in ui){ui[k].btn.setAttribute('aria-pressed',String(ui[k].bad));n+=ui[k].bad}
+  for(const k in ui){ui[k].btn.setAttribute('aria-pressed',String(ui[k].bad));if(ui[k].okBtn)ui[k].okBtn.setAttribute('aria-pressed',String(!!ui[k].ok));n+=ui[k].bad}
   for(const k in notes){const x=notes[k];if(document.activeElement!==x.input)x.input.value=x.c}
   state.textContent='Плохих: '+n+' из '+Object.keys(ui).length;
 }
@@ -97,8 +113,8 @@ function save(path,d){d.at=new Date().toISOString();
     let ready=false;
     db.collection('marks').onSnapshot(s=>{
       clearTimeout(timer);
-      s.docs.forEach(d=>{const x=d.data();if(ui[d.id])ui[d.id].bad=x.v==='redo';if(notes[d.id])notes[d.id].c=x.comment||''});
-      if(!ready){ready=true;Object.values(ui).forEach(u=>u.btn.disabled=false);Object.values(notes).forEach(x=>x.input.disabled=false)}
+      s.docs.forEach(d=>{const x=d.data();if(ui[d.id]){ui[d.id].bad=x.v==='redo';ui[d.id].ok=x.v==='ok'}if(notes[d.id])notes[d.id].c=x.comment||''});
+      if(!ready){ready=true;Object.values(ui).forEach(u=>{u.btn.disabled=false;if(u.okBtn)u.okBtn.disabled=false});Object.values(notes).forEach(x=>x.input.disabled=false)}
       paint();
     },fail);
   }catch(e){clearTimeout(timer);fail()}
