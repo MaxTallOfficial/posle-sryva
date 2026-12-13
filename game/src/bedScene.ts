@@ -1,6 +1,7 @@
 // Грядки в сцене: поставить (вскопать), посадить, рост, сбор, перенос пустой, продажа. Правила — sim/beds.ts.
 // ТЗ убежища 6.2 (грядка), Экон 4. Модель — art/export/bed.glb: варианты bed (вскопана), bed_planted (растёт),
 // у каждого узлы crop_1…4 (кусты), use (где стоит герой), bubble (жетон).
+// Растения — art/export/crop_<культура>_<стадия>.glb: s1 (всход), s3 (куст), ripe (созрело); корень — по имени файла.
 // Сбор жестом по нескольким грядкам — потом (ТЗ 10, п. 6): пока касанием.
 import {
   LoadAssetContainerAsync,
@@ -22,7 +23,7 @@ import { bodyRect, type Placeable, type Placer } from './place';
 import { touchPoint } from './ik';
 import type { Opened } from './saveStore';
 import {
-  bedPhase, canDig, canMoveBed, digPrice, growth, seedFor, sellPrice,
+  bedPhase, canDig, canMoveBed, digPrice, growth, registry, seedFor, sellPrice,
   type Bed, type Shelter,
  CROPS,
   type CropId,
@@ -49,6 +50,33 @@ export interface BedDeps {
   onChange(what: 'dug' | 'planted' | 'harvested' | 'sold'): void;
 }
 
+const CROP_MODELS = import.meta.glob<string>(
+  '../../art/export/crop_{potato,carrot,corn,pumpkin,chamomile,flax}_{s1,s3,ripe}.glb',
+  { query: '?url', import: 'default', eager: true },
+);
+const ownUrl = (crop: CropId, stage: string): string | undefined =>
+  registry().models[`${crop}_${stage}`] ?? CROP_MODELS[`../../art/export/crop_${crop}_${stage}.glb`];
+/** своего всхода нет (кукуруза, тыква, ромашка) — картофельный: уменьшенная зрелая выглядит созревшей */
+const cropUrl = (crop: CropId, stage: string): string | undefined =>
+  ownUrl(crop, stage) ?? (stage === 's1' ? ownUrl('potato', 's1') : undefined);
+/** тыква — одна плеть на всю грядку (модель 1,2 м), остальные — кустом в каждое из четырёх мест */
+const ONE_PER_BED = new Set<string>(['pumpkin']);
+
+/** Что растёт на грядке сейчас: созревшее или половина срока и куст, иначе всход; нет своей стадии — ripe */
+function cropStage(crop: CropId, ripe: boolean, k: number): string {
+  if (ripe) return 'ripe';
+  if (k >= 0.5 && ownUrl(crop, 's3')) return 's3';
+  return ownUrl(crop, 's1') || k < 0.75 ? 's1' : 'ripe';
+}
+
+/** Размер растения в долях модели; у куста лещины вместо модели — от TOP */
+function cropScale(crop: CropId, stage: string | undefined, k: number, sway: number): number {
+  if (!stage) return TOP * (sway || 0.15 + 0.85 * k);
+  if (sway) return sway;
+  if (stage === 'ripe') return 0.15 + 0.7 * k; // растёт моделью созревшего: своих стадий нет
+  return ownUrl(crop, 's3') ? 1 : 1 + k;
+}
+
 interface View {
   id: string;
   item: Placeable;
@@ -57,6 +85,8 @@ interface View {
   root: TransformNode | null;
   meshes: AbstractMesh[];
   crops: TransformNode[];
+  /** стадия своей модели растения; нет — стоит куст лещины вместо модели */
+  stage?: string;
   jeton: HTMLButtonElement;
   jetonKey: string;
   ghost: boolean;
@@ -74,8 +104,9 @@ const REASON = { no_shovel: MSG.needShovel, no_credits: MSG.noCredits, exists: M
 export class BedScene {
   private views = new Map<string, View>();
   private box: Promise<AssetContainer>;
-  /** ботва — пока куст лещины из флоры, уменьшенный: модели картофеля на грядке (crop_potato, ТЗ 7.3) ещё нет */
+  /** куст лещины из флоры, уменьшенный: вместо растения, у которого нет модели (культуры модов) */
   private flora: Promise<AssetContainer>;
+  private cropBoxes = new Map<string, Promise<AssetContainer | null>>();
   private ghostView: View | null = null;
 
   private constructor(private d: BedDeps) {
@@ -286,11 +317,30 @@ export class BedScene {
     return v;
   }
 
-  private async show(v: View, variant: string) {
-    if (v.variant === variant) return;
-    v.variant = variant;
+  private cropBox(url: string): Promise<AssetContainer | null> {
+    let box = this.cropBoxes.get(url);
+    if (!box) {
+      box = LoadAssetContainerAsync(url, this.d.scene, { pluginExtension: '.glb' }).then((b) => {
+        this.d.toonify(b.meshes);
+        return b;
+      }).catch((e) => {
+        console.warn('[bed] нет модели растения', url, e);
+        return null;
+      });
+      this.cropBoxes.set(url, box);
+    }
+    return box;
+  }
+
+  private async show(v: View, variant: string, crop?: CropId, stage?: string) {
+    const key = stage ? `${variant}:${crop}:${stage}` : variant;
+    if (v.variant === key) return;
+    v.variant = key;
     const box = await this.box;
-    if (v.variant !== variant || !this.views.has(v.id)) return;
+    // модель растения ждём до уборки старого: иначе при смене стадии грядка мигает пустой
+    const url = crop && stage ? cropUrl(crop, stage) : undefined;
+    const plant = url ? await this.cropBox(url) : null;
+    if (v.variant !== key || !this.views.has(v.id)) return;
     this.clear(v);
     const top = box.rootNodes[0] as TransformNode;
     const proto = top.getChildTransformNodes(true).find((n) => n.name === variant);
@@ -304,18 +354,23 @@ export class BedScene {
     v.meshes = axes.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
     v.crops = [];
     if (variant === 'bed_planted') {
-      const flora = await this.flora;
+      const from = plant ?? await this.flora;
       if (v.root !== axes) return;
-      const ftop = flora.rootNodes[0] as TransformNode;
-      const bush = ftop.getChildTransformNodes(true).find((n) => n.name === 'bush_hazel');
+      v.stage = plant ? stage : undefined;
+      const ftop = from.rootNodes[0] as TransformNode;
+      const bush = ftop.getChildTransformNodes(true).find((n) => n.name === (plant ? `crop_${crop}_${stage}` : 'bush_hazel'))
+        ?? (plant ? ftop.getChildTransformNodes(true)[0] : undefined);
+      const one = !!plant && ONE_PER_BED.has(crop!);
       const spots = axes.getChildTransformNodes(false).concat(axes.getChildMeshes(false)).filter((n) => /\.crop_\d$/.test(n.name));
       for (const [i, spot] of spots.entries()) {
         spot.setEnabled(false); // колышек с биркой — вид только что посаженной грядки
+        if (one && i) continue;
         const at = new TransformNode(`${v.item.id}.top${i}`, this.d.scene);
         at.parent = v.item.node;
         spot.computeWorldMatrix(true);
         const w = spot.getAbsolutePosition();
-        at.position.set(w.x - v.item.node.position.x, 0, w.z - v.item.node.position.z);
+        if (!one) at.position.set(w.x - v.item.node.position.x, 0, w.z - v.item.node.position.z);
+        at.position.y = plant ? w.y - v.item.node.position.y : 0; // модель растения — от земли грядки
         at.rotation.y = i * 1.7;
         const conv = new TransformNode(at.name + '.axes', this.d.scene);
         conv.parent = at;
@@ -332,6 +387,7 @@ export class BedScene {
         }
         v.crops.push(at);
       }
+      this.scaleCrops(v, this.shelter.beds.get(v.id));
     }
     const id = OUTLINE_ID + (Number(v.id) % 30);
     for (const m of v.meshes) {
@@ -386,14 +442,24 @@ export class BedScene {
       v.phase = phase;
       // переносить можно только пустую (Экон 4)
       v.item.movable = v.ghost || !bed || canMoveBed(bed);
-      void this.show(v, phase === 'empty' ? 'bed' : 'bed_planted');
-      // ботва растёт: от трети размера до полного; созревшая покачивается
-      const k = bed ? growth(bed, now, this.shelter.base.tutorial) : 0;
-      for (const [i, c] of v.crops.entries()) {
-        const s = TOP * (phase === 'ripe' ? 1 + Math.sin(v.t * 3 + i) * 0.04 : 0.15 + 0.85 * k);
-        c.scaling.setAll(s);
+      if (phase === 'empty') void this.show(v, 'bed');
+      else {
+        const crop = bed!.crop ?? 'potato';
+        void this.show(v, 'bed_planted', crop, cropStage(crop, phase === 'ripe', growth(bed!, now, this.shelter.base.tutorial)));
       }
+      this.scaleCrops(v, bed);
       this.jeton(v, phase, bed, now);
+    }
+  }
+
+  /** ботва растёт; созревшая покачивается */
+  private scaleCrops(v: View, bed: Bed | undefined) {
+    if (!bed) return;
+    const now = serverNow();
+    const k = growth(bed, now, this.shelter.base.tutorial);
+    const ripe = bedPhase(bed, now) === 'ripe';
+    for (const [i, c] of v.crops.entries()) {
+      c.scaling.setAll(cropScale(bed.crop ?? 'potato', v.stage, k, ripe ? 1 + Math.sin(v.t * 3 + i) * 0.04 : 0));
     }
   }
 
