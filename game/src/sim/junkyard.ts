@@ -1,5 +1,5 @@
 // Свалка после зачистки: узлы с конечным запасом (ТЗ — ядра боссов и зачистка локаций, 2.3).
-// Координаты — метры от середины площадки. Расставлены кодом, до сцены мирной поездки (предложено).
+// Координаты — метры от середины площадки. Расставлены кодом: мимо ящиков, остовов и выхода (предложено).
 import data from '../../content/core/junkyard.json' with { type: 'json' }
 import type { Shelter } from './save.ts'
 import type { ResourceId } from './data.ts'
@@ -9,6 +9,8 @@ export const JUNK_NODES = Object.entries(data.nodes).map(([id, n]) => ({ id, ...
 /** что разборщик находит на Свалке сверх домашнего */
 export const JUNK_EXTRA = data.extra as unknown as Record<string, Partial<Record<ResourceId, number>>>
 /** середина площадки до краёв */
+/** где площадка стоит в сцене */
+export const JUNK_AT = { x: 200, z: 0 }
 export const JUNK_HALF = 13
 export const JUNK_SLOTS = 6
 

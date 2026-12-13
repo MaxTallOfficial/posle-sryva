@@ -7,7 +7,7 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import {
-  JUNK_HALF, JUNK_SLOTS, MAP_POINTS, NEAR, NODES, PER_ROLE, RING, TEND_BEDS, WORKERS, bedsNear, isOpenAt, isPosted, junkNear, onJunk, postJunk,
+  JUNK_AT as JUNK_CENTER, JUNK_HALF, JUNK_SLOTS, MAP_POINTS, NEAR, NODES, PER_ROLE, RING, TEND_BEDS, WORKERS, bedsNear, isOpenAt, isPosted, junkNear, onJunk, postJunk,
   postWorker, spotAt, workerSlots, type ResourceId, type Shelter, type Spot, type Worker, type WorkerResult, type WorkerRole,
 } from './sim/index.ts';
 import type { Opened } from './saveStore';
@@ -30,8 +30,6 @@ const OUTLINE_ID = 24;
 /** ширина кадра при расстановке: кольцо дальности целиком */
 const PLACE_WIDTH = 32;
 const GROUND_SIZE = RING * 2 + 0.5;
-/** середина площадки Свалки в сцене (CENTER в sortieScene.ts): координаты sim считаются от неё */
-const JUNK_CENTER = { x: 200, z: 0 };
 /** на Свалке ближе стольких метров к другому работнику не поставить */
 const JUNK_GAP = 1.5;
 /** палец промахнулся мимо работника на Свалке: столько px вокруг него тоже он */

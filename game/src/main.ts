@@ -585,6 +585,7 @@ async function load() {
     upgrade: () => craft?.open('assembly_rig'),
     show: (id) => yard?.show(id),
     place: (id) => yard?.place(id),
+    visit: () => void sortie?.enter(true),
   });
   yard = createWorkerYard({
     scene, canvas, placer, iso, outline, shadows, toonify, save,
@@ -753,8 +754,10 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
     tut?.sync();
   };
   const prep = createPrepWindow({ ...deps, changed, say: (text) => gainSay(text), start: () => void sortie?.enter(), back: () => mapWin?.open() });
+  // игру закрыли посреди мирной поездки — поездка кончена, герой дома
+  if (opened!.shelter.sortie?.peace) opened!.act({ t: 'fight_end', wear: { weapon1: 0, weapon2: 0, armor: 0 }, used: {}, dead: false });
   mapWin = createMapWindow({
-    ...deps, changed, go: () => prep.open(),
+    ...deps, changed, go: () => prep.open(), visit: () => void sortie?.enter(true),
     post: () => {
       // один в резерве — сразу расстановка, несколько — выбрать в списке
       const spare = opened!.shelter.staff.filter((w) => w.at === 'reserve' && !WORKERS[w.role].workshop);
@@ -763,7 +766,7 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
     },
   });
   const lootWin = createLootWindow(deps);
-  const results = createSortieResults({ ...deps, again: () => prep.open() });
+  const results = createSortieResults({ ...deps, again: () => prep.open(), visit: () => void sortie?.enter(true) });
   return new SortieScene({
     scene, canvas, hero: hero!, root: heroRoot, model: () => heroModel, save: opened!, toonify,
     outline: (m, g, noInner) => outline.add(m, g, noInner),

@@ -11,6 +11,8 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import mowerUrl from '../../art/export/mower.glb?url';
 import relayUrl from '../../art/export/relay_tower.glb?url';
+import scrapHeapUrl from '../../art/export/res_pile_scrap.glb?url';
+import rubbleUrl from '../../art/export/res_pile_stones.glb?url';
 import { Mower, loadMowerFaces } from './mower';
 import toolboxUrl from '../../art/export/toolbox_old.glb?url';
 import containerUrl from '../../art/export/loot_container.glb?url';
@@ -29,7 +31,7 @@ import type { Hero, Rect } from './hero';
 import type { HeroModel } from './heroModel';
 import type { Opened } from './saveStore';
 import {
-  ENEMIES, MAX_HP, HACK_SEC, alive, dayTime, makeRelay, stepRelay, type Relay, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
+  ENEMIES, MAX_HP, HACK_SEC, JUNK_AT, JUNK_NODES, junkLeft, alive, dayTime, makeRelay, stepRelay, type Relay, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, weaponsToArm, AMMO, HEAL_ITEM, POCKETS, type Fight, type Point,
   ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, GEAR_SLOTS, bagUsed, bagSize, entries, type SpotLoot,
 } from './sim';
@@ -93,7 +95,7 @@ export interface SortieDeps {
   hud?: (actions: CombatActions) => CombatHud;
 }
 
-const CENTER = { x: 200, z: 0 };
+const CENTER = JUNK_AT;
 const HALF = 13;
 const SPEED = 3.6, CROUCH_SPEED = 1.5;
 /** момент попадания после начала замаха, с */
@@ -193,16 +195,25 @@ export class SortieScene {
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
       // открыто меню вылазки — удар, аптечки и смена оружия молчат
-      if (!this.fight || e.repeat || this.d.paused?.() || document.querySelector('.sh-modal:not([hidden])')) return;
+      if (!this.fight || this.peace || e.repeat || this.d.paused?.() || document.querySelector('.sh-modal:not([hidden])')) return;
       if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.attack(); }
       else if (e.code === 'KeyQ') switchWeapon(this.fight);
       else if (/^Digit[3-6]$/.test(e.code) && !document.body.classList.contains('cw-open')) this.usePocket(Number(e.code.slice(5)) - 3);
       else if (e.code === 'KeyC') this.crouch = !this.crouch;
       else if (e.code === 'KeyV') this.eat();
     });
+    this.home = document.createElement('button');
+    this.home.type = 'button';
+    this.home.className = 'sw-go';
+    this.home.textContent = 'В убежище';
+    this.home.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:6';
+    this.home.hidden = true;
+    this.home.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.home.addEventListener('click', () => this.leave());
+    document.body.append(this.home);
     // мышь: удар в сторону курсора (ходьба — WASD); касания уходят стику как обычно
     d.canvas.addEventListener('pointerdown', (e) => {
-      if (!this.fight || e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (!this.fight || this.peace || e.pointerType !== 'mouse' || e.button !== 0) return;
       e.stopImmediatePropagation();
       const ray = d.scene.createPickingRay(d.scene.pointerX, d.scene.pointerY, null, d.scene.activeCamera);
       const t = -ray.origin.y / ray.direction.y;
@@ -215,6 +226,10 @@ export class SortieScene {
   /** зачистка: пока Свалка чужая */
   private relay: Relay | null = null;
   private relayWave = 0;
+  /** мирная поездка на свою Свалку: без боя, сытости и боевого HUD */
+  private peace = false;
+  private heaps: { id: string; node: TransformNode }[] = [];
+  private readonly home: HTMLButtonElement;
   private post: { bar: TransformNode; fill: Mesh; screen: StandardMaterial; root: TransformNode } | null = null;
   private growing = false;
 
@@ -223,16 +238,21 @@ export class SortieScene {
   /** машины для коллизий героя */
   circles() {
     if (!this.fight) return [];
-    return [...DECOR_SOLID, { ...TOWER_AT, r: 0.8 }, ...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
+    return [...DECOR_SOLID, { ...TOWER_AT, r: 0.8 }, ...this.heaps.filter((h) => h.node.isEnabled()).map((h) => ({ x: h.node.position.x, z: h.node.position.z, r: 0.7 })), ...alive(this.fight).map((f) => ({ x: f.m.x, z: f.m.z, r: 0.55 })), ...BOXES.flatMap((b, i) => (this.boxes[i]?.isEnabled() ? b.solid ?? [{ x: b.at.x, z: b.at.z, r: 0.55 }] : []))];
   }
 
-  async enter(): Promise<void> {
+  /** peace — после visit_start (его шлёт окно карты или работников) */
+  async enter(peace = false): Promise<void> {
     if (this.fight || this.busy) return;
     this.busy = true;
     try {
       if (!this.ready) await this.load();
-      for (const a of weaponsToArm(this.d.save.shelter)) this.d.save.act({ t: 'equip', item: a.item as never, slot: a.slot });
-      this.d.save.act({ t: 'fight_start' }); // сначала карманы, потом бой считает их
+      if (peace && !this.d.save.shelter.sortie?.peace) return;
+      this.peace = peace;
+      if (!peace) {
+        for (const a of weaponsToArm(this.d.save.shelter)) this.d.save.act({ t: 'equip', item: a.item as never, slot: a.slot });
+        this.d.save.act({ t: 'fight_start' }); // сначала карманы, потом бой считает их
+      }
       this.fight = makeFight(this.d.save.shelter, FOES);
       const s = this.d.save.shelter;
       const own = !!s.cleared.junkyard;
@@ -258,6 +278,8 @@ export class SortieScene {
       this.cleared = own;
       this.enteredAt = performance.now();
       this.fight.foes.forEach((_, i) => this.showFoe(this.fight!, i));
+      if (own && !this.heaps.length) await this.loadHeaps();
+      this.drawHeaps();
       this.pending = null;
       this.ending = -1;
       this.crouch = false;
@@ -268,7 +290,8 @@ export class SortieScene {
       this.d.zoom(true);
       this.d.jump(this.d.root.position);
       this.d.yardHud(false);
-      this.hud?.show(true);
+      this.hud?.show(!peace);
+      this.home.hidden = !peace;
       this.d.say(TEXT.exit);
     } finally {
       this.busy = false;
@@ -282,7 +305,10 @@ export class SortieScene {
     const r = this.d.save.act({ t: 'fight_end', ...report(this.fight), quit, ...(this.relay?.done ? { took: true } : {}) });
     const items = 'items' in r ? r.items : {};
     this.d.save.save();
-    if (this.d.onResult) this.d.onResult({ items, dead, quit });
+    this.home.hidden = true;
+    for (const h of this.heaps) h.node.setEnabled(false);
+    // после мирной поездки «Итогов» нет: забранное уже на складе
+    if (this.d.onResult && !this.peace) this.d.onResult({ items, dead, quit });
     else this.sayItems(items);
     this.lootBar?.bar.setEnabled(false);
     this.exit?.setEnabled(false);
@@ -410,6 +436,38 @@ export class SortieScene {
       post.screen.emissiveColor = AMBER;
       this.cleared = true;
       this.d.say(TEXT.taken);
+    }
+  }
+
+  /** Груды лома и завалы на своей Свалке: модель грузится раз на вид, остальные — копии. */
+  private async loadHeaps(): Promise<void> {
+    const first = new Map<string, TransformNode>();
+    for (const n of JUNK_NODES) {
+      const url = n.res === 'res_stone' ? rubbleUrl : scrapHeapUrl;
+      const at = { x: CENTER.x + n.at[0], z: CENTER.z + n.at[1] };
+      const model = first.get(url);
+      let node: TransformNode;
+      if (!model) first.set(url, (node = await this.prop(url, at, 0, 1)));
+      else {
+        node = model.instantiateHierarchy(null, { doNotInstantiate: true })!;
+        node.position.set(at.x, 0, at.z);
+        const meshes = node.getChildMeshes();
+        for (const m of meshes) { m.receiveShadows = true; this.d.shadow(m); }
+        this.d.outline(meshes.filter((m) => m.getTotalVertices() > 0), 1);
+      }
+      node.rotation.y = (n.at[0] * 7 + n.at[1] * 3) % (Math.PI * 2);
+      node.setEnabled(false);
+      this.heaps.push({ id: n.id, node });
+    }
+  }
+
+  /** Размер по остатку запаса (100 / 60 / 20 %), пустая исчезает; на чужой Свалке их нет. */
+  private drawHeaps(): void {
+    const s = this.d.save.shelter;
+    for (const h of this.heaps) {
+      const share = junkLeft(s, h.id) / JUNK_NODES.find((n) => n.id === h.id)!.stock;
+      h.node.setEnabled(!!s.cleared.junkyard && share > 0);
+      h.node.scaling.setAll(share > 0.6 ? 1 : share > 0.2 ? 0.75 : 0.55);
     }
   }
 
@@ -611,7 +669,7 @@ export class SortieScene {
   private attack(): void {
     const f = this.fight;
     const model = this.d.model();
-    if (!f || !model || this.ending >= 0) return;
+    if (!f || !model || this.peace || this.ending >= 0) return;
     const p = this.d.root.position;
     const yaw = this.d.root.rotation.y;
     const r = swing(f, p, this.aim ?? { x: Math.sin(yaw), z: Math.cos(yaw) });
@@ -642,6 +700,13 @@ export class SortieScene {
       this.pending = null;
     }
     this.openBoxes(dt);
+    if (this.peace) {
+      this.drawHeaps();
+      this.bodies.forEach((b, i) => this.drawFoe(f, b, i, dt));
+      this.loot(f, dt);
+      if (Math.hypot(p.x - EXIT_AT.x, p.z - EXIT_AT.z) < EXIT_RADIUS) this.leave();
+      return;
+    }
     const fed = f.health.food > 0;
     const taken = stepFight(f, { x: p.x, z: p.z, moving: this.d.hero.isMoving, crouch: this.crouch, visible: !dead }, dt);
     if (taken >= 1 && f.health.hp > 0 && !this.pending) this.d.model()?.play('hit');
