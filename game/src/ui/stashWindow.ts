@@ -55,6 +55,18 @@ const CORNER = '<svg class="sx-corner" width="26" height="26" viewBox="0 0 22 22
 const LID = `${CORNER.repeat(4)}<i class="sx-handle"></i>`;
 const SWAP = '<svg class="sx-swap" width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 9h18l-5-5M24 19H6l5 5" stroke="#8291A5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+/** затухание у краёв и ползунок: видно, что сетка прокручивается (разметка .sx-scroll > .sx-view; её же берёт «Обыск») */
+export function scrollEdges(view: HTMLElement): void {
+  const wrap = view.parentElement!;
+  const { scrollTop: at, scrollHeight: h, clientHeight: seen } = view;
+  wrap.classList.toggle('over', h - seen > 1);
+  wrap.classList.toggle('more-up', at > 1);
+  wrap.classList.toggle('more-down', at < h - seen - 1);
+  const thumb = wrap.querySelector<HTMLElement>('.sx-track b')!;
+  thumb.style.top = `${(at / h) * 100}%`;
+  thumb.style.height = `${(seen / h) * 100}%`;
+}
+
 let win: { open(): void } | null = null;
 /** Открыть окно ящика; само окно создаётся при первом открытии */
 export function openStash(d: StashDeps): void {
@@ -188,8 +200,8 @@ function createStashWindow(d: StashDeps) {
 
     box.querySelectorAll<HTMLElement>('.sx-view').forEach((v, i) => {
       v.scrollTop = scrolls[i] ?? 0;
-      v.addEventListener('scroll', () => edges(v), { passive: true });
-      edges(v);
+      v.addEventListener('scroll', () => scrollEdges(v), { passive: true });
+      scrollEdges(v);
     });
     const tabsEl = box.querySelector('.sw-tabs');
     if (tabsEl) {
@@ -199,17 +211,6 @@ function createStashWindow(d: StashDeps) {
     }
   }
 
-  /** затухание у краёв и ползунок: видно, что сетка прокручивается */
-  function edges(view: HTMLElement) {
-    const wrap = view.parentElement!;
-    const { scrollTop: at, scrollHeight: h, clientHeight: seen } = view;
-    wrap.classList.toggle('over', h - seen > 1);
-    wrap.classList.toggle('more-up', at > 1);
-    wrap.classList.toggle('more-down', at < h - seen - 1);
-    const thumb = wrap.querySelector<HTMLElement>('.sx-track b')!;
-    thumb.style.top = `${(at / h) * 100}%`;
-    thumb.style.height = `${(seen / h) * 100}%`;
-  }
   function fadeTabs() {
     const el = box.querySelector<HTMLElement>('.sw-tabs');
     if (!el) return;
@@ -218,7 +219,7 @@ function createStashWindow(d: StashDeps) {
   }
   addEventListener('resize', () => {
     if (back.hidden) return;
-    box.querySelectorAll<HTMLElement>('.sx-view').forEach(edges);
+    box.querySelectorAll<HTMLElement>('.sx-view').forEach(scrollEdges);
     fadeTabs();
   });
 

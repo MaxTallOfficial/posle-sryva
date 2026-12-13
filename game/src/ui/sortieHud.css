@@ -130,14 +130,15 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 .sh-drop svg { width: 13px; height: 13px; }
 
 /* атака */
-.sh .sh-attack {
-  right: calc(24px + var(--xr)); bottom: calc(16px + var(--xb)); width: 80px; height: 80px; border-radius: 50%; background: var(--ui-action);
+/* та же кнопка — поверх окна «Обыск», когда рядом враг (.so) */
+:is(.sh, .so) .sh-attack {
+  position: absolute; right: calc(24px + var(--xr)); bottom: calc(16px + var(--xb)); width: 80px; height: 80px; border-radius: 50%; background: var(--ui-action);
   box-shadow: inset 0 0 0 3px rgba(10, 14, 19, .35); display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .sh-attack img { width: 44px; height: 44px; object-fit: contain; }
 .sh-attack .m { font-size: 14px; font-weight: 600; color: var(--ui-ink); line-height: 16px; }
 .sh-attack .m small { font-size: 13px; opacity: .7; }
-.sh .sh-attack:active { filter: brightness(.9); }
+:is(.sh, .so) .sh-attack:active { filter: brightness(.9); }
 
 /* пригнуться */
 .sh .sh-crouch {

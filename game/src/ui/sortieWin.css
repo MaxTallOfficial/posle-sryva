@@ -29,23 +29,7 @@
 .so .sw-plate .sw-shape, .so .sw-cell .sw-shape { width: var(--img); height: var(--img); }
 .so-title { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 24px 0; }
 
-/* ---------- обыск и рюкзак ---------- */
-.so-ph { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 12px 20px 0; }
-.so-ph p { font-size: var(--t13); line-height: 17px; color: var(--ui-muted); }
-.so-ph .so-warn { color: var(--ui-orange); }
-.so-ph img { flex: none; width: 48px; height: 48px; object-fit: contain; }
-/* ячейки ящика и рюкзака одного размера */
-.so-found, .so-pack { --cell: 60px; --rg: 12px; column-gap: 10px; margin: 0 12px; max-width: calc(5 * 60px + 4 * 10px + 8px); }
-.so-bagview { --gw: calc(5 * 60px + 4 * 10px); gap: 16px; padding-top: 17px; padding-bottom: calc(24px + var(--xb)); }
-.so-bagview > .so-panel:first-child { flex-basis: 424px; }
-/* сетка по центру панели, подпись — по её левому краю */
-.so-bagview .so-title { align-self: center; width: var(--gw); padding: 12px 0 0; font-size: var(--t15); }
-.so-bagview .so-rows { align-items: center; }
-.so-bagview .so-pack { grid-template-columns: repeat(5, var(--cell)); margin: 0; max-width: none; padding: 3px; scroll-padding: 3px; scrollbar-gutter: stable both-edges; }
-.so-bagview .so-carried { flex: none; align-self: center; overflow: visible; margin-top: 2px; }
-/* с карманами поджимаемся по высоте, чтобы у находок на телефоне остались два ряда */
-.so-bagview .so-panel:has(.so-carried) .so-title { padding-top: 8px; }
-.so:not(.pc) .so-bagview .so-panel:has(.so-carried) .so-rows { margin: 4px 0; }
+/* ---------- обыск и рюкзак: разметка и стили в lootWindow ---------- */
 /* короткое сообщение HUD («Вы сыты») — поверх окна, а не под ним */
 body:has(> .sw-back:not([hidden]) > .so-loot) .jh { z-index: 13; }
 .so-card { flex: 0 1 336px; padding: 16px 20px 20px; gap: 12px; }
@@ -153,16 +137,11 @@ body:has(> .sw-back:not([hidden]) > .so-loot) .jh { z-index: 13; }
 }
 /* узкий телефон (740): пять ячеек в ряд, как в макете, — за счёт зазоров */
 @media (max-width: 760px) {
-  .so:not(.pc).so-loot { --in: 24px; }
-  .so:not(.pc).so-loot .so-cols:not(.so-bagview) { gap: 16px; }
   .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --rg: 8px; column-gap: 8px; margin: 0 16px; }
-  .so:not(.pc).so-loot .so-bagview { --gw: calc(5 * 56px + 4 * 8px); }
-  .so:not(.pc).so-loot .so-bagview .so-pack { column-gap: 8px; }
   /* 740: ячейки 56 — пять в ряд и три ряда без прокрутки */
-  .so:not(.pc) .so-found, .so:not(.pc) .so-pack, .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --cell: 56px; }
-  .so:not(.pc) .so-found > *, .so:not(.pc) .so-pack > *, .so:not(.pc) .so-loot-got > *, .so:not(.pc) .so-body-bag > * { --cell: 56px !important; --img: 40px !important; }
+  .so:not(.pc) .so-loot-got, .so:not(.pc) .so-body-bag { --cell: 56px; }
+  .so:not(.pc) .so-loot-got > *, .so:not(.pc) .so-body-bag > * { --cell: 56px !important; --img: 40px !important; }
   .so:not(.pc) .so-rows { margin: 10px 0; }
-  .so:not(.pc).so-loot .so-cols:not(.so-bagview) :is(.so-found, .so-pack) { --rg: 8px; column-gap: 8px; margin: 0 3px; }
 }
 
 /* ---------- карта: C_map_art_b; ПК — C_map_pc (карточка 360) ---------- */

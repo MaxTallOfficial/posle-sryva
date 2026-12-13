@@ -1,0 +1,96 @@
+/* Окно «Обыск»: макеты C_s_loot, _done, _full (844×390) и _pc, _done_pc (1280×720).
+   Две половины, шапки, сетка с прокруткой и перетаскивание — stashWindow.css (.sx), плашки и кнопки — storage.css (.sw),
+   круг атаки — sortieHud.css. Здесь только своё: проявление находок, строка выбранной вещи, «Рядом машина». */
+.so.so-loot.sx .sw-top.so-nb { padding-left: calc(44px + var(--xl)); }
+.so-loot.sx.pc .sx-main { align-items: center; padding-top: 0; }
+.so-loot.sx.pc .sx-side { height: min(376px, 100%); }
+.so-loot.sx.pc .sx-cap { font-size: var(--t15); line-height: 20px; font-weight: 400; color: var(--ui-muted); }
+.so-loot.sx .sx-cap.lt-strong { color: var(--ui-light); font-weight: 600; }
+.so-loot.sx .sx-head img { flex: none; }
+.lt-bagpic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
+.so-loot.pc .lt-bagpic { width: 60px; height: 60px; }
+.lt-hole { display: block; width: var(--cell); height: var(--cell); background: var(--ui-panel-2); }
+
+.lt-foot { flex: none; padding: 0 28px 14px; }
+.lt-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; margin-bottom: 8px; white-space: nowrap; }
+.lt-line b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.lt-line span { font-size: var(--t13); color: var(--ui-muted); }
+.sw .lt-all { width: 100%; gap: 10px; }
+/* на ПК строки нет (макет: название — по наведению и у перетаскиваемой вещи) */
+.so-loot.pc .lt-foot { padding: 4px 68px 48px; }
+.so-loot.pc .lt-line { display: none; }
+.sw.so-loot.pc .lt-all { height: 52px; }
+.so-loot.pc .lt-obj .sx-scroll { margin-bottom: 0; }
+.so-loot.pc .sx-keys { padding: 0 calc(44px + var(--xl)); }
+
+/* ---------- проявление находки ---------- */
+.lt-rv { position: relative; width: var(--cell); height: var(--cell); }
+.lt-rv::before { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px var(--ui-hair);
+  background: repeating-linear-gradient(0deg, rgba(168, 181, 195, .13) 0 1px, transparent 1px 5px), radial-gradient(42% 34% at 50% 52%, rgba(168, 181, 195, .22), transparent 100%), var(--ui-well); }
+.lt-wait::after, .lt-corners {
+  content: ''; position: absolute; inset: 6px; --g: linear-gradient(#56657A, #56657A); --z: 9px;
+  background: var(--g) 0 0 / var(--z) 2px, var(--g) 0 0 / 2px var(--z), var(--g) 100% 0 / var(--z) 2px, var(--g) 100% 0 / 2px var(--z),
+    var(--g) 0 100% / var(--z) 2px, var(--g) 0 100% / 2px var(--z), var(--g) 100% 100% / var(--z) 2px, var(--g) 100% 100% / 2px var(--z);
+  background-repeat: no-repeat;
+}
+.lt-corners { inset: -3px; --g: linear-gradient(var(--q), var(--q)); --z: 12px; pointer-events: none; z-index: 3; }
+.lt-now { --p: 0; }
+.lt-now > img, .lt-now > .sw-shape { position: absolute; left: calc((var(--cell) - var(--img)) / 2); top: calc((var(--cell) - var(--img)) / 2);
+  width: var(--img); height: var(--img); object-fit: contain; clip-path: inset(0 0 calc(var(--img) * (1 - var(--p))) 0); }
+.lt-scan { position: absolute; left: 3px; right: 3px; top: calc((var(--cell) - var(--img)) / 2 + var(--img) * var(--p)); height: 2px;
+  background: var(--q); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--q) 60%, transparent); animation: lt-scan .9s ease-in-out infinite; }
+.lt-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 4px; background: var(--ui-hair); }
+.lt-bar i { display: block; width: calc(var(--p) * 100%); height: 4px; background: var(--q); }
+.sw .sw-cell.lt-fl { animation: lt-fl .45s ease-out 1; }
+@keyframes lt-scan { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes lt-fl { from { filter: brightness(2); } to { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .lt-scan, .sw .sw-cell.lt-fl { animation: none; } }
+
+/* тянуть вещь объекта можно вбок, к рюкзаку; вверх-вниз список листается */
+.sw .lt-obj .sw-cell { touch-action: pan-y; }
+.so-loot .lt-bag.sx-target { outline: 2px dashed rgba(232, 242, 60, .5); outline-offset: -4px; }
+
+/* ПКМ «Подробнее» */
+.lt-tip { position: absolute; z-index: 9; max-width: 260px; padding: 8px 12px; pointer-events: none; font-size: var(--t14);
+  background: var(--ui-panel-2); box-shadow: inset 0 0 0 1px var(--ui-hair-2), 0 10px 24px rgba(0, 0, 0, .55); }
+.lt-tip b { font-weight: 600; }
+.so .lt-tip p { margin-top: 4px; color: var(--ui-muted); }
+
+/* ---------- враг рядом ---------- */
+.lt-near { position: absolute; inset: 0; z-index: 9; pointer-events: none; box-shadow: inset 0 0 0 2px var(--ui-red), inset 0 0 28px rgba(255, 90, 95, .35); }
+.lt-alert { position: absolute; left: 50%; top: 8px; z-index: 8; transform: translateX(-50%); height: 36px; padding: 0 16px; display: flex; align-items: center; white-space: nowrap;
+  background: var(--ui-dialog); box-shadow: inset 0 0 0 1px var(--ui-red), 0 8px 20px rgba(0, 0, 0, .5); }
+.so.so-loot .sh-attack { z-index: 10; }
+.so.so-loot [hidden] { display: none; }
+
+/* ---------- «Рюкзак»: находки и карточка вещи (C_s_loot_bag: слева пять ячеек по 60) ---------- */
+.so-loot.sx:not(.pc) .lt-bagview .lt-bag { flex: 424 1 0; --cell: 60px; --img: 44px; }
+.so-loot.sx:not(.pc) .lt-bagview .sx-grid { gap: 12px; }
+.so-loot.sx:not(.pc) .lt-card { flex: 336 1 0; }
+.so .lt-sub { margin-bottom: 8px; font-size: var(--t13); line-height: 17px; color: var(--ui-muted); }
+.lt-split { margin: 12px 0; border: 0; border-top: 1px solid var(--ui-hair); }
+.so-loot.sx .lt-card .sx-head { gap: 14px; height: auto; min-height: 64px; margin: 16px 20px 0; }
+.so-loot.sx .lt-card .sx-head > :is(img, .sw-shape) { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.lt-about { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px; color: var(--ui-muted); }
+.so-loot.sx .lt-card .lt-foot { padding: 0 20px 20px; }
+.sw .lt-card .sw-go { width: 100%; }
+.so .lt-none { margin: auto; padding: 16px; color: var(--ui-muted); }
+
+/* узкий телефон (740×360): четыре ячейки в ряд остаются */
+@media (max-width: 830px) {
+  .so-loot.sx:not(.pc) .sx-grid { column-gap: 8px; }
+  .so-loot.sx:not(.pc) .sx-view { padding-left: 12px; padding-right: 16px; }
+  .so-loot.sx:not(.pc) .sx-head { margin-left: 12px; margin-right: 12px; }
+  .so-loot.sx:not(.pc) .lt-foot { padding-left: 12px; padding-right: 12px; }
+  .so-loot.sx:not(.pc) .lt-bagview .sx-view { padding-right: 12px; }
+  .so-loot.sx:not(.pc) .lt-bagview .sx-grid { column-gap: 8px; }
+}
+
+/* низкий телефон: три ряда рюкзака и два ряда объекта видны целиком */
+@media (max-height: 370px) {
+  .so-loot.sx:not(.pc) .sx-head { margin-top: 8px; margin-bottom: 4px; }
+  .so-loot.sx:not(.pc) .sx-view { padding-top: 4px; padding-bottom: 4px; }
+  .so-loot.sx:not(.pc) .lt-foot { padding-bottom: 8px; }
+  .so-loot.sx:not(.pc) .lt-line { height: 17px; margin-bottom: 4px; }
+  .so-loot.sx:not(.pc) .lt-card .sx-head { margin-top: 12px; margin-bottom: 0; }
+}
