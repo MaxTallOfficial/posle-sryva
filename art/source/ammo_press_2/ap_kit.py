@@ -731,3 +731,49 @@ def brass_lumps():
         d = maprange(nt, noise(nt, p, 22.0, 1.0, (8.0, 2.0, 1.0)), 0.58, 0.68, 0.0, 0.35)
         return mixc(nt, d, c, hx('#6A4E1E'))
     return ex
+
+
+# ---------- загрузка у земли (прессы ур. 3–4, 2026-12-07): ковш-скип, договор как у печей ----------
+def press_skip(B, m, bucket_mat, H_low, H_high, motor_mat, W=0.42, Lb=0.36, Hb=0.32, Hf=0.17, drop=0.58, **kw):
+    """скип из ../smelter_2/skip_kit.py (узлы skip, skip_bucket; пустышки skip_low, skip_high, load), бадья опрокидывается
+    на восток (+X). Отличия: ручку лебёдки заменяет электромотор с восточной стороны барабана (не выходит за площадку),
+    бадья — своего материала; оголовок (поперечина, щёки, шкив) и канат перенесены ПОД направляющие — над ними по всему
+    ходу ничего нет, и бадья с люлькой ни во что не входят (нужен top_ext ≥ 0,45: каретка не доходит до шкива)."""
+    import sys, os, bpy
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'smelter_2')
+    if p not in sys.path:
+        sys.path.append(p)
+    sys.modules.pop('skip_kit', None)
+    import skip_kit as SK
+    sk = SK.build(B, m, H_low, H_high, (1, 0), rho=0.09, W=W, Lb=Lb, Hb=Hb, Hf=Hf, drop=drop, stripe=False, **kw)
+    for o in list(B.it.parts):
+        nm = o.name.split('.', 1)[-1]
+        if nm in ('skip_crank', 'skip_head', 'skip_sheave', 'skip_cable'):
+            B.it.parts.remove(o)
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        elif nm == 'skip_bucket':
+            o.data.materials[0] = bucket_mat
+        if nm in ('skip_bucket', 'skip_cradle', 'skip_carriage', 'skip_rails'):
+            o['keep_bottom'] = 1
+    D = Vector((sk['xc'], sk['Pf'].y - kw.get('winch_dy', 0.2), 0.16))
+    mot = K.merge(K.HQ['raw_tube']([(D.x + 0.25, D.y, D.z + 0.02), (D.x + 0.43, D.y, D.z + 0.02)], 0.09, 32),
+                  K.box((0.17, 0.14, 0.09), (D.x + 0.34, D.y, 0.045)))
+    B.add('skip_motor', mot, motor_mat)
+    # оголовок под рельсами
+    xc, Pf, Pt, u = sk['xc'], sk['Pf'], sk['Pt'], sk['u']
+    nrm = Vector((0, -u.z, u.y))
+    C = Pt - nrm * 0.1 - u * 0.02                                   # ось шкива
+    cross = Pt - nrm * 0.07
+    head = K.merge(K.beam((xc - 0.15, cross.y, cross.z), (xc + 0.15, cross.y, cross.z), 0.06, 0.07),
+                   *[K.beam(tuple(C - u * 0.07 + Vector((s * 0.045, 0, 0))), tuple(C + u * 0.07 + Vector((s * 0.045, 0, 0))), 0.025, 0.09) for s in (-1, 1)])
+    B.add('skip_head', head, m['steel_d'], keep_bottom=1)
+    sheave = K.merge(K.HQ['raw_lathe']([(0.0, -0.022), (0.09, -0.022), (0.09, 0.022), (0.0, 0.022)], 48),
+                     K.HQ['raw_lathe']([(0.0, -0.058), (0.022, -0.058), (0.022, 0.058), (0.0, 0.058)], 16))
+    sheave.transform(Matrix.Rotation(math.radians(90), 4, 'Y'))
+    geo.move(sheave, C)
+    B.add('skip_sheave', sheave, m['steel_l'], keep_bottom=1)
+    top = C + nrm * 0.095
+    cable = K.HQ['raw_tube']([Vector((xc, D.y, D.z + 0.105)), Vector((xc, Pf.y + 0.02, Pf.z + 0.03)), Vector((xc, top.y, top.z))], 0.014, 8, cap=False)
+    B.add('skip_cable', cable, m['rubber'])
+    return sk

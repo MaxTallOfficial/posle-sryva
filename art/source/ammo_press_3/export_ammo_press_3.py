@@ -11,4 +11,4 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 from lib import build_kit as K
 if not bpy.data.filepath.endswith('ammo_press_3.blend'):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'ammo_press_3.blend'))
-K.export_hq('ammo_press_3', '/private/tmp/claude-501/s/066565979106/scratchpad/bA/maps/ammo_press_3', glow=None)
+K.export_hq('ammo_press_3', '/private/tmp/claude-501/s/066565979106/scratchpad/bF/maps/ammo_press_3', glow=None)

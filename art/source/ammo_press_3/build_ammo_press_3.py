@@ -16,6 +16,12 @@
 # назад; начало скрыто в стене, конец — в укупорочном ящике), out_boxes → out_boxes_1…3.
 #
 # Запуск (из корня репозитория; Blender — только через общую очередь):
+# Загрузка у земли (2026-12-07, решение пользователя: воронка на 2,7–3 м, с земли не достать): ковшовый подъёмник у
+# западной стены (AP.press_skip → ../smelter_2/skip_kit.py). Узлы skip (каретка), skip_bucket (бадья на шарнире);
+# пустышки skip_low / skip_high / load. Наверху бадья опрокидывается на восток в неподвижный лоток feed_tray над
+# воронкой. С игровой камеры подъёмник стоит слева за боксом и дверь, воронку и выдачу не закрывает. use перенесён к
+# бадье (герой лицом на запад), щиток — на северную стену.
+#
 #   art/source/lib/brun.sh art/source/ammo_press_3/build_ammo_press_3.py                  (→ ammo_press_3.blend)
 #   art/source/lib/brun.sh -f art/source/ammo_press_3/ammo_press_3.blend art/source/ammo_press_3/export_ammo_press_3.py
 #   art/source/lib/brun.sh art/source/lib/building_shots_full.py art/export/ammo_press_3.glb cells=3x2 out=<папка>
@@ -245,18 +251,43 @@ for s in range(3):
     B.add(nd + '_latch', K.merge(*la), m_steel, nd)
 K.HQ['bevel_seg'] = 2
 
-# ---------- запад: щиток и кабель; север: вышибная панель ----------
-B.add('switch_box', K.merge(K.box((0.14, 0.42, 0.56), (X0 - 0.08, 0.35, 1.35), r=0.015), K.box((0.02, 0.34, 0.46), (X0 - 0.155, 0.35, 1.35), r=0.006)), m_graph)
-B.add('cable', K.merge(RAW_T([(X0 - 0.07, 0.35, 1.63), (X0 - 0.07, 0.35, ZT - 0.02)], 0.022, 16, cap=False),
-                       RAW_T(K2.spline([(X0 - 0.07, 0.35, 1.08), (X0 - 0.08, 0.36, 0.5), (X0 - 0.12, 0.42, 0.14), (X0 - 0.3, 0.6, 0.015)], 3), 0.022, 16)), m_rub, 'Details')
+# ---------- север: щиток с кабелем и вышибная панель (запад занят подъёмником) ----------
+SWX = 0.23
+B.add('switch_box', K.merge(K.box((0.38, 0.14, 0.56), (SWX, Y1 + 0.08, 1.35), r=0.015), K.box((0.3, 0.02, 0.46), (SWX, Y1 + 0.155, 1.35), r=0.006)), m_graph)
+B.add('cable', K.merge(RAW_T([(SWX, Y1 + 0.07, 1.63), (SWX, Y1 + 0.07, ZT - 0.02)], 0.022, 16, cap=False),
+                       RAW_T(K2.spline([(SWX, Y1 + 0.07, 1.08), (SWX + 0.01, Y1 + 0.08, 0.5), (SWX + 0.07, Y1 + 0.12, 0.14), (SWX + 0.25, Y1 + 0.3, 0.015)], 3), 0.022, 16)), m_rub, 'Details')
 VPX = -0.45
 B.add('blowout_frame', K.merge(*[K.box((0.94, 0.03, 0.09), (VPX, Y1 + 0.03, 1.35 + s * 0.425)) for s in (-1, 1)],
                                *[K.box((0.09, 0.03, 0.76), (VPX + s * 0.425, Y1 + 0.03, 1.35)) for s in (-1, 1)]), m_frame)
 B.add('blowout_panel', K.box((0.76, 0.03, 0.76), (VPX, Y1 + 0.022, 1.35)),
       K2.mat_x('dural_ap', name='B_dural_blow', extra=AP.rivet_rows([('x', 'z', 1.35 + s * 0.34, 0.12, 0.016, VPX) for s in (-1, 1)])))
 
+# ---------- подъёмник сырья: бадья у земли, направляющие, лоток над воронкой ----------
+B.add('skip_pad', K.box((0.56, 1.93, 0.03), (-1.85, -0.385, 0.015), r=0.008), m_slab)
+sk_m = dict(steel_d=K2.mat_x('alloy_mz', name='B_alloy_skip', spec=dict(hi=1.6)), iron_c=K2.mat_x('alloy_my', name='B_alloy_rail', spec=dict(hi=1.6)),
+            steel_l=m_steel, hz_y=m_yel, hz_k=K.mat('hz_k'), rubber=m_rub)
+m_bkt = K2.mat_x('dural_ap', name='B_dural_skip', dirt=0.2, fade=0.2, extra=K2.chain(AP.brushed('x', 0.045), DSH))
+HL, HH = (-1.66, -0.95, 0.88), (-1.66, HY, 3.42)
+sk = AP.press_skip(B, sk_m, m_bkt, HL, HH, m_graph, supports=((0.4, 0.0), (0.7, 0.0), (1.0, 0.0)), ties=(0.25, 0.55, 0.85),
+                   top_ext=0.45, winch_dy=0.16, Lb=0.32, drop=0.63)
+# распорка к стене бокса — под рельсами, вне пути каретки
+_q = sk['Q0'].lerp(sk['Q1'], 0.7)
+B.add('skip_tie', K.beam((sk['xc'] + 0.09, _q.y, _q.z - 0.28), (X0 - 0.01, _q.y, _q.z - 0.28), 0.05, 0.05), sk_m['steel_d'])
+print('SKIP', sk['theta'], sk['Pf'], sk['Pt'], sk['mouth'])
+# жёлто-чёрная кромка на южном (видимом) боку бадьи — акцент ГО, чтобы подъёмник читался издалека
+py_, pk_ = K2.hazard_band((HL[0] - 0.41, HL[1] - 0.166, HL[2] + 0.1), (HL[0] - 0.03, HL[1] - 0.166, HL[2] + 0.1), 0.085, 0.012, 7, up=(0, -1, 0))
+B.add('skip_stripe_y', py_, m_yel, 'skip_bucket')
+B.add('skip_stripe_k', pk_, K.mat('hz_k'), 'skip_bucket')
+# неподвижный лоток: из бадьи наверху — через край воронки (воронка под ним трясётся)
+TP0, TP1 = (HH[0] + 0.08, HY, HH[2] - 0.18), (HX - 0.44, HY, Z2h + 0.07)
+B.add('feed_tray', AP.channel(TP0, TP1, w=0.3, h=0.08, t=0.016), m_bkt, keep_bottom=1)
+# стойки лотка — на крыше, восточнее пути бадьи
+B.add('feed_tray_arm', K.merge(*[K.box((0.04, 0.04, TP0[2] - 0.05 - RZ), (-1.45, HY + s * 0.17, (TP0[2] - 0.05 + RZ) / 2)) for s in (-1, 1)]),
+      sk_m['steel_d'])
+
 # ---------- пустышки ----------
-B.empty('use', (0.85, -1.2, 0), K.FACE_N)
+# use — у бадьи, герой лицом на запад: с игровой камеры не стоит перед бадьёй и не закрывает дверь
+B.empty('use', (-1.18, -0.98, 0), (0, 0, 263))
 B.empty('bubble', (HX, HY, 3.6))
 B.empty('ready', (OX, OY, 1.75))
 B.empty('fx_belt', (UX0, PORT_Y, BELT_Z + 0.15))
