@@ -1,7 +1,7 @@
 // Сытость и еда в вылазке (ТЗ — этап 2 беты, 1).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, badAction, makeFight, makeShelter, pickFood, quickKind, report, stepFight, useItem, useRefusal, useSpeed, stock } from '../src/sim/index.ts';
+import { act, badAction, makeFight, makeShelter, pickFood, report, stepFight, useItem, useRefusal, useSpeed, stock } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 12, 12);
 const still = { x: 0, z: 0, moving: false, crouch: false, visible: true };
@@ -64,10 +64,6 @@ test('бодрящий состав: сытость тает в 0,7 раза, п
   assert.ok(Math.abs(f.health.food - 93) < 0.2);
   assert.equal(useItem(f, 'med_tonic'), true);
   assert.equal(f.health.buffs.hunger_slow, 600);
-});
-
-test('ромашка в быстрый слот не идёт', () => {
-  assert.equal(quickKind('herb_chamomile'), null);
 });
 
 test('аптечка применяется 4 с, и всё это время другое не применить; отказ называет причину', () => {

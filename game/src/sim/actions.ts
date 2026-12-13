@@ -23,7 +23,6 @@ import { LADDER, TASKS, addDeed, claimTask, claimWeek, refreshTasks, type ClaimR
 import { claimCalendar, type CalendarResult } from './calendar.ts'
 import { stashPut, stashTake, type StashResult } from './stash.ts'
 import { applyOutfit, applySet, sellGear, type SellGearResult, saveSet, dismantle, equip, type DismantleResult, saveOutfit, settleGear, GEAR_SLOTS, unequip, type OutfitResult, type GearSlot, type WearResult } from './wardrobe.ts'
-import { setQuick, QUICK_SLOTS, type QuickResult } from './quick.ts'
 import { digClad, type CladResult } from './visits.ts'
 import { WORKERS, assemble, takeAssembled, postWorker, chargeWorker, collectWorker, scrapWorker, buySlot, type WorkerResult, type WorkerRole, type Cell, settleMasters, tendBeds, spendMaster } from './workers.ts'
 import { isOpenAt, openPlot, spotAt, type OpenPlotResult } from './plots.ts'
@@ -82,7 +81,6 @@ export type Action =
   /** клад во дворе соседа (sim/visits.ts) */
   | { t: 'clad'; nb: NeighborId; clad: string }
   /** быстрый слот боя: положить вещь или очистить (item = null) */
-  | { t: 'quick_set'; slot: number; item: ResourceId | null }
   /** гардероб: надеть вещь (slot не указан — подходящий свободный), снять, образы */
   | { t: 'equip'; item: ResourceId; slot?: GearSlot }
   | { t: 'unequip'; slot: GearSlot }
@@ -152,7 +150,6 @@ export type ActResult =
   | ({ t: 'open_plot' } & OpenPlotResult)
   | ({ t: 'find' } & Found)
   | ({ t: 'clad' } & CladResult)
-  | ({ t: 'quick_set' } & QuickResult)
   | ({ t: 'equip' } & WearResult)
   | ({ t: 'unequip' } & WearResult)
   | ({ t: 'dismantle' } & DismantleResult)
@@ -245,8 +242,6 @@ export function badAction(a: unknown): string | null {
       return ['toolbox', 'axe_rusty', 'cache', 'radio', 'sortie', 'gate', 'builder'].includes(x.what as string) ? null : 'находка'
     case 'clad':
       return has(NEIGHBORS, x.nb) && isId(x.clad) ? null : 'клад'
-    case 'quick_set':
-      return Number.isInteger(x.slot) && (x.slot as number) >= 0 && (x.slot as number) < QUICK_SLOTS && (x.item === null || has(RESOURCES, x.item)) ? null : 'слот'
     case 'equip':
       return has(RESOURCES, x.item) && (x.slot === undefined || (GEAR_SLOTS as readonly string[]).includes(x.slot as string)) ? null : 'снаряжение'
     case 'dismantle':
@@ -492,8 +487,6 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
     }
     case 'clad':
       return { t: 'clad', ...digClad(s, a.nb, a.clad, now, rng) }
-    case 'quick_set':
-      return { t: 'quick_set', ...setQuick(s, a.slot, a.item) }
     case 'equip':
       return { t: 'equip', ...equip(s, a.item, a.slot) }
     case 'sell_gear':
