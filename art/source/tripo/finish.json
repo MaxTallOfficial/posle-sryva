@@ -1261,5 +1261,11 @@
  "perimeter_gate": {"rot": -15.1, "size": ["x", 7.5], "down": [0.013, -0.047, -0.999]},
  "dam": {"rot": -94.8, "size": ["x", 6.0]},
  "power_battery_cabinet": {"rot": -10.5, "size": ["z", 1.4], "points": {"use": 0.5}},
- "bunker_entrance_1": {"rot": -4.7, "size": ["x", 6.0], "points": {"use": 0.5}}
+ "bunker_entrance_1": {"rot": -4.7, "size": ["x", 6.0], "points": {"use": 0.5}},
+"worker_chemist_1": {"rot": -90, "size": ["z", 1.9]},
+"worker_chemist_2": {"rot": -91, "size": ["z", 1.9]},
+"worker_mason_2": {"rot": -88.8, "size": ["z", 1.9]},
+"worker_medic_2": {"rot": -90, "size": ["z", 1.8]},
+"worker_oreminer_2": {"rot": -3, "size": ["z", 1.8], "down": [0.005, -0.087, -0.996]},
+"worker_scrapper_2": {"rot": -92, "size": ["z", 1.9]}
 }
