@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 Q1, PROBE = ROOT / "art/source/audio/q1", ROOT / "art/source/audio/probe"
+REDO = ROOT / "art/source/audio/q1r"  # переделки: имя как у файла в игре, <id>_<n>.mp3
 OUT, SOUNDS = ROOT / "game/public/audio", ROOT / "game/content/core/sounds.json"
 
 # номер группы ТЗ -> папка, важность, голосов разом
@@ -25,6 +26,22 @@ READY |= {"step_grass": [f"step_grass_{n}" for n in (2, 3, 4)],
           "gun_zip_revolver": [f"gun_zip_revolver_{n}" for n in (2, 3, 4, 5)],
           "ui_claim": [f"ui_claim_{n}" for n in (2, 3, 4, 5)]}
 RENAMED = ["wpn_pipe", "wpn_machete", "wpn_fireaxe", "reload", "node_break"]
+
+
+def gate(d, ch, rate):
+    """Тихое между звуками — почти в ноль: иначе после усиления слышен белый шум."""
+    n = rate // 50 * ch
+    rms = [math.sqrt(sum(v * v for v in d[i:i + n]) / max(1, len(d[i:i + n]))) for i in range(0, len(d), n)]
+    floor = sorted(rms)[len(rms) // 5]
+    open_ = [r > floor * 2.5 for r in rms]
+    g, out = 0.08, array.array("h", d)
+    for b in range(len(rms)):
+        want = 1.0 if any(open_[max(0, b - 3):b + 2]) else 0.08  # хвост 60 мс, вход на 20 мс раньше
+        for k in range(b * n, min(len(d), (b + 1) * n), ch):
+            g += (want - g) * (0.02 if want > g else 0.0006)
+            for c in range(ch):
+                out[k + c] = round(d[k + c] * g)
+    return out
 
 
 def process(src, sid, tmp):
@@ -45,6 +62,8 @@ def process(src, sid, tmp):
     if sid == "mower_windup":
         d = d[:int(rate * 0.8) * ch]
     peak = (max(map(abs, d), default=0) or 1) / 32768
+    if sid.startswith(("amb_home", "spot_")):  # только то, где пользователь слышал шум
+        d = gate(d, ch, rate)
     if sid.startswith(("loop_", "amb_", "mus_")):
         rms = math.sqrt(sum(v * v for v in d) / len(d)) / 32768
         gain = min(10 ** (-21 / 20) / rms, 10 ** (-1 / 20) / peak)
@@ -87,6 +106,8 @@ def main(rows_path):
             names = []
             for n, src in enumerate(files, 1):
                 name = f"{folder}/{sid}_{n}.m4a"
+                if (REDO / f"{sid}_{n}.mp3").exists():
+                    src = REDO / f"{sid}_{n}.mp3"
                 wav = process(src, sid, tmp)
                 with wave.open(str(wav)) as w:
                     rate = "64000" if w.getnchannels() == 1 else "96000"
