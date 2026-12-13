@@ -1,5 +1,6 @@
 // Общее для окна станка, «Работников», карточки и расстановки: тексты, значки, статусы. Числа — из sim.
-import { BUILDING_NAME, ITEM_NAME, MASTER_QUEUE, PER_ROLE, TEND_BEDS, WORKERS, accrue, hasMaster, type ResourceId, type Shelter, type Worker, type WorkerResult, type WorkerRole, type Yield } from '../sim/index.ts';
+import { BUILDING_NAME, ITEM_NAME, MASTER_QUEUE, PER_ROLE, RING, TEND_BEDS, WORKERS, accrue, collectWorker, hasMaster, junkNear, onJunk, type ResourceId, type Shelter, type Worker, type WorkerResult, type WorkerRole, type Yield } from '../sim/index.ts';
+import type { Opened } from '../saveStore';
 import { duration } from '../strings';
 
 const ICONS = import.meta.glob<string>('../../../art/export/icons/{worker_*_1,worker_post,bed}_128.png', { eager: true, query: '?url', import: 'default' });
@@ -85,8 +86,21 @@ export const isGatherer = (w: Worker) => !WORKERS[w.role].workshop;
 
 export const placeName = (w: Worker): string => {
   const shop = workshopOf(w);
-  return shop ? BUILDING_NAME[shop] : w.at === 'reserve' ? 'В резерве' : 'Убежище';
+  return shop ? BUILDING_NAME[shop] : w.at === 'reserve' ? 'В резерве' : onJunk(w) ? 'Свалка' : 'Убежище';
 };
+
+/** работник Свалки, а игрок не там: его только проведать («Поехать») */
+export const farAway = (s: Shelter, w: Worker) => onJunk(w) && !s.sortie?.peace;
+/** на Свалке выбраны все узлы в кольце: работник стоит */
+export function dry(s: Shelter, w: Worker): boolean {
+  const res = WORKERS[w.role].gathers;
+  return !!res && onJunk(w) && !junkNear(s, res, w.at, RING).length;
+}
+/** «Поехать»: мирная поездка на зачищенную Свалку; сцену открывает visit */
+export function goVisit(save: Opened, visit: () => void): void {
+  const r = save.act({ t: 'visit_start' });
+  if (r.t === 'visit_start' && r.ok) visit();
+}
 
 /** остаток заряда добытчика — до часов, меньше часа — минутами */
 const chargeLeft = (ms: number) => {
@@ -111,12 +125,18 @@ export function status(s: Shelter, w: Worker, now: number): { text: string; warn
     if (s.base.buildings[shop]?.queue.length) return { text: 'Работает', warn: false };
     return charged(w, now) ? { text: 'Свободен', warn: false } : { text: 'Стоит, нужна батарея', warn: true };
   }
+  if (dry(s, w)) return { text: 'Стоит: рядом пусто', warn: true };
   return stopped(w, now) ? { text: 'Стоит, нужна батарея', warn: true } : { text: `Заряда на ${chargeLeft(w.chargeUntil - now)}`, warn: false };
 }
 
 /** кучка на сейчас — досчёт на копии, сохранение не трогаем (случайная добыча видна после «Забрать») */
-export function pileNow(w: Worker, now: number): Yield {
+export function pileNow(s: Shelter, w: Worker, now: number): Yield {
   const copy = { ...w, pile: { ...w.pile } };
+  // Свалка тратит общий запас узлов: тот же collectWorker на копии, склад не трогаем
+  if (onJunk(w)) {
+    const at = { ...s, sortie: { peace: true }, junk: { ...s.junk }, staff: [copy], storage: { addAll: () => {} } } as unknown as Shelter;
+    return collectWorker(at, w.id, now, () => 1);
+  }
   accrue(copy, now, () => 1);
   return copy.pile;
 }

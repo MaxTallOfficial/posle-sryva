@@ -19,6 +19,7 @@ const RT = {
   back: (place: string) => [`Вернись за ним: Полигон → ${place}.`, 'Погибнешь снова — пропадёт'],
   wear: 'Прочность снизилась',
   kept: 'Оружие и броня на тебе',
+  own: 'Свалка теперь своя. Здесь можно ставить работников',
 };
 
 export interface SortieResult { items: Yield; dead: boolean; quit?: boolean }
@@ -40,6 +41,9 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
   const shell = sortieShell('so-results', RT.title, () => shell.hide());
   const place = d.place ?? PLACE;
   const home = `<button type="button" class="sw-go" data-act="close">${RT.home}</button>`;
+  // строка про зачистку — один раз, в итогах той вылазки, где флаг появился
+  let was = !!d.save.shelter.cleared.junkyard;
+  let own = '';
 
   function results(items: Yield): string {
     const list = stacks(items);
@@ -48,6 +52,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
         <section class="so-panel">
           <h2 class="so-title">${RT.loot}</h2>
           ${list.length ? `<div class="so-rows"><div class="so-grid so-loot-got">${cells(d, list, 10, 64, 48)}</div></div>` : `<p class="so-none">${RT.none}</p>`}
+          ${own}
         </section>
         <section class="so-side so-free">
           ${d.again ? `<button type="button" class="sw-no" data-act="again">${RT.again}</button>` : ''}
@@ -72,6 +77,7 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
         <section class="so-panel so-side">
           ${worn ? `<h2>${RT.wear}</h2><ul class="so-wear">${worn}</ul>` : ''}
           <p class="so-kept">${RT.kept}</p>
+          ${own}
           ${home}
         </section>
       </div>`;
@@ -89,6 +95,9 @@ export function createSortieResults(d: ResultsDeps): SortieResults {
   return {
     show(r, by) {
       if (r.quit && !r.dead) return;
+      const cleared = !!d.save.shelter.cleared.junkyard;
+      own = cleared && !was ? `<p class="so-own" role="status">${RT.own}</p>` : '';
+      was = cleared;
       shell.box.classList.toggle('so-fallen', r.dead);
       shell.box.setAttribute('aria-label', r.dead ? RT.fallen : RT.title);
       shell.box.innerHTML = r.dead ? fallen(by) : results(r.items);

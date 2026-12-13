@@ -1,9 +1,11 @@
 // Карта «Окраина», Интерфейс 2.0: ui-lab/ui2 C_map_art_b (ПК — C_map_pc). Местность — картинка
 // public/ui/map_outskirts.webp, метки и подписи — по координатам доски. Открыта только Свалка техники.
-import { ENEMIES, SLOT_PRICES, WORKERS, isPosted, workerSlots, type WorkerRole } from '../sim/index.ts';
+import { ENEMIES, JUNK_SLOTS, SLOT_PRICES, WORKERS, isPosted, onJunk, workerSlots, type Worker, type WorkerRole } from '../sim/index.ts';
+import { serverNow } from '../net';
 import { ui } from './hudIcons';
+import { itemArt } from './itemArt';
 import { PLACE, art, esc, header, nameOf, num, sortieShell, type SortieWinDeps } from './sortieKit';
-import { isGatherer, roleIcon } from './workerKit';
+import { dry, goVisit, isGatherer, roleIcon, stopped } from './workerKit';
 import './workers.css';
 
 const MT = {
@@ -15,6 +17,7 @@ const MT = {
   loot: 'Добыча',
   machines: 'Машины',
   go: 'Собраться',
+  visit: 'Поехать',
   closed: 'Пока закрыто',
   here: 'Работники здесь',
   post: 'Поставить',
@@ -44,6 +47,8 @@ export interface MapDeps extends SortieWinDeps {
   go(): void;
   /** «Поставить» в убежище: расстановка во дворе или список */
   post(): void;
+  /** «Поехать»: открыть сцену мирной поездки (visit_start уже отправлен); нет — остаётся «Собраться» */
+  visit?(): void;
   changed(): void;
 }
 
@@ -63,17 +68,36 @@ export function createMapWindow(d: MapDeps): MapWindow {
     render();
   });
 
+  /** строки «роль — сколько»; battery — отметить роль, где кто-то стоит без батареи или без добычи */
+  function staffRows(list: Worker[], battery = false): string {
+    const now = serverNow();
+    return (Object.keys(WORKERS) as WorkerRole[]).map((r) => {
+      const same = list.filter((w) => w.role === r);
+      if (!same.length) return '';
+      const low = battery && same.some((w) => stopped(w, now)) ? `<img class="mp-low" src="${itemArt('bat_lead') ?? ''}" alt="нужна батарея">` : '';
+      const empty = battery && same.some((w) => dry(d.save.shelter, w)) ? '<em class="mp-dry">пусто</em>' : '';
+      return `<div><img src="${roleIcon(r)}" alt=""><span>${WORKERS[r].name}</span>${low}${empty}<em>${same.length} шт.</em></div>`;
+    }).join('');
+  }
+
+  /** зачищенная Свалка: ни угрозы, ни машин — кто работает и «Поехать» */
+  function junkCard(name: string): string {
+    const staff = d.save.shelter.staff.filter(onJunk);
+    return `<h2>${esc(name)}</h2><h3 class="mp-here">${MT.here}</h3><p class="mp-slots">Мест ${staff.length} из ${JUNK_SLOTS}</p>
+      <div class="mp-staff">${staffRows(staff, true)}</div>
+      <button type="button" class="sw-go" data-act="visit">${MT.visit}</button>`;
+  }
+  const own = (id: string) => id === 'dump' && !!d.save.shelter.cleared.junkyard;
+
   /** «Убежище»: кто стоит и сколько мест (макет C_s_worker_slots) */
   function homeCard(): string {
     const s = d.save.shelter;
     const posted = s.staff.filter(isPosted);
     const total = workerSlots(s);
-    const roles = (Object.keys(WORKERS) as WorkerRole[]).map((r) => [r, posted.filter((w) => w.role === r).length] as const).filter(([, n]) => n);
-    const rows = roles.map(([r, n]) => `<div><img src="${roleIcon(r)}" alt=""><span>${WORKERS[r].name}</span><em>${n} шт.</em></div>`).join('');
     const spare = s.staff.some((w) => w.at === 'reserve' && isGatherer(w));
     const price = SLOT_PRICES[s.slotsBought];
     return `<h2>${MT.home}</h2><h3 class="mp-here">${MT.here}</h3><p class="mp-slots">Мест ${posted.length} из ${total}</p>
-      <div class="mp-staff">${rows}</div>
+      <div class="mp-staff">${staffRows(posted)}</div>
       <div class="mp-home">
         <button type="button" class="sw-go" data-act="post"${spare && posted.length < total ? '' : ' disabled'}>${MT.post}</button>
         ${note ? `<p class="wk-why" role="status">${note}</p>` : ''}
@@ -90,6 +114,7 @@ export function createMapWindow(d: MapDeps): MapWindow {
     if (picked === 'home') return homeCard();
     const p = PLACES.find((x) => x.id === picked)!;
     if (picked !== 'dump') return `<h2>${esc(p.name)}</h2><p class="mp-closed">${MT.closed}</p>`;
+    if (own(picked) && d.visit) return junkCard(p.name);
     const loot = DUMP_LOOT.map((id) => `<span>${art(d, id, 44)}<em>${esc(nameOf(id))}</em></span>`).join('');
     return `<h2>${esc(p.name)}</h2>
       <div class="mp-threat"><span>${MT.threat}</span><span class="mp-skulls" role="img" aria-label="${MT.threatAria}">${[0, 1, 2, 3, 4].map((i) => `<i${i ? '' : ' class="on"'}>${SKULL}</i>`).join('')}</span></div>
@@ -99,7 +124,7 @@ export function createMapWindow(d: MapDeps): MapWindow {
   }
 
   const marker = (p: (typeof PLACES)[number]) =>
-    `<button type="button" class="mp-mark" data-place="${p.id}" aria-label="${esc(p.name)}"${p.id === picked ? ' aria-current="true"' : ''}
+    `<button type="button" class="mp-mark${own(p.id) ? ' own' : ''}" data-place="${p.id}" aria-label="${esc(p.name)}"${p.id === picked ? ' aria-current="true"' : ''}
       style="left:${(((p.x + 52) / 664) * 100).toFixed(2)}%;top:${(((p.y - 16) / 374) * 100).toFixed(2)}%">
       ${p.id === 'home' ? HOME : '<i class="mp-dot"></i>'}<span>${esc(p.name)}</span></button>`;
 
@@ -127,6 +152,9 @@ export function createMapWindow(d: MapDeps): MapWindow {
     } else if (act === 'go') {
       shell.hide();
       d.go();
+    } else if (act === 'visit') {
+      shell.hide();
+      goVisit(d.save, () => d.visit!());
     } else if (act === 'post') {
       shell.hide();
       d.post();

@@ -13,7 +13,7 @@ import { header, num, sortieShell } from './sortieKit';
 import { upgradeButton } from './upgradeButton';
 import { bindScale } from './winScale';
 import {
-  LOCK_SVG, MOVE_SVG, ROLES, ROLE_NOTE, WHY, accusative, chargeText, charged, isGatherer, lackText, pileNow, placeName,
+  LOCK_SVG, MOVE_SVG, ROLES, ROLE_NOTE, WHY, accusative, chargeText, charged, dry, farAway, goVisit, isGatherer, lackText, pileNow, placeName,
   postIcon, roleHint, roleIcon, roleLock, status, timeLeft, workshopOf, yieldText,
 } from './workerKit';
 import { aimCraft } from './craft';
@@ -29,8 +29,10 @@ export interface WorkersDeps {
   upgrade(): void;
   /** «Показать» поставленного или мастера во дворе */
   show(id: string): void;
-  /** «Поставить» и «Переставить»: расстановка во дворе */
+  /** «Поставить» и «Переставить»: расстановка во дворе или на Свалке */
   place(id: string): void;
+  /** «Поехать»: открыть сцену мирной поездки (visit_start уже отправлен); нет — кнопка выключена */
+  visit?(): void;
 }
 
 export interface WorkersWindow {
@@ -171,6 +173,8 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     return shop ? fact('Очередь', `${s().base.buildings[shop]?.queue.length ?? 0} из ${MASTER_QUEUE}`) : '';
   };
   const chargeButton = () => `<button type="button" class="sw-go" data-act="charge"${s().storage.count('bat_lead') ? '' : ' disabled'}>Зарядить</button>`;
+  const visitButton = () => `<button type="button" class="sw-go" data-act="visit"${d.visit ? '' : ' disabled'}>Поехать</button>`;
+  const pileFact = (w: Worker) => fact('Добыто', yieldText(pileNow(s(), w, now())));
   const noBattery = () => s().storage.count('bat_lead') ? ''
     : '<div class="wk-nobat"><span role="status">Нет батарей</span><button type="button" data-act="where" data-res="bat_lead">Где взять?</button></div>';
 
@@ -186,14 +190,17 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
         // батарей нет — об этом строка «Нет батарей» под кнопкой, факт «0» её дублирует
         + chargeFact(w) + queueFact(w) + (s().storage.count('bat_lead') ? batFact() : '');
     } else if (w.at === 'reserve') facts = `<p class="wk-about">${roleHint(w.role)}</p>`;
-    else facts = chargeFact(w) + fact('Добыто', yieldText(pileNow(w, now()))) + batFact();
+    else facts = chargeFact(w) + pileFact(w) + batFact();
     // мастер из резерва встаёт сам, когда мастерская свободна: кнопки «Поставить» у него нет
     const main = master
       ? chargeButton() + (shop ? '<button type="button" class="wk-line" data-act="show">Показать</button>' : '')
       : w.at === 'reserve' ? '<button type="button" class="sw-go" data-act="place">Поставить</button>'
       : '<button type="button" class="sw-go" data-act="show">Показать</button>';
-    return `<h2>${WORKERS[w.role].name}</h2><p class="wk-hint">ур. ${w.level} · ${placeName(w)}</p>
-      <div class="wk-facts" data-scroll="facts">${facts}${note ? `<p class="wk-why" role="status">${note}</p>` : ''}</div>
+    const top = `<h2>${WORKERS[w.role].name}</h2><p class="wk-hint">ур. ${w.level} · ${placeName(w)}</p>
+      <div class="wk-facts" data-scroll="facts">${facts}${note ? `<p class="wk-why" role="status">${note}</p>` : ''}</div>`;
+    // издалека работника Свалки не разобрать и не зарядить: только проведать
+    if (farAway(s(), w)) return `${top}<div class="wk-main-btn">${visitButton()}</div>`;
+    return `${top}
       <p class="wk-need">Для улучшения нужны детали 2-го уровня</p>
       <div class="wk-pair">
         <button type="button" class="wk-up" disabled aria-label="Улучшить: нужны детали 2-го уровня">${LOCK_SVG}Улучшить</button>
@@ -233,7 +240,9 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       <button type="button" class="sw-ico" data-act="close" aria-label="Закрыть">${ui('close', 16)}</button></div>`;
     // мастер не добывает и не переставляется: у него заряд и очередь мастерской
     const master = !isGatherer(w);
-    const facts = chargeFact(w) + (master ? queueFact(w) : fact('Добыто', yieldText(pileNow(w, now())))) + batFact();
+    // в списке о пустом кольце говорит строка слева, в карточке — отдельный факт
+    const facts = chargeFact(w) + (master ? queueFact(w) : (dry(s(), w) ? fact('Рядом', 'пусто', 'warn') : '') + pileFact(w)) + batFact();
+    if (farAway(s(), w)) return `${top}${facts}<div class="wk-main-btn">${visitButton()}</div>`;
     return `${top}${facts}
       <div class="wk-main-btn">${chargeButton()}</div>
       ${noBattery()}
@@ -313,6 +322,10 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       const id = picked;
       close();
       return what === 'show' ? d.show(id) : d.place(id);
+    }
+    if (what === 'visit') {
+      close();
+      return goVisit(d.save, () => d.visit!());
     }
     if (what === 'scrap') scrap = true;
     else if (what === 'keep') scrap = false;

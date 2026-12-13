@@ -68,6 +68,9 @@ body:has(> .sw-back:not([hidden]) > .so-loot) .jh { z-index: 13; }
 .so-body-bag { --cell: 64px; --rg: 12px; column-gap: 10px; margin: 0 22px; max-width: calc(5 * 64px + 4 * 10px + 12px); }
 .so-foot { flex: none; padding: 0 20px 16px 24px; color: var(--ui-muted); line-height: 21px; }
 .so.pc .so-foot span { display: block; }
+/* «Свалка теперь своя» в «Итогах» и «Герой пал» */
+.so-own { flex: none; padding-top: 10px; box-shadow: inset 0 1px 0 var(--ui-hair); line-height: 21px; }
+.so-panel:first-child > .so-own { margin-top: auto; padding-bottom: 16px; padding-left: 24px; padding-right: 20px; }
 .so-kept { display: flex; align-items: center; color: var(--ui-muted); line-height: 21px; }
 .so-wear li { display: flex; align-items: center; gap: 12px; height: 44px; box-shadow: inset 0 -1px 0 var(--ui-hair); }
 .so-wear img, .so-wear .sw-shape { width: 40px; height: 40px; flex: none; object-fit: contain; }
@@ -211,6 +214,10 @@ body:has(> .sw-back:not([hidden]) > .so-loot) .jh { z-index: 13; }
 .mp-staff img { width: 30px; height: 30px; object-fit: contain; }
 .mp-staff span { flex: 1; min-width: 0; }
 .mp-staff em { font-style: normal; color: var(--ui-muted); }
+.mp-staff img.mp-low { width: 20px; height: 20px; }
+.mp-staff em.mp-dry { color: var(--ui-orange); font-size: var(--t13); }
+/* своя локация: янтарный ореол (ТЗ зачистки, 2.5) */
+.mp-mark.own .mp-dot { box-shadow: 0 0 0 2px var(--ui-ink), 0 0 0 4px #FFB547, 0 0 12px 6px rgba(255, 181, 71, .55); }
 .mp-home { display: flex; flex-direction: column; gap: 12px; }
 .so .mp-card .mp-home .sw-go { margin-top: 0; width: 100%; }
 @media (max-width: 760px) { .so-map:not(.pc) { --mp-card: 272px; } }
