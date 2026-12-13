@@ -19,15 +19,19 @@ function apply() {
 }
 
 addEventListener('pointerdown', (e) => set(e.pointerType === 'mouse' ? 'pc' : 'touch'), true);
-// мышь сдвинулась заметно — это ПК (мелкие события после касания браузеры шлют как мышь)
+// Мышь сдвинулась заметно — это ПК. Слушаем pointermove, а не mousemove: после касания браузер шлёт
+// «мышиные» события-двойники, и на iOS и в Firefox их не отличить — телефон прыгал бы в вид ПК на каждом тапе.
 let mx = -1, my = -1;
-addEventListener('mousemove', (e) => {
-  if (mx >= 0 && Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 12 && !(e as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } }).sourceCapabilities?.firesTouchEvents) set('pc');
+addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  if (mx >= 0 && Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 12) set('pc');
   mx = e.clientX;
   my = e.clientY;
 }, true);
+// буквы в поле ввода набирают и с экранной клавиатуры телефона — это не ПК
 addEventListener('keydown', (e) => {
-  if (/^(Key[WASDEG]|Arrow)/.test(e.code)) set('pc');
+  const tag = (e.target as HTMLElement | null)?.tagName;
+  if (tag !== 'INPUT' && tag !== 'TEXTAREA' && /^(Key[WASDEG]|Arrow)/.test(e.code)) set('pc');
 }, true);
 if (document.body) apply();
 else addEventListener('DOMContentLoaded', apply);
