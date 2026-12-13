@@ -147,7 +147,7 @@ body:has(.sh:not([hidden])) .bleed-edge { display: none; }
 }
 .sh .sh-crouch[aria-pressed='true'] { background: var(--ui-track); box-shadow: inset 0 0 0 2px var(--ui-light); }
 
-/* стик: покой — как в макете; под пальцем переезжает к касанию (само управление — ui/stick.ts) */
+/* стик стоит на месте, под пальцем ездит только ручка (само управление — ui/stick.ts) */
 .sh-stick {
   position: absolute; left: calc(72px + var(--xl)); bottom: calc(32px + var(--xb)); width: 96px; height: 96px; border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px rgba(238, 243, 248, .4); background: rgba(10, 14, 19, .14);

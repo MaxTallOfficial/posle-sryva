@@ -1,6 +1,7 @@
 // HUD вылазки, Интерфейс 2.0, вариант C «Прибор и одна кнопка»: ui-lab/ui2 C_sortie2_c, _bleed, _hp50, _hp1, _pc.
 // Сытость и «Поесть» — ТЗ этапа 2, §1. Показано только то, что есть в CombatView; остальные места макета пустые (см. ТЗ боя), чтобы потом ничего не переезжало.
 // Обесцвечивание мира делает healthFx.ts, кольцо и полоски машин — сцена.
+import { STICK_ZONE, stickHome } from './stick';
 import { play } from '../audio';
 import './theme.css';
 import './sortieHud.css';
@@ -167,27 +168,28 @@ export function makeSortieHud(actions: CombatActions): CombatHud {
   layout();
 
   // ---------- стик под пальцем (только картинка; движение ведёт ui/stick.ts) ----------
-  let finger = -1, x0 = 0, y0 = 0, live = false;
+  let finger = -1, x0 = 0, y0 = 0, cx = 0, cy = 0, live = false;
   const rest = () => {
     finger = -1;
     live = false;
     stick.style.cssText = knob.style.cssText = '';
   };
   addEventListener('pointerdown', (e) => {
-    if (root.hidden || finger >= 0 || e.pointerType === 'mouse' || !(e.target instanceof HTMLCanvasElement) || e.clientX >= innerWidth / 2) return;
+    if (root.hidden || finger >= 0 || e.pointerType === 'mouse' || !(e.target instanceof HTMLCanvasElement)) return;
+    const home = stickHome();
+    if (!home || Math.hypot(e.clientX - home.x, e.clientY - home.y) > STICK_ZONE) return;
+    cx = home.x;
+    cy = home.y;
     finger = e.pointerId;
     x0 = e.clientX;
     y0 = e.clientY;
   }, true);
   addEventListener('pointermove', (e) => {
     if (e.pointerId !== finger) return;
-    let dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!live && Math.hypot(e.clientX - x0, e.clientY - y0) < STICK_DEAD) return;
+    live = true;
+    const dx = e.clientX - cx, dy = e.clientY - cy;
     const d = Math.hypot(dx, dy);
-    if (!live && d < STICK_DEAD) return;
-    if (!live) {
-      live = true;
-      stick.style.cssText = `left:${x0 / scale - 48}px;top:${y0 / scale - 48}px;bottom:auto`;
-    }
     const k = d > STICK_R ? STICK_R / d : 1;
     knob.style.cssText = `left:${28 + (dx * k) / scale}px;top:${28 + (dy * k) / scale}px`;
   }, true);

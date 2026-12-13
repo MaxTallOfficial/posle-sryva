@@ -1,5 +1,6 @@
 // Стик телефона (решение пользователя 2026-12-09): палец в левой половине экрана ведёт героя.
-// Стик появляется там, где коснулись. Касание без движения — обычный тап (вещь, земля).
+// Стик стоит на месте, слева внизу (баг 2026-12-13): круг не переезжает к пальцу и не тянется за ним.
+// Касание без движения — обычный тап (вещь, земля).
 // Второй палец, пока стик не сдвинут, отдаёт оба касания камере — щипок работает и слева.
 
 import type { IsoCamera } from '../camera';
@@ -7,6 +8,17 @@ import { device } from '../device';
 
 const R = 52; // радиус хода ручки, CSS px
 const DEAD = 10; // столько надо сдвинуть палец, чтобы касание стало стиком, px
+/** касание не дальше этого от центра круга — стик, px */
+export const STICK_ZONE = 100;
+
+/** центр круга стика: он нарисован в HUD вылазки или убежища; null — не нарисован */
+export function stickHome(): { x: number; y: number } | null {
+  for (const q of ['.sh-stick', '.hh-stick']) {
+    const r = document.querySelector(q)?.getBoundingClientRect();
+    if (r?.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  return null;
+}
 
 export function createStick(layer: HTMLElement, cam: IsoCamera, opts: {
   /** можно ли сейчас вести героя (не стройка, не перенос) */
@@ -23,7 +35,8 @@ export function createStick(layer: HTMLElement, cam: IsoCamera, opts: {
   const knob = base.firstElementChild as HTMLElement;
   layer.append(base);
 
-  let id = -1, x0 = 0, y0 = 0, t0 = 0, live = false, sx = 0, sy = 0;
+  // cx, cy — центр стика; x0, y0 — где палец коснулся; всё в координатах холста
+  let id = -1, x0 = 0, y0 = 0, cx = 0, cy = 0, t0 = 0, live = false, sx = 0, sy = 0;
   const canvas = cam.canvasEl;
 
   function end() {
@@ -45,7 +58,10 @@ export function createStick(layer: HTMLElement, cam: IsoCamera, opts: {
     if (id < 0 && device.touch && e.pointerType !== 'mouse' && opts.allowed()) {
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
-      if (x < r.width / 2) {
+      const home = stickHome() ?? { x: r.left + 76, y: r.bottom - 68 };
+      if (Math.hypot(e.clientX - home.x, e.clientY - home.y) <= STICK_ZONE) {
+        cx = home.x - r.left;
+        cy = home.y - r.top;
         id = e.pointerId;
         x0 = sx = x;
         y0 = sy = y;
@@ -62,21 +78,18 @@ export function createStick(layer: HTMLElement, cam: IsoCamera, opts: {
     const r = canvas.getBoundingClientRect();
     sx = e.clientX - r.left;
     sy = e.clientY - r.top;
-    let dx = sx - x0, dy = sy - y0;
-    const d = Math.hypot(dx, dy);
-    if (!live && d < DEAD) return;
+    if (!live && Math.hypot(sx - x0, sy - y0) < DEAD) return;
     if (!live) {
       live = true;
       base.hidden = false;
-      base.style.transform = `translate(${x0}px, ${y0}px)`;
+      base.style.transform = `translate(${cx}px, ${cy}px)`;
     }
-    // палец ушёл дальше хода — стик едет за ним
+    // палец дальше хода — ручка упирается в край, круг стоит
+    let dx = sx - cx, dy = sy - cy;
+    const d = Math.hypot(dx, dy);
     if (d > R) {
-      x0 = sx - (dx / d) * R;
-      y0 = sy - (dy / d) * R;
-      dx = sx - x0;
-      dy = sy - y0;
-      base.style.transform = `translate(${x0}px, ${y0}px)`;
+      dx *= R / d;
+      dy *= R / d;
     }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     opts.move({ x: dx / R, y: -dy / R });
