@@ -88,7 +88,7 @@ def drop(bm, pred, uv_point=None, name=''):
     cap(bm, src, uv_point, name=name)
 
 
-def assemble(root, mats, key, parts, pivots, points, height=1.5):
+def assemble(root, mats, key, parts, pivots, points, height=1.5, dec=('Body',), sharp=None):
     """parts: body, Arm_1, Arm_2, Hand, HeadPivot, Wheel_* (координаты до отражения); pivots — шарниры, points —
     {имя: (родитель, точка)}. Отражение по X, колёса L/R меняются местами, посадка на землю, высота height."""
     for b in parts.values():
@@ -126,11 +126,29 @@ def assemble(root, mats, key, parts, pivots, points, height=1.5):
         for m in keep:
             o.data.materials.append(m)
         o.data.polygons.foreach_set('material_index', idx)
+    if sharp:                          # после резов и заплат нормали из Tripo врут: острые рёбра по углу
+        for o in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
+            a = o.data.attributes.get('custom_normal')
+            if a:
+                o.data.attributes.remove(a)
+            b = bmesh.new(); b.from_mesh(o.data)
+            for f in b.faces:
+                f.smooth = True
+            for e in b.edges:
+                e.smooth = len(e.link_faces) != 2 or e.calc_face_angle(0) < math.radians(sharp)
+            b.to_mesh(o.data); b.free()
     total = sum(N.tris(o) for o in bpy.context.scene.objects if o.type == 'MESH')
     if total > 9990:
-        m = body.modifiers.new('d', 'DECIMATE')
-        m.ratio = (N.tris(body) - (total - 9990)) / N.tris(body)
-        bpy.context.view_layer.objects.active = body
-        bpy.ops.object.modifier_apply(modifier=m.name)
-        print('DECIMATE', total, '->', total - 9990)
+        objs_ = [bpy.data.objects[n] for n in dec]
+        ratio = 1 - (total - 9990) / sum(N.tris(o) for o in objs_)
+        for o in objs_:
+            o.data = o.data.copy()
+            m = o.modifiers.new('d', 'DECIMATE')
+            m.ratio = ratio
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.modifier_apply(modifier=m.name)
+        print('DECIMATE', total, 'ratio', round(ratio, 3), dec)
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            print('TRIS', o.name, N.tris(o))
     N.save(key)
