@@ -47,6 +47,19 @@ export function partsMove(o: { id: string; slots: number; queued: number; near: 
   return o.near || (o.id === 'assembly_rig' && o.building);
 }
 
+/** Загрузка печи по кругу, с: доли хода 0…1 — стрела вверх, стрела в сторону, бадья наверх, опрокинулась, слив котла. */
+export const CHARGE_SEC = 24;
+export function chargeCycle(t: number): { lift: number; swing: number; skip: number; tip: number; tap: number } {
+  const s = ((t % CHARGE_SEC) + CHARGE_SEC) % CHARGE_SEC;
+  // 0 до from, плавно к 1 за up секунд, держится до back и за down обратно
+  const move = (from: number, up: number, back: number, down: number) => {
+    const k = Math.min((s - from) / up, (back + down - s) / down);
+    const x = Math.max(0, Math.min(1, k));
+    return x * x * (3 - 2 * x);
+  };
+  return { lift: move(0, 1.5, 13.5, 1.5), swing: move(1.5, 1.5, 12, 1.5), skip: move(3, 4, 9, 3), tip: move(7, 1, 8, 1), tap: move(17, 1.5, 21, 1.5) };
+}
+
 /** Движение рабочих частей (имена узлов — из описаний моделей) */
 export const MOTION: Record<string, Motion> = {
   saw_disc: { kind: 'spin', speed: 14 },

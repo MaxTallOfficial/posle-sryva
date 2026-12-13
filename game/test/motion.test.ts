@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { MOTION, LOOT_HINGE, hingeAxis, hingeSign, fromRecord, partsMove } from '../src/motion.ts';
+import { MOTION, LOOT_HINGE, hingeAxis, hingeSign, fromRecord, partsMove, chargeCycle, CHARGE_SEC } from '../src/motion.ts';
 import { OUT, text } from '../tools/motion.mjs';
 
 function nodeNames(model: string): string[] | null {
@@ -75,4 +75,20 @@ test('постройка с очередью движется только за 
   const at = { slots: 10, queued: 0, near: true, building: true, id: 'sawmill' };
   assert.equal(partsMove(at), false);
   assert.equal(partsMove({ ...at, queued: 1, near: false }), true);
+});
+
+test('загрузка печи: крышка в сторону, потом бадья наверх и в котёл, потом всё назад', () => {
+  const at = (t: number) => chargeCycle(t);
+  assert.deepEqual(at(0), { lift: 0, swing: 0, skip: 0, tip: 0, tap: 0 });
+  // крышка открыта раньше, чем тронулась бадья
+  for (let t = 0; t < CHARGE_SEC; t += 0.1) {
+    const c = at(t);
+    if (c.skip > 0) assert.deepEqual([c.lift, c.swing], [1, 1], `бадья едет под крышкой, t=${t}`);
+    if (c.tip > 0) assert.equal(c.skip, 1, `опрокинулась не наверху, t=${t}`);
+    if (c.swing > 0) assert.equal(c.lift, 1, `крышка повёрнута не поднятой, t=${t}`);
+    if (c.tap > 0) assert.equal(c.lift, 0, `слив при открытой крышке, t=${t}`);
+    for (const v of Object.values(c)) assert.ok(v >= 0 && v <= 1);
+  }
+  assert.equal(Math.max(...[...Array(240)].map((_, i) => at(i / 10).tip)), 1);
+  assert.deepEqual(at(CHARGE_SEC), at(0));
 });

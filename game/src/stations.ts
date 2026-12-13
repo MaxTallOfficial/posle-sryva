@@ -44,7 +44,7 @@ import type { GainHud } from './ui/gain';
 import type { FeedEntry } from './ui/state';
 import type { Workbench } from './workbench';
 import { serverNow } from './net';
-import { LONG_SPIN, MOTION, fromRecord, partsMove, type Motion, type PartRecord } from './motion';
+import { LONG_SPIN, MOTION, fromRecord, partsMove, chargeCycle, type Motion, type PartRecord } from './motion';
 import RECORDS from '../content/core/motion.json';
 import { hinge, rotated } from './motionMesh';
 
@@ -121,6 +121,8 @@ interface View {
   meshes: AbstractMesh[];
   points: Map<string, TransformNode>;
   parts: Part[];
+  /** загрузка бадьёй (плавильни, станок патронов) */
+  charge: Charge | null;
   /** частицы в пустышках модели: идут, пока есть очередь */
   fx: { ps: ParticleSystem; rate: number; node: TransformNode }[];
   scaffold: { root: TransformNode; meshes: AbstractMesh[] } | null;
@@ -384,6 +386,7 @@ export class Stations {
       if (heard && this.base.construction?.building === v.id) building = true;
       const moves = !!b && !v.ghost && partsMove({ id: v.id, slots: BUILDINGS[v.id][b.level - 1].queue, queued: b.queue.length, near, building: !!this.base.construction });
       for (const p of v.parts) animate(p, p.m.kind === 'hinge' && p.m.when === 'near' ? near : moves, v.t, dt);
+      if (v.charge) charge(v.charge, moves, dt);
       for (const f of v.fx) {
         f.node.computeWorldMatrix(true);
         (f.ps.emitter as Vector3).copyFrom(f.node.getAbsolutePosition());
@@ -463,7 +466,7 @@ export class Stations {
     jeton.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.jetons.append(jeton);
     const v: View = {
-      id, item, shown: 0, loading: 0, root: null, meshes: [], points: new Map(), parts: [], fx: [], scaffold: null,
+      id, item, shown: 0, loading: 0, root: null, meshes: [], points: new Map(), parts: [], charge: null, fx: [], scaffold: null,
       dust: null, dustT: 0, ghost: false, jeton, jetonKey: '', t: Math.random() * 10,
     };
     jeton.addEventListener('click', () => this.jetonTap(v));
@@ -517,6 +520,7 @@ export class Stations {
       v.shown = level;
       this.points(v);
       v.parts = makeParts(v.points, v.id, level);
+      v.charge = makeCharge(v.points, v.id, level);
       v.fx = [...v.points].filter(([n]) => fxKind(n, v.id)).map(([n, node]) => ({ ...workFx(this.d.scene, `${v.item.id}.${n}`, fxKind(n, v.id)!), node }));
     } catch (e) {
       console.error('[stations] не загрузилась модель', v.id, level, e);
@@ -547,6 +551,7 @@ export class Stations {
     v.root = null;
     v.meshes = [];
     v.parts = [];
+    v.charge = null;
     v.points.clear();
     v.shown = 0;
   }
@@ -880,6 +885,46 @@ function makeParts(points: Map<string, TransformNode>, building: string, level: 
     });
   }
   return out;
+}
+
+// ---------- загрузка бадьёй: крышка в сторону, бадья по прямой от skip_low к skip_high, опрокидывается, назад ----------
+type ChargeKey = keyof ReturnType<typeof chargeCycle>;
+interface Charge {
+  t: number;
+  moves: { node: TransformNode; key: ChargeKey; w: number; pos: Vector3; rot: Quaternion; shift?: Vector3; turn?: { axis: Vector3; deg: number } }[];
+}
+
+function makeCharge(points: Map<string, TransformNode>, building: string, level: number): Charge | null {
+  const rec = (RECORDS as unknown as Record<string, Record<string, PartRecord>>)[`${building}_${level}`];
+  const skip = points.get('skip'), low = points.get('skip_low'), high = points.get('skip_high');
+  if (!skip?.parent || !low || !high) return null;
+  const out: Charge = { t: 0, moves: [] };
+  const add = (node: TransformNode, key: ChargeKey, m: { shift?: Vector3; turn?: { axis: Vector3; deg: number } }) =>
+    out.moves.push({ node, key, w: 0, pos: node.position.clone(), rot: (node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation)).clone(), ...m });
+  // путь задан точками модели — переводим его в оси родителя каретки
+  const way = high.computeWorldMatrix(true).getTranslation().subtract(low.computeWorldMatrix(true).getTranslation());
+  add(skip, 'skip', { shift: Vector3.TransformNormal(way, Matrix.Invert((skip.parent as TransformNode).computeWorldMatrix(true))) });
+  const turn = (name: string, key: ChargeKey, axis: Vector3, deg: number) => {
+    const node = points.get(name);
+    if (node && rec?.[name]) add(node, key, { turn: { axis, deg: rec[name].range?.[1] ?? deg } });
+  };
+  turn('skip_bucket', 'tip', Vector3.Right(), -100);
+  turn('arm_swing', 'swing', Vector3.Up(), -90);
+  turn('tap', 'tap', Vector3.Right(), 30);
+  const arm = points.get('arm_lift');
+  if (arm) add(arm, 'lift', { shift: new Vector3(0, rec?.arm_lift?.range?.[1] ?? 0.5, 0) });
+  return out;
+}
+
+function charge(c: Charge, on: boolean, dt: number) {
+  c.t = on ? c.t + dt : 0;
+  const now = chargeCycle(c.t);
+  for (const m of c.moves) {
+    // встали посреди круга — плавно назад
+    m.w += Math.max(-dt, Math.min(dt, now[m.key] - m.w));
+    if (m.shift) m.node.position.copyFrom(m.pos.add(m.shift.scale(m.w)));
+    if (m.turn) m.node.rotationQuaternion = rotated(m.rot, m.turn.axis, (m.turn.deg * m.w * Math.PI) / 180);
+  }
 }
 
 /** Ось движения по форме узла: диск крутится вокруг самой тонкой стороны, качается — вокруг длинной */
