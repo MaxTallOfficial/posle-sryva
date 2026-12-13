@@ -5134,133 +5134,130 @@
   ]
  },
  {
- "id": "worker_mason_3",
- "name": "Каменщик, уровень 3",
- "priority": "P2",
- "status": "ready",
- "id_new": true,
- "source": [
-  "«Стиль» 6.2: бур, гусеницы; «вытирает лоб» манипулятором",
-  "«Работники» 3 и 7, «Каменщик»",
-  "«Работники» 3 и 7, «Каменщик», умение 3-го уровня",
-  "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
-  "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-  "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
-  "«Разбор механизма», вопросы 4–6",
-  "«Схема крафтов и прогресса» 8: детали работника по уровням"
- ],
- "family": "repaired",
- "kind": "machine",
- "summary_ru": "Каменщик с аккуратным корпусом, вторым фонарём и банкой с кварцем: иногда приносит кварц.",
- "parts": [
-  "one old pear-shaped concrete mixer drum as the torso in the centre, worn light grey paint, wide end down, narrow mouth up, closed by the head",
-  "one box frame between the drum and the tracks, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue",
-  "exactly two wide dark rubber crawler tracks at the bottom, one on the right and one on the left side, clearly apart, each with a toothed drive wheel at its rear end joined to the frame",
-  "one jointed dark alloy-steel arm joined to the left side of the torso, held away from it, pointing forward, ending in one empty round coupling",
-  "one jointed dark alloy-steel arm joined to the right side of the torso, held away from it, pointing forward, ending in one simple two-finger steel gripper",
-  "one small plain steel head on top, one round dark glass eye in its front",
-  "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
-  "one small lantern with pale unlit glass on the left side of the frame",
-  "one straight cylindrical glass jar with a flat screw lid and one large clear quartz crystal inside, held by an iron strap on the right side of the frame",
-  "exactly one thick black power cable in iron clips, running from the underside of the battery slot down the back into the bottom of the frame",
-  "exactly two black hydraulic hoses, one clipped flat along each arm from the torso side, the left one into the coupling, the right one into the gripper",
-  "thin flat pale duralumin strips capping the four vertical corners of the box frame"
- ],
- "wear": "slight",
- "forbid": [
-  "drill",
-  "stone",
-  "wheels",
-  "bare pipe frame",
-  "loose wires",
-  "insulating tape",
-  "glowing eye",
-  "red paint",
-  "hourglass",
-  "anything mounted on the front of the frame"
- ],
- "separate": [
-  "бур — `att_rockdrill_1…3`",
-  "ядро в голове и янтарный «дышащий» свет глаза",
-  "батарея в гнезде — `bat_lead` или `bat_lithium`",
-  "янтарный свет фонаря"
- ],
- "moving": [
-  {
-   "node": "Track_L",
-   "what": "гусеницы"
-  },
-  {
-   "node": "Track_R",
-   "what": "гусеницы"
-  },
-  {
-   "node": "Arm_L",
-   "what": "левая рука с буром"
-  },
-  {
-   "node": "Coupling",
-   "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
-  },
-  {
-   "node": "Arm_R",
-   "what": "правая рука с захватом, вытирает лоб"
-  },
-  {
-   "node": "Gripper",
-   "what": "пальцы захвата"
-  },
-  {
-   "node": "HeadPivot",
-   "what": "голова"
-  }
- ],
- "decals": [
-  "метка убежища: знак игрока («Стиль» 6.2)"
- ],
- "variants": [
-  "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
- ],
- "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Рецепт виден (каркас III, привод III): легированная сталь → руки, дюраль → уголки рамы, гидравлика → шланги, провода → кабель от гнезда; плата III спрятана в раме.",
- "size_m": [
-  1.5,
-  1.6,
-  1.9
- ],
- "what_en": "Neat stonemason robot built from an old concrete mixer, without its drill, standing still",
- "proportions": "width : depth : height = 1.5 : 1.6 : 1.9. Tracks one fifth of the height, frame one fifth, drum two fifths, head the rest. Drum half of the full width. Arms as long as the drum is high.",
- "tones": [
-  "worn grey drum",
-  "tracks and steel arms",
-  "blue panels"
- ],
- "materials": [
-  "paint",
-  "rubber",
-  "iron",
-  "glass",
-  "blue_paint",
-  "crystal",
-  "duralumin",
-  "alloy_steel",
-  "cable"
- ],
- "views": {
-  "front": "drum in the centre, eye above it, neat blue box frame below, coupling arm at the left edge, gripper arm at the right edge, one track at each side, smooth blue frame front, quartz jar edge at the right of the frame, lantern at the left of the frame, one black hose flat along each arm, pale strips on the frame corners",
-  "right": "gripper arm near pointing left, drum behind it, eye facing left, neat blue box frame above the long track, quartz jar near in the middle of the frame side",
-  "back": "plain drum back, neat blue box frame with the battery slot below it, gripper arm at the left edge, coupling arm at the right edge, quartz jar edge at the left of the frame, lantern at the right of the frame, the black cable running down from the slot, pale strips on the frame corners",
-  "left": "coupling arm near pointing right, drum behind it, eye facing right, neat blue box frame above the long track, lantern near on the frame"
+  "id": "worker_mason_3",
+  "name": "Каменщик, уровень 3",
+  "priority": "P2",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Стиль» 6.2: бур, гусеницы; «вытирает лоб» манипулятором",
+   "«Работники» 3 и 7, «Каменщик»",
+   "«Работники» 3 и 7, «Каменщик», умение 3-го уровня",
+   "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
+   "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "«Разбор механизма», вопросы 4–6",
+   "«Схема крафтов и прогресса» 8: детали работника по уровням",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
+  ],
+  "family": "repaired",
+  "kind": "machine",
+  "summary_ru": "Каменщик с аккуратным корпусом, вторым фонарём и банкой с кварцем: иногда приносит кварц. Поверх корпуса тёмные стальные накладки.",
+  "parts": [
+   "one old pear-shaped concrete mixer drum as the torso in the centre, worn light grey paint, wide end down, narrow mouth up, closed by the head",
+   "one box frame between the drum and the tracks, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue",
+   "exactly two wide dark rubber crawler tracks at the bottom, one on the right and one on the left side, clearly apart, each with a toothed drive wheel at its rear end joined to the frame",
+   "one jointed dark alloy-steel arm joined to the left side of the torso, held away from it, pointing forward, ending in one empty round coupling",
+   "one jointed dark alloy-steel arm joined to the right side of the torso, held away from it, pointing forward, ending in one simple two-finger steel gripper",
+   "one small plain steel head on top, one round dark glass eye in its front",
+   "one empty rectangular battery slot, a small open steel box, in the middle of the back wall of the frame, its open side facing back",
+   "one small lantern with pale unlit glass on the left side of the frame",
+   "one straight cylindrical glass jar with a flat screw lid and one large clear quartz crystal inside, held by an iron strap on the right side of the frame",
+   "exactly one thick black power cable in iron clips, running from the underside of the battery slot down the back into the bottom of the frame",
+   "exactly two black hydraulic hoses, one clipped flat along each arm from the torso side, the left one into the coupling, the right one into the gripper",
+   "thin flat pale duralumin strips capping the four vertical corners of the box frame",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly two thick bands round the mixer drum, one near its wide lower end and one near its narrow top, and one large plate on the front face of the box frame; the eye, the arm joints, the quartz jar, the lantern and the battery slot stay uncovered"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "drill",
+   "stone",
+   "wheels",
+   "bare pipe frame",
+   "loose wires",
+   "insulating tape",
+   "glowing eye",
+   "red paint",
+   "hourglass"
+  ],
+  "separate": [
+   "бур — `att_rockdrill_1…3`",
+   "ядро в голове и янтарный «дышащий» свет глаза",
+   "батарея в гнезде — `bat_lead` или `bat_lithium`",
+   "янтарный свет фонаря"
+  ],
+  "moving": [
+   {
+    "node": "Track_L",
+    "what": "гусеницы"
+   },
+   {
+    "node": "Track_R",
+    "what": "гусеницы"
+   },
+   {
+    "node": "Arm_L",
+    "what": "левая рука с буром"
+   },
+   {
+    "node": "Coupling",
+    "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
+   },
+   {
+    "node": "Arm_R",
+    "what": "правая рука с захватом, вытирает лоб"
+   },
+   {
+    "node": "Gripper",
+    "what": "пальцы захвата"
+   },
+   {
+    "node": "HeadPivot",
+    "what": "голова"
+   }
+  ],
+  "decals": [
+   "метка убежища: знак игрока («Стиль» 6.2)"
+  ],
+  "variants": [
+   "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Рецепт виден (каркас III, привод III): легированная сталь → руки, дюраль → уголки рамы, гидравлика → шланги, провода → кабель от гнезда; плата III спрятана в раме.",
+  "size_m": [
+   1.5,
+   1.6,
+   1.9
+  ],
+  "what_en": "Neat stonemason robot built from an old concrete mixer, without its drill, with dark armour plates, standing still",
+  "proportions": "width : depth : height = 1.5 : 1.6 : 1.9. Tracks one fifth of the height, frame one fifth, drum two fifths, head the rest. Drum half of the full width. Arms as long as the drum is high.",
+  "tones": [
+   "worn grey drum",
+   "tracks and steel arms and dark gunmetal armour plates",
+   "blue panels"
+  ],
+  "materials": [
+   "paint",
+   "rubber",
+   "iron",
+   "glass",
+   "blue_paint",
+   "crystal",
+   "duralumin",
+   "alloy_steel",
+   "cable",
+   "cast_iron"
+  ],
+  "function_en": "The level 3 stonemason: neat blue frame, a lantern and a jar with a quartz crystal. A homemade stonemason worker built from a concrete mixer drum on tracks; it turns by running its two tracks at different speeds. Both arms swing at the shoulder on the drum sides and bend at one elbow. The round coupling of the LEFT arm spins the rock drill (separate model) and bores into a stone; the two-finger gripper of the RIGHT arm holds the broken pieces and afterwards \"wipes its forehead\". Power: the battery in the slot feeds one thick cable down into the frame; motors there turn the rear drive wheel of each track and pump one hose along each arm, the left one to the spinning coupling, the right one to the gripper. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn at rest, both arms forward.",
+  "layout_en": "Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Exactly the same layout as level 2. Overall 1.5 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.8 m wide, 0.8 m deep, from 0.38 m to 0.76 m, neat blue panels; the quartz jar, 0.25 m tall, strapped to the middle of its right side; lantern on the middle of its left side; battery slot in the middle of its back. Drum: on the frame, wide end down, 0.75 m across, from 0.76 m to 1.52 m. Head: in the drum mouth, from 1.52 m to 1.9 m, eye on its front. Arms: one on each side of the drum at 1.2 m, held 0.15 m away from it, each 0.75 m long bending forward and slightly down; left one with the empty coupling, right one with the gripper, both ending 0.3 m ahead of the tracks at about 0.9 m height. Cable: one, from the battery slot down the back into the bottom of the frame. Hoses: two, one flat along each arm. Strips: on the four vertical corners of the frame. Armour: exactly two thick bands round the mixer drum, one near its wide lower end and one near its narrow top, and one large plate on the front face of the box frame. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own right side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "В moving руки были перепутаны: бур у левой руки, захват у правой, а узлы говорили наоборот. Исправлено, добавлены Coupling и пальцы захвата.",
+  "check_en": "neat blue frame, lantern on the left, one dark plate on the front of the blue frame between the pale corner strips; straight lidded jar with the crystal on the right side of the frame; coupling left, gripper right; battery slot on the back with one black cable running down from it; one black hose along each arm; dark armour plates read at a glance even very small; the eye, the arm joints, the quartz jar, the lantern and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
+  "points": [
+   "BatterySlot",
+   "ToolMount"
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower right of the picture, so the side seen on the lower left is the robot's OWN RIGHT side; its right side is the near one on the left half of the picture, its left side is the far one on the right half, seen from about 35 degrees above. This view replaces the view of any attached picture."
  },
- "function_en": "The level 3 stonemason: neat blue frame, a lantern and a jar with a quartz crystal. A homemade stonemason worker built from a concrete mixer drum on tracks; it turns by running its two tracks at different speeds. Both arms swing at the shoulder on the drum sides and bend at one elbow. The round coupling of the LEFT arm spins the rock drill (separate model) and bores into a stone; the two-finger gripper of the RIGHT arm holds the broken pieces and afterwards \"wipes its forehead\". Power: the battery in the slot feeds one thick cable down into the frame; motors there turn the rear drive wheel of each track and pump one hose along each arm, the left one to the spinning coupling, the right one to the gripper. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn at rest, both arms forward.",
- "layout_en": "Exactly the same layout as level 2. Overall 1.5 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.8 m wide, 0.8 m deep, from 0.38 m to 0.76 m, neat blue panels; its front face smooth and bare; the quartz jar, 0.25 m tall, strapped to the middle of its right side; lantern on the middle of its left side; battery slot in the middle of its back. Drum: on the frame, wide end down, 0.75 m across, from 0.76 m to 1.52 m. Head: in the drum mouth, from 1.52 m to 1.9 m, eye on its front. Arms: one on each side of the drum at 1.2 m, held 0.15 m away from it, each 0.75 m long bending forward and slightly down; left one with the empty coupling, right one with the gripper, both ending 0.3 m ahead of the tracks at about 0.9 m height. Cable: one, from the battery slot down the back into the bottom of the frame. Hoses: two, one flat along each arm. Strips: on the four vertical corners of the frame; the frame front between them stays bare.",
- "iso_en": "The drum with the head, the smooth blue frame front, the jar with the crystal on the right side of the frame and both forward-reaching arms are visible; the lantern on the left side may just show.",
- "fix_ru": "В moving руки были перепутаны: бур у левой руки, захват у правой, а узлы говорили наоборот. Исправлено, добавлены Coupling и пальцы захвата. После картинки (2026-12-13): отразить по X; гнездо батареи открытым ящиком в середину задней стенки рамы, кабель вниз по спине.",
- "check_en": "neat blue frame, lantern on the left, front of the frame smooth blue with nothing mounted on it between the pale corner strips; straight lidded jar with the crystal on the right side of the frame; coupling left, gripper right; battery slot on the back with one black cable running down from it; one black hose along each arm.",
- "points": [
-  "BatterySlot",
-  "ToolMount"
- ]
-},
  {
   "id": "worker_gardener_1",
   "name": "Огородник, уровень 1",
@@ -5533,162 +5530,160 @@
  ]
 },
  {
- "id": "worker_gardener_3",
- "name": "Огородник, уровень 3",
- "priority": "P2",
- "status": "ready",
- "id_new": true,
- "source": [
-  "«Стиль» 6.2: культиватор и лейка; тонкие ноги-ходули, чтобы не топтать грядки",
-  "«Работники» 3 и 7, «Огородник»",
-  "«Работники» 3 и 7, «Огородник», умение 3-го уровня",
-  "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
-  "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-  "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
-  "«Разбор механизма», вопросы 4–6",
-  "«Схема крафтов и прогресса» 8: детали работника по уровням"
- ],
- "family": "repaired",
- "kind": "machine",
- "summary_ru": "Огородник с аккуратным корпусом, вторым фонарём и корзиной для урожая за спиной: иногда урожай двойной.",
- "parts": [
-  "one old wheelbarrow tray of worn light grey metal as the torso in the centre, open side up, empty, sloping front and back walls, no wheel, no handles",
-  "one low box frame under the tray, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue, ending at the frame bottom",
-  "exactly four thick light grey concrete reinforcing blocks, one clamped round each bottom corner of the frame right over the hip joint, two dark bolts on each",
-  "exactly four long thin dark alloy-steel stilt legs under the frame, one at each corner, each with a round dark motor as its hip joint and a big round dark motor as its knee joint, clearly bent at the knee like a bird leg, one short hydraulic cylinder across each knee, small flat feet, the thigh of each leg in its own blue sheet-metal sleeve with a gap below the frame",
-  "one jointed dark alloy-steel arm joined to the left side of the torso, held away from it, pointing forward, ending in one empty round coupling",
-  "one jointed dark alloy-steel arm joined to the right side of the torso, held away from it, pointing forward, ending in one steel hand holding one light metal watering can level, spout to the front",
-  "one small plain steel head on a short post at the front edge of the tray, one round dark glass eye in its front",
-  "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
-  "one small lantern with pale unlit glass on the left side of the frame",
-  "one empty woven harvest basket hanging on the back wall of the tray, above the battery slot",
-  "exactly four black hydraulic hoses in iron clips, one down the back of each leg from the frame to its knee cylinder",
-  "exactly two black power cables, one clipped flat along each arm from the torso side to its end",
-  "thin flat pale duralumin strips capping the four vertical corners of the box frame"
- ],
- "wear": "slight",
- "forbid": [
-  "tiller",
-  "plants",
-  "water",
-  "soil",
-  "wheels",
-  "bare pipe frame",
-  "loose wires",
-  "insulating tape",
-  "glowing eye",
-  "red paint",
-  "straight legs without knees",
-  "table legs"
- ],
- "separate": [
-  "культиватор — `att_tiller_1…3`",
-  "ядро в голове и янтарный «дышащий» свет глаза",
-  "батарея в гнезде — `bat_lead` или `bat_lithium`",
-  "янтарный свет фонаря"
- ],
- "moving": [
-  {
-   "node": "Leg_FL",
-   "what": "ходуля: шарнир у рамы"
-  },
-  {
-   "node": "Knee_FL",
-   "what": "колено ходули с гидроцилиндром"
-  },
-  {
-   "node": "Leg_FR",
-   "what": "ходуля: шарнир у рамы"
-  },
-  {
-   "node": "Knee_FR",
-   "what": "колено ходули с гидроцилиндром"
-  },
-  {
-   "node": "Leg_RL",
-   "what": "ходуля: шарнир у рамы"
-  },
-  {
-   "node": "Knee_RL",
-   "what": "колено ходули с гидроцилиндром"
-  },
-  {
-   "node": "Leg_RR",
-   "what": "ходуля: шарнир у рамы"
-  },
-  {
-   "node": "Knee_RR",
-   "what": "колено ходули с гидроцилиндром"
-  },
-  {
-   "node": "Arm_L",
-   "what": "левая рука с культиватором"
-  },
-  {
-   "node": "Coupling",
-   "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
-  },
-  {
-   "node": "Arm_R",
-   "what": "правая рука с лейкой"
-  },
-  {
-   "node": "Can",
-   "what": "лейка наклоняется в кисти"
-  },
-  {
-   "node": "HeadPivot",
-   "what": "голова"
-  }
- ],
- "decals": [
-  "метка убежища: знак игрока («Стиль» 6.2)"
- ],
- "variants": [
-  "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
- ],
- "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Корзина — вторая к кузову тачки. Рецепт виден (каркас III, 2 привода III): легированная сталь → ходули и руки, дюраль → уголки рамы, гидравлика → цилиндры и шланги, провода → кабели; плата III спрятана в раме. 4 блока-накладки с уровня 2 остаются: уровень выше — та же вещь с добавками.",
- "size_m": [
-  1.3,
-  1.9,
-  1.9
- ],
- "what_en": "Neat gardener robot built from an old garden wheelbarrow, on stilts, without its tiller, standing still",
- "proportions": "width : depth : height = 1.3 : 1.9 : 1.9. Stilt legs are the lower half of the height, frame one tenth, tray one fifth, head on its post the rest. Tray half of the full width. Watering can one third as wide as the tray is long.",
- "tones": [
-  "grey tray and watering can",
-  "steel legs and arms",
-  "blue panels"
- ],
- "materials": [
-  "paint",
-  "iron",
-  "clean_steel",
-  "glass",
-  "blue_paint",
-  "bleached_wood",
-  "duralumin",
-  "alloy_steel",
-  "cable",
-  "concrete"
- ],
- "views": {
-  "front": "head with the eye in the centre before the tray, neat blue low box frame under it, coupling arm at the left edge, watering can at the right edge, long legs clearly apart, lantern at the left of the frame, a short cylinder at each knee, a black cable along each arm, grey blocks on the frame corners over the hip joints",
-  "right": "watering can near with its spout to the left, tray behind it, eye facing left at the left end, neat blue low box frame and two near legs below, basket at the right edge behind the tray, grey blocks on the frame corners over the hip joints",
-  "back": "back wall of the tray, neat blue low box frame with the battery slot below it, watering can at the left edge, coupling arm at the right edge, long legs, basket in the centre on the tray back, lantern at the right of the frame, black hoses clipped down the backs of the legs, pale strips on the frame corners, grey blocks on the frame corners over the hip joints",
-  "left": "coupling arm near pointing right, tray behind it, eye facing right at the right end, neat blue low box frame and two near legs below, basket at the left edge behind the tray, lantern near on the frame, grey blocks on the frame corners over the hip joints"
+  "id": "worker_gardener_3",
+  "name": "Огородник, уровень 3",
+  "priority": "P2",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Стиль» 6.2: культиватор и лейка; тонкие ноги-ходули, чтобы не топтать грядки",
+   "«Работники» 3 и 7, «Огородник»",
+   "«Работники» 3 и 7, «Огородник», умение 3-го уровня",
+   "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
+   "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "«Разбор механизма», вопросы 4–6",
+   "«Схема крафтов и прогресса» 8: детали работника по уровням",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
+  ],
+  "family": "repaired",
+  "kind": "machine",
+  "summary_ru": "Огородник с аккуратным корпусом, вторым фонарём и корзиной для урожая за спиной: иногда урожай двойной. Поверх корпуса тёмные стальные накладки.",
+  "parts": [
+   "one old wheelbarrow tray of worn light grey metal as the torso in the centre, open side up, empty, sloping front and back walls, no wheel, no handles",
+   "one low box frame under the tray, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue, ending at the frame bottom",
+   "exactly four thick light grey concrete reinforcing blocks, one clamped round each bottom corner of the frame right over the hip joint, two dark bolts on each",
+   "exactly four long thin dark alloy-steel stilt legs under the frame, one at each corner, each with a round dark motor as its hip joint and a big round dark motor as its knee joint, clearly bent at the knee like a bird leg, one short hydraulic cylinder across each knee, small flat feet, the thigh of each leg in its own blue sheet-metal sleeve with a gap below the frame",
+   "one jointed dark alloy-steel arm joined to the left side of the torso, held away from it, pointing forward, ending in one empty round coupling",
+   "one jointed dark alloy-steel arm joined to the right side of the torso, held away from it, pointing forward, ending in one steel hand holding one light metal watering can level, spout to the front",
+   "one small plain steel head on a short post at the front edge of the tray, one round dark glass eye in its front",
+   "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
+   "one small lantern with pale unlit glass on the left side of the frame",
+   "one empty woven harvest basket hanging on the back wall of the tray, above the battery slot",
+   "exactly four black hydraulic hoses in iron clips, one down the back of each leg from the frame to its knee cylinder",
+   "exactly two black power cables, one clipped flat along each arm from the torso side to its end",
+   "thin flat pale duralumin strips capping the four vertical corners of the box frame",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly four corner plates on the four corners of the tray, one plate on the front wall of the tray under the head, one plate on the front of each thigh sleeve above the knee; the eye, the knees, the grey blocks, the basket, the lantern and the battery slot stay uncovered"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "tiller",
+   "plants",
+   "water",
+   "soil",
+   "wheels",
+   "bare pipe frame",
+   "loose wires",
+   "insulating tape",
+   "glowing eye",
+   "red paint",
+   "straight legs without knees",
+   "table legs"
+  ],
+  "separate": [
+   "культиватор — `att_tiller_1…3`",
+   "ядро в голове и янтарный «дышащий» свет глаза",
+   "батарея в гнезде — `bat_lead` или `bat_lithium`",
+   "янтарный свет фонаря"
+  ],
+  "moving": [
+   {
+    "node": "Leg_FL",
+    "what": "ходуля: шарнир у рамы"
+   },
+   {
+    "node": "Knee_FL",
+    "what": "колено ходули с гидроцилиндром"
+   },
+   {
+    "node": "Leg_FR",
+    "what": "ходуля: шарнир у рамы"
+   },
+   {
+    "node": "Knee_FR",
+    "what": "колено ходули с гидроцилиндром"
+   },
+   {
+    "node": "Leg_RL",
+    "what": "ходуля: шарнир у рамы"
+   },
+   {
+    "node": "Knee_RL",
+    "what": "колено ходули с гидроцилиндром"
+   },
+   {
+    "node": "Leg_RR",
+    "what": "ходуля: шарнир у рамы"
+   },
+   {
+    "node": "Knee_RR",
+    "what": "колено ходули с гидроцилиндром"
+   },
+   {
+    "node": "Arm_L",
+    "what": "левая рука с культиватором"
+   },
+   {
+    "node": "Coupling",
+    "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
+   },
+   {
+    "node": "Arm_R",
+    "what": "правая рука с лейкой"
+   },
+   {
+    "node": "Can",
+    "what": "лейка наклоняется в кисти"
+   },
+   {
+    "node": "HeadPivot",
+    "what": "голова"
+   }
+  ],
+  "decals": [
+   "метка убежища: знак игрока («Стиль» 6.2)"
+  ],
+  "variants": [
+   "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Корзина — вторая к кузову тачки. Рецепт виден (каркас III, 2 привода III): легированная сталь → ходули и руки, дюраль → уголки рамы, гидравлика → цилиндры и шланги, провода → кабели; плата III спрятана в раме. 4 блока-накладки с уровня 2 остаются: уровень выше — та же вещь с добавками.",
+  "size_m": [
+   1.3,
+   1.9,
+   1.9
+  ],
+  "what_en": "Neat gardener robot built from an old garden wheelbarrow, on stilts, without its tiller, with dark armour plates, standing still",
+  "proportions": "width : depth : height = 1.3 : 1.9 : 1.9. Stilt legs are the lower half of the height, frame one tenth, tray one fifth, head on its post the rest. Tray half of the full width. Watering can one third as wide as the tray is long.",
+  "tones": [
+   "grey tray and watering can",
+   "steel legs and arms and dark gunmetal armour plates",
+   "blue panels"
+  ],
+  "materials": [
+   "paint",
+   "iron",
+   "clean_steel",
+   "glass",
+   "blue_paint",
+   "bleached_wood",
+   "duralumin",
+   "alloy_steel",
+   "cable",
+   "concrete",
+   "cast_iron"
+  ],
+  "function_en": "The level 3 gardener: neat blue frame, a lantern and a harvest basket. A homemade gardener worker built from a wheelbarrow tray on four tall stilts, so it steps over the garden beds without trampling them. Each thin stilt leg swings on a round hip joint at a frame corner and bends at a round knee joint; it walks lifting one leg at a time and turns by stepping. The LEFT arm lowers the tiller (separate model) in its round coupling to the bed, and the coupling spins it; the RIGHT hand tilts the watering can forward at the wrist to water, often over itself too. Power: the battery in the slot feeds motors in the frame; they drive the round motor in every hip and knee and pump one hose down each leg to the hydraulic cylinder across its knee, and cables run along both arms to the coupling and the wrist. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, can level.",
+  "layout_en": "Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Exactly the same layout as level 2, plus the basket at the back. Overall 1.3 m wide left to right with the arms, 1.9 m front to back with the basket, 1.9 m tall. Stilt legs: four, one under each corner of the frame, from small flat feet on the ground up to 0.95 m, feet 0.6 m apart left to right and 0.8 m front to back; each bent at a round knee at 0.55 m, the knee 0.15 m behind the line from hip to foot; a neat blue sleeve covers each thigh from 0.65 m to 0.95 m. Box frame: on the stilts, 0.65 m wide, 0.9 m long, from 0.95 m to 1.15 m, neat blue panels; lantern on the middle of its left side; battery slot in the middle of its back. Tray: on the frame, open side up, empty, 0.65 m wide, 1.0 m long, from 1.15 m to 1.5 m. Basket: empty, 0.3 m deep, hanging on the outside of the tray back wall above the battery slot. Head: on a short post at the front edge of the tray, top at 1.9 m. Arms: one on each side of the tray at 1.35 m, held 0.15 m away; left one with the empty coupling 0.3 m ahead of the tray; the right hand holds the watering can level at about 1.2 m, spout forward. Cylinders: one short one across each knee, below the thigh sleeve. Hoses: four, flat down the backs of the legs; cables: two along the arms. Strips: on the four vertical corners of the frame. Blocks: four, 0.14 m wide, 0.12 m tall, on the bottom corners of the frame from 0.95 to 1.07 m, over the hip joints. Armour: exactly four corner plates on the four corners of the tray, one plate on the front wall of the tray under the head, one plate on the front of each thigh sleeve above the knee. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own left side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "В moving культиватор и лейка были у других рук (культиватор в муфте левой, лейка в правой) — исправлено. Прямые ходули без шарниров не шагали — каждая на круглом тазобедренном шарнире, узел Legs разбит на четыре. Накладки на ходулях — на самих ходулях, двигаются с ними.",
+  "check_en": "neat blue frame and stilt sleeves; lantern on the left; basket on the tray back wall, battery slot below it free; coupling left, can right; four thin legs, each with a round knee joint clearly bent, none straight; a short hydraulic cylinder across each knee with one black hose down the leg to it; one cable along each arm; pale strips on the frame corners; exactly four grey reinforcing blocks, one on each bottom corner of the frame where a leg joins it; dark armour plates read at a glance even very small; the eye, the knees, the grey blocks, the basket, the lantern and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
+  "points": [
+   "BatterySlot",
+   "ToolMount",
+   "CanSpout"
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
- "function_en": "The level 3 gardener: neat blue frame, a lantern and a harvest basket. A homemade gardener worker built from a wheelbarrow tray on four tall stilts, so it steps over the garden beds without trampling them. Each thin stilt leg swings on a round hip joint at a frame corner and bends at a round knee joint; it walks lifting one leg at a time and turns by stepping. The LEFT arm lowers the tiller (separate model) in its round coupling to the bed, and the coupling spins it; the RIGHT hand tilts the watering can forward at the wrist to water, often over itself too. Power: the battery in the slot feeds motors in the frame; they drive the round motor in every hip and knee and pump one hose down each leg to the hydraulic cylinder across its knee, and cables run along both arms to the coupling and the wrist. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, can level.",
- "layout_en": "Exactly the same layout as level 2, plus the basket at the back. Overall 1.3 m wide left to right with the arms, 1.9 m front to back with the basket, 1.9 m tall. Stilt legs: four, one under each corner of the frame, from small flat feet on the ground up to 0.95 m, feet 0.6 m apart left to right and 0.8 m front to back; each bent at a round knee at 0.55 m, the knee 0.15 m behind the line from hip to foot; a neat blue sleeve covers each thigh from 0.65 m to 0.95 m. Box frame: on the stilts, 0.65 m wide, 0.9 m long, from 0.95 m to 1.15 m, neat blue panels; lantern on the middle of its left side; battery slot in the middle of its back. Tray: on the frame, open side up, empty, 0.65 m wide, 1.0 m long, from 1.15 m to 1.5 m. Basket: empty, 0.3 m deep, hanging on the outside of the tray back wall above the battery slot. Head: on a short post at the front edge of the tray, top at 1.9 m. Arms: one on each side of the tray at 1.35 m, held 0.15 m away; left one with the empty coupling 0.3 m ahead of the tray; the right hand holds the watering can level at about 1.2 m, spout forward. Cylinders: one short one across each knee, below the thigh sleeve. Hoses: four, flat down the backs of the legs; cables: two along the arms. Strips: on the four vertical corners of the frame. Blocks: four, 0.14 m wide, 0.12 m tall, on the bottom corners of the frame from 0.95 to 1.07 m, over the hip joints.",
- "iso_en": "The head at the front of the tray, the watering can on the right, the basket hanging at the back of the tray and the four stilt legs with clearly bent knees, standing apart, are visible.",
- "fix_ru": "В moving культиватор и лейка были у других рук (культиватор в муфте левой, лейка в правой) — исправлено. Прямые ходули без шарниров не шагали — каждая на круглом тазобедренном шарнире, узел Legs разбит на четыре. Накладки на ходулях — на самих ходулях, двигаются с ними. После картинки (2026-12-13): отразить по X; корзина остаётся на задней стенке лотка над гнездом.",
- "check_en": "neat blue frame and stilt sleeves; lantern on the left; basket on the tray back wall, battery slot below it free; coupling left, can right; four thin legs, each with a round knee joint clearly bent, none straight; a short hydraulic cylinder across each knee with one black hose down the leg to it; one cable along each arm; pale strips on the frame corners; exactly four grey reinforcing blocks, one on each bottom corner of the frame where a leg joins it.",
- "points": [
-  "BatterySlot",
-  "ToolMount",
-  "CanSpout"
- ]
-},
  {
   "id": "worker_scrapper_1",
   "name": "Разборщик, уровень 1",
@@ -5923,22 +5918,24 @@
    "«Работники» 3 и 7, «Разборщик», умение 3-го уровня",
    "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
   ],
   "family": "repaired",
   "kind": "machine",
-  "summary_ru": "Разборщик с аккуратным корпусом, вторым фонарём и лупой перед глазом: платы попадаются вдвое чаще.",
+  "summary_ru": "Разборщик с аккуратным корпусом, вторым фонарём и лупой перед глазом: платы попадаются вдвое чаще. Поверх корпуса тёмные стальные накладки.",
   "parts": [
    "one old white enamel washing machine as the torso in the centre, one big round dark glass door in the middle of its front, closed",
    "one box frame between the washing machine and the tracks, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue",
    "exactly two wide dark rubber crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
    "one jointed dark steel arm joined to the left side of the torso, held away from it, pointing forward, ending in one empty round coupling",
-   "one jointed dark steel arm joined to the right side of the torso, held away from it, pointing forward, ending in one round flat lifting magnet, a thick steel disc facing down",
+   "one jointed dark steel arm joined to the right side of the torso, held away from it, pointing forward, ending in one round flat lifting magnet, a thick steel disc facing down, hanging clear in front of the body with a wide gap of background between the disc and the blue frame",
    "one small plain steel head on top, one round dark glass eye in its front",
    "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
    "one small lantern with pale unlit glass on the left side of the frame",
    "one round magnifying glass in a steel ring on a short bracket from the head, in front of the eye",
-   "one thin dark cable along the right arm from the torso to the magnet, hanging in a loop at the elbow"
+   "one thin dark cable along the right arm from the torso to the magnet, hanging in a loop at the elbow",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: one thick band across the washing machine front above the round door, exactly two corner guards on its two front vertical corners, one plate on each side of the box frame; the round door, the lantern, the magnet and the battery slot stay uncovered"
   ],
   "wear": "slight",
   "forbid": [
@@ -5997,11 +5994,11 @@
    1.6,
    1.9
   ],
-  "what_en": "Neat scrap-cutting robot built from an old washing machine, without its cutter, standing still",
+  "what_en": "Neat scrap-cutting robot built from an old washing machine, without its cutter, with dark armour plates, standing still",
   "proportions": "width : depth : height = 1.6 : 1.6 : 1.9. Tracks one fifth of the height, frame one sixth, washing machine almost half, head the rest. Washing machine half of the full width. Door two thirds of its width. Magnet one third of its width.",
   "tones": [
    "old white enamel",
-   "tracks, arms and dark door glass",
+   "tracks, arms and dark door glass and dark gunmetal armour plates",
    "blue panels"
   ],
   "materials": [
@@ -6010,23 +6007,19 @@
    "iron",
    "glass",
    "blue_paint",
-   "clean_steel"
+   "clean_steel",
+   "cast_iron"
   ],
-  "views": {
-   "front": "white body with the round door in the centre, eye above, neat blue box frame below, coupling arm at the left edge, magnet arm at the right edge, one track at each side, magnifying glass in front of the eye, lantern at the left of the frame",
-   "right": "magnet arm near pointing left, plain white side behind it, eye facing left, neat blue box frame above the long track, magnifying glass just left of the head",
-   "back": "plain white back, neat blue box frame with the battery slot below it, magnet arm at the left edge, coupling arm at the right edge, door hidden, lantern at the right of the frame",
-   "left": "coupling arm near pointing right, plain white side behind it, eye facing right, neat blue box frame above the long track, magnifying glass just right of the head, lantern near on the frame"
-  },
   "function_en": "The level 3 scrapper: neat blue frame, a lantern and a magnifying glass. A homemade scrap-cutting worker built from a washing machine on tracks; it turns by running its two tracks at different speeds. Both arms swing at the shoulder on the machine sides and bend at one elbow. The round coupling of the LEFT arm holds the cutter (separate model) and cuts machine wrecks apart; the electromagnet on the RIGHT arm, fed by a cable along that arm, lifts the cut pieces and throws them onto the heap over its shoulder. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn at rest, arms forward.",
-  "layout_en": "Exactly the same layout as level 2. Overall 1.6 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.85 m wide, 0.8 m deep, from 0.38 m to 0.7 m, neat blue panels; lantern on the middle of its left side; battery slot in the middle of its back. Washing machine: on the frame, 0.8 m wide, 0.7 m deep, from 0.7 m to 1.55 m, the round door in the middle of its front. Head: on the machine top centre, from 1.55 m to 1.9 m, eye on its front. Magnifying glass: 0.15 m across, on a short bracket from the side of the head, 0.1 m in front of the eye. Arms: one on each side of the machine at 1.3 m, held 0.15 m away, reaching forward and slightly down; left one with the empty coupling, right one with the magnet disc facing down; both ends 0.3 m ahead of the machine front at about 1.0 m height.",
-  "iso_en": "The white machine with its round door, the head with the magnifying glass before the eye and both forward-reaching arms are visible; the lantern on the left side may just show.",
-  "fix_ru": "В moving резак и магнит были перепутаны руками — исправлено. Электромагниту нужен ток — добавлен кабель по правой руке с петлёй у локтя. Добавлен Coupling. После картинки (2026-12-13): отделить диск магнита от синей рамы: правая рука поднята, магнит висит перед корпусом диском вниз, зазор ≥3 см.",
-  "check_en": "neat blue frame, lantern on the left; magnifier in front of the eye on a bracket from the head; coupling left, magnet with cable right; battery slot on the back.",
+  "layout_en": "Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Exactly the same layout as level 2. Overall 1.6 m wide left to right with the arms, 1.6 m front to back, 1.9 m tall. Tracks: two, right and left, 0.25 m wide, 0.38 m tall, 1.3 m long. Box frame: on the tracks, 0.85 m wide, 0.8 m deep, from 0.38 m to 0.7 m, neat blue panels; lantern on the middle of its left side; battery slot in the middle of its back. Washing machine: on the frame, 0.8 m wide, 0.7 m deep, from 0.7 m to 1.55 m, the round door in the middle of its front. Head: on the machine top centre, from 1.55 m to 1.9 m, eye on its front. Magnifying glass: 0.15 m across, on a short bracket from the side of the head, 0.1 m in front of the eye. Arms: one on each side of the machine at 1.3 m, held 0.15 m away, reaching forward and slightly down; left one with the empty coupling, right one with the magnet disc facing down; both ends 0.3 m ahead of the machine front at about 1.0 m height. Armour: one thick band across the washing machine front above the round door, exactly two corner guards on its two front vertical corners, one plate on each side of the box frame. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own left side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "В moving резак и магнит были перепутаны руками — исправлено. Электромагниту нужен ток — добавлен кабель по правой руке с петлёй у локтя. Добавлен Coupling.",
+  "check_en": "neat blue frame, lantern on the left; magnifier in front of the eye on a bracket from the head; coupling left, magnet with cable right; battery slot on the back; dark armour plates read at a glance even very small; the round door, the lantern, the magnet and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
   "points": [
    "BatterySlot",
    "ToolMount"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
  {
   "id": "worker_smith_1",
@@ -6256,11 +6249,12 @@
    "«Работники» 8, «Кузнец», умение 3-го уровня",
    "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
   ],
   "family": "repaired",
   "kind": "machine",
-  "summary_ru": "Кузнец с аккуратным корпусом, вторым фонарём и личным клеймом на цепочке поверх фартука: вещь иногда выходит улучшенной.",
+  "summary_ru": "Кузнец с аккуратным корпусом, вторым фонарём и личным клеймом на цепочке поверх фартука: вещь иногда выходит улучшенной. Поверх корпуса тёмные стальные накладки.",
   "parts": [
    "one round black cast-iron potbelly stove as the torso in the centre, one small closed stove door in its upper front, no chimney",
    "one shoulder frame around the upper part of the torso, right and left shoulders, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue, the same panels around both legs",
@@ -6271,7 +6265,8 @@
    "one small plain steel head on top, one round dark glass eye in its front",
    "one empty rectangular battery slot, a small open steel box, in the middle of the stove back",
    "one small lantern with pale unlit glass on the left side of the shoulder frame",
-   "one steel maker stamp, a short thick block, hanging on a chain over the middle of the apron"
+   "one steel maker stamp, a short thick block, hanging on a chain over the middle of the apron",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly two heavy shoulder plates capping the two ends of the shoulder frame, one thick plate on each side of the stove, one shin plate on the front of each leg below the knee; the stove door, the apron with the stamp, the knees, the lantern and the battery slot stay uncovered"
   ],
   "wear": "slight",
   "forbid": [
@@ -6328,11 +6323,11 @@
    1.2,
    1.9
   ],
-  "what_en": "Neat blacksmith robot built from an old cast-iron stove, standing still",
+  "what_en": "Neat blacksmith robot built from an old cast-iron stove, with dark armour plates, standing still",
   "proportions": "width : depth : height = 1.8 : 1.2 : 1.9. Legs one quarter of the height, stove half, head the rest. Stove two fifths of the full width. Hammer head half as wide as the stove. Apron covers the lower half of the stove front.",
   "tones": [
    "tin apron",
-   "black stove, legs and arms",
+   "black stove, legs and arms and dark gunmetal armour plates",
    "blue panels"
   ],
   "materials": [
@@ -6342,20 +6337,15 @@
    "glass",
    "blue_paint"
   ],
-  "views": {
-   "front": "stove with its door and the tin apron below in the centre, eye above, neat blue shoulder frame at the shoulders, hammer at the left edge, tongs at the right edge, two separate legs, stamp on its chain over the apron, lantern at the left shoulder",
-   "right": "tongs arm near, round stove behind it, apron at the left edge, eye facing left, neat blue shoulder frame at the top, toes to the left",
-   "back": "plain round stove back with the battery slot, neat blue shoulder frame above it, tongs at the left edge, hammer at the right edge, apron hidden, lantern at the right shoulder",
-   "left": "hammer arm near, round stove behind it, apron at the right edge, eye facing right, neat blue shoulder frame at the top, toes to the right, lantern near on the shoulder"
-  },
   "function_en": "The level 3 blacksmith: neat blue panels, a lantern and a maker stamp. A homemade blacksmith worker built from a cast-iron potbelly stove on two short legs; each leg swings at the hip and bends at a knee, so it steps and turns in place. Each arm swings at the shoulder of the pipe frame and bends at the elbow. At the forge it holds the hot workpiece on the anvil with the tongs in its RIGHT hand, the tong jaws closing on their pivot, and strikes it with the heavy hammer in its LEFT hand; sparks fly. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, hammer head up, tongs jaws up.",
-  "layout_en": "Overall 1.8 m wide, 1.2 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.48 m tall, 0.5 m apart under the stove, both wide feet flat on the ground, toes forward. Stove: one round potbelly stove 0.72 m wide in the middle, from 0.48 m to 1.43 m high, standing on the legs; its small door in the upper front, the tin apron hanging from just below the door down to 0.55 m. Shoulder frame: around the top of the stove at 1.2-1.43 m, sticking out 0.2 m at each side as the shoulders. Arms: one from each shoulder, held 0.25 m away from the stove, elbows bent, hands at 1.0 m; the left hand grips the hammer handle, hammer head up at about 1.6 m; the right hand grips the tongs, jaws up at about 1.6 m. Head: 0.4 m, sitting straight on the stove top, eye facing forward. Battery slot: middle of the stove back at 1.0 m. Panels: neat blue panels close the shoulder frame on all sides at 1.2-1.43 m and wrap each leg from the foot to the stove. Lantern: one, fixed on the outer side of the left shoulder at 1.35 m. Stamp: the chain hangs from the front of the shoulder frame, the stamp resting on the middle of the apron at about 0.75 m.",
-  "iso_en": "Same pose as levels 1 and 2: stove, apron with the hanging stamp and eye face forward, the tongs arm nearest the camera, the hammer raised at the far left with the lantern on that shoulder.",
-  "fix_ru": "В moving молот и клещи были перепутаны (молот в левой руке, клещи в правой) — исправлено. Ноги с коленом, узел Legs разбит на две, добавлены губки клещей. Накладки на ногах не закрывают колено. После картинки (2026-12-13): модель отразить по X: инструмент и захват стоят зеркально записи.",
-  "check_en": "neat blue panels, knees free; lantern on the left shoulder; stamp hanging over the apron; hammer left, tongs right; battery slot on the back.",
+  "layout_en": "Overall 1.8 m wide, 1.2 m deep, 1.9 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Legs: two, 0.48 m tall, 0.5 m apart under the stove, both wide feet flat on the ground, toes forward. Stove: one round potbelly stove 0.72 m wide in the middle, from 0.48 m to 1.43 m high, standing on the legs; its small door in the upper front, the tin apron hanging from just below the door down to 0.55 m. Shoulder frame: around the top of the stove at 1.2-1.43 m, sticking out 0.2 m at each side as the shoulders. Arms: one from each shoulder, held 0.25 m away from the stove, elbows bent, hands at 1.0 m; the left hand grips the hammer handle, hammer head up at about 1.6 m; the right hand grips the tongs, jaws up at about 1.6 m. Head: 0.4 m, sitting straight on the stove top, eye facing forward. Battery slot: middle of the stove back at 1.0 m. Panels: neat blue panels close the shoulder frame on all sides at 1.2-1.43 m and wrap each leg from the foot to the stove. Lantern: one, fixed on the outer side of the left shoulder at 1.35 m. Stamp: the chain hangs from the front of the shoulder frame, the stamp resting on the middle of the apron at about 0.75 m. Armour: exactly two heavy shoulder plates capping the two ends of the shoulder frame, one thick plate on each side of the stove, one shin plate on the front of each leg below the knee. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own left side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "В moving молот и клещи были перепутаны (молот в левой руке, клещи в правой) — исправлено. Ноги с коленом, узел Legs разбит на две, добавлены губки клещей. Накладки на ногах не закрывают колено.",
+  "check_en": "neat blue panels, knees free; lantern on the left shoulder; stamp hanging over the apron; hammer left, tongs right; battery slot on the back; dark armour plates read at a glance even very small; the stove door, the apron with the stamp, the knees, the lantern and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
   "points": [
    "BatterySlot"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
  {
   "id": "worker_medic_1",
@@ -6618,11 +6608,12 @@
    "«Работники» 8, «Медик», умение 3-го уровня",
    "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
   ],
   "family": "repaired",
   "kind": "machine",
-  "summary_ru": "Медик с аккуратным корпусом, вторым фонарём и двойной зелёной сумкой с белыми крестами: из рецепта иногда выходит две аптечки.",
+  "summary_ru": "Медик с аккуратным корпусом, вторым фонарём и двойной зелёной сумкой с белыми крестами: из рецепта иногда выходит две аптечки. Поверх корпуса тёмные стальные накладки.",
   "parts": [
    "one old white painted medical cabinet as the torso in the centre, one clear glass door in the upper half of its front, closed, two empty shelves behind it",
    "one low box frame under the cabinet, closed on all sides with neat evenly fitted sheet-metal panels painted plain white",
@@ -6633,7 +6624,8 @@
    "one small plain steel head on top, one round dark glass eye in its front",
    "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
    "one small lantern with pale unlit glass on the front left edge of the frame",
-   "one double green cloth saddlebag hung across the cabinet top behind the head: one pouch on the right and one on the left side, behind the arms, one simple white cross on each pouch"
+   "one double green cloth saddlebag hung across the cabinet top behind the head: one pouch on the right and one on the left side, behind the arms, one simple white cross on each pouch",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly four thick corner guards on the vertical corners of the cabinet, one thick band across the cabinet front above the glass door, one plate on the front and one on each side of the wheel frame; the glass door, the green sign with the cross, the saddlebags, the lantern and the battery slot stay uncovered"
   ],
   "wear": "slight",
   "forbid": [
@@ -6707,11 +6699,11 @@
    0.9,
    1.8
   ],
-  "what_en": "Neat medic robot built from an old white medical cabinet, standing still",
+  "what_en": "Neat medic robot built from an old white medical cabinet, with dark armour plates, standing still",
   "proportions": "width : depth : height = 1.3 : 0.9 : 1.8. Wheels one tenth of the height, frame one tenth, cabinet three fifths, head the rest. Cabinet half of the full width. Sign half as wide as the cabinet.",
   "tones": [
    "white cabinet",
-   "wheels, arms and steel head",
+   "wheels, arms and steel head and dark gunmetal armour plates",
    "green sign with a white cross"
   ],
   "materials": [
@@ -6719,22 +6711,18 @@
    "iron",
    "rubber",
    "glass",
-   "cloth"
+   "cloth",
+   "cast_iron"
   ],
-  "views": {
-   "front": "glass door above, green sign with the white cross below it, eye on top, neat white low box frame and wheels below, one thin arm at each edge, green pouch edges at both cabinet sides, lantern at the lower left",
-   "right": "plain white cabinet side, one thin arm near at the left part, eye facing left, neat white low box frame and two wheels below, green pouch with a white cross near, at the right part",
-   "back": "plain white cabinet back, neat white low box frame with the battery slot below it, one thin arm at each edge, no sign, no glass, green strap across the cabinet top, pouch edges at both sides",
-   "left": "plain white cabinet side, one thin arm near at the right part, eye facing right, neat white low box frame and two wheels below, green pouch with a white cross near, at the left part, lantern at the right edge of the frame"
-  },
   "function_en": "The level 3 medic: neat white frame, a lantern and a saddlebag. A homemade medic worker built from a white medical cabinet. It rolls carefully on four small wheels and turns by driving its right and left wheels at different speeds. Both thin arms swing at the shoulder and bend at the elbow; the two-finger grippers take bandages and medicine from the shelves through the glass door, which is hinged on its left edge and swings open to the left. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn at rest, door closed, arms lowered.",
-  "layout_en": "Overall 1.3 m wide, 0.9 m deep, 1.8 m tall. Left and right as seen from the front. Wheels: four, 0.18 m across, one under each corner of the frame, all touching the ground. Frame: low box 0.75 m wide by 0.65 m deep at 0.18-0.36 m, resting on the wheels. Cabinet: 0.65 m wide, 0.45 m deep, from 0.36 m to 1.44 m, standing in the middle of the frame; the glass door fills the upper half of its front, two empty shelves visible behind it; the green sign, 0.33 m square, in the middle of the lower half of the front. Arms: one on each side of the cabinet, fixed 0.1 m behind its front edge at 1.25 m, hanging down and held 0.2 m out to the side, grippers at 0.7 m, just in front of the cabinet front. Head: 0.36 m, on the cabinet top in the middle, eye facing forward. Battery slot: middle of the frame back. The frame sides are closed with neat white panels. Lantern: one, on the front left corner of the frame at 0.3 m. Saddlebag: its strap lies across the cabinet top just behind the head; one pouch hangs on each cabinet side, in the back half of the side, behind the arm, from 1.44 m down to about 1.05 m, white cross facing outward.",
-  "iso_en": "Same as levels 1 and 2, plus the green pouch with its white cross on the right side behind the right arm and the lantern at the front left corner of the base.",
+  "layout_en": "Overall 1.3 m wide, 0.9 m deep, 1.8 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Wheels: four, 0.18 m across, one under each corner of the frame, all touching the ground. Frame: low box 0.75 m wide by 0.65 m deep at 0.18-0.36 m, resting on the wheels. Cabinet: 0.65 m wide, 0.45 m deep, from 0.36 m to 1.44 m, standing in the middle of the frame; the glass door fills the upper half of its front, two empty shelves visible behind it; the green sign, 0.33 m square, in the middle of the lower half of the front. Arms: one on each side of the cabinet, fixed 0.1 m behind its front edge at 1.25 m, hanging down and held 0.2 m out to the side, grippers at 0.7 m, just in front of the cabinet front. Head: 0.36 m, on the cabinet top in the middle, eye facing forward. Battery slot: middle of the frame back. The frame sides are closed with neat white panels. Lantern: one, on the front left corner of the frame at 0.3 m. Saddlebag: its strap lies across the cabinet top just behind the head; one pouch hangs on each cabinet side, in the back half of the side, behind the arm, from 1.44 m down to about 1.05 m, white cross facing outward. Armour: exactly four thick corner guards on the vertical corners of the cabinet, one thick band across the cabinet front above the glass door, one plate on the front and one on each side of the wheel frame. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own left side is the near one; the dark armour plates stand out clearly against the body.",
   "fix_ru": "У медика в moving не было рук и дверцы — добавлены руки с пальцами и стеклянная дверца на петлях слева; сказано, как берёт лекарства.",
-  "check_en": "neat white frame, lantern on the front left; saddlebag pouches behind the arms, clear of their swing; glass door free to open; battery slot on the back.",
+  "check_en": "neat white frame, lantern on the front left; saddlebag pouches behind the arms, clear of their swing; glass door free to open; battery slot on the back; dark armour plates read at a glance even very small; the glass door, the green sign with the cross, the saddlebags, the lantern and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
   "points": [
    "BatterySlot"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
  {
   "id": "worker_chemist_1",
@@ -6962,11 +6950,12 @@
    "«Работники» 8, «Химик», умение 3-го уровня",
    "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
   ],
   "family": "repaired",
   "kind": "machine",
-  "summary_ru": "Химик с аккуратным корпусом, вторым фонарём и третьей, самой большой колбой за спиной: иногда выходит двойная порция.",
+  "summary_ru": "Химик с аккуратным корпусом, вторым фонарём и третьей, самой большой колбой за спиной: иногда выходит двойная порция. Поверх корпуса тёмные стальные накладки.",
   "parts": [
    "one old aluminium milk can as the torso in the centre: upright cylinder with narrower neck, closed by the head",
    "one shoulder frame around the upper part of the torso, right and left shoulders, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue, the same panels around both legs",
@@ -6974,11 +6963,12 @@
    "one jointed dark steel arm on the left shoulder, held away from the body, pointing forward, holding one empty round glass flask upright",
    "one jointed dark steel arm on the right shoulder, held away from the body, pointing forward, holding one empty round glass flask upright",
    "one copper distilling coil wound around the lower half of the can, exactly four thick turns",
-   "one thin open copper steam pipe on the back right of the can, rising to head height",
+   "one thin open copper steam pipe on the back left of the can, rising to head height",
    "one small plain steel head on top, one round dark glass eye in its front",
    "one empty rectangular battery slot, a small open steel box, in the middle of the can back, above the coil",
    "one small lantern with pale unlit glass on the left side of the shoulder frame",
-   "one large empty round glass flask, bigger than the other two, in a steel ring holder on the upper back, above the battery slot"
+   "one large empty round glass flask, bigger than the other two, in a steel ring holder on the upper back, above the battery slot",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly two heavy shoulder plates capping the two ends of the shoulder frame, one plate on the front of the shoulder frame, one shin plate on the front of each leg below the knee; the eye, the coil, the flasks, the lantern and the battery slot stay uncovered"
   ],
   "wear": "slight",
   "forbid": [
@@ -7032,11 +7022,11 @@
    1.4,
    1.9
   ],
-  "what_en": "Neat chemist robot built from an old aluminium milk can, standing still",
+  "what_en": "Neat chemist robot built from an old aluminium milk can, with dark armour plates, standing still",
   "proportions": "width : depth : height = 1.6 : 1.4 : 1.9. Legs one third of the height, can two fifths, head the rest. Can one third of the full width. Each flask half as wide as the can.",
   "tones": [
    "aluminium can and glass",
-   "legs and arms",
+   "legs and arms and dark gunmetal armour plates",
    "blue panels and copper coil"
   ],
   "materials": [
@@ -7045,23 +7035,19 @@
    "iron",
    "glass",
    "blue_paint",
-   "clean_steel"
+   "clean_steel",
+   "cast_iron"
   ],
-  "views": {
-   "front": "can with the copper coil in the centre, eye above, neat blue shoulder frame at the shoulders, one flask at each edge, steam pipe rising behind at the right, two separate legs, lantern at the left shoulder",
-   "right": "one arm with a flask near pointing left, can with the coil behind it, eye facing left, steam pipe at the right, neat blue shoulder frame at the top, large flask at the right edge behind the shoulders",
-   "back": "can back with the coil and the battery slot above it, steam pipe at the left, neat blue shoulder frame above, one flask at each edge, large flask in the centre of the upper back, lantern at the right shoulder",
-   "left": "one arm with a flask near pointing right, can with the coil behind it, eye facing right, steam pipe at the left behind the can, neat blue shoulder frame at the top, large flask at the left edge behind the shoulders, lantern near on the shoulder"
-  },
   "function_en": "The level 3 chemist: neat blue panels, a lantern and a big flask on its back. A homemade chemist worker built from an aluminium milk can on two legs; each leg swings at the hip and bends at a knee, so it walks and turns by stepping. Each arm swings at the shoulder of the pipe frame and bends at the elbow; the hands hold two flasks forward and tip them to pour. It heats its brew in the copper coil around the can, and coloured steam leaves through the open copper pipe on the back right. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, flasks upright and empty.",
-  "layout_en": "Overall 1.6 m wide, 1.4 m deep, 1.9 m tall. Left and right as seen from the front. Legs: two, 0.63 m tall, 0.35 m apart under the can, feet flat on the ground, toes forward. Can: upright, 0.53 m across, from 0.63 m to 1.39 m, standing on the legs, its narrower neck at the top carrying the head. Coil: exactly four turns wound tight around the can from 0.65 m to 1.0 m. Shoulder frame: around the upper can at 1.15-1.39 m, sticking out 0.2 m at each side. Arms: one from each shoulder, held 0.3 m out to the side, forearms pointing forward, each hand holding one flask upright at 1.1 m, 0.35 m in front of the can. Steam pipe: fixed to the back right of the can, rising from the top of the coil to 1.7 m, open end up, 0.1 m clear of the head. Head: 0.4 m, on the can neck from 1.39 m to 1.9 m, eye facing forward. Battery slot: middle of the can back at 1.05-1.2 m, above the coil. Panels: neat blue panels close the shoulder frame and wrap each leg. Lantern: one, on the outer side of the left shoulder at 1.3 m. Large flask: 0.4 m across, in a steel ring holder fixed to the middle of the can back, its centre at 1.4 m, above the battery slot, sticking out 0.3 m behind, left of the steam pipe with a clear gap.",
-  "iso_en": "Same as levels 1 and 2, plus the large flask showing behind the shoulders next to the steam pipe and the lantern on the left shoulder.",
-  "fix_ru": "Ноги с коленом, узел Legs разбит на две. Точка SteamOut — конец трубки. Большая колба не задевает трубку справа сзади. После картинки (2026-12-13): паропровод и фонарь на левом боку робота, как на картинке (в записи стороны спорят).",
-  "check_en": "neat blue panels; lantern on the left shoulder; big flask in a ring on the upper back centre, clear of the steam pipe on the back right and above the battery slot; two flasks in the hands.",
+  "layout_en": "Overall 1.6 m wide, 1.4 m deep, 1.9 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Legs: two, 0.63 m tall, 0.35 m apart under the can, feet flat on the ground, toes forward. Can: upright, 0.53 m across, from 0.63 m to 1.39 m, standing on the legs, its narrower neck at the top carrying the head. Coil: exactly four turns wound tight around the can from 0.65 m to 1.0 m. Shoulder frame: around the upper can at 1.15-1.39 m, sticking out 0.2 m at each side. Arms: one from each shoulder, held 0.3 m out to the side, forearms pointing forward, each hand holding one flask upright at 1.1 m, 0.35 m in front of the can. Steam pipe: fixed to the back left of the can, rising from the top of the coil to 1.7 m, open end up, 0.1 m clear of the head. Head: 0.4 m, on the can neck from 1.39 m to 1.9 m, eye facing forward. Battery slot: middle of the can back at 1.05-1.2 m, above the coil. Panels: neat blue panels close the shoulder frame and wrap each leg. Lantern: one, on the outer side of the left shoulder at 1.3 m. Large flask: 0.4 m across, in a steel ring holder fixed to the middle of the can back, its centre at 1.4 m, above the battery slot, sticking out 0.3 m behind, beside the steam pipe with a clear gap. Armour: exactly two heavy shoulder plates capping the two ends of the shoulder frame, one plate on the front of the shoulder frame, one shin plate on the front of each leg below the knee. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own left side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "Ноги с коленом, узел Legs разбит на две. Точка SteamOut — конец трубки. Большая колба не задевает трубку справа сзади.",
+  "check_en": "neat blue panels; lantern on the left shoulder; big flask in a ring on the upper back centre, clear of the steam pipe on the back left and above the battery slot; two flasks in the hands; dark armour plates read at a glance even very small; the eye, the coil, the flasks, the lantern and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
   "points": [
    "BatterySlot",
    "SteamOut"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
  {
   "id": "worker_oreminer_1",
@@ -7075,18 +7061,19 @@
    "«Схема» 8",
    "«Стиль» 6.2, уровень 1: голый каркас из труб, видны провода и изолента",
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): ценная роль — обшивка панелями видна уже на уровне 1, легче накладок уровня 3"
   ],
   "family": "salvage",
   "kind": "machine",
-  "summary_ru": "Робот из шахтной вагонетки на гусеницах: ржавый кузов вместо туловища, спереди рука под бур, на голове каска с лампой.",
+  "summary_ru": "Робот из шахтной вагонетки на гусеницах: ржавый кузов вместо туловища, спереди рука под бур, на голове каска с лампой. Корпус обшит некрашеными листами: роль ценная.",
   "parts": [
    "one old rusty iron mine cart tub as the torso, open side up, empty, thick rim, no rail wheels",
-   "one bare low box frame of thick welded steel pipes between the tub and the tracks",
+   "one low box frame between the tub and the tracks, closed on all sides with unpainted light-grey sheet-metal panels, roughly cut, a little uneven, with big rivets",
    "exactly two wide dark rubber crawler tracks at the bottom, one on the right and one on the left side, clearly apart",
    "one thick jointed dark steel arm at the front centre of the frame, reaching straight forward, one elbow joint, ending in one empty round coupling",
    "one small plain steel head on a short post at the front edge of the tub, one round dark glass eye in its front, one yellow miner hard hat on it with one round lamp, pale unlit glass",
-   "exactly two loose thick dark wires, one on the right and one on the left side of the pipe frame, each held by three wraps of blue insulating tape",
+   "exactly two loose thick dark wires, one on the right and one on the left side of the frame, lying over the panels, each held by three wraps of blue insulating tape",
    "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame"
   ],
   "wear": "working",
@@ -7095,10 +7082,11 @@
    "ore",
    "rails",
    "legs",
-   "sheet-metal panels",
    "lantern",
    "glowing eye",
-   "red paint"
+   "red paint",
+   "blue panels",
+   "dark armour plates"
   ],
   "separate": [
    "бур — `att_oredrill_1…3`; янтарный свет лампы",
@@ -7153,24 +7141,20 @@
    "rubber",
    "yellow_paint",
    "glass",
-   "cable"
+   "cable",
+   "clean_steel"
   ],
-  "views": {
-   "front": "arm end-on in the centre with the coupling nearest, tub behind it, eye under the hard hat above, open pipe low box frame below, one track at each side",
-   "right": "arm reaching to the left edge, tub at the right, eye facing left, open pipe low box frame above the long track",
-   "back": "back wall of the tub, back of the hard hat above, open pipe low box frame with the battery slot below it, one track at each side, arm hidden",
-   "left": "arm reaching to the right edge, tub at the left, eye facing right, open pipe low box frame above the long track"
-  },
   "function_en": "A homemade ore miner worker built from a mine cart tub on tracks; it turns by running its two tracks at different speeds. Its thick arm lifts at the shoulder on the front of the frame and bends at one elbow; the round coupling spins the ore drill head (separate model) into an ore vein in front of it. The ore it brings back is shown as a heap in its tub (separate model). The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn at rest, tub empty, arm forward.",
-  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right as seen from the front. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. Wires: one loose wire along each side of the pipe frame, taped to it.",
-  "iso_en": "The arm points forward toward the lower left of the picture, the right track runs nearest the camera, the empty tub behind the arm with the hard-hat head above its front rim.",
+  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. Panels: close the frame on all sides. Wires: one loose wire along each side of the frame, taped over the panels.",
+  "iso_en": "The robot's own left side is the near one; the light-grey body panels are clearly seen.",
   "fix_ru": "«Руда идёт в кузов» — рукой с буром в кузов не загрузить; теперь руда в кузове — отдельная модель кучи (точка OreHeap). Добавлен Coupling.",
-  "check_en": "two tracks; bare pipe frame with two taped wires; one arm at the front centre with one elbow and the empty coupling clear of the ground; empty tub; head with hard hat and lamp above the arm; battery slot on the frame back.",
+  "check_en": "two tracks; frame closed with light-grey riveted panels, two taped wires over them; one arm at the front centre with one elbow and the empty coupling clear of the ground; empty tub; head with hard hat and lamp above the arm; battery slot on the frame back.",
   "points": [
    "BatterySlot",
    "ToolMount",
    "OreHeap"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
  {
   "id": "worker_oreminer_2",
@@ -7299,11 +7283,12 @@
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
    "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
    "«Разбор механизма», вопросы 4–6",
-   "«Схема крафтов и прогресса» 8: детали работника по уровням"
+   "«Схема крафтов и прогресса» 8: детали работника по уровням",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
   ],
   "family": "repaired",
   "kind": "machine",
-  "summary_ru": "Рудокоп с аккуратным корпусом, вторым фонарём и формой для слитка на боку: иногда приносит сразу слиток.",
+  "summary_ru": "Рудокоп с аккуратным корпусом, вторым фонарём и формой для слитка на боку: иногда приносит сразу слиток. Поверх корпуса тёмные стальные накладки.",
   "parts": [
    "one old rusty iron mine cart tub as the torso, open side up, empty, thick rim capped with a pale duralumin band, no rail wheels",
    "one low box frame between the tub and the tracks, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue",
@@ -7316,7 +7301,8 @@
    "exactly two short hydraulic cylinders: one under the shoulder of the arm, one across its elbow",
    "exactly two black hydraulic hoses clipped flat along the arm, from the frame front to the two cylinders",
    "exactly one black cable clipped along the top of the arm to the silver motor drum",
-   "exactly one thick black power cable in iron clips, running from the underside of the battery slot down the back into the frame"
+   "exactly one thick black power cable in iron clips, running from the underside of the battery slot down the back into the frame",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly four corner plates on the four vertical corners of the tub, one plate on the front wall of the tub, one long skirt plate along each side of the box frame just above the track, not touching it; the eye, the arm joint, the lantern, the ingot mould and the battery slot stay uncovered"
   ],
   "wear": "slight",
   "forbid": [
@@ -7378,11 +7364,11 @@
    2.4,
    1.8
   ],
-  "what_en": "Neat ore miner robot built from an old mine cart, without its drill, standing still",
+  "what_en": "Neat ore miner robot built from an old mine cart, without its drill, with dark armour plates, standing still",
   "proportions": "width : depth : height = 1.3 : 2.4 : 1.8. Tracks one quarter of the height, frame one eighth, tub one third, head with the hard hat the rest. Tub is the back three fifths of the length, the arm the front two fifths. The ingot mould is half as long as the tub, chunky and thick.",
   "tones": [
    "bare worn metal edges and lamp glass",
-   "rusty tub, tracks and arm",
+   "rusty tub, tracks and arm and dark gunmetal armour plates",
    "blue panels and yellow hard hat"
   ],
   "materials": [
@@ -7397,128 +7383,121 @@
    "alloy_steel",
    "cable"
   ],
-  "views": {
-   "front": "arm end-on in the centre with the coupling nearest, tub behind it, eye under the hard hat above, neat blue low box frame below, one track at each side, thick ingot mould trough sticking out at the right of the tub, lantern at the left of the tub, black hoses along the arm",
-   "right": "arm reaching to the left edge, tub at the right, eye facing left, neat blue low box frame above the long track, big thick ingot mould trough near on the tub, silver motor drum behind the coupling, two short cylinders under the arm",
-   "back": "back wall of the tub, back of the hard hat above, neat blue low box frame with the battery slot below it, one track at each side, arm hidden, thick ingot mould trough sticking out at the left of the tub, lantern at the right of the tub, the black cable running down from the battery slot",
-   "left": "arm reaching to the right edge, tub at the left, eye facing right, neat blue low box frame above the long track, lantern near on the tub, silver motor drum behind the coupling, two short cylinders under the arm"
-  },
   "function_en": "The level 3 ore miner: neat blue frame, a lantern and an ingot mould. A homemade ore miner worker built from a mine cart tub on tracks; it turns by running its two tracks at different speeds. Its thick arm lifts at the shoulder on the front of the frame and bends at one elbow; the round coupling spins the ore drill head (separate model) into an ore vein in front of it. The ore it brings back is shown as a heap in its tub (separate model). Power: the battery in the slot feeds one thick cable down into the frame; motors there turn the rear drive wheel of each track and pump two hoses to the cylinders at the shoulder and the elbow; a cable runs along the arm to the bright neodymium motor behind the coupling, which spins it. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn at rest, tub empty, arm forward.",
-  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right as seen from the front. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. The frame sides are closed with neat blue panels. Lantern: one, on the outer left wall of the tub near its front, at 1.1 m. Ingot mould: one, 0.7 m long, 0.3 m tall, sticking out 0.2 m, walls thick, open side up, bolted to the middle of the outer right wall of the tub. Motor drum: bright silver, just behind the coupling at the arm end. Cylinders: under the shoulder and across the elbow, hoses flat along the arm. Rim band: pale, all round the tub rim. Cable: from the battery slot down into the frame.",
-  "iso_en": "Same as levels 1 and 2, plus the big thick ingot mould trough, its deep hollow seen from above, on the near right side of the tub.",
+  "layout_en": "Overall 1.3 m wide, 2.4 m long front to back, 1.8 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Tracks: two, 0.45 m tall, 0.28 m wide, 1.45 m long, under the back 1.45 m of the length, 0.45 m apart, flat on the ground. Frame: low box on top of both tracks at 0.45-0.68 m, same length as the tracks. Tub: 1.0 m wide, 1.4 m long, sitting on the frame from 0.68 m to 1.28 m, open top, empty, thick rim. Arm: fixed to the front centre of the frame at 0.6 m, reaching 0.95 m straight forward past the tracks, one elbow halfway, the round coupling at its end facing forward at 0.65 m, clear of the ground. Head: on a 0.15 m post at the middle of the tub front rim, head 1.35-1.6 m, hard hat on it up to 1.8 m, lamp on the front of the hat, eye facing forward over the arm. Battery slot: middle of the frame back. The frame sides are closed with neat blue panels. Lantern: one, on the outer left wall of the tub near its front, at 1.1 m. Ingot mould: one, 0.7 m long, 0.3 m tall, sticking out 0.2 m, walls thick, open side up, bolted to the middle of the outer right wall of the tub. Motor drum: bright silver, just behind the coupling at the arm end. Cylinders: under the shoulder and across the elbow, hoses flat along the arm. Rim band: pale, all round the tub rim. Cable: from the battery slot down into the frame. Armour: exactly four corner plates on the four vertical corners of the tub, one plate on the front wall of the tub, one long skirt plate along each side of the box frame just above the track, not touching it. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own right side is the near one; the dark armour plates stand out clearly against the body.",
   "fix_ru": "«Руда идёт в кузов» — рукой с буром в кузов не загрузить; теперь руда в кузове — отдельная модель кучи (точка OreHeap). Добавлен Coupling.",
-  "check_en": "neat blue frame; lantern on the left of the tub, one big thick solid ingot mould trough with one deep hollow on the right side of the tub, not a grille or a shelf; same arm and coupling; battery slot on the back with one black cable running down from it; bright silver motor drum behind the coupling; two cylinders with black hoses on the arm; pale band on the tub rim.",
+  "check_en": "neat blue frame; lantern on the left of the tub, one big thick solid ingot mould trough with one deep hollow on the right side of the tub, not a grille or a shelf; same arm and coupling; battery slot on the back with one black cable running down from it; bright silver motor drum behind the coupling; two cylinders with black hoses on the arm; pale band on the tub rim; dark armour plates read at a glance even very small; the eye, the arm joint, the lantern, the ingot mould and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
   "points": [
    "BatterySlot",
    "ToolMount",
    "OreHeap"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower right of the picture, so the side seen on the lower left is the robot's OWN RIGHT side; its right side is the near one on the left half of the picture, its left side is the far one on the right half, seen from about 35 degrees above. This view replaces the view of any attached picture."
  },
  {
- "id": "worker_pitman_1",
- "name": "Шахтёр, уровень 1",
- "priority": "P2",
- "status": "ready",
- "id_new": true,
- "source": [
-  "«Стиль» 6.2: отбойный молоток, копёр над шахтой; привод не указан; исчезает под землёй",
-  "«Работники» 3 и 7, «Шахтёр»",
-  "«Схема» 8",
-  "«Стиль» 6.2, уровень 1: голый каркас из труб, видны провода и изолента",
-  "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-  "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
-  "«Схема» 8: привод III — 4 легированной стали, 6 проводов, 1 гидравлика"
- ],
- "family": "salvage",
- "kind": "machine",
- "summary_ru": "Узкий робот из старого газового баллона, без ног: ездит в бадье копра. Спереди рука под отбойный молоток.",
- "parts": [
-  "one old upright steel gas cylinder as the torso, peeling yellow paint, rounded shoulders, standing on its own flat bottom ring",
-  "one bare shoulder frame of thick welded steel pipes around the upper third of the cylinder",
-  "one thick jointed dark steel arm at the front centre of the shoulder frame, pointing forward, one elbow joint, ending in one dark steel round motor drum and one empty round coupling in front of it",
-  "one small plain steel head on top, one round dark glass eye in its front",
-  "exactly two loose thick dark wires, one on the right and one on the left side, each running from the battery slot up to the pipe frame and along it to the root of the arm, each held by three wraps of blue insulating tape",
-  "one empty rectangular battery slot, a small open steel box, in the middle of the cylinder back",
-  "exactly two short hydraulic cylinders: one under the shoulder of the arm, from the shoulder frame to the upper arm, one across its elbow",
-  "exactly two short black hydraulic hoses from the shoulder frame at the root of the arm to the two cylinders",
-  "exactly one black cable clipped along the top of the arm from the shoulder frame to the motor drum"
- ],
- "wear": "working",
- "forbid": [
-  "legs",
-  "wheels",
-  "tracks",
-  "jackhammer",
-  "bucket",
-  "bird",
-  "stone",
-  "sheet-metal panels",
-  "lantern",
-  "glowing eye",
-  "red paint"
- ],
- "separate": [
-  "отбойный молоток — `att_jackhammer_1…3`; копёр — `mine_headframe_1…3`",
-  "ядро в голове и янтарный «дышащий» свет глаза",
-  "батарея в гнезде — `bat_lead` или `bat_lithium`"
- ],
- "moving": [
-  {
-   "node": "Arm_1",
-   "what": "плечо руки с гидроцилиндром"
-  },
-  {
-   "node": "Arm_2",
-   "what": "локоть руки с гидроцилиндром"
-  },
-  {
-   "node": "Coupling",
-   "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
-  },
-  {
-   "node": "HeadPivot",
-   "what": "голова"
-  }
- ],
- "variants": [
-  "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
- ],
- "conflicts": "«Схема» 8 собирает эту роль сразу из деталей III поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
- "note": "Вид утверждён пользователем 2026-12-08. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Ног нет: в «Стиле» 6.2 привода у шахтёра нет, пользователь это утвердил.",
- "size_m": [
-  0.7,
-  1.2,
-  1.5
- ],
- "what_en": "Homemade narrow miner robot built from an old gas cylinder, without legs, without its jackhammer, standing still",
- "proportions": "width : depth : height = 0.7 : 1.2 : 1.5. Cylinder is the lower four fifths of the height, head the rest. Cylinder two thirds of the width. Shoulder frame as wide as the full width. Arm is the front half of the depth.",
- "tones": [
-  "bare worn steel edges",
-  "steel arm and head",
-  "peeling yellow cylinder and blue tape"
- ],
- "materials": [
-  "yellow_paint",
-  "iron",
-  "glass",
-  "cable"
- ],
- "views": {
-  "front": "arm end-on in the centre with the coupling nearest, open pipe shoulder frame around the yellow cylinder, eye above",
-  "right": "arm reaching to the left edge, yellow cylinder at the right, open pipe shoulder frame at its top, eye facing left",
-  "back": "yellow cylinder with the battery slot in its middle, open pipe shoulder frame above it, plain head back, arm hidden",
-  "left": "arm reaching to the right edge, yellow cylinder at the left, open pipe shoulder frame at its top, eye facing right"
+  "id": "worker_pitman_1",
+  "name": "Шахтёр, уровень 1",
+  "priority": "P2",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Стиль» 6.2: отбойный молоток, копёр над шахтой; привод не указан; исчезает под землёй",
+   "«Работники» 3 и 7, «Шахтёр»",
+   "«Схема» 8",
+   "«Стиль» 6.2, уровень 1: голый каркас из труб, видны провода и изолента",
+   "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "«Схема» 8: привод III — 4 легированной стали, 6 проводов, 1 гидравлика",
+   "Решение пользователя 2026-12-13 (пульт): ценная роль — обшивка панелями видна уже на уровне 1, легче накладок уровня 3"
+  ],
+  "family": "salvage",
+  "kind": "machine",
+  "summary_ru": "Узкий робот из старого газового баллона, без ног: ездит в бадье копра. Спереди рука под отбойный молоток. Корпус обшит некрашеными листами: роль ценная.",
+  "parts": [
+   "one old upright steel gas cylinder as the torso, peeling yellow paint, rounded shoulders, standing on its own flat bottom ring",
+   "one shoulder frame around the upper third of the cylinder, closed on all sides with unpainted light-grey sheet-metal panels, roughly cut, a little uneven, with big rivets",
+   "one thick jointed dark steel arm at the front centre of the shoulder frame, pointing forward, one elbow joint, ending in one dark steel round motor drum and one empty round coupling in front of it",
+   "one small plain steel head on top, one round dark glass eye in its front",
+   "exactly two loose thick dark wires, one on the right and one on the left side, each running from the battery slot up to the shoulder frame and along it to the root of the arm, each held by three wraps of blue insulating tape",
+   "one empty rectangular battery slot, a small open steel box, in the middle of the cylinder back",
+   "exactly two short hydraulic cylinders: one under the shoulder of the arm, from the shoulder frame to the upper arm, one across its elbow",
+   "exactly two short black hydraulic hoses from the shoulder frame at the root of the arm to the two cylinders",
+   "exactly one black cable clipped along the top of the arm from the shoulder frame to the motor drum"
+  ],
+  "wear": "working",
+  "forbid": [
+   "legs",
+   "wheels",
+   "tracks",
+   "jackhammer",
+   "bucket",
+   "bird",
+   "stone",
+   "lantern",
+   "glowing eye",
+   "red paint",
+   "blue panels",
+   "dark armour plates"
+  ],
+  "separate": [
+   "отбойный молоток — `att_jackhammer_1…3`; копёр — `mine_headframe_1…3`",
+   "ядро в голове и янтарный «дышащий» свет глаза",
+   "батарея в гнезде — `bat_lead` или `bat_lithium`"
+  ],
+  "moving": [
+   {
+    "node": "Arm_1",
+    "what": "плечо руки с гидроцилиндром"
+   },
+   {
+    "node": "Arm_2",
+    "what": "локоть руки с гидроцилиндром"
+   },
+   {
+    "node": "Coupling",
+    "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
+   },
+   {
+    "node": "HeadPivot",
+    "what": "голова"
+   }
+  ],
+  "variants": [
+   "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
+  ],
+  "conflicts": "«Схема» 8 собирает эту роль сразу из деталей III поколения, а «Стиль» 6.2 рисует уровень 1 голым каркасом. Взят «Стиль»: вид идёт от уровня.",
+  "note": "Вид утверждён пользователем 2026-12-08. Где стоит гнездо батареи, не сказано: у всех работников оно сзади. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Синий цвет изоленты выбран нами. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Ног нет: в «Стиле» 6.2 привода у шахтёра нет, пользователь это утвердил.",
+  "size_m": [
+   0.7,
+   1.2,
+   1.5
+  ],
+  "what_en": "Homemade narrow miner robot built from an old gas cylinder, without legs, without its jackhammer, standing still",
+  "proportions": "width : depth : height = 0.7 : 1.2 : 1.5. Cylinder is the lower four fifths of the height, head the rest. Cylinder two thirds of the width. Shoulder frame as wide as the full width. Arm is the front half of the depth.",
+  "tones": [
+   "bare worn steel edges",
+   "steel arm and head",
+   "peeling yellow cylinder and blue tape"
+  ],
+  "materials": [
+   "yellow_paint",
+   "iron",
+   "glass",
+   "cable",
+   "clean_steel"
+  ],
+  "function_en": "A homemade narrow miner worker built from an upright gas cylinder; it has no legs or wheels. It stands by its mine and rides down the shaft in the headframe bucket; underground two hydraulic cylinders lift its forward arm at the shoulder and bend it at one elbow, and the motor drum turns the round coupling that drives the jackhammer (separate model) against the rock. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing on its bottom ring, coupling empty. The battery feeds the pump inside the body and, through the two taped wires, the arm; hoses run to the cylinders.",
+  "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. Panels: close the shoulder frame. Wires: one loose wire along each side of the shoulder frame, taped over the panels. Drive: the upper cylinder under the shoulder joint, the lower one across the elbow, both in plain sight under the arm; the hoses and the arm cable lie along the arm; the motor drum, 0.14 m across, directly behind the coupling. Wires: they start at the battery slot.",
+  "iso_en": "The robot's own left side is the near one; the light-grey body panels are clearly seen.",
+  "fix_ru": "Добавлен Coupling. Ширина 0,7 м — чтобы влезть в бадью копра.",
+  "check_en": "upright cylinder on its own bottom ring, no legs or wheels; shoulder frame closed with light-grey riveted panels, two taped wires; one arm at the front with one elbow and the empty coupling; battery slot on the cylinder back; exactly two hydraulic cylinders (shoulder and elbow) with two hoses; dark steel motor drum behind the coupling with its cable.",
+  "points": [
+   "BatterySlot",
+   "ToolMount"
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
- "function_en": "A homemade narrow miner worker built from an upright gas cylinder; it has no legs or wheels. It stands by its mine and rides down the shaft in the headframe bucket; underground two hydraulic cylinders lift its forward arm at the shoulder and bend it at one elbow, and the motor drum turns the round coupling that drives the jackhammer (separate model) against the rock. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing on its bottom ring, coupling empty. The battery feeds the pump inside the body and, through the two taped wires, the arm; hoses run to the cylinders.",
- "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right as seen from the front. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. Wires: one loose wire along each side of the pipe frame, taped to it. Drive: the upper cylinder under the shoulder joint, the lower one across the elbow, both in plain sight under the arm; the hoses and the arm cable lie along the arm; the motor drum, 0.14 m across, directly behind the coupling. Wires: they start at the battery slot.",
- "iso_en": "The tall yellow cylinder stands on the ground with the arm reaching forward from its shoulders, the eye looking forward above it.",
- "fix_ru": "Добавлен Coupling. Ширина 0,7 м — чтобы влезть в бадью копра. После картинки (2026-12-13): гнездо батареи открытым ящиком в середину спины баллона; оба провода с синей изолентой переложить от него к раме.",
- "check_en": "upright cylinder on its own bottom ring, no legs or wheels; bare shoulder frame with two taped wires; one arm at the front with one elbow and the empty coupling; battery slot on the cylinder back; exactly two hydraulic cylinders (shoulder and elbow) with two hoses; dark steel motor drum behind the coupling with its cable.",
- "points": [
-  "BatterySlot",
-  "ToolMount"
- ]
-},
  {
  "id": "worker_pitman_2",
  "name": "Шахтёр, уровень 2",
@@ -7630,122 +7609,120 @@
  ]
 },
  {
- "id": "worker_pitman_3",
- "name": "Шахтёр, уровень 3",
- "priority": "P2",
- "status": "ready",
- "id_new": true,
- "source": [
-  "«Стиль» 6.2: отбойный молоток, копёр над шахтой; привод не указан; исчезает под землёй",
-  "«Работники» 3 и 7, «Шахтёр»",
-  "«Схема» 8",
-  "«Работники» 3 и 7, «Шахтёр», умение 3-го уровня",
-  "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
-  "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-  "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
-  "«Схема» 8: привод III — 4 легированной стали, 6 проводов, 1 гидравлика"
- ],
- "family": "repaired",
- "kind": "machine",
- "summary_ru": "Шахтёр с аккуратным корпусом, вторым фонарём и маленькой клеткой с датчиком, как шахтёрская канарейка: вскрывает богатую жилу.",
- "parts": [
-  "one old upright steel gas cylinder as the torso, peeling yellow paint, rounded shoulders, standing on its own flat bottom ring",
-  "one shoulder frame around the upper third of the cylinder, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue",
-  "one thick jointed dark steel arm at the front centre of the shoulder frame, pointing forward, one elbow joint, ending in one bright silver round motor drum and one empty round coupling in front of it",
-  "one small plain steel head on top, one round dark glass eye in its front",
-  "one empty rectangular battery slot, a small open steel box, in the middle of the cylinder back",
-  "one small lantern with pale unlit glass on the left side of the shoulder frame",
-  "one small steel wire cage hanging on the right side of the shoulder frame, one small round dark sensor inside",
-  "one short thick black power cable in iron clips from the top of the battery slot up into the shoulder frame",
-  "exactly two short hydraulic cylinders: one under the shoulder of the arm, from the shoulder frame to the upper arm, one across its elbow",
-  "exactly two short black hydraulic hoses from the shoulder frame at the root of the arm to the two cylinders",
-  "exactly one black cable clipped along the top of the arm from the shoulder frame to the motor drum",
-  "exactly four small pale duralumin corner caps on the shoulder frame"
- ],
- "wear": "slight",
- "forbid": [
-  "legs",
-  "wheels",
-  "tracks",
-  "jackhammer",
-  "bucket",
-  "bird",
-  "stone",
-  "bare pipe frame",
-  "loose wires",
-  "insulating tape",
-  "glowing eye",
-  "red paint"
- ],
- "separate": [
-  "отбойный молоток — `att_jackhammer_1…3`; копёр — `mine_headframe_1…3`",
-  "ядро в голове и янтарный «дышащий» свет глаза",
-  "батарея в гнезде — `bat_lead` или `bat_lithium`",
-  "янтарный свет фонаря"
- ],
- "moving": [
-  {
-   "node": "Arm_1",
-   "what": "плечо руки с гидроцилиндром"
-  },
-  {
-   "node": "Arm_2",
-   "what": "локоть руки с гидроцилиндром"
-  },
-  {
-   "node": "Coupling",
-   "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
-  },
-  {
-   "node": "HeadPivot",
-   "what": "голова"
-  }
- ],
- "decals": [
-  "метка убежища: знак игрока («Стиль» 6.2)"
- ],
- "variants": [
-  "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
- ],
- "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Ног нет: в «Стиле» 6.2 привода у шахтёра нет, пользователь это утвердил.",
- "size_m": [
-  0.7,
-  1.2,
-  1.5
- ],
- "what_en": "Neat narrow miner robot built from an old gas cylinder, without legs, without its jackhammer, standing still",
- "proportions": "width : depth : height = 0.7 : 1.2 : 1.5. Cylinder is the lower four fifths of the height, head the rest. Cylinder two thirds of the width. Shoulder frame as wide as the full width. Arm is the front half of the depth.",
- "tones": [
-  "bare worn steel edges",
-  "steel arm and head",
-  "blue panels and peeling yellow cylinder"
- ],
- "materials": [
-  "yellow_paint",
-  "iron",
-  "glass",
-  "blue_paint",
-  "wire",
-  "dark_plastic",
-  "cable",
-  "clean_steel"
- ],
- "views": {
-  "front": "arm end-on in the centre with the coupling nearest, neat blue shoulder frame around the yellow cylinder, eye above, small cage at the right, lantern at the left",
-  "right": "arm reaching to the left edge, yellow cylinder at the right, neat blue shoulder frame at its top, eye facing left, small cage near",
-  "back": "yellow cylinder with the battery slot in its middle, neat blue shoulder frame above it, plain head back, arm hidden, small cage at the left, lantern at the right",
-  "left": "arm reaching to the right edge, yellow cylinder at the left, neat blue shoulder frame at its top, eye facing right, lantern near"
+  "id": "worker_pitman_3",
+  "name": "Шахтёр, уровень 3",
+  "priority": "P2",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Стиль» 6.2: отбойный молоток, копёр над шахтой; привод не указан; исчезает под землёй",
+   "«Работники» 3 и 7, «Шахтёр»",
+   "«Схема» 8",
+   "«Работники» 3 и 7, «Шахтёр», умение 3-го уровня",
+   "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
+   "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "«Схема» 8: привод III — 4 легированной стали, 6 проводов, 1 гидравлика",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
+  ],
+  "family": "repaired",
+  "kind": "machine",
+  "summary_ru": "Шахтёр с аккуратным корпусом, вторым фонарём и маленькой клеткой с датчиком, как шахтёрская канарейка: вскрывает богатую жилу. Поверх корпуса тёмные стальные накладки.",
+  "parts": [
+   "one old upright steel gas cylinder as the torso, peeling yellow paint, rounded shoulders, standing on its own flat bottom ring",
+   "one shoulder frame around the upper third of the cylinder, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue",
+   "one thick jointed dark steel arm at the front centre of the shoulder frame, pointing forward, one elbow joint, ending in one bright silver round motor drum and one empty round coupling in front of it",
+   "one small plain steel head on top, one round dark glass eye in its front",
+   "one empty rectangular battery slot, a small open steel box, in the middle of the cylinder back",
+   "one small lantern with pale unlit glass on the left side of the shoulder frame",
+   "one small steel wire cage hanging on the right side of the shoulder frame, one small round dark sensor inside",
+   "one short thick black power cable in iron clips from the top of the battery slot up into the shoulder frame",
+   "exactly two short hydraulic cylinders: one under the shoulder of the arm, from the shoulder frame to the upper arm, one across its elbow",
+   "exactly two short black hydraulic hoses from the shoulder frame at the root of the arm to the two cylinders",
+   "exactly one black cable clipped along the top of the arm from the shoulder frame to the motor drum",
+   "exactly four small pale duralumin corner caps on the shoulder frame",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: exactly two thick bands round the gas cylinder, one just below the shoulder frame and one low above the bottom ring, and two heavy shoulder plates on top of the shoulder frame; the eye, the arm joint, the lantern, the sensor cage and the battery slot stay uncovered"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "legs",
+   "wheels",
+   "tracks",
+   "jackhammer",
+   "bucket",
+   "bird",
+   "stone",
+   "bare pipe frame",
+   "loose wires",
+   "insulating tape",
+   "glowing eye",
+   "red paint"
+  ],
+  "separate": [
+   "отбойный молоток — `att_jackhammer_1…3`; копёр — `mine_headframe_1…3`",
+   "ядро в голове и янтарный «дышащий» свет глаза",
+   "батарея в гнезде — `bat_lead` или `bat_lithium`",
+   "янтарный свет фонаря"
+  ],
+  "moving": [
+   {
+    "node": "Arm_1",
+    "what": "плечо руки с гидроцилиндром"
+   },
+   {
+    "node": "Arm_2",
+    "what": "локоть руки с гидроцилиндром"
+   },
+   {
+    "node": "Coupling",
+    "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
+   },
+   {
+    "node": "HeadPivot",
+    "what": "голова"
+   }
+  ],
+  "decals": [
+   "метка убежища: знак игрока («Стиль» 6.2)"
+  ],
+  "variants": [
+   "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами. Ног нет: в «Стиле» 6.2 привода у шахтёра нет, пользователь это утвердил.",
+  "size_m": [
+   0.7,
+   1.2,
+   1.5
+  ],
+  "what_en": "Neat narrow miner robot built from an old gas cylinder, without legs, without its jackhammer, with dark armour plates, standing still",
+  "proportions": "width : depth : height = 0.7 : 1.2 : 1.5. Cylinder is the lower four fifths of the height, head the rest. Cylinder two thirds of the width. Shoulder frame as wide as the full width. Arm is the front half of the depth.",
+  "tones": [
+   "bare worn steel edges",
+   "steel arm and head and dark gunmetal armour plates",
+   "blue panels and peeling yellow cylinder"
+  ],
+  "materials": [
+   "yellow_paint",
+   "iron",
+   "glass",
+   "blue_paint",
+   "wire",
+   "dark_plastic",
+   "cable",
+   "clean_steel",
+   "cast_iron"
+  ],
+  "function_en": "The level 3 pitman: neat blue shoulder frame, a lantern and a sensor cage. A homemade narrow miner worker built from an upright gas cylinder; it has no legs or wheels. It stands by its mine and rides down the shaft in the headframe bucket; underground two hydraulic cylinders lift its forward arm at the shoulder and bend it at one elbow, and the motor drum turns the round coupling that drives the jackhammer (separate model) against the rock. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing on its bottom ring, coupling empty. The battery feeds the pump inside the body and, through the cable and wiring under the panels, the arm; hoses run to the cylinders.",
+  "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. The shoulder frame is closed with neat blue panels. Lantern: one, on the left side of the shoulder frame at 1.0 m. Cage: one, 0.15 m, hanging from the right side of the shoulder frame down to about 0.7 m, its round sensor inside. Drive: the upper cylinder under the shoulder joint, the lower one across the elbow, both in plain sight under the arm; the hoses and the arm cable lie along the arm; the motor drum, 0.14 m across, directly behind the coupling. Power cable: from the battery slot up the back into the shoulder frame. Armour: exactly two thick bands round the gas cylinder, one just below the shoulder frame and one low above the bottom ring, and two heavy shoulder plates on top of the shoulder frame. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own right side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "Добавлен Coupling. Ширина 0,7 м — чтобы влезть в бадью копра.",
+  "check_en": "neat blue shoulder frame, lantern on the left, sensor cage on the right, overall width not over 0.7 m; arm with coupling; battery slot on the back; exactly two hydraulic cylinders (shoulder and elbow) with two hoses; bright silver motor drum behind the coupling with its cable; four duralumin corner caps; dark armour plates read at a glance even very small; the eye, the arm joint, the lantern, the sensor cage and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
+  "points": [
+   "BatterySlot",
+   "ToolMount"
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower right of the picture, so the side seen on the lower left is the robot's OWN RIGHT side; its right side is the near one on the left half of the picture, its left side is the far one on the right half, seen from about 35 degrees above. This view replaces the view of any attached picture."
  },
- "function_en": "The level 3 pitman: neat blue shoulder frame, a lantern and a sensor cage. A homemade narrow miner worker built from an upright gas cylinder; it has no legs or wheels. It stands by its mine and rides down the shaft in the headframe bucket; underground two hydraulic cylinders lift its forward arm at the shoulder and bend it at one elbow, and the motor drum turns the round coupling that drives the jackhammer (separate model) against the rock. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing on its bottom ring, coupling empty. The battery feeds the pump inside the body and, through the cable and wiring under the panels, the arm; hoses run to the cylinders.",
- "layout_en": "Overall 0.7 m wide, 1.2 m deep, 1.5 m tall. Left and right as seen from the front. Cylinder: upright, 0.47 m across, 1.2 m tall, standing on its own bottom ring flat on the ground in the back part of the footprint; no legs or wheels. Shoulder frame: around the upper third of the cylinder at 0.8-1.2 m, 0.7 m wide. Arm: fixed to the front centre of the shoulder frame at 1.0 m, reaching 0.6 m forward, one elbow halfway, the round coupling facing forward at about 0.95 m. Head: 0.3 m, on top of the cylinder, 1.2-1.5 m, eye facing forward. Battery slot: middle of the cylinder back at 0.6 m. The shoulder frame is closed with neat blue panels. Lantern: one, on the left side of the shoulder frame at 1.0 m. Cage: one, 0.15 m, hanging from the right side of the shoulder frame down to about 0.7 m, its round sensor inside. Drive: the upper cylinder under the shoulder joint, the lower one across the elbow, both in plain sight under the arm; the hoses and the arm cable lie along the arm; the motor drum, 0.14 m across, directly behind the coupling. Power cable: from the battery slot up the back into the shoulder frame.",
- "iso_en": "Same as levels 1 and 2, plus the small cage hanging on the near right side of the shoulders.",
- "fix_ru": "Добавлен Coupling. Ширина 0,7 м — чтобы влезть в бадью копра. После картинки (2026-12-13): гнездо батареи в середину спины, кабель вверх в плечевую раму; клетка с датчиком справа.",
- "check_en": "neat blue shoulder frame, lantern on the left, sensor cage on the right, overall width not over 0.7 m; arm with coupling; battery slot on the back; exactly two hydraulic cylinders (shoulder and elbow) with two hoses; bright silver motor drum behind the coupling with its cable; four duralumin corner caps.",
- "points": [
-  "BatterySlot",
-  "ToolMount"
- ]
-},
  {
   "id": "worker_seeker_1",
   "name": "Кладоискатель, уровень 1",
@@ -7758,19 +7735,20 @@
    "«Схема» 8",
    "«Стиль» 6.2, уровень 1: голый каркас из труб, видны провода и изолента",
    "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): ценная роль — обшивка панелями видна уже на уровне 1, легче накладок уровня 3"
   ],
   "family": "salvage",
   "kind": "machine",
-  "summary_ru": "Робот из старого круглого пылесоса на двух ногах: спереди рука под детектор, под ней копающая лапка.",
+  "summary_ru": "Робот из старого круглого пылесоса на двух ногах: спереди рука под детектор, под ней копающая лапка. Корпус обшит некрашеными листами: роль ценная.",
   "parts": [
    "one old round vacuum cleaner body as the torso in the centre, faded cream plastic, low drum shape with a domed top, no hose",
-   "one bare low box frame of thick welded steel pipes under the vacuum cleaner body",
+   "one low box frame under the vacuum cleaner body, closed on all sides with unpainted light-grey sheet-metal panels, roughly cut, a little uneven, with big rivets, the same panels around both legs, knees free",
    "exactly two jointed steel legs under the frame, right and left, clearly apart, wide flat feet",
    "one jointed dark steel arm at the front centre of the torso, reaching straight forward, one elbow joint, ending in one empty round coupling",
    "one small steel digging paw with exactly three blunt claws on a short arm under the front of the frame, pointing down, above the ground",
    "one small plain steel head on top, one round dark glass eye in its front",
-   "exactly two loose thick dark wires, one on the right and one on the left side of the pipe frame, each held by three wraps of blue insulating tape",
+   "exactly two loose thick dark wires, one on the right and one on the left side of the frame, lying over the panels, each held by three wraps of blue insulating tape",
    "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame"
   ],
   "wear": "working",
@@ -7779,10 +7757,11 @@
    "coins",
    "wheels",
    "human face",
-   "sheet-metal panels",
    "lantern",
    "glowing eye",
-   "red paint"
+   "red paint",
+   "blue panels",
+   "dark armour plates"
   ],
   "separate": [
    "детектор — `att_detector_1…3`",
@@ -7840,23 +7819,19 @@
    "plastic",
    "iron",
    "glass",
-   "cable"
+   "cable",
+   "clean_steel"
   ],
-  "views": {
-   "front": "arm end-on in the centre with the coupling nearest, round torso behind it, eye above, digging paw below between the legs, open pipe low box frame",
-   "right": "arm reaching to the left edge, digging paw under it, round torso at the right, eye facing left, open pipe low box frame, toes to the left",
-   "back": "plain round torso back, open pipe low box frame with the battery slot below it, plain head back, two separate legs, arm hidden",
-   "left": "arm reaching to the right edge, digging paw under it, round torso at the left, eye facing right, open pipe low box frame, toes to the right"
-  },
   "function_en": "A homemade treasure hunter worker built from a round vacuum cleaner on two legs; each leg swings at the hip and bends at the knee, the long feet keep it from tipping forward under the long arm. It walks sweeping the metal detector (separate model), held in the round coupling of its forward arm, low over the ground; when it beeps it freezes, crouches and digs with the small clawed paw under its front, which swings down on a pin, then hops when it finds something. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, paw raised.",
-  "layout_en": "Overall 0.9 m wide, 1.8 m long front to back, 1.6 m tall. Left and right as seen from the front. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Wires: one loose wire along each side of the pipe frame, taped to it.",
-  "iso_en": "The arm reaches forward, the digging paw clearly visible under it in front of the legs, the cream drum and head behind, both legs on the ground.",
+  "layout_en": "Overall 0.9 m wide, 1.8 m long front to back, 1.6 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Panels: close the frame and wrap each leg, knees free. Wires: one loose wire along each side of the frame, taped over the panels.",
+  "iso_en": "The robot's own left side is the near one; the light-grey body panels are clearly seen.",
   "fix_ru": "Ноги с коленом, узел Legs разбит на две; длинные ступни против опрокидывания вперёд под длинной рукой. Добавлен Coupling.",
-  "check_en": "two legs with knees, long flat feet on one level, toes forward; one forward arm with one elbow and the empty coupling; clawed paw on a pin under the front, above the ground; bare pipe frame with two taped wires; battery slot on the frame back.",
+  "check_en": "two legs with knees, long flat feet on one level, toes forward; one forward arm with one elbow and the empty coupling; clawed paw on a pin under the front, above the ground; frame and legs closed with light-grey riveted panels, two taped wires; battery slot on the frame back.",
   "points": [
    "BatterySlot",
    "ToolMount"
-  ]
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
  {
   "id": "worker_seeker_2",
@@ -7974,124 +7949,122 @@
   ]
  },
  {
- "id": "worker_seeker_3",
- "name": "Кладоискатель, уровень 3",
- "priority": "P2",
- "status": "ready",
- "id_new": true,
- "source": [
-  "«Стиль» 6.2: детектор-тарелка; ноги; копает лапкой, нашёл — подпрыгивает",
-  "«Работники» 3 и 7, «Кладоискатель»",
-  "«Схема» 8",
-  "«Стиль» 6.2: у кладоискателя сундучок за спиной",
-  "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
-  "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
-  "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника"
- ],
- "family": "repaired",
- "kind": "machine",
- "summary_ru": "Кладоискатель с аккуратным корпусом, вторым фонарём и сундучком за спиной: раз за заряд находит секретный клад.",
- "parts": [
-  "one old round vacuum cleaner body as the torso in the centre, faded cream plastic, low drum shape with a domed top, no hose",
-  "one low box frame under the vacuum cleaner body, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue, the same panels around both legs",
-  "exactly two jointed steel legs under the frame, right and left, clearly apart, wide flat feet",
-  "one jointed dark steel arm at the front centre of the torso, reaching straight forward, one elbow joint, ending in one empty round coupling",
-  "one small steel digging paw with exactly three blunt claws on a short arm under the front of the frame, pointing down, above the ground",
-  "one small plain steel head on top, one round dark glass eye in its front",
-  "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
-  "one small lantern with pale unlit glass on the left side of the torso",
-  "one small wooden treasure chest with a domed lid and exactly two iron bands on the back of the torso, above the battery slot, closed"
- ],
- "wear": "slight",
- "forbid": [
-  "detector dish",
-  "coins",
-  "wheels",
-  "human face",
-  "bare pipe frame",
-  "loose wires",
-  "insulating tape",
-  "glowing eye",
-  "red paint"
- ],
- "separate": [
-  "детектор — `att_detector_1…3`",
-  "ядро в голове и янтарный «дышащий» свет глаза",
-  "батарея в гнезде — `bat_lead` или `bat_lithium`",
-  "янтарный свет фонаря"
- ],
- "moving": [
-  {
-   "node": "Leg_L",
-   "what": "нога: бедро, колено"
-  },
-  {
-   "node": "Leg_R",
-   "what": "нога: бедро, колено"
-  },
-  {
-   "node": "Arm_1",
-   "what": "плечо руки с детектором"
-  },
-  {
-   "node": "Arm_2",
-   "what": "локоть руки"
-  },
-  {
-   "node": "Coupling",
-   "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
-  },
-  {
-   "node": "Paw",
-   "what": "лапка копает"
-  },
-  {
-   "node": "HeadPivot",
-   "what": "голова"
-  }
- ],
- "decals": [
-  "метка убежища: знак игрока («Стиль» 6.2)"
- ],
- "variants": [
-  "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
- ],
- "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами.",
- "size_m": [
-  0.9,
-  2.1,
-  1.6
- ],
- "what_en": "Neat treasure hunter robot built from an old round vacuum cleaner, without its detector, standing still",
- "proportions": "width : depth : height = 0.9 : 2.1 : 1.6. Legs two fifths of the height, frame one tenth, torso one third, head the rest. Torso two thirds of the full width. Arm is the front half of the depth.",
- "tones": [
-  "faded cream plastic",
-  "steel legs, arm and paw",
-  "blue panels"
- ],
- "materials": [
-  "plastic",
-  "iron",
-  "glass",
-  "blue_paint",
-  "wood"
- ],
- "views": {
-  "front": "arm end-on in the centre with the coupling nearest, round torso behind it, eye above, digging paw below between the legs, neat blue low box frame, lantern at the left of the torso",
-  "right": "arm reaching to the left edge, digging paw under it, round torso at the right, eye facing left, neat blue low box frame, toes to the left, chest at the right edge behind the torso",
-  "back": "plain round torso back, neat blue low box frame with the battery slot below it, plain head back, two separate legs, arm hidden, chest in the centre of the torso back, lantern at the right of the torso",
-  "left": "arm reaching to the right edge, digging paw under it, round torso at the left, eye facing right, neat blue low box frame, toes to the right, chest at the left edge behind the torso, lantern near on the torso"
+  "id": "worker_seeker_3",
+  "name": "Кладоискатель, уровень 3",
+  "priority": "P2",
+  "status": "ready",
+  "id_new": true,
+  "source": [
+   "«Стиль» 6.2: детектор-тарелка; ноги; копает лапкой, нашёл — подпрыгивает",
+   "«Работники» 3 и 7, «Кладоискатель»",
+   "«Схема» 8",
+   "«Стиль» 6.2: у кладоискателя сундучок за спиной",
+   "«Стиль» 6.2, уровень 3: аккуратный корпус, второй янтарный фонарь, деталь по умению",
+   "«Стиль» 6.2: каркас из сварных труб, привод, голова с ядром; глаз показывает заряд",
+   "«Каталог» 3.7, обычная батарея: батарею вставляют в гнездо работника",
+   "Решение пользователя 2026-12-13 (пульт): на уровне 3 тёмные стальные накладки поверх корпуса («дороговизна видом»)"
+  ],
+  "family": "repaired",
+  "kind": "machine",
+  "summary_ru": "Кладоискатель с аккуратным корпусом, вторым фонарём и сундучком за спиной: раз за заряд находит секретный клад. Поверх корпуса тёмные стальные накладки.",
+  "parts": [
+   "one old round vacuum cleaner body as the torso in the centre, faded cream plastic, low drum shape with a domed top, no hose",
+   "one low box frame under the vacuum cleaner body, closed on all sides with neat evenly fitted sheet-metal panels painted plain blue, the same panels around both legs",
+   "exactly two jointed steel legs under the frame, right and left, clearly apart, wide flat feet",
+   "one jointed dark steel arm at the front centre of the torso, reaching straight forward, one elbow joint, ending in one empty round coupling",
+   "one small steel digging paw with exactly three blunt claws on a short arm under the front of the frame, pointing down, above the ground",
+   "one small plain steel head on top, one round dark glass eye in its front",
+   "one empty rectangular battery slot, a small open steel box, in the middle of the back of the frame",
+   "one small lantern with pale unlit glass on the left side of the torso",
+   "one small wooden treasure chest with a domed lid and exactly two iron bands on the back of the torso, above the battery slot, closed",
+   "NEW at this level: thick dark gunmetal-steel armour plates with big bolt heads, bolted ON TOP of the body, much darker than everything under them: one thick band round the lower edge of the vacuum cleaner drum, one round collar plate on its domed top around the head, one plate on each side of the box frame, one shin plate on each leg below the knee; the eye, the knees, the lantern, the chest and the battery slot stay uncovered"
+  ],
+  "wear": "slight",
+  "forbid": [
+   "detector dish",
+   "coins",
+   "wheels",
+   "human face",
+   "bare pipe frame",
+   "loose wires",
+   "insulating tape",
+   "glowing eye",
+   "red paint"
+  ],
+  "separate": [
+   "детектор — `att_detector_1…3`",
+   "ядро в голове и янтарный «дышащий» свет глаза",
+   "батарея в гнезде — `bat_lead` или `bat_lithium`",
+   "янтарный свет фонаря"
+  ],
+  "moving": [
+   {
+    "node": "Leg_L",
+    "what": "нога: бедро, колено"
+   },
+   {
+    "node": "Leg_R",
+    "what": "нога: бедро, колено"
+   },
+   {
+    "node": "Arm_1",
+    "what": "плечо руки с детектором"
+   },
+   {
+    "node": "Arm_2",
+    "what": "локоть руки"
+   },
+   {
+    "node": "Coupling",
+    "what": "муфта вращает насадку и поворачивает её вокруг оси руки"
+   },
+   {
+    "node": "Paw",
+    "what": "лапка копает"
+   },
+   {
+    "node": "HeadPivot",
+    "what": "голова"
+   }
+  ],
+  "decals": [
+   "метка убежища: знак игрока («Стиль» 6.2)"
+  ],
+  "variants": [
+   "без заряда работник садится на землю и замирает, глаз погас («Стиль» 6.2) — поза и свет в игре"
+  ],
+  "note": "Вид утверждён пользователем 2026-12-08. Синий — заглушка: цвет убежища выбирает игрок, игра красит панели по маске. Первый янтарный огонь — глаз, фонарь второй: так прочитан «Стиль» 6.2. Имена узлов новые. Приоритет выведен по «Каталогу» 4. Размер, число и места частей, которых нет в документах и в предложении, выбраны нами.",
+  "size_m": [
+   0.9,
+   2.1,
+   1.6
+  ],
+  "what_en": "Neat treasure hunter robot built from an old round vacuum cleaner, without its detector, with dark armour plates, standing still",
+  "proportions": "width : depth : height = 0.9 : 2.1 : 1.6. Legs two fifths of the height, frame one tenth, torso one third, head the rest. Torso two thirds of the full width. Arm is the front half of the depth.",
+  "tones": [
+   "faded cream plastic",
+   "steel legs, arm and paw and dark gunmetal armour plates",
+   "blue panels"
+  ],
+  "materials": [
+   "plastic",
+   "iron",
+   "glass",
+   "blue_paint",
+   "wood",
+   "cast_iron"
+  ],
+  "function_en": "The level 3 treasure hunter: neat blue panels, a lantern and a small chest on its back. A homemade treasure hunter worker built from a round vacuum cleaner on two legs; each leg swings at the hip and bends at the knee, the long feet keep it from tipping forward under the long arm. It walks sweeping the metal detector (separate model), held in the round coupling of its forward arm, low over the ground; when it beeps it freezes, crouches and digs with the small clawed paw under its front, which swings down on a pin, then hops when it finds something. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, paw raised.",
+  "layout_en": "Overall 0.9 m wide, 2.1 m long front to back, 1.6 m tall. Left and right are the ROBOT'S OWN sides, as if you stood inside it looking where it looks: on a robot facing the viewer its left is on the viewer's right. Never mirrored; if the attached picture has a part on the other side, this list wins. The battery slot is on its BACK. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Panels: neat blue panels close the frame and wrap each leg. Lantern: one, on the left side of the drum at 1.1 m. Chest: one, 0.35 m wide, 0.25 m deep, 0.25 m tall, fixed to the middle of the drum back at 0.9-1.15 m, above the battery slot, sticking out 0.3 m behind. Armour: one thick band round the lower edge of the vacuum cleaner drum, one round collar plate on its domed top around the head, one plate on each side of the box frame, one shin plate on each leg below the knee. Everything else keeps its shape and place.",
+  "iso_en": "The robot's own left side is the near one; the dark armour plates stand out clearly against the body.",
+  "fix_ru": "Ноги с коленом, узел Legs разбит на две; длинные ступни против опрокидывания вперёд под длинной рукой. Добавлен Coupling.",
+  "check_en": "neat blue panels, knees free; lantern on the left; chest on the back above the battery slot, slot free; arm with coupling; paw under the front; dark armour plates read at a glance even very small; the eye, the knees, the lantern, the chest and the battery slot stay uncovered; left and right are the robot's own, not mirrored.",
+  "points": [
+   "BatterySlot",
+   "ToolMount"
+  ],
+  "camera_en": "Classic isometric view from above: the robot's FRONT faces the lower left of the picture, so the side seen on the lower right is the robot's OWN LEFT side; its left side is the near one on the right half of the picture, its right side is the far one on the left half, seen from about 35 degrees above."
  },
- "function_en": "The level 3 treasure hunter: neat blue panels, a lantern and a small chest on its back. A homemade treasure hunter worker built from a round vacuum cleaner on two legs; each leg swings at the hip and bends at the knee, the long feet keep it from tipping forward under the long arm. It walks sweeping the metal detector (separate model), held in the round coupling of its forward arm, low over the ground; when it beeps it freezes, crouches and digs with the small clawed paw under its front, which swings down on a pin, then hops when it finds something. The hero walks round to its back to push a battery into the slot; the eye shows the charge. Drawn standing, paw raised.",
- "layout_en": "Overall 0.9 m wide, 2.1 m long front to back, 1.6 m tall. Left and right as seen from the front. Legs: two, 0.64 m tall, 0.3 m apart under the middle of the torso, knees slightly bent, wide feet flat on the ground, toes forward. Frame: low box under the torso at 0.64-0.8 m, resting on the legs. Torso: round vacuum cleaner drum 0.6 m across, 0.8-1.33 m, sitting on the frame in the back half of the length. Arm: fixed to the front centre of the torso at 1.05 m, reaching 0.9 m straight forward, one elbow halfway, the round coupling facing forward at about 1.0 m. Digging paw: on a short arm under the front edge of the frame, hanging down in front of the legs, three claws pointing down, 0.2 m above the ground. Head: 0.27 m, on the domed top, eye facing forward. Battery slot: middle of the frame back. Panels: neat blue panels close the frame and wrap each leg. Lantern: one, on the left side of the drum at 1.1 m. Chest: one, 0.35 m wide, 0.25 m deep, 0.25 m tall, fixed to the middle of the drum back at 0.9-1.15 m, above the battery slot, sticking out 0.3 m behind.",
- "iso_en": "Same as levels 1 and 2, plus the small chest showing behind the drum.",
- "fix_ru": "Ноги с коленом, узел Legs разбит на две; длинные ступни против опрокидывания вперёд под длинной рукой. Добавлен Coupling. После картинки (2026-12-13): фонарь перенести на левый бок пылесоса на той же высоте.",
- "check_en": "neat blue panels, knees free; lantern on the left; chest on the back above the battery slot, slot free; arm with coupling; paw under the front.",
- "points": [
-  "BatterySlot",
-  "ToolMount"
- ]
-},
  {
   "id": "att_saw_1",
   "name": "Насадка: дисковая пила, тир 1",
@@ -8797,84 +8770,84 @@
   ]
  },
  {
-  "id": "att_cutter_2",
-  "name": "Насадка: резак, тир 2",
-  "priority": "P2",
-  "status": "ready",
-  "id_new": true,
-  "source": [
-   "Решение пользователя 2026-12-13 (пульт): ур. 2 — лазерный резак; ряд пила → лазер → мощный лазер, проще ур. 3, муфта та же",
-   "«Работники» 3: разборщик — резак",
-   "«Металлы» 9: легированная сталь",
-   "«Стиль» 6.2, решено: тир 2 — фабричная форма на болтах, светлая сталь или дюраль",
-   "«Стиль» 6.2: разборщик — резак и магнит",
-   "«Каталог» 3.1, «Резак, 2+»: плазменный, керамическое сопло, толстый кабель"
-  ],
-  "family": "repaired",
-  "kind": "tool",
-  "size_m": [
-   0.18,
-   0.22,
-   0.65
-  ],
-  "summary_ru": "Лазерный резак для манипулятора, средняя ступень ряда пила → лазер → мощный лазер: светлая стальная головка из двух половин на болтах, короткий тонкий ствол с одной стеклянной линзой, та же муфта, что у уровня 3.",
-  "what_en": "Simple laser cutting head for a robot arm",
-  "parts": [
-   "the upright head body of light clean steel: two halves, front and back, bolted together, four bolts on each side, plain solid sides",
-   "on top: one short straight round steel barrel, clearly narrower than the body, pointing up",
-   "in the end of the barrel: one round pale glass lens, unlit",
-   "one light steel ring where the barrel joins the body",
-   "one thin dark cable running down the back from the ring to the coupling",
-   "at the bottom: one short round steel coupling stub"
-  ],
-  "proportions": "width : depth : height = 0.18 : 0.22 : 0.65. Coupling 0.15 of the height, body 0.6, ring and barrel 0.25. Barrel 0.4 of the body width. Coupling as wide as the body is narrow, 12 cm across.",
-  "tones": [
-   "clean steel body",
-   "dark cable",
-   "pale glass lens"
-  ],
-  "wear": "working",
-  "forbid": [
-   "cutting disc",
-   "saw blade",
-   "ceramic cone nozzle",
-   "pointed tip",
-   "flame",
-   "laser beam",
-   "glow",
-   "trigger",
-   "hand grip",
-   "cut-outs",
-   "battery",
-   "red paint"
-  ],
-  "separate": [
-   "лазерный луч и искры"
-  ],
-  "conflicts": "«Каталог» 3.1 называет резак 2+ плазменным: заменено решением пользователя 2026-12-13 — лазер. Запись и картинку att_cutter_3 не менял.",
-  "note": "Рецепт виден и ряд: пила (ур. 1) → простой лазер (сталь, болты) → мощный лазер (ур. 3: титан, вырезы, широкий срез). Муфта у 2 и 3 одна.",
-  "views": {
-   "front": "bolted body, short barrel with the lens rim on top, coupling below",
-   "right": "seam between the two halves with bolts, cable down the back at the right edge",
-   "back": "body with the cable down its middle",
-   "left": "seam between the halves with bolts, cable at the left edge"
-  },
-  "materials": [
-   "clean_steel",
-   "cable",
-   "glass"
-  ],
-  "function_en": "The head sits on the arm by its round coupling; power comes by the cable; a thin laser beam leaves the lens at the top and cuts. The beam is not drawn",
-  "layout_en": "18 cm wide, 22 cm deep, 65 cm tall, standing upright on its coupling. Coupling 12 cm across, 0 to 10 cm high. Body 14 cm across, 10 to 49 cm, bolts on its left and right sides. Ring 49 to 54 cm. Barrel 6 cm across, 54 to 65 cm, lens 3 cm in its flat top. Cable down the back face",
-  "iso_en": "Upright bolted steel head, short narrow barrel with a flat end and a glass lens on top, coupling stub below, thin cable behind.",
-  "fix_ru": "Перерисовка 2026-12-13: вместо плазменной горелки с конусом — лазерная головка: плоский ствол с линзой.",
-  "check_en": "one straight flat-ended barrel with one lens; no cone, no flame, no beam; four bolts on each side; the coupling is at the bottom; the head is simpler than the dark titanium level with cut-outs",
-  "points": [
-   "Stub",
-   "Tip"
-  ],
-  "moving": []
+ "id": "att_cutter_2",
+ "name": "Насадка: резак, тир 2",
+ "priority": "P2",
+ "status": "ready",
+ "id_new": true,
+ "source": [
+  "Решение пользователя 2026-12-13 (пульт): ур. 2 — лазерный резак; ряд пила → лазер → мощный лазер, проще ур. 3, муфта та же",
+  "«Работники» 3: разборщик — резак",
+  "«Металлы» 9: легированная сталь",
+  "«Стиль» 6.2, решено: тир 2 — фабричная форма на болтах, светлая сталь или дюраль",
+  "«Стиль» 6.2: разборщик — резак и магнит",
+  "«Каталог» 3.1, «Резак, 2+»: плазменный, керамическое сопло, толстый кабель"
+ ],
+ "family": "repaired",
+ "kind": "tool",
+ "size_m": [
+  0.18,
+  0.22,
+  0.65
+ ],
+ "summary_ru": "Лазерный резак для манипулятора, средняя ступень ряда пила → лазер → мощный лазер: светлая стальная головка из двух половин на болтах, короткий тонкий ствол с одной стеклянной линзой, та же муфта, что у уровня 3.",
+ "what_en": "Simple laser cutting head for a robot arm",
+ "parts": [
+  "the upright head body of light clean steel: two halves, front and back, bolted together, four bolts on each side, plain solid sides",
+  "on top: one short straight round steel barrel, clearly narrower than the body, pointing up",
+  "in the end of the barrel: one round pale glass lens, unlit",
+  "one light steel ring where the barrel joins the body",
+  "one thin dark cable running down the back from the ring to the coupling",
+  "at the bottom: one short round steel coupling stub"
+ ],
+ "proportions": "width : depth : height = 0.18 : 0.22 : 0.65. Coupling 0.15 of the height, body 0.6, ring and barrel 0.25. Barrel 0.4 of the body width. Coupling as wide as the body is narrow, 12 cm across.",
+ "tones": [
+  "clean steel body",
+  "dark cable",
+  "pale glass lens"
+ ],
+ "wear": "working",
+ "forbid": [
+  "cutting disc",
+  "saw blade",
+  "ceramic cone nozzle",
+  "pointed tip",
+  "flame",
+  "laser beam",
+  "glow",
+  "trigger",
+  "hand grip",
+  "cut-outs",
+  "battery",
+  "red paint"
+ ],
+ "separate": [
+  "лазерный луч и искры"
+ ],
+ "conflicts": "«Каталог» 3.1 называет резак 2+ плазменным: заменено решением пользователя 2026-12-13 — лазер. Запись и картинку att_cutter_3 не менял.",
+ "note": "Рецепт виден и ряд: пила (ур. 1) → простой лазер (сталь, болты) → мощный лазер (ур. 3: титан, вырезы, широкий срез). Муфта у 2 и 3 одна.",
+ "views": {
+  "front": "bolted body, short barrel with the lens rim on top, coupling below",
+  "right": "seam between the two halves with bolts, cable down the back at the right edge",
+  "back": "body with the cable down its middle",
+  "left": "seam between the halves with bolts, cable at the left edge"
  },
+ "materials": [
+  "clean_steel",
+  "cable",
+  "glass"
+ ],
+ "function_en": "The head sits on the arm by its round coupling; power comes by the cable; a thin laser beam leaves the lens at the top and cuts. The beam is not drawn",
+ "layout_en": "18 cm wide, 22 cm deep, 65 cm tall, standing upright on its coupling. Coupling 12 cm across, 0 to 10 cm high. Body 14 cm across, 10 to 49 cm, bolts on its left and right sides. Ring 49 to 54 cm. Barrel 6 cm across, 54 to 65 cm, lens 3 cm in its flat top. Cable down the back face",
+ "iso_en": "Upright bolted steel head, short narrow barrel with a flat end and a glass lens on top, coupling stub below, thin cable behind.",
+ "fix_ru": "Перерисовка 2026-12-13: вместо плазменной горелки с конусом — лазерная головка: плоский ствол с линзой. После картинки (2026-12-13): металл перекрасить из бронзового в светло-серую сталь; кабель прижать к задней грани.",
+ "check_en": "one straight flat-ended barrel with one lens; no cone, no flame, no beam; four bolts on each side; the coupling is at the bottom; the head is simpler than the dark titanium level with cut-outs",
+ "points": [
+  "Stub",
+  "Tip"
+ ],
+ "moving": []
+},
  {
  "id": "att_cutter_3",
  "name": "Насадка: резак, тир 3",

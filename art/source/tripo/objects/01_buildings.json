@@ -1496,11 +1496,11 @@
   "priority": "P1",
   "status": "ready",
   "source": [
-   "«Каталог» 2.3, таблица лесопилки, строка 2",
-   "«Каталог» 1.2, правило 6: виден привод; эпоха «Крепко»: электромотор",
+   "«Каталог» 2.3, таблица лесопилки: очередь и скорость уровня, высота 3 м",
+   "«Схема» 4: цена этого уровня (40 досок, 20 блоков, 10 железа)",
+   "«Каталог» 1.2, правило 6: виден привод",
    "«Камера и сетка» 2.4: 3 × 2 клетки",
-   "«Схема» 4: цена этого уровня",
-   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)"
+   "Решение пользователя 2026-12-13 (пульт): тот же стол с диском, что на уровне 1, улучшенный материалами уровня"
   ],
   "family": "repaired",
   "kind": "building",
@@ -1509,61 +1509,72 @@
    2.7,
    3
   ],
-  "summary_ru": "Ленточная пилорама: рельсы на шпалах из блоков во всю площадку, по ним ходит высокий портал с лентой в двух больших жёлтых кожухах. Дощатый навес стоит на столбах-тумбах из блоков.",
-  "what_en": "Band sawmill with a tall moving portal on long rails under a strong plank canopy, idle and empty",
+  "summary_ru": "Та же циркулярка, что на уровне 1: стол с диском в жёлтом кожухе и белый мотор на ремне. Стол длиннее и стоит на опорах из блоков, по краям два железных ролика под бревно, навес крепче.",
+  "what_en": "The same homemade village table saw under a plank canopy, upgraded with concrete blocks, iron and planks, idle and empty",
   "parts": [
-   "KEPT: one straight plank roof over the WHOLE station, as wide and as deep as the station, high above the portal, sloping down to the back",
-   "IMPROVED: exactly four identical roof supports at the four corners of the station, outside the rails, two in front, two at the back: each one a thick waist-high pillar of concrete blocks with one thick square timber post on top in a large iron shoe",
-   "IMPROVED: roof edge of thick double planks, one thick timber beam under its front edge and one under its back edge",
-   "NEW: front half, in the old line of the saw table: two parallel heavy dark iron rails from left to right along the whole length",
-   "NEW: exactly six equal large sleepers of concrete blocks under the rails, across them, evenly spaced",
-   "NEW: left part of the rails: one tall dark steel portal, an upside-down U standing across both rails, one leg on each rail with two wheels under it, the old round white enamel electric motor on its top",
-   "NEW: inside the portal: one band saw blade stretched across the rails from front to back, knee high above the rails, running around two equal pulleys, one at the front end, one at the back end, each pulley in a very large round yellow cover whose flat sides face left and right",
-   "NEW: right part, between the rails: two identical pairs of big steel log clamps fixed to the sleepers, open and empty"
+   "KEPT: front half, centre: the same single saw table along the width, welded dark steel; IMPROVED: a little longer, with a thicker smooth iron top, empty",
+   "IMPROVED: instead of the four legs the table stands on exactly two solid supports of large concrete blocks, one under each end; the middle under the table is open so that the lower blade, the belt and the motor are seen",
+   "NEW: exactly two equal thick iron rollers, one at the left end and one at the right end of the table, each in its own iron bracket bolted to the table end, its axis from front to back, its top level with the table top",
+   "KEPT: middle of the table: the same one round toothed saw blade standing upright in a slot of the top, a bit larger, slightly less than half of it above the table, flat side facing the front; its shaft runs under the top from front to back and ends in a pulley just behind the back edge",
+   "IMPROVED: over the top rim of the blade the same narrow arched signal-yellow guard, thicker, on one stronger iron arm from the back edge; the teeth stay visible between guard and table top",
+   "KEPT: behind the table, centre, straight below the pulley: the same round white enamel electric motor, its axis from front to back, a bit larger; IMPROVED: it now sits on one concrete block; one dark belt loop goes straight up from the motor to the pulley",
+   "IMPROVED: exactly four roof posts in the old places, two taller at the left and right ends just behind the table, two shorter at the back corners, now thick square timber, each in an iron shoe on a knee-high concrete block pillar; one beam from left to right on each pair",
+   "IMPROVED: the same straight flat roof sloping down to the back, now of thick double planks"
   ],
-  "proportions": "width : depth : height = 4.2 : 2.7 : 3. The portal stands under the roof, is 0.75 of the total height and takes one fifth of the length. Each yellow cover is one quarter of the height. The block pillars are one third of the height. The roof covers the whole station: the rails, the portal and the clamps are all under it, the roof overhangs them on every side. All four sides are open, no walls.",
+  "proportions": "width : depth : height = 4.2 : 2.7 : 3. Table top at one third of the height, table 0.55 of the width, front 0.45 of the depth. The blade diameter is 0.4 of the table width. Front edge of the roof at the full height, back edge at 0.8 of it. The roof covers the back three quarters of the depth and reaches forward only to the blade, so the front half of the table is open from above. All four sides are open, no walls.",
   "tones": [
-   "concrete blocks and plank roof",
-   "rails and portal",
-   "large yellow pulley covers"
+   "concrete blocks, plank roof and white motor",
+   "iron table, rollers and brackets",
+   "signal-yellow blade guard"
   ],
   "wear": "working",
   "forbid": [
-   "log",
+   "logs",
    "stacks of planks",
    "sawdust",
-   "table saw",
-   "round saw blade",
-   "roller conveyor",
-   "walls",
-   "thin wooden posts"
+   "band saw",
+   "portal",
+   "rails on the ground",
+   "second saw blade",
+   "cyclone",
+   "dust duct",
+   "walls"
   ],
   "separate": [
-   "бревно в зажимах",
-   "штабель брёвен `log_in`, доски `out_stack` — доски в Blender из `res_planks` (06)",
-   "падающая доска, опилки",
+   "бревно на подаче `log_feed`",
+   "штабель брёвен слева `log_in`",
+   "штабель досок справа `out_stack`, 3 ступени — доски в Blender из `res_planks` (06)",
+   "опилки",
    "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender"
   ],
   "moving": [
    {
-    "node": "carriage",
-    "what": "портал ходит по рельсам 3 м туда-обратно за 4 с",
+    "node": "saw_disc",
+    "what": "диск вращается",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
+   },
+   {
+    "node": "belt",
+    "what": "ремень бежит",
+    "type": "scroll",
+    "axis": "z"
+   },
+   {
+    "node": "log_feed",
+    "what": "бревно ползёт на диск (само бревно — отдельная модель)",
     "type": "slide",
     "axis": "x",
     "pivot": "center",
     "range": [
-     -0.6,
-     2.0
-    ],
-    "with": [
-     "band"
+     -0.05,
+     0.05
     ]
-   },
-   {
-    "node": "band",
-    "what": "лента бежит — сдвиг текстуры",
-    "type": "scroll",
-    "axis": "z"
    }
   ],
   "points": [
@@ -1574,26 +1585,20 @@
    "out_stack",
    "fx_sawdust"
   ],
-  "conflicts": "Площадка: 5 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Взято новое, модель с отступом 0,15 м.",
-  "note": "Рецепт виден: 40 досок → крыша с двойной кромкой, столбы, балки; 20 блоков → тумбы столбов и шпалы; 10 железа → рельсы, башмаки, зажимы. Предложение сверх Каталога: столбы навеса стоят на тумбах из блоков, белый мотор ур. 1 переставлен на портал. Портал вырезать вместе с мотором и кожухами. Рельсы под ним должны остаться целыми. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою.",
+  "conflicts": "«Каталог» 2.3, строка 2, описывает ленточную пилораму на рельсах (узлы carriage, band); взято решение пользователя 2026-12-13. Площадка: 5 × 3 м в Каталоге, 4,5 × 3 м в «Камера и сетка» 2.4; взято новое.",
+  "note": "Рецепт виден: 40 досок → толстая крыша и столбы; 20 блоков → опоры стола, тумбы столбов и блок под мотором; 10 железа → верх стола, ролики, башмаки, рычаг кожуха. Ролики свободные: на них лежит длинное бревно и доска. Размеры и число новых деталей выбраны нами.",
   "materials": [
    "wood",
-   "iron",
    "blocks",
+   "iron",
    "yellow_paint",
-   "ceramic"
+   "ceramic",
+   "rubber"
   ],
-  "views": {
-   "front": "long rails on six block sleepers across the full width, tall portal at the left with the front yellow cover edge-on, clamps at the right, block pillars with timber posts at both ends, roof across the full width",
-   "right": "rail ends in the left half, portal behind them as a tall upside-down U with two large round yellow covers, one at its left, one at its right, the blade between them; block pillars with posts at both ends, roof over everything sloping down to the right",
-   "back": "low edge of the roof across the full width, two block pillars with posts at the corners, portal at the right, clamps at the left, rails behind",
-   "left": "portal near the viewer in the right half as a tall upside-down U with two large round yellow covers and the blade between them, block pillars with posts at both ends, roof over everything sloping down to the left"
-  },
-  "function_en": "A log lies along the rails on the sleepers, held by the two pairs of clamps. The portal rolls on its four wheels along the rails over the log; its band blade, stretched from front to back between the two big pulleys, cuts the log lengthwise into planks at knee height. The white motor on top of the portal turns the front pulley through one belt running down the front leg; the motor cable hangs in a slack loop from a roof beam so it follows the portal. The roof shelters everything. Drawn idle: portal parked at the left end, clamps open and empty.",
-  "layout_en": "Footprint 4.2 m left to right by 2.7 m front to back. Rails: two parallel rails 1.0 m apart from the left end to the right end, the front rail 0.6 m behind the front edge; six sleepers under them, evenly spaced along the whole length. Portal: across the rails 0.9 m from the left end, one leg on the front rail and one on the back rail, 2.25 m tall, the motor on its top beam; the blade runs between the two legs at knee height, one yellow cover in front of the front rail, one behind the back rail. Clamps: two pairs between the rails, 2.4 m and 3.3 m from the left end, low enough for the portal to pass over them. Roof supports: four, at the four corners of the footprint, outside the rails, each post reaching the roof beam. Roof: over the whole footprint, overhanging it by 0.2 m on every side, front edge 3.0 m high, back edge 2.6 m high, clearly above the motor.",
-  "iso_en": "The rails run along the front from the left end to the right end; the portal at the left end, the clamps nearer the right end; the roof covers everything, its plank top seen from above, all four corner supports visible.",
-  "fix_ru": "На картинке мотор стоит на портале без передачи к шкивам, а провод к едущему порталу не предусмотрен; зажимы почти вровень с лентой. В Blender: 1) ремень от шкива мотора вниз по передней ноге портала к оси переднего шкива, в одной плоскости (ось мотора — слева направо, как у шкивов); 2) кабель мотора — гибкой петлёй с провисом от балки навеса к мотору, портал ходит 3 м; 3) зажимы укоротить так, чтобы их верх был ниже ленты минимум на 0,1 м, иначе портал режет зажимы.",
-  "check_en": "rails from left to right on exactly six block sleepers; portal standing across both rails, one leg with two wheels on each rail, parked at the left; band blade running from front to back between two yellow-covered pulleys whose flat sides face left and right; a belt from the motor down to the front pulley; clamps lower than the band; exactly four corner supports outside the rails."
+  "function_en": "A log is pushed by hand from the left along the table top into the upright blade, whose flat side faces the front, and is ripped lengthwise; the planks leave at the right. The blade shaft runs from front to back under the top and ends in a pulley just behind the back edge; the white motor behind the table drives it through one belt loop in a vertical plane running from left to right. The two free rollers at the table ends carry the long log before the blade and the planks after it. The hero stands in front of the table. Drawn idle, blade still, table empty.",
+  "layout_en": "Footprint 4.2 m left to right by 2.7 m front to back. Saw table in the middle of the width, 2.3 m long, its front 0.45 of the depth from the front edge, top at about 1.0 m, on two block supports 0.4 m wide under its ends. One roller just past each end of the table. Blade in a slot in the middle of the top, flat side to the front; guard on an arm from the back edge. Pulley on the blade shaft just behind the back edge; motor on its block straight below, axis from front to back, belt straight up. Four roof posts: two taller at the left and right ends of the footprint just behind the table, two shorter at the back corners; roof sloping down to the back over the back three quarters. The hero stands in front of the table.",
+  "iso_en": "The same table saw as on level 1 under the same kind of plank canopy: block supports under the table ends, an iron roller at each end, the round blade with its yellow guard in the middle, the white motor and belt behind.",
+  "check_en": "one table with one round blade flat side to the front under a yellow guard; white motor behind with one belt straight up to the blade shaft pulley; exactly two block supports and two end rollers; exactly four roof posts; it reads at once as the level 1 saw, upgraded."
  },
  {
   "id": "sawmill_3",
@@ -1601,75 +1606,87 @@
   "priority": "P2",
   "status": "ready",
   "source": [
-   "«Каталог» 2.3, таблица лесопилки, строка 3",
-   "«Каталог» 1.9: навесы станков — выгоревший профлист",
-   "«Камера и сетка» 2.4: 3 × 2 клетки",
+   "«Каталог» 2.3, таблица лесопилки: очередь и скорость уровня, белый мотор вдвое крупнее",
+   "«Схема» 4: цена этого уровня (60 досок, 40 блоков, 10 стали)",
    "«Каталог» 1.2, правило 6: виден привод",
-   "«Схема» 4: цена этого уровня",
-   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)"
+   "«Камера и сетка» 2.4: 3 × 2 клетки",
+   "Решение пользователя 2026-12-13 (пульт): тот же стол с диском, что на уровнях 1 и 2, улучшенный материалами уровня"
   ],
   "family": "repaired",
   "kind": "building",
   "size_m": [
    4.2,
    2.7,
-   4.5
+   3.4
   ],
-  "summary_ru": "Цех-навес на сварных стальных фермах с дощатой крышей. Вдоль площадки на сплошном основании из блоков стоит многопильный станок с жёлтым рольгангом, в дальнем правом углу циклон-пылеуловитель выше крыши.",
-  "what_en": "Open sawmill workshop with a heavy multi-blade saw on a roller conveyor and a tall dust cyclone, idle and empty",
+  "summary_ru": "Та же циркулярка в самом сильном виде: длинный стальной стол на опорах из блоков с роликовыми крыльями, большой диск под жёлтым кожухом, белый мотор вдвое крупнее, крыша на стальных стойках и фермах.",
+  "what_en": "The same homemade table saw under its plank canopy, at its strongest, upgraded with steel, concrete blocks and planks, idle and empty",
   "parts": [
-   "KEPT: the plank roof sloping down to the back, now over the whole depth of the left three quarters of the station, over the saw machine; the right quarter is left without roof to make room for the cyclone",
-   "KEPT: thick pillars of concrete blocks under the roof posts",
-   "IMPROVED: exactly four roof posts on these pillars, now of thick light steel, one under each corner of the roof, and exactly two equal tall welded light steel trusses with large triangles under the roof, one along its front edge, one along its back edge; the two front posts stand in front of the conveyor line, clear of the saw machine",
-   "IMPROVED: the roof itself of new thicker planks",
-   "IMPROVED: the long saw line in its old place: the block sleepers have become one long solid knee-high foundation of concrete blocks along the whole width, a little behind the front posts",
-   "NEW: on the foundation: one long yellow roller conveyor from left to right along the whole width, rollers across it, the same on both sides of the machine, empty",
-   "NEW: centre of the conveyor: one big dark heavy box-shaped saw machine standing over it, closed front and back, one rectangular opening in its left side and the same in its right side where the conveyor passes through",
-   "NEW: inside the machine, seen through these openings: exactly five equal round saw blades side by side on one shaft running from front to back, each blade standing upright with its flat side to the front",
-   "IMPROVED: the signal-yellow saw guard of the old levels, now one big signal-yellow hood with a rounded top covering the whole top of the saw machine like a lid, down to one third of its height",
-   "IMPROVED: the old round white enamel electric motor of the old levels, now twice as big, lying on top of the yellow hood, its axis from front to back, parallel to the blade shaft",
-   "NEW: back face of the saw machine: one dark belt running straight down from the motor pulley to the end of the blade shaft, in one vertical plane",
-   "NEW: back right corner, in the open, next to the roof: one huge dust cyclone, a light steel cone with the wide end up on three thick legs standing on concrete blocks, one straight vertical pipe on its top, one open steel drum on the ground right under the cone tip",
-   "NEW: one round light steel dust duct from the back of the top of the yellow hood, under the roof to the right, into the side of the cyclone cone near its wide top"
+   "KEPT: front half, centre: the same single saw table along the width; IMPROVED: longer and heavier, a thick light steel top on a welded steel frame, empty",
+   "IMPROVED: exactly two large solid supports of concrete blocks, one under each end of the table; the middle under the table is open so that the lower blade, the belt and the motor are seen",
+   "IMPROVED: the end rollers of the last level are now exactly two short steel roller wings, one going out from the left end and one from the right end of the table, each a steel frame with exactly three equal rollers, their axes from front to back, tops level with the table top, the outer end on one steel leg",
+   "KEPT: middle of the table: the same one round toothed saw blade standing upright in a slot of the top, clearly larger, slightly less than half of it above the table, flat side facing the front; its shaft runs under the top from front to back and ends in a pulley just behind the back edge",
+   "IMPROVED: over the top rim of the blade the same arched signal-yellow guard, larger and heavier, on one thick steel arm from the back edge; the teeth stay visible between guard and table top",
+   "IMPROVED: behind the table, centre, straight below the pulley: the same round white enamel electric motor, now twice as big, its axis from front to back, on a low base of concrete blocks; one wide dark belt loop goes straight up from the motor to the pulley",
+   "IMPROVED: exactly four roof posts in the old places, two taller at the left and right ends just behind the table, two shorter at the back corners, now welded light steel on concrete block pillars; on each pair one welded light steel truss with large triangles from left to right",
+   "KEPT: the same straight flat plank roof sloping down to the back, of thick new planks"
   ],
-  "proportions": "width : depth : height = 4.2 : 2.7 : 4.5. The cyclone pipe is the highest point, the wide part of the cone rises above the roof. The front edge of the roof is at 0.65 of the height. The machine takes one quarter of the width and is a bit taller than a person; its yellow hood is its upper third, the white motor lies on the hood. The conveyor is waist high. The roof covers the machine and the left part of the conveyor; only the right end of the conveyor and the cyclone are open from above. No walls.",
+  "proportions": "width : depth : height = 4.2 : 2.7 : 3.4. Table top at 0.3 of the height, table with both roller wings 0.8 of the width, front 0.45 of the depth. The blade diameter is 0.45 of the table itself. Front edge of the roof at the full height, back edge at 0.85 of it. The roof covers the back three quarters of the depth and reaches forward only to the blade, so the front half of the table is open from above. All four sides are open, no walls.",
   "tones": [
-   "steel trusses, cyclone, blocks and plank roof",
-   "saw machine",
-   "yellow roller conveyor and yellow saw hood, white motor"
+   "steel trusses and table top, concrete blocks, plank roof and white motor",
+   "steel table frame, rollers and belt",
+   "signal-yellow blade guard"
   ],
   "wear": "working",
   "forbid": [
-   "log",
+   "logs",
    "stacks of planks",
-   "sawdust cloud",
-   "rails on the floor",
+   "sawdust",
+   "band saw",
    "portal",
-   "round yellow covers",
+   "rails on the ground",
+   "second saw blade",
+   "cyclone",
+   "dust duct",
+   "walls",
    "corrugated roof",
-   "closed walls",
-   "smoke",
-   "a motor lying across the shaft",
-   "a post standing in the conveyor line"
+   "hood covering the whole machine"
   ],
   "separate": [
-   "бревно на рольганге",
-   "штабель брёвен `log_in`, доски `out_stack` — доски в Blender из `res_planks` (06)",
-   "облачко опилок `cyclone_puff`",
+   "бревно на подаче `log_feed`",
+   "штабель брёвен слева `log_in`",
+   "штабель досок справа `out_stack`, 3 ступени — доски в Blender из `res_planks` (06)",
+   "опилки",
    "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender"
   ],
   "moving": [
    {
-    "node": "rollers",
-    "what": "ролики крутятся"
-   },
-   {
-    "node": "saws",
-    "what": "пилы вращаются (ось спереди назад)"
+    "node": "saw_disc",
+    "what": "диск вращается",
+    "type": "spin",
+    "axis": "z",
+    "pivot": "center",
+    "range": [
+     0,
+     360
+    ]
    },
    {
     "node": "belt",
-    "what": "ремень от мотора к валу пил бежит"
+    "what": "ремень бежит",
+    "type": "scroll",
+    "axis": "z"
+   },
+   {
+    "node": "log_feed",
+    "what": "бревно ползёт на диск (само бревно — отдельная модель)",
+    "type": "slide",
+    "axis": "x",
+    "pivot": "center",
+    "range": [
+     -0.05,
+     0.05
+    ]
    }
   ],
   "points": [
@@ -1678,29 +1695,23 @@
    "ready",
    "log_in",
    "out_stack",
-   "fx_sawdust",
-   "cyclone_puff"
+   "fx_sawdust"
   ],
-  "conflicts": "Площадка: 5 × 3 м в ТЗ и Каталоге, 4,5 × 3 м (3 × 2 клетки) в «Камера и сетка» 2.4. Взято новое, модель с отступом 0,15 м.",
-  "note": "Рецепт виден: 60 досок → крыша; 40 блоков → основание рольганга, тумбы стоек и циклона; 10 стали → фермы, стойки, циклон. Предложение сверх Каталога: сплошное основание из блоков под рольгангом. Материал крыши в строке не назван: доски взяты из рецепта и с прошлого уровня. Электромотор — из Каталога 1.2, правило 6. Можно делать двумя кусками: навес со станком и циклон. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета лесопилки — пила в сигнально-жёлтом кожухе и белый мотор от стиральной машины: ур. 1 — дугой кожух над диском и мотор на земле, ур. 2 — два больших жёлтых кожуха шкивов и тот же мотор на портале, ур. 3 — жёлтый колпак на весь станок и мотор вдвое больше на нём. Что открывает ур. 3 (очередь 40, ×2): пять пил вместо одной ленты и сквозной рольганг — видно и так.",
+  "conflicts": "«Каталог» 2.3, строка 3, описывает многопильный станок с рольгангом и циклоном, высота 4,5 м по трубе циклона (узлы rollers, saws, cyclone_puff); взято решение пользователя 2026-12-13: тот же стол с диском. Высота 3,4 м выбрана нами.",
+  "note": "Рецепт виден: 60 досок → крыша; 40 блоков → опоры стола, тумбы столбов, основание мотора; 10 стали → стол, роликовые крылья, стойки и фермы. Размеры и число новых деталей выбраны нами.",
   "materials": [
    "clean_steel",
    "cast_iron",
    "wood",
    "blocks",
-   "yellow_paint"
+   "yellow_paint",
+   "ceramic",
+   "rubber"
   ],
-  "views": {
-   "front": "yellow conveyor on a block foundation across the full width, dark machine with the yellow hood and the white motor on top in its centre, plank roof with a steel truss behind it, huge cyclone rising at the right behind the conveyor",
-   "right": "conveyor end-on on its foundation at the left with the machine opening and five blade edges behind it, motor on top of the machine, cyclone near the viewer at the right, hiding the roof",
-   "back": "cyclone at the left, low edge of the plank roof with a truss on two steel posts taking the rest to the right, machine with the motor on top and conveyor behind them",
-   "left": "two steel posts on block pillars and the roof end sloping down to the left in the left half with the cyclone rising behind them, conveyor end-on on its foundation at the right with the machine opening and five blade edges, motor on top of the machine"
-  },
-  "function_en": "A log is laid on the left end of the conveyor, powered feed rollers inside the saw box pull it through five blades on one shaft, which rip it into planks, and the planks roll out to the right end where they are stacked. The white motor on the hood turns the blade shaft through one belt down the back of the box; motor axis and blade shaft both run from front to back. The duct sucks sawdust from the box into the cyclone; the dust drops from the cone tip into the drum under it. The hero stands in front of the left end of the conveyor. Drawn idle and empty.",
-  "layout_en": "Footprint 4.2 m left to right by 2.7 m front to back. Roof posts: four steel, on block pillars 0.4 m square and 1.0 m high; front pillars 0.05 to 0.45 m behind the front edge, at 0.0 to 0.4 m and 2.75 to 3.15 m from the left end; back pillars at the back edge under the back roof corners. Foundation: one solid block plinth along the whole width, 0.5 to 1.3 m behind the front edge, 0.5 m high. Conveyor: on the foundation from the left end to the right end, 0.8 m wide, top at 0.95 m, rollers across it. Saw machine: over the conveyor from 1.6 to 2.65 m from the left end, 0.45 to 1.35 m behind the front edge, 1.85 m tall, its upper part from 1.25 to 1.85 m a signal-yellow hood; the white motor, 0.6 m long and 0.4 m across, lies on the hood with its axis from front to back, top at 2.25 m; belt from its back pulley straight down the back face to the blade shaft end; openings in the left and right sides for the conveyor. Roof: from the left end to 3.15 m over the whole depth, overhanging 0.2 m at the front, back and left; front edge 2.9 m high, back edge 2.5 m; trusses under the front and back edges, clear above the motor. Cyclone: back right corner, 3.3 to 4.2 m from the left end, 1.5 to 2.6 m behind the front edge, outside the roof: three legs on blocks, cone tip at 1.2 m with the drum under it, wide top at 3.5 m, pipe up to 4.5 m. Duct: from the back of the hood top, under the roof at about 2.35 m to its right edge, then up into the side of the cone near its wide top. The hero stands in front of the left end of the conveyor.",
-  "iso_en": "The plank roof on its trusses covers the saw box and the left part of the yellow conveyor, which runs along the front from end to end; the cyclone stands outside the roof at the back right with the duct from the saw box into it; the saw box with its yellow hood and the white motor on it is clearly visible under the front roof edge.",
-  "fix_ru": "Механика: мотор лежал осью слева направо, а вал пяти пил идёт спереди назад (пилы режут вдоль рольганга) — ремнём не соединить. Мотор повёрнут осью спереди назад, добавлен ремень по задней стенке станка к валу. Передние тумбы стоек стояли внутри основания рольганга (0,1–0,5 против 0,35 м), а правая — внутри станка: основание сдвинуто на 0,5–1,3 м, станок влево (1,6–2,65 м). Под конусом циклона добавлена бочка — пыли было некуда падать. Ролики внутри станка тянут бревно (подача). После 3D (2026-12-10, модель sawmill_3.glb): по записи — крыша спускается назад, передний край ≈2,9 м (0,65 высоты), задний ≈2,4 м; стойки и фермы поднять. Высшая точка 4,5 м — верх трубы циклона: циклон поднять на удлинённых ногах, воздуховод от кожуха удлинить.",
-  "check_en": "exactly five blades on one front-to-back shaft, flat sides to the front; motor on the hood with its axis front to back and one belt down the back of the box; front posts in front of the conveyor and clear of the saw machine; conveyor continuous from the left end to the right end; cyclone at the back right outside the roof with the drum under its tip and the duct from the hood top into its side."
+  "function_en": "A log is pushed by hand from the left along the table top into the upright blade, whose flat side faces the front, and is ripped lengthwise; the planks leave at the right. The blade shaft runs from front to back under the top and ends in a pulley just behind the back edge; the white motor behind the table drives it through one belt loop in a vertical plane running from left to right. The free rollers of the two wings carry long logs to the blade and the planks away. The hero stands in front of the table. Drawn idle, blade still, table empty.",
+  "layout_en": "Footprint 4.2 m left to right by 2.7 m front to back. Saw table in the middle of the width, 2.4 m long, its front 0.45 of the depth from the front edge, top at about 1.0 m, on two block supports under its ends. Roller wings 0.5 m long outward from both ends. Blade in a slot in the middle of the top, flat side to the front; guard on an arm from the back edge. Pulley on the blade shaft just behind the back edge; motor on its block base straight below, axis from front to back, belt straight up. Four roof posts: two taller at the left and right ends of the footprint just behind the table, two shorter at the back corners; trusses on each pair; roof sloping down to the back over the back three quarters. The hero stands in front of the table.",
+  "iso_en": "The same table saw as on levels 1 and 2 under the same kind of plank canopy: heavy steel table on block supports with a three-roller wing at each end, the big blade with its yellow guard, the large white motor and wide belt behind, steel posts and trusses.",
+  "check_en": "one table with one round blade flat side to the front under a yellow guard; big white motor behind with one belt straight up to the blade shaft pulley; two roller wings of three rollers each; two block supports; exactly four steel roof posts; no cyclone, no second machine; it reads at once as the same saw, upgraded."
  },
  {
   "id": "stonecutter_1",
@@ -3140,101 +3151,116 @@
   "check_en": "the die is screwed into the top of the O and the ram is below it with a gap; the lever axle runs from left to right and the raised lever points up and slightly back; 1 crank on the axle under the ram and 2 upright link plates from it to the ram; 4 open boxes at the left (2 with cases, 2 with bullets); the right end of the bench is empty; the wall is the full height"
  },
  {
-  "id": "ammo_press_2",
-  "name": "Патронный пресс, уровень 2",
-  "priority": "P2",
-  "status": "ready",
-  "source": [
-   "«Каталог» 2.3, таблица патронного пресса, строка 2",
-   "«Каталог» 1.2, правило 2 «рецепт виден»: в рецепте 40 блоков",
-   "«Схема» 4: цена этого уровня",
-   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)"
-  ],
-  "family": "repaired",
-  "kind": "building",
-  "size_m": [
-   4,
-   2.7,
-   2.6
-  ],
-  "summary_ru": "Тот же пресс у защитной стенки, но большой и с приводом: стальная станина на полу, сверху поворотная головка на 4 матрицы, справа электромотор с медной обмоткой. Стенка толще и с крыльями, открытые лотки с гильзами остались слева.",
-  "what_en": "Big electric turret press for making ammunition inside a low thick protective wall, idle and empty",
-  "parts": [
-   "IMPROVED: at the left, the old workbench cut down to a short one inside the left wing, against the back wall; KEPT on its top: exactly four equal small open-top wooden boxes without lids side by side, the two left ones with large brass cartridge cases standing upright, the two right ones with large dull grey bullets",
-   "IMPROVED: the protective wall of concrete blocks along the whole back in its old place, a little lower but twice as thick, with one short lower wing at the left end and one at the right end, each wing from the back to the middle of the depth, plain outside",
-   "IMPROVED: the press in its old place in the centre, now a huge floor-standing one: wide dark steel base, one very thick upright dark steel frame on it, shaped like a letter C open to the front, one thick vertical steel ram rising from the base in the mouth of the C, one small round shell plate on top of the ram at waist height",
-   "NEW: top of the press: one very large round light steel turret disc lying flat, its centre over the back of the frame; exactly four equal long thick steel die holders hanging down from under its edge, one every quarter turn, the front one straight above the ram, all ending at chest height",
-   "NEW: right of the press, on the ground: one big open electric motor with a thick visible copper winding, its axis from left to right, its pulley at its left end; one wide dark belt straight up from this pulley to a large pulley on the right side of the press, both pulleys in one vertical plane",
-   "NEW: in front of the front end of the right wing, on the ground: one upright iron rack with exactly twelve long bright steel rods standing in it, for the steel cores"
-  ],
-  "proportions": "width : depth : height = 4 : 2.7 : 2.6. The turret disc is the highest point, stands above the wall and is wider than the frame. The back wall is at 0.75 of the height, its wings at half. The press takes one third of the width, the motor is one third larger than real. The bench takes the left quarter of the width. The rod rack is a bit higher than the wing. The front right corner is clear.",
-  "tones": [
-   "steel turret and blocks",
-   "press frame",
-   "copper motor winding"
-  ],
-  "wear": "working",
-  "forbid": [
-   "long hand lever",
-   "O-shaped press",
-   "loose cartridges",
-   "ammo boxes",
-   "closed box",
-   "hopper",
-   "roof",
-   "yellow-black stripes",
-   "loose rods on the ground",
-   "a motor standing apart from the belt line",
-   "a rack inside the wing"
-  ],
-  "separate": [
-   "упаковки патронов `out_boxes`, 3 ступени",
-   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender"
-  ],
-  "moving": [
-   {
-    "node": "turret",
-    "what": "головка поворачивается на четверть за цикл"
-   },
-   {
-    "node": "ram",
-    "what": "шток поднимается к передней матрице и опускается; имени узла в документах нет, дано новое"
-   },
-   {
-    "node": "belt",
-    "what": "ремень бежит; у ур. 2 узел не назван"
-   }
-  ],
-  "points": [
-   "use",
-   "bubble",
-   "ready",
-   "out_boxes"
-  ],
-  "conflicts": "Строка ур. 2 блоков не называет, а рецепт требует 40 блоков, и правило 2 велит показывать рецепт. Защитная стенка ур. 1 перестроена. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Рецепт виден: 40 блоков → толстая стенка с крыльями; 20 стали → пресс и головка; 10 меди → обмотка мотора. Предложение сверх Каталога: стенка охватывает пресс с трёх сторон, открытые лотки остались с ур. 1. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета пресса — защитная стенка из блоков (порох): ур. 1 — стенка сзади, ур. 2 — вдвое толще и с крыльями, ур. 3 — закрытый бокс, ур. 4 — та же толстая стенка за бронешкафом. Тир патронов отличается одним металлом сердечника («Схема» 11), поэтому с ур. 2 у пресса стоит стойка прутков: ур. 2 — светлая сталь, ур. 3 — тёмная легированная сталь, ур. 4 — почти чёрный вольфрам.",
-  "materials": [
-   "blocks",
-   "cast_iron",
-   "clean_steel",
-   "copper",
-   "rubber",
-   "wood",
-   "brass",
-   "lead"
-  ],
-  "views": {
-   "front": "huge dark press in the centre with the wide flat disc on top, copper motor at the right joined by the belt, rack of bright steel rods behind it at the right wing, short bench with four open boxes at the left, thick block wall behind across the full width, its lower wings edge-on at both ends",
-   "right": "plain block wing up to half height on the right half of the picture, the rod rack edge-on in front of its end, back wall edge-on and higher at the right edge, press rising behind the wing as a letter C open to the left, disc on top",
-   "back": "thick plain block wall across the full width, above it only the turret disc with the top of the press, motor and bench hidden",
-   "left": "plain block wing up to half height on the left half of the picture, back wall edge-on and higher at the left edge, end of the bench sticking out to the right, press rising behind as a letter C open to the right, disc on top"
+ "id": "ammo_press_2",
+ "name": "Патронный пресс, уровень 2",
+ "priority": "P2",
+ "status": "ready",
+ "source": [
+  "«Каталог» 2.3, таблица патронного пресса, строка 2",
+  "«Каталог» 1.2, правило 2 «рецепт виден»",
+  "«Схема» 4: цена этого уровня",
+  "Решение пользователя 2026-12-13 (пульт): это та же вещь, что ур. 1; каждый уровень добавляет видимое на прошлый; не комнаты и не шкафы"
+ ],
+ "family": "repaired",
+ "kind": "building",
+ "size_m": [
+  4,
+  2.7,
+  2.6
+ ],
+ "summary_ru": "Тот же пресс на том же верстаке у той же стенки: станина стальная, сверху поворотная головка на 4 матрицы, вместо ручного рычага — мотор с медной обмоткой и ремень на шкив той же оси. Стенка вдвое толще и с крыльями, у правого крыла стойка стальных прутков.",
+ "what_en": "The same hand reloading press on its workbench, upgraded with a turret head and an electric motor drive, in front of a thicker wall with side wings, idle",
+ "parts": [
+  "IMPROVED: the straight concrete block wall at the back, twice as thick, now with one short side wing at each end coming a little forward, lower than the wall",
+  "KEPT: the sturdy wooden workbench on four thick legs in front of the wall; at its left end exactly four small open wooden boxes without lids in one row, the two left ones with large brass cases, the two right ones with large dull grey bullets",
+  "KEPT: in the middle of the bench, on a short iron pedestal, the press: vertical ram with its case holder; below it one horizontal left-to-right axle with a short crank arm and two flat link plates up to the ram",
+  "IMPROVED: the same frame shaped like a letter O, open to the front, now of thick light steel plates with large bolts",
+  "NEW: on top of the frame one large flat round steel turret disc lying level, wider than the frame; exactly four equal thick steel dies screwed through it in a ring, tops standing above it, the front die straight above the ram with a clear gap",
+  "NEW: one thin steel push rod from the crank arm up behind the frame to a small toothed wheel under the turret disc",
+  "IMPROVED: the hand lever is gone: the same axle runs on to the right, above the bench, through one iron bearing post at the bench end, and carries one big spoked steel belt pulley just past that end",
+  "NEW: on the ground straight below the big pulley: one electric motor with a thick visible copper winding and a small pulley; one wide dark belt straight up around both pulleys",
+  "NEW: at the front right corner, in front of the motor: one low iron rack with exactly twelve short bright steel rods, lower than the bench top"
+ ],
+ "proportions": "width : depth : height = 4 : 2.7 : 2.6. The wall is the highest point; the bench top is at 0.37 of the height and takes three quarters of the width. Press, turret, dies and boxes are oversized. The bench top under the axle at the right end is clear.",
+ "tones": [
+  "concrete blocks and clean steel",
+  "iron, wood and belt",
+  "copper motor winding"
+ ],
+ "wear": "working",
+ "forbid": [
+  "long hand lever",
+  "second press",
+  "floor-standing machine",
+  "cabinet",
+  "closed box or room",
+  "roof",
+  "door",
+  "finished rounds",
+  "red paint",
+  "feed hopper",
+  "conveyor"
+ ],
+ "separate": [
+  "упаковки патронов `out_boxes`, 3 ступени"
+ ],
+ "moving": [
+  {
+   "node": "turret",
+   "what": "головка с 4 матрицами поворачивается на четверть вокруг вертикальной оси"
   },
-  "function_en": "The motor drives the press through one belt in a vertical plane at the right side of the press. Each cycle the ram rises from the base and pushes the case on its shell plate up into the front die holder, then drops, and the turret turns a quarter, bringing the next of the four dies over the ram. The hero stands at the front right of the press; cases and bullets come from the open boxes on the bench at the left, steel for the cores of the steel rounds from the rod rack in front of the right wing; the wall with its wings shields the press on three sides. Drawn idle: ram down, turret still, boxes full, rack full.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Back wall: blocks along the whole back edge, 0.7 m thick (2.0 to 2.7 m behind the front edge), 1.95 m high. Wings: at the left and right ends, 0.5 m thick, 1.3 m high, from the back wall forward to 1.35 m behind the front edge. Bench: 0.55 to 1.4 m from the left end, 1.4 to 2.0 m behind the front edge, against the back wall, inside the left wing, top at 0.95 m, four open boxes on it. Press: base 1.45 to 2.8 m from the left end, 0.75 to 1.9 m behind the front edge; C frame up to 2.3 m, open to the front; ram in the mouth 0.9 m behind the front edge, shell plate at 1.0 m; turret disc 1.6 m across lying on top at 2.5 m, centre 1.55 m behind the front edge, above the wall; four die holders hanging from its edge down to 1.35 m, the front one above the ram. Motor: on the ground right of the press, 2.9 to 3.4 m from the left end, 1.0 to 1.6 m behind the front edge, axis left to right; belt from its left pulley straight up to the pulley on the right side of the press at 1.2 m. Rod rack: 3.5 to 3.95 m from the left end, 0.85 to 1.25 m behind the front edge, in front of the right wing, rods up to 1.6 m. Front right corner clear. The hero stands at the front right of the press.",
-  "iso_en": "The huge C-frame press with the round turret disc above the thick block wall, the copper motor and belt at its right, the bench with open boxes at its left, the low wings at both ends, the rack of bright steel rods at the right wing.",
-  "fix_ru": "Стойка прутков по раскладке стояла внутри правого крыла (3,5–3,95 × 1,7–2,0 м при крыле 3,5–4,0 × 1,35–2,0) — перенесена перед торец крыла, как в parts. Матрицы висели под краем диска на высоте 2,2 м, а шток шёл сверху — патрон не подать: шток теперь поднимается снизу из основания в зев С-станины, матрицы — длинные держатели до 1,35 м, передняя ровно над штоком. Мотор: ось слева направо, шкив прямо под шкивом пресса, ремень в одной плоскости.",
-  "check_en": "C frame open to the front with the ram rising in its mouth; turret disc on top with exactly four long die holders, the front one above the ram; motor at the right with its pulley straight below the press pulley and one belt between them; bench with four open boxes inside the left wing; rack of exactly twelve bright rods in front of the right wing, not inside it; front right corner empty."
+  {
+   "node": "ram",
+   "what": "шток ходит вверх к передней матрице"
+  },
+  {
+   "node": "pulley",
+   "what": "большой шкив вместе с осью и кривошипом крутится вокруг оси слева направо"
+  },
+  {
+   "node": "links",
+   "what": "две тяги идут за кривошипом"
+  },
+  {
+   "node": "push_rod",
+   "what": "толкатель ходит от кривошипа и поворачивает зубчатое колесо головки"
+  },
+  {
+   "node": "drive_belt",
+   "what": "ремень бежит от мотора"
+  }
+ ],
+ "points": [
+  "use",
+  "bubble",
+  "ready",
+  "out_boxes"
+ ],
+ "conflicts": "Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
+ "note": "Рецепт виден: 40 блоков → вторая толщина стенки и крылья; 20 стали → станина, поворотная головка, шкив, прутки; 10 меди → обмотка мотора. Мотор крутит ту же ось, что и рычаг ур. 1, поэтому рычаг снят: на крутящейся оси он махал бы.",
+ "materials": [
+  "blocks",
+  "wood",
+  "cast_iron",
+  "iron",
+  "clean_steel",
+  "brass",
+  "copper",
+  "rubber",
+  "lead"
+ ],
+ "views": {
+  "front": "thick wall across the full width, bench with the turret press in the middle, boxes at the left, axle to the big pulley at the right, motor below it, rod rack low at the right",
+  "right": "rod rack, motor, belt and big pulley in front of the right wing",
+  "back": "only the plain block wall",
+  "left": "left wing and wall edge-on, the narrow end of the bench with boxes"
  },
+ "function_en": "The motor turns the big pulley by one belt; the pulley turns the same axle that the hand lever used to turn, the crank and two links drive the ram up into the front die, and a thin push rod turns the turret a quarter for the next die. The hero stands at the front and sets cases and bullets from the boxes; steel for the cores comes from the rod rack. Finished rounds appear on the clear right end of the bench. Drawn idle: ram down, turret still",
+ "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Back wall: 0.6 m thick along the whole back edge, 2.6 m high. Wings: 0.35 m thick at both ends, 2.0 m high, coming only 0.45 m forward from the wall. Bench: 0.5 to 3.5 m from the left end, 1.0 to 1.65 m behind the front edge, top at 0.95 m; four boxes 0.6 to 1.5 m from the left end. Press: centre 2.0 m from the left end, turret disc at 1.65 m. Axle: at 1.2 m high, from the press to the right. Big pulley: 3.7 m from the left end. Motor: on the ground below it, in front of the right wing. Rod rack: front right corner",
+ "iso_en": "The same bench, press and boxes in the same places as before; above the press the round turret, the axle running right to the big pulley, the copper motor and belt below it, the thicker wall with two wings behind, the low rod rack at the front right.",
+ "fix_ru": "Перерисовка 2026-12-13: прежняя картинка была другой напольной машиной. Теперь это пресс ур. 1 с добавками. После картинки (2026-12-13): ось пропустить ниже ползуна, на ней кривошип с двумя тягами вверх к ползуну, толкатель от того же пальца; раму сделать светлой сталью; убрать шестигранник под ползуном; прутков 12.",
+ "check_en": "the wall, bench, four boxes and O frame are where they were; the turret has exactly four dies and the front one is above the ram; there is no hand lever; the big pulley is on the same axle as the crank and one belt joins it to the motor below; the rack has twelve rods"
+},
  {
   "id": "ammo_press_3",
   "name": "Патронный пресс, уровень 3",
@@ -3243,61 +3269,81 @@
   "source": [
    "«Каталог» 2.3, таблица патронного пресса, строка 3",
    "«Каталог» 1.2: дюраль на заклёпках",
-   "«Каталог» 4.1, «Уточнения договора…»: дверь неподвижна, `hermo_wheel`, `belt`",
-   "Решение пользователя 2026-12-07 о загрузке у земли, вид утверждён 2026-12-08: бадья на рельсах с лебёдкой, как у плавилен 2 и 3",
+   "«Каталог» 4.1, «Уточнения договора…»: `hermo_wheel`, `belt`",
+   "«Каталог», «Гермомеханизм»: штурвал, зубчатая рейка, ригели, жёлто-чёрная разметка",
+   "Решение пользователя 2026-12-07 о загрузке у земли, вид утверждён 2026-12-08: бадья на рельсах с лебёдкой",
    "«Схема» 4: цена этого уровня",
-   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)"
+   "Решение пользователя 2026-12-13 (пульт): это та же вещь, что ур. 1; каждый уровень добавляет видимое на прошлый; не комнаты и не шкафы"
   ],
   "family": "bunker",
   "kind": "building",
   "size_m": [
    4,
    2.7,
-   3
+   3.0
   ],
-  "summary_ru": "Стенка выросла в закрытый бокс из блоков, обшитый дюралем, с гермодверью и штурвалом. На крыше воронка подачи, справа лоток с лентой от прежнего мотора, слева бадья на рельсах поднимает сырьё от земли.",
-  "what_en": "Closed ammunition making bunker box with a heavy blast door and a big roof hopper, idle and empty",
+  "summary_ru": "Тот же пресс с мотором и головкой: стенка на ряд выше и обшита дюралем, над прессом дюралевая воронка с трубой, под осью лоток выдачи с лентой, на станине штурвал гермодвери с запорами, загрузка бадьёй по рельсам, прутки из легированной стали.",
+  "what_en": "The same motor-driven turret press on its workbench, upgraded with a feed hopper, an output conveyor and a locking handwheel, in front of the same wall armoured with duralumin, idle",
   "parts": [
-   "KEPT: right side, on the ground: one big open electric motor with a thick visible copper winding, its axis from front to back, now with one dark belt up the front side of the output tray to its end roller",
-   "IMPROVED: the protective wall with its wings, in the old place, is now closed on all sides and has become one box building of large dark grey concrete blocks with visible joints, plain back and left side",
-   "IMPROVED: upper half of all four walls and the roof: light duralumin sheets with rows of large rivets",
-   "NEW: front centre: one massive blast door of dark alloy steel in a thick alloy steel frame, closed, wide yellow-black diagonal stripes along its edges, one very large steel handwheel in its middle",
-   "NEW: roof centre: one very wide square alloy steel feed hopper, open and empty",
-   "NEW: right side, above the motor: one output tray with a short conveyor belt coming out of the right wall, empty",
-   "NEW: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, resting on one short bracket on the top left edge of the box, their top bent over toward the hopper and ending just outside its left rim; one empty steel loading bucket standing on the rails at their foot; one small winch on the ground at their foot, one pulley at their top end, one steel cable from the winch up over the pulley and down along the rails to the bucket",
-   "NEW: front right corner, on the ground, in front of the output tray: one upright iron rack with exactly twelve long dark alloy steel rods standing in it, for the armour-piercing cores"
+   "IMPROVED: the thick block wall with its two side wings, one block row higher, its top and upper half covered with light duralumin sheets with rows of large rivets",
+   "KEPT: the wooden workbench; at its left end exactly four small open boxes with large brass cases and dull grey bullets",
+   "KEPT: in the middle the steel O-frame press with ram, flat round turret disc with exactly four dies, push rod, crank and two links",
+   "KEPT: the long axle to the right, the big pulley past the bench end, the electric motor with copper winding on the ground below it, the wide dark belt",
+   "NEW: on the front of the left side of the press frame: one heavy handwheel of a bunker blast door with a short dark toothed rack and two thick locking bolts reaching up to the turret disc, yellow-black stripes",
+   "NEW: high above the press, on two dark brackets from the wall: one open duralumin feed hopper like an upside-down pyramid, a thick tube from its bottom down to the turret, one thin rod from the push rod up to shake it",
+   "NEW: on the bench right of the press, under the long axle: one short empty output tray with a conveyor belt toward the right end, one thin round belt from a small pulley on the axle down to its end roller",
+   "NEW: at the left, just inside the left wing and behind the bench: two straight dark rails from the ground steeply up to the right to the hopper rim; one steel bucket on them at the foot, a small winch with a crank handle there, a cable up over a pulley at the top",
+   "IMPROVED: the low rack at the front right, now with exactly twelve short dark alloy steel rods"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3. From left to right: the rails take the left 0.3 of the width at the ground, the box 0.55, the tray and the motor the rest. The box roof is at 0.7 of the height, the hopper is the highest point, the top of the rails level with its rim. The door is taller than a person and takes almost half of the box front. The tray is at waist height; the rod rack is a bit taller than the tray.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3. The hopper rim is the highest point, a little above the wall; the bench top is at 0.32 of the height and takes three quarters of the width. Press, turret, hopper and boxes are oversized.",
   "tones": [
-   "duralumin",
-   "block box and alloy steel",
-   "yellow-black stripes on the door"
+   "blocks, steel and duralumin",
+   "alloy steel, iron, wood and belts",
+   "yellow-black stripes of the handwheel"
   ],
   "wear": "slight",
   "forbid": [
-   "cartridges",
-   "ammo boxes",
-   "windows",
-   "open door",
-   "hand lever",
-   "turret disc",
-   "workbench",
-   "glowing lights",
-   "vibrating bowl",
-   "ladder",
-   "a winch hanging at the top of the rails",
-   "rails ending in the air"
+   "long hand lever",
+   "second press",
+   "floor-standing machine",
+   "cabinet",
+   "closed box or room",
+   "roof",
+   "door",
+   "finished rounds",
+   "red paint"
   ],
   "separate": [
-   "упаковки патронов `out_boxes`, 3 ступени",
-   "патроны на ленте",
-   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender",
-   "сырьё в бадье"
+   "упаковки патронов `out_boxes`, 3 ступени"
   ],
   "moving": [
    {
+    "node": "turret",
+    "what": "головка поворачивается на четверть"
+   },
+   {
+    "node": "ram",
+    "what": "шток ходит вверх"
+   },
+   {
+    "node": "pulley",
+    "what": "шкив с осью и кривошипом крутится"
+   },
+   {
+    "node": "links",
+    "what": "две тяги идут за кривошипом"
+   },
+   {
+    "node": "push_rod",
+    "what": "толкатель поворачивает головку"
+   },
+   {
+    "node": "drive_belt",
+    "what": "ремень мотора бежит"
+   },
+   {
     "node": "hopper",
-    "what": "воронка трясётся"
+    "what": "воронка трясётся от тяги толкателя"
    },
    {
     "node": "belt",
@@ -3305,7 +3351,7 @@
    },
    {
     "node": "hermo_wheel",
-    "what": "штурвал вращается, дверь неподвижна"
+    "what": "штурвал вращается вокруг оси спереди назад, ригели зажимают головку"
    },
    {
     "node": "skip",
@@ -3325,27 +3371,33 @@
    "skip_high",
    "load"
   ],
-  "conflicts": "Каталог 4.1 называет узел `hatch`, а «Уточнения договора» ниже говорят, что дверь неподвижна и вращается `hermo_wheel`. Взято второе, оно новее. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Рецепт виден: 40 блоков → стены бокса; 20 легированной стали → дверь с рамой, воронка, рельсы; 10 дюраля → обшивка верха и крыша; 4 гермомеханизма → гермодверь со штурвалом. Предложение сверх Каталога: мотор ур. 2 остался и крутит ленту лотка. Вид загрузки утверждён пользователем 2026-12-08. Какая часть стен обшита дюралем, не задано. Ключа `blocks` нет нарочно: он светлый, а в Каталоге бокс тёмный. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета пресса — защитная стенка из блоков: здесь она выросла в закрытый бокс. Бронебойные патроны (что открывает ур. 3) отличаются сердечником из легированной стали («Схема» 11): стойка прутков, как у ур. 2, теперь с тёмными прутками.",
+  "conflicts": "«Каталог» 2.3 называет ур. 3 закрытым боксом с гермодверью, 4.1 даёт узел `hatch`: заменено решением пользователя 2026-12-13, двери и `hatch` нет. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
+  "note": "Рецепт виден: 40 блоков → лишний ряд стенки; 20 легированной стали → прутки, рельсы, кронштейны; 10 дюраля → обшивка стенки и воронка; 4 гермомеханизма → штурвал с рейкой и ригелями, зажимает поворотную головку (так они работают без двери). Загрузка бадьёй — прежнее решение пользователя.",
   "materials": [
+   "blocks",
    "duralumin",
-   "alloy_steel",
+   "wood",
+   "cast_iron",
+   "iron",
    "clean_steel",
-   "yellow_paint",
+   "alloy_steel",
+   "brass",
    "copper",
-   "rubber"
+   "rubber",
+   "lead",
+   "yellow_paint"
   ],
   "views": {
-   "front": "box with the striped door and the very large handwheel in its centre, wide hopper above the middle of the roof, rails slanting from the bottom left up to the hopper with the bucket at their foot, output tray with the copper motor under it at the right, rack of dark rods in front of them",
-   "right": "output tray with the copper motor under it near the viewer, rod rack at the left of them, right wall of the box behind, hopper above the roof, door edge-on at the left, rails hidden behind the box",
-   "back": "plain back wall of the box, hopper above the roof, output tray and motor at the left, rails slanting from the bottom right up to the hopper with the bucket at their foot",
-   "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising in front of the plain left wall to the hopper, door edge-on at the right, tray and motor hidden"
+   "front": "duralumin topped wall, hopper over the turret press, rails slanting up from the left, conveyor and axle to the right, motor and rack at the right",
+   "right": "rod rack, motor, belt and pulley in front of the right wing, hopper high above",
+   "back": "only the wall with duralumin on top",
+   "left": "left wing edge-on, rails and bucket behind the bench end"
   },
-  "function_en": "Raw material is loaded into the skip bucket on the ground at the left; the winch at the foot of the rails pulls it up by the cable over the pulley at the top, the rails rest on a bracket on the box edge, and at the bend the bucket tips with its lip 0.2 to 0.3 m over the hopper rim. Inside the closed box the press makes rounds; the motor under the tray drives its conveyor through one belt, and finished boxes come out at the right. The blast door stays closed; its handwheel spins while the press works. The hero stands at the front of the box right of the door. Drawn idle: bucket at the foot, hopper empty, tray empty.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Box: 1.2 to 3.4 m from the left end, 0.9 m behind the front edge to the back edge, roof at 2.1 m; blocks below 1.05 m, riveted duralumin above and on the roof. Blast door: middle of the box front, 1.0 m wide, 1.9 m tall, handwheel at 1.0 m. Hopper: on the roof centre, 1.4 m square (1.6 to 3.0 m from the left end), rim at 3.0 m. Rails: 1.8 m behind the front edge, from the ground 0.1 m from the left end steeply up to the right, resting on a bracket on the top left edge of the box at 2.2 m, top bent toward the hopper and ending 0.15 m outside its left rim; winch on the ground at their foot, pulley at the top; bucket at the foot. Tray: on the right wall of the box, 3.4 to 4.0 m from the left end, 1.3 to 2.1 m behind the front edge, at 0.95 m, conveyor running out of the box to the right. Motor: on the ground under the tray, axis front to back; belt up the front side of the tray to its end roller. Rod rack: 3.45 to 3.95 m from the left end, 0.3 to 0.8 m behind the front edge, rods up to 1.6 m. The hero stands in front of the box between the door and the rack.",
-  "iso_en": "The dark block-and-duralumin box with the striped blast door facing the camera, the steep rails with the bucket at its left up to the big roof hopper, the output tray and copper motor on its right side, the rack of dark alloy steel rods in front of them.",
-  "fix_ru": "Лебёдка висела в воздухе на верху рельсов, а сами рельсы ничем не держались и кончались у края воронки — бадья не опрокинулась бы в неё. Стало: лебёдка на земле у подножия, шкив наверху, рельсы опираются на кронштейн на верхнем крае бокса, верх загнут к воронке и кончается в 0,15 м снаружи её края (как у smelter_3). Ось мотора и ремень лотка согласованы. Герой у фасада справа от двери: дверь не открывается, крутится только штурвал.",
-  "check_en": "closed block box with the riveted upper half, striped blast door closed with the big handwheel; hopper on the roof centre; rails from the left ground up over a bracket on the box edge, top bent over and ending just outside the hopper rim; winch on the ground at the foot of the rails, pulley at the top; tray out of the right wall with the motor under it and one belt; rack of exactly twelve dark rods at the front right."
+  "function_en": "Raw material goes into the bucket on the ground at the left; the winch pulls it up the rails and it tips into the hopper; the tube feeds the turret, the shaken hopper does not jam. The motor turns the same axle: the crank drives the ram, the push rod turns the turret, the thin belt drives the output conveyor, and finished rounds ride to the right end of the bench. The handwheel locks the turret for the hard armour-piercing rounds. Drawn idle: bucket at the foot, tray empty",
+  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Back wall: 0.6 m thick, 2.7 m high; wings 2.0 m high coming 0.45 m forward. Bench: 0.5 to 3.5 m from the left end, 1.0 to 1.65 m behind the front edge, top at 0.95 m. Press: centre 2.0 m from the left end. Hopper: above the press, rim at 3.0 m. Rails: 1.8 m behind the front edge, from the ground 0.45 m from the left end up to the hopper. Output tray: 2.4 to 3.4 m from the left end. Big pulley 3.7 m from the left end, motor below it. Rod rack: front right corner",
+  "iso_en": "The same press, bench, boxes, pulley and motor in the same places; added are the hopper over the press with its tube, the conveyor under the axle, the striped handwheel on the frame, the bucket rails at the left and duralumin on the wall.",
+  "fix_ru": "Перерисовка 2026-12-13: прежняя картинка была закрытым боксом. Теперь это пресс ур. 2 с добавками.",
+  "check_en": "the bench, boxes, press, turret with four dies, pulley and motor are where they were; the hopper tube reaches the turret; the rails end at the hopper rim; the conveyor has its own thin belt to the axle; there is no room, box or door around the press"
  },
  {
   "id": "ammo_press_4",
@@ -3355,9 +3407,9 @@
   "source": [
    "«Каталог» 2.3, таблица патронного пресса, строка 4",
    "«Каталог» 4.1: `bowl`, `chute`; «Уточнения договора…»: `rounds` внутри `chute`",
-   "Решение пользователя 2026-12-07 о загрузке у земли, вид утверждён 2026-12-08: бадья на рельсах с лебёдкой, как у плавилен 2 и 3",
+   "Решение пользователя 2026-12-07 о загрузке у земли, вид утверждён 2026-12-08: бадья на рельсах с лебёдкой",
    "«Схема» 4: цена этого уровня",
-   "Решение пользователя 2026-12-08: новый уровень — тот же станок, но заметно лучше (ПРАВИЛА, п. 4)"
+   "Решение пользователя 2026-12-13 (пульт): это та же вещь, что ур. 1; каждый уровень добавляет видимое на прошлый; не комнаты и не шкафы"
   ],
   "family": "military",
   "kind": "building",
@@ -3366,61 +3418,86 @@
    2.7,
    3.2
   ],
-  "summary_ru": "Военный автомат снаряжения на месте бокса: бронированный титановый шкаф с вырезами облегчения, сверху очень широкая чаша вибробункера со спиральной дорожкой. Слева прежняя бадья на рельсах.",
-  "what_en": "Military automatic ammunition loading machine with a very wide feeder bowl, idle and empty",
+  "summary_ru": "Тот же пресс в военном исполнении: стенка из тёмных блоков, бока станины в угловатой титановой броне, вместо воронки круглый вибробункер со спиральной дорожкой и жёлобом, прутки из вольфрама.",
+  "what_en": "The same automatic turret press on its workbench, upgraded with a round vibrating feeder bowl and angular titanium armour, in front of the same wall now of dark blocks, idle",
   "parts": [
-   "KEPT: left side, middle of the depth: two parallel straight dark alloy steel rails from the ground at the left edge, slanting steeply up to the right, resting on one short bracket on the top left edge of the cabinet, their top bent over toward the bowl and ending just outside its left rim; one empty steel loading bucket standing on the rails at their foot; one small winch on the ground at their foot, one pulley at their top end, one steel cable from the winch up over the pulley and down along the rails to the bucket",
-   "KEPT: the blast wall of the old box: one thick straight wall of large dark grey concrete blocks with visible joints along the whole back edge, as high as the cabinet top, plain back",
-   "IMPROVED: the closed box in its old place, now one wide armoured cabinet of smooth dark titanium with a bluish-violet sheen and big slanted edges, standing in front of the blast wall; right side and left side of it: exactly three equal large weight-saving cut-outs on each",
-   "IMPROVED: bottom: one thick graphite-dark alloy steel plinth all around the cabinet",
-   "NEW: top centre of the cabinet, in the old place of the hopper: one very wide round alloy steel feeder bowl with one spiral track inside, empty, standing on the cabinet top",
-   "NEW: front of the cabinet, right under the bowl: one narrow outlet slot; from it one wide sloping metal chute down along the cabinet front to the right, empty",
-   "NEW: front left of the cabinet, at eye height: one row of exactly four cold white indicator lamps, unlit",
-   "NEW: front left corner, on the ground: one upright iron rack with exactly twelve long almost black tungsten rods standing in it, for the tungsten cores"
+   "IMPROVED: the thick wall with its two side wings, now of dark grey concrete blocks, keeping the riveted duralumin on top",
+   "KEPT: the wooden workbench; at its left end exactly four small open boxes with large brass cases and dull grey bullets",
+   "IMPROVED: the same O-frame press, its two sides covered with angular warm grey titanium plates with cut-outs, standing on a dark alloy steel plate; the front stays open: ram and turret disc with exactly four dies are seen",
+   "KEPT: push rod, crank and links, the striped handwheel with locking bolts, the long axle, the big pulley, the copper motor below it, the belt",
+   "KEPT: the output tray with its conveyor under the axle",
+   "IMPROVED: the square hopper is now a round titanium vibrating bowl on the same brackets above the press, a spiral track climbing inside it, one black cable from its base to the motor",
+   "NEW: one open titanium chute from the bowl down to the turret with a short row of brass cases in it",
+   "KEPT: at the left the two rails, the bucket and the small winch, the rails ending at the bowl rim",
+   "IMPROVED: the low rack at the front right, now with exactly twelve short almost black tungsten rods"
   ],
-  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The rails take the left third of the width at the ground, the cabinet the right two thirds. The blast wall takes the back 0.15 of the depth and the whole width, as high as the cabinet; the cabinet stands in front of it and takes 0.7 of the depth, its top is at 0.75 of the height. The bowl is the highest point and a bit wider than the cabinet is deep, the top of the rails level with its rim. The chute ends at waist height at the front right.",
+  "proportions": "width : depth : height = 4 : 2.7 : 3.2. The bowl rim is the highest point; the bench top is at 0.3 of the height and takes three quarters of the width. Press, turret, bowl and boxes are oversized.",
   "tones": [
-   "bluish-violet highlights on the titanium",
-   "titanium cabinet, alloy steel plinth and dark grey block wall",
-   "cold white indicator lamps"
+   "warm grey titanium and steel",
+   "dark blocks, alloy steel and tungsten",
+   "brass cases"
   ],
   "wear": "slight",
   "forbid": [
-   "cartridges",
-   "ammo boxes",
-   "blast door",
-   "handwheel",
+   "long hand lever",
+   "second press",
+   "floor-standing machine",
+   "cabinet",
+   "closed box or room",
+   "roof",
+   "door",
+   "finished rounds",
+   "red paint",
    "square hopper",
-   "yellow-black stripes",
-   "glow",
-   "rivets",
-   "copper motor",
-   "ladder",
-   "light concrete blocks",
-   "blocks on the cabinet",
-   "a winch hanging at the top of the rails",
-   "rails ending in the air",
-   "a chute starting at the bowl rim"
+   "armour covering the front of the press"
   ],
   "separate": [
-   "патроны в жёлобе — узел `rounds`",
-   "упаковки патронов `out_boxes`, 3 ступени",
-   "свет индикации",
-   "провод от привода в землю у площадки («Каталог» 1.2, правило 6) — в Blender",
-   "сырьё в бадье"
+   "упаковки патронов `out_boxes`, 3 ступени"
   ],
   "moving": [
    {
+    "node": "turret",
+    "what": "головка поворачивается на четверть"
+   },
+   {
+    "node": "ram",
+    "what": "шток ходит вверх"
+   },
+   {
+    "node": "pulley",
+    "what": "шкив с осью и кривошипом крутится"
+   },
+   {
+    "node": "links",
+    "what": "две тяги идут за кривошипом"
+   },
+   {
+    "node": "push_rod",
+    "what": "толкатель поворачивает головку"
+   },
+   {
+    "node": "drive_belt",
+    "what": "ремень мотора бежит"
+   },
+   {
+    "node": "belt",
+    "what": "лента выдачи бежит"
+   },
+   {
+    "node": "hermo_wheel",
+    "what": "штурвал вращается"
+   },
+   {
     "node": "bowl",
-    "what": "вибробункер дрожит"
+    "what": "вибробункер мелко дрожит и подкручивается вокруг вертикальной оси, привод в основании по кабелю от мотора"
    },
    {
     "node": "chute",
-    "what": "жёлоб, внутри узел `rounds` со сдвигом 0…0,2 м"
+    "what": "жёлоб неподвижен, в нём `rounds` сдвигается по оси на 0…0,2 м и скачком назад"
    },
    {
     "node": "skip",
-    "what": "каретка с бадьёй едет по прямой от `skip_low` к `skip_high`"
+    "what": "каретка с бадьёй едет от `skip_low` к `skip_high`"
    },
    {
     "node": "skip_bucket",
@@ -3436,28 +3513,35 @@
    "skip_high",
    "load"
   ],
-  "decals": [
-   "трафарет оборонного подрядчика на шкафу"
-  ],
-  "conflicts": "Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
-  "note": "Рецепт виден: 20 титанового сплава → шкаф; 10 легированной стали → чаша, цоколь, рельсы. Предложение сверх Каталога: цоколь и чаша из легированной стали. Вид загрузки утверждён пользователем 2026-12-08. Места и число одинаковых деталей, которых нет в документе, выбраны по Каталогу 1.2, правило 5: высокое сзади, рабочее спереди, правый передний угол доступен герою. Решение пользователя 2026-12-08 (сначала для верстака, теперь для всех станций): у станции есть примета, которая проходит через все уровни и растёт; новое на уровне показывает то, что он открывает («Схема» 4). Примета пресса — защитная стенка из блоков: ур. 1 — стенка, ур. 2 — с крыльями, ур. 3 — бокс; на ур. 4 от бокса осталась толстая задняя стена, шкаф стоит перед ней (без неё примета пропадала). Вольфрамовые патроны (что открывает ур. 4) — стойка почти чёрных вольфрамовых прутков, как стальных у ур. 2 и легированных у ур. 3.",
+  "decals": "трафарет оборонного подрядчика на боковой броневой плите станины",
+  "conflicts": "«Каталог» 2.3 называет ур. 4 бронированным шкафом: заменено решением пользователя 2026-12-13, броня только на боках станины. Площадка 4 × 3 м из Каталога, в «Камера и сетка» 2.4 этой постройки нет. По тому же правилу округления выходит 3 × 2 клетки (4,5 × 3 м), как у камнерезки; модель входит с отступом.",
+  "note": "Рецепт виден: 20 титанового сплава → броня боков, чаша, жёлоб; 10 легированной стали → опорная плита под прессом. Вольфрамовые прутки — то, что открывает уровень («Схема» 4 и 11).",
   "materials": [
    "titanium",
-   "alloy_steel",
+   "duralumin",
+   "wood",
+   "cast_iron",
    "clean_steel",
-   "glass"
+   "alloy_steel",
+   "tungsten",
+   "brass",
+   "copper",
+   "rubber",
+   "cable",
+   "lead",
+   "yellow_paint"
   ],
   "views": {
-   "front": "dark titanium cabinet at the right with the very wide bowl on top, chute sloping from the bowl down to the right, row of four lamps at the left of the cabinet front, rails slanting from the bottom left up to the bowl with the bucket at their foot, rack of black rods in front of them, dark block wall behind across the full width",
-   "right": "right side of the cabinet with three large cut-outs, bowl on top, chute edge-on at the left, rails hidden behind the cabinet",
-   "back": "plain dark block wall across the full width, very wide bowl above it at the right, rails rising from the bottom right up to the bowl above the wall",
-   "left": "bucket near the viewer at the foot of the two rails in the middle, rails rising to the bowl in front of the left side of the cabinet with three cut-outs, chute edge-on at the right, block wall edge-on at the left edge, rod rack near the viewer at the right"
+   "front": "dark wall, round bowl over the armoured press, chute down to the turret, rails from the left, conveyor, axle and motor to the right",
+   "right": "rod rack, motor, belt and pulley in front of the right wing, bowl high above",
+   "back": "only the dark wall with duralumin on top",
+   "left": "left wing edge-on, rails and bucket behind the bench end"
   },
-  "function_en": "Components are loaded into the skip bucket on the ground at the left; the winch at the foot of the rails pulls it up by the cable over the pulley at the top, the rails rest on a bracket on the cabinet edge, and at the bend the bucket tips with its lip 0.2 to 0.3 m over the bowl rim. The bowl vibrates the components along its spiral track down into the cabinet; finished rounds leave the cabinet through the outlet slot under the bowl and slide down the chute to the front right, where the hero takes them. The block wall behind still shields the shelter from the powder; tungsten for the cores stands in the rod rack at the front left. Drawn idle: bucket at the foot, bowl and chute empty, lamps unlit.",
-  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Blast wall: dark grey blocks along the whole back edge, 0.4 m thick, 2.4 m high. Cabinet: 1.35 m from the left end to the right end, from 0.4 m behind the front edge to the blast wall at 2.3 m, top at 2.4 m, on a plinth 0.15 m high all around; three cut-outs in each side wall. Bowl: on the cabinet top in the middle, 2.3 m across (about 1.5 to 3.8 m from the left end), overhanging its front and back a little, rim at 3.2 m. Rails: in the middle of the depth, from the ground 0.1 m from the left end steeply up to the right, resting on a bracket on the top left edge of the cabinet at 2.5 m, top bent toward the bowl and ending 0.15 m outside its left rim; winch on the ground at their foot, pulley at the top; bucket at the foot. Outlet slot: on the cabinet front under the bowl at 2.2 m. Chute: from the slot down along the cabinet front to the right, its end at 0.95 m at the front right corner. Lamps: four in a row on the front of the cabinet at 1.6 m, 1.5 to 2.1 m from the left end, clear of the chute. Rod rack: front left corner, 0.2 to 0.8 m from the left end, 0.2 to 0.7 m behind the front edge, rods up to 1.6 m, clear of the rails. The hero stands at the end of the chute.",
-  "iso_en": "The violet-sheened titanium cabinet with the very wide feeder bowl on top, the steep rails with the bucket at its left, the chute running down its front to the right, the dark block wall behind along the whole back, the rack of black rods at the front left; cut-outs visible on the right side.",
-  "fix_ru": "Как у ур. 3: лебёдка висела на верху рельсов, рельсы без опоры и кончались у края чаши. Стало: лебёдка на земле, шкив наверху, кронштейн на краю шкафа, загиб над чашей с вылетом бадьи 0,2–0,3 м. Жёлоб шёл прямо из чаши — по нему текли бы детали, а не патроны: теперь он начинается из окна выдачи в фасаде шкафа под чашей.",
-  "check_en": "rails from the left ground up over a bracket on the cabinet edge, top bent over and ending just outside the bowl rim; winch on the ground at the foot of the rails, pulley at the top; wide bowl with a spiral track on the cabinet top; chute starting at an outlet slot in the cabinet front, ending at waist height at the front right; exactly four lamps; rack of exactly twelve black rods at the front left; dark block wall along the whole back."
+  "function_en": "Raw material rides up in the bucket and tips into the vibrating bowl; the cases climb the spiral track and slide down the chute into the turret. The motor turns the axle: the crank drives the ram, the push rod turns the turret, the thin belt drives the output conveyor to the right end of the bench. Drawn idle: bucket at the foot, tray empty, a few cases waiting in the chute",
+  "layout_en": "Footprint 4.0 m left to right by 2.7 m front to back. Back wall: 0.6 m thick, 2.7 m high; wings 2.0 m high coming 0.45 m forward. Bench: 0.5 to 3.5 m from the left end, 1.0 to 1.65 m behind the front edge, top at 0.95 m. Press: centre 2.0 m from the left end. Bowl: above the press, rim at 3.2 m. Rails: 1.8 m behind the front edge, from the ground 0.45 m from the left end up to the bowl. Output tray: 2.4 to 3.4 m from the left end. Big pulley 3.7 m from the left end, motor below it. Rod rack: front right corner",
+  "iso_en": "The same press, bench, boxes, conveyor, pulley, motor and rails in the same places; the press wears angular titanium side armour, a round spiral bowl and chute stand above it, the wall is dark.",
+  "fix_ru": "Перерисовка 2026-12-13: прежняя картинка была отдельным шкафом. Теперь это пресс ур. 3 с добавками.",
+  "check_en": "the bench, boxes, press, pulley and motor are where they were; the bowl has a spiral track and the chute reaches the turret; the front of the press is open; there is no cabinet or room around it"
  },
  {
   "id": "kitchen",
