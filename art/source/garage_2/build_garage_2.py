@@ -1,20 +1,17 @@
 # Гараж ур. 2 — garage_2 (Каталог 2.5): арочный ангар из гофрированного дюраля для вездехода, эпоха «ладно».
 # Образец — сборный арочный ангар (Quonset / советский арочный склад): бетонный цоколь 1 м, над ним арка из
 # гофрированного дюраля с полными плечами (суперэллипс), листы внахлёст — у каждого свой тон, потёки от конька; снаружи —
-# шесть стальных арок-рёбер с окалиной; торцы — дюраль с вертикальным гофром и окантовкой арки. Запоминающаяся деталь —
-# заплата на скате из белой панели корпорации с остатком янтарной полосы.
+# шесть стальных арок-рёбер с окалиной; торцы — дюраль с вертикальным гофром и окантовкой арки.
 # На фасаде — рулонные ворота: оцинкованный короб вала, направляющие с жёлто-чёрной разметкой у земли, полотно из
-# ламелей (геометрией). Через фасад над коробом наружу выходит жёлтая кран-балка (двутавр, акцент) с электроталью;
-# её вылет держат две тяги от конька. Справа у фасада — стойка силовых модулей под козырьком (рецепт: 4 силовых
-# модуля — жёлтые корпуса с чёрными полосами, две ручки, клеммы, холодный белый индикатор, Каталог 3.7): внутри
-# её не видно, поэтому она снаружи. На коньке — турбодефлектор. Сзади — окно и дверь. Бетонная площадка с колеёй.
+# ламелей (геометрией). Внутри — жёлтая кран-балка с электроталью и стойка силовых модулей у задней стены справа
+# (рецепт: 4 модуля). Справа у фасада — тракторная шина. Окон, дверей и труб на крыше нет (запреты записи).
 # Площадка (Предложение Каталога) 8 × 10 м → 5 × 7 клеток (7,5 × 10,5 м), как у garage_1. Фасад — юг (−Y).
 # Проём ворот в свету 4,60 м в ширину и 4,50 м в высоту от пола (пол и площадка 0,10 м; Каталог 2.5: не ниже 4,35 м):
 # вездеход 4,12 м по колёсам и 4,24 м по экранированию со сложенными мачтами (Каталог 3.10) проходит с запасом 0,24 м
 # с боков и 0,26 м сверху; внутри (7,8 м в длину) он стоит на veh_slot целиком, до полотна и стены по 0,25 м.
 # Круг качества 2026-12-07: K.hq() + K2.install_hq() + плитки PAL_P2_T (оцинковка, прокат с окалиной, литой бетон,
 # бетон с масляными пятнами, белая порошковая краска); круглое 64 (мелочь 32/16); выгрузка 2048/1024.
-# Тона: светлый дюраль / тёмные рёбра, полотно ворот, проём / жёлтая кран-балка и модули. Высота 6 м (дефлектор 6,6).
+# Тона: светлый дюраль / тёмные рёбра, полотно ворот, проём / жёлтая кран-балка и модули. Высота 6 м.
 # Подвижное: door_roll (полотно ворот; точка у вала: открыть — масштаб по Z к 0 или сдвиг вверх в короб),
 # crane (тележка с талью; «идёт работа» — ход по Y от −0,45 до +0,45 от места сборки, над площадкой) → crane_hook
 # (канат, блок и крюк; ПОЗА ПО УМОЛЧАНИЮ — поднят, низ крюка 4,64 м над землёй, выезд вездехода свободен;
@@ -61,26 +58,6 @@ def floor_lines(xs, y0, y1, w=0.1, col='#D9A92A'):
     return K2.chain(*[C.paint_rect('x', 'y', x - w / 2, x + w / 2, y0, y1, col, 0.9, wear=0.7, seed=x) for x in xs])
 
 
-def vanes(cx, cy, n=24, amt=0.5):
-    """лопасти турбодефлектора: светлые и тёмные доли по кругу, закрученные по высоте"""
-    def ex(nt, p, n_, c):
-        x, y, z = sepxyz(nt, p)
-        a = fm(nt, 'ARCTAN2', fm(nt, 'SUBTRACT', y, cy), fm(nt, 'SUBTRACT', x, cx))
-        s = fm(nt, 'FRACT', fm(nt, 'ADD', 20.0, fm(nt, 'ADD', fm(nt, 'MULTIPLY', a, n / (2 * math.pi)), fm(nt, 'MULTIPLY', z, 2.0))))
-        k = fm(nt, 'MULTIPLY', maprange(nt, s, 0.55, 0.95, 0.0, amt),
-               fm(nt, 'MULTIPLY', maprange(nt, z, PZ + HA + 0.2, PZ + HA + 0.24, 0.0, 1.0), maprange(nt, z, PZ + HA + 0.5, PZ + HA + 0.54, 1.0, 0.0)))
-        return mixc(nt, k, c, hx('#3A4046'))
-    return ex
-
-
-def logo_panel(nt, p, n, c):
-    """заплата: остаток янтарной полосы корпорации вдоль листа, выгоревшей и стёртой"""
-    z = sepxyz(nt, p)[2]
-    k = fm(nt, 'MULTIPLY', maprange(nt, z, 4.62, 4.63, 0.0, 1.0), maprange(nt, z, 4.86, 4.87, 1.0, 0.0))
-    k = fm(nt, 'MULTIPLY', k, maprange(nt, noise(nt, p, 2.6, 2.0, (4.0, 8.0, 1.0)), 0.46, 0.56, 0.85, 0.15))
-    return mixc(nt, k, c, hx('#E39A2C'))
-
-
 # ---------- палитра модели ----------
 K.PAL['dural'] = ('tin_plate', '#C2C7CB', 0.12, 2.8, dict(under='#A2A8AC', fade='#D4D8DA'), dict(contrast=0.3))
 K.PAL['steel_mr'] = ('steel_millscale', '#4E565E', 0.3, 1.4, dict(under='#5A4636', fade='#5E6870'), dict(contrast=0.7, bump=0.1))
@@ -103,7 +80,6 @@ m['wall'] = K2.mat_x('dural', name='B_dural_wall', dirt=0.5, fade=0.3, z=(1.0, 1
                      extra=K2.chain(C.corr('x', 0.16, 0.1), C.sheet_tint('x', 1.12, off=0.2, lo=0.9, hi=1.05, seam=0.03),
                                     C.drips(5.4, 2.6, col='#8C857A', amt=0.25, scale=1.8, thr=0.52, seed=4.0)))
 C.add_bump(m['wall'], C.corr_h('x', 0.16), 2.6)
-m['patch'] = K2.mat_x('white_pc', name='B_patch_white', dirt=0.0, fade=0.5, edge_thr=0.5, extra=logo_panel)
 m['rib'] = K2.mat_x('steel_mr', name='B_rib_steel', dirt=0.5, z=(1.0, 1.6), extra=K2.sheen('#9AA4AE', 0.25, 0.75, 0.97))
 m['steel_x'] = K2.mat_x('steel_mr', name='B_steel_x', dirt=0.4, spec=dict(along='X'))
 m['steel_z'] = K2.mat_x('steel_mz', name='B_steel_z', dirt=0.5)
@@ -118,7 +94,6 @@ m['floor'] = K2.mat_x('floor_o', name='B_floor_oily', dirt=0.0, fade=0.0,
 m['curtain'] = K2.mat_x('zinc_d', name='B_zinc_curtain', dirt=0.55, z=(0.0, 0.6),
                         extra=K2.chain(C.drips(4.6, 2.2, col='#5E6268', amt=0.3, scale=1.6, seed=7.0), K2.sheen('#C8CED2', 0.15, 0.8, 0.97)))
 m['zinc'] = K2.mat_x('zinc', name='B_zinc', dirt=0.2, extra=K2.sheen('#F0F3F5', 0.25, 0.78, 0.97))
-m['vent'] = K2.mat_x('zinc', name='B_zinc_vent', dirt=0.0, extra=vanes(0.0, 3.0))
 m['yellow'] = K2.mat_x('yellow', name='B_crane_yellow', dirt=0.0, fade=0.35, edge_thr=0.6)
 m['mod_y'] = K2.mat_x('hz_y', name='B_module_yellow', dirt=0.3, fade=0.3)
 m['hoist'] = K2.mat_x('hz_y', name='B_hoist_yellow', dirt=0.0, fade=0.2,                          # рёбра мотора тали — в текстуре
@@ -232,13 +207,6 @@ B.add('shell_inner', K.merge(strip(YF + 0.02, YB - 0.02, d=-0.05, flip=True, t0=
 B.add('arch_ribs', K.merge(*[arch_sweep(y, 0.0, 0.11, 0.12, n=32) for y in RIBS]), m['rib'])
 B.add('arch_trim', K.merge(arch_sweep(YF - 0.03, -0.07, 0.05, 0.08, n=48), arch_sweep(YB + 0.06, -0.07, 0.05, 0.08, n=48)), m['rib'])
 B.add('rib_feet', K.merge(*[K.box((0.2, 0.26, 0.07), (s * (A + 0.02), y, PZ + 0.065)) for y in RIBS for s in (-1, 1)]), m['steel_x'], 'Details')
-# заплата из белой панели корпорации на восточном скате, заклёпки по краю
-PY0, PY1, PT0, PT1 = RIBS[2] + 0.12, RIBS[3] - 0.18, 0.655, 0.775
-B.add('patch', strip(PY0, PY1, d=0.022, n=8, t0=PT0, t1=PT1), m['patch'], noocc=1)
-PM, PL = (PY0 + PY1) / 2, PY1 - PY0
-B.add('patch_edge', K.merge(*[arch_sweep(y, 0.0, 0.04, 0.055, n=8, t0=PT0, t1=PT1) for y in (PY0, PY1)],
-                            *[arch_sweep(PM, 0.0, 0.04, PL + 0.055, n=1, t0=t - 0.004, t1=t + 0.004) for t in (PT0, PT1)]), m['rib'], 'Details')
-
 # ---------- торцы ----------
 B.add('front_wall', end_wall(YF, door=(DX + 0.12, DZ + 0.05), normal=-1), m['wall'], noocc=1)
 B.add('back_wall', end_wall(YB + 0.04, normal=1), m['wall'], noocc=1)
@@ -330,16 +298,8 @@ hook = IT.bm_sweep([Vector((x, CY, HB - 0.36 + z)) for x, z in ((0, 0.24), (0, 0
                    [0.02, 0.022, 0.026, 0.028, 0.028, 0.022, 0.008], seg=12, up=(0, 1, 0))
 B.add('crane_hook', hook, m['graphite'], 'crane_hook')
 
-# ---------- турбодефлектор на коньке ----------
-VY = 3.0
-B.add('roof_vent', K2.lathe_at([(0.2, 0.0), (0.2, 0.16), (0.14, 0.18), (0.14, 0.22), (0.24, 0.28), (0.29, 0.38), (0.26, 0.5), (0.14, 0.58), (0.0, 0.6)],
-                               (0, VY, PZ + HA - 0.03), 24), m['vent'], nocull=1)
-
-# ---------- стойка силовых модулей под козырьком (восток у фасада) ----------
-MX, MY = -3.2, YF - 0.62                          # слева от ворот: справа — шина
-B.add('mod_canopy', K.merge(*[K.box((0.06, 0.06, 2.2), (MX + dx, MY - 0.42, 1.1)) for dx in (-0.46, 0.46)],
-                            *[K.box((0.06, 0.9, 0.06), (MX + dx, MY + 0.03, 2.2)) for dx in (-0.46, 0.46)]), m['steel_z'])
-B.add('mod_canopy_sheet', K.box((1.1, 1.08, 0.03), (MX, MY + 0.05, 2.29), rot=(6, 0, 0), r=0.008), m['zinc'])
+# ---------- стойка силовых модулей: внутри у задней стены справа (повторная приёмка 2026-12-13) ----------
+MX, MY = 2.3, YB - 0.45
 B.add('mod_rack', K.merge(*[K.box((0.88, 0.56, 0.04), (MX, MY, z)) for z in (0.12, 0.84)],
                           *[K.box((0.05, 0.05, 1.45), (MX + dx, MY + dy, 0.72)) for dx in (-0.43, 0.43) for dy in (-0.27, 0.27)]), m['steel_z'])
 mods, strp, hand, term, lights = [], [], [], [], []
@@ -358,7 +318,7 @@ B.add('module_stripes', K.merge(*strp), m['hz_k'], 'Details')
 B.add('module_handles', K.merge(*hand), m['graphite'], 'Details')
 B.add('module_terminals', K.merge(*term), m['steel_x'], 'Details')
 B.add('module_lights', K.merge(*lights), m['mod'], 'Details')
-B.add('mod_cable', C.rtube(K2.spline([(MX - 0.1, MY + 0.2, 1.3), (MX - 0.1, MY + 0.42, 1.7), (MX - 0.1, YF - 0.04, 1.85), (MX - 0.1, YF + 0.06, 1.8)], 4), 0.035, 10),
+B.add('mod_cable', C.rtube(K2.spline([(MX - 0.1, MY + 0.2, 1.3), (MX - 0.1, MY + 0.36, 1.7), (MX - 0.1, YB - 0.06, 1.9), (MX - 0.1, YB - 0.06, 3.0)], 4), 0.035, 10),
       m['rubber'], 'Details')
 
 # ---------- внутри у западной стены: верстак с ящиками и запас канистр (видно при поднятых воротах) ----------
@@ -388,6 +348,16 @@ B.empty('veh_slot', (0.0, 1.0, 0.1), (0, 0, 0))
 B.empty('use', (2.45, -4.45, 0), K.FACE_N)          # вне полосы выезда вездехода (±2,06)
 B.empty('bubble', (0.0, 1.0, 6.9))
 B.empty('ready', (-2.95, YF - 0.75, 2.6))
+
+# высота по записи 6 м: без дефлектора верх — арочные рёбра 6,11 м; сжимаем всё по Z (проём остаётся 4,42 м ≥ 4,35)
+KZ = 6.0 / (PZ + HA + 0.11)
+_S = Matrix.Diagonal((1.0, 1.0, KZ, 1.0))
+for _o in bpy.data.objects:
+    _o.location.z *= KZ
+    _o.matrix_parent_inverse = _S @ _o.matrix_parent_inverse @ _S.inverted()
+    if _o.type == 'MESH':
+        _o.data.transform(_S)
+bpy.context.view_layer.update()
 
 print('DOOR_CLEAR', 2 * DX, DZ - 0.1, 'ARCH_X_AT_HOOD', round(arch_x(HZ), 3), 'HOOD', DX + 0.23)
 C.finish(B, os.path.join(HERE, 'garage_2.blend'))

@@ -1,5 +1,5 @@
 """Вездеход: модель Tripo → узлы и достройки по разбору 2026-12-13.
-Вход art/concept/tripo/veh_rover/veh_rover.glb (finish.py), клетка экранирования — из прежней выгрузки; повторяемо.
+Вход art/concept/tripo/veh_rover/veh_rover.glb (finish.py), точки — из прежней выгрузки; повторяемо.
 Запуск: art/source/lib/brun.sh art/source/tripo/veh_rover_fix.py
 """
 import bpy, bmesh, math, os, sys, tempfile
@@ -37,44 +37,26 @@ def obj(part, name, at, parent):
     return o
 
 
-# --- прежняя выгрузка: пустышки и клетка экранирования ---------------------
+# --- прежняя выгрузка: только пустышки ---------------------------------------
+# Клетка экранирования и мачты убраны (повторная приёмка 2026-12-13: в forbid записи «copper mesh cage», «masts»).
 OLD_REV = 'b07a6ea'
 
 
-def old_parts():
+def old_points():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     tmp = tempfile.mkdtemp()
     bpy.ops.import_scene.gltf(filepath=pinned(OLD_REV, 'art/export/veh_rover.glb', os.path.join(tmp, 'old.glb')))
     bpy.context.view_layer.update()
-    pts, meshes, px = {}, {}, {}
+    pts = {}
     for o in bpy.context.scene.objects:
         name = o.name.split('.', 1)[-1]
         if o.type == 'EMPTY' and name in ('enter_l', 'enter_r', 'exhaust', 'fx_dust_l', 'fx_dust_r', 'light_bar',
                                           'light_l', 'light_r', 'seat', 'seat_2', 'trunk', 'use'):
             pts[name] = o.matrix_world.copy()
-        if name not in ('shield', 'mast_l', 'mast_r'):
-            continue
-        me, M = o.data, o.matrix_world
-        faces = []
-        uv = me.uv_layers.active.data
-        for f in me.polygons:
-            mat = me.materials[f.material_index]
-            img = next((n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image
-                        and n.outputs['Color'].links), None)
-            col = (0.6, 0.4, 0.25)
-            if img:
-                if img.name not in px:
-                    px[img.name] = (img.size[0], img.size[1], img.pixels[:])
-                w, h, data = px[img.name]
-                c = sum((uv[i].uv for i in f.loop_indices), Vector((0, 0))) / f.loop_total
-                k = (int(c.y % 1 * (h - 1)) * w + int(c.x % 1 * (w - 1))) * 4
-                col = data[k:k + 3]
-            faces.append(([M @ me.vertices[i].co for i in f.vertices], col))
-        meshes[name] = (faces, M.translation.copy())
-    return pts, meshes
+    return pts
 
 
-POINTS, OLD = old_parts()
+POINTS = old_points()
 
 # --- кузов ---------------------------------------------------------------
 loaded = N.load(K)
@@ -147,7 +129,7 @@ if os.environ.get('ROVER_STAGE') == 'body':
 
 # --- подрезка низа и колёсных ниш ----------------------------------------
 R = 1.12
-HUBS = {'fl': (-1.52, -2.6), 'fr': (1.52, -2.6), 'rl': (-1.52, 2.5), 'rr': (1.52, 2.5)}
+HUBS = {'fl': (-1.52, -2.68), 'fr': (1.52, -2.68), 'rl': (-1.52, 2.64), 'rr': (1.52, 2.64)}
 bisect(body, 2, 1.9, (-3, 3, -4, 4, 1.4, 2.4))
 
 
@@ -333,65 +315,6 @@ p.box((0, -3.02, 1.4), (0.5, 0.26, 0.34), iron, bevel=0.05)
 m = p.build(objs, f'{K}.steer_box')
 adopt(m, base)
 
-# --- экранирование (состояние, включает игра) -------------------------------
-copper = steel('rover_copper', (0.72, 0.46, 0.30))
-gold = steel('rover_gold', (0.86, 0.68, 0.30))
-silver = steel('rover_silver', (0.74, 0.74, 0.76))
-coal = steel('rover_coal', (0.20, 0.19, 0.19))
-
-
-def tone(c):
-    r, g, b = c[:3]
-    if r > 0.55 and g > 0.45 and b < g * 0.65:
-        return gold
-    if r > g * 1.18 and r > 0.25:
-        return copper
-    return silver if r > 0.45 else coal
-
-
-def fit_y(y):
-    a, b = (-2.925, -1.105, -0.055, 0.345), (-2.95, -1.9, -0.65, -0.3)
-    i = 0 if y < a[1] else 1 if y < a[2] else 2
-    return b[i] + (y - a[i]) * (b[i + 1] - b[i]) / (a[i + 1] - a[i])
-
-
-def moved(name, v):
-    z = 2.04 + (v.z - 2.04) * 1.3 if name == 'shield' else v.z + 0.66
-    return Vector((v.x * 1.15, fit_y(v.y), z))
-
-
-made = {}
-for name in ('shield', 'mast_l', 'mast_r'):
-    faces, at = OLD[name]
-    p = Part()
-    seen = {}
-    for verts, col in faces:
-        vs = []
-        for v in verts:
-            q = moved(name, v)
-            k = tuple(round(c, 4) for c in q)
-            if k not in seen:
-                seen[k] = p.bm.verts.new(q)
-            vs.append(seen[k])
-        if len(set(vs)) == len(vs) and not p.bm.faces.get(vs):
-            p.face(vs, tone(col))
-    made[name] = obj(p, name, moved(name, at), base if name == 'shield' else made['shield'])
-    mm = made[name].modifiers.new('d', 'DECIMATE')
-    mm.ratio = 0.5 if name != 'shield' else 0.7
-    bpy.context.view_layer.objects.active = made[name]
-    bpy.ops.object.modifier_apply(modifier=mm.name)
-for name, (d, wx, s, y0, y1) in doors.items():
-    p = Part()
-    x = s * (wx + 0.1)
-    for y in (y0 + 0.06, y1 - 0.06):
-        p.box((x, y, (ZD[0] + ZD[1]) / 2), (0.05, 0.09, ZD[1] - ZD[0] - 0.08), copper)
-    for z in (ZD[0] + 0.08, 2.75, ZD[1] - 0.08):
-        p.box((x, (y0 + y1) / 2, z), (0.05, y1 - y0 - 0.1, 0.09), copper)
-    for y in (y0 + 0.06, y1 - 0.06):
-        for z in (ZD[0] + 0.08, ZD[1] - 0.08):
-            p.cyl((x, y, z), (x + s * 0.06, y, z), 0.04, gold, 8)
-    obj(p, 'shield_door_' + name[-1], d.matrix_world.translation, d)
-
 # --- точки ------------------------------------------------------------------
 tail = E('tailgate', (0, BY, TZ[0]), base)
 for name, M in POINTS.items():
@@ -409,6 +332,47 @@ for name, M in POINTS.items():
     loc, rot, sc = M.decompose()
     e.matrix_world = Matrix.LocRotScale(at, rot, sc)
     adopt(e, root)
+
+# --- высота по записи 4,07 без общего масштаба (повторная приёмка 2026-12-13) --------------------------------
+# Без клетки модель была 4,68. Колёса — к записи (диаметр 1,9, ширина прежняя), всё остальное переносится по высоте
+# кусочно: ступица 1,12 → 0,95, низ кузова 1,9 → 1,55, верх арок 2,58 → 2,15, верх модулей 4,68 → 4,07.
+ZMAP = ((0.0, 0.0), (1.12, 0.95), (1.38, 1.17), (1.9, 1.55), (2.58, 2.15), (4.68, 4.07))
+WK = 0.95 / 1.134                                        # 1,134 — радиус колеса по грунтозацепам
+
+
+def zmap(z):
+    for (a0, b0), (a1, b1) in zip(ZMAP, ZMAP[1:]):
+        if z <= a1 or a1 == ZMAP[-1][0]:
+            return b0 + (z - a0) * (b1 - b0) / (a1 - a0)
+
+
+def depth(o):
+    return 0 if o.parent is None else 1 + depth(o.parent)
+
+
+bpy.context.view_layer.update()
+world = {o: o.matrix_world.copy() for o in bpy.context.scene.objects}
+goal = {}
+for o, W in world.items():
+    t = W.translation
+    goal[o] = W.copy()
+    goal[o].translation = Vector((t.x, t.y, zmap(t.z)))
+for o, W in world.items():
+    if o.type != 'MESH':
+        continue
+    wheel_ = o.name.split('.', 1)[-1].startswith('wheel_')
+    c, inv = W.translation, goal[o].inverted()
+    for v in o.data.vertices:
+        q = W @ v.co
+        if wheel_:                                      # круглым остаётся: Y и Z одинаково вокруг оси
+            q = Vector((q.x, c.y + (q.y - c.y) * WK, goal[o].translation.z + (q.z - c.z) * WK))
+        else:
+            q.z = zmap(q.z)
+        v.co = inv @ q
+    o.data.update()
+for o in sorted(world, key=depth):
+    o.matrix_world = goal[o]
+    bpy.context.view_layer.update()
 
 bpy.context.view_layer.update()
 ms = [o for o in bpy.context.scene.objects if o.type == 'MESH']

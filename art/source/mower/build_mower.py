@@ -54,7 +54,7 @@ sc['variant'] = 'wreck' if WRECK else 'mower'
 ROOT = geo.empty('pv.Mower', size=0.3)
 # остов стоит перекошенным (нет переднего левого колеса) — наклон даёт промежуточный узел, корень остаётся на земле
 BASE = geo.empty('pv.Tilt', ROOT, size=0.2) if WRECK else ROOT
-toon.set_space(BASE)          # узоры износа — в координатах корпуса (у остова — вместе с перекосом), не детали
+toon.set_space(BASE)          # узоры износа — в координатах корпуса (у остова — в осях пустышки pv.Tilt), не детали
 
 # ---------- размеры ----------
 DW, DL = 0.70, 0.78            # дека: ширина, длина
@@ -906,7 +906,7 @@ for sx in (-1, 1):                                           # из боково
 part('Straw', straw, M_STRAW, BAGP, 'Bag', uvw=0.35, smooth=False, wnormal=False, keep_bottom=1)
 
 # ---------- ручка: 39°, поперечина шире корпуса — видна при езде от камеры; крепится ниже световой полосы ----------
-HB = dict(y0=0.37, z0=0.16, y1=1.02, z1=rv(0.685, 0.74))   # остов: ручка стоит (приёмка 2026-12-12)
+HB = dict(y0=0.37, z0=0.16, y1=1.02, z1=rv(0.685, 0.866))  # остов: ручка стоит, верх на 0,9 м (без перекоса)
 ang = math.degrees(math.atan2(HB['z1'] - HB['z0'], HB['y1'] - HB['y0']))
 print('HANDLE ANGLE', round(ang, 1))
 KINK = (-0.33, 0.70, HB['z0'] + (0.70 - HB['y0']) * (HB['z1'] - HB['z0']) / (HB['y1'] - HB['y0']) - 0.025)
@@ -1008,7 +1008,7 @@ for (x, y), n in () if WRECK else (((0.185, 0.23), 7), ((-0.23, 0.33), 6), ((0.2
          wnormal=False, keep_bottom=1)
 
 
-# ---------- остов: перекос, потерянные части, трава насквозь, вьюнок ----------
+# ---------- остов: потерянные части, трава насквозь, вьюнок ----------
 def desc(o):
     for c in o.children:
         yield c
@@ -1075,72 +1075,10 @@ def helix(a, b, r, turns, n=36, phase=0.0):
                                 v * math.sin(phase + 2 * math.pi * turns * i / n)) * r for i in range(n + 1)]
 
 
-def _bvh_world(objs):
-    verts, polys = [], []
-    for o in objs:
-        mw, off = o.matrix_world, len(verts)
-        verts += [mw @ v.co for v in o.data.vertices]
-        polys += [[off + i for i in p_.vertices] for p_ in o.data.polygons]
-    return BVHTree.FromPolygons(verts, polys)
-
-
-def place_fallen_wheel(sink=0.006, gap=0.004):
-    """Отвалившееся колесо: почти лежит (плоскость наклонена от вертикали на 60–70°), ступицей вверх-наружу —
-    белая ступица видна игровой камере сверху; приподнятым краем опирается о деку у переднего левого угла,
-    в скруглении угла. Перебираем наклон и место, колесо придвигаем к деке до касания (BVH) и берём самый
-    «лежачий» вариант, который не выходит за пятно 1 × 1,6 м (x ≤ 0,5, не дальше зубьев ножа спереди)."""
-    W = PV['Wheel_FL']
-    wm = [o for o in desc(W) if o.type == 'MESH']
-    obst = [o for o in desc(ROOT) if o.type == 'MESH' and o not in wm and o.get('node') in ('Body', 'Details', 'Head', 'Face', 'MotorCover')
-            and not o.name.startswith(('Vine', 'Leaves', 'Flowers', 'Tuft', 'Wheel_'))]
-    ob = _bvh_world(obst)
-
-    def at(cx):
-        W.location.x = cx
-        bpy.context.view_layer.update()
-        return _bvh_world(wm)
-
-    best = None
-    for phi in (70, 68, 66, 64, 62, 60):       # ось над горизонтом = наклон плоскости колеса от вертикали
-        for cy, az in ((-0.46, -10), (-0.46, 0), (-0.44, -10), (-0.48, -10)):
-            W.rotation_euler = (0, -math.radians(phi), math.radians(az))
-            W.location = (0.45, cy, 0.0)
-            bpy.context.view_layer.update()
-            zmin = min((o.matrix_world @ v.co).z for o in wm for v in o.data.vertices)
-            W.location.z = -zmin - sink
-            lo, hi = 0.0, 0.9
-            if at(lo).overlap(ob) == []:
-                hi = lo
-            for _ in range(22):
-                mid = (lo + hi) / 2
-                if at(mid).overlap(ob):
-                    lo = mid
-                else:
-                    hi = mid
-            at(hi + gap)
-            pts = [o.matrix_world @ v.co for o in wm for v in o.data.vertices]
-            xmax, ymin = max(q.x for q in pts), min(q.y for q in pts)
-            cand = (phi, az, cy, hi + gap, W.location.z, xmax, ymin)
-            print('WHEEL TRY phi %d az %d cy %.2f cx %.3f xmax %.3f ymin %.3f' % (phi, az, cy, hi + gap, xmax, ymin))
-            if xmax <= 0.50 and ymin >= -0.585:     # не дальше переднего края самой машины (зубья ножа)
-                best = cand
-                break
-        if best:
-            break
-    if best is None:
-        best = cand
-    phi, az, cy, cx, cz, xmax, ymin = best
-    W.rotation_euler = (0, -math.radians(phi), math.radians(az))
-    W.location = (cx, cy, cz)
-    bpy.context.view_layer.update()
-    print('WHEEL FALLEN phi', phi, 'az', az, 'loc', tuple(round(v, 3) for v in W.location), 'xmax %.3f ymin %.3f' % (xmax, ymin))
-
-
 if WRECK:
-    # потеряны мешок, выброс; переднее левое колесо отвалилось и прислонено к деке
+    # потеряны мешок и выброс; колёс ровно четыре, все на своих осях (повторная приёмка 2026-12-13: лежащее убрано)
     for o in [o for o in desc(ROOT) if o.type == 'MESH' and o.get('node') == 'Bag']:
         bpy.data.objects.remove(o, do_unlink=True)
-    PV['Wheel_FL'].parent = ROOT          # поставим после перекоса: прислонено к переднему левому углу деки
     for nm in ('Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR', 'Blades'):
         for o in desc(PV[nm]):
             if o.type == 'MESH':
@@ -1150,13 +1088,8 @@ if WRECK:
     # голова поникла и чуть повёрнута, антенна свисла — так остов и выгружается
     PV['HeadPivot'].rotation_euler = (math.radians(24), 0, math.radians(8.6))
     PV['Antenna'].rotation_euler = (Euler(ANT_ROT).to_matrix() @ Matrix.Rotation(math.radians(72), 3, 'X')).to_euler()
-    # перекос: без переднего левого колеса машина легла на этот угол (поворот вокруг диагонали RL–FR) и вросла
-    a = Vector((RW['x'], RW['y'], 0.0)); b = Vector((-FW['x'], FW['y'], 0.0))
-    axis = (b - a).normalized()
-    BASE.matrix_basis = (Matrix.Translation((0, 0, -0.03)) @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(-5.0), 4, axis)
-                         @ Matrix.Translation(-a))
-    bpy.context.view_layer.update()
-    place_fallen_wheel()
+    # перекоса и врастания нет: остов стоит на четырёх колёсах, нож под декой, низ модели на нуле
+
 
 # ---------- пустышки для игры ----------
 if WRECK:
