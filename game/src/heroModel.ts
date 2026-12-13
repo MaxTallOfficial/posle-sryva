@@ -1,5 +1,6 @@
 // Тело героя: девушка или мужчина (art/export/hero_female.glb, hero_male.glb), анимации и предметы в гнёздах.
 // Договор о сетках, костях, гнёздах и клипах — шапка art/source/hero/export_hero.py.
+import { runShare } from './sim/gait';
 import {
   ImportMeshAsync,
   LoadAssetContainerAsync,
@@ -30,7 +31,6 @@ const STRIKE_HEAD: Record<string, number> = { chop_down: 0.3, pick_strike: 0.4, 
 const LANTERN_AT = new Vector3(0, 0.05, 0.075);
 const FADE = 0.14; // переход между клипами, с
 const FADE_MOVE = 0.22; // стойка ↔ бег мягче: шаг не обрывается
-const WALK_BELOW = 2.2; // ниже этой скорости — шаг, выше — бег, между — смесь, м/с
 const LEAN_TURN = 0.035; // наклон в повороте, рад на рад/с
 const LEAN_MAX = 0.12; // не больше ~7°
 
@@ -284,12 +284,12 @@ export class HeroModel {
     // ход: шаг и бег смешиваются по скорости (у цели героиня тормозит — переходит на шаг)
     const sp = this.moving ? speed : 0;
     this.lean.speed += (sp - this.lean.speed) * Math.min(1, dt * 10);
-    const runShare = this.anims.has('walk') ? smooth(Math.min(1, Math.max(0, (this.lean.speed - 1.2) / (WALK_BELOW - 1.2)))) : 1;
+    const running = this.anims.has('walk') ? runShare(this.lean.speed) : 1;
     const target = new Map<string, number>();
     if (this.once) target.set(this.once.name, 1);
     else if (this.moving) {
-      if (runShare > 0) target.set('run', runShare);
-      if (runShare < 1) target.set('walk', 1 - runShare);
+      if (running > 0) target.set('run', running);
+      if (running < 1) target.set('walk', 1 - running);
     } else if (Math.abs(turn) > 1.5 && this.anims.has('walk')) {
       // разворот на месте: переступает, а не скользит на пятках
       target.set('walk', 0.55);

@@ -1,6 +1,7 @@
 // Герой в убежище: ходьба WASD и стрелками (в экранных направлениях, азимут 45° учтён) и тапом или кликом по земле.
 // Постройки обходит: путь ищется по мелкой сетке 0,5 м (A*), потом спрямляется. Сквозь занятые клетки не ходит,
 // за границы участка не выходит. Само тело и анимации — heroModel.ts. Документ: design/Камера и сетка.md, раздел 1.3.
+import { STICK_DEAD, stickPace } from './sim/gait';
 import { Vector3, type Scene, type TransformNode } from '@babylonjs/core';
 
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
@@ -180,10 +181,10 @@ export class Hero {
     let kx = 0, ky = 0;
     if (this.enabled) for (const k of this.keys) { kx += KEYS[k][0]; ky += KEYS[k][1]; }
     const st = this.enabled ? this.stick : null;
-    if (st && !kx && !ky && Math.hypot(st.x, st.y) > 0.15) {
+    if (st && !kx && !ky && Math.hypot(st.x, st.y) > STICK_DEAD) {
       kx = st.x;
       ky = st.y;
-      want *= Math.min(1, Math.hypot(st.x, st.y));
+      want *= stickPace(Math.hypot(st.x, st.y));
     }
     if (kx || ky) {
       // клавиши отменяют поход в точку
