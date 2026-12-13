@@ -32,8 +32,6 @@
 
 body.dev-pc .nx { left: 50%; top: calc(env(safe-area-inset-top, 0px) + 60px * var(--hs, 1)); bottom: auto; transform-origin: 50% 0; max-width: 440px; }
 /* на ПК лента сообщений встаёт под карточку */
-body.dev-pc .jh:has(.nx:not([hidden])) .jh-gain { margin-top: calc(44px * var(--hs, 1)); }
-body.dev-pc .jh:has(.nx.open:not([hidden])) .jh-gain { margin-top: calc(72px * var(--hs, 1)); }
 
 /* ждёт: окно, меню, стройка, участок, работники, гости, «Планшет» и «Сводка», «Цели», реплика; бой прячет весь двор */
 body.cw-open .nx, body.mn-open .nx, body.bb-open .nx, body.pt-open .nx, body.wy-on .nx, body.visiting .nx,

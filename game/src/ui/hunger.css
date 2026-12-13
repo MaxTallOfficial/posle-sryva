@@ -20,16 +20,7 @@
 body.dev-pc .hg kbd { display: inline-block; }
 /* на касании цель не меньше 44 px при любом масштабе HUD */
 body.dev-touch .jh .hh .hg { min-height: calc(44px / var(--hs, 1)); }
-/* плашки добычи не ложатся на плашку сытости */
-body:not(.cw-open) .jh:has(.hg:not([hidden])) .jh-gain {
-  left: calc(env(safe-area-inset-left) + 221px * var(--hs, 1)); right: calc(env(safe-area-inset-right) + 221px * var(--hs, 1));
-}
 .j-gain.j-food svg { flex: none; }
-/* ПК: уведомление о голоде — не по центру (там герой), а под плашкой сытости */
-body.dev-pc:not(.cw-open) .jh.jh:has(.j-food) .jh-gain { top: calc(env(safe-area-inset-top) + 128px * var(--hs, 1)); left: calc(env(safe-area-inset-left) + 24px * var(--hs, 1)); right: auto; margin-top: 0; justify-content: flex-start; }
-body.dev-pc:not(.cw-open) .jh.jh.jh:has(> .hp-hint:not(.out)):has(.j-food) .jh-gain { top: calc(env(safe-area-inset-top) + 168px * var(--hs, 1)); }
-body.dev-pc:not(.cw-open) .jh:has(.j-food) .jh-gain-row { transform-origin: 0 0; }
-
 /* «Сборы»: «Вы голодны» и «Поесть» рядом с рюкзаком */
 .pr-foot { display: flex; align-items: stretch; gap: 24px; }
 .pr-foot .pr-bag { flex: 0 1 392px; }

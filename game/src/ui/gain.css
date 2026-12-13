@@ -1,4 +1,4 @@
-/* Всплывающие плашки добычи (Интерфейс 2.0, макет C_s_gather): под шапкой HUD, ничего не перекрывают (Интерфейс 7.1). */
+/* Всплывающие плашки добычи (Интерфейс 2.0): ничего не перекрывают (Интерфейс 7.1). */
 .jh-gain {
   position: absolute;
   top: calc(max(0px, env(safe-area-inset-top)) + 8px * var(--s));
@@ -7,11 +7,13 @@
   display: flex;
   justify-content: center;
 }
-/* пока на экране шапка двора или стройки (в вылазке двор спрятан через style) — строкой ниже неё */
-body:not(.cw-open) .jh:has(> .hh:not([style*='none'])) .jh-gain { top: calc(max(0px, env(safe-area-inset-top)) + 72px * var(--hs, 1)); }
-/* пока висит подсказка про жесты (help.ts) — ниже неё, чтобы плашки не легли друг на друга */
-body:not(.cw-open) .jh.jh:has(> .hp-hint:not(.out)) .jh-gain { top: calc(max(0px, env(safe-area-inset-top)) + 132px * var(--hs, 1)); }
-/* в ряд, а не столбиком: на телефоне вторая строка легла бы на героя */
+/* двор и стройка: в центре герой и то, что добываешь, — плашки столбиком справа, под колокольчиком */
+body:not(.cw-open) .jh:has(> .hh:not([style*='none'])) .jh-gain {
+  top: calc(max(0px, env(safe-area-inset-top)) + 64px * var(--hs, 1));
+  left: auto; right: calc(env(safe-area-inset-right) + 24px * var(--hs, 1));
+  justify-content: flex-end;
+}
+body:not(.cw-open) .jh:has(> .hh:not([style*='none'])) .jh-gain-row { flex-direction: column; align-items: flex-end; transform-origin: 100% 0; }
 .jh-gain-row {
   flex: none; display: flex; align-items: flex-start; gap: 8px;
   transform: scale(var(--s)); transform-origin: 50% 0;
@@ -28,9 +30,6 @@ body:not(.cw-open) .jh.jh:has(> .hp-hint:not(.out)) .jh-gain { top: calc(max(0px
 .j-gain.num b { white-space: nowrap; }
 .j-gain span { font: 400 max(13px, calc(13px * var(--fk, 1)))/16px var(--ui-font); color: var(--ui-muted); white-space: nowrap; }
 .j-gain span:empty { display: none; }
-
-/* реплика радио занимает это место — плашки ниже неё */
-.jh:has(.tt-radio:not([hidden])) .jh-gain { margin-top: calc(80px * var(--hs, 1)); }
 
 @keyframes jGain { 0% { transform: translateY(-12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .j-gain { animation: none; } }
