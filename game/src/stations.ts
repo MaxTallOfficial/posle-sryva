@@ -222,6 +222,20 @@ export class Stations {
     return true;
   }
 
+  /** Что сделает кнопка действия у постройки: забрать готовое или открыть; null — это не постройка */
+  kindOf(itemId: string): 'take' | 'open' | null {
+    const view = [...this.views.values()].find((v) => v.item.id === itemId);
+    if (!view || view.ghost) return null;
+    const b = this.base.buildings[view.id];
+    return b && Object.keys(b.ready).length ? 'take' : 'open';
+  }
+
+  /** Забрать готовое у постройки под вещью — как нажатие по её бирке */
+  take(itemId: string) {
+    const view = [...this.views.values()].find((v) => v.item.id === itemId);
+    if (view) this.collect(view.id);
+  }
+
   /** Поставить вещь в очередь постройки; у верстака герой работает руками, если стоит рядом */
   enqueue(recipe: RecipeId, count: number): EnqueueResult {
     const res = this.d.save.act({ t: 'enqueue', recipe, count });

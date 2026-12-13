@@ -104,6 +104,11 @@ export class Hero {
     return this.moving;
   }
 
+  /** идёт по пути в точку или доворачивается в конце (клавиши и стик путь отменяют) */
+  get walking() {
+    return this.path.length > 0 || this.facing !== null;
+  }
+
   /** Идти в точку на земле (тап, клик). Если точка занята — к ближайшему свободному месту рядом. */
   walkTo(target: Vector3, onArrive?: () => void, faceAt?: Vector3) {
     if (!this.enabled) return;

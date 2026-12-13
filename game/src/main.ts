@@ -45,7 +45,6 @@ import { createMenu, startHint } from './ui/help';
 import { createSettings } from './ui/settings';
 import { fps, onPrefs, prefs, quality } from './ui/prefs';
 import { createStick } from './ui/stick';
-import { device } from './device';
 import { createOcclusion } from './occlusion';
 import { IsoCamera, ISO } from './camera';
 import { CELL, GridView } from './grid';
@@ -89,6 +88,8 @@ import { createLootWindow } from './ui/lootWindow';
 import { createSortieResults } from './ui/sortieResults';
 import { VisitScene } from './visitScene';
 import { touchPoint } from './ik';
+import { bindAction, action, type ActionKind, type ActionTarget } from './action';
+import { KEEP_EXTRA_M, RANK, pickTarget, type PickCandidate } from './sim/pick.ts';
 import type { Rect } from './hero';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -503,6 +504,7 @@ async function load() {
     kick: (k) => !prefs.calm && iso.kick(k),
     // счётчик обучения ведёт само действие (sim/actions.ts)
     onGather: () => tut?.sync(),
+    holding: () => action.held,
   });
 
   // ---------- участки: закрытые за лентой, карточка с условием открытия ----------
@@ -855,6 +857,7 @@ iso.onTap = (x, y, e) => {
   }
   craft?.close();
   if (yard?.tapMaster(x, y)) return;
+  if (sortie?.active && sortie.tap(x, y, iso.groundAt(x, y))) return;
   const item = placer.itemAt(x, y) ?? (e && e.pointerType !== 'mouse' ? nearTap(x, y) : null);
   if (item) return useItem(item);
   gather?.cancel();
@@ -892,24 +895,83 @@ function useItem(item: Placeable) {
   hero.approach(bodyRect(item, r) ?? r, () => interact(item.id));
 }
 
-/** E: ближайшая к герою вещь, с которой можно взаимодействовать (у неё есть контур), не дальше REACH от её края */
+// ---------- цель кнопки действия и E (design/ТЗ — кнопка действия.md §3.1) ----------
 const REACH = 3;
-function nearestUsable(): Placeable | null {
-  if (!hero) return null;
+interface Usable extends PickCandidate { item: Placeable; kind: ActionKind }
+let targetId: string | null = null;
+/** вещь под курсором мыши */
+let hoverItem: Placeable | null = null;
+
+/** Что кнопка сделает с вещью и каким классом приоритета она идёт */
+function whatFor(id: string): [ActionKind, number] {
+  if (id === 'axe_rusty') return ['pick', RANK.loot];
+  if (id === 'exit') return ['leave', RANK.urgent];
+  const node = gather?.kindOf(id);
+  if (node) return [node, node === 'open' ? RANK.station : RANK.gather];
+  const bed = beds?.kindOf(id);
+  if (bed) return [bed, RANK.bed];
+  return [stations?.kindOf(id) ?? 'open', RANK.station];
+}
+
+/** Вещь как кандидат: с контуром, не косилка, не дальше max от её края */
+function usable(it: Placeable, max: number, goal: Placeable | null): Usable | null {
+  if (!hero || it.id === 'mower' || !it.node.isEnabled()) return null;
   const p = hero.position;
-  let best: Placeable | null = null;
-  let bd = REACH * REACH;
-  for (const it of placer.items) {
-    if (it.id === 'mower' || !it.node.isEnabled() || !outline.idOf(it.node)) continue;
-    const r = placer.rectOf(it);
-    const b = bodyRect(it, r) ?? r;
-    const dx = Math.max(b.x0 - p.x, 0, p.x - b.x1);
-    const dz = Math.max(b.z0 - p.z, 0, p.z - b.z1);
-    const d = dx * dx + dz * dz;
-    if (d < bd) [best, bd] = [it, d];
+  const edgeTo = (b: Rect) => Math.hypot(Math.max(b.x0 - p.x, 0, p.x - b.x1), Math.max(b.z0 - p.z, 0, p.z - b.z1));
+  const r = placer.rectOf(it);
+  // тело не выходит за площадку клеток: дальние отсеиваются без обхода сеток
+  if (edgeTo(r) > max || !outline.idOf(it.node)) return null;
+  const b = bodyRect(it, r) ?? r;
+  const edge = edgeTo(b);
+  if (edge > max) return null;
+  const [kind, rank] = whatFor(it.id);
+  return { id: it.id, item: it, kind, rank: it === goal ? RANK.goal : rank, edge, x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 };
+}
+
+function shelterTarget(): Usable | null {
+  if (!hero) return null;
+  const goal = tut?.targetItem() ?? null;
+  // курсор на вещи важнее автовыбора
+  if (hoverItem && placer.items.includes(hoverItem)) {
+    const under = usable(hoverItem, Infinity, goal);
+    if (under) return under;
   }
+  const job = gather?.target ?? null;
+  const busy = !!job && (hero.walking || gather!.working);
+  const list = placer.items.flatMap((it) => usable(it, busy && it === job ? Infinity : REACH + KEEP_EXTRA_M, goal) ?? []);
+  const yaw = heroRoot.rotation.y;
+  const best = pickTarget(list, { hero: hero.position, face: { x: Math.sin(yaw), z: Math.cos(yaw) }, radius: REACH, held: busy ? job!.id : targetId, busy });
+  targetId = best?.id ?? null;
   return best;
 }
+
+/** открыто окно, диалог или меню — кнопки действия нет и E молчит */
+const covered = () => help.open || document.body.classList.contains('cw-open') ||
+  !!document.querySelector('.hp-back:not([hidden]), .tt-radio:not([hidden]) .tt-x');
+
+/** Цель прямо сейчас: двор или вылазка. В гостях клады копает своя кнопка (visitScene.ts) */
+function findTarget(): ActionTarget | null {
+  if (!hero || covered()) return null;
+  if (sortie?.active) return sortie.target(hoverAt);
+  if (building || placer.carrying || yard?.placing || visit?.where || visit?.friendsOpen) return null;
+  const t = shelterTarget();
+  if (!t) return null;
+  return {
+    kind: t.kind,
+    at: new Vector3(t.x, 1.6, t.z),
+    outline: outline.idOf(t.item.node),
+    // тем же путём, что тап по вещи; готовое — как нажатие по бирке станка
+    run: () => (t.kind === 'take' ? stations?.take(t.id) : useItem(t.item)),
+  };
+}
+/** последняя посчитанная цель: пересчёт раз в 4 кадра, вместе с подсветкой */
+let aimed: ActionTarget | null = null;
+bindAction((fresh) => {
+  if (covered()) return null;
+  if (fresh) aimed = findTarget();
+  return aimed;
+}, (p) => stations?.project(p) ?? null);
+
 // подсветка того, с чем можно взаимодействовать (ТЗ 6.3): под курсором (только мышь), дело героя, цель обучения
 let hoverAt: { x: number; y: number } | null = null;
 canvas.addEventListener('pointermove', (e) => {
@@ -920,19 +982,17 @@ canvas.addEventListener('pointerleave', () => (hoverAt = null));
 let hoverFrame = 0;
 let hoverId = 0;
 scene.onBeforeRenderObservable.add(() => {
+  // выбор цели и пикинг под курсором — раз в 4 кадра: дорого
+  if (++hoverFrame % 4 === 0) {
+    hoverItem = hoverAt && !sortie?.active ? placer.itemAt(hoverAt.x, hoverAt.y) : null;
+    aimed = findTarget();
+    // под курсором пусто — подсвечиваем то, что возьмёт кнопка действия или E
+    const under = hoverItem && hoverItem.id !== 'mower' ? outline.idOf(hoverItem.node) : 0;
+    hoverId = under || (aimed?.outline ?? 0);
+  }
   if (building || placer.carrying || document.body.classList.contains('cw-open')) {
     outline.highlight(0, 0, 0);
     return;
-  }
-  // выбор под курсором — раз в 4 кадра: пикинг дорогой
-  if (++hoverFrame % 4 === 0) {
-    const it = hoverAt ? placer.itemAt(hoverAt.x, hoverAt.y) : null;
-    hoverId = it && it.id !== 'mower' ? outline.idOf(it.node) : 0;
-    // под курсором ничего — подсвечиваем то, что возьмёт E
-    if (!hoverId && !device.touch && !hero?.isMoving) {
-      const near = nearestUsable();
-      hoverId = near ? outline.idOf(near.node) : 0;
-    }
   }
   const job = gather?.target;
   const goal = tut?.targetItem();
@@ -1085,7 +1145,12 @@ window.addEventListener('keydown', (e) => {
   // открыто меню или окно «Управление» — клавиши игры молчат; в поле ввода (поиск склада) — тоже:
   // в русской раскладке «ш» — та же клавиша, что I
   if (help.open || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
-  // в вылазке клавиши двора молчат: пробел там — удар (камера не прыгает), склад и стройка не открываются
+  // E — кнопка действия: то же, что на телефоне (в окне постройки E листает вкладки — там цели нет); в гостях — копать
+  if (e.code === 'KeyE' && !e.repeat) {
+    if (visit?.where) visit.digNearest(true);
+    else action.press();
+  }
+  // в вылазке остальные клавиши двора молчат: пробел там — удар (камера не прыгает), склад и стройка не открываются
   if (sortie?.active) return;
   // Esc при закрытых окнах открывает меню (ТЗ «Склад и настройки», 2.1); состояние — до того, как другие ветки его поменяют
   const idle = e.code === 'Escape' && !visit?.where && !visit?.friendsOpen && !building && !placer.carrying &&
@@ -1098,14 +1163,8 @@ window.addEventListener('keydown', (e) => {
   }
   if (import.meta.env.DEV && e.code === 'KeyN') toggleNight();
   if (e.code === 'Space') iso.home();
-  // E — взаимодействие с ближайшей вещью (в окне постройки E листает вкладки)
   if (e.code === 'Escape' && visit?.friendsOpen) visit.closeFriends();
   else if (e.code === 'Escape' && visit?.where) visit.askLeave();
-  if (e.code === 'KeyE' && !e.repeat && visit?.where) visit.digNearest(true);
-  else if (e.code === 'KeyE' && !e.repeat && !building && !placer.carrying && !document.body.classList.contains('cw-open')) {
-    const it = nearestUsable();
-    if (it) useItem(it);
-  }
   // G — режим стройки (сетка); Esc — выйти из него
   if (e.code === 'KeyG' && !visit?.where && !yard?.placing && (building || !document.body.classList.contains('cw-open'))) setBuild(!building);
   // I — склад (Интерфейс 4.1)
@@ -1128,6 +1187,11 @@ window.addEventListener('keydown', (e) => {
   const n = Number(e.key);
   if (n >= 1 && n <= MOWER_STATES.length) setMowerState(MOWER_STATES[n - 1]);
 });
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyE') action.release();
+});
+window.addEventListener('blur', () => action.release());
 
 const STATE_LABEL: Record<MowerState, string> = {
   idle: 'Покой', notice: 'Заметил', angry: 'Злится', emp: 'ЭМИ', off: 'Остов',

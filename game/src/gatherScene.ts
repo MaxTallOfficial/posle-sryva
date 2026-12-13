@@ -251,6 +251,7 @@ const QUEUE = 3; // точек в очереди вместе с текущей
 const SHAKE = 0.22; // вздрагивает от удара, с
 /** ручной сбор: время уходит в действие такими порциями, с */
 const HAND_STEP = 0.25;
+const CHAIN_M = 6; // держат кнопку действия: следующая точка того же вида не дальше, м
 const CHOP_SPEED = 1.3; // клипы ударов быстрее записанных
 const HIT_STOP = 0.07; // заморозка в момент удара, с
 const FALL = 1.1; // дерево падает, с
@@ -273,6 +274,8 @@ export interface GatherDeps {
   kick?(strength: number): void;
   /** точка убрана целиком (вид до пня) — счёт для обучения */
   onGather?(def: NodeId): void;
+  /** кнопку действия или E держат */
+  holding?(): boolean;
 }
 
 interface Pull { node: TransformNode; rest: Quaternion; axis: Vector3; rad: number; k: number; on: boolean }
@@ -357,12 +360,26 @@ export class GatherScene {
     return [this.job.view, ...this.queue].map((v, i) => ({ at: top(v), n: i + 1 }));
   }
 
-  /** Точка кончилась — к следующей в очереди; та, что успела исчезнуть, пропускается */
-  private next() {
+  /**
+   * Точка кончилась — к следующей в очереди; та, что успела исчезнуть, пропускается.
+   * Очередь пуста, а кнопку действия держат — к ближайшей точке того же вида (ТЗ кнопки действия 3.6).
+   */
+  private next(def: NodeId) {
     while (this.queue.length) {
       const v = this.queue.shift()!;
       if (this.views.get(v.item.id) === v && this.d.placer.items.includes(v.item) && this.start(v)) return;
     }
+    if (!this.d.holding?.()) return;
+    const s = this.d.save.shelter;
+    const p = this.d.hero.position;
+    let best: View | null = null;
+    let bd = CHAIN_M;
+    for (const v of this.views.values()) {
+      if ((s.nodes.get(v.point.id)?.def ?? v.point.def) !== def || !isOpenAt(s, v.point.at)) continue;
+      const d = Math.hypot(v.holder.position.x - p.x, v.holder.position.z - p.z);
+      if (d <= bd) [best, bd] = [v, d];
+    }
+    if (best) this.start(best);
   }
 
   private start(view: View): boolean {
@@ -424,6 +441,20 @@ export class GatherScene {
   top(pointId: string): Vector3 | null {
     const v = this.views.get(pointId);
     return v ? v.holder.position.add(new Vector3(0, Math.min(2.2, v.look.size[1] + 0.3), 0)) : null;
+  }
+
+  /** Что сделает кнопка действия с точкой; 'open' — за лентой (карточка участка); null — это не точка добычи */
+  kindOf(itemId: string): 'chop' | 'mine' | 'gather' | 'open' | null {
+    const v = this.views.get(itemId);
+    if (!v) return null;
+    if (!isOpenAt(this.d.save.shelter, v.point.at)) return 'open';
+    const def: NodeDef = NODES[this.d.save.shelter.nodes.get(v.point.id)?.def ?? v.point.def];
+    return def.mode === 'hand' ? 'gather' : def.tool === 'axe' ? 'chop' : 'mine';
+  }
+
+  /** герой уже рубит или собирает (дошёл) */
+  get working(): boolean {
+    return !!this.job && this.job.phase !== 'walk';
   }
 
   /** Точка, которой сейчас занят герой (подсветка) */
@@ -568,7 +599,7 @@ export class GatherScene {
         this.save();
       } else if (r.depleted) {
         this.cancel(true);
-        this.next();
+        this.next(node.def);
       } else this.save();
       return;
     }
@@ -621,7 +652,7 @@ export class GatherScene {
       this.d.onGather?.(node.def);
       this.deplete(view);
       this.cancel(true);
-      this.next();
+      this.next(node.def);
     } else {
       this.stage(view, job.node);
       this.save();

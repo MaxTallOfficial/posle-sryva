@@ -24,6 +24,8 @@ import vanUrl from '../../art/export/dump_van.glb?url';
 import evUrl from '../../art/export/dump_ev.glb?url';
 import wheelsUrl from '../../art/export/dump_wheels.glb?url';
 import fenceUrl from '../../art/export/fence_junkyard.glb?url';
+import type { ActionTarget } from './action';
+import { RANK, pickTarget } from './sim/pick.ts';
 import { LOOT_HINGE } from './motion';
 import { hinge, rotated } from './motionMesh';
 import gateUrl from '../../art/export/gate_junk_road.glb?url';
@@ -65,7 +67,7 @@ export interface CombatView {
   buffs: { id: string; left: number }[];
   target: { name: string; hp: number; maxHp: number } | null;
 }
-export interface CombatActions { onAttack(): void; onSwitch(): void; /** нажатие по карману, 0–3 */ onPocket(i: number): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана; отказ — незачем (здоровье полное, сыты) */ onUse(id: string): 'full_hp' | 'full' | null; onLeave(): void; /** открыть рюкзак */ onBag(): void }
+export interface CombatActions { onAttack(): void; /** кнопку удара держат: удары подряд в темпе оружия; отпустили (и pointercancel) — false */ onAttackHold(on: boolean): void; onSwitch(): void; /** нажатие по карману, 0–3 */ onPocket(i: number): void; onCrouch(): void; /** ремнабор на слот */ onKit(slot: GearSlot): void; onEat(): void; /** применить вещь из кармана; отказ — незачем (здоровье полное, сыты) */ onUse(id: string): 'full_hp' | 'full' | null; onLeave(): void; /** открыть рюкзак */ onBag(): void }
 export interface CombatHud { set(view: CombatView): void; show(on: boolean): void; /** «Что чинить?» из кармана 0–3: открыть, повторно — закрыть */ repair(pocket: number): void }
 
 export interface SortieDeps {
@@ -106,9 +108,13 @@ const HIT_AT = { melee: 0.25, gun: 0.08 };
 const DEATH_PAUSE = 2.5;
 /** звуки (ТЗ звуков, 0.4): крит после удара, пауза между «ай», перезарядка после выстрела, пороги здоровья и сытости */
 const CRIT_LAG = 50, HURT_GAP = 500, RELOAD_LAG = 300, LOW_HP = 0.25, HUNGRY = 0.3;
-/** обыск: стоять рядом столько секунд, не дальше LOOT_RADIUS */
 const EAT_BELOW = 30;
-const LOOT_SEC = 2, LOOT_RADIUS = 1.6;
+/** обыск: копаться столько секунд не дальше LOOT_RADIUS; «Обыскать» видна с LOOT_SHOW (ТЗ кнопки действия 3.1) */
+const LOOT_SEC = 2, LOOT_RADIUS = 1.6, LOOT_SHOW = 2.5;
+/** номер контура места обыска — LOOT_OUTLINE + номер места (тело — -1): подсветка цели по одному */
+const LOOT_OUTLINE = 251;
+/** тап по земле не дальше стольких метров от точки обыска — это тап по вещи */
+const LOOT_TAP = 0.8;
 /** ящики по номерам LOOT_SPOTS после трёх остовов; тело и выход */
 /** at — где стоять для обыска; модель и круги коллизии отдельно, если вещь большая */
 const BOXES: { at: Point; url: string; yaw: number; model?: Point; y?: number; solid?: (Point & { r: number })[] }[] = [
@@ -178,7 +184,11 @@ export class SortieScene {
   private bodyBox: TransformNode | null = null;
   private exit: Mesh | null = null;
   private lootBar: { bar: TransformNode; fill: Mesh } | null = null;
-  private looting = { spot: -2, left: 0 };
+  /** обыск по нажатию: куда идём и сколько секунд осталось копаться (on — уже копается) */
+  private search: { spot: number; at: Point; left: number; on: boolean } | null = null;
+  /** место, которое сейчас предлагает кнопка действия */
+  private aimed: string | null = null;
+  private holdAttack = false;
   private cleared = false;
   private enteredAt = 0;
   /** что в каком кармане: запоминается на старте, потому что кончившаяся вещь пропадает из sortie.pockets */
@@ -187,6 +197,7 @@ export class SortieScene {
   constructor(private d: SortieDeps) {
     this.hud = d.hud?.({
       onAttack: () => this.attack(),
+      onAttackHold: (on) => (this.holdAttack = on),
       onSwitch: () => this.switchWeapon(),
       onPocket: (i) => this.usePocket(i),
       onCrouch: () => this.toggleCrouch(),
@@ -207,12 +218,14 @@ export class SortieScene {
     addEventListener('keydown', (e) => {
       // открыто меню вылазки — удар, аптечки и смена оружия молчат
       if (!this.fight || this.peace || e.repeat || this.d.paused?.() || document.querySelector('.sh-modal:not([hidden])')) return;
-      if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.attack(); }
+      if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.holdAttack = true; this.attack(); }
       else if (e.code === 'KeyQ') this.switchWeapon();
       else if (/^Digit[3-6]$/.test(e.code) && !document.body.classList.contains('cw-open')) this.usePocket(Number(e.code.slice(5)) - 3);
       else if (e.code === 'KeyC') this.toggleCrouch();
       else if (e.code === 'KeyV') this.eat();
     });
+    addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'KeyJ') this.holdAttack = false; });
+    addEventListener('blur', () => (this.holdAttack = false));
     this.home = document.createElement('button');
     this.home.type = 'button';
     this.home.className = 'sw-go';
@@ -286,7 +299,9 @@ export class SortieScene {
       for (const m of this.decor) m.setEnabled(true);
       this.bodyBox?.setEnabled(s.body !== null);
       this.exit?.setEnabled(true);
-      this.looting = { spot: -2, left: 0 };
+      this.search = null;
+      this.aimed = null;
+      this.holdAttack = false;
       this.cleared = own;
       this.enteredAt = performance.now();
       this.fight.foes.forEach((_, i) => this.showFoe(this.fight!, i));
@@ -320,6 +335,8 @@ export class SortieScene {
     const items = 'items' in r ? r.items : {};
     this.d.save.save();
     this.hush();
+    this.search = null;
+    this.holdAttack = false;
     if (!dead && !quit && !this.peace) void play('sting_extract');
     this.home.hidden = true;
     for (const h of this.heaps) h.node.setEnabled(false);
@@ -355,7 +372,7 @@ export class SortieScene {
     for (let i = 0; i < FOES.length; i++) await this.addBody();
     this.post = await this.makePost();
     for (const b of BOXES) {
-      const box = await this.prop(b.url, b.model ?? b.at, b.yaw, 1);
+      const box = await this.prop(b.url, b.model ?? b.at, b.yaw, 1, LOOT_OUTLINE + FOES.length + this.boxes.length);
       box.position.y = b.y ?? 0;
       for (const node of box.getDescendants(false) as TransformNode[]) {
         if (!LOOT_HINGE.test(node.name)) continue;
@@ -364,7 +381,7 @@ export class SortieScene {
       }
       this.boxes.push(box);
     }
-    this.bodyBox = await this.prop(packUrl, BODY_AT, 0.9, 1.4);
+    this.bodyBox = await this.prop(packUrl, BODY_AT, 0.9, 1.4, LOOT_OUTLINE - 1);
     // ворота в южной стене за кругом выхода, по сторонам — забор Свалки
     this.decor = [await this.prop(gateUrl, { x: CENTER.x, z: CENTER.z + HALF + 0.6 }, 0, 1), ...(await this.fence())];
     for (const d of DECOR) this.decor.push(await this.prop(d.url, d.at, d.yaw, 1));
@@ -390,8 +407,9 @@ export class SortieScene {
     for (const m of asset.meshes) { m.receiveShadows = true; this.d.shadow(m); }
     const isDetail = (m: AbstractMesh) => m.name === 'Details' || m.parent?.name === 'Details';
     const isLoose = (m: AbstractMesh) => m.name === 'Loose' || m.parent?.name === 'Loose';
-    this.d.outline(asset.meshes.filter((m) => !isDetail(m) && !isLoose(m)), 1);
-    this.d.outline(asset.meshes.filter(isDetail), 1, true);
+    const group = i < FOES.length ? LOOT_OUTLINE + i : 1; // машины волн не обыскивают
+    this.d.outline(asset.meshes.filter((m) => !isDetail(m) && !isLoose(m)), group);
+    this.d.outline(asset.meshes.filter(isDetail), group, true);
     mower.holder.setEnabled(false);
     this.bodies.push({ mower, ...this.makeBar(i), shown: 0, last: 0 });
     this.bodies[i].bar.setEnabled(false);
@@ -507,7 +525,7 @@ export class SortieScene {
     return { bar, fill: plane(`foeBarFill${i}`, BAR_W, 0.07, new Color3(0.86, 0.26, 0.18), -0.005) };
   }
 
-  private async prop(url: string, at: Point, yaw: number, scale: number): Promise<TransformNode> {
+  private async prop(url: string, at: Point, yaw: number, scale: number, group = 1): Promise<TransformNode> {
     const asset = await ImportMeshAsync(url, this.d.scene, { pluginExtension: '.glb' });
     this.d.toonify(asset.meshes);
     const holder = new TransformNode('sortieProp', this.d.scene);
@@ -521,7 +539,7 @@ export class SortieScene {
       m.receiveShadows = true;
       this.d.shadow(m);
     }
-    this.d.outline(asset.meshes.filter((m) => m.getTotalVertices() > 0), 1);
+    this.d.outline(asset.meshes.filter((m) => m.getTotalVertices() > 0), group);
     return holder;
   }
 
@@ -582,51 +600,117 @@ export class SortieScene {
     for (const [id, n] of entries(items)) this.d.say(`${ITEM_NAME[id] ?? id} × ${n}`, id);
   }
 
-  /** Что можно обыскать прямо здесь: номер места, -1 — своё тело, null — ничего. */
-  private nearSpot(f: Fight, p: Point): { spot: number; at: Point } | null {
+  /** Что ещё можно обыскать: номер места (-1 — своё тело) и где встать */
+  private spots(f: Fight): { spot: number; at: Point }[] {
     const s = this.d.save.shelter;
     const done = s.sortie?.searched ?? [];
-    const near = (at: Point): boolean => Math.hypot(at.x - p.x, at.z - p.z) < LOOT_RADIUS;
-    if (canTakeBody(s) && near(BODY_AT)) return { spot: -1, at: BODY_AT };
+    const list: { spot: number; at: Point }[] = canTakeBody(s) ? [{ spot: -1, at: BODY_AT }] : [];
     for (let i = 0; i < LOOT_SPOTS.length; i++) {
       if (done.includes(i) || s.looted.includes(i)) continue;
       const foe = i < FOES.length ? f.foes[i] : null;
       if (foe && foe.hp > 0) continue;
-      const at = foe ? foe.m : BOXES[i - FOES.length].at;
-      if (near(at)) return { spot: i, at };
+      list.push({ spot: i, at: foe ? foe.m : BOXES[i - FOES.length].at });
     }
-    return null;
+    return list;
   }
 
-  /** Обыск идёт сам, пока герой стоит рядом. */
+  /** Место под точкой экрана: по самой вещи или по земле у неё */
+  private spotAt(f: Fight, x: number, y: number, ground: Point | null): { spot: number; at: Point } | null {
+    const list = this.spots(f).map((s) => ({
+      ...s, node: s.spot < 0 ? this.bodyBox : s.spot < FOES.length ? this.bodies[s.spot]?.mower.holder : this.boxes[s.spot - FOES.length],
+    }));
+    const hit = this.d.scene.pick(x, y, (m) => m.isEnabled() && m.isVisible && list.some((s) => !!s.node && m.isDescendantOf(s.node))).pickedMesh;
+    return list.find((s) => !!hit && !!s.node && hit.isDescendantOf(s.node))
+      ?? list.find((s) => !!ground && Math.hypot(s.at.x - ground.x, s.at.z - ground.z) < LOOT_TAP) ?? null;
+  }
+
+  /** открыто меню или окно, герой пал — действий нет */
+  private get handsOff(): boolean {
+    return !this.fight || this.ending >= 0 || this.fight.health.hp <= 0 || !!this.d.paused?.() || !!document.querySelector('.sh-modal:not([hidden])');
+  }
+
+  /** Цель кнопки действия; under — курсор мыши (вещь под ним важнее автовыбора) */
+  target(under: { x: number; y: number } | null = null): ActionTarget | null {
+    const f = this.fight;
+    if (!f || this.handsOff) return null;
+    const p = this.d.root.position;
+    const yaw = this.d.root.rotation.y;
+    let best: { spot: number; at: Point } | null = under && this.spotAt(f, under.x, under.y, null);
+    if (!best) {
+      const list = this.spots(f).map((s) => ({
+        ...s, id: String(s.spot), rank: s.spot < 0 ? RANK.loot : RANK.search, x: s.at.x, z: s.at.z, edge: Math.hypot(s.at.x - p.x, s.at.z - p.z),
+      }));
+      best = pickTarget(list, {
+        hero: p, face: { x: Math.sin(yaw), z: Math.cos(yaw) }, radius: LOOT_SHOW,
+        held: this.search ? String(this.search.spot) : this.aimed, busy: !!this.search,
+      });
+    }
+    this.aimed = best && String(best.spot);
+    if (!best) return null;
+    const { spot, at } = best;
+    const progress = (): number => (this.search?.spot === spot && this.search.on ? 1 - Math.max(0, this.search.left) / LOOT_SEC : 0);
+    return {
+      kind: spot < 0 ? 'pick' : 'search',
+      at: new Vector3(at.x, 1.4, at.z),
+      outline: LOOT_OUTLINE + spot,
+      get progress() { return progress(); },
+      run: () => this.startSearch({ spot, at }),
+    };
+  }
+
+  /** Тап по ящику, телу или остову — обыскать; false — тап не по ним (начатый обыск брошен) */
+  tap(x: number, y: number, ground: Point | null): boolean {
+    const near = this.handsOff ? null : this.spotAt(this.fight!, x, y, ground);
+    if (near) this.startSearch(near);
+    else this.stopSearch();
+    return !!near;
+  }
+
+  /** Подойти до LOOT_RADIUS; копаться начнёт loot() */
+  private startSearch(near: { spot: number; at: Point }): void {
+    if (this.handsOff || this.search?.spot === near.spot) return;
+    this.stopSearch();
+    this.search = { spot: near.spot, at: near.at, left: LOOT_SEC, on: false };
+    const p = this.d.root.position;
+    if (Math.hypot(near.at.x - p.x, near.at.z - p.z) >= LOOT_RADIUS) this.d.hero.walkTo(new Vector3(near.at.x, 0, near.at.z));
+  }
+
+  private stopSearch(): void {
+    this.search = null;
+    this.dig(null);
+    this.lootBar?.bar.setEnabled(false);
+  }
+
+  /** Обыск по нажатию: герой дошёл — LOOT_SEC на месте; шаг в сторону бросает начатое. */
   private loot(f: Fight, dt: number): void {
     const bar = this.lootBar;
-    if (!bar) return;
-    // сервер не считает обыск в первые секунды захода
-    const early = performance.now() - this.enteredAt < LOOT_AFTER;
-    const near = early || this.d.hero.isMoving ? null : this.nearSpot(f, this.d.root.position);
-    if (!near) {
-      this.dig(null);
-      this.looting.spot = -2;
-      bar.bar.setEnabled(false);
+    const near = this.search;
+    if (!bar || !near) return;
+    const { hero, root } = this.d;
+    const p = root.position;
+    const inReach = Math.hypot(near.at.x - p.x, near.at.z - p.z) < LOOT_RADIUS;
+    if (!this.spots(f).some((s) => s.spot === near.spot)) return this.stopSearch();
+    if (!near.on) {
+      // сервер не считает обыск в первые секунды захода
+      if (inReach && hero.walking) hero.stop();
+      else if (inReach && !hero.isMoving && performance.now() - this.enteredAt >= LOOT_AFTER) {
+        near.on = true;
+        const s = searchSounds(near.spot < 0 ? undefined : LOOT_SPOTS[near.spot]?.kind);
+        if (s.open) void play(s.open);
+        this.dig(s.rummage);
+      } else if (!inReach && !hero.walking && !hero.isMoving) this.stopSearch(); // не дошёл
       return;
     }
-    if (this.looting.spot !== near.spot) {
-      this.looting = { spot: near.spot, left: LOOT_SEC };
-      const s = searchSounds(near.spot < 0 ? undefined : LOOT_SPOTS[near.spot]?.kind);
-      if (s.open) void play(s.open);
-      this.dig(s.rummage);
-    } else if (this.rummage) loop(this.rummage, true);
-    this.looting.left -= dt;
-    const share = 1 - Math.max(0, this.looting.left) / LOOT_SEC;
+    if (hero.isMoving || !inReach) return this.stopSearch();
+    if (this.rummage) loop(this.rummage, true);
+    near.left -= dt;
+    const share = 1 - Math.max(0, near.left) / LOOT_SEC;
     bar.bar.setEnabled(true);
     bar.bar.position.set(near.at.x, 1.4, near.at.z);
     bar.fill.scaling.x = Math.max(0.001, share);
     bar.fill.position.x = -(BAR_W * (1 - share)) / 2;
-    if (this.looting.left > 0) return;
-    bar.bar.setEnabled(false);
-    this.dig(null);
-    this.looting.spot = -2;
+    if (near.left > 0) return;
+    this.stopSearch();
     const r = near.spot < 0 ? this.d.save.act({ t: 'loot_body' }) : this.d.save.act({ t: 'loot', spot: near.spot });
     if (near.spot < 0) {
       this.bodyBox?.setEnabled(!!this.d.save.shelter.body);
@@ -757,6 +841,8 @@ export class SortieScene {
     if (!r.ok) {
       if (r.reason === 'no_ammo') { this.d.say(TEXT.noAmmo); void play('gun_empty'); }
       if (r.reason === 'broken') this.d.say(TEXT.broken);
+      // бить нечем — не повторять сообщение каждый кадр
+      if (r.reason !== 'cooldown') this.holdAttack = false;
       return;
     }
     // ручной прицел мышью важнее автоприцела
@@ -788,6 +874,8 @@ export class SortieScene {
       if (hit) this.hitFoe(this.pending.kind, hit);
       this.pending = null;
     }
+    // держат удар — следующий, как только остынет оружие (attack на остывании молчит)
+    if (this.holdAttack && !document.querySelector('.sh-modal:not([hidden])')) this.attack();
     this.openBoxes(dt);
     if (this.peace) {
       this.drawHeaps();
@@ -808,6 +896,7 @@ export class SortieScene {
       if ((this.ending -= dt) <= 0) this.leave();
     } else if (f.health.hp <= 0) {
       this.ending = DEATH_PAUSE;
+      this.stopSearch();
       this.d.model()?.play('knockdown');
       void play('hero_death');
       void play('sting_death');

@@ -181,6 +181,14 @@ export class BedScene {
     return true;
   }
 
+  /** Что сделает кнопка действия у грядки: собрать спелое или открыть (посадка, срок); null — это не грядка */
+  kindOf(itemId: string): 'gather' | 'open' | null {
+    const v = [...this.views.values()].find((x) => x.item.id === itemId);
+    if (!v || v.ghost) return null;
+    const bed = this.shelter.beds.get(v.id);
+    return bed && bedPhase(bed, serverNow()) === 'ripe' ? 'gather' : 'open';
+  }
+
   private act(v: View) {
     const bed = this.shelter.beds.get(v.id);
     if (!bed) return;
