@@ -1090,9 +1090,9 @@ window.addEventListener('keydown', (e) => {
     if (it) useItem(it);
   }
   // G — режим стройки (сетка); Esc — выйти из него
-  if (e.code === 'KeyG' && !visit?.where) setBuild(!building);
+  if (e.code === 'KeyG' && !visit?.where && !yard?.placing && (building || !document.body.classList.contains('cw-open'))) setBuild(!building);
   // I — склад (Интерфейс 4.1)
-  if (e.code === 'KeyI' && !e.repeat && !visit?.where && !building && (storeWin?.isOpen || !document.body.classList.contains('cw-open'))) storeWin?.toggle();
+  if (e.code === 'KeyI' && !e.repeat && !visit?.where && !building && !yard?.placing && (storeWin?.isOpen || !document.body.classList.contains('cw-open'))) storeWin?.toggle();
   if (e.code === 'Escape' && building) setBuild(false);
   // R — в стройке и при переносе повернуть объект на 90°; B — крышка ящика.
   // Верстак чинится и работает через окно (очередь в sim/), отдельных клавиш больше нет

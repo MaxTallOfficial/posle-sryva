@@ -73,3 +73,13 @@ test('без семян не посадить; продать можно тол�
   plant(s, 'a', 'potato', T0)
   assert.deepEqual(sellBed(s, 'a'), { ok: false, reason: 'busy' })
 })
+
+test('лён растёт на грядке 45 минут и даёт 3 волокна', () => {
+  const s = garden()
+  endTutorial(s.base, T0)
+  s.storage.add('seed_flax', 1)
+  dig(s, 'a')
+  assert.ok(plant(s, 'a', 'flax', T0).ok)
+  assert.equal(bedPhase(s.beds.get('a')!, T0 + 44 * 60_000), 'growing')
+  assert.deepEqual(harvest(s, 'a', T0 + 45 * 60_000), { ok: true, gained: { res_flax: 3 } })
+})
