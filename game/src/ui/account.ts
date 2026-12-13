@@ -2,6 +2,7 @@
 // (Интерфейс 9.4). Интерфейс 2.0: макеты C_menu_other, C_menu_other_confirm и C_s_offline.
 
 import { claimCode, linkCode, net, previousShelter, returnShelter } from '../net';
+import { ui } from './hudIcons';
 import { bindScale } from './winScale';
 import './theme.css';
 import './menu.css';
@@ -75,7 +76,7 @@ export function createAccountUi(root: HTMLElement, saveKey: string) {
   };
 
   const head = (title: string) => `<header class="uw-top">
-    ${back ? `<button type="button" class="uw-back" data-act="back" aria-label="${T.back}">←</button>` : ''}
+    ${back ? `<button type="button" class="uw-back" data-act="back" aria-label="${T.back}">${ui('back', 20)}</button>` : ''}
     <h1>${title}</h1>
     <button type="button" class="uw-close" data-act="close" aria-label="${T.close}">×</button></header>`;
   const offline = `<div class="ac-main"><p class="ac-off">${T.offline}</p></div>`;
@@ -93,7 +94,7 @@ export function createAccountUi(root: HTMLElement, saveKey: string) {
     box.setAttribute('aria-label', T.takeTitle);
     const prev = previousShelter();
     box.innerHTML = head(T.takeTitle) + (net.online
-      ? `<div class="ac-main"><div class="ac-row">${cells(T.takeLabel, true)}<button type="button" class="uw-pb" data-act="enter">${T.enter}</button>
+      ? `<div class="ac-main take"><div class="ac-row">${cells(T.takeLabel, true)}<button type="button" class="uw-pb" data-act="enter">${T.enter}</button>
           <p class="ac-side">${T.takeHint}</p></div>${prev
           ? `<div class="ac-prev"><span></span><button type="button" class="uw-sb" data-act="return">${T.goBack}</button></div>` : ''}<p class="ac-err" aria-live="polite">${error}</p></div>`
       : offline);

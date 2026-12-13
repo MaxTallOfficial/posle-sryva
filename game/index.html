@@ -50,17 +50,12 @@
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
       .overlay.hidden { display: none; }
       #start { z-index: 5; background: radial-gradient(120% 90% at 50% 40%, var(--ui-panel-2) 0%, var(--ui-ink) 70%); }
-      #start h1 { margin: 0; font: 600 clamp(30px, 6vw, 56px)/1.1 var(--ui-head); }
+      #start > h1 { margin: 0; font: 600 clamp(30px, 6vw, 56px)/1.1 var(--ui-head); }
       #start .bar { width: min(260px, 60vw); height: 6px; background: var(--ui-hair-2); overflow: hidden; }
       #start .bar i { display: block; width: 40%; height: 100%; background: var(--ui-action); animation: load 1.3s ease-in-out infinite; }
       @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
       #status { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
-      #play { display: none; min-width: 200px; height: 54px; padding: 0 32px; font: 600 20px/1 var(--ui-font);
-        color: var(--ui-ink); background: var(--ui-action); border: 0; border-radius: 0; clip-path: var(--ui-cut); cursor: pointer; }
-      #play:active { filter: brightness(.9); }
-      #play:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: -6px; }
       body.ready #start .bar, body.ready #status { display: none; }
-      body.ready #play { display: block; }
       body.failed #start .bar { display: none; }
       body.failed #status { color: var(--ui-orange); }
     </style>
@@ -73,7 +68,8 @@
       <h1>После Срыва</h1>
       <div class="bar" aria-hidden="true"><i></i></div>
       <p id="status">Загрузка</p>
-      <button id="play" type="button">Играть</button>
+      <!-- главное меню собирает src/ui/menu.ts и забирает эту кнопку к себе -->
+      <button id="play" type="button" hidden>Играть</button>
     </div>
 
     <!-- Отладка: открывается клавишей ` (Backquote). HUD собирает src/ui/hud.ts -->
@@ -86,5 +82,6 @@
     </div>
 
     <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/ui/menu.ts"></script>
   </body>
 </html>

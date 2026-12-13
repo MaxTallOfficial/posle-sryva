@@ -171,11 +171,24 @@ body.dev-pc .mn-keys { position: absolute; left: 0; right: 0; bottom: calc(48px 
 .ac-side { flex: 1 1 170px; max-width: 320px; font-size: var(--t15); line-height: 1.45; color: var(--ui-muted); }
 .ac-err { flex: none; min-height: 20px; color: var(--ui-red); }
 .ac-off { font-size: var(--t16); }
-.ac-ask { position: absolute; left: max(calc(76px + var(--xl)), calc(50% - 380px)); right: calc(24px + var(--xr)); top: 52px; display: flex; flex-direction: column; gap: 14px; }
-.ac-ask h1 { font: 600 max(20px, calc(24px * var(--fk, 1)))/1.3 var(--ui-head); }
-.ac-ask p { font-size: var(--t16); }
-.ac-acts { position: absolute; right: calc(24px + var(--xr)); bottom: calc(24px + var(--xb)); display: flex; gap: 16px; }
-.uw-layer .uw .ac-acts .uw-pb { min-width: 200px; }
+/* «Другое убежище» (C_menu_other): код и «Войти», под ними подсказка и прежнее убежище */
+.ac-main.take { top: 84px; gap: 0; }
+.uw.pc .ac-main.take { top: max(84px, calc(50% - 130px)); }
+.take .ac-row { gap: 12px 24px; }
+.take .ac-cells i { height: 56px; }
+.uw-layer .uw .take .ac-row .uw-pb { height: 56px; min-width: 200px; }
+.take .ac-side { flex-basis: 100%; max-width: none; line-height: 22px; }
+.take .ac-prev { flex-wrap: nowrap; gap: 24px; margin-top: 38px; }
+.take .ac-prev span { width: 352px; min-width: 0; }
+.uw-layer .uw .take .ac-prev .uw-sb { width: 200px; height: 56px; }
+.take .ac-err { margin-top: 12px; }
+/* подтверждение (C_menu_other_confirm): всё по центру */
+.ac:has(.ac-ask) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ac-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px; }
+.ac-ask h1 { font: 600 max(20px, calc(24px * var(--fk, 1)))/1.34 var(--ui-head); }
+.ac-ask p { max-width: 440px; font-size: var(--t16); line-height: 23px; }
+.ac-acts { margin-top: 32px; display: flex; gap: 16px; }
+.uw-layer .uw .ac-acts button { min-width: 200px; height: 56px; font-size: max(14px, calc(17px * var(--fk, 1))); }
 .hp-back.uw-layer.ac-lost { z-index: 30; }
 .ac-center { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .ac-center h1 { font: 600 max(18px, calc(20px * var(--fk, 1)))/1.4 var(--ui-head); text-wrap: balance; }
@@ -184,3 +197,60 @@ body.dev-pc .mn-keys { position: absolute; left: 0; right: 0; bottom: calc(48px 
 
 /* меньше вспышек: без мигания, подпрыгиваний и пробегающих бликов */
 body.soft-fx .tt-radio, body.soft-fx .vs-clad, body.soft-fx [class*='glint'], body.soft-fx .mn-layer, body.soft-fx .uw-layer, body.soft-fx .mn-list button { animation: none !important; }
+
+/* ---------- главное меню (C_menu_return, _first, _offline и их _pc; menu.ts) ---------- */
+.mm-root { display: none; }
+#start.menu:not(.hidden) { display: block; padding: 0; text-align: left; }
+#start.menu > :not(.mm-root) { display: none; }
+#start.menu .mm-root { display: block; position: absolute; inset: 0; overflow: hidden; }
+/* кадр: робот целиком над кнопками и на телефоне 844×390, где картинку режет по высоте */
+.mm-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.mm-root .mm-layer { z-index: 1; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.mm-dim { position: absolute; inset: 0; --g:
+    linear-gradient(90deg, rgba(10, 14, 19, .78) 0, rgba(10, 14, 19, .42) 30%, rgba(10, 14, 19, 0) 50%),
+    linear-gradient(0deg, rgba(10, 14, 19, .72) 0, rgba(10, 14, 19, 0) 30%),
+    linear-gradient(180deg, rgba(10, 14, 19, .35) 0, rgba(10, 14, 19, 0) 22%);
+  background: var(--g); }
+.mm-dim.off { background: var(--g), rgba(10, 14, 19, .45); }
+.mm .mm-title { position: absolute; left: calc(40px + var(--xl)); top: 36px; font: 600 52px/58px var(--ui-head); letter-spacing: -.01em;
+  text-shadow: 0 2px 0 var(--ui-ink), 0 0 18px rgba(10, 14, 19, .6); animation: mmGlitch .42s steps(1) .15s both; }
+@keyframes mmGlitch {
+  0% { clip-path: inset(0 0 58% 0); transform: translateX(-8px); }
+  25% { clip-path: inset(42% 0 18% 0); transform: translateX(6px); }
+  50% { clip-path: inset(72% 0 0 0); transform: translateX(-3px); }
+  75%, 100% { clip-path: inset(0 -20px); transform: none; }
+}
+body.soft-fx .mm .mm-title { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mm .mm-title { animation: none; } }
+.mm-layer .uw .mm-set { position: absolute; right: calc(24px + var(--xr)); top: 16px; height: 44px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px;
+  background: rgba(10, 14, 19, .8); font-weight: 600; font-size: var(--t15); white-space: nowrap; }
+.mm-layer .uw .mm-set:hover { box-shadow: inset 0 0 0 2px var(--ui-light); }
+.mm .mm-ver { position: absolute; left: calc(40px + var(--xl)); bottom: calc(24px + var(--xb)); font: 400 14px/20px var(--ui-mono); color: var(--ui-muted); }
+.mm .mm-off { position: absolute; right: calc(24px + var(--xr)); bottom: calc(96px + var(--xb)); width: 216px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: var(--t16); font-weight: 600; line-height: 22px; text-shadow: var(--ui-text-halo); }
+.mm-acts { position: absolute; right: calc(24px + var(--xr)); bottom: calc(24px + var(--xb)); display: flex; align-items: center; gap: 16px; }
+.mm-layer .uw .mm-acts button { height: 56px; min-width: 216px; padding: 0 14px; gap: 10px; font-weight: 600; font-size: max(14px, calc(17px * var(--fk, 1))); }
+.mm-layer .uw .mm-acts .uw-pb:hover { background: #F2FA6A; }
+.mm-layer .uw .mm-acts .uw-pb:active { background: #C9D22E; }
+.mm-layer .uw .mm-acts .uw-sb:hover { box-shadow: inset 0 0 0 2px var(--ui-light); }
+.mm-layer .uw .mm-acts .uw-sb:active { background: var(--ui-ink); }
+.mm kbd { display: none; font-weight: 500; }
+/* ПК (макеты _pc, 1280×720) */
+.mm.pc kbd { display: inline-block; }
+.mm.pc .mm-title { left: 72px; top: 64px; font-size: 84px; line-height: 92px; }
+.mm-layer .uw.mm.pc .mm-set { right: 40px; top: 32px; height: 48px; padding: 0 14px; gap: 10px; font-size: max(14px, calc(16px * var(--fk, 1))); }
+.mm.pc .mm-set svg { width: 24px; height: 24px; }
+.mm.pc .mm-set kbd { margin-left: 4px; }
+.mm.pc .mm-ver { left: 72px; bottom: 48px; font-size: 15px; }
+.mm.pc .mm-off { right: 40px; bottom: 128px; width: 272px; }
+.mm.pc .mm-acts { right: 40px; bottom: 48px; gap: 20px; }
+.mm-layer .uw.mm.pc .mm-acts button { height: 60px; min-width: 272px; gap: 12px; font-size: max(15px, calc(18px * var(--fk, 1))); }
+.mm.pc .mm-acts svg { width: 20px; height: 20px; }
+.mm.pc .mm-play kbd { margin-left: 6px; color: var(--ui-ink); box-shadow: inset 0 0 0 1px rgba(10, 14, 19, .55); }
+/* окна из меню: само меню прячется, под ними размытая картинка (C_menu_other, _confirm) */
+.mm-root:has(.hp-back:not([hidden]), .st-layer:not([hidden])) .mm-layer { visibility: hidden; }
+.mm-root .hp-back.uw-layer { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: linear-gradient(90deg, rgba(10, 14, 19, .86) 0, rgba(10, 14, 19, .8) 58%, rgba(10, 14, 19, .34) 86%, rgba(10, 14, 19, .2) 100%); }
+.mm-root .hp-back.uw-layer:has(.ac-ask) { background: radial-gradient(ellipse 62% 70% at 50% 50%, rgba(10, 14, 19, .86) 0, rgba(10, 14, 19, .8) 55%, rgba(10, 14, 19, .42) 100%); }
+.mm-root .ac .uw-top { left: calc(24px + var(--xl)); top: max(16px, env(safe-area-inset-top, 0px)); }
+.mm-root .ac .uw-close { display: none; }
