@@ -6,7 +6,7 @@ import { act, badAction, makeFight, makeShelter, pickFood, report, stepFight, us
 const T0 = Date.UTC(2026, 11, 12, 12);
 const still = { x: 0, z: 0, moving: false, crouch: false, visible: true };
 const run = (f: ReturnType<typeof makeFight>, sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) stepFight(f, still, 0.05); };
-const bag = (items: Record<string, number>) => { const s = makeShelter(); s.storage.addAll(items); return { s, f: makeFight(s, []) }; };
+const bag = (items: Record<string, number>) => { const s = makeShelter(); s.food = 100; s.storage.addAll(items); return { s, f: makeFight(s, []) }; };
 
 test('сытость 100 тает за 700 с, потом здоровье убывает на 1 в секунду', () => {
   const { f } = bag({});

@@ -125,7 +125,7 @@ export interface Place {
 /** seed — зерно случайных чисел; новое убежище на сервере получает случайное. */
 export function makeShelter(seed = 1): Shelter {
   return {
-    storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, food: 100, played: 0, places: new Map(),
+    storage: new Storage(), base: makeBase(), nodes: new Map(), credits: START_CREDITS, food: 45, played: 0, places: new Map(),
     beds: new Map(), progress: makeProgress(), rng: seed >>> 0, lost: makeLost(), trade: makeTrade(), plots: [], visits: {}, wardrobe: makeWardrobe(), stash: {}, cleared: {}, junk: {}, sortie: null, body: null, tasks: makeTasks(), looted: [], lootLeft: {}, lootSlot: 0, name: '', staff: [], assembly: null, slotsBought: 0, got: {}, locked: [], calendar: makeCalendar(), repair: null,
   }
 }

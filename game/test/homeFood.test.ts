@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { act, makeFight, makeShelter, parseShelter, serializeShelter, workPace, report, type Shelter } from '../src/sim/index.ts';
+import { act, RESOURCES, makeFight, makeShelter, parseShelter, serializeShelter, workPace, report, type Shelter } from '../src/sim/index.ts';
 
 const T0 = Date.UTC(2026, 11, 14, 12);
 /** игрок после обучения и льготных 20 минут */
@@ -21,6 +21,7 @@ test('дома 1 единица за 60 секунд', () => {
 
 test('в обучении и первые 20 минут не тратится', () => {
   const s = makeShelter();
+  s.food = 100;
   tick(s, 600);
   assert.equal(s.food, 100);
   s.base.tutorial = false;
@@ -75,8 +76,20 @@ test('сытость и наигранное время переживают з�
   const r = parseShelter(serializeShelter(s), T0);
   assert.ok(r.ok);
   assert.deepEqual([r.shelter.food, r.shelter.played], [41, 1200]);
-  const old = parseShelter(serializeShelter(makeShelter()), T0);
+  const full = makeShelter();
+  full.food = 100;
+  const old = parseShelter(serializeShelter(full), T0);
   assert.ok(old.ok);
   assert.deepEqual([old.shelter.food, old.shelter.played], [100, 0]);
 });
 
+
+test('еда с первых минут: новая игра — 45, в ящике 3 банки, «Поесть» даёт 65, терминал продаёт за 30', () => {
+  const s = makeShelter();
+  assert.equal(s.food, 45);
+  act(s, { t: 'find', what: 'toolbox' }, T0);
+  assert.ok(s.storage.count('food_canned') >= 3);
+  act(s, { t: 'home_eat' }, T0);
+  assert.equal(s.food, 65);
+  assert.equal(RESOURCES.food_canned.buy, 30);
+});

@@ -261,7 +261,8 @@ const TOOLBOX_ROLLS: { p: number; give: (r: Rng) => { items?: Yield; credits?: n
 export function openToolbox(s: Shelter, rng: Rng): Found {
   if (hasFlag(s, 'toolbox')) return { ok: false, reason: 'done' }
   addFlag(s, 'toolbox')
-  const items: Yield = { seed_potato: 5 }
+  // консервы — еда с первых минут (design/ТЗ — голод в убежище.md)
+  const items: Yield = { seed_potato: 5, food_canned: 3 }
   let credits = 0
   for (let roll = 0; roll < 2; roll++) {
     let x = rng()
