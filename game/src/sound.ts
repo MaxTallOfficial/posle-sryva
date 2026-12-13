@@ -187,6 +187,7 @@ export function actSounds(a: { t: string; item?: string; what?: string }, r: { t
       if (r.full) out.push('bag_full')
       return out
     }
+    case 'put_loot': return ['item_drop']
     case 'take_loot': return r.full ? ['bag_full'] : a.item === undefined ? ['loot_take_all'] : ['pickup']
     default: return []
   }

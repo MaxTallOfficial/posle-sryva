@@ -164,15 +164,18 @@ export function openBox(s: Shelter, spot: number, now: number, random: () => num
   return { ...(s.lootLeft[spot] ||= roll(kind, random)) }
 }
 
-/** Взять из открытого места одну вещь (item) или всё, сколько влезет; остальное остаётся лежать. */
-export function takeLoot(s: Shelter, spot: number, item?: ResourceId): SpotLoot & { left: Yield } {
+/** Взять из открытого места одну вещь (item, n штук) или всё, сколько влезет; остальное остаётся лежать. */
+export function takeLoot(s: Shelter, spot: number, item?: ResourceId, n?: number): SpotLoot & { left: Yield } {
   const run = s.sortie
   const there = spot < 0 ? s.body : s.lootLeft[spot]
   if (!run || !there) return { items: {}, left: {} }
-  const wanted: Yield = item === undefined ? there : there[item] ? { [item]: there[item] } : {}
+  const wanted: Yield = item === undefined ? there : there[item] ? { [item]: Math.min(n ?? there[item], there[item]) } : {}
   const { items, rest } = fit(s, run.bag, wanted)
-  const left: Yield = { ...there, ...rest }
-  for (const id of Object.keys(items) as ResourceId[]) if (!rest[id]) delete left[id]
+  const left: Yield = { ...there }
+  for (const [id, got] of Object.entries(items) as [ResourceId, number][]) {
+    left[id] = left[id]! - got
+    if (!left[id]) delete left[id]
+  }
   if (spot < 0) s.body = some(left) ? left : null
   else if (some(left)) s.lootLeft[spot] = left
   else {
@@ -180,6 +183,24 @@ export function takeLoot(s: Shelter, spot: number, item?: ResourceId): SpotLoot 
     s.looted.push(spot)
   }
   return { ...spotLoot(items, rest), left: { ...left } }
+}
+
+/** Положить из рюкзака обратно (обмен при полном рюкзаке): только в открытое место или на тело. */
+export function putLoot(s: Shelter, spot: number, item: ResourceId, n: number): { items: Yield; left: Yield } {
+  const run = s.sortie
+  const there = spot < 0 ? s.body ?? {} : s.lootLeft[spot] ?? (s.looted.includes(spot) ? {} : null)
+  const has = run?.bag[item] ?? 0
+  if (!run || !there || !has) return { items: {}, left: { ...there } }
+  const moved = Math.min(n, has)
+  if (moved === has) delete run.bag[item]
+  else run.bag[item] = has - moved
+  const left: Yield = { ...there, [item]: (there[item] ?? 0) + moved }
+  if (spot < 0) s.body = left
+  else {
+    s.lootLeft[spot] = left
+    s.looted = s.looted.filter((i) => i !== spot)
+  }
+  return { items: { [item]: moved }, left: { ...left } }
 }
 
 function roll(kind: keyof typeof TABLES, random: () => number): Yield {

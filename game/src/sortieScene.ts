@@ -37,7 +37,7 @@ import type { Opened } from './saveStore';
 import {
   ENEMIES, MAX_HP, HACK_SEC, JUNK_AT, JUNK_NODES, junkLeft, alive, dayTime, makeRelay, stepRelay, type Relay, gearStats, held, makeFight, poisonSpeed, report, slotDurability, stepFight, stock, strike,
   pickFood, useItem, useRefusal, useSpeed, swing, switchWeapon, syncWear, type GearSlot, weaponsToArm, AMMO, HEAL_ITEM, POCKETS, type Fight, type Point,
-  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, canTakeBody, KIT_ID, GEAR_SLOTS, bagUsed, bagSize, entries, type SpotLoot,
+  ITEM_NAME, LOOT_AFTER, LOOT_SPOTS, KIT_ID, GEAR_SLOTS, bagUsed, bagSize, entries,
   MAX_FOOD, RESOURCES,
 } from './sim';
 
@@ -90,9 +90,7 @@ export interface SortieDeps {
   yardHud(on: boolean): void;
   say(text: string, icon?: string): void;
   /** окно обыска; без него — строка на каждую находку */
-  onLoot?(found: SpotLoot, spot?: number): void;
-  /** «Обыск» или «Рюкзак» на весь экран: бой стоит (в общем бункере паузы не будет) */
-  paused?(): boolean;
+  onLoot?(spot: number): void;
   /** рюкзак из HUD боя */
   onBag?(): void;
   /** «Итоги» и «Герой пал»; items — что легло на склад */
@@ -115,6 +113,8 @@ const LOOT_SEC = 2, LOOT_RADIUS = 1.6, LOOT_SHOW = 2.5;
 const LOOT_OUTLINE = 251;
 /** тап по земле не дальше стольких метров от точки обыска — это тап по вещи */
 const LOOT_TAP = 0.8;
+/** «Рядом машина»: ближе — любая живая, дальше — только та, что заметила героя */
+const FOE_CLOSE = 4, FOE_COMING = 8;
 /** ящики по номерам LOOT_SPOTS после трёх остовов; тело и выход */
 /** at — где стоять для обыска; модель и круги коллизии отдельно, если вещь большая */
 const BOXES: { at: Point; url: string; yaw: number; model?: Point; y?: number; solid?: (Point & { r: number })[] }[] = [
@@ -169,6 +169,8 @@ export class SortieScene {
   /** что было у машин в прошлый кадр — по переменам играют звуки */
   private wasFoes: { mode: string; hp: number }[] = [];
   private hurtAt = 0;
+  /** сколько раз задели героя: урон закрывает окно обыска */
+  hits = 0;
   private hungry = false;
   /** петля копания, пока идёт обыск */
   private rummage: SoundId | null = null;
@@ -216,7 +218,7 @@ export class SortieScene {
     d.scene.onBeforeRenderObservable.add(() => this.update(Math.min(d.scene.getEngine().getDeltaTime() / 1000, 0.1)));
     addEventListener('keydown', (e) => {
       // открыто меню вылазки — удар, аптечки и смена оружия молчат
-      if (!this.fight || this.peace || e.repeat || this.d.paused?.() || document.querySelector('.sh-modal:not([hidden])')) return;
+      if (!this.fight || this.peace || e.repeat || document.querySelector('.sh-modal:not([hidden])')) return;
       if (e.code === 'Space' || e.code === 'KeyJ') { e.preventDefault(); this.holdAttack = true; this.attack(); }
       else if (e.code === 'KeyQ') this.switchWeapon();
       else if (/^Digit[3-6]$/.test(e.code) && !document.body.classList.contains('cw-open')) this.usePocket(Number(e.code.slice(5)) - 3);
@@ -601,7 +603,7 @@ export class SortieScene {
   private spots(f: Fight): { spot: number; at: Point }[] {
     const s = this.d.save.shelter;
     const done = s.sortie?.searched ?? [];
-    const list: { spot: number; at: Point }[] = canTakeBody(s) ? [{ spot: -1, at: BODY_AT }] : [];
+    const list: { spot: number; at: Point }[] = s.body && s.sortie ? [{ spot: -1, at: BODY_AT }] : [];
     for (let i = 0; i < LOOT_SPOTS.length; i++) {
       if (done.includes(i) || s.looted.includes(i)) continue;
       const foe = i < FOES.length ? f.foes[i] : null;
@@ -623,7 +625,7 @@ export class SortieScene {
 
   /** открыто меню или окно, герой пал — действий нет */
   private get handsOff(): boolean {
-    return !this.fight || this.ending >= 0 || this.fight.health.hp <= 0 || !!this.d.paused?.() || !!document.querySelector('.sh-modal:not([hidden])');
+    return !this.fight || this.ending >= 0 || this.fight.health.hp <= 0 || !!document.querySelector('.sh-modal:not([hidden])');
   }
 
   /** Цель кнопки действия; under — курсор мыши (вещь под ним важнее автовыбора) */
@@ -701,23 +703,14 @@ export class SortieScene {
     near.left -= dt;
     if (near.left > 0) return;
     this.stopSearch();
-    const r = near.spot < 0 ? this.d.save.act({ t: 'loot_body' }) : this.d.save.act({ t: 'loot', spot: near.spot });
-    if (near.spot < 0) {
-      this.bodyBox?.setEnabled(!!this.d.save.shelter.body);
-      this.d.say(TEXT.body);
-    }
-    if (!('items' in r)) return;
-    const found: SpotLoot = { items: r.items, full: 'full' in r ? r.full : undefined };
-    if (this.d.onLoot) return this.d.onLoot(found, near.spot < 0 ? undefined : near.spot);
-    this.sayItems(found.items);
-    if (found.full) this.d.say(TEXT.full);
-    else if (!entries(found.items).length) this.d.say(TEXT.empty);
+    this.d.onLoot?.(near.spot);
   }
 
   private openBoxes(dt: number): void {
     const s = this.d.save.shelter;
+    this.bodyBox?.setEnabled(!!s.body);
     for (const f of this.flaps) {
-      const done = s.looted.includes(FOES.length + f.box) || !!s.sortie?.searched.includes(FOES.length + f.box);
+      const done = s.looted.includes(FOES.length + f.box) || !!s.lootLeft[FOES.length + f.box];
       this.opened[f.box] = Math.min(done ? 1 : 0, (this.opened[f.box] ?? 0) + dt * 2);
       f.node.rotationQuaternion = rotated(f.rest, f.axis, f.sign * this.opened[f.box] * 1.75);
     }
@@ -771,6 +764,7 @@ export class SortieScene {
   private listen(f: Fight, p: Point, taken: number): void {
     const { hp, food } = f.health;
     const now = performance.now();
+    if (taken >= 1) this.hits++;
     if (taken >= 1 && hp > 0 && now - this.hurtAt > HURT_GAP) {
       this.hurtAt = now;
       const metal = Object.values(f.s.wardrobe.equipped).some((id) => !!id && isMetal(gearStats(id)));
@@ -821,7 +815,16 @@ export class SortieScene {
     if (f && id) this.use(id);
   }
 
-  private attack(): void {
+  /** враг рядом — окно обыска показывает «Рядом машина» и круг атаки */
+  foeNear(): boolean {
+    const p = this.d.root.position;
+    return !!this.fight && !this.peace && this.fight.foes.some((f) => {
+      const dist = Math.hypot(f.m.x - p.x, f.m.z - p.z);
+      return f.hp > 0 && (dist < FOE_CLOSE || (f.m.mode !== 'idle' && f.m.mode !== 'return' && dist < FOE_COMING));
+    });
+  }
+
+  attack(): void {
     const f = this.fight;
     const model = this.d.model();
     if (!f || !model || this.peace || this.ending >= 0) return;
@@ -852,11 +855,6 @@ export class SortieScene {
     const f = this.fight;
     if (!f) return;
     const p = this.d.root.position;
-    if (this.d.paused?.()) {
-      this.dig(null);
-      this.d.hero.speed = 0;
-      return;
-    }
     const dead = f.health.hp <= 0;
     this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health) * useSpeed(f);
     if (this.pending && (this.pending.left -= dt) <= 0) {
@@ -865,7 +863,9 @@ export class SortieScene {
       this.pending = null;
     }
     // держат удар — следующий, как только остынет оружие (attack на остывании молчит)
-    if (this.holdAttack && !document.querySelector('.sh-modal:not([hidden])')) this.attack();
+    // под окном удар не держится: бьют заново кругом окна (ТЗ кнопки действия 3.7)
+    if (document.querySelector('.sh-modal:not([hidden])')) this.holdAttack = false;
+    else if (this.holdAttack) this.attack();
     this.openBoxes(dt);
     if (this.peace) {
       this.drawHeaps();

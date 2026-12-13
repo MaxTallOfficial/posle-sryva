@@ -774,7 +774,7 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
       else workersWin?.openList();
     },
   });
-  const lootWin = createLootWindow(deps);
+  const lootWin = createLootWindow({ ...deps, foeNear: () => sortie?.foeNear() ?? false, attack: () => sortie?.attack(), hits: () => sortie?.hits ?? 0 });
   const results = createSortieResults({ ...deps, again: () => prep.open(), visit: () => void sortie?.enter(true) });
   return new SortieScene({
     scene, canvas, hero: hero!, root: heroRoot, model: () => heroModel, save: opened!, toonify,
@@ -801,9 +801,8 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
       }
     },
     say: gainSay,
-    onLoot: (found, spot) => lootWin.open(found, spot),
+    onLoot: (spot) => lootWin.open(spot),
     onBag: () => lootWin.openBag(),
-    paused: () => lootWin.isOpen,
     onResult: (r) => {
       lootWin.close();
       changed();

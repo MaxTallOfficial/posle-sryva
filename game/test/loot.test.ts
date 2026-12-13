@@ -260,3 +260,47 @@ test('тело открывается тем же окном: spot −1', () => 
   assert.equal(badAction({ t: 'open_box', spot: -1 }), null);
   assert.notEqual(badAction({ t: 'take_loot', spot: 0, item: 'нет такого' }), null);
 });
+
+const put = (s: Shelter, spot: number, item: string, n: number) =>
+  act(s, { t: 'put_loot', spot, item: item as never, n }, T0 + 10_000) as { items: Record<string, number> };
+
+test('take_loot с n берёт столько, остальное лежит', () => {
+  const s = makeShelter(1);
+  act(s, { t: 'fight_start' }, T0);
+  s.lootLeft[7] = { res_iron: 10 };
+  const r = act(s, { t: 'take_loot', spot: 7, item: 'res_iron' as never, n: 3 }, T0 + 10_000) as { items: object; left: object };
+  assert.deepEqual(r.items, { res_iron: 3 });
+  assert.deepEqual(r.left, { res_iron: 7 });
+  assert.deepEqual(s.sortie!.bag, { res_iron: 3 });
+});
+
+test('put_loot кладёт из рюкзака обратно в место, не больше чем есть', () => {
+  const s = makeShelter(1);
+  act(s, { t: 'fight_start' }, T0);
+  s.lootLeft[7] = { res_iron: 5 };
+  take(s, 7);
+  assert.ok(s.looted.includes(7));
+  assert.deepEqual(put(s, 7, 'res_iron', 99).items, { res_iron: 5 });
+  assert.deepEqual(s.lootLeft[7], { res_iron: 5 });
+  assert.ok(!s.looted.includes(7));
+  assert.deepEqual(s.sortie!.bag, {});
+});
+
+test('put_loot на тело и отказ в неоткрытое место', () => {
+  const s = makeShelter(1);
+  act(s, { t: 'fight_start' }, T0);
+  s.sortie!.bag = { res_iron: 4 };
+  assert.deepEqual(put(s, 7, 'res_iron', 1).items, {});
+  assert.equal(s.lootLeft[7], undefined);
+  assert.deepEqual(put(s, -1, 'res_iron', 1).items, { res_iron: 1 });
+  assert.deepEqual(s.body, { res_iron: 1 });
+  assert.deepEqual(s.sortie!.bag, { res_iron: 3 });
+});
+
+test('put_loot и n проверяются', () => {
+  assert.equal(badAction({ t: 'put_loot', spot: 0, item: 'res_iron', n: 1 }), null);
+  assert.equal(badAction({ t: 'take_loot', spot: 0, item: 'res_iron', n: 2 }), null);
+  for (const n of [0, -1, 1.5, '1']) assert.notEqual(badAction({ t: 'put_loot', spot: 0, item: 'res_iron', n }), null);
+  assert.notEqual(badAction({ t: 'put_loot', spot: 0, n: 1 }), null);
+  assert.notEqual(badAction({ t: 'take_loot', spot: 0, item: 'res_iron', n: 0 }), null);
+});
