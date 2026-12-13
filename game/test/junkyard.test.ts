@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  HACK_SEC, HIT_PAUSE, JUNK_NODES, act, alive, badAction, junkLeft, makeFight, makeRelay, makeShelter,
+  HACK_SEC, HIT_PAUSE, JUNK_EXTRA, JUNK_NODES, WORKERS, act, alive, badAction, junkLeft, makeFight, makeRelay, makeShelter,
   parseShelter, serializeShelter, stepRelay, type Shelter,
 } from '../src/sim/index.ts';
 
@@ -154,4 +154,9 @@ test('запас конечен: выбранные узлы не восстан
   }
   assert.equal(total, 6 * 30);
   assert.ok(JUNK_NODES.filter((n) => n.res === 'res_stone').every((n) => junkLeft(s, n.id) === 0));
+});
+
+test('разборщик на своей Свалке изредка находит простое ядро: два за 3 дня — около одного', () => {
+  assert.ok(Math.abs(2 * 40 * 3 * JUNK_EXTRA.worker_scrapper!.core_simple! - 1) < 0.2);
+  assert.equal(WORKERS.worker_scrapper.extra?.core_simple, undefined, 'дома ядер он не находит');
 });

@@ -23,5 +23,5 @@
     "rubble_5": {"res": "res_stone", "stock": 30, "at": [9, -3]},
     "rubble_6": {"res": "res_stone", "stock": 30, "at": [6, -2]}
   },
-  "extra": {"worker_scrapper": {"res_scrap_copper": 0.15, "res_scrap_lead": 0.1}}
+  "extra": {"worker_scrapper": {"res_scrap_copper": 0.15, "res_scrap_lead": 0.1, "core_simple": 0.0042}}
 }
