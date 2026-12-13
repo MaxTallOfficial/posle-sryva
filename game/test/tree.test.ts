@@ -49,6 +49,8 @@ test('культуры этапа 2: семена продаются, урожа
     ['corn', 'seed_corn', 10, 3600, 'crop_corn', 3],
     ['pumpkin', 'seed_pumpkin', 25, 14400, 'crop_pumpkin', 1],
     ['chamomile', 'seed_chamomile', 12, 5400, 'herb_chamomile', 2],
+    ['rapeseed', 'seed_rapeseed', 14, 7200, 'crop_rapeseed', 3],
+    ['pepper', 'seed_pepper', 16, 7200, 'crop_pepper', 3],
   ] as const) {
     const c = CROPS[crop];
     assert.deepEqual([c.seed, c.ms, c.yield, RESOURCES[seed].buy], [seed, sec * 1000, { [item]: n }, price]);

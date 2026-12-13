@@ -51,7 +51,7 @@ export interface BedDeps {
 }
 
 const CROP_MODELS = import.meta.glob<string>(
-  '../../art/export/crop_{potato,carrot,corn,pumpkin,chamomile,flax}_{s1,s3,ripe}.glb',
+  '../../art/export/crop_{potato,carrot,corn,pumpkin,chamomile,flax,rapeseed,pepper}_{s1,s3,ripe}.glb',
   { query: '?url', import: 'default', eager: true },
 );
 const ownUrl = (crop: CropId, stage: string): string | undefined =>
