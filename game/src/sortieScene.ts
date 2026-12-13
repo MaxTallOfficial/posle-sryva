@@ -93,6 +93,8 @@ export interface SortieDeps {
   onLoot?(spot: number): void;
   /** рюкзак из HUD боя */
   onBag?(): void;
+  /** открыт рюкзак: бой стоит (своя вылазка) */
+  paused?(): boolean;
   /** «Итоги» и «Герой пал»; items — что легло на склад */
   onResult?(r: { items: Partial<Record<string, number>>; dead: boolean; quit: boolean }): void;
   hud?: (actions: CombatActions) => CombatHud;
@@ -855,6 +857,11 @@ export class SortieScene {
     const f = this.fight;
     if (!f) return;
     const p = this.d.root.position;
+    if (this.d.paused?.()) {
+      this.dig(null);
+      this.d.hero.speed = 0;
+      return;
+    }
     const dead = f.health.hp <= 0;
     this.d.hero.speed = dead ? 0 : (this.crouch ? CROUCH_SPEED : SPEED) * poisonSpeed(f.health) * useSpeed(f);
     if (this.pending && (this.pending.left -= dt) <= 0) {

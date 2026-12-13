@@ -803,6 +803,7 @@ function makeSortie(t: NonNullable<typeof tut>, gainSay: (text: string, icon?: s
     say: gainSay,
     onLoot: (spot) => lootWin.open(spot),
     onBag: () => lootWin.openBag(),
+    paused: () => lootWin.isBag,
     onResult: (r) => {
       lootWin.close();
       changed();

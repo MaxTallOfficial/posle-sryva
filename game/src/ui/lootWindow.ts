@@ -89,6 +89,8 @@ export interface LootWindow {
   openBag(): void;
   close(): void;
   readonly isOpen: boolean;
+  /** открыт именно рюкзак: в своей вылазке он ставит бой на паузу (обыск — нет) */
+  readonly isBag: boolean;
 }
 
 type Side = 'obj' | 'bag';
@@ -702,6 +704,9 @@ export function createLootWindow(d: LootDeps): LootWindow {
     close,
     get isOpen() {
       return shell.isOpen;
+    },
+    get isBag() {
+      return shell.isOpen && view === 'bag';
     },
   };
 }
