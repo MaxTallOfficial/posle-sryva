@@ -147,9 +147,9 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
   function rowHtml(w: Worker): string {
     const st = status(s(), w, now());
     return `<button type="button" class="wk-item" data-id="${w.id}" aria-pressed="${w.id === picked}">
-      <img src="${roleIcon(w.role)}" alt=""><span><b>${WORKERS[w.role].name} · ур. ${w.level}</b>
-      ${w.at === 'reserve' ? '' : `<span class="wk-sub">${placeName(w)}</span>`}
-      <span class="wk-state${st.warn ? ' warn' : ''}">${st.text}</span></span></button>`;
+      <img src="${roleIcon(w.role)}" alt=""><span class="wk-who"><b>${WORKERS[w.role].name} · ур. ${w.level}</b>
+      ${w.at === 'reserve' ? '' : `<span class="wk-sub">${placeName(w)}</span>`}</span>
+      <span class="wk-state${st.warn ? ' warn' : ''}">${st.text}</span></button>`;
   }
 
   const builderState = () => {
@@ -157,7 +157,7 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     return c ? `Строит: ${BUILDING_NAME[c.building].toLowerCase()}` : 'Свободен';
   };
   const builderRow = () => `<button type="button" class="wk-item" data-id="${BUILDER}" aria-pressed="${picked === BUILDER}">
-    <img src="${postIcon}" alt=""><span><b>Строитель</b><span class="wk-sub">Убежище</span><span class="wk-state">${builderState()}</span></span></button>`;
+    <img src="${postIcon}" alt=""><span class="wk-who"><b>Строитель</b><span class="wk-sub">Убежище</span></span><span class="wk-state">${builderState()}</span></button>`;
 
   const fact = (name: string, value: string, cls = '') => `<div class="wk-fact"><span>${name}</span><b${cls ? ` class="${cls}"` : ''}>${value}</b></div>`;
 
@@ -183,7 +183,8 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
     const master = !isGatherer(w);
     if (master) {
       facts = (w.at === 'reserve' ? `<p class="wk-about">${roleHint(w.role)}</p>` : '')
-        + chargeFact(w) + queueFact(w) + batFact();
+        // батарей нет — об этом строка «Нет батарей» под кнопкой, факт «0» её дублирует
+        + chargeFact(w) + queueFact(w) + (s().storage.count('bat_lead') ? batFact() : '');
     } else if (w.at === 'reserve') facts = `<p class="wk-about">${roleHint(w.role)}</p>`;
     else facts = chargeFact(w) + fact('Добыто', yieldText(pileNow(w, now()))) + batFact();
     // мастер из резерва встаёт сам, когда мастерская свободна: кнопки «Поставить» у него нет
@@ -193,8 +194,9 @@ export function createWorkersWindow(d: WorkersDeps): WorkersWindow {
       : '<button type="button" class="sw-go" data-act="show">Показать</button>';
     return `<h2>${WORKERS[w.role].name}</h2><p class="wk-hint">ур. ${w.level} · ${placeName(w)}</p>
       <div class="wk-facts" data-scroll="facts">${facts}${note ? `<p class="wk-why" role="status">${note}</p>` : ''}</div>
+      <p class="wk-need">Для улучшения нужны детали 2-го уровня</p>
       <div class="wk-pair">
-        <button type="button" class="wk-up" disabled aria-label="Улучшить: нужны детали II"><b>Улучшить</b><small>${LOCK_SVG}Нужны детали II</small></button>
+        <button type="button" class="wk-up" disabled aria-label="Улучшить: нужны детали 2-го уровня">${LOCK_SVG}Улучшить</button>
         <button type="button" class="wk-danger" data-act="scrap">Разобрать</button>
       </div>
       <div class="wk-main-btn">${main}</div>${master ? noBattery() : ''}`;
