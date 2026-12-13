@@ -154,6 +154,34 @@ export function search(s: Shelter, spot: number, now: number, random: () => numb
   return spotLoot(items, rest)
 }
 
+/** Что лежит в месте (−1 — тело с рюкзаком): в рюкзак само ничего не переходит, берут takeLoot. */
+export function openBox(s: Shelter, spot: number, now: number, random: () => number): Yield {
+  const run = s.sortie
+  if (!run) return {}
+  if (spot < 0) return { ...s.body }
+  const kind = LOOT_SPOTS[spot]?.kind
+  if (!kind || now - run.at < LOOT_AFTER || s.looted.includes(spot)) return {}
+  return { ...(s.lootLeft[spot] ||= roll(kind, random)) }
+}
+
+/** Взять из открытого места одну вещь (item) или всё, сколько влезет; остальное остаётся лежать. */
+export function takeLoot(s: Shelter, spot: number, item?: ResourceId): SpotLoot & { left: Yield } {
+  const run = s.sortie
+  const there = spot < 0 ? s.body : s.lootLeft[spot]
+  if (!run || !there) return { items: {}, left: {} }
+  const wanted: Yield = item === undefined ? there : there[item] ? { [item]: there[item] } : {}
+  const { items, rest } = fit(s, run.bag, wanted)
+  const left: Yield = { ...there, ...rest }
+  for (const id of Object.keys(items) as ResourceId[]) if (!rest[id]) delete left[id]
+  if (spot < 0) s.body = some(left) ? left : null
+  else if (some(left)) s.lootLeft[spot] = left
+  else {
+    delete s.lootLeft[spot]
+    s.looted.push(spot)
+  }
+  return { ...spotLoot(items, rest), left: { ...left } }
+}
+
 function roll(kind: keyof typeof TABLES, random: () => number): Yield {
   const table = TABLES[kind]
   const total = table.rows.reduce((a, r) => a + r[0], 0)

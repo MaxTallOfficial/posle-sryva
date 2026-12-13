@@ -208,3 +208,55 @@ test('Свалка дарит мало готового (balance.md §2): сре
   assert.ok(mean('toolbox', ['part_drive_1']) < 0.25);
   assert.ok(mean('panel', ['part_control_1']) < 0.4);
 });
+
+const open = (s: Shelter, spot: number) => (act(s, { t: 'open_box', spot }, T0 + 10_000) as { items: Record<string, number> }).items;
+const take = (s: Shelter, spot: number, item?: string) =>
+  act(s, { t: 'take_loot', spot, ...(item ? { item: item as never } : {}) }, T0 + 10_000) as { items: Record<string, number>; left: Record<string, number> };
+
+test('открытый ящик ничего не кладёт сам: берут по одной вещи или всё', () => {
+  const s = makeShelter(7);
+  const crate = LOOT_SPOTS.findIndex((p) => p.kind === 'cargo');
+  assert.deepEqual(open(s, crate), {}, 'без вылазки пусто');
+  start(s);
+  const inside = open(s, crate);
+  assert.ok(sum(inside) > 0);
+  assert.deepEqual(s.sortie?.bag, {});
+  assert.deepEqual(open(s, crate), inside, 'открыть снова — то же самое');
+  const [first] = Object.keys(inside);
+  const one = take(s, crate, first);
+  assert.deepEqual(one.items, { [first]: inside[first] });
+  assert.equal(one.left[first], undefined);
+  assert.deepEqual(s.sortie?.bag, one.items);
+  const rest = take(s, crate);
+  assert.deepEqual({ ...one.items, ...rest.items }, inside);
+  assert.deepEqual(rest.left, {});
+  assert.deepEqual(open(s, crate), {}, 'пустой ящик заново не наполняется');
+  assert.ok(s.looted.includes(crate));
+});
+
+test('невзятое ждёт в ящике до следующей вылазки, закрытый ящик взять нельзя', () => {
+  const s = makeShelter(7);
+  const crate = LOOT_SPOTS.findIndex((p) => p.kind !== 'mower');
+  start(s);
+  assert.deepEqual(take(s, crate).items, {});
+  const inside = open(s, crate);
+  act(s, { t: 'fight_end', ...alive }, T0);
+  start(s);
+  assert.deepEqual(open(s, crate), inside);
+});
+
+test('тело открывается тем же окном: spot −1', () => {
+  const s = makeShelter(7);
+  start(s);
+  take(s, 0); // ещё не открыт
+  open(s, 0);
+  take(s, 0);
+  const carried = { ...s.sortie!.bag };
+  act(s, { t: 'fight_end', ...dead }, T0);
+  start(s);
+  assert.deepEqual(open(s, -1), carried);
+  assert.deepEqual(take(s, -1).items, carried);
+  assert.equal(s.body, null);
+  assert.equal(badAction({ t: 'open_box', spot: -1 }), null);
+  assert.notEqual(badAction({ t: 'take_loot', spot: 0, item: 'нет такого' }), null);
+});

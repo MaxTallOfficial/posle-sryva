@@ -1,6 +1,6 @@
 import { JUNK_HALF } from './junkyard.ts'
 import { HACK_SEC, RELAY_FOES } from './relay.ts'
-import { LOOT_SPOTS, POCKETS, endSortie, pocketLimit, search, spendCarried, startSortie, takeBody, type SpotLoot } from './loot.ts'
+import { LOOT_SPOTS, POCKETS, endSortie, pocketLimit, search, spendCarried, startSortie, openBox, takeBody, takeLoot, type SpotLoot } from './loot.ts'
 // Действия игрока над убежищем (ТЗ 9.5). Игра применяет действие сразу и отправляет его на сервер,
 // сервер применяет то же действие этим же кодом и сверяет итог: так добычу, износ и таймеры считает сервер,
 // а не присланное сохранение. Здесь нет ни часов, ни Math.random: время — в действии, случай — из shelter.rng.
@@ -70,6 +70,9 @@ export type Action =
   | { t: 'post_junk'; id: string; x: number; z: number }
   | { t: 'loot'; spot: number }
   | { t: 'loot_body' }
+  /** окно контейнера: открыть (spot −1 — тело) и взять вещь или всё */
+  | { t: 'open_box'; spot: number }
+  | { t: 'take_loot'; spot: number; item?: ResourceId }
   | { t: 'set_pockets'; items: (string | null)[] }
   | { t: 'task_claim'; tpl: string }
   | { t: 'week_claim'; step: number; prev?: boolean }
@@ -146,6 +149,8 @@ export type ActResult =
   | ({ t: 'post_junk' } & WorkerResult)
   | { t: 'fight_start' }
   | ({ t: 'loot' } & SpotLoot)
+  | { t: 'open_box'; items: Yield }
+  | ({ t: 'take_loot'; left: Yield } & SpotLoot)
   | { t: 'set_pockets' }
   | ({ t: 'task_claim' } & TaskClaim)
   | ({ t: 'week_claim' } & TaskClaim)
@@ -287,6 +292,10 @@ export function badAction(a: unknown): string | null {
       return Array.isArray(x.items) && x.items.length === POCKETS && x.items.every((id) => id === null || (typeof id === 'string' && pocketLimit(id) > 0)) ? null : 'карманы'
     case 'loot':
       return Number.isInteger(x.spot) && (x.spot as number) >= 0 && (x.spot as number) < LOOT_SPOTS.length ? null : 'обыск'
+    case 'open_box':
+    case 'take_loot':
+      if (!Number.isInteger(x.spot) || (x.spot as number) < -1 || (x.spot as number) >= LOOT_SPOTS.length) return 'обыск'
+      return x.item === undefined || (typeof x.item === 'string' && Object.hasOwn(RESOURCES, x.item)) ? null : 'обыск'
     case 'fight_end': {
       if (!isWear(x.wear) || typeof x.dead !== 'boolean') return 'бой'
       const used = x.used as Record<string, unknown> | null
@@ -527,6 +536,10 @@ function actInner(s: Shelter, a: Action, now: number, opts: ActOptions): ActResu
       return { t: a.t, ...postJunk(s, a.id, a.x, a.z, now, rng) }
     case 'loot':
       return { t: 'loot', ...search(s, a.spot, now, shelterRng(s)) }
+    case 'open_box':
+      return { t: a.t, items: openBox(s, a.spot, now, shelterRng(s)) }
+    case 'take_loot':
+      return { t: a.t, ...takeLoot(s, a.spot, a.item) }
     case 'task_claim':
       return { t: 'task_claim', ...claimTask(s, a.tpl, now) }
     case 'week_claim':
