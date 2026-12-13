@@ -85,3 +85,6 @@
 
 /* отказы и награды должны быть видны: бумажки HUD поднимаются над полноэкранным окном, пока оно открыто */
 .jh:has(> .sw-back:not([hidden])) > .jh-gain { z-index: 13; pointer-events: none; }
+/* «Задания» и «Работники» лежат прямо в body, выше всего HUD: поднимаем HUD, а видимыми оставляем только бумажки */
+body:has(> :is(.sw-back, .wk-cardback):not([hidden])) .jh { z-index: 13; }
+body:has(> :is(.sw-back, .wk-cardback):not([hidden])) .jh > :not(.jh-gain) { visibility: hidden; }
